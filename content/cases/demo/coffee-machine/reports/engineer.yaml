@@ -1,0 +1,11 @@
+# Demo report: non-clinical.
+kind: text
+title: Engineer's report
+taken: Thu 11:00
+department: Estates
+body: |
+  Machine replaced under contract. Old unit taken away for descaling.
+
+  Water filter fitted. Next service due in March.
+
+  Seals intact. Nobody used vinegar, which we appreciate.

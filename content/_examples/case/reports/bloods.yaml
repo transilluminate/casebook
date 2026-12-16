@@ -1,0 +1,27 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A results report: sections of tests. Test ids come from content/ranges.yaml, which supplies the name, unit and range.
+# A plain value is enough; add was: for the Previous column. Flags (H, L, A) are worked out for you.
+kind: results
+title: Bloods
+taken: Mon 08:40
+from: practice           # hospital | practice: the header shows a fictional site
+department: Pathology
+was_taken: Last March     # heading for the Previous column
+sections:
+  Urea and electrolytes:
+    sodium: 139
+    potassium: { value: 4.2, was: 4.0 }
+    urea: 5.8
+    creatinine: { value: 78, was: 74 }
+    egfr: 74
+  Full blood count:
+    hb: 128
+    wcc: 6.8
+    platelets: 245
+  Liver:
+    alt: 22
+    alp: 85
+    bilirubin: 9
+    albumin: 41
+  Diabetes:
+    hba1c: { value: 44, was: 39 }

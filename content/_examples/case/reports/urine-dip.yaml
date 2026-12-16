@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A urine dipstick is a results report too: text results are flagged A unless they match normal: in ranges.yaml.
+kind: results
+title: Urine dip
+taken: Mon 09:05
+from: practice
+department: Treatment room
+sections:
+  Dipstick:
+    leucocytes: ++
+    nitrites: Positive
+    urine-blood: Trace
+    urine-protein: Negative
+    urine-glucose: Negative
+    ketones: Negative
+    urine-ph: 6.0
+    specific-gravity: 1.015

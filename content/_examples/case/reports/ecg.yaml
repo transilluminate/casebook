@@ -1,0 +1,13 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A text report: ECG, imaging, a clinic letter. The body is Markdown.
+kind: text
+title: ECG
+taken: Mon 09:15
+from: practice
+department: ECG
+body: |
+  Sinus rhythm, rate 72/min.
+
+  PR 168 ms · QRS 92 ms · QTc 438 ms.
+
+  No acute ST changes. Machine report, not yet reviewed by a clinician.

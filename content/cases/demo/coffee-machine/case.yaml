@@ -12,3 +12,5 @@ refs: []
 est_minutes: 2
 speakers:
   colleague: A colleague
+patient:
+  name: Coffee machine, staff room

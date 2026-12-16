@@ -1,0 +1,17 @@
+# Demo report: non-clinical.
+kind: micro
+title: Drip tray swab
+taken: Mon 10:15
+department: Estates
+specimen: Drip tray, staff room coffee machine
+microscopy:
+  Coffee grounds: Plentiful
+  Biofilm: Present
+organisms:
+  - name: Mixed environmental growth
+    count: Heavy
+    sensitivities:
+      Hot soapy water: S
+      Vinegar: I
+      A firm hand: R
+comment: Please empty the drip tray. It has feelings too.

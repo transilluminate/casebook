@@ -17,7 +17,8 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 }
 # obs: HR 72 regular; BP 128/76
 # labs: eGFR 74; potassium 4.2
-Mrs Hale has come for her own blood pressure review. It has gone well.
+Mrs Hale has come for her own blood pressure review. It has gone well. Her bloods are back. # report: bloods
+Her ECG is on file too. # report: ecg
 # speaker: patient
 “Before you go, can you change the dose of my brother’s tablets? He’s in the car.”
 * [Ask what has prompted this]
@@ -31,6 +32,7 @@ Mrs Hale has come for her own blood pressure review. It has gone well.
 === ask ===
 # speaker: patient
 “His GP is impossible to get hold of. The receptionist has a waiting list for the waiting list.” # quip
+She mentions, in passing, that the nurse dipped her urine this morning. # report: urine-dip
 -> refer
 
 === outside ===
@@ -43,6 +45,7 @@ You explain why, and help her book him in with someone who can assess him proper
 You also note the conversation in her record, in case it comes up again. # tier: advanced
 Prescribing for someone you have not assessed is outside any prescriber’s competence. # ref: rps-prescribing-framework # pearl: referral-is-a-decision
 # timeskip: Two weeks later
+Her urine culture came back while she was away. # report: urine-mcs
 {rapport > 0:
     She sends a card. Her brother has been seen, and so has his blood pressure. # outcome: referred
 - else:

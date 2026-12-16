@@ -13,3 +13,8 @@ refs: [rps-prescribing-framework]   # ids from content/refs.yaml
 est_minutes: 5
 speakers:                # for `# speaker: <id>` tags: id → the name shown
   patient: Mrs Hale
+patient:                 # shown on reports. Fictional; NHS numbers must be 999 test numbers
+  name: Jean Hale
+  age: 68
+  sex: F
+  nhs: 999 000 0018

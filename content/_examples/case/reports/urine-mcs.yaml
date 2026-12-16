@@ -1,0 +1,21 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Microbiology: specimen, microscopy, organisms with sensitivities (S, I or R), and the lab's comment.
+kind: micro
+title: Urine culture
+taken: Wed 14:20
+from: hospital
+specimen: Mid-stream urine
+microscopy:
+  White cells: ">100 ×10⁶/L"
+  Red cells: "10–100 ×10⁶/L"
+  Epithelial cells: Scanty
+organisms:
+  - name: Escherichia coli
+    count: ">10⁸ CFU/L"
+    sensitivities:
+      Nitrofurantoin: S
+      Trimethoprim: R
+      Amoxicillin: R
+      Cefalexin: S
+      Pivmecillinam: S
+comment: Significant growth of a single organism.
