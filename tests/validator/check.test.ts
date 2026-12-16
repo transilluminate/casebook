@@ -16,21 +16,21 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, 'It has said this since March. # quip', 'It has said this since March. # sparkle: yes');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: 13 });
+    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: 16 });
     expect(p!.fix).toContain('pnpm tags');
   });
 
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 39 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 47 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 34 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 39 });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -47,8 +47,45 @@ describe('pnpm check', () => {
 
   it('rejects a why or pearl tag whose file does not exist', () => {
     const s = sandbox();
-    s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# why: vinegar-chemistry\n# pearl: descaling\n# outcome: partial');
+    s.edit(`${DEMO}/case.ink`, 'since March. # quip', 'since March. # why: vinegar-chemistry');
+    s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# pearl: descaling\n# outcome: partial');
     expect(codes(s.check())).toEqual(['missing-aside', 'missing-pearl']);
+  });
+
+  it('rejects a speaker the case does not declare', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# speaker: colleague', '# speaker: colleage');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'unknown-speaker', file: `${DEMO}/case.ink`, line: 18 });
+    expect(p!.fix).toContain('speakers:');
+  });
+
+  it('rejects a scope tag outside the choice brackets, where Ink would not attach it to the choice', () => {
+    const s = sandbox();
+    s.edit(
+      `${DEMO}/case.ink`,
+      '* [Log a job with Estates # scope: refer] -> estates',
+      '* [Log a job with Estates] # scope: refer\n    -> estates',
+    );
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'tag-placement', line: 22 });
+    expect(p!.fix).toContain('[Refer to the GP # scope: refer]');
+  });
+
+  it('rejects a why tag on a line of its own, which Ink would attach to the next line', () => {
+    const s = sandbox();
+    s.edit(
+      `${DEMO}/case.ink`,
+      '“If DESCALE appears, do not use. Contact Estates.” # why: whose-job',
+      '“If DESCALE appears, do not use. Contact Estates.”\n# why: whose-job',
+    );
+    expect(s.check().errors).toMatchObject([{ code: 'tag-placement', line: 37 }]);
+  });
+
+  it('requires a refer route in every case that is beyond draft', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, /# scope: refer/g, '');
+    expect(codes(s.check())).toEqual(['no-refer-route']);
   });
 
   it('rejects a published pathway that lists a case which is not published', () => {

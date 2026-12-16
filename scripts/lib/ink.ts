@@ -2,6 +2,8 @@
 import { Compiler } from 'inkjs/compiler/Compiler';
 import { CompilerOptions } from 'inkjs/compiler/CompilerOptions';
 import { JsonFileHandler } from 'inkjs/compiler/FileHandler/JsonFileHandler';
+import type { StoryMap } from '../../engine/src/manifest.ts';
+import { parseTag, type Outcome } from '../../engine/src/tags.ts';
 
 export interface InkMessage {
   line: number | undefined;
@@ -28,7 +30,7 @@ export function compileInk(source: string, filename: string): CompiledInk {
   const options = new CompilerOptions(
     filename,
     [],
-    false,
+    true, // count visits to every knot, so the branch map knows where the learner has been
     (message: string, type: number) => {
       // ErrorType: 0 author (TODO), 1 warning, 2 error
       if (type === 2) errors.push(parseMessage(message));
@@ -126,4 +128,88 @@ export function lineOfKnot(source: string, name: string): number | undefined {
   const re = new RegExp(`^\\s*={2,}\\s*(function\\s+)?${name}\\b`);
   const i = source.split('\n').findIndex((line) => re.test(line));
   return i === -1 ? undefined : i + 1;
+}
+
+/** `assess_stroke_risk` → `Assess stroke risk` */
+export function humanise(name: string): string {
+  const words = name.replace(/[_-]+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * The knots of a story and the diverts between them, for the branch map.
+ * Functions (`=== function name ===`, or anything called as `name()`) are left out: they are not places in the story.
+ */
+export function storyMap(json: Json, source = ''): StoryMap {
+  const root = (json as { root?: Json[] }).root;
+  if (!Array.isArray(root)) return { start: null, nodes: [], edges: [] };
+  const named = (root[root.length - 1] ?? {}) as Record<string, Json>;
+  const knots = knotNames(json);
+  const knotSet = new Set(knots);
+
+  const functions = new Set<string>([...source.matchAll(/^\s*={2,}\s*function\s+(\w+)/gm)].map((m) => m[1]!));
+  walk(json, (node) => {
+    const target = node && typeof node === 'object' && !Array.isArray(node) ? (node as Record<string, Json>)['f()'] : null;
+    if (typeof target === 'string') functions.add(target.split('.')[0]!);
+  });
+
+  const targetsIn = (container: Json): string[] => {
+    const out: string[] = [];
+    walk(container, (node) => {
+      if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+      const o = node as Record<string, Json>;
+      if (o['var'] === true) return;
+      for (const key of ['->', '->t->', '^->']) {
+        const target = o[key];
+        if (typeof target === 'string' && !target.startsWith('.')) {
+          const knot = target.split('.')[0]!;
+          if (knotSet.has(knot) && !functions.has(knot) && !out.includes(knot)) out.push(knot);
+        }
+      }
+    });
+    return out;
+  };
+
+  const places = knots.filter((k) => !functions.has(k));
+  const edges: [string, string][] = [];
+  const nodes = places.map((id) => {
+    for (const to of targetsIn(named[id])) if (to !== id) edges.push([id, to]);
+    const outcomes: Outcome[] = [];
+    for (const tag of collectTags(named[id])) {
+      const parsed = parseTag(tag.text);
+      if (parsed.ok && parsed.tag.name === 'outcome' && !outcomes.includes(parsed.tag.arg as Outcome)) {
+        outcomes.push(parsed.tag.arg as Outcome);
+      }
+    }
+    return { id, label: humanise(id), outcomes };
+  });
+  const start = targetsIn(root.slice(0, -1))[0] ?? places[0] ?? null;
+  return { start, nodes, edges };
+}
+
+/** Stage names from `# stage:` tags, in source order, each once. */
+export function stagesOf(source: string): string[] {
+  const stages: string[] = [];
+  for (const m of source.matchAll(/#\s*stage\s*:\s*([^#\n]*?)\s*(?=#|\/\/|$)/gm)) {
+    if (m[1] && !stages.includes(m[1])) stages.push(m[1]);
+  }
+  return stages;
+}
+
+/** Text before the first `#` on a source line (ignoring `//` comments), i.e. what the tag is attached to. */
+export function tagContext(line: string): {
+  content: string;
+  isChoice: boolean;
+  hasBrackets: boolean;
+  inBrackets: boolean;
+  tagIndex: number;
+} {
+  const code = line.replace(/\/\/.*$/, '');
+  const tagIndex = code.indexOf('#');
+  const content = (tagIndex === -1 ? code : code.slice(0, tagIndex)).trim();
+  const isChoice = /^[*+]/.test(content.replace(/^-\s*/, '').trim());
+  const open = code.indexOf('[');
+  const close = code.indexOf(']');
+  const inBrackets = open !== -1 && open < tagIndex && (close === -1 || close > tagIndex);
+  return { content, isChoice, hasBrackets: open !== -1, inBrackets, tagIndex };
 }

@@ -92,3 +92,13 @@
     --duration: 0ms;
   }
 }
+
+/* Reader settings (engine/src/settings.ts) override the device. */
+:root[data-motion='reduce'] {
+  --duration: 0ms;
+}
+:root[data-spacing='wide'] {
+  --leading: 1.9;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}

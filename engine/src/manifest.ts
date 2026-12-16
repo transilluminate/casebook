@@ -1,5 +1,5 @@
 /** The JSON contract between the build (scripts/lib/build-content.ts) and the player. */
-import type { Tier } from './tags.ts';
+import type { Outcome, Tier } from './tags.ts';
 
 export type CaseStatus = 'draft' | 'review' | 'published';
 
@@ -32,6 +32,43 @@ export interface CaseFile {
   status: CaseStatus;
   /** Compiled Ink JSON. */
   ink: unknown;
+  /** Speaker id → display name, from case.yaml. */
+  speakers: Record<string, string>;
+  /** Only the asides, pearls and references this case uses, so nothing unused is deployed. */
+  asides: Record<string, Aside>;
+  pearls: Record<string, Pearl>;
+  refs: Record<string, Ref>;
+  /** The case's own references, from case.yaml. */
+  caseRefs: string[];
+  /** Stage names in story order, from `# stage:` tags. */
+  stages: string[];
+  map: StoryMap;
+}
+
+export interface Aside {
+  title: string;
+  /** Rendered from Markdown at build time; raw HTML in the source is escaped. */
+  html: string;
+  refs: string[];
+}
+
+export interface Pearl {
+  title: string;
+  fact: string;
+  flavour?: string | undefined;
+  refs: string[];
+}
+
+export interface Ref {
+  title: string;
+  url: string;
+}
+
+/** The story's knots and the diverts between them, for the branch map. */
+export interface StoryMap {
+  start: string | null;
+  nodes: { id: string; label: string; outcomes: Outcome[] }[];
+  edges: [from: string, to: string][];
 }
 
 export interface SiteIndex {

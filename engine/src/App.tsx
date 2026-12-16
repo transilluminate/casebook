@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteIndex } from './manifest.ts';
 import { Footer } from './Footer.tsx';
-import { Player } from './Player.tsx';
+import { Player } from './player/Player.tsx';
 import { BASE, getJson, route } from './route.ts';
 
 export function App() {
@@ -74,14 +74,25 @@ function Accessibility() {
     <Page title="Accessibility">
       <p>
         Casebook aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. Every case can be played with a
-        keyboard alone (number keys 1 to 9 pick a choice) and with a screen reader. There are no time limits unless you switch one
-        on.
+        keyboard alone and with a screen reader. There are no time limits.
+      </p>
+      <h2>Keyboard</h2>
+      <ul>
+        <li>Number keys 1 to 9 pick a choice.</li>
+        <li>R undoes your last choice, when rewind is open.</li>
+        <li>M opens the map of the case. Escape closes it.</li>
+      </ul>
+      <p>These single-key shortcuts can be switched off in Settings.</p>
+      <h2>Reader settings</h2>
+      <p>
+        Settings, in every case, change the text size, line spacing, colours (light or dark) and motion, and can hide flavour text
+        and jokes (straight mode). They are remembered on your device where your browser allows it. Nothing is sent anywhere.
       </p>
       <h2>Known issues</h2>
-      <p>
-        This is an early proof of concept. Reader settings (text size, line spacing, reduced motion) are not built yet; your
-        browser's own zoom works at up to 200%. We have not yet tested with NVDA or VoiceOver.
-      </p>
+      <ul>
+        <li>We have not yet tested with NVDA or VoiceOver. Automated checks (axe) pass on every page.</li>
+        <li>On a narrow screen the map of the case scrolls sideways. The same map is available as a list.</li>
+      </ul>
       <h2>Tell us about a problem</h2>
       <p>If something does not work for you, tell your module team, who will pass it on.</p>
     </Page>

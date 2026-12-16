@@ -15,8 +15,8 @@ export type Outcome = (typeof OUTCOMES)[number];
 /** What a tag's argument looks like. */
 export type ArgKind =
   | { kind: 'none' }
-  /** A kebab-case id, e.g. `nice-ng196`. `resolves` names the content it must exist in. */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' }
+  /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -24,75 +24,104 @@ export type ArgKind =
   /** `name value; name value`, e.g. `HR 118 irregular; BP 146/88`. */
   | { kind: 'pairs' };
 
+/**
+ * Where the tag must be written. Ink attaches a tag on its own line to the *next* line of text,
+ * so tags that belong to one particular line must sit at the end of it.
+ * - `any`: on its own line (applies to the next line) or at the end of a line.
+ * - `line-end`: at the end of the line it belongs to.
+ * - `choice`: inside a choice's square brackets, e.g. `* [Refer to the GP # scope: refer]`.
+ */
+export type Placement = 'any' | 'line-end' | 'choice';
+
 export interface TagSpec {
   arg: ArgKind;
+  placement: Placement;
   description: string;
   example: string;
 }
 
 export const TAGS = {
   speaker: {
-    arg: { kind: 'id' },
-    description: 'Attributes the line to a speaker (patient, relative, colleague, you).',
+    arg: { kind: 'id', resolves: 'speaker' },
+    placement: 'any',
+    description: "Attributes the line to a speaker declared under speakers: in the case's case.yaml.",
     example: '# speaker: patient',
   },
   obs: {
     arg: { kind: 'pairs' },
+    placement: 'any',
     description: 'Updates the observations in the side rail.',
     example: '# obs: HR 118 irregular; BP 146/88',
   },
   labs: {
     arg: { kind: 'pairs' },
+    placement: 'any',
     description: 'Updates the lab panel; repeated values show as a trend.',
     example: '# labs: creatinine 142; weight 58',
   },
   chart: {
     arg: { kind: 'id' },
+    placement: 'any',
     description: "Shows a drug chart or medicines list from the case's assets folder.",
     example: '# chart: drug-chart-01',
   },
   widget: {
     arg: { kind: 'id' },
+    placement: 'any',
     description: 'Shows an interactive widget; its result is written back to an Ink variable.',
     example: '# widget: crcl',
   },
   why: {
     arg: { kind: 'id', resolves: 'aside' },
-    description: 'Adds a "Why?" button that opens an aside from content/asides/.',
-    example: '# why: virchow',
+    placement: 'line-end',
+    description: 'Adds a "Why?" button, after this line, that opens an aside from content/asides/.',
+    example: 'Her CrCl is 34 mL/min. # why: crcl-not-egfr',
   },
   pearl: {
     arg: { kind: 'id', resolves: 'pearl' },
+    placement: 'any',
     description: 'Awards a pearl card from content/pearls/.',
     example: '# pearl: cg-actual-weight',
   },
   scope: {
     arg: { kind: 'enum', values: ['refer'] },
+    placement: 'choice',
     description: 'Marks a choice as a scope-of-practice decision. Never punish it.',
-    example: '# scope: refer',
+    example: '* [Refer to the GP # scope: refer]',
   },
   timeskip: {
     arg: { kind: 'text' },
-    description: 'Shows an interstitial, e.g. "Three months later…".',
-    example: '# timeskip: 3 months',
+    placement: 'any',
+    description: 'Shows an interstitial before the line, written as it should read.',
+    example: '# timeskip: Three months later',
   },
   outcome: {
     arg: { kind: 'enum', values: OUTCOMES },
+    placement: 'any',
     description: 'Marks an ending and its type.',
     example: '# outcome: referred',
   },
   ref: {
     arg: { kind: 'id', resolves: 'ref' },
-    description: 'Adds a citation chip from content/refs.yaml.',
-    example: '# ref: nice-ng196',
+    placement: 'line-end',
+    description: 'Adds a citation chip, after this line, from content/refs.yaml.',
+    example: 'Age alone is not a reason to withhold anticoagulation. # ref: nice-ng196',
   },
   tier: {
     arg: { kind: 'enum', values: TIERS },
+    placement: 'any',
     description: 'Shows this line only at or above the given tier.',
     example: '# tier: advanced',
   },
+  stage: {
+    arg: { kind: 'text' },
+    placement: 'any',
+    description: 'Starts a stage of the case: a heading in the story and a step in the progress strip.',
+    example: '# stage: Prescribing',
+  },
   quip: {
     arg: { kind: 'none' },
+    placement: 'any',
     description: 'Flavour text; hidden in straight mode.',
     example: '# quip',
   },

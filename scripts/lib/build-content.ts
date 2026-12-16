@@ -10,7 +10,10 @@ import {
   type PathwayManifest,
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
+import { micromark } from 'micromark';
+import { parseTag } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
+import { collectTags, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
   /** Local preview of everything, watermarked. Never used for a deploy. */
@@ -50,8 +53,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   const emitCase = (c: LoadedCase) => {
     if (!deployable(c) || !c.meta || !c.ink.json || deployed.has(c.id)) return;
     deployed.add(c.id);
-    const file: CaseFile = { schema: 1, id: c.id, title: c.meta.title, status: c.meta.status, ink: c.ink.json };
-    files.set(casePath(c.id), json(file));
+    files.set(casePath(c.id), json(caseFile(content, c)));
   };
 
   const index: SiteIndex = { schema: 1, pathways: [] };
@@ -81,9 +83,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   if (drafts) {
     const all = content.cases.filter((c) => c.meta && c.ink.json);
     all.forEach((c) => {
-      if (c.isExample) {
-        files.set(casePath(c.id), json({ schema: 1, id: c.id, title: c.meta!.title, status: c.meta!.status, ink: c.ink.json }));
-      } else emitCase(c);
+      if (c.isExample) files.set(casePath(c.id), json(caseFile(content, c)));
+      else emitCase(c);
     });
     emitPathway(ALL_CASES.course, ALL_CASES.topic, {
       title: 'All cases (drafts preview)',
@@ -106,4 +107,50 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     .map((c) => ({ id: c.id, title: c.meta?.title ?? c.id }));
 
   return { files, pages, redirects, withheld };
+}
+
+/** One case, bundled with only the asides, pearls and references it uses. */
+export function caseFile(content: Content, c: LoadedCase): CaseFile {
+  const meta = c.meta!;
+  const file: CaseFile = {
+    schema: 1,
+    id: c.id,
+    title: meta.title,
+    status: meta.status,
+    ink: c.ink.json,
+    speakers: meta.speakers,
+    asides: {},
+    pearls: {},
+    refs: {},
+    caseRefs: meta.refs,
+    stages: stagesOf(c.inkSource),
+    map: storyMap(c.ink.json, c.inkSource),
+  };
+  const addRef = (id: string) => {
+    const ref = content.refs[id];
+    if (ref) file.refs[id] = { title: ref.title, url: ref.url };
+  };
+  meta.refs.forEach(addRef);
+  for (const tag of collectTags(c.ink.json)) {
+    const parsed = parseTag(tag.text);
+    if (!parsed.ok || !parsed.tag.arg) continue;
+    const { name, arg } = parsed.tag;
+    if (name === 'ref') addRef(arg);
+    if (name === 'why') {
+      const aside = content.asides.get(arg);
+      if (aside) {
+        // micromark escapes raw HTML by default, so an aside cannot inject markup.
+        file.asides[arg] = { title: aside.title, html: micromark(aside.body), refs: aside.refs };
+        aside.refs.forEach(addRef);
+      }
+    }
+    if (name === 'pearl') {
+      const pearl = content.pearls.get(arg);
+      if (pearl) {
+        file.pearls[arg] = { title: pearl.title, fact: pearl.fact, flavour: pearl.flavour, refs: pearl.refs };
+        pearl.refs.forEach(addRef);
+      }
+    }
+  }
+  return file;
 }

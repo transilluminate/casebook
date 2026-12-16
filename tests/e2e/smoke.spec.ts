@@ -1,25 +1,6 @@
 /** End to end, against the production build. */
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-
-const PATHWAY = 'v1/demo/hello/';
-
-async function expectNoAxeViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-}
-
-/** Every request must stay on the site's own origin: no CDNs, fonts, analytics or trackers. */
-function trackOrigins(page: Page) {
-  const offsite: string[] = [];
-  page.on('request', (req) => {
-    const url = new URL(req.url());
-    if (!['http://localhost:4173', 'null'].includes(url.origin) && !url.protocol.startsWith('data')) offsite.push(req.url());
-  });
-  return offsite;
-}
+import { expect, test } from '@playwright/test';
+import { PATHWAY, expectNoAxeViolations, passage, trackOrigins } from './helpers.ts';
 
 test('the home page lists the published pathway', async ({ page }) => {
   const offsite = trackOrigins(page);
@@ -40,14 +21,15 @@ for (const scheme of ['light', 'dark'] as const) {
 
     await page.keyboard.press('2'); // read the instructions
     await expect(page.getByText('Someone has written “LIES”')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Part 2' })).toBeFocused();
+    await expect(passage(page, 2)).toBeFocused();
     await page.keyboard.press('1'); // log a job with Estates
     await expect(page.getByText('End of case')).toBeVisible();
     await expect(page.getByText('You chose: Do as the instructions say')).toBeAttached();
     await expectNoAxeViolations(page);
 
     await page.getByRole('button', { name: 'Play again' }).press('Enter');
-    await expect(page.getByRole('region', { name: 'Part 2' })).toHaveCount(0);
+    await expect(passage(page, 2)).toHaveCount(0);
+    await expect(passage(page, 1)).toBeFocused();
     expect(offsite).toEqual([]);
   });
 }

@@ -26,4 +26,23 @@ describe('build gate', () => {
     expect(files.has('cases/decaf.json')).toBe(true);
     expect(files.has('v1/drafts/all-cases/manifest.json')).toBe(true);
   });
+
+  it('bundles only the asides, pearls and references a case uses', () => {
+    const s = sandbox();
+    s.write('content/asides/unused.md', '---\ntitle: Nobody cites me\nrefs: []\n---\n\nUNUSED-ASIDE\n');
+    const { files } = build(s.root, '2027-01-01');
+    const file = JSON.parse(files.get('cases/coffee-machine.json')!);
+    expect(Object.keys(file.asides)).toEqual(['whose-job']);
+    expect(Object.keys(file.pearls)).toEqual(['proper-channel']);
+    expect(file.stages).toEqual(['Assessment', 'Outcome', 'Debrief']);
+    expect([...files.values()].join()).not.toContain('UNUSED-ASIDE');
+  });
+
+  it('escapes raw HTML in an aside, so content cannot inject markup', () => {
+    const s = sandbox();
+    s.edit('content/asides/whose-job.md', 'A quick fix', '<img src=x onerror=alert(1)> A quick fix');
+    const file = JSON.parse(build(s.root, '2027-01-01').files.get('cases/coffee-machine.json')!);
+    expect(file.asides['whose-job'].html).toContain('&lt;img');
+    expect(file.asides['whose-job'].html).not.toContain('<img');
+  });
 });
