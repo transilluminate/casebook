@@ -237,10 +237,13 @@ test('a tank settles where dose and clearance balance, and the learner can try i
   const status = figure.locator('.visual__status');
   await expect(status).toContainText('DESCALE');
   await expectNoAxeViolations(page);
+  const height = (await figure.boundingBox())!.height;
+  await expect(figure.getByRole('button', { name: 'Reset' })).toBeHidden();
 
   await figure.getByRole('slider', { name: 'Descaling' }).fill('2');
   await figure.getByRole('slider', { name: 'Hard water' }).fill('0.4');
   await expect(status).toContainText('Clean');
+  expect((await figure.boundingBox())!.height).toBe(height); // Reset appearing must not resize the figure
   await figure.getByRole('button', { name: 'Reset' }).click();
   await expect(status).toContainText('DESCALE');
 });

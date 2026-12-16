@@ -770,9 +770,9 @@ h2 {
   width: 100%;
   accent-color: var(--accent);
 }
-.visual__reset {
-  grid-column: 2;
-  justify-self: start;
+.visual__status {
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* Reports: a slip of paper in the story that unrolls into a results printout. */

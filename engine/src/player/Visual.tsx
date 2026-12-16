@@ -276,13 +276,28 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
         </text>
       </svg>
       <figcaption class="visual__caption">{step.caption}</figcaption>
-      <p class="visual__status" aria-live="polite">
-        <span class={`visual__band visual__band--${band}`}>{tank.bands[band]}</span>
-        <span class="visually-hidden">
-          {' '}
-          {tank.in}: {pct(inflow)}. {tank.out}: {pct(outflow)}.
-        </span>
-      </p>
+      <div class="visual__status">
+        <p aria-live="polite">
+          <span class={`visual__band visual__band--${band}`}>{tank.bands[band]}</span>
+          <span class="visually-hidden">
+            {' '}
+            {tank.in}: {pct(inflow)}. {tank.out}: {pct(outflow)}.
+          </span>
+        </p>
+        {/* Always laid out, only shown once something has moved, so the figure never changes size. */}
+        <button
+          type="button"
+          class="link-button visual__reset"
+          style={{ visibility: changed ? 'visible' : 'hidden' }}
+          onClick={() => {
+            setIn(step.in);
+            setOut(step.out);
+          }}
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          Reset
+        </button>
+      </div>
       <div class="visual__sliders">
         <label for={`${ids}-in`}>{tank.in}</label>
         <input
@@ -306,19 +321,6 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
           aria-valuetext={pct(outflow)}
           onInput={(e) => setOut(Number(e.currentTarget.value))}
         />
-        {changed && (
-          <button
-            type="button"
-            class="link-button visual__reset"
-            onClick={() => {
-              setIn(step.in);
-              setOut(step.out);
-            }}
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            Reset
-          </button>
-        )}
       </div>
     </>
   );
