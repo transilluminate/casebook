@@ -1,0 +1,22 @@
+# Demo visual: non-clinical. A pathway: boxes, arrows, and something blocking one of them.
+kind: pathway
+title: How the machine makes coffee
+nodes:
+  water: Cold water
+  heater: Heater
+  hot: Hot water
+  pump: Pump
+  coffee: Coffee
+edges:
+  - water -> heater
+  - heater -> hot
+  - hot -> pump: 9 bar
+  - pump -> coffee
+steps:
+  working:
+    caption: Water is heated, then pumped through the grounds.
+  scaled:
+    caption: Limescale coats the heater. Everything after it suffers.
+    block:
+      Limescale: heater -> hot
+    focus: [heater]

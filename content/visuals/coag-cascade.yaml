@@ -1,0 +1,39 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A pathway, revealed step by step. Copy this to make another: nodes, arrows, then steps in story order.
+kind: pathway
+title: How a clot forms, and where anticoagulants act
+nodes:
+  vit-k: Vitamin K
+  liver: Liver makes clotting factors
+  factors: Clotting factors
+  xa: Factor Xa
+  thrombin: Thrombin
+  clot: Clot
+edges:
+  - vit-k -> liver
+  - liver -> factors
+  - factors -> xa
+  - xa -> thrombin
+  - thrombin -> clot
+steps:
+  start:
+    caption: Vitamin K helps the liver make clotting factors.
+    show: [vit-k, liver, factors]
+  chain:
+    caption: Those factors drive a chain that ends in a clot. Each step needs the one before it.
+    show: [xa, thrombin, clot]
+  warfarin:
+    caption: Warfarin works upstream. It stops vitamin K being recycled, so the liver makes fewer working factors. That takes days, and every later step slows.
+    block:
+      Warfarin: vit-k -> liver
+    focus: [vit-k]
+  doac:
+    caption: Apixaban, edoxaban and rivaroxaban work downstream. They block factor Xa directly, within hours.
+    block:
+      Apixaban: xa -> thrombin
+    focus: [xa]
+  dabigatran:
+    caption: Dabigatran blocks the last step, thrombin, directly.
+    block:
+      Dabigatran: thrombin -> clot
+    focus: [thrombin]

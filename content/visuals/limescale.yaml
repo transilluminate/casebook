@@ -1,0 +1,15 @@
+# Demo visual: non-clinical. A tank: what comes in, what goes out, and where the level settles.
+kind: tank
+title: Why it keeps happening
+in: Hard water
+out: Descaling
+bands: [Clean, A little, DESCALE]
+steps:
+  neglected:
+    caption: Hard water brings scale in faster than anything takes it out.
+    in: 1.2
+    out: 0.4
+  serviced:
+    caption: A filter lets less in, and a regular descale takes more out.
+    in: 0.6
+    out: 1

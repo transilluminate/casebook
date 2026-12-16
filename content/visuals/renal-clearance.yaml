@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A tank: the tap is the dose, the drain is how fast the body clears the drug. Copy it for any cleared drug.
+kind: tank
+title: Why kidney function matters
+in: Dose
+out: Kidneys
+bands: [Too little, Works, Too much]
+steps:
+  usual:
+    caption: The dose going in matches what the kidneys clear, so the level settles where the drug works.
+    in: 1
+    out: 1
+  aki:
+    caption: The kidneys clear less, so the same dose builds up into the zone where harm is more likely.
+    in: 1
+    out: 0.45
+  matched:
+    caption: A dose matched to what the kidneys can clear brings the level back to where it works.
+    in: 0.5
+    out: 0.45

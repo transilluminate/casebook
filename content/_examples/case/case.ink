@@ -17,7 +17,8 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 }
 # obs: HR 72 regular; BP 128/76
 # labs: eGFR 74; potassium 4.2
-Mrs Hale has come for her own blood pressure review. It has gone well. Her bloods are back. # report: bloods
+Mrs Hale has come for her own blood pressure review. It has gone well: ramipril is doing its job. # visual: raas ace-inhibitor
+Her bloods are back. # report: bloods
 Her ECG is on file too. # report: ecg
 # speaker: patient
 “Before you go, can you change the dose of my brother’s tablets? He’s in the car.”

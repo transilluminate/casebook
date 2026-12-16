@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A short anticoagulation case to show the visual building blocks in context: written by Claude, for the clinical lead to rework.
+id: doac-kidneys
+title: A bad week on apixaban
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: []
+competencies: []
+refs: []
+est_minutes: 4
+speakers:
+  daughter: His daughter
+patient:
+  name: Derek Hollis
+  age: 81
+  sex: M
+  nhs: 999 000 0026

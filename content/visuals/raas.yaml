@@ -1,0 +1,25 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+kind: pathway
+title: How blood pressure is raised, and where an ACE inhibitor acts
+nodes:
+  angiotensinogen: Angiotensinogen
+  ang1: Angiotensin I
+  ang2: Angiotensin II
+  vessels: Blood vessels narrow
+  aldosterone: Aldosterone holds on to salt and water
+  bp: Blood pressure rises
+edges:
+  - angiotensinogen -> ang1: renin
+  - ang1 -> ang2: ACE
+  - ang2 -> vessels
+  - ang2 -> aldosterone
+  - vessels -> bp
+  - aldosterone -> bp
+steps:
+  raas:
+    caption: Angiotensin II raises blood pressure two ways at once.
+  ace-inhibitor:
+    caption: An ACE inhibitor such as ramipril blocks the step that makes angiotensin II, so both routes ease off.
+    block:
+      Ramipril: ang1 -> ang2
+    focus: [ang2]

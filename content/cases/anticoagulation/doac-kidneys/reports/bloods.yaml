@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+kind: results
+title: Bloods
+taken: Thu 10:20
+from: practice
+was_taken: Last month
+sections:
+  Urea and electrolytes:
+    sodium: { value: 134, was: 139 }
+    potassium: { value: 5.4, was: 4.3 }
+    urea: { value: 14.2, was: 6.1 }
+    creatinine: { value: 168, was: 92 }
+    egfr: { value: 33, was: 68 }
+  Full blood count:
+    hb: { value: 131, was: 134 }
+    platelets: 210

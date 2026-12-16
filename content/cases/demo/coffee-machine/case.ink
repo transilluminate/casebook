@@ -24,7 +24,7 @@ It has said this since March. # quip
 === press ===
 ~ presses += 1
 {presses == 1:
-    The machine hums with real conviction, then dispenses a teaspoon of hot water. # obs: Water 71 °C
+    The machine hums with real conviction, then dispenses a teaspoon of hot water. # obs: Water 71 °C # visual: brew scaled
 - else:
     You press it with the full authority of a registered professional. An amber light comes on, labelled SERVICE. Nobody has seen it before. # obs: Display SERVICE
 }
@@ -45,6 +45,7 @@ Clipped behind them is the last service check. # report: water-test
 # obs: Display SERVICE; Water 20 °C; Pressure 0 bar
 # labs: Limescale 0.4 mm
 The ward smells faintly of chips. The machine works for one cup, then not at all. Estates are now involved anyway, and would like a word about the vinegar. They swab the drip tray while they are here. # report: drip-tray
+The scale is already on its way back. # visual: limescale neglected
 # outcome: partial
 -> debrief
 
