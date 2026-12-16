@@ -4,7 +4,7 @@
  */
 import { Story } from 'inkjs';
 import { ExternalLink, RotateCcw } from 'lucide-preact';
-import { useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { Footer } from './Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest } from './manifest.ts';
 import { BASE, framed, getJson } from './route.ts';
@@ -201,8 +201,9 @@ function Case({
     moveFocus.current = false;
   }, [passages]);
 
-  // Number keys 1 to 9 pick a choice.
-  useEffect(() => {
+  // Number keys 1 to 9 pick a choice. Attached before first paint, so no early key press is lost;
+  // `choose` reads only refs, so one listener serves the whole case.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest('input, textarea, select')) return;
       const n = Number(e.key);
@@ -213,7 +214,7 @@ function Case({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, []);
 
   const ended = choices.length === 0;
 
