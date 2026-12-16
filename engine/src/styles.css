@@ -813,7 +813,11 @@ h2 {
 .slip__chevron {
   transition: transform var(--duration);
 }
+/* Open, the tab sits over the report's top edge (its background fills the dash gaps), so the two join. */
 .slip__toggle[aria-expanded='true'] {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   border-bottom-style: dashed;
@@ -833,7 +837,6 @@ h2 {
 }
 .slip .report {
   border: 1px solid var(--rule-strong);
-  border-top: 0;
 }
 .dialog .report {
   border-radius: var(--radius);
