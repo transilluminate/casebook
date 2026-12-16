@@ -7,8 +7,9 @@ import { BookmarkCheck, BookOpen, CircleCheck, CircleDashed, CircleHelp, Forward
 import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
-import type { Outcome, TagName } from '../tags.ts';
+import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { ReportSlip } from './Report.tsx';
+import { VisualFigure } from './Visual.tsx';
 
 export interface RenderContext {
   file: CaseFile;
@@ -60,6 +61,13 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   widget: { before: (id) => <p class="pending">The “{id}” widget will appear here once widgets are built.</p> },
   why: { after: (id, ctx) => <Why id={id} ctx={ctx} /> },
   pearl: { after: (id, ctx) => <PearlCard id={id} ctx={ctx} /> },
+  visual: {
+    after: (arg, { file }) => {
+      const { id, step } = parseVisualArg(arg);
+      const visual = file.visuals[id];
+      return visual ? <VisualFigure visual={visual} step={step} /> : null;
+    },
+  },
   report: {
     after: (id, { file }) => {
       const report = file.reports[id];

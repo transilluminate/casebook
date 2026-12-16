@@ -13,7 +13,7 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 ## Where things live
 
 - `content/_examples/`: canonical case, aside, pearl, pathway. **Copy these; don't write from scratch.**
-- `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs.yaml`, `content/ranges.yaml`, `content/roles.yaml`
+- `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs.yaml`, `content/ranges.yaml`, `content/visuals/` (pathway, tank), `content/roles.yaml`
 - `content/ids.yaml`: every published id, forever; renames are aliases
 - `pathways/<course>/<topic>.yaml` → served at `/casebook/v1/<course>/<topic>/`
 - `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/content.ts`: check rules

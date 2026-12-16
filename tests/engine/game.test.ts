@@ -52,6 +52,7 @@ function file(): CaseFile {
     map: storyMap(ink.json, SOURCE),
     patient: null,
     reports: {},
+    visuals: {},
   };
 }
 

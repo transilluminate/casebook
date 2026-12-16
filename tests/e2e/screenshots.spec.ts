@@ -47,6 +47,8 @@ const SHOTS: Shot[] = [
         .getByRole('button', { name: /Engineer/ })
         .click(),
   },
+  { name: 'visual-pathway', path: CASE, keys: ['1'] },
+  { name: 'visual-tank', path: CASE, keys: ['2', '2'] },
   { name: 'case-end', path: `${CASE}?role=paramedic`, keys: ['2', '1'] },
   { name: 'case-partial', path: CASE, keys: ['2', '2'] },
   { name: 'map', path: CASE, keys: ['2', '1', 'm'], dialog: true },

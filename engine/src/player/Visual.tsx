@@ -1,0 +1,325 @@
+/**
+ * Visual building blocks. Each kind has one job and always looks the same, so learners come to recognise them:
+ * - pathway: boxes and arrows; a drug blocks an arrow and everything downstream fades.
+ * - tank: a tap (dose) fills it, a drain (clearance) empties it; the level settles where they balance.
+ * The story picks the step; the learner can then play with it. Motion follows the reader's motion setting.
+ */
+import { RotateCcw } from 'lucide-preact';
+import { useId, useState } from 'preact/hooks';
+import type { PathwayStep, TankStep, Visual } from '../manifest.ts';
+
+type Pathway = Extract<Visual, { kind: 'pathway' }>;
+type Tank = Extract<Visual, { kind: 'tank' }>;
+
+export function VisualFigure({ visual, step }: { visual: Visual; step: string | null }) {
+  const s = visual.steps.find((x) => x.id === step) ?? visual.steps[0];
+  if (!s) return null;
+  return (
+    <figure class={`visual visual--${visual.kind}`}>
+      <p class="visual__title">{visual.title}</p>
+      {visual.kind === 'pathway' ? (
+        <PathwayView pathway={visual} step={s as PathwayStep} />
+      ) : (
+        <TankView tank={visual} step={s as TankStep} />
+      )}
+    </figure>
+  );
+}
+
+// ── Pathway ──────────────────────────────────────────────────────────────────
+
+const BOX_W = 152;
+const COL = 176;
+const LINE = 17;
+const PAD = 10;
+const GAP = 46;
+const WRAP = 18;
+
+/** Split a label into lines of at most WRAP characters, at spaces. */
+export function wrap(label: string): string[] {
+  const lines: string[] = [];
+  for (const word of label.split(' ')) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && (last + ' ' + word).length <= WRAP) lines[lines.length - 1] = last + ' ' + word;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+interface Box {
+  id: string;
+  label: string[];
+  x: number;
+  y: number;
+  h: number;
+}
+
+/** Rows by longest path from a root, so every arrow points down. Positions don't move between steps. */
+export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: number; height: number } {
+  const incoming = new Map<string, string[]>();
+  for (const e of p.edges) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
+  const depth = new Map<string, number>();
+  const depthOf = (id: string, seen = new Set<string>()): number => {
+    if (depth.has(id)) return depth.get(id)!;
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    const d = Math.max(-1, ...(incoming.get(id) ?? []).map((f) => depthOf(f, seen))) + 1;
+    depth.set(id, d);
+    return d;
+  };
+  const rows: string[][] = [];
+  for (const n of p.nodes) (rows[depthOf(n.id)] ??= []).push(n.id);
+  const label = new Map(p.nodes.map((n) => [n.id, wrap(n.label)]));
+  const width = Math.max(1, ...rows.map((r) => r?.length ?? 0)) * COL;
+  const boxes = new Map<string, Box>();
+  let y = 4;
+  for (const row of rows) {
+    if (!row) continue;
+    const h = Math.max(...row.map((id) => label.get(id)!.length)) * LINE + PAD * 2;
+    const offset = (width - row.length * COL) / 2;
+    row.forEach((id, i) => boxes.set(id, { id, label: label.get(id)!, x: offset + i * COL + COL / 2, y, h }));
+    y += h + GAP;
+  }
+  return { boxes, width, height: y - GAP + 4 };
+}
+
+/** Visible nodes that can't be reached from a visible root without crossing a blocked arrow. */
+export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>): Set<string> {
+  const hasIn = new Set(p.edges.filter((e) => visible.has(e.from)).map((e) => e.to));
+  const reached = new Set([...visible].filter((n) => !hasIn.has(n)));
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const e of p.edges) {
+      if (reached.has(e.from) && visible.has(e.to) && !reached.has(e.to) && !blocked.has(`${e.from}->${e.to}`)) {
+        reached.add(e.to);
+        grew = true;
+      }
+    }
+  }
+  return new Set([...visible].filter((n) => !reached.has(n)));
+}
+
+function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep }) {
+  const drugs = [...new Set(step.blocks.map((b) => b.drug))];
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const arrow = useId();
+  const { boxes, width, height } = layoutPathway(pathway);
+  const visible = new Set(step.visible);
+  const active = step.blocks.filter((b) => !off.has(b.drug));
+  const blocked = new Set(active.map((b) => `${b.from}->${b.to}`));
+  const faded = reduced(pathway, visible, blocked);
+  const label = new Map(pathway.nodes.map((n) => [n.id, n.label]));
+  const edges = pathway.edges.filter((e) => visible.has(e.from) && visible.has(e.to));
+
+  return (
+    <>
+      <svg class="pathway" viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: `${width}px` }} aria-hidden="true">
+        <defs>
+          <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" class="pathway__head" />
+          </marker>
+        </defs>
+        {edges.map((e) => {
+          const a = boxes.get(e.from)!;
+          const b = boxes.get(e.to)!;
+          const [x1, y1, x2, y2] = [a.x, a.y + a.h, b.x, b.y - 2];
+          const mid = (y1 + y2) / 2;
+          const isBlocked = blocked.has(`${e.from}->${e.to}`);
+          const isNew = step.added.includes(e.to) || step.added.includes(e.from);
+          const cls = ['pathway__edge', isBlocked || faded.has(e.from) ? 'pathway__edge--off' : '', isNew ? 'vis-in' : '']
+            .filter(Boolean)
+            .join(' ');
+          return (
+            <g key={`${e.from}-${e.to}`} class={cls}>
+              <path d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`} marker-end={`url(#${arrow})`} />
+              {e.label && (
+                <text x={(x1 + x2) / 2 + 8} y={mid + 4} class="pathway__edge-label">
+                  {e.label}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {pathway.nodes
+          .filter((n) => visible.has(n.id))
+          .map((n) => {
+            const b = boxes.get(n.id)!;
+            const cls = [
+              'pathway__node',
+              faded.has(n.id) ? 'pathway__node--faded' : '',
+              step.focus.includes(n.id) ? 'pathway__node--focus' : '',
+              step.added.includes(n.id) ? 'vis-in' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return (
+              <g key={n.id} class={cls}>
+                <rect x={b.x - BOX_W / 2} y={b.y} width={BOX_W} height={b.h} rx="6" />
+                {b.label.map((l, i) => (
+                  <text key={i} x={b.x} y={b.y + PAD + LINE * (i + 0.75) + (b.h - PAD * 2 - b.label.length * LINE) / 2}>
+                    {l}
+                  </text>
+                ))}
+              </g>
+            );
+          })}
+        {active.map((blk) => {
+          const a = boxes.get(blk.from);
+          const b = boxes.get(blk.to);
+          if (!a || !b || !visible.has(blk.from) || !visible.has(blk.to)) return null;
+          const [x, y] = [(a.x + b.x) / 2, (a.y + a.h + b.y) / 2];
+          return (
+            <g key={`${blk.drug}-${blk.from}`} class="pathway__block vis-in">
+              <line x1={x - 14} y1={y} x2={x + 14} y2={y} />
+              <text x={x + 20} y={y + 5}>
+                {blk.drug}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <p class="visually-hidden">
+        {edges.map((e) => `${label.get(e.from)} leads to ${label.get(e.to)}. `).join('')}
+        {active.map((b) => `${b.drug} blocks ${label.get(b.from)} to ${label.get(b.to)}. `).join('')}
+        {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
+      </p>
+      <figcaption class="visual__caption">{step.caption}</figcaption>
+      {drugs.length > 0 && (
+        <p class="visual__controls">
+          {drugs.map((d) => (
+            <button
+              key={d}
+              type="button"
+              class="visual__toggle"
+              aria-pressed={!off.has(d)}
+              onClick={() => {
+                const next = new Set(off);
+                if (next.has(d)) next.delete(d);
+                else next.add(d);
+                setOff(next);
+              }}
+            >
+              {d}: {off.has(d) ? 'off' : 'on'}
+            </button>
+          ))}
+        </p>
+      )}
+    </>
+  );
+}
+
+// ── Tank ─────────────────────────────────────────────────────────────────────
+
+const LOW = 0.35;
+const HIGH = 0.7;
+
+/** Where the level settles: tap over drain, with "usual" (1 and 1) in the middle of the working band. */
+export const tankLevel = (inflow: number, outflow: number) => Math.min(0.97, Math.max(0.03, (0.5 * inflow) / outflow));
+export const tankBand = (level: number): 0 | 1 | 2 => (level < LOW ? 0 : level > HIGH ? 2 : 1);
+
+function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
+  const [inflow, setIn] = useState(step.in);
+  const [outflow, setOut] = useState(step.out);
+  const ids = useId();
+  const level = tankLevel(inflow, outflow);
+  const band = tankBand(level);
+  const changed = inflow !== step.in || outflow !== step.out;
+  // Tank: x 70–230, y 40–220.
+  const [top, bottom, left, right] = [40, 220, 70, 230];
+  const h = bottom - top;
+  const surface = bottom - h * level;
+  const bandY = (f: number) => bottom - h * f;
+  const pct = (n: number) => `${Math.round(n * 100)}% of usual`;
+
+  return (
+    <>
+      <svg class="tank" viewBox="0 0 330 262" aria-hidden="true">
+        <text x="96" y="12" class="tank__label">
+          {tank.in}
+        </text>
+        <path class="tank__pipe" d="M10 20 H104 V34" />
+        {inflow > 0 && (
+          <rect class="tank__stream" x={104 - (2 + inflow * 3)} y={34} width={(2 + inflow * 3) * 2} height={surface - 34} />
+        )}
+        <rect class="tank__band tank__band--0" x={left} y={bandY(LOW)} width={right - left} height={h * LOW} />
+        <rect class="tank__band tank__band--1" x={left} y={bandY(HIGH)} width={right - left} height={h * (HIGH - LOW)} />
+        <rect class="tank__band tank__band--2" x={left} y={top} width={right - left} height={h * (1 - HIGH)} />
+        <rect class="tank__water" x={left} y={top} width={right - left} height={h} style={{ transform: `scaleY(${level})` }} />
+        <line class="tank__divider" x1={left} x2={right} y1={bandY(LOW)} y2={bandY(LOW)} />
+        <line class="tank__divider" x1={left} x2={right} y1={bandY(HIGH)} y2={bandY(HIGH)} />
+        <path class="tank__wall" d={`M${left} ${top} V${bottom} H${right} V${top}`} />
+        {tank.bands.map((name, i) => {
+          const [lo, hi] = [
+            [0, LOW],
+            [LOW, HIGH],
+            [HIGH, 1],
+          ][i]!;
+          return (
+            <text
+              key={name}
+              x={right + 8}
+              y={(bandY(lo!) + bandY(hi!)) / 2 + 5}
+              class={i === band ? 'tank__band-label tank__band-label--on' : 'tank__band-label'}
+            >
+              {name}
+            </text>
+          );
+        })}
+        <path
+          class="tank__pipe"
+          d={`M${right - 30} ${bottom} V${bottom + 22} H${right + 40}`}
+          style={{ strokeWidth: `${4 + outflow * 6}px` }}
+        />
+        <text x={right - 30} y={bottom + 40} class="tank__label">
+          {tank.out}
+        </text>
+      </svg>
+      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <p class="visual__status" aria-live="polite">
+        <span class={`visual__band visual__band--${band}`}>{tank.bands[band]}</span>
+        <span class="visually-hidden">
+          {' '}
+          {tank.in}: {pct(inflow)}. {tank.out}: {pct(outflow)}.
+        </span>
+      </p>
+      <div class="visual__sliders">
+        <label for={`${ids}-in`}>{tank.in}</label>
+        <input
+          id={`${ids}-in`}
+          type="range"
+          min="0"
+          max="2"
+          step="0.1"
+          value={inflow}
+          aria-valuetext={pct(inflow)}
+          onInput={(e) => setIn(Number(e.currentTarget.value))}
+        />
+        <label for={`${ids}-out`}>{tank.out}</label>
+        <input
+          id={`${ids}-out`}
+          type="range"
+          min="0.2"
+          max="2"
+          step="0.1"
+          value={outflow}
+          aria-valuetext={pct(outflow)}
+          onInput={(e) => setOut(Number(e.currentTarget.value))}
+        />
+        {changed && (
+          <button
+            type="button"
+            class="link-button visual__reset"
+            onClick={() => {
+              setIn(step.in);
+              setOut(step.out);
+            }}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            Reset
+          </button>
+        )}
+      </div>
+    </>
+  );
+}

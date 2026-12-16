@@ -11,7 +11,7 @@ import {
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
 import { micromark } from 'micromark';
-import { parseTag } from '../../engine/src/tags.ts';
+import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { collectTags, stagesOf, storyMap } from './ink.ts';
 
@@ -127,6 +127,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     map: storyMap(c.ink.json, c.inkSource),
     patient: meta.patient ?? null,
     reports: {},
+    visuals: {},
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];
@@ -152,6 +153,11 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
         file.pearls[arg] = { title: pearl.title, fact: pearl.fact, flavour: pearl.flavour, refs: pearl.refs };
         pearl.refs.forEach(addRef);
       }
+    }
+    if (name === 'visual') {
+      const { id } = parseVisualArg(arg);
+      const visual = content.visuals.get(id);
+      if (visual) file.visuals[id] = visual.visual;
     }
     if (name === 'report') {
       const report = c.reports.get(arg);

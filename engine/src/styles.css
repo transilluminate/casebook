@@ -573,6 +573,208 @@ h2 {
   margin-bottom: 0;
 }
 
+/* Visual building blocks: same shapes, same colours, same motion every time, so they become familiar. */
+.visual {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.visual p {
+  margin: 0;
+}
+.visual__title {
+  color: var(--ink-muted);
+  margin-bottom: var(--space-2) !important;
+}
+.visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.visual__caption {
+  margin-top: var(--space-3);
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+  line-height: var(--leading);
+}
+.visual__controls,
+.visual__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3) !important;
+}
+.visual__toggle {
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.visual__toggle[aria-pressed='true'] {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  font-weight: 700;
+}
+.vis-in {
+  animation: vis-in calc(var(--duration) * 5) ease-out both;
+}
+@keyframes vis-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pathway {
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.pathway__node rect {
+  fill: var(--paper-raised);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  transition:
+    opacity calc(var(--duration) * 4),
+    stroke calc(var(--duration) * 4);
+}
+.pathway__node text {
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.pathway__node--focus rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.pathway__node--faded {
+  opacity: 0.4;
+}
+.pathway__node--faded rect {
+  stroke-dasharray: 4 3;
+}
+.pathway__node,
+.pathway__edge {
+  transition: opacity calc(var(--duration) * 4);
+}
+.pathway__edge path {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.pathway__head {
+  fill: var(--ink-muted);
+}
+.pathway__edge--off {
+  opacity: 0.4;
+}
+.pathway__edge--off path {
+  stroke-dasharray: 4 3;
+}
+.pathway__edge-label {
+  fill: var(--ink-muted);
+  font-size: 12px;
+}
+.pathway__block line {
+  stroke: var(--danger);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pathway__block text {
+  fill: var(--danger);
+  font-weight: 700;
+}
+
+.tank {
+  max-width: 22rem;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.tank__label,
+.tank__band-label {
+  fill: var(--ink-muted);
+}
+.tank__band-label--on {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.tank__wall,
+.tank__pipe {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.tank__pipe {
+  stroke: var(--rule-strong);
+  stroke-width: 8;
+  transition: stroke-width calc(var(--duration) * 4);
+}
+.tank__band--0 {
+  fill: var(--paper-sunk);
+}
+.tank__band--1 {
+  fill: var(--paper-raised);
+}
+.tank__band--2 {
+  fill: var(--caution-bg);
+}
+.tank__divider {
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.tank__water {
+  fill: var(--accent);
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform calc(var(--duration) * 8) ease-in-out;
+}
+.tank__stream {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+.visual__band {
+  padding: 0 var(--space-3);
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.visual__band--0 {
+  color: var(--ink-muted);
+}
+.visual__band--1 {
+  color: var(--accent);
+}
+.visual__band--2 {
+  color: var(--caution);
+}
+.visual__sliders {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 16rem);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+}
+.visual__sliders input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.visual__reset {
+  grid-column: 2;
+  justify-self: start;
+}
+
 /* Reports: a slip of paper in the story that unrolls into a results printout. */
 .slip {
   flex-basis: auto;

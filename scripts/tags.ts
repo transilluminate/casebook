@@ -17,6 +17,8 @@ const describe = (a: ArgKind): string => {
         : 'kebab-case id';
     case 'enum':
       return a.values.join(' | ');
+    case 'visual':
+      return 'visual id from content/visuals/, then optionally a step id';
     case 'text':
       return 'free text';
     case 'pairs':

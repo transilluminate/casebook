@@ -22,7 +22,9 @@ export type ArgKind =
   /** Free text. */
   | { kind: 'text' }
   /** `name value; name value`, e.g. `HR 118 irregular; BP 146/88`. */
-  | { kind: 'pairs' };
+  | { kind: 'pairs' }
+  /** A visual's id, then optionally one of its step ids, e.g. `coag-cascade warfarin`. */
+  | { kind: 'visual' };
 
 /**
  * Where the tag must be written. Ink attaches a tag on its own line to the *next* line of text,
@@ -83,6 +85,13 @@ export const TAGS = {
     description:
       "Shows a report from the case's reports/ folder (bloods, urine dip, microbiology, ECG…) as a slip the learner unrolls.",
     example: 'Her bloods from last week are back. # report: bloods',
+  },
+  visual: {
+    arg: { kind: 'visual' },
+    placement: 'line-end',
+    description:
+      'Shows a visual building block from content/visuals/ (a pathway, a tank…) at one of its steps. Showing it again at a later step moves the story on.',
+    example: 'Warfarin works upstream. # visual: coag-cascade warfarin',
   },
   pearl: {
     arg: { kind: 'id', resolves: 'pearl' },
@@ -179,6 +188,11 @@ export function parseTag(raw: string): TagParseResult {
         return { ok: false, error: `write pairs as "name value; name value"` };
       }
       break;
+    case 'visual':
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*( [a-z0-9]+(-[a-z0-9]+)*)?$/.test(arg)) {
+        return { ok: false, error: `write a visual as "<visual id>" or "<visual id> <step id>"` };
+      }
+      break;
     case 'text':
       break;
   }
@@ -195,4 +209,10 @@ export function parsePairs(arg: string): { name: string; value: string }[] {
       const space = s.indexOf(' ');
       return space === -1 ? { name: s, value: '' } : { name: s.slice(0, space), value: s.slice(space + 1).trim() };
     });
+}
+
+/** `coag-cascade warfarin` → its id and step (null: the first step). */
+export function parseVisualArg(arg: string): { id: string; step: string | null } {
+  const [id, step] = arg.split(' ');
+  return { id: id!, step: step ?? null };
 }

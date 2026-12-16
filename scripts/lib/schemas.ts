@@ -201,3 +201,65 @@ export const reportSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 export type ReportYaml = z.infer<typeof reportSchema>;
+
+/** `from -> to`, or `from -> to: label`. */
+export const EDGE = /^\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*->\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*(?::\s*(.+?))?\s*$/;
+const edgeText = z.string().regex(EDGE, 'write an arrow as "from -> to" or "from -> to: label", using node ids');
+/** YAML reads `- a -> b: label` as a one-key map, so accept that too. */
+const edge = z.preprocess((v) => {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const entries = Object.entries(v);
+    if (entries.length === 1) return `${entries[0]![0]}: ${String(entries[0]![1])}`;
+  }
+  return v;
+}, edgeText);
+
+/**
+ * A visual building block in content/visuals/, shown with `# visual: <id> <step>`. Shared across cases,
+ * so learners meet the same pictures again and again.
+ */
+export const visualSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    /** Boxes and arrows, revealed step by step; a drug blocks an arrow and everything downstream fades. */
+    kind: z.literal('pathway'),
+    title: z.string().min(1),
+    /** Node id → the words in its box. Keep them short. */
+    nodes: z.record(id, z.string().min(1)),
+    edges: z.array(edge).min(1),
+    /** In story order. Each step is one state of the picture. */
+    steps: z.record(
+      id,
+      z.strictObject({
+        caption: z.string().min(1),
+        /** Nodes to add at this step. The first step shows every node if it lists none. Later steps keep what came before. */
+        show: z.array(id).optional(),
+        /** Drug name → the arrow(s) it blocks, e.g. Warfarin: "vit-k -> factors". Only for this step. */
+        block: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
+        /** Nodes to draw attention to at this step. */
+        focus: z.array(id).optional(),
+      }),
+    ),
+  }),
+  z.strictObject({
+    /** A tank: a tap fills it (dose), a drain empties it (clearance); the level settles where they balance. */
+    kind: z.literal('tank'),
+    title: z.string().min(1),
+    /** Label for the tap, e.g. Dose. */
+    in: z.string().min(1).default('Dose'),
+    /** Label for the drain, e.g. Kidneys. */
+    out: z.string().min(1).default('Clearance'),
+    /** The three zones, bottom to top. */
+    bands: z.tuple([z.string(), z.string(), z.string()]).default(['Too little', 'Works', 'Too much']),
+    steps: z.record(
+      id,
+      z.strictObject({
+        caption: z.string().min(1),
+        /** How far the tap is open: 1 is usual, 0.5 is half. */
+        in: z.number().min(0).max(2),
+        /** How wide the drain is: 1 is usual, 0.5 is half. */
+        out: z.number().min(0.1).max(2),
+      }),
+    ),
+  }),
+]);
+export type VisualYaml = z.infer<typeof visualSchema>;

@@ -4,7 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { TAGS, isTagName, parseTag, type ArgKind } from '../../engine/src/tags.ts';
+import { TAGS, isTagName, parseTag, parseVisualArg, type ArgKind } from '../../engine/src/tags.ts';
 import {
   collectTags,
   compileInk,
@@ -25,6 +25,7 @@ import {
   rangesSchema,
   refsSchema,
   reportSchema,
+  visualSchema,
   type RangesYaml,
   rolesSchema,
   type CaseYaml,
@@ -33,7 +34,8 @@ import {
 import type { z } from 'zod';
 import { parseYaml, splitFrontmatter } from './yaml.ts';
 import { resolveReport } from './reports.ts';
-import type { Report } from '../../engine/src/manifest.ts';
+import { resolveVisual } from './visuals.ts';
+import type { Report, Visual } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
 const REVIEW_WARNING_DAYS = 30;
@@ -81,6 +83,8 @@ export interface Content {
   pearls: Map<string, z.infer<typeof pearlSchema>>;
   refs: z.infer<typeof refsSchema>;
   ranges: RangesYaml;
+  /** Visual building blocks from content/visuals/, by id. */
+  visuals: Map<string, { file: string; visual: Visual }>;
   pathways: LoadedPathway[];
   roles: { id: string; label: string }[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
@@ -152,6 +156,27 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     pearl?.refs.forEach((r) => checkRef(r, file));
     if (pearl) pearls.set(basename(name, '.yaml'), pearl);
   }
+  const visuals = new Map<string, { file: string; visual: Visual }>();
+  for (const name of listFiles(join(root, 'content/visuals'), '.yaml')) {
+    const file = `content/visuals/${name}`;
+    const raw = parseYaml(root, file, visualSchema, problems, EXAMPLES.visual);
+    if (!raw) continue;
+    const resolved = resolveVisual(raw);
+    for (const p of resolved.problems) {
+      const lines = read(file).split('\n');
+      const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;
+      problems.error({
+        code: 'visual',
+        file,
+        line: at < 0 ? undefined : at + 1,
+        message: p.message,
+        fix: p.fix,
+        example: EXAMPLES.visual,
+      });
+    }
+    visuals.set(basename(name, '.yaml'), { file, visual: resolved.visual });
+  }
+
   if (existsSync(join(root, EXAMPLES.aside))) checkAside(EXAMPLES.aside);
   if (existsSync(join(root, EXAMPLES.pearl))) parseYaml(root, EXAMPLES.pearl, pearlSchema, problems, EXAMPLES.pearl);
 
@@ -341,6 +366,27 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
       const { name, arg } = parsed.tag;
       const spec: ArgKind = TAGS[name].arg;
+      if (spec.kind === 'visual' && arg) {
+        const v = parseVisualArg(arg);
+        const found = visuals.get(v.id);
+        if (!found) {
+          problems.error({
+            ...at,
+            code: 'missing-visual',
+            message: `visual "${v.id}" does not exist`,
+            fix: `use one of: ${[...visuals.keys()].join(', ')}, or add content/visuals/${v.id}.yaml by copying one of them`,
+            example: EXAMPLES.visual,
+          });
+        } else if (v.step && !found.visual.steps.some((s) => s.id === v.step)) {
+          problems.error({
+            ...at,
+            code: 'visual-step',
+            message: `visual "${v.id}" has no step "${v.step}"`,
+            fix: `use one of its steps: ${found.visual.steps.map((s) => s.id).join(', ')}`,
+            example: found.file,
+          });
+        }
+      }
       if (spec.kind === 'id' && spec.resolves && arg) {
         if (spec.resolves === 'ref') cite(arg);
         if (spec.resolves === 'report') {
@@ -657,7 +703,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, asides, pearls, refs, ranges, pathways, roles, aliases: ids.aliases },
+    content: { root, today, cases, asides, pearls, refs, ranges, visuals, pathways, roles, aliases: ids.aliases },
     problems,
   };
 }

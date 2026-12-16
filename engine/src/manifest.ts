@@ -47,7 +47,44 @@ export interface CaseFile {
   patient: Patient | null;
   /** Only the reports this case shows, with ranges and flags worked out at build time. */
   reports: Record<string, Report>;
+  /** Only the visual building blocks this case shows. */
+  visuals: Record<string, Visual>;
 }
+
+export interface PathwayStep {
+  id: string;
+  caption: string;
+  /** Every node visible at this step (earlier steps' too). */
+  visible: string[];
+  /** Nodes added at this step: these animate in. */
+  added: string[];
+  blocks: { drug: string; from: string; to: string }[];
+  focus: string[];
+}
+
+export interface TankStep {
+  id: string;
+  caption: string;
+  in: number;
+  out: number;
+}
+
+export type Visual =
+  | {
+      kind: 'pathway';
+      title: string;
+      nodes: { id: string; label: string }[];
+      edges: { from: string; to: string; label: string | null }[];
+      steps: PathwayStep[];
+    }
+  | {
+      kind: 'tank';
+      title: string;
+      in: string;
+      out: string;
+      bands: [string, string, string];
+      steps: TankStep[];
+    };
 
 export interface Patient {
   name: string;

@@ -213,3 +213,34 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
   await expect(dialog).toBeHidden();
   await expect(rail.getByRole('button', { name: /Last service check/ })).toBeFocused();
 });
+
+test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('1'); // press the button: limescale blocks the heater
+  const figure = passage(page, 2).getByRole('figure');
+  await expect(figure.getByText('Limescale coats the heater')).toBeVisible();
+  await expect(figure.getByText(/Limescale blocks Heater to Hot water\. Reduced: Hot water, Pump, Coffee\./)).toBeAttached();
+  await expectNoAxeViolations(page);
+
+  const toggle = figure.getByRole('button', { name: 'Limescale: on' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(figure.getByRole('button', { name: 'Limescale: off' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(figure.getByText(/Reduced:/)).toHaveCount(0);
+});
+
+test('a tank settles where dose and clearance balance, and the learner can try it', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('2');
+  await page.keyboard.press('2'); // vinegar: the scale comes back
+  const figure = passage(page, 3).getByRole('figure');
+  const status = figure.locator('.visual__status');
+  await expect(status).toContainText('DESCALE');
+  await expectNoAxeViolations(page);
+
+  await figure.getByRole('slider', { name: 'Descaling' }).fill('2');
+  await figure.getByRole('slider', { name: 'Hard water' }).fill('0.4');
+  await expect(status).toContainText('Clean');
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await expect(status).toContainText('DESCALE');
+});

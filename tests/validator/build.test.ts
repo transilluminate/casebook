@@ -10,7 +10,7 @@ describe('build gate', () => {
   it('deploys the published demo and nothing else', () => {
     const { files, withheld } = build(sandbox().root, '2027-01-01');
     expect([...files.keys()].sort()).toEqual(['cases/coffee-machine.json', 'pathways.json', 'v1/demo/hello/manifest.json']);
-    expect(withheld.map((w) => w.id)).toEqual(['decaf']);
+    expect(withheld.map((w) => w.id).sort()).toEqual(['decaf', 'doac-kidneys']);
     expect([...files.values()].join()).not.toContain('DRAFT-CANARY');
   });
 

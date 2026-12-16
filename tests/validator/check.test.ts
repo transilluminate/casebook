@@ -23,7 +23,7 @@ describe('pnpm check', () => {
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 48 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 49 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
@@ -79,6 +79,22 @@ describe('pnpm check', () => {
     const file = 'content/_examples/case/reports/ecg.yaml';
     s.write(file, s.read(file).split('\n').slice(1).join('\n'));
     expect(s.check().errors).toMatchObject([{ code: 'draft-header', file }]);
+  });
+
+  it('rejects a visual that does not exist, or a step it does not have', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# visual: brew scaled', '# visual: brew scaly');
+    expect(s.check().errors).toMatchObject([
+      { code: 'visual-step', file: `${DEMO}/case.ink`, fix: expect.stringContaining('working, scaled') },
+    ]);
+    s.edit(`${DEMO}/case.ink`, '# visual: brew scaly', '# visual: brewer');
+    expect(codes(s.check())).toEqual(['missing-visual']);
+  });
+
+  it('rejects a visual whose arrows name a node that is not there, at its line', () => {
+    const s = sandbox();
+    s.edit('content/visuals/brew.yaml', '  - pump -> coffee', '  - pump -> cofee');
+    expect(s.check().errors).toMatchObject([{ code: 'visual', file: 'content/visuals/brew.yaml', line: 14 }]);
   });
 
   it('rejects a why or pearl tag whose file does not exist', () => {
