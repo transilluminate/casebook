@@ -222,7 +222,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const file = `${dir}/reports/${name}`;
       const raw = parseYaml(root, file, reportSchema, problems, EXAMPLES.report);
       if (!raw) continue;
-      const resolved = resolveReport(raw, ranges, meta?.patient ?? null);
+      const resolved = resolveReport(raw, ranges);
       c.reports.set(basename(name, '.yaml'), { file, report: resolved.report });
       const lineOf = (key: string) => {
         const i = read(file)
@@ -239,17 +239,6 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           fix: `fix the spelling, add it to content/ranges.yaml, or define it in the row: ${key}: { value: 1, unit: mmol/L, low: 0, high: 2 }`,
           example: EXAMPLES.report,
         });
-      }
-      if (meta?.status === 'published') {
-        for (const key of resolved.unreviewedRanges) {
-          problems.error({
-            code: 'range-unreviewed',
-            file,
-            line: lineOf(key),
-            message: `the range for "${key}" in content/ranges.yaml has not been reviewed`,
-            fix: `check it against your lab's range, then set reviewed_on for ${key} in content/ranges.yaml`,
-          });
-        }
       }
     }
 

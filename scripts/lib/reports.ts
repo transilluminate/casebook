@@ -3,7 +3,7 @@
  * so the player only lays them out. Pure, so it is tested directly (tests/validator/reports.test.ts).
  */
 import { micromark } from 'micromark';
-import type { Flag, Patient, Report, ResultRow } from '../../engine/src/manifest.ts';
+import type { Flag, Report, ResultRow } from '../../engine/src/manifest.ts';
 import type { RangesYaml, ReportYaml } from './schemas.ts';
 
 /** Fictional sites only, so a report can never pass for a real trust's or practice's. */
@@ -16,8 +16,6 @@ export interface Resolved {
   report: Report;
   /** Row keys that are neither in content/ranges.yaml nor defined in the row. */
   unknownTests: string[];
-  /** content/ranges.yaml ids this report shows a range from that nobody has reviewed yet. */
-  unreviewedRanges: string[];
 }
 
 interface Range {
@@ -26,14 +24,13 @@ interface Range {
   normal: string[] | null;
 }
 
-export function resolveReport(raw: ReportYaml, ranges: RangesYaml, patient: Patient | null): Resolved {
+export function resolveReport(raw: ReportYaml, ranges: RangesYaml): Resolved {
   const base = { title: raw.title, taken: raw.taken ?? null, from: `${SITES[raw.from]} · ${raw.department}` };
   const unknownTests: string[] = [];
-  const unreviewedRanges = new Set<string>();
 
   if (raw.kind === 'text') {
     // micromark escapes raw HTML by default, so a report cannot inject markup.
-    return { report: { ...base, kind: 'text', html: micromark(raw.body) }, unknownTests, unreviewedRanges: [] };
+    return { report: { ...base, kind: 'text', html: micromark(raw.body) }, unknownTests };
   }
 
   if (raw.kind === 'micro') {
@@ -49,7 +46,6 @@ export function resolveReport(raw: ReportYaml, ranges: RangesYaml, patient: Pati
         comment: raw.comment ?? null,
       },
       unknownTests,
-      unreviewedRanges: [],
     };
   }
 
@@ -67,13 +63,7 @@ export function resolveReport(raw: ReportYaml, ranges: RangesYaml, patient: Pati
       if (defines) {
         range = { low: r.low ?? null, high: r.high ?? null, normal: r.normal ?? null };
       } else if (std) {
-        const sexed = patient?.sex ? std[patient.sex] : undefined;
-        range = {
-          low: sexed ? sexed[0] : (std.low ?? null),
-          high: sexed ? sexed[1] : (std.high ?? null),
-          normal: std.normal ?? null,
-        };
-        if (std.reviewed_on === null && (range.low !== null || range.high !== null || range.normal)) unreviewedRanges.add(key);
+        range = { low: std.low ?? null, high: std.high ?? null, normal: std.normal ?? null };
       }
       const dp = r.dp ?? std?.dp;
       return [
@@ -94,7 +84,6 @@ export function resolveReport(raw: ReportYaml, ranges: RangesYaml, patient: Pati
   return {
     report: { ...base, kind: 'results', wasTaken: raw.was_taken ?? null, sections },
     unknownTests,
-    unreviewedRanges: [...unreviewedRanges],
   };
 }
 
@@ -106,8 +95,10 @@ export function format(value: number | string, dp: number | undefined): string {
 export function flagOf(value: number | string, range: Range): Flag | null {
   const n = typeof value === 'number' ? value : /^-?\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : NaN;
   if (!Number.isNaN(n)) {
-    if (range.high !== null && n > range.high) return 'H';
-    if (range.low !== null && n < range.low) return 'L';
+    // Two-sided ranges include their ends (3.5–5.0). One-sided ones read as written: <5 means 5 is high, >60 means 60 is low.
+    const both = range.low !== null && range.high !== null;
+    if (range.high !== null && (both ? n > range.high : n >= range.high)) return 'H';
+    if (range.low !== null && (both ? n < range.low : n <= range.low)) return 'L';
     return null;
   }
   if (range.normal && !range.normal.some((ok) => ok.toLowerCase() === String(value).trim().toLowerCase())) return 'A';

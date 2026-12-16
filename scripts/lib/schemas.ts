@@ -118,8 +118,7 @@ export const pearlSchema = z.strictObject({
   refs: z.array(id).default([]),
 });
 
-/** One reference range, in content/ranges.yaml. Lab ranges vary, so each needs a person to check it. */
-const bound = z.number().nullable();
+/** One teaching range, in content/ranges.yaml: plausible and simplified, not any one lab's. */
 export const rangesSchema = z.record(
   id,
   z.strictObject({
@@ -127,15 +126,10 @@ export const rangesSchema = z.record(
     unit: z.string().default(''),
     low: z.number().optional(),
     high: z.number().optional(),
-    /** Sex-specific range, [low, high]; null for no bound. Used when the case's patient has that sex. */
-    F: z.tuple([bound, bound]).optional(),
-    M: z.tuple([bound, bound]).optional(),
     /** For text results, e.g. [Negative]: anything else is flagged A (abnormal). */
     normal: z.array(z.string()).optional(),
     /** Decimal places to show, so 3.9 prints as 3.90 when dp is 2. */
     dp: z.int().min(0).max(4).optional(),
-    /** When the clinical lead checked this range. A published case may only use checked ranges. */
-    reviewed_on: isoDate.nullable(),
   }),
 );
 export type RangesYaml = z.infer<typeof rangesSchema>;

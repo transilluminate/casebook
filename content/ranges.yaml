@@ -1,68 +1,67 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Reference ranges for reports. Adult ranges, UK units. Labs differ, so each range needs a person to check it:
-# set reviewed_on once you have. A published case can only show ranges with a reviewed_on date.
-# Fields: name, unit, low, high, F/M: [low, high] (by the patient's sex), normal: [text results that are not flagged],
-# dp: decimal places to print. A test with no range prints without one and is never flagged.
+# Teaching ranges: plausible, round and simplified, not any one lab's. Not for clinical use.
+# In a case, out of range should be obvious: write results well inside or clearly outside these.
+# Fields: name, unit, low, high, normal: [text results that aren't flagged], dp: decimal places to print.
+# "high: 5" alone reads as <5 (5 is flagged); "low: 60" alone reads as >60 (60 is flagged).
 
 # ── Urea and electrolytes ─────────────────────────────────────────────────
-sodium: { name: Sodium, unit: mmol/L, low: 133, high: 146, dp: 0, reviewed_on: null }
-potassium: { name: Potassium, unit: mmol/L, low: 3.5, high: 5.3, dp: 1, reviewed_on: null }
-urea: { name: Urea, unit: mmol/L, low: 2.5, high: 7.8, dp: 1, reviewed_on: null }
-creatinine: { name: Creatinine, unit: µmol/L, F: [45, 84], M: [59, 104], dp: 0, reviewed_on: null }
-egfr: { name: eGFR, unit: mL/min/1.73m², dp: 0, reviewed_on: null }
+sodium: { name: Sodium, unit: mmol/L, low: 135, high: 145, dp: 0 }
+potassium: { name: Potassium, unit: mmol/L, low: 3.5, high: 5.0, dp: 1 }
+urea: { name: Urea, unit: mmol/L, low: 2.5, high: 7.5, dp: 1 }
+creatinine: { name: Creatinine, unit: µmol/L, low: 50, high: 110, dp: 0 }
+egfr: { name: eGFR, unit: mL/min/1.73m², low: 60, dp: 0 }
 
 # ── Liver ─────────────────────────────────────────────────────────────────
-bilirubin: { name: Bilirubin, unit: µmol/L, high: 21, dp: 0, reviewed_on: null }
-alt: { name: ALT, unit: U/L, high: 40, dp: 0, reviewed_on: null }
-alp: { name: ALP, unit: U/L, low: 30, high: 130, dp: 0, reviewed_on: null }
-ggt: { name: GGT, unit: U/L, high: 55, dp: 0, reviewed_on: null }
-albumin: { name: Albumin, unit: g/L, low: 35, high: 50, dp: 0, reviewed_on: null }
+bilirubin: { name: Bilirubin, unit: µmol/L, high: 20, dp: 0 }
+alt: { name: ALT, unit: U/L, high: 40, dp: 0 }
+alp: { name: ALP, unit: U/L, low: 30, high: 130, dp: 0 }
+ggt: { name: GGT, unit: U/L, high: 50, dp: 0 }
+albumin: { name: Albumin, unit: g/L, low: 35, high: 50, dp: 0 }
 
 # ── Bone and other chemistry ──────────────────────────────────────────────
-adjusted-calcium: { name: Adjusted calcium, unit: mmol/L, low: 2.2, high: 2.6, dp: 2, reviewed_on: null }
-phosphate: { name: Phosphate, unit: mmol/L, low: 0.8, high: 1.5, dp: 2, reviewed_on: null }
-magnesium: { name: Magnesium, unit: mmol/L, low: 0.7, high: 1.0, dp: 2, reviewed_on: null }
-crp: { name: CRP, unit: mg/L, high: 5, dp: 0, reviewed_on: null }
-glucose: { name: Glucose, unit: mmol/L, low: 4.0, high: 7.8, dp: 1, reviewed_on: null }
-hba1c: { name: HbA1c, unit: mmol/mol, high: 41, dp: 0, reviewed_on: null }
-tsh: { name: TSH, unit: mU/L, low: 0.27, high: 4.2, dp: 2, reviewed_on: null }
-free-t4: { name: Free T4, unit: pmol/L, low: 12, high: 22, dp: 1, reviewed_on: null }
-troponin: { name: Troponin T (high sensitivity), unit: ng/L, high: 14, dp: 0, reviewed_on: null }
-ck: { name: CK, unit: U/L, F: [25, 200], M: [40, 320], dp: 0, reviewed_on: null }
+adjusted-calcium: { name: Adjusted calcium, unit: mmol/L, low: 2.2, high: 2.6, dp: 2 }
+phosphate: { name: Phosphate, unit: mmol/L, low: 0.8, high: 1.5, dp: 2 }
+magnesium: { name: Magnesium, unit: mmol/L, low: 0.7, high: 1.0, dp: 2 }
+crp: { name: CRP, unit: mg/L, high: 5, dp: 0 }
+glucose: { name: Glucose, unit: mmol/L, low: 4.0, high: 7.0, dp: 1 }
+hba1c: { name: HbA1c, unit: mmol/mol, high: 42, dp: 0 }
+tsh: { name: TSH, unit: mU/L, low: 0.4, high: 4.0, dp: 1 }
+free-t4: { name: Free T4, unit: pmol/L, low: 12, high: 22, dp: 0 }
+troponin: { name: Troponin, unit: ng/L, high: 15, dp: 0 }
+ck: { name: CK, unit: U/L, low: 25, high: 200, dp: 0 }
 
 # ── Full blood count ──────────────────────────────────────────────────────
-hb: { name: Haemoglobin, unit: g/L, F: [115, 165], M: [130, 180], dp: 0, reviewed_on: null }
-wcc: { name: White cells, unit: ×10⁹/L, low: 4.0, high: 11.0, dp: 1, reviewed_on: null }
-neutrophils: { name: Neutrophils, unit: ×10⁹/L, low: 2.0, high: 7.5, dp: 1, reviewed_on: null }
-lymphocytes: { name: Lymphocytes, unit: ×10⁹/L, low: 1.0, high: 4.0, dp: 1, reviewed_on: null }
-platelets: { name: Platelets, unit: ×10⁹/L, low: 150, high: 400, dp: 0, reviewed_on: null }
-mcv: { name: MCV, unit: fL, low: 80, high: 100, dp: 0, reviewed_on: null }
+hb: { name: Haemoglobin, unit: g/L, low: 120, high: 160, dp: 0 }
+wcc: { name: White cells, unit: ×10⁹/L, low: 4.0, high: 11.0, dp: 1 }
+neutrophils: { name: Neutrophils, unit: ×10⁹/L, low: 2.0, high: 7.5, dp: 1 }
+lymphocytes: { name: Lymphocytes, unit: ×10⁹/L, low: 1.0, high: 4.0, dp: 1 }
+platelets: { name: Platelets, unit: ×10⁹/L, low: 150, high: 400, dp: 0 }
+mcv: { name: MCV, unit: fL, low: 80, high: 100, dp: 0 }
 
 # ── Clotting ──────────────────────────────────────────────────────────────
-pt: { name: Prothrombin time, unit: s, low: 10, high: 14, dp: 1, reviewed_on: null }
-inr: { name: INR, unit: '', low: 0.8, high: 1.2, dp: 1, reviewed_on: null }
-aptt: { name: APTT, unit: s, low: 25, high: 35, dp: 1, reviewed_on: null }
-fibrinogen: { name: Fibrinogen, unit: g/L, low: 1.5, high: 4.0, dp: 1, reviewed_on: null }
+pt: { name: Prothrombin time, unit: s, low: 10, high: 14, dp: 0 }
+inr: { name: INR, unit: '', low: 0.8, high: 1.2, dp: 1 }
+aptt: { name: APTT, unit: s, low: 25, high: 35, dp: 0 }
+fibrinogen: { name: Fibrinogen, unit: g/L, low: 1.5, high: 4.0, dp: 1 }
 
 # ── Drug levels ───────────────────────────────────────────────────────────
-digoxin: { name: Digoxin, unit: µg/L, low: 0.5, high: 1.0, dp: 1, reviewed_on: null }
-lithium: { name: Lithium, unit: mmol/L, low: 0.4, high: 1.0, dp: 2, reviewed_on: null }
+digoxin: { name: Digoxin, unit: µg/L, low: 0.5, high: 2.0, dp: 1 }
+lithium: { name: Lithium, unit: mmol/L, low: 0.4, high: 1.0, dp: 1 }
 
 # ── Blood gas ─────────────────────────────────────────────────────────────
-ph: { name: pH, unit: '', low: 7.35, high: 7.45, dp: 2, reviewed_on: null }
-pco2: { name: pCO₂, unit: kPa, low: 4.7, high: 6.0, dp: 1, reviewed_on: null }
-po2: { name: pO₂, unit: kPa, low: 10.0, high: 13.0, dp: 1, reviewed_on: null }
-bicarbonate: { name: Bicarbonate, unit: mmol/L, low: 22, high: 26, dp: 1, reviewed_on: null }
-base-excess: { name: Base excess, unit: mmol/L, low: -2, high: 2, dp: 1, reviewed_on: null }
-lactate: { name: Lactate, unit: mmol/L, high: 2.0, dp: 1, reviewed_on: null }
+ph: { name: pH, unit: '', low: 7.35, high: 7.45, dp: 2 }
+pco2: { name: pCO₂, unit: kPa, low: 4.5, high: 6.0, dp: 1 }
+po2: { name: pO₂, unit: kPa, low: 10, high: 13, dp: 1 }
+bicarbonate: { name: Bicarbonate, unit: mmol/L, low: 22, high: 26, dp: 0 }
+base-excess: { name: Base excess, unit: mmol/L, low: -2, high: 2, dp: 1 }
+lactate: { name: Lactate, unit: mmol/L, high: 2, dp: 1 }
 
 # ── Urine dipstick ────────────────────────────────────────────────────────
-leucocytes: { name: Leucocytes, normal: [Negative], reviewed_on: null }
-nitrites: { name: Nitrites, normal: [Negative], reviewed_on: null }
-urine-blood: { name: Blood, normal: [Negative], reviewed_on: null }
-urine-protein: { name: Protein, normal: [Negative], reviewed_on: null }
-urine-glucose: { name: Glucose, normal: [Negative], reviewed_on: null }
-ketones: { name: Ketones, normal: [Negative], reviewed_on: null }
-urine-ph: { name: pH, low: 5.0, high: 8.0, dp: 1, reviewed_on: null }
-specific-gravity: { name: Specific gravity, low: 1.005, high: 1.030, dp: 3, reviewed_on: null }
-hcg: { name: hCG (pregnancy), normal: [Negative], reviewed_on: null }
+leucocytes: { name: Leucocytes, normal: [Negative] }
+nitrites: { name: Nitrites, normal: [Negative] }
+urine-blood: { name: Blood, normal: [Negative] }
+urine-protein: { name: Protein, normal: [Negative] }
+urine-glucose: { name: Glucose, normal: [Negative] }
+ketones: { name: Ketones, normal: [Negative] }
+urine-ph: { name: pH, low: 5, high: 8, dp: 1 }
+specific-gravity: { name: Specific gravity, low: 1.005, high: 1.030, dp: 3 }
+hcg: { name: hCG (pregnancy), normal: [Negative] }

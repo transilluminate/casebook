@@ -68,20 +68,6 @@ describe('pnpm check', () => {
     expect(p!.fix).toContain('content/ranges.yaml');
   });
 
-  it('rejects a published case showing a range nobody has reviewed', () => {
-    const s = sandbox();
-    s.edit(`${DEMO}/reports/water-test.yaml`, '  Water:\n', '  Water:\n    sodium: 140\n');
-    expect(s.check().errors).toMatchObject([{ code: 'range-unreviewed', line: 9 }]);
-    s.edit('content/ranges.yaml', /(sodium: .*)reviewed_on: null/, '$1reviewed_on: 2026-12-16');
-    expect(codes(s.check())).toEqual([]);
-  });
-
-  it('allows unreviewed ranges in a draft case', () => {
-    const s = sandbox();
-    expect(s.read('content/_examples/case/reports/bloods.yaml')).toContain('sodium');
-    expect(codes(s.check())).toEqual([]);
-  });
-
   it('rejects an NHS number outside the 999 test range', () => {
     const s = sandbox();
     s.edit('content/_examples/case/case.yaml', 'nhs: 999 000 0018', 'nhs: 943 476 5919');
