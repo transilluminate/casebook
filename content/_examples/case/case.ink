@@ -1,5 +1,5 @@
 // UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-// The example case: copy it with `pnpm new:case <topic>/<id>`. Every tag is listed by `pnpm tags`.
+// The example case: copy it with `pnpm new:case <topic>/<id>`. Every tag, and where it goes: `pnpm tags`.
 
 VAR tier = "core"     // set by the player from ?tier=  (foundation | core | advanced)
 VAR tier_level = 2    // set by the player too: 1, 2 or 3, handy for "at or above"
@@ -9,12 +9,15 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 -> opening
 
 === opening ===
+# stage: Consultation
 {role == "paramedic":
     A kitchen table. The tea you were offered is going cold.
 - else:
     A ten-minute slot, already running seven minutes late.
 }
 # obs: HR 72 regular; BP 128/76
+# labs: eGFR 74; potassium 4.2
+Mrs Hale has come for her own blood pressure review. It has gone well.
 # speaker: patient
 “Before you go, can you change the dose of my brother’s tablets? He’s in the car.”
 * [Ask what has prompted this]
@@ -22,7 +25,7 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
     -> ask
 * [Write him a new prescription]
     -> outside
-* [Explain that you can’t prescribe for someone you haven’t assessed] # scope: refer
+* [Explain that you can’t prescribe for someone you haven’t assessed # scope: refer]
     -> refer
 
 === ask ===
@@ -31,21 +34,18 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 -> refer
 
 === outside ===
-You have not assessed him, you do not have his records, and he is in a car park.
-# why: scope-of-practice
+You have not assessed him, you do not have his records, and he is in a car park. # why: scope-of-practice
 -> refer
 
 === refer ===
+# stage: Outcome
 You explain why, and help her book him in with someone who can assess him properly.
 You also note the conversation in her record, in case it comes up again. # tier: advanced
-# pearl: referral-is-a-decision
-# ref: rps-prescribing-framework
-# timeskip: two weeks later
+Prescribing for someone you have not assessed is outside any prescriber’s competence. # ref: rps-prescribing-framework # pearl: referral-is-a-decision
+# timeskip: Two weeks later
 {rapport > 0:
-    She sends a card. Her brother has been seen, and so has his blood pressure.
-    # outcome: referred
+    She sends a card. Her brother has been seen, and so has his blood pressure. # outcome: referred
 - else:
-    He was seen in the end, after a second, crosser phone call.
-    # outcome: partial
+    He was seen in the end, after a second, crosser phone call. # outcome: partial
 }
 -> END
