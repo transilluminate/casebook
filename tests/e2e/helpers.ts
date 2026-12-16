@@ -4,6 +4,8 @@ import { expect, type Page } from '@playwright/test';
 export const PATHWAY = 'v1/demo/hello/';
 
 export async function expectNoAxeViolations(page: Page) {
+  // Contrast is measured on what is painted, so let fade-ins finish first.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

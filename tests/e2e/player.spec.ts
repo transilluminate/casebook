@@ -80,30 +80,63 @@ test('the map reveals scenes as they are explored, opens with M and closes with 
   await expect(page.getByRole('button', { name: 'Open the map' })).toBeFocused();
 });
 
-test('on a narrow screen the case notes are a drawer, opened from the story', async ({ page }) => {
+test('on a narrow screen the case notes are a drawer, and a dot says when readings change', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 600 });
   await open(page);
   await expect(page.getByRole('complementary', { name: 'Case notes' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show observations' }).click();
+  await page.getByRole('button', { name: 'Notes' }).click();
   const notes = page.getByRole('dialog', { name: 'Case notes' });
-  await expect(notes).toBeVisible();
-  await expect(notes.getByRole('heading', { name: 'Observations' })).toBeFocused();
   await expect(notes.getByRole('row', { name: /Display DESCALE/ })).toBeVisible();
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
 
-  await page.keyboard.press('1');
-  await expect(page.getByRole('button', { name: /Notes\s*,\s*new/ })).toBeVisible();
+  await page.keyboard.press('1'); // the water warms up
+  await expect(page.getByRole('button', { name: /Notes\s*,\s*updated/ })).toBeVisible();
+  await page.getByRole('button', { name: /Notes/ }).click();
+  await expect(notes.getByRole('row', { name: /Water 71 °C.*updated.*up from 62 °C/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Notes' })).toBeVisible(); // seen: the dot has gone
 });
 
-test('on a wide screen the case notes sit beside the story and show trends', async ({ page }) => {
+test('on a wide screen the case notes sit beside the story, show trends, and can be closed', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
   const rail = page.getByRole('complementary', { name: 'Case notes' });
   await expect(rail).toBeVisible();
   await page.keyboard.press('2');
   await page.keyboard.press('2'); // vinegar
-  await expect(rail.getByRole('row', { name: /Limescale 0.4 mm new down from 2.9 mm/ })).toBeVisible();
+  await expect(rail.getByRole('row', { name: /Limescale 0.4 mm.*updated.*down from 2.9 mm/ })).toBeVisible();
+
+  await rail.getByRole('button', { name: 'Close case notes' }).click();
+  await expect(rail).toHaveCount(0);
+  const toggle = page.getByRole('button', { name: 'Notes' });
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Press the big button/ })).toBeVisible();
+  await expect(rail).toHaveCount(0); // remembered
+  await page.getByRole('button', { name: 'Notes' }).click();
+  await expect(rail).toBeVisible();
+});
+
+test('past steps roll up into a receipt; each unrolls to show its scene', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('1');
+  await page.keyboard.press('1');
+  const receipt = page.getByRole('list', { name: 'Your choices so far' });
+  await expect(receipt.getByRole('listitem')).toHaveCount(2);
+  await expect(page.getByText('The staff room. Your shift starts')).toBeHidden();
+
+  const first = receipt.getByRole('button', { name: /You chose: Press the big button again/ });
+  await first.click();
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('The staff room. Your shift starts')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Unroll the story so far' }).click();
+  await expect(page.getByText('The machine hums with real conviction')).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Roll up the story so far' }).click();
+  await expect(page.getByText('The staff room. Your shift starts')).toBeHidden();
 });
 
 test('reader settings apply at once and are remembered', async ({ page }) => {
@@ -132,7 +165,7 @@ test('single-key shortcuts can be switched off (WCAG 2.1.4)', async ({ page }) =
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Single-key shortcuts').uncheck();
   await page.keyboard.press('Escape');
-  await expect(page.getByText('Press a number key')).toHaveCount(0);
+  await expect(page.getByText('Number keys choose')).toHaveCount(0);
   await page.locator('body').press('1');
   await page.locator('body').press('m');
   await expect(passage(page, 2)).toHaveCount(0);

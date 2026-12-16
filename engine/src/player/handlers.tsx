@@ -3,27 +3,15 @@
  * The type below needs one entry per tag, so a new tag fails `pnpm typecheck` until it is handled here.
  */
 import type { ComponentChild } from 'preact';
-import {
-  Activity,
-  BookmarkCheck,
-  BookOpen,
-  CircleCheck,
-  CircleDashed,
-  CircleHelp,
-  FlaskConical,
-  Forward,
-  TriangleAlert,
-} from 'lucide-preact';
+import { BookmarkCheck, BookOpen, CircleCheck, CircleDashed, CircleHelp, Forward, TriangleAlert } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
-import { parsePairs, type Outcome, type TagName } from '../tags.ts';
+import type { Outcome, TagName } from '../tags.ts';
 
 export interface RenderContext {
   file: CaseFile;
   settings: Settings;
-  /** Bring a side-rail section into view: opens the drawer on narrow screens. */
-  showRail: (section: 'obs' | 'labs' | 'pearls') => void;
 }
 
 export interface Handler {
@@ -65,17 +53,18 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       </span>
     ),
   },
-  obs: { after: (arg, ctx) => <Updated what="Observations" section="obs" arg={arg} ctx={ctx} /> },
-  labs: { after: (arg, ctx) => <Updated what="Results" section="labs" arg={arg} ctx={ctx} /> },
+  obs: {}, // shown in the case notes (Rail.tsx), derived by the game model
+  labs: {}, // likewise
   chart: { before: (id) => <p class="pending">The drug chart “{id}” will appear here once widgets are built.</p> },
   widget: { before: (id) => <p class="pending">The “{id}” widget will appear here once widgets are built.</p> },
   why: { after: (id, ctx) => <Why id={id} ctx={ctx} /> },
   pearl: { after: (id, ctx) => <PearlCard id={id} ctx={ctx} /> },
   scope: {
     chosen: () => (
-      <span class="tag">
-        <span class="visually-hidden"> (</span>Referral<span class="visually-hidden">)</span>
-      </span>
+      <>
+        <Forward class="chosen-icon" size={14} aria-hidden="true" />
+        <span class="visually-hidden"> (Referral)</span>
+      </>
     ),
   },
   timeskip: {
@@ -101,22 +90,6 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   stage: { before: (name) => <h2 class="stage-heading">{name}</h2> },
   quip: { lineClass: 'line--quip', hides: ({ settings }) => settings.straight },
 };
-
-function Updated({ what, section, arg, ctx }: { what: string; section: 'obs' | 'labs'; arg: string; ctx: RenderContext }) {
-  const names = parsePairs(arg).map((p) => p.name);
-  const Icon = section === 'obs' ? Activity : FlaskConical;
-  return (
-    <p class="note">
-      <Icon size={16} aria-hidden="true" />
-      <span>
-        {what} updated: {names.join(', ')}.
-      </span>
-      <button type="button" class="link-button" aria-label={`Show ${what.toLowerCase()}`} onClick={() => ctx.showRail(section)}>
-        Show
-      </button>
-    </p>
-  );
-}
 
 export function RefChip({ id, file }: { id: string; file: CaseFile }) {
   const ref = file.refs[id];

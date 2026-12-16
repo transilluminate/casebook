@@ -41,7 +41,7 @@ test('fast key presses record the choices actually made', async ({ page }) => {
   await page.keyboard.press('1');
   await expect(page.getByText('You chose: Read the laminated instructions')).toBeAttached();
   await expect(page.getByText('You chose: Do as the instructions say')).toBeAttached();
-  await expect(page.getByText('Someone has written')).toBeVisible();
+  await expect(page.getByText('Someone has written')).toBeAttached(); // rolled up in the receipt
 });
 
 test('URL parameters choose the case, tier and role', async ({ page }) => {

@@ -11,6 +11,8 @@ export interface Settings {
   straight: boolean;
   /** Single-key shortcuts (1–9, R, M). WCAG 2.1.4: they can be switched off. */
   shortcuts: boolean;
+  /** Case notes beside the story on wide screens. Toggled from the player, not the settings panel. */
+  notes: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -20,6 +22,7 @@ export const DEFAULTS: Settings = {
   motion: 'device',
   straight: false,
   shortcuts: true,
+  notes: true,
 };
 
 const SCALE: Record<Settings['textSize'], string> = { standard: '1', large: '1.15', larger: '1.3' };

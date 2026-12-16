@@ -33,6 +33,7 @@ const TEXT: [string, string][] = [
   ['ink', 'paper-sunk'],
   ['ink-muted', 'paper'],
   ['ink-muted', 'paper-raised'],
+  ['ink-muted', 'paper-sunk'],
   ['accent', 'paper'],
   ['accent', 'paper-raised'],
   ['accent', 'paper-sunk'],
@@ -44,6 +45,7 @@ const TEXT: [string, string][] = [
 ];
 const UI: [string, string][] = [
   ['rule-strong', 'paper-raised'],
+  ['rule-strong', 'paper-sunk'],
   ['focus', 'paper'],
   ['focus', 'paper-raised'],
 ];

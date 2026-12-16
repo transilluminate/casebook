@@ -109,7 +109,7 @@ function Readings({ readings, latest, label }: { readings: Reading[]; latest: nu
               <th scope="row">{r.name}</th>
               <td>
                 <span class="readings__value">{r.value}</span>
-                {r.changedIn === latest && latest > 0 && <span class="tag">new</span>}
+                {r.changedIn === latest && latest > 0 && <span class="visually-hidden"> (updated)</span>}
                 {prev !== undefined && (
                   <span class="readings__was">
                     {t === 'up' ? 'up from' : t === 'down' ? 'down from' : 'was'} {prev}

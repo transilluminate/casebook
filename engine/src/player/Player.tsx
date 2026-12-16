@@ -2,12 +2,12 @@
  * The player. Loads a pathway's manifest, picks a case from the URL, and plays it:
  * the story in the middle, the case notes (side rail) beside it or in a drawer, and the map and settings in dialogs.
  */
-import { ExternalLink, Map as MapIcon, NotebookText, SlidersHorizontal } from 'lucide-preact';
+import { ExternalLink, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { Footer } from '../Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest } from '../manifest.ts';
 import { BASE, framed, getJson } from '../route.ts';
-import { useSettings } from '../settings.ts';
+import { updateSettings, useSettings } from '../settings.ts';
 import { loadList, save } from '../storage.ts';
 import { TIERS, type Tier } from '../tags.ts';
 import { BranchMap } from './BranchMap.tsx';
@@ -185,9 +185,11 @@ function CasePlayer({
   const rail = deriveRail(g.passages);
   const latest = g.passages.length - 1;
 
-  const lastPassage = useRef<HTMLDivElement>(null);
+  const now = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
-  const railFocus = useRef<string | null>(null);
+  const notesButton = useRef<HTMLButtonElement>(null);
+  /** The case notes are beside the story: on a wide screen, unless the learner has closed them. */
+  const docked = wide && settings.notes;
 
   const after = (changed: boolean) => {
     if (!changed) return;
@@ -203,9 +205,20 @@ function CasePlayer({
   const panelRef = useRef(panel);
   panelRef.current = panel;
 
-  // Focus the new passage, so screen readers read it and keyboard users carry on from there.
+  // Focus the new moment, so screen readers read it and keyboard users carry on from there. Scroll it near the top,
+  // keeping the end of the receipt (up to a third of the screen) in view above it, so what came before stays in sight.
   useEffect(() => {
-    if (moveFocus.current) lastPassage.current?.focus();
+    const card = now.current;
+    if (moveFocus.current && card) {
+      card.focus({ preventScroll: true });
+      const scroller = card.closest<HTMLElement>('.player__scroll');
+      const receipt = card.previousElementSibling as HTMLElement | null;
+      if (scroller) {
+        const context = receipt ? Math.min(receipt.offsetHeight, scroller.clientHeight / 3) + 12 : Infinity;
+        const cardTop = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+        scroller.scrollTo({ top: Math.max(0, cardTop - context) });
+      }
+    }
     moveFocus.current = false;
   });
 
@@ -216,23 +229,15 @@ function CasePlayer({
     if (fresh.length) save('pearls', [...deck, ...fresh]);
   }, [rail.pearls.join()]);
 
-  // Bring a rail section into view, opening the drawer if the rail is not beside the story.
-  const showRail = (section: 'obs' | 'labs' | 'pearls') => {
-    railFocus.current = `rail-${section}`;
-    if (wide) {
-      document.getElementById(railFocus.current)?.focus();
-      railFocus.current = null;
-    } else {
-      setPanel('notes');
-      setNotesSeen(latest);
-    }
-  };
+  // While the notes are visible, the learner has seen every reading in them.
   useEffect(() => {
-    if (panel === 'notes' && railFocus.current) {
-      document.getElementById(railFocus.current)?.focus();
-      railFocus.current = null;
-    }
-  }, [panel]);
+    if (docked || panel === 'notes') setNotesSeen(latest);
+  }, [docked, panel, latest]);
+
+  const toggleNotes = () => {
+    if (wide) updateSettings({ notes: !settings.notes });
+    else setPanel('notes');
+  };
 
   // Single-key shortcuts: 1–9 choose, R undoes the last choice, M opens the map. Attached before first paint so no
   // early key press is lost. They can be switched off in settings (WCAG 2.1.4).
@@ -260,8 +265,8 @@ function CasePlayer({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const ctx: RenderContext = { file, settings, showRail };
-  const notesUpdated = !wide && rail.obs.concat(rail.labs).some((r) => r.changedIn > notesSeen);
+  const ctx: RenderContext = { file, settings };
+  const notesUpdated = !docked && rail.obs.concat(rail.labs).some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
   const railView = (
@@ -305,25 +310,24 @@ function CasePlayer({
           <span />
         )}
         <div class="tools">
-          {!wide && (
-            <button
-              type="button"
-              class="tool"
-              onClick={() => {
-                setNotesSeen(latest);
-                setPanel('notes');
-              }}
-            >
-              <NotebookText size={16} aria-hidden="true" />
-              Notes
-              {notesUpdated && (
-                <>
-                  <span class="visually-hidden">, </span>
-                  <span class="tag">new</span>
-                </>
-              )}
-            </button>
-          )}
+          <button
+            ref={notesButton}
+            type="button"
+            class={docked ? 'tool tool--on' : 'tool'}
+            aria-expanded={wide ? docked : undefined}
+            aria-controls={wide ? 'case-notes' : undefined}
+            aria-haspopup={wide ? undefined : 'dialog'}
+            onClick={toggleNotes}
+          >
+            <NotebookText size={16} aria-hidden="true" />
+            Notes
+            {notesUpdated && (
+              <>
+                <span class="dot" aria-hidden="true" />
+                <span class="visually-hidden">, updated</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             class="tool"
@@ -353,7 +357,7 @@ function CasePlayer({
             <Transcript
               game={g}
               ctx={ctx}
-              lastPassage={lastPassage}
+              now={now}
               onChoose={choose}
               onRewind={rewindTo}
               onRestart={restart}
@@ -362,8 +366,22 @@ function CasePlayer({
           </article>
           <Footer />
         </div>
-        {wide && (
-          <aside class="rail" aria-label="Case notes">
+        {docked && (
+          <aside class="rail" id="case-notes" aria-label="Case notes">
+            <div class="rail__head">
+              <button
+                type="button"
+                class="icon-button"
+                aria-label="Close case notes"
+                title="Close case notes"
+                onClick={() => {
+                  updateSettings({ notes: false });
+                  notesButton.current?.focus();
+                }}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
             {railView}
           </aside>
         )}

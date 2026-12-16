@@ -38,7 +38,7 @@ for (const scheme of ['light', 'dark'] as const) {
         if (!s.dialog) await page.addStyleTag({ content: '.player{height:auto}.player__scroll{overflow:visible}' });
         for (const key of s.keys ?? []) await page.keyboard.press(key);
         await s.then?.(page);
-        await page.waitForTimeout(100);
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
         await page.screenshot({ path: `screenshots/${s.name}-${width}-${scheme}.png`, fullPage: !s.dialog });
       });
     }
