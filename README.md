@@ -27,4 +27,11 @@ pnpm dev --drafts                 # preview it
 ></iframe>
 ```
 
+| Parameter | Values                                                                | Default                     |
+| --------- | --------------------------------------------------------------------- | --------------------------- |
+| `case`    | a case id in the pathway                                              | the first case for the tier |
+| `tier`    | `foundation`, `core`, `advanced`                                      | the case's own tier         |
+| `role`    | an id from `content/roles.yaml`                                       | none                        |
+| `rewind`  | `end` (once an ending is reached), `anytime` (live group work), `off` | `end`                       |
+
 Code: MIT. Content: CC BY 4.0 (see `content/LICENSE.md`).
