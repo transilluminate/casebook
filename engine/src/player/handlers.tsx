@@ -78,16 +78,14 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     before: (arg) => (
       <h2 class={`outcome outcome--${arg}`}>
         {OUTCOME_ICON[arg as Outcome]}
-        <span class="outcome__kind">
-          Ending<span class="visually-hidden">:</span>
-        </span>
+        <span class="visually-hidden">Ending: </span>
         <span>{OUTCOME_LABEL[arg as Outcome]}</span>
       </h2>
     ),
   },
   ref: { after: (id, { file }) => <RefChip id={id} file={file} /> },
   tier: {}, // applied by the game model: lines above the learner's tier never reach the view
-  stage: { before: (name) => <h2 class="stage-heading">{name}</h2> },
+  stage: {}, // shown in the stage strip at the top of the player
   quip: { lineClass: 'line--quip', hides: ({ settings }) => settings.straight },
 };
 
@@ -133,11 +131,11 @@ function PearlCard({ id, ctx }: { id: string; ctx: RenderContext }) {
   if (!pearl) return null;
   return (
     <div class="pearl">
-      <p class="pearl__label">
-        <BookmarkCheck size={16} aria-hidden="true" />
-        Pearl collected
+      <p class="pearl__title">
+        <BookmarkCheck size={18} aria-hidden="true" />
+        <span class="visually-hidden">Pearl: </span>
+        {pearl.title}
       </p>
-      <p class="pearl__title">{pearl.title}</p>
       <p class="pearl__fact">{pearl.fact}</p>
       {pearl.flavour && !ctx.settings.straight && <p class="pearl__flavour">{pearl.flavour}</p>}
       {pearl.refs.length > 0 && (

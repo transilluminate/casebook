@@ -9,6 +9,7 @@ export function App() {
   const r = route();
   if (r.page === 'pathway') return <Player course={r.course} topic={r.topic} />;
   if (r.page === 'accessibility') return <Accessibility />;
+  if (r.page === 'about') return <About />;
   if (r.page === 'home') return <Home />;
   return (
     <Page title="Page not found">
@@ -69,6 +70,39 @@ function Home() {
   );
 }
 
+function About() {
+  return (
+    <Page title="About Casebook">
+      <h2>Not clinical guidance</h2>
+      <p>
+        Casebook is an educational simulation. Its patients are fictional, and its cases are simplified for teaching. Nothing here
+        is clinical guidance: check the current BNF, the SmPC and your local policy before you prescribe.
+      </p>
+      <p>
+        Every published case has been reviewed by a clinician, with the date of that review recorded. Reviews lapse after a set
+        interval, and a lapsed case is withdrawn until it is reviewed again.
+      </p>
+      <h2>Privacy</h2>
+      <p>
+        There are no accounts, cookies, analytics or tracking. Your settings and collected pearls are kept only on your own
+        device, where your browser allows it.
+      </p>
+      <h2>Licence</h2>
+      <p>
+        Cases, asides and pearls are licensed under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noreferrer">
+          Creative Commons Attribution 4.0 (CC BY 4.0)
+        </a>
+        . The code is MIT licensed.{' '}
+        <a href="https://github.com/transilluminate/casebook" rel="noreferrer">
+          Source on GitHub
+        </a>
+        .
+      </p>
+    </Page>
+  );
+}
+
 function Accessibility() {
   return (
     <Page title="Accessibility">
@@ -86,7 +120,7 @@ function Accessibility() {
       <h2>Reader settings</h2>
       <p>
         Settings, in every case, change the text size, line spacing, colours (light or dark) and motion, and can hide flavour text
-        and jokes (straight mode). They are remembered on your device where your browser allows it. Nothing is sent anywhere.
+        and jokes. They are remembered on your device where your browser allows it. Nothing is sent anywhere.
       </p>
       <h2>Known issues</h2>
       <ul>

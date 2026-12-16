@@ -17,11 +17,10 @@ test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and end
   await expectNoAxeViolations(page);
 
   await page.keyboard.press('1'); // log a job with Estates
-  await expect(page.getByText('Pearl collected')).toBeVisible();
+  await expect(page.locator('.pearl')).toContainText('The proper channel');
   await expect(page.getByRole('heading', { name: /Ending\s*:\s*Referred/ })).toBeVisible();
   await expect(page.locator('.stages')).toHaveText(/3 of 3.*Debrief/);
   await expect(page.getByText('You chose: Do as the instructions say and log a job with Estates (Referral)')).toBeAttached();
-  await expect(page.getByText('Endings found: 1 of 2 (Referred).')).toBeVisible();
   await expectNoAxeViolations(page);
 });
 
@@ -32,10 +31,10 @@ test('by default, rewind opens only once an ending is reached', async ({ page })
   await page.keyboard.press('r');
   await expect(passage(page, 2)).toBeVisible(); // nothing undone
   await expect(page.getByRole('button', { name: /Choose again/ })).toHaveCount(0);
-  await expect(page.getByText('Rewind').locator('..')).toContainText('opens when you reach an ending');
+  await expect(page.getByText('Rewind').locator('..')).toContainText('after an ending');
 
   await page.keyboard.press('3'); // log a job with Estates
-  await expect(page.getByText('End of case')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   const again = page.getByRole('button', { name: /Choose again from here, instead of: Press the big button/ });
   await again.click();
   await expect(passage(page, 2)).toHaveCount(0);
@@ -55,26 +54,26 @@ test('?rewind=anytime lets a group step back mid-case; R undoes the last choice'
 test('?rewind=off never offers rewind, even after an ending', async ({ page }) => {
   await open(page, '?rewind=off');
   await page.keyboard.press('3');
-  await expect(page.getByText('End of case')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Choose again/ })).toHaveCount(0);
   await page.keyboard.press('r');
-  await expect(page.getByText('End of case')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
 });
 
 test('the map reveals scenes as they are explored, opens with M and closes with Escape', async ({ page }) => {
   await open(page);
   await page.keyboard.press('m');
-  const map = page.getByRole('dialog', { name: 'Map of this case' });
+  const map = page.getByRole('dialog', { name: 'Map', exact: true });
   await expect(map).toBeVisible();
-  await expect(map).toContainText('Scenes found: 1 of 6. Endings found: 0 of 2.');
+  await expect(map).toContainText('1 of 6 scenes, 0 of 2 endings found.');
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(map).toBeHidden();
 
   await page.keyboard.press('3');
   await page.getByRole('button', { name: 'Open the map' }).click();
-  await expect(map).toContainText('Scenes found: 3 of 6. Endings found: 1 of 2.');
-  await map.getByText('Show the map as a list').click();
+  await expect(map).toContainText('3 of 6 scenes, 1 of 2 endings found.');
+  await map.getByText('As a list').click();
   await expect(map.getByText('(ending: Referred)')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Open the map' })).toBeFocused();
@@ -143,9 +142,9 @@ test('reader settings apply at once and are remembered', async ({ page }) => {
   await open(page);
   await expect(page.getByText('It has said this since March.')).toBeVisible();
   await page.getByRole('button', { name: 'Settings' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Reader settings' });
+  const dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
   await expectNoAxeViolations(page);
-  await dialog.getByLabel('Straight mode').check();
+  await dialog.getByLabel('Hide jokes and flavour text').check();
   await dialog.getByLabel('Dark').check();
   await dialog.getByLabel('Larger').check();
   await page.keyboard.press('Escape');

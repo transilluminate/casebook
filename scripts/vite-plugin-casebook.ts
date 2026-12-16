@@ -15,7 +15,7 @@ export interface CasebookPluginOptions {
 }
 
 /** Extra HTML entry points that are copies of the app shell. */
-const STATIC_PAGES = ['accessibility/'];
+const STATIC_PAGES = ['accessibility/', 'about/'];
 
 export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
   let config: ResolvedConfig;

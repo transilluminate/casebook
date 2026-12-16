@@ -3,6 +3,7 @@
  * the story in the middle, the case notes (side rail) beside it or in a drawer, and the map and settings in dialogs.
  */
 import { ExternalLink, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { Footer } from '../Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest } from '../manifest.ts';
@@ -77,22 +78,12 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   }, [manifest, selected]);
 
   if (caseFile && selected) {
-    return (
-      <CasePlayer
-        key={caseFile.id}
-        manifest={manifest!}
-        file={caseFile}
-        entry={selected}
-        tier={tier}
-        role={role}
-        rewind={p.rewind}
-      />
-    );
+    return <CasePlayer key={caseFile.id} file={caseFile} tier={tier} role={role} rewind={p.rewind} />;
   }
 
   return (
     <div class="player">
-      <Bar manifest={manifest} />
+      <Bar />
       <div class="player__body">
         <div class="player__scroll" id="main" tabindex={-1}>
           <article class="story">
@@ -112,22 +103,18 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   );
 }
 
-function Bar({ manifest }: { manifest: PathwayManifest | null }) {
+/** One row of chrome: the brand, then whatever the page adds (stage, tools), then the way out of an iframe. */
+function Bar({ children }: { children?: ComponentChildren }) {
   return (
     <header class="player__bar">
-      <p class="player__pathway">
-        <a href={BASE}>Casebook</a>
-        {manifest && (
-          <>
-            <span aria-hidden="true"> / </span>
-            <span>{manifest.title}</span>
-          </>
-        )}
-      </p>
+      <a class="player__brand" href={BASE}>
+        Casebook
+      </a>
+      {children}
       {framed && (
-        <a class="player__fullscreen" href={location.href} target="_blank" rel="noopener">
+        <a class="tool" href={location.href} target="_blank" rel="noopener">
           <ExternalLink size={16} aria-hidden="true" />
-          Open full screen<span class="visually-hidden"> (opens in a new tab)</span>
+          Full screen<span class="visually-hidden"> (opens in a new tab)</span>
         </a>
       )}
     </header>
@@ -158,16 +145,12 @@ function Problem({ message, manifest }: { message: string; manifest: PathwayMani
 type Panel = 'notes' | 'map' | 'settings' | null;
 
 function CasePlayer({
-  manifest,
   file,
-  entry,
   tier,
   role,
   rewind,
 }: {
-  manifest: PathwayManifest;
   file: CaseFile;
-  entry: ManifestCase;
   tier: Tier;
   role?: { id: string; label: string } | undefined;
   rewind: RewindMode;
@@ -270,44 +253,24 @@ function CasePlayer({
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
   const railView = (
-    <Rail
-      rail={rail}
-      latest={latest}
-      file={file}
-      settings={settings}
-      tier={tier}
-      role={role?.label}
-      minutes={entry.est_minutes}
-      rewind={rewind}
-    />
+    <Rail rail={rail} latest={latest} file={file} settings={settings} tier={tier} role={role?.label} rewind={rewind} />
   );
 
   return (
     <div class="player">
-      <Bar manifest={manifest} />
-      {file.status !== 'published' && (
-        <p class="draft-banner" role="note">
-          <strong>DRAFT</strong> Unreviewed. Not for clinical use.
-        </p>
-      )}
-      <div class="player__tools">
-        {stageIndex >= 0 ? (
+      <Bar>
+        {stageIndex >= 0 && (
           <p class="stages">
             <span class="stages__steps" aria-hidden="true">
               {file.stages.map((s, i) => (
                 <span key={s} class={i <= stageIndex ? 'stages__step stages__step--done' : 'stages__step'} />
               ))}
             </span>
-            <span>
-              <span class="visually-hidden">Stage </span>
-              {stageIndex + 1} of {file.stages.length}
-              <span aria-hidden="true"> · </span>
-              <span class="visually-hidden">: </span>
-              {rail.stage}
+            <span class="visually-hidden">
+              Stage {stageIndex + 1} of {file.stages.length}:{' '}
             </span>
+            <span class="stages__name">{rail.stage}</span>
           </p>
-        ) : (
-          <span />
         )}
         <div class="tools">
           <button
@@ -342,18 +305,16 @@ function CasePlayer({
             Settings
           </button>
         </div>
-      </div>
+      </Bar>
+      {file.status !== 'published' && (
+        <p class="draft-banner" role="note">
+          <strong>DRAFT</strong> Unreviewed. Not for clinical use.
+        </p>
+      )}
       <div class="player__body">
         <div class="player__scroll" id="main" tabindex={-1}>
           <article class="story">
-            <header class="story__header">
-              <h1>{file.title}</h1>
-              <p class="story__meta">
-                <span class="capitalise">{tier}</span>
-                {role && <span> · {role.label}</span>}
-                <span> · about {entry.est_minutes} min</span>
-              </p>
-            </header>
+            <h1 class="story__title">{file.title}</h1>
             <Transcript
               game={g}
               ctx={ctx}
@@ -390,10 +351,10 @@ function CasePlayer({
       <Dialog open={panel === 'notes' && !wide} onClose={() => setPanel(null)} title="Case notes" variant="drawer">
         {railView}
       </Dialog>
-      <Dialog open={panel === 'map'} onClose={() => setPanel(null)} title="Map of this case">
+      <Dialog open={panel === 'map'} onClose={() => setPanel(null)} title="Map">
         <BranchMap map={file.map} explored={g.explored} endings={g.endings} />
       </Dialog>
-      <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Reader settings">
+      <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
         <SettingsPanel />
       </Dialog>
     </div>

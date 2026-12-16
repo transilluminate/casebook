@@ -6,7 +6,7 @@ test('the home page lists the published pathway', async ({ page }) => {
   const offsite = trackOrigins(page);
   await page.goto('./');
   await expect(page.getByRole('link', { name: 'Hello, Casebook' })).toBeVisible();
-  await expect(page.getByText('An educational simulation, not clinical guidance.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Not clinical guidance' })).toBeVisible();
   await expectNoAxeViolations(page);
   expect(offsite).toEqual([]);
 });
@@ -23,7 +23,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.getByText('Someone has written “LIES”')).toBeVisible();
     await expect(passage(page, 2)).toBeFocused();
     await page.keyboard.press('1'); // log a job with Estates
-    await expect(page.getByText('End of case')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
     await expect(page.getByText('You chose: Do as the instructions say')).toBeAttached();
     await expectNoAxeViolations(page);
 
@@ -46,7 +46,9 @@ test('fast key presses record the choices actually made', async ({ page }) => {
 
 test('URL parameters choose the case, tier and role', async ({ page }) => {
   await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&role=paramedic`);
-  await expect(page.getByText('Advanced · Paramedic')).toBeVisible();
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
+  await expect(notes).toContainText('Advanced');
+  await expect(notes).toContainText('Paramedic');
   await expect(page.getByText('You have driven forty miles')).toBeVisible();
 });
 
@@ -72,6 +74,14 @@ test('draft content is never deployed', async ({ page, request }) => {
   await expect(page.getByText('DRAFT')).toHaveCount(0);
 });
 
+test('the not-clinical-guidance statement is linked from every page and passes axe', async ({ page }) => {
+  await page.goto(PATHWAY);
+  await page.getByRole('link', { name: 'Not clinical guidance' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'About Casebook' })).toBeVisible();
+  await expect(page.getByText('check the current BNF, the SmPC and your local policy')).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
 test('the accessibility statement is linked from every page and passes axe', async ({ page }) => {
   await page.goto(PATHWAY);
   await page.getByRole('link', { name: 'Accessibility' }).click();
@@ -89,7 +99,7 @@ for (const width of [320, 700, 900]) {
     );
     const frame = page.frameLocator('iframe');
     await expect(frame.getByRole('heading', { name: 'The coffee machine' })).toBeVisible();
-    await expect(frame.getByRole('link', { name: /Open full screen/ })).toBeVisible();
+    await expect(frame.getByRole('link', { name: /Full screen/ })).toBeVisible();
     const f = page.frames()[1]!;
     const { scrollWidth, clientWidth, scrollHeight, innerHeight } = await f.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

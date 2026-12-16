@@ -34,7 +34,7 @@ function Radios<K extends 'textSize' | 'spacing' | 'theme' | 'motion'>({
   );
 }
 
-function Toggle({ name, label, hint }: { name: 'straight' | 'shortcuts'; label: string; hint: string }) {
+function Toggle({ name, label, hint }: { name: 'straight' | 'shortcuts'; label: string; hint?: string }) {
   const settings = useSettings();
   return (
     <div class="field">
@@ -42,7 +42,7 @@ function Toggle({ name, label, hint }: { name: 'straight' | 'shortcuts'; label: 
         <input type="checkbox" checked={settings[name]} onChange={(e) => updateSettings({ [name]: e.currentTarget.checked })} />
         {label}
       </label>
-      <p class="field__hint">{hint}</p>
+      {hint && <p class="field__hint">{hint}</p>}
     </div>
   );
 }
@@ -84,13 +84,8 @@ export function SettingsPanel() {
           ['reduce', 'Reduce'],
         ]}
       />
-      <Toggle name="straight" label="Straight mode" hint="Hides flavour text and jokes, for a shorter, plainer read." />
-      <Toggle
-        name="shortcuts"
-        label="Single-key shortcuts"
-        hint="Number keys pick a choice, R undoes your last choice when rewind is open, M opens the map."
-      />
-      <p class="field__hint">Remembered on this device where your browser allows it. Nothing is sent anywhere.</p>
+      <Toggle name="straight" label="Hide jokes and flavour text" />
+      <Toggle name="shortcuts" label="Single-key shortcuts" hint="1–9 choose, R undoes, M opens the map." />
     </form>
   );
 }

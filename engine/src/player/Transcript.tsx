@@ -6,9 +6,8 @@
 import { ChevronUp, ChevronsDownUp, ChevronsUpDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
-import { OUTCOMES } from '../tags.ts';
 import type { Game, Line, Passage } from './game.ts';
-import { HANDLERS, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
+import { HANDLERS, type RenderContext } from './handlers.tsx';
 
 interface Props {
   game: Game;
@@ -24,7 +23,6 @@ export function Transcript({ game, ctx, now, onChoose, onRewind, onRestart, onOp
   const { passages, choices, ended, canRewind } = game;
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
-  const endingsTotal = OUTCOMES.filter((o) => game.file.map.nodes.some((n) => n.outcomes.includes(o))).length;
 
   return (
     <>
@@ -56,41 +54,18 @@ export function Transcript({ game, ctx, now, onChoose, onRewind, onRestart, onOp
         )}
 
         {ended && (
-          <div class="story__end">
-            <p class="story__end-mark">End of case</p>
-            <p>
-              Endings found: {game.endings.size} of {endingsTotal}
-              {game.endings.size > 0 && (
-                <span>
-                  {' '}
-                  (
-                  {OUTCOMES.filter((o) => game.endings.has(o))
-                    .map((o) => OUTCOME_LABEL[o])
-                    .join(', ')}
-                  )
-                </span>
-              )}
-              .
-            </p>
-            <p class="actions">
-              <button type="button" class="button" onClick={onRestart}>
-                <RotateCcw size={16} aria-hidden="true" />
-                Play again
-              </button>
-              <button type="button" class="button button--quiet" onClick={onOpenMap}>
-                <MapIcon size={16} aria-hidden="true" />
-                Open the map
-              </button>
-            </p>
-          </div>
+          <p class="actions story__end">
+            <button type="button" class="button" onClick={onRestart}>
+              <RotateCcw size={16} aria-hidden="true" />
+              Play again
+            </button>
+            <button type="button" class="button button--quiet" onClick={onOpenMap}>
+              <MapIcon size={16} aria-hidden="true" />
+              Open the map
+            </button>
+          </p>
         )}
       </div>
-
-      {!ended && shortcuts && (
-        <p class="hint">
-          Number keys choose{canRewind && passages.length > 1 ? ', R undoes your last choice' : ''}, M opens the map.
-        </p>
-      )}
     </>
   );
 }

@@ -2,12 +2,17 @@
 export const BASE = import.meta.env.BASE_URL;
 
 export type Route =
-  { page: 'home' } | { page: 'accessibility' } | { page: 'pathway'; course: string; topic: string } | { page: 'not-found' };
+  | { page: 'home' }
+  | { page: 'accessibility' }
+  | { page: 'about' }
+  | { page: 'pathway'; course: string; topic: string }
+  | { page: 'not-found' };
 
 export function route(pathname = location.pathname): Route {
   const path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname.replace(/^\//, '');
   if (path === '' || path === 'index.html') return { page: 'home' };
   if (/^accessibility\/?$/.test(path)) return { page: 'accessibility' };
+  if (/^about\/?$/.test(path)) return { page: 'about' };
   const m = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/?(index\.html)?$/.exec(path);
   if (m) return { page: 'pathway', course: m[1]!, topic: m[2]! };
   return { page: 'not-found' };

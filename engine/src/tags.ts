@@ -122,7 +122,7 @@ export const TAGS = {
   quip: {
     arg: { kind: 'none' },
     placement: 'any',
-    description: 'Flavour text; hidden in straight mode.',
+    description: 'Flavour text; hidden by the "Hide jokes and flavour text" setting.',
     example: '# quip',
   },
 } as const satisfies Record<string, TagSpec>;

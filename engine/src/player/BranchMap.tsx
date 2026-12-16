@@ -71,7 +71,7 @@ export function BranchMap({ map, explored, endings }: Props) {
   const edges = map.edges.filter(([f, t]) => explored.has(f) && (explored.has(t) || frontier.has(t)));
   const endingsTotal = OUTCOMES.filter((o) => map.nodes.some((n) => n.outcomes.includes(o)));
   const label = new Map(map.nodes.map((n) => [n.id, n.label]));
-  const summary = `Scenes found: ${visited.length} of ${map.nodes.length}. Endings found: ${endings.size} of ${endingsTotal.length}.`;
+  const summary = `${visited.length} of ${map.nodes.length} scenes, ${endings.size} of ${endingsTotal.length} endings found.`;
 
   return (
     <div class="map">
@@ -113,7 +113,7 @@ export function BranchMap({ map, explored, endings }: Props) {
         </svg>
       </div>
       <details class="map__list">
-        <summary>Show the map as a list</summary>
+        <summary>As a list</summary>
         <ul>
           {visited.map((n) => {
             const next = map.edges
