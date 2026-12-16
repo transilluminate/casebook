@@ -30,15 +30,16 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Clinical review box
-        if: github.event_name == 'pull_request'
-        run: pnpm exec tsx scripts/pr-guard.ts
       - run: pnpm typecheck
       - run: pnpm check
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - name: End to end and accessibility (builds the site)
         run: pnpm test:e2e --project=e2e
+      # Last, so the test results are visible before the clinical lead ticks the box.
+      - name: Clinical review box
+        if: github.event_name == 'pull_request'
+        run: pnpm exec tsx scripts/pr-guard.ts
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
