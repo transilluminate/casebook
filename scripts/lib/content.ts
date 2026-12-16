@@ -127,16 +127,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     aliases: { cases: {}, pathways: {} },
   };
 
-  for (const [refId, ref] of Object.entries(refs)) {
-    if (!ref.last_checked) {
-      problems.warn({
-        code: 'ref-unchecked',
-        file: EXAMPLES.refs,
-        message: `reference "${refId}" has never been checked`,
-        fix: 'open the link, confirm it still says what cases cite it for, then set last_checked to today',
-      });
-    }
-  }
+  // Refs cited by published cases, directly or through their asides and pearls: only these need a person to check them.
+  const citedByPublished = new Set<string>();
 
   const asides = new Map<string, LoadedAside>();
   for (const name of listFiles(join(root, 'content/asides'), '.md')) {
@@ -256,6 +248,10 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
 
     meta?.refs.forEach((r) => checkRef(r, yamlFile));
+    const cite = (r: string) => {
+      if (meta?.status === 'published') citedByPublished.add(r);
+    };
+    meta?.refs.forEach(cite);
 
     // Ink compile errors, including dead diverts.
     for (const e of ink.errors) {
@@ -310,6 +306,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const { name, arg } = parsed.tag;
       const spec: ArgKind = TAGS[name].arg;
       if (spec.kind === 'id' && spec.resolves && arg) {
+        if (spec.resolves === 'ref') cite(arg);
+        if (spec.resolves === 'aside') asides.get(arg)?.refs.forEach(cite);
+        if (spec.resolves === 'pearl') pearls.get(arg)?.refs.forEach(cite);
         if (spec.resolves === 'ref') checkRef(arg, inkFile, at.line);
         if (spec.resolves === 'aside' && !asides.has(arg)) {
           problems.error({
@@ -506,6 +505,17 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           fix: `use one of: ${[...roleIds].join(', ')}`,
         });
       }
+    }
+  }
+
+  for (const refId of citedByPublished) {
+    if (refs[refId] && !refs[refId].last_checked) {
+      problems.warn({
+        code: 'ref-unchecked',
+        file: EXAMPLES.refs,
+        message: `reference "${refId}" is cited by a published case but has never been checked`,
+        fix: 'open the link, confirm it still says what cases cite it for, then set last_checked to today',
+      });
     }
   }
 

@@ -45,6 +45,13 @@ describe('pnpm check', () => {
     expect(codes(s.check())).toEqual(['missing-ref']);
   });
 
+  it('warns about an unchecked reference only once a published case cites it', () => {
+    const s = sandbox();
+    expect(s.check().warnings).toEqual([]);
+    s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [rps-prescribing-framework]');
+    expect(s.check().warnings).toMatchObject([{ code: 'ref-unchecked', file: 'content/refs.yaml' }]);
+  });
+
   it('rejects a why or pearl tag whose file does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, 'since March. # quip', 'since March. # why: vinegar-chemistry');
