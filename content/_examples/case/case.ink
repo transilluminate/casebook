@@ -1,0 +1,51 @@
+// UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+// The example case: copy it with `pnpm new:case <topic>/<id>`. Every tag is listed by `pnpm tags`.
+
+VAR tier = "core"     // set by the player from ?tier=  (foundation | core | advanced)
+VAR tier_level = 2    // set by the player too: 1, 2 or 3, handy for "at or above"
+VAR role = "nurse"    // set by the player from ?role=  (ids in content/roles.yaml)
+VAR rapport = 0       // shared state: later knots read it, so consequences arrive later
+
+-> opening
+
+=== opening ===
+{role == "paramedic":
+    A kitchen table. The tea you were offered is going cold.
+- else:
+    A ten-minute slot, already running seven minutes late.
+}
+# obs: HR 72 regular; BP 128/76
+# speaker: patient
+“Before you go, can you change the dose of my brother’s tablets? He’s in the car.”
+* [Ask what has prompted this]
+    ~ rapport += 1
+    -> ask
+* [Write him a new prescription]
+    -> outside
+* [Explain that you can’t prescribe for someone you haven’t assessed] # scope: refer
+    -> refer
+
+=== ask ===
+# speaker: patient
+“His GP is impossible to get hold of. The receptionist has a waiting list for the waiting list.” # quip
+-> refer
+
+=== outside ===
+You have not assessed him, you do not have his records, and he is in a car park.
+# why: scope-of-practice
+-> refer
+
+=== refer ===
+You explain why, and help her book him in with someone who can assess him properly.
+You also note the conversation in her record, in case it comes up again. # tier: advanced
+# pearl: referral-is-a-decision
+# ref: rps-prescribing-framework
+# timeskip: two weeks later
+{rapport > 0:
+    She sends a card. Her brother has been seen, and so has his blood pressure.
+    # outcome: referred
+- else:
+    He was seen in the end, after a second, crosser phone call.
+    # outcome: partial
+}
+-> END

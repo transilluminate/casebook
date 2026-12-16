@@ -1,0 +1,5 @@
+# A pearl is a collectible card, awarded with `# pearl: <id>`. Copy to content/pearls/<id>.yaml.
+title: The short name of the fact
+fact: One checkable clinical fact, in a sentence or two.
+flavour: Optional. A dry line that points at the fact. Hidden in straight mode.
+refs: []

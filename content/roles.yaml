@@ -1,0 +1,10 @@
+# Professions a learner can choose. Ids are permanent: they appear in URLs (?role=paramedic).
+- { id: nurse, label: Nurse }
+- { id: midwife, label: Midwife }
+- { id: pharmacist, label: Pharmacist }
+- { id: paramedic, label: Paramedic }
+- { id: physiotherapist, label: Physiotherapist }
+- { id: podiatrist, label: Podiatrist }
+- { id: radiographer, label: Therapeutic radiographer }
+- { id: optometrist, label: Optometrist }
+- { id: dietitian, label: Dietitian }

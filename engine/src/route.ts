@@ -1,0 +1,29 @@
+/** Where am I? Everything is relative to the site base (/casebook/ in production). */
+export const BASE = import.meta.env.BASE_URL;
+
+export type Route =
+  { page: 'home' } | { page: 'accessibility' } | { page: 'pathway'; course: string; topic: string } | { page: 'not-found' };
+
+export function route(pathname = location.pathname): Route {
+  const path = pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname.replace(/^\//, '');
+  if (path === '' || path === 'index.html') return { page: 'home' };
+  if (/^accessibility\/?$/.test(path)) return { page: 'accessibility' };
+  const m = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/?(index\.html)?$/.exec(path);
+  if (m) return { page: 'pathway', course: m[1]!, topic: m[2]! };
+  return { page: 'not-found' };
+}
+
+/** Is the page inside an iframe, e.g. a Canvas page? */
+export const framed = (() => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+})();
+
+export async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(BASE + path);
+  if (!res.ok) throw new Error(`${res.status} ${path}`);
+  return (await res.json()) as T;
+}

@@ -1,0 +1,118 @@
+/**
+ * Worked examples of every rule `pnpm check` enforces. Each test breaks one thing on purpose.
+ * If you add a rule to scripts/lib/content.ts, add its example here.
+ */
+import { describe, expect, it } from 'vitest';
+import { codes, sandbox } from './helpers.ts';
+
+const DEMO = 'content/cases/demo/coffee-machine';
+
+describe('pnpm check', () => {
+  it('passes on the repo as it stands', () => {
+    expect(codes(sandbox().check())).toEqual([]);
+  });
+
+  it('rejects a tag that is not declared in engine/src/tags.ts', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, 'It has said this since March. # quip', 'It has said this since March. # sparkle: yes');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: 13 });
+    expect(p!.fix).toContain('pnpm tags');
+  });
+
+  it('rejects a known tag with the wrong argument', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 39 });
+    expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
+  });
+
+  it('rejects a divert to a knot that does not exist', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 34 });
+  });
+
+  it('rejects a knot nothing leads to', () => {
+    const s = sandbox();
+    s.write(`${DEMO}/case.ink`, s.read(`${DEMO}/case.ink`) + '\n=== cupboard ===\nNobody looks here.\n-> END\n');
+    expect(s.check().errors).toMatchObject([{ code: 'unreferenced-knot', message: expect.stringContaining('cupboard') }]);
+  });
+
+  it('rejects a reference that is not in refs.yaml', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [bnf-everything]');
+    expect(codes(s.check())).toEqual(['missing-ref']);
+  });
+
+  it('rejects a why or pearl tag whose file does not exist', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# why: vinegar-chemistry\n# pearl: descaling\n# outcome: partial');
+    expect(codes(s.check())).toEqual(['missing-aside', 'missing-pearl']);
+  });
+
+  it('rejects a published pathway that lists a case which is not published', () => {
+    const s = sandbox();
+    s.edit('pathways/demo/hello.yaml', '  - coffee-machine', '  - coffee-machine\n  - decaf');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'pathway-unpublished-case', file: 'pathways/demo/hello.yaml', line: 7 });
+    expect(p!.fix).toContain('status: published');
+  });
+
+  it('allows a draft pathway to list draft cases', () => {
+    const s = sandbox();
+    s.edit('pathways/demo/hello.yaml', 'status: published', 'status: draft');
+    s.edit('pathways/demo/hello.yaml', '  - coffee-machine', '  - coffee-machine\n  - decaf');
+    expect(codes(s.check())).toEqual([]);
+  });
+
+  it('rejects a pathway listing a case that does not exist', () => {
+    const s = sandbox();
+    s.edit('pathways/demo/hello.yaml', '  - coffee-machine', '  - coffee-machine\n  - tea-urn');
+    expect(codes(s.check())).toEqual(['unknown-case']);
+  });
+
+  it('reports schema errors at the offending line', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.yaml`, 'tier: core', 'tier: expert');
+    expect(s.check().errors[0]).toMatchObject({ code: 'schema', line: 4, message: expect.stringContaining('tier') });
+  });
+
+  it('rejects a published case with no reviewer', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.yaml`, 'reviewer: transilluminate', 'reviewer: null');
+    expect(codes(s.check())).toEqual(['schema']);
+  });
+
+  it('requires the unreviewed warning on draft files', () => {
+    const s = sandbox();
+    s.edit('content/cases/demo/decaf/case.ink', /^\/\/ UNREVIEWED.*\n/, '');
+    expect(s.check().errors).toMatchObject([{ code: 'draft-header', file: 'content/cases/demo/decaf/case.ink', line: 1 }]);
+  });
+
+  it('warns when a review is due, and withholds (without failing) once it lapses', () => {
+    const s = sandbox();
+    expect(codes(s.check('2027-12-01'), 'warning')).toContain('review-due');
+    const lapsed = s.check('2028-01-01');
+    expect(codes(lapsed)).toEqual([]);
+    expect(codes(lapsed, 'warning')).toContain('review-lapsed');
+  });
+
+  it('rejects a published id missing from ids.yaml, and a published id that disappears', () => {
+    const s = sandbox();
+    s.edit('content/ids.yaml', '  - coffee-machine\n', '');
+    expect(codes(s.check())).toEqual(['id-not-locked']);
+
+    const t = sandbox();
+    t.edit('content/ids.yaml', '  - coffee-machine\n', '  - coffee-machine\n  - old-kettle\n');
+    expect(codes(t.check())).toEqual(['id-removed']);
+    t.edit('content/ids.yaml', 'cases: {}', 'cases: { old-kettle: coffee-machine }');
+    expect(codes(t.check())).toEqual([]);
+  });
+
+  it('rejects a case whose id does not match its folder', () => {
+    const s = sandbox();
+    s.edit('content/cases/demo/decaf/case.yaml', 'id: decaf', 'id: decaff');
+    expect(codes(s.check())).toEqual(['id-folder']);
+  });
+});

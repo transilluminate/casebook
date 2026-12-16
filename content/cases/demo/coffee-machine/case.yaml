@@ -1,0 +1,12 @@
+# Demo case: deliberately non-clinical. It proves the publish path end to end.
+id: coffee-machine
+title: The coffee machine
+tier: core
+status: published
+reviewer: transilluminate
+reviewed_on: 2026-12-16
+review_interval_months: 12
+outcomes: []
+competencies: []
+refs: []
+est_minutes: 2

@@ -1,0 +1,6 @@
+# A demo pathway that proves the deploy and the Canvas embed. Its URL is /v1/demo/hello/.
+title: Hello, Casebook
+summary: A two-minute, non-clinical demo that proves the player, the build and the embed work.
+status: published
+cases:
+  - coffee-machine

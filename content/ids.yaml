@@ -1,0 +1,9 @@
+# Every id ever published. Never delete one: old links and Canvas embeds depend on them.
+# To rename, keep the old id here and add an alias pointing at the new one.
+cases:
+  - coffee-machine
+pathways:
+  - demo/hello
+aliases:
+  cases: {}       # old-case-id: new-case-id
+  pathways: {}    # old-course/old-topic: new-course/new-topic

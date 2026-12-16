@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+  schedule:
+    # Mondays: rebuild so lapsed reviews are withheld, and update the "reviews due" issue.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Clinical review box
+        if: github.event_name == 'pull_request'
+        run: pnpm exec tsx scripts/pr-guard.ts
+      - run: pnpm typecheck
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: End to end and accessibility (builds the site)
+        run: pnpm test:e2e --project=e2e
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Smoke-test the live site
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for i in 1 2 3 4 5 6; do curl -fsS "${SITE}v1/demo/hello/manifest.json" > /dev/null && break; sleep 10; done
+          curl -fsS "${SITE}v1/demo/hello/manifest.json" > /dev/null
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${SITE}cases/decaf.json")
+          if [ "$code" != 404 ]; then echo "Draft case is reachable on the live site ($code)"; exit 1; fi
+
+  reviews:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Open, update or close the "Clinical reviews due" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          table=$(pnpm exec tsx scripts/check.ts --reviews-md || true)
+          title="Clinical reviews due"
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$table" ]; then
+            body=$(printf 'Cases whose clinical review is due within 30 days or has lapsed. Lapsed cases are withheld from the site until re-reviewed.\n\n%s\n' "$table")
+            if [ -n "$num" ]; then gh issue edit "$num" --body "$body"; else gh issue create --title "$title" --body "$body" --assignee "${{ github.repository_owner }}"; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All clinical reviews are in date."
+          fi

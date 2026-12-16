@@ -1,0 +1,517 @@
+/**
+ * Loads every case, pathway and supporting file, and checks them.
+ * This file is the spec: if a rule is not enforced here, it is not a rule.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { TAGS, isTagName, parseTag, type ArgKind } from '../../engine/src/tags.ts';
+import { collectTags, compileInk, knotNames, lineOfKnot, linesOfTag, referencedKnots, type CompiledInk } from './ink.ts';
+import { EXAMPLES, Problems } from './problems.ts';
+import {
+  asideFrontmatter,
+  caseSchema,
+  idsSchema,
+  pathwaySchema,
+  pearlSchema,
+  refsSchema,
+  rolesSchema,
+  type CaseYaml,
+  type PathwayYaml,
+} from './schemas.ts';
+import { parseYaml, splitFrontmatter } from './yaml.ts';
+
+export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
+const REVIEW_WARNING_DAYS = 30;
+
+export interface LoadedCase {
+  id: string;
+  topic: string;
+  /** Repo-relative folder, e.g. content/cases/demo/coffee-machine */
+  dir: string;
+  isExample: boolean;
+  meta: CaseYaml | null;
+  inkSource: string;
+  ink: CompiledInk;
+  review: ReviewState | null;
+}
+
+export interface ReviewState {
+  due: string;
+  lapsed: boolean;
+  dueSoon: boolean;
+}
+
+export interface LoadedPathway {
+  course: string;
+  topic: string;
+  file: string;
+  isExample: boolean;
+  meta: PathwayYaml | null;
+}
+
+export interface Content {
+  root: string;
+  today: string;
+  cases: LoadedCase[];
+  pathways: LoadedPathway[];
+  roles: { id: string; label: string }[];
+  aliases: { cases: Record<string, string>; pathways: Record<string, string> };
+}
+
+export interface CheckOptions {
+  /** YYYY-MM-DD. Defaults to today. */
+  today?: string;
+}
+
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function addMonths(iso: string, months: number): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay));
+  return target.toISOString().slice(0, 10);
+}
+
+function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+}
+
+function listDirs(path: string): string[] {
+  if (!existsSync(path)) return [];
+  return readdirSync(path)
+    .filter((name) => !name.startsWith('.') && statSync(join(path, name)).isDirectory())
+    .sort();
+}
+
+function listFiles(path: string, ext: string): string[] {
+  if (!existsSync(path)) return [];
+  return readdirSync(path)
+    .filter((name) => name.endsWith(ext))
+    .sort();
+}
+
+export function checkContent(root: string, options: CheckOptions = {}): { content: Content; problems: Problems } {
+  const today = options.today ?? todayIso();
+  const problems = new Problems();
+  const read = (file: string) => readFileSync(join(root, file), 'utf8');
+
+  // ── Shared files ───────────────────────────────────────────────────────────
+  const refs = existsSync(join(root, EXAMPLES.refs)) ? (parseYaml(root, EXAMPLES.refs, refsSchema, problems) ?? {}) : {};
+  const roles = parseYaml(root, 'content/roles.yaml', rolesSchema, problems) ?? [];
+  const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
+    cases: [],
+    pathways: [],
+    aliases: { cases: {}, pathways: {} },
+  };
+
+  for (const [refId, ref] of Object.entries(refs)) {
+    if (!ref.last_checked) {
+      problems.warn({
+        code: 'ref-unchecked',
+        file: EXAMPLES.refs,
+        message: `reference "${refId}" has never been checked`,
+        fix: 'open the link, confirm it still says what cases cite it for, then set last_checked to today',
+      });
+    }
+  }
+
+  const asides = new Map<string, string>();
+  for (const name of listFiles(join(root, 'content/asides'), '.md')) {
+    const file = `content/asides/${name}`;
+    asides.set(basename(name, '.md'), file);
+    checkAside(file);
+  }
+  const pearls = new Map<string, string>();
+  for (const name of listFiles(join(root, 'content/pearls'), '.yaml')) {
+    const file = `content/pearls/${name}`;
+    pearls.set(basename(name, '.yaml'), file);
+    const pearl = parseYaml(root, file, pearlSchema, problems, EXAMPLES.pearl);
+    pearl?.refs.forEach((r) => checkRef(r, file));
+  }
+  if (existsSync(join(root, EXAMPLES.aside))) checkAside(EXAMPLES.aside);
+  if (existsSync(join(root, EXAMPLES.pearl))) parseYaml(root, EXAMPLES.pearl, pearlSchema, problems, EXAMPLES.pearl);
+
+  function checkAside(file: string) {
+    const parts = splitFrontmatter(read(file));
+    if (!parts) {
+      problems.error({
+        code: 'aside-frontmatter',
+        file,
+        line: 1,
+        message: 'an aside must start with a --- frontmatter block containing its title',
+        fix: 'copy the frontmatter block from the example',
+        example: EXAMPLES.aside,
+      });
+      return;
+    }
+    const meta = parseYaml(root, file, asideFrontmatter, problems, EXAMPLES.aside, parts.frontmatter);
+    meta?.refs.forEach((r) => checkRef(r, file));
+  }
+
+  function checkRef(refId: string, file: string, line?: number) {
+    if (!Object.hasOwn(refs, refId)) {
+      problems.error({
+        code: 'missing-ref',
+        file,
+        line,
+        message: `reference "${refId}" is not in content/refs.yaml`,
+        fix: `add "${refId}" to content/refs.yaml with its title, url and last_checked date, or fix the spelling`,
+        example: EXAMPLES.refs,
+      });
+    }
+  }
+
+  // ── Cases ──────────────────────────────────────────────────────────────────
+  const cases: LoadedCase[] = [];
+  const caseDirs: { dir: string; topic: string; id: string; isExample: boolean }[] = [];
+  for (const topic of listDirs(join(root, 'content/cases'))) {
+    for (const id of listDirs(join(root, 'content/cases', topic))) {
+      caseDirs.push({ dir: `content/cases/${topic}/${id}`, topic, id, isExample: false });
+    }
+  }
+  if (existsSync(join(root, EXAMPLES.case))) {
+    caseDirs.push({ dir: 'content/_examples/case', topic: '_examples', id: 'example-case', isExample: true });
+  }
+
+  for (const { dir, topic, id, isExample } of caseDirs) {
+    const yamlFile = `${dir}/case.yaml`;
+    const inkFile = `${dir}/case.ink`;
+    if (!existsSync(join(root, yamlFile)) || !existsSync(join(root, inkFile))) {
+      problems.error({
+        code: 'case-files',
+        file: dir,
+        message: 'a case folder needs both case.yaml and case.ink',
+        fix: `create it with \`pnpm new:case ${topic}/${id}\`, or delete the folder`,
+        example: EXAMPLES.case,
+      });
+      continue;
+    }
+    const meta = parseYaml(root, yamlFile, caseSchema, problems, EXAMPLES.case);
+    const inkSource = read(inkFile);
+    const ink = compileInk(inkSource, 'case.ink');
+    const c: LoadedCase = { id, topic, dir, isExample, meta, inkSource, ink, review: null };
+    cases.push(c);
+
+    if (meta && meta.id !== id) {
+      problems.error({
+        code: 'id-folder',
+        file: yamlFile,
+        line: 1,
+        message: `id "${meta.id}" does not match its folder name "${id}"`,
+        fix: `set id: ${id} (ids are permanent; to rename a published case, add an alias in content/ids.yaml)`,
+      });
+    }
+
+    // Draft header: nobody should mistake an unreviewed file for guidance.
+    if (meta) {
+      const reviewed = meta.status === 'published';
+      for (const [file, text, comment] of [
+        [inkFile, inkSource, '//'],
+        [yamlFile, read(yamlFile), '#'],
+      ] as const) {
+        const hasHeader = (text.split('\n')[0] ?? '').includes('UNREVIEWED');
+        if (!reviewed && !hasHeader) {
+          problems.error({
+            code: 'draft-header',
+            file,
+            line: 1,
+            message: `a ${meta.status} file must open with the unreviewed warning`,
+            fix: `make the first line: ${comment} ${DRAFT_HEADER}`,
+            example: EXAMPLES.case,
+          });
+        } else if (reviewed && hasHeader) {
+          problems.warn({
+            code: 'draft-header',
+            file,
+            line: 1,
+            message: 'this case is published but still opens with the unreviewed warning',
+            fix: 'delete the first line',
+          });
+        }
+      }
+    }
+
+    meta?.refs.forEach((r) => checkRef(r, yamlFile));
+
+    // Ink compile errors, including dead diverts.
+    for (const e of ink.errors) {
+      const dead = /Divert target not found/i.test(e.message);
+      problems.error({
+        code: dead ? 'dead-divert' : 'ink',
+        file: inkFile,
+        line: e.line,
+        message: e.message,
+        fix: dead
+          ? 'check the knot name spelling; knots are declared as === name === and diverted to with -> name'
+          : 'fix the Ink syntax (see https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md)',
+        example: `${EXAMPLES.case}case.ink`,
+      });
+    }
+    for (const w of ink.warnings) {
+      problems.warn({ code: 'ink', file: inkFile, line: w.line, message: w.message, fix: 'see the Ink warning above' });
+    }
+    if (!ink.json) continue;
+
+    // Tags: only those declared in engine/src/tags.ts.
+    for (const tag of collectTags(ink.json)) {
+      const lines = linesOfTag(inkSource, tag.text);
+      const at = { file: inkFile, line: lines[0], example: EXAMPLES.tags };
+      if (tag.dynamic) {
+        problems.error({
+          ...at,
+          code: 'dynamic-tag',
+          message: `tag "${tag.text}" contains Ink logic, which the player cannot render`,
+          fix: 'move the logic outside the tag: use a conditional around the whole line instead',
+        });
+        continue;
+      }
+      const parsed = parseTag(tag.text);
+      if (!parsed.ok) {
+        const name = tag.text.split(':')[0]!.trim();
+        const known = Object.keys(TAGS).join(', ');
+        problems.error({
+          ...at,
+          code: isTagName(name) ? 'tag-argument' : 'unknown-tag',
+          message: `# ${tag.text}: ${parsed.error}`,
+          fix: isTagName(name)
+            ? `write it like: ${TAGS[name].example}`
+            : `use one of: ${known} (run \`pnpm tags\`). New tags are added in engine/src/tags.ts`,
+        });
+        continue;
+      }
+      const { name, arg } = parsed.tag;
+      const spec: ArgKind = TAGS[name].arg;
+      if (spec.kind === 'id' && spec.resolves && arg) {
+        if (spec.resolves === 'ref') checkRef(arg, inkFile, lines[0]);
+        if (spec.resolves === 'aside' && !asides.has(arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-aside',
+            message: `aside "${arg}" does not exist`,
+            fix: `create content/asides/${arg}.md by copying the example, or fix the spelling`,
+            example: EXAMPLES.aside,
+          });
+        }
+        if (spec.resolves === 'pearl' && !pearls.has(arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-pearl',
+            message: `pearl "${arg}" does not exist`,
+            fix: `create content/pearls/${arg}.yaml by copying the example, or fix the spelling`,
+            example: EXAMPLES.pearl,
+          });
+        }
+      }
+    }
+
+    // Unreferenced knots: dead story nobody can reach.
+    const referenced = referencedKnots(ink.json);
+    for (const knot of knotNames(ink.json)) {
+      if (!referenced.has(knot)) {
+        problems.error({
+          code: 'unreferenced-knot',
+          file: inkFile,
+          line: lineOfKnot(inkSource, knot),
+          message: `knot "${knot}" is never diverted to, so no player can reach it`,
+          fix: `add a choice or divert that leads to it (-> ${knot}), or delete it`,
+        });
+      }
+    }
+
+    // Clinical review dates.
+    if (meta?.status === 'published' && meta.reviewed_on) {
+      const due = addMonths(meta.reviewed_on, meta.review_interval_months);
+      const left = daysBetween(today, due);
+      c.review = { due, lapsed: left < 0, dueSoon: left >= 0 && left <= REVIEW_WARNING_DAYS };
+      if (c.review.lapsed) {
+        problems.warn({
+          code: 'review-lapsed',
+          file: yamlFile,
+          message: `clinical review lapsed on ${due}; the case is withheld from the site until it is re-reviewed`,
+          fix: 'review the case against current guidance, then update reviewer and reviewed_on',
+        });
+      } else if (c.review.dueSoon) {
+        problems.warn({
+          code: 'review-due',
+          file: yamlFile,
+          message: `clinical review due on ${due} (${left} days); after that the case is withheld from the site`,
+          fix: 'review the case against current guidance, then update reviewer and reviewed_on',
+        });
+      }
+    }
+  }
+
+  const realCases = cases.filter((c) => !c.isExample);
+  const seen = new Map<string, string>();
+  for (const c of realCases) {
+    const other = seen.get(c.id);
+    if (other) {
+      problems.error({
+        code: 'duplicate-id',
+        file: c.dir,
+        message: `case id "${c.id}" is also used by ${other}`,
+        fix: 'case ids are unique across all topics: rename one of the folders',
+      });
+    }
+    seen.set(c.id, c.dir);
+  }
+  const byId = new Map(realCases.map((c) => [c.id, c]));
+
+  // ── Pathways ───────────────────────────────────────────────────────────────
+  const pathways: LoadedPathway[] = [];
+  const pathwayFiles: { file: string; course: string; topic: string; isExample: boolean }[] = [];
+  for (const course of listDirs(join(root, 'pathways'))) {
+    for (const name of listFiles(join(root, 'pathways', course), '.yaml')) {
+      pathwayFiles.push({ file: `pathways/${course}/${name}`, course, topic: basename(name, '.yaml'), isExample: false });
+    }
+  }
+  if (existsSync(join(root, EXAMPLES.pathway))) {
+    pathwayFiles.push({ file: EXAMPLES.pathway, course: '_examples', topic: 'pathway', isExample: true });
+  }
+
+  const roleIds = new Set(roles.map((r) => r.id));
+  for (const { file, course, topic, isExample } of pathwayFiles) {
+    const meta = parseYaml(root, file, pathwaySchema, problems, EXAMPLES.pathway);
+    pathways.push({ course, topic, file, isExample, meta });
+    if (!meta) continue;
+    if (!isExample && !/^[a-z0-9-]+$/.test(course + topic)) {
+      problems.error({
+        code: 'pathway-id',
+        file,
+        message: `"${course}/${topic}" must be kebab-case`,
+        fix: 'rename the folder or file using lowercase letters, numbers and hyphens',
+      });
+    }
+    const lines = read(file).split('\n');
+    const lineOf = (caseId: string) => {
+      const i = lines.findIndex((l) => new RegExp(`(^|[\\s\\[,-])${caseId}([\\s\\],]|$)`).test(l));
+      return i === -1 ? undefined : i + 1;
+    };
+    const listed = new Set<string>();
+    for (const caseId of meta.cases) {
+      const line = lineOf(caseId);
+      if (listed.has(caseId)) {
+        problems.error({ code: 'duplicate-case', file, line, message: `"${caseId}" is listed twice`, fix: 'remove one' });
+      }
+      listed.add(caseId);
+      const target = isExample ? cases.find((c) => c.isExample && c.id === caseId) : byId.get(caseId);
+      if (!target) {
+        problems.error({
+          code: 'unknown-case',
+          file,
+          line,
+          message: `case "${caseId}" does not exist`,
+          fix: `create it with \`pnpm new:case <topic>/${caseId}\`, or fix the spelling`,
+          example: EXAMPLES.pathway,
+        });
+        continue;
+      }
+      if (meta.status === 'published' && target.meta && target.meta.status !== 'published') {
+        problems.error({
+          code: 'pathway-unpublished-case',
+          file,
+          line,
+          message: `this pathway is published but case "${caseId}" is ${target.meta.status}`,
+          fix: `get "${caseId}" clinically reviewed and set status: published, or remove it from the list, or set this pathway to status: draft`,
+        });
+      }
+    }
+    for (const role of meta.roles ?? []) {
+      if (!roleIds.has(role)) {
+        problems.error({
+          code: 'unknown-role',
+          file,
+          line: lineOf(role),
+          message: `role "${role}" is not in content/roles.yaml`,
+          fix: `use one of: ${[...roleIds].join(', ')}`,
+        });
+      }
+    }
+  }
+
+  // ── Permanent ids ──────────────────────────────────────────────────────────
+  const lockedCases = new Set(ids.cases);
+  const lockedPathways = new Set(ids.pathways);
+  const realPathways = pathways.filter((p) => !p.isExample);
+  const pathwayKeys = new Set(realPathways.map((p) => `${p.course}/${p.topic}`));
+
+  for (const c of realCases) {
+    if (c.meta?.status === 'published' && !lockedCases.has(c.id)) {
+      problems.error({
+        code: 'id-not-locked',
+        file: `${c.dir}/case.yaml`,
+        message: `published case "${c.id}" is not recorded in content/ids.yaml`,
+        fix: `add "- ${c.id}" under cases: in content/ids.yaml. Once published, an id is permanent`,
+        example: EXAMPLES.ids,
+      });
+    }
+  }
+  for (const p of realPathways) {
+    const key = `${p.course}/${p.topic}`;
+    if (p.meta?.status === 'published' && !lockedPathways.has(key)) {
+      problems.error({
+        code: 'id-not-locked',
+        file: p.file,
+        message: `published pathway "${key}" is not recorded in content/ids.yaml`,
+        fix: `add "- ${key}" under pathways: in content/ids.yaml. Once published, a pathway URL is permanent`,
+        example: EXAMPLES.ids,
+      });
+    }
+  }
+  for (const caseId of lockedCases) {
+    if (!byId.has(caseId) && !ids.aliases.cases[caseId]) {
+      problems.error({
+        code: 'id-removed',
+        file: EXAMPLES.ids,
+        message: `case "${caseId}" was published but no longer exists, so old links to it would break`,
+        fix: `restore the case, or add "${caseId}: <new-id>" under aliases.cases in content/ids.yaml`,
+      });
+    }
+  }
+  for (const key of lockedPathways) {
+    if (!pathwayKeys.has(key) && !ids.aliases.pathways[key]) {
+      problems.error({
+        code: 'id-removed',
+        file: EXAMPLES.ids,
+        message: `pathway "${key}" was published but no longer exists, so embedded links to it would break`,
+        fix: `restore the pathway, or add "${key}: <course>/<topic>" under aliases.pathways in content/ids.yaml`,
+      });
+    }
+  }
+  for (const [from, to] of Object.entries(ids.aliases.cases)) {
+    if (!byId.has(to)) {
+      problems.error({
+        code: 'alias',
+        file: EXAMPLES.ids,
+        message: `alias ${from} → ${to}: "${to}" does not exist`,
+        fix: 'point the alias at an existing case',
+      });
+    }
+    if (byId.has(from)) {
+      problems.error({
+        code: 'alias',
+        file: EXAMPLES.ids,
+        message: `alias source "${from}" is still a case`,
+        fix: 'an alias is only for ids that no longer exist',
+      });
+    }
+  }
+  for (const [from, to] of Object.entries(ids.aliases.pathways)) {
+    if (!pathwayKeys.has(to)) {
+      problems.error({
+        code: 'alias',
+        file: EXAMPLES.ids,
+        message: `alias ${from} → ${to}: "${to}" does not exist`,
+        fix: 'point the alias at an existing pathway',
+      });
+    }
+  }
+
+  return {
+    content: { root, today, cases, pathways, roles, aliases: ids.aliases },
+    problems,
+  };
+}

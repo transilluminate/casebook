@@ -1,0 +1,162 @@
+/**
+ * THE tag registry: the single source of truth for every Ink tag.
+ *
+ * The validator (`pnpm check`), the player and `pnpm tags` all read this file.
+ * To add a tag: add an entry here, then teach the player to render it.
+ * An Ink tag is written `# name: argument` or, for tags without an argument, `# name`.
+ */
+
+export const TIERS = ['foundation', 'core', 'advanced'] as const;
+export type Tier = (typeof TIERS)[number];
+
+export const OUTCOMES = ['good', 'partial', 'harm', 'referred'] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+
+/** What a tag's argument looks like. */
+export type ArgKind =
+  | { kind: 'none' }
+  /** A kebab-case id, e.g. `nice-ng196`. `resolves` names the content it must exist in. */
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' }
+  /** One of a fixed list of words. */
+  | { kind: 'enum'; values: readonly string[] }
+  /** Free text. */
+  | { kind: 'text' }
+  /** `name value; name value`, e.g. `HR 118 irregular; BP 146/88`. */
+  | { kind: 'pairs' };
+
+export interface TagSpec {
+  arg: ArgKind;
+  description: string;
+  example: string;
+}
+
+export const TAGS = {
+  speaker: {
+    arg: { kind: 'id' },
+    description: 'Attributes the line to a speaker (patient, relative, colleague, you).',
+    example: '# speaker: patient',
+  },
+  obs: {
+    arg: { kind: 'pairs' },
+    description: 'Updates the observations in the side rail.',
+    example: '# obs: HR 118 irregular; BP 146/88',
+  },
+  labs: {
+    arg: { kind: 'pairs' },
+    description: 'Updates the lab panel; repeated values show as a trend.',
+    example: '# labs: creatinine 142; weight 58',
+  },
+  chart: {
+    arg: { kind: 'id' },
+    description: "Shows a drug chart or medicines list from the case's assets folder.",
+    example: '# chart: drug-chart-01',
+  },
+  widget: {
+    arg: { kind: 'id' },
+    description: 'Shows an interactive widget; its result is written back to an Ink variable.',
+    example: '# widget: crcl',
+  },
+  why: {
+    arg: { kind: 'id', resolves: 'aside' },
+    description: 'Adds a "Why?" button that opens an aside from content/asides/.',
+    example: '# why: virchow',
+  },
+  pearl: {
+    arg: { kind: 'id', resolves: 'pearl' },
+    description: 'Awards a pearl card from content/pearls/.',
+    example: '# pearl: cg-actual-weight',
+  },
+  scope: {
+    arg: { kind: 'enum', values: ['refer'] },
+    description: 'Marks a choice as a scope-of-practice decision. Never punish it.',
+    example: '# scope: refer',
+  },
+  timeskip: {
+    arg: { kind: 'text' },
+    description: 'Shows an interstitial, e.g. "Three months later…".',
+    example: '# timeskip: 3 months',
+  },
+  outcome: {
+    arg: { kind: 'enum', values: OUTCOMES },
+    description: 'Marks an ending and its type.',
+    example: '# outcome: referred',
+  },
+  ref: {
+    arg: { kind: 'id', resolves: 'ref' },
+    description: 'Adds a citation chip from content/refs.yaml.',
+    example: '# ref: nice-ng196',
+  },
+  tier: {
+    arg: { kind: 'enum', values: TIERS },
+    description: 'Shows this line only at or above the given tier.',
+    example: '# tier: advanced',
+  },
+  quip: {
+    arg: { kind: 'none' },
+    description: 'Flavour text; hidden in straight mode.',
+    example: '# quip',
+  },
+} as const satisfies Record<string, TagSpec>;
+
+export type TagName = keyof typeof TAGS;
+
+export interface ParsedTag {
+  name: TagName;
+  arg: string | null;
+}
+
+export type TagParseResult = { ok: true; tag: ParsedTag } | { ok: false; error: string };
+
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export function isTagName(name: string): name is TagName {
+  return Object.hasOwn(TAGS, name);
+}
+
+/** Parses the text of one Ink tag (without the leading `#`). */
+export function parseTag(raw: string): TagParseResult {
+  const text = raw.trim();
+  const colon = text.indexOf(':');
+  const name = (colon === -1 ? text : text.slice(0, colon)).trim();
+  const arg = colon === -1 ? null : text.slice(colon + 1).trim();
+
+  if (!isTagName(name)) {
+    return { ok: false, error: `unknown tag "${name}"` };
+  }
+  const spec: ArgKind = TAGS[name].arg;
+  if (spec.kind === 'none') {
+    return arg ? { ok: false, error: `"${name}" takes no argument` } : { ok: true, tag: { name, arg: null } };
+  }
+  if (!arg) return { ok: false, error: `"${name}" needs an argument` };
+
+  switch (spec.kind) {
+    case 'id':
+      if (!ID.test(arg)) return { ok: false, error: `"${arg}" is not a kebab-case id` };
+      break;
+    case 'enum':
+      if (!spec.values.includes(arg)) {
+        return { ok: false, error: `"${arg}" is not one of: ${spec.values.join(', ')}` };
+      }
+      break;
+    case 'pairs':
+      if (parsePairs(arg).some((p) => !p.value)) {
+        return { ok: false, error: `write pairs as "name value; name value"` };
+      }
+      break;
+    case 'text':
+      break;
+  }
+  return { ok: true, tag: { name, arg } };
+}
+
+/** `HR 118 irregular; BP 146/88` → [{ name: 'HR', value: '118 irregular' }, …] */
+export function parsePairs(arg: string): { name: string; value: string }[] {
+  return arg
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => {
+      const space = s.indexOf(' ');
+      return space === -1 ? { name: s, value: '' } : { name: s.slice(0, space), value: s.slice(space + 1).trim() };
+    });
+}

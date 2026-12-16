@@ -1,0 +1,28 @@
+# Casebook
+
+Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs/BRIEF.md (frozen, not a spec).
+
+## Commands
+
+- `pnpm new:case <topic>/<id>`: start a case by copying the example
+- `pnpm check`: the validator; its errors say how to fix things
+- `pnpm dev` (as deployed) · `pnpm dev --drafts` (everything, watermarked; all cases at /casebook/v1/drafts/all-cases/)
+- `pnpm test` (unit) · `pnpm test:e2e` (build + Playwright + axe) · `pnpm screenshots` · `pnpm typecheck`
+- `pnpm tags`: every Ink tag the player understands
+
+## Where things live
+
+- `content/_examples/`: canonical case, aside, pearl, pathway. **Copy these; don't write from scratch.**
+- `content/cases/<topic>/<id>/`, `content/asides/`, `content/pearls/`, `content/refs.yaml`, `content/roles.yaml`
+- `content/ids.yaml`: every published id, forever; renames are aliases
+- `pathways/<course>/<topic>.yaml` → served at `/casebook/v1/<course>/<topic>/`
+- `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/content.ts`: check rules
+- `scripts/lib/build-content.ts`: the gate (only published, in-date cases in published pathways deploy)
+- `design/tokens.css`: the only place colours live
+
+## Rules
+
+- A new rule goes in code (schema, check or test), not in this file. Keep this file under 30 lines.
+- Clinical text you write is `status: draft` with the UNREVIEWED header. Only the clinical lead publishes.
+- No doses in engine code. No network requests off-site. WCAG 2.2 AA. British English.
+- Conventional commits: `content:`, `engine:`, `widget:`, `design:`, `ci:`, `docs:`.
