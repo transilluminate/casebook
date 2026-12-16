@@ -24,6 +24,8 @@ export const caseSchema = z
     /** Ids from content/refs.yaml. */
     refs: z.array(id).default([]),
     est_minutes: z.int().min(1).max(60),
+    /** Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. */
+    speakers: z.record(id, z.string().min(1)).default({}),
   })
   .superRefine((c, ctx) => {
     if (c.status === 'published' && (!c.reviewer || !c.reviewed_on)) {

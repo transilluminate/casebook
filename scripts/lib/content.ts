@@ -5,7 +5,16 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { TAGS, isTagName, parseTag, type ArgKind } from '../../engine/src/tags.ts';
-import { collectTags, compileInk, knotNames, lineOfKnot, linesOfTag, referencedKnots, type CompiledInk } from './ink.ts';
+import {
+  collectTags,
+  compileInk,
+  knotNames,
+  lineOfKnot,
+  linesOfTag,
+  referencedKnots,
+  tagContext,
+  type CompiledInk,
+} from './ink.ts';
 import { EXAMPLES, Problems } from './problems.ts';
 import {
   asideFrontmatter,
@@ -18,6 +27,7 @@ import {
   type CaseYaml,
   type PathwayYaml,
 } from './schemas.ts';
+import type { z } from 'zod';
 import { parseYaml, splitFrontmatter } from './yaml.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
@@ -49,10 +59,20 @@ export interface LoadedPathway {
   meta: PathwayYaml | null;
 }
 
+export interface LoadedAside {
+  title: string;
+  refs: string[];
+  /** Markdown body. */
+  body: string;
+}
+
 export interface Content {
   root: string;
   today: string;
   cases: LoadedCase[];
+  asides: Map<string, LoadedAside>;
+  pearls: Map<string, z.infer<typeof pearlSchema>>;
+  refs: z.infer<typeof refsSchema>;
   pathways: LoadedPathway[];
   roles: { id: string; label: string }[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
@@ -118,23 +138,23 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
   }
 
-  const asides = new Map<string, string>();
+  const asides = new Map<string, LoadedAside>();
   for (const name of listFiles(join(root, 'content/asides'), '.md')) {
     const file = `content/asides/${name}`;
-    asides.set(basename(name, '.md'), file);
-    checkAside(file);
+    const aside = checkAside(file);
+    if (aside) asides.set(basename(name, '.md'), aside);
   }
-  const pearls = new Map<string, string>();
+  const pearls = new Map<string, z.infer<typeof pearlSchema>>();
   for (const name of listFiles(join(root, 'content/pearls'), '.yaml')) {
     const file = `content/pearls/${name}`;
-    pearls.set(basename(name, '.yaml'), file);
     const pearl = parseYaml(root, file, pearlSchema, problems, EXAMPLES.pearl);
     pearl?.refs.forEach((r) => checkRef(r, file));
+    if (pearl) pearls.set(basename(name, '.yaml'), pearl);
   }
   if (existsSync(join(root, EXAMPLES.aside))) checkAside(EXAMPLES.aside);
   if (existsSync(join(root, EXAMPLES.pearl))) parseYaml(root, EXAMPLES.pearl, pearlSchema, problems, EXAMPLES.pearl);
 
-  function checkAside(file: string) {
+  function checkAside(file: string): LoadedAside | null {
     const parts = splitFrontmatter(read(file));
     if (!parts) {
       problems.error({
@@ -145,10 +165,11 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         fix: 'copy the frontmatter block from the example',
         example: EXAMPLES.aside,
       });
-      return;
+      return null;
     }
     const meta = parseYaml(root, file, asideFrontmatter, problems, EXAMPLES.aside, parts.frontmatter);
     meta?.refs.forEach((r) => checkRef(r, file));
+    return meta ? { ...meta, body: parts.body } : null;
   }
 
   function checkRef(refId: string, file: string, line?: number) {
@@ -256,9 +277,13 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     if (!ink.json) continue;
 
     // Tags: only those declared in engine/src/tags.ts.
+    const occurrences = new Map<string, number>();
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
-      const at = { file: inkFile, line: lines[0], example: EXAMPLES.tags };
+      const nth = occurrences.get(tag.text) ?? 0;
+      occurrences.set(tag.text, nth + 1);
+      if (nth > 0 && lines.length <= 1) continue; // same tag text, same source line: report it once
+      const at = { file: inkFile, line: lines[nth] ?? lines[0], example: EXAMPLES.tags };
       if (tag.dynamic) {
         problems.error({
           ...at,
@@ -285,7 +310,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const { name, arg } = parsed.tag;
       const spec: ArgKind = TAGS[name].arg;
       if (spec.kind === 'id' && spec.resolves && arg) {
-        if (spec.resolves === 'ref') checkRef(arg, inkFile, lines[0]);
+        if (spec.resolves === 'ref') checkRef(arg, inkFile, at.line);
         if (spec.resolves === 'aside' && !asides.has(arg)) {
           problems.error({
             ...at,
@@ -293,6 +318,15 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             message: `aside "${arg}" does not exist`,
             fix: `create content/asides/${arg}.md by copying the example, or fix the spelling`,
             example: EXAMPLES.aside,
+          });
+        }
+        if (spec.resolves === 'speaker' && meta && !Object.hasOwn(meta.speakers, arg)) {
+          problems.error({
+            ...at,
+            code: 'unknown-speaker',
+            message: `speaker "${arg}" is not declared in case.yaml`,
+            fix: `add it under speakers: in ${yamlFile}, e.g. "  ${arg}: Mrs Hale", or fix the spelling`,
+            example: EXAMPLES.case,
           });
         }
         if (spec.resolves === 'pearl' && !pearls.has(arg)) {
@@ -305,6 +339,49 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           });
         }
       }
+    }
+
+    // Placement: Ink attaches a tag on its own line to the next line, so some tags must sit at a line's end.
+    inkSource.split('\n').forEach((sourceLine, i) => {
+      const ctx = tagContext(sourceLine);
+      if (ctx.tagIndex === -1) return;
+      for (const m of sourceLine
+        .slice(ctx.tagIndex)
+        .replace(/\/\/.*$/, '')
+        .matchAll(/#\s*([a-z]+)/g)) {
+        const name = m[1]!;
+        if (!isTagName(name)) continue;
+        const placement = TAGS[name].placement;
+        const at = { code: 'tag-placement', file: inkFile, line: i + 1, example: EXAMPLES.tags };
+        if (placement === 'line-end' && !ctx.content) {
+          problems.error({
+            ...at,
+            message: `# ${name} is on a line of its own, so Ink would attach it to the next line of text`,
+            fix: `move it to the end of the line it belongs to, like: ${TAGS[name].example}`,
+          });
+        }
+        if (placement === 'choice' && !(ctx.isChoice && (!ctx.hasBrackets || ctx.inBrackets))) {
+          problems.error({
+            ...at,
+            message: ctx.isChoice
+              ? `# ${name} is outside the choice's [brackets], so it is not attached to the choice`
+              : `# ${name} only works on a choice`,
+            fix: `put it inside the square brackets, like: ${TAGS[name].example}`,
+          });
+        }
+      }
+    });
+
+    // Every case has a route where the right answer is "outside my scope, refer".
+    const referChoices = collectTags(ink.json).filter((t) => /^scope\s*:\s*refer$/.test(t.text)).length;
+    if (meta && meta.status !== 'draft' && referChoices === 0) {
+      problems.error({
+        code: 'no-refer-route',
+        file: inkFile,
+        message: 'this case has no choice marked # scope: refer',
+        fix: 'add a route where the right answer is "outside my scope, refer", and mark its choice # scope: refer',
+        example: `${EXAMPLES.case}case.ink`,
+      });
     }
 
     // Unreferenced knots: dead story nobody can reach.
@@ -511,7 +588,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, pathways, roles, aliases: ids.aliases },
+    content: { root, today, cases, asides, pearls, refs, pathways, roles, aliases: ids.aliases },
     problems,
   };
 }

@@ -1,27 +1,45 @@
 /** `pnpm screenshots`: every milestone is reviewed against the design rules at these sizes. Output: screenshots/ */
-import { test } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 
 const WIDTHS = [375, 768, 1280];
-const PAGES = [
+const CASE = 'v1/demo/hello/';
+
+interface Shot {
+  name: string;
+  path: string;
+  keys?: string[];
+  /** Done after the keys, e.g. opening a dialog. Dialogs are shot as the viewport, not unrolled. */
+  then?: (page: Page) => Promise<unknown>;
+  dialog?: boolean;
+}
+
+const SHOTS: Shot[] = [
   { name: 'home', path: './' },
-  { name: 'case-start', path: 'v1/demo/hello/' },
-  { name: 'case-mid', path: 'v1/demo/hello/', keys: ['1', '1'] },
-  { name: 'case-end', path: 'v1/demo/hello/?role=paramedic', keys: ['2', '1'] },
+  { name: 'case-start', path: CASE },
+  { name: 'case-why', path: CASE, keys: ['2'], then: (p) => p.getByRole('button', { name: 'Why not just fix it?' }).click() },
+  { name: 'case-end', path: `${CASE}?role=paramedic`, keys: ['2', '1'] },
+  { name: 'case-partial', path: CASE, keys: ['2', '2'] },
+  { name: 'map', path: CASE, keys: ['2', '1', 'm'], dialog: true },
+  { name: 'settings', path: CASE, then: (p) => p.getByRole('button', { name: 'Settings' }).click(), dialog: true },
+  { name: 'notes', path: CASE, keys: ['2', '2'], then: (p) => p.getByRole('button', { name: /^Notes/ }).click(), dialog: true },
 ];
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of WIDTHS) {
-    for (const p of PAGES) {
-      test(`${p.name} ${width} ${scheme}`, async ({ page }) => {
+    for (const s of SHOTS) {
+      test(`${s.name} ${width} ${scheme}`, async ({ page }) => {
+        test.skip(s.name === 'notes' && width >= 992, 'the case notes are a drawer only on narrow screens');
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme: scheme });
-        await page.goto(p.path);
+        await page.goto(s.path);
         await page.waitForLoadState('networkidle');
-        // Unroll the player's internal scroll so the full case is captured.
-        await page.addStyleTag({ content: '.player{height:auto}.player__scroll{overflow:visible}' });
         await page.evaluate(() => document.fonts.ready);
-        for (const key of p.keys ?? []) await page.keyboard.press(key);
-        await page.screenshot({ path: `screenshots/${p.name}-${width}-${scheme}.png`, fullPage: true });
+        // Unroll the player's internal scroll so the full case is captured.
+        if (!s.dialog) await page.addStyleTag({ content: '.player{height:auto}.player__scroll{overflow:visible}' });
+        for (const key of s.keys ?? []) await page.keyboard.press(key);
+        await s.then?.(page);
+        await page.waitForTimeout(100);
+        await page.screenshot({ path: `screenshots/${s.name}-${width}-${scheme}.png`, fullPage: !s.dialog });
       });
     }
   }

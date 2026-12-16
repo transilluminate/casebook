@@ -1,5 +1,11 @@
 /** `pnpm tags`: every Ink tag the player understands, read from engine/src/tags.ts. */
-import { TAGS, type ArgKind, type TagSpec } from '../engine/src/tags.ts';
+import { TAGS, type ArgKind, type Placement, type TagSpec } from '../engine/src/tags.ts';
+
+const WHERE: Record<Placement, string> = {
+  any: 'on its own line (applies to the next line) or at the end of a line',
+  'line-end': 'at the end of the line it belongs to',
+  choice: "inside a choice's [square brackets]",
+};
 
 const describe = (a: ArgKind): string => {
   switch (a.kind) {
@@ -7,7 +13,7 @@ const describe = (a: ArgKind): string => {
       return '(no argument)';
     case 'id':
       return a.resolves
-        ? `id from ${{ aside: 'content/asides/', pearl: 'content/pearls/', ref: 'content/refs.yaml' }[a.resolves]}`
+        ? `id from ${{ aside: 'content/asides/', pearl: 'content/pearls/', ref: 'content/refs.yaml', speaker: 'speakers: in case.yaml' }[a.resolves]}`
         : 'kebab-case id';
     case 'enum':
       return a.values.join(' | ');
@@ -18,6 +24,9 @@ const describe = (a: ArgKind): string => {
   }
 };
 
-for (const spec of Object.values(TAGS) as TagSpec[]) {
-  console.log(`${spec.example.padEnd(36)} ${spec.description}\n${''.padEnd(36)} argument: ${describe(spec.arg)}\n`);
+for (const [name, spec] of Object.entries(TAGS) as [string, TagSpec][]) {
+  console.log(`# ${name}: ${spec.description}`);
+  console.log(`    example:  ${spec.example}`);
+  console.log(`    argument: ${describe(spec.arg)}`);
+  console.log(`    where:    ${WHERE[spec.placement]}\n`);
 }
