@@ -573,6 +573,188 @@ h2 {
   margin-bottom: 0;
 }
 
+/* Reports: a slip of paper in the story that unrolls into a results printout. */
+.slip {
+  flex-basis: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.slip--open {
+  flex-basis: 100%;
+}
+.slip__toggle {
+  display: inline-flex;
+  max-width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.slip__toggle:hover {
+  border-color: var(--accent);
+}
+.slip__toggle svg {
+  flex: none;
+  color: var(--accent);
+}
+.slip__taken {
+  color: var(--ink-muted);
+}
+.slip__chevron {
+  transition: transform var(--duration);
+}
+.slip__toggle[aria-expanded='true'] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-style: dashed;
+}
+.slip__toggle[aria-expanded='true'] .slip__chevron {
+  transform: rotate(180deg);
+}
+
+.report {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+}
+.slip .report {
+  border: 1px solid var(--rule-strong);
+  border-top: 0;
+}
+.dialog .report {
+  border-radius: var(--radius);
+}
+.report p {
+  margin: 0;
+}
+.report__head {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule);
+}
+.report__head p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+.report__patient {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.report__patient strong {
+  color: var(--ink);
+}
+.report__teaching {
+  font-style: italic;
+}
+.report__scroll {
+  overflow-x: auto;
+}
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.report__table caption {
+  text-align: left;
+  font-weight: 700;
+  padding: var(--space-2) 0 var(--space-1);
+}
+.report__table th,
+.report__table td {
+  padding: 0.15rem var(--space-2) 0.15rem 0;
+  text-align: left;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.report__table thead th {
+  font-weight: 400;
+  color: var(--ink-muted);
+  white-space: normal;
+}
+.report__table tbody th {
+  font-weight: 400;
+  white-space: normal;
+  min-width: 7ch;
+}
+.report__table .num {
+  text-align: right;
+}
+.report__section th {
+  padding-top: var(--space-3) !important;
+  font-weight: 700 !important;
+}
+.report__table tbody:first-of-type .report__section th {
+  padding-top: var(--space-1) !important;
+}
+.report__abnormal .report__value,
+.report__flag,
+.report__resistant {
+  font-weight: 700;
+  color: var(--caution);
+}
+.report__unit,
+.report__range,
+.report__was {
+  color: var(--ink-muted);
+}
+.report__was .report__flag {
+  margin-left: var(--space-1);
+}
+.report__note,
+.report__comment {
+  margin-top: var(--space-3) !important;
+  color: var(--ink-muted);
+}
+.report__fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.report__fields dt {
+  color: var(--ink-muted);
+}
+.report__fields dd {
+  margin: 0;
+}
+@media (max-width: 30rem) {
+  .report {
+    padding: var(--space-3);
+  }
+  .slip__taken {
+    display: none;
+  }
+  .report__table th,
+  .report__table td {
+    padding-right: var(--space-1);
+  }
+}
+.report__organism {
+  display: block;
+}
+.report__text {
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+}
+
 .pearl svg {
   flex: none;
   color: var(--accent);
@@ -743,6 +925,21 @@ h2 {
 .readings__was {
   display: block;
   color: var(--ink-muted);
+}
+.rail__reports {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.rail__reports .link-button {
+  gap: var(--space-2);
+  text-align: left;
+}
+.rail__taken {
+  color: var(--ink-muted);
+  text-decoration: none;
 }
 .rail__pearls {
   list-style: none;

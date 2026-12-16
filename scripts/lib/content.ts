@@ -22,13 +22,18 @@ import {
   idsSchema,
   pathwaySchema,
   pearlSchema,
+  rangesSchema,
   refsSchema,
+  reportSchema,
+  type RangesYaml,
   rolesSchema,
   type CaseYaml,
   type PathwayYaml,
 } from './schemas.ts';
 import type { z } from 'zod';
 import { parseYaml, splitFrontmatter } from './yaml.ts';
+import { resolveReport } from './reports.ts';
+import type { Report } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
 const REVIEW_WARNING_DAYS = 30;
@@ -43,6 +48,8 @@ export interface LoadedCase {
   inkSource: string;
   ink: CompiledInk;
   review: ReviewState | null;
+  /** File name (without .yaml) → the report, resolved, from the case's reports/ folder. */
+  reports: Map<string, { file: string; report: Report }>;
 }
 
 export interface ReviewState {
@@ -73,6 +80,7 @@ export interface Content {
   asides: Map<string, LoadedAside>;
   pearls: Map<string, z.infer<typeof pearlSchema>>;
   refs: z.infer<typeof refsSchema>;
+  ranges: RangesYaml;
   pathways: LoadedPathway[];
   roles: { id: string; label: string }[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
@@ -120,6 +128,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
 
   // ── Shared files ───────────────────────────────────────────────────────────
   const refs = existsSync(join(root, EXAMPLES.refs)) ? (parseYaml(root, EXAMPLES.refs, refsSchema, problems) ?? {}) : {};
+  const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
   const roles = parseYaml(root, 'content/roles.yaml', rolesSchema, problems) ?? [];
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
     cases: [],
@@ -205,8 +214,44 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const meta = parseYaml(root, yamlFile, caseSchema, problems, EXAMPLES.case);
     const inkSource = read(inkFile);
     const ink = compileInk(inkSource, 'case.ink');
-    const c: LoadedCase = { id, topic, dir, isExample, meta, inkSource, ink, review: null };
+    const c: LoadedCase = { id, topic, dir, isExample, meta, inkSource, ink, review: null, reports: new Map() };
     cases.push(c);
+
+    // Reports: results, microbiology and text reports, shown with `# report: <name>`.
+    for (const name of listFiles(join(root, dir, 'reports'), '.yaml')) {
+      const file = `${dir}/reports/${name}`;
+      const raw = parseYaml(root, file, reportSchema, problems, EXAMPLES.report);
+      if (!raw) continue;
+      const resolved = resolveReport(raw, ranges, meta?.patient ?? null);
+      c.reports.set(basename(name, '.yaml'), { file, report: resolved.report });
+      const lineOf = (key: string) => {
+        const i = read(file)
+          .split('\n')
+          .findIndex((l) => new RegExp(`^\\s+${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:`).test(l));
+        return i < 0 ? undefined : i + 1;
+      };
+      for (const key of resolved.unknownTests) {
+        problems.error({
+          code: 'unknown-test',
+          file,
+          line: lineOf(key),
+          message: `"${key}" is not a test in content/ranges.yaml`,
+          fix: `fix the spelling, add it to content/ranges.yaml, or define it in the row: ${key}: { value: 1, unit: mmol/L, low: 0, high: 2 }`,
+          example: EXAMPLES.report,
+        });
+      }
+      if (meta?.status === 'published') {
+        for (const key of resolved.unreviewedRanges) {
+          problems.error({
+            code: 'range-unreviewed',
+            file,
+            line: lineOf(key),
+            message: `the range for "${key}" in content/ranges.yaml has not been reviewed`,
+            fix: `check it against your lab's range, then set reviewed_on for ${key} in content/ranges.yaml`,
+          });
+        }
+      }
+    }
 
     if (meta && meta.id !== id) {
       problems.error({
@@ -224,6 +269,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       for (const [file, text, comment] of [
         [inkFile, inkSource, '//'],
         [yamlFile, read(yamlFile), '#'],
+        ...[...c.reports.values()].map(({ file }) => [file, read(file), '#'] as const),
       ] as const) {
         const hasHeader = (text.split('\n')[0] ?? '').includes('UNREVIEWED');
         if (!reviewed && !hasHeader) {
@@ -274,6 +320,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
 
     // Tags: only those declared in engine/src/tags.ts.
     const occurrences = new Map<string, number>();
+    const usedReports = new Set<string>();
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
       const nth = occurrences.get(tag.text) ?? 0;
@@ -307,6 +354,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const spec: ArgKind = TAGS[name].arg;
       if (spec.kind === 'id' && spec.resolves && arg) {
         if (spec.resolves === 'ref') cite(arg);
+        if (spec.resolves === 'report') {
+          usedReports.add(arg);
+          if (!c.reports.has(arg)) {
+            problems.error({
+              ...at,
+              code: 'missing-report',
+              message: `report "${arg}" does not exist`,
+              fix: `create ${dir}/reports/${arg}.yaml by copying one from the example case, or fix the spelling`,
+              example: EXAMPLES.report,
+            });
+          }
+        }
         if (spec.resolves === 'aside') asides.get(arg)?.refs.forEach(cite);
         if (spec.resolves === 'pearl') pearls.get(arg)?.refs.forEach(cite);
         if (spec.resolves === 'ref') checkRef(arg, inkFile, at.line);
@@ -337,6 +396,17 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             example: EXAMPLES.pearl,
           });
         }
+      }
+    }
+
+    for (const [name, { file }] of c.reports) {
+      if (!usedReports.has(name) && ink.json) {
+        problems.warn({
+          code: 'unused-report',
+          file,
+          message: `report "${name}" is never shown`,
+          fix: `show it with "# report: ${name}" at the end of a line in case.ink, or delete the file`,
+        });
       }
     }
 
@@ -598,7 +668,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, asides, pearls, refs, pathways, roles, aliases: ids.aliases },
+    content: { root, today, cases, asides, pearls, refs, ranges, pathways, roles, aliases: ids.aliases },
     problems,
   };
 }

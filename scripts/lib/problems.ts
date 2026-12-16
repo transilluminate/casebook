@@ -16,6 +16,8 @@ export const EXAMPLES = {
   aside: 'content/_examples/aside.md',
   pearl: 'content/_examples/pearl.yaml',
   refs: 'content/refs.yaml',
+  ranges: 'content/ranges.yaml',
+  report: 'content/_examples/case/reports/',
   ids: 'content/ids.yaml',
   tags: 'engine/src/tags.ts',
 } as const;

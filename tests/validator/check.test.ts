@@ -23,14 +23,14 @@ describe('pnpm check', () => {
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 47 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 48 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 39 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 40 });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -50,6 +50,49 @@ describe('pnpm check', () => {
     expect(s.check().warnings).toEqual([]);
     s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [rps-prescribing-framework]');
     expect(s.check().warnings).toMatchObject([{ code: 'ref-unchecked', file: 'content/refs.yaml' }]);
+  });
+
+  it('rejects a report tag whose file does not exist', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# report: water-test', '# report: water-tset');
+    const problems = s.check();
+    expect(problems.errors).toMatchObject([{ code: 'missing-report', file: `${DEMO}/case.ink`, line: 38 }]);
+    expect(problems.warnings).toMatchObject([{ code: 'unused-report', file: `${DEMO}/reports/water-test.yaml` }]);
+  });
+
+  it('rejects a report row that is neither in ranges.yaml nor defined in the row', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/reports/water-test.yaml`, '  Water:\n', '  Water:\n    sodum: 140\n');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'unknown-test', file: `${DEMO}/reports/water-test.yaml`, line: 9 });
+    expect(p!.fix).toContain('content/ranges.yaml');
+  });
+
+  it('rejects a published case showing a range nobody has reviewed', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/reports/water-test.yaml`, '  Water:\n', '  Water:\n    sodium: 140\n');
+    expect(s.check().errors).toMatchObject([{ code: 'range-unreviewed', line: 9 }]);
+    s.edit('content/ranges.yaml', /(sodium: .*)reviewed_on: null/, '$1reviewed_on: 2026-12-16');
+    expect(codes(s.check())).toEqual([]);
+  });
+
+  it('allows unreviewed ranges in a draft case', () => {
+    const s = sandbox();
+    expect(s.read('content/_examples/case/reports/bloods.yaml')).toContain('sodium');
+    expect(codes(s.check())).toEqual([]);
+  });
+
+  it('rejects an NHS number outside the 999 test range', () => {
+    const s = sandbox();
+    s.edit('content/_examples/case/case.yaml', 'nhs: 999 000 0018', 'nhs: 943 476 5919');
+    expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('patient.nhs') }]);
+  });
+
+  it("wants the unreviewed header on a draft case's reports", () => {
+    const s = sandbox();
+    const file = 'content/_examples/case/reports/ecg.yaml';
+    s.write(file, s.read(file).split('\n').slice(1).join('\n'));
+    expect(s.check().errors).toMatchObject([{ code: 'draft-header', file }]);
   });
 
   it('rejects a why or pearl tag whose file does not exist', () => {

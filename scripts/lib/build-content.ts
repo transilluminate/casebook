@@ -125,6 +125,8 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     caseRefs: meta.refs,
     stages: stagesOf(c.inkSource),
     map: storyMap(c.ink.json, c.inkSource),
+    patient: meta.patient ?? null,
+    reports: {},
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];
@@ -150,6 +152,10 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
         file.pearls[arg] = { title: pearl.title, fact: pearl.fact, flavour: pearl.flavour, refs: pearl.refs };
         pearl.refs.forEach(addRef);
       }
+    }
+    if (name === 'report') {
+      const report = c.reports.get(arg);
+      if (report) file.reports[arg] = report.report;
     }
   }
   return file;

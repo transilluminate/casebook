@@ -5,6 +5,27 @@ import { TIERS } from '../../engine/src/tags.ts';
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
 
+/** NHS numbers from 999 000 0000 upwards are reserved for testing and never issued, so a fake one can't be anyone's. */
+export function isTestNhsNumber(nhs: string): boolean {
+  const digits = nhs.replace(/ /g, '');
+  if (!/^999\d{7}$/.test(digits)) return false;
+  const sum = [...digits.slice(0, 9)].reduce((acc, d, i) => acc + Number(d) * (10 - i), 0);
+  const check = (11 - (sum % 11)) % 11;
+  return check !== 10 && check === Number(digits[9]);
+}
+
+/** The case's patient, shown on every report. Fictional. */
+export const patientSchema = z.strictObject({
+  name: z.string().min(1),
+  age: z.int().min(0).max(120).optional(),
+  sex: z.enum(['F', 'M']).optional(),
+  /** A test NHS number (999 range, valid check digit), e.g. "999 000 0018". */
+  nhs: z
+    .string()
+    .refine(isTestNhsNumber, 'use a test NHS number: 999, then 7 digits with a valid check digit, e.g. "999 000 0018"')
+    .optional(),
+});
+
 export const caseSchema = z
   .strictObject({
     /** Permanent. Must match the folder name. */
@@ -26,6 +47,8 @@ export const caseSchema = z
     est_minutes: z.int().min(1).max(60),
     /** Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. */
     speakers: z.record(id, z.string().min(1)).default({}),
+    /** The patient shown on reports. Fictional; the NHS number must be a 999 test number. */
+    patient: patientSchema.optional(),
   })
   .superRefine((c, ctx) => {
     if (c.status === 'published' && (!c.reviewer || !c.reviewed_on)) {
@@ -94,3 +117,93 @@ export const pearlSchema = z.strictObject({
   flavour: z.string().optional(),
   refs: z.array(id).default([]),
 });
+
+/** One reference range, in content/ranges.yaml. Lab ranges vary, so each needs a person to check it. */
+const bound = z.number().nullable();
+export const rangesSchema = z.record(
+  id,
+  z.strictObject({
+    name: z.string().min(1),
+    unit: z.string().default(''),
+    low: z.number().optional(),
+    high: z.number().optional(),
+    /** Sex-specific range, [low, high]; null for no bound. Used when the case's patient has that sex. */
+    F: z.tuple([bound, bound]).optional(),
+    M: z.tuple([bound, bound]).optional(),
+    /** For text results, e.g. [Negative]: anything else is flagged A (abnormal). */
+    normal: z.array(z.string()).optional(),
+    /** Decimal places to show, so 3.9 prints as 3.90 when dp is 2. */
+    dp: z.int().min(0).max(4).optional(),
+    /** When the clinical lead checked this range. A published case may only use checked ranges. */
+    reviewed_on: isoDate.nullable(),
+  }),
+);
+export type RangesYaml = z.infer<typeof rangesSchema>;
+
+const resultValue = z.union([z.number(), z.string().min(1)]);
+const resultRow = z.union([
+  resultValue,
+  z.strictObject({
+    value: resultValue,
+    /** The previous result, shown in the Previous column. */
+    was: resultValue.optional(),
+    /** Only for tests not in content/ranges.yaml, or to override a range (shown with a dagger). */
+    name: z.string().optional(),
+    unit: z.string().optional(),
+    low: z.number().optional(),
+    high: z.number().optional(),
+    normal: z.array(z.string()).optional(),
+    dp: z.int().min(0).max(4).optional(),
+    /** Force the flag: H, L, A, or "" for none. */
+    flag: z.enum(['H', 'L', 'A', '']).optional(),
+  }),
+]);
+export type ResultRowYaml = z.infer<typeof resultRow>;
+
+const reportBase = {
+  /** The slip's label, e.g. "Bloods". */
+  title: z.string().min(1),
+  /** When it was taken, in story time, e.g. "Tue 09:10". */
+  taken: z.string().optional(),
+  /** Which fictional site the report comes from. */
+  from: z.enum(['hospital', 'practice']).default('hospital'),
+};
+
+/** A report in a case's reports/ folder, shown with `# report: <file name>`. */
+export const reportSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    ...reportBase,
+    kind: z.literal('results'),
+    department: z.string().min(1).default('Pathology'),
+    /** When the Previous column was taken, e.g. "March". */
+    was_taken: z.string().optional(),
+    /** Section name → test id (from content/ranges.yaml) → result. */
+    sections: z.record(z.string(), z.record(z.string(), resultRow)),
+  }),
+  z.strictObject({
+    ...reportBase,
+    kind: z.literal('micro'),
+    department: z.string().min(1).default('Microbiology'),
+    specimen: z.string().min(1),
+    microscopy: z.record(z.string(), z.string()).default({}),
+    organisms: z
+      .array(
+        z.strictObject({
+          name: z.string().min(1),
+          count: z.string().optional(),
+          /** Antibiotic → S (sensitive), I (susceptible, increased exposure) or R (resistant). */
+          sensitivities: z.record(z.string(), z.enum(['S', 'I', 'R'])).default({}),
+        }),
+      )
+      .default([]),
+    comment: z.string().optional(),
+  }),
+  z.strictObject({
+    ...reportBase,
+    kind: z.literal('text'),
+    department: z.string().min(1),
+    /** Markdown. */
+    body: z.string().min(1),
+  }),
+]);
+export type ReportYaml = z.infer<typeof reportSchema>;

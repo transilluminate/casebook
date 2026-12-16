@@ -16,7 +16,7 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type ArgKind =
   | { kind: 'none' }
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' }
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -76,6 +76,13 @@ export const TAGS = {
     placement: 'line-end',
     description: 'Adds a "Why?" button, after this line, that opens an aside from content/asides/.',
     example: 'Her CrCl is 34 mL/min. # why: crcl-not-egfr',
+  },
+  report: {
+    arg: { kind: 'id', resolves: 'report' },
+    placement: 'line-end',
+    description:
+      "Shows a report from the case's reports/ folder (bloods, urine dip, microbiology, ECG…) as a slip the learner unrolls.",
+    example: 'Her bloods from last week are back. # report: bloods',
   },
   pearl: {
     arg: { kind: 'id', resolves: 'pearl' },

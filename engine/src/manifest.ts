@@ -43,7 +43,62 @@ export interface CaseFile {
   /** Stage names in story order, from `# stage:` tags. */
   stages: string[];
   map: StoryMap;
+  /** The fictional patient on the case's reports, from case.yaml. */
+  patient: Patient | null;
+  /** Only the reports this case shows, with ranges and flags worked out at build time. */
+  reports: Record<string, Report>;
 }
+
+export interface Patient {
+  name: string;
+  age?: number | undefined;
+  sex?: 'F' | 'M' | undefined;
+  nhs?: string | undefined;
+}
+
+/** H high, L low, A abnormal (a text result that isn't the expected one). */
+export type Flag = 'H' | 'L' | 'A';
+
+export interface ResultRow {
+  name: string;
+  value: string;
+  flag: Flag | null;
+  unit: string;
+  /** Display form, e.g. "133–146", "<5", "Negative". Empty if none. */
+  range: string;
+  /** The case set its own range for a standard test: shown with a dagger. */
+  rangeOverridden: boolean;
+  was: string | null;
+  wasFlag: Flag | null;
+}
+
+interface ReportBase {
+  title: string;
+  taken: string | null;
+  /** The header's site and department, e.g. "Casebook General Hospital · Pathology". */
+  from: string;
+}
+
+export type Report =
+  | (ReportBase & {
+      kind: 'results';
+      wasTaken: string | null;
+      sections: { name: string; rows: ResultRow[] }[];
+    })
+  | (ReportBase & {
+      kind: 'micro';
+      specimen: string;
+      microscopy: [label: string, value: string][];
+      organisms: { name: string; count: string | null }[];
+      /** One row per antibiotic, one result per organism ("" where not tested). */
+      sensitivities: { drug: string; results: ('S' | 'I' | 'R' | '')[] }[];
+      comment: string | null;
+    })
+  | (ReportBase & {
+      kind: 'text';
+      /** Rendered from Markdown at build time; raw HTML is escaped. */
+      html: string;
+    });
 
 export interface Aside {
   title: string;

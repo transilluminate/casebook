@@ -144,6 +144,8 @@ export interface Rail {
   obs: Reading[];
   labs: Reading[];
   pearls: string[];
+  /** Report ids, in the order they appeared. */
+  reports: string[];
   stage: string | null;
 }
 
@@ -151,6 +153,7 @@ export function deriveRail(passages: Passage[]): Rail {
   const obs = new Map<string, Reading>();
   const labs = new Map<string, Reading>();
   const pearls: string[] = [];
+  const reports: string[] = [];
   let stage: string | null = null;
   const record = (into: Map<string, Reading>, arg: string, i: number) => {
     for (const { name, value } of parsePairs(arg)) {
@@ -165,11 +168,12 @@ export function deriveRail(passages: Passage[]): Rail {
         if (t.name === 'obs' && t.arg) record(obs, t.arg, i);
         if (t.name === 'labs' && t.arg) record(labs, t.arg, i);
         if (t.name === 'pearl' && t.arg && !pearls.includes(t.arg)) pearls.push(t.arg);
+        if (t.name === 'report' && t.arg && !reports.includes(t.arg)) reports.push(t.arg);
         if (t.name === 'stage' && t.arg) stage = t.arg;
       }
     }
   });
-  return { obs: [...obs.values()], labs: [...labs.values()], pearls, stage };
+  return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, stage };
 }
 
 /** Which way a numeric reading moved: `up`, `down`, or null if it is not a number or has no history. */

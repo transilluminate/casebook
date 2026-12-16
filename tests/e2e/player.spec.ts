@@ -179,3 +179,37 @@ test('keyboard focus is never hidden behind the player chrome', async ({ page })
   const focused = page.locator(':focus');
   await expect(focused).toBeInViewport();
 });
+
+test('a report is a slip that unrolls into a printout, flags in words, and stays in the case notes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  await page.keyboard.press('2'); // the instructions, with the last service check
+  const slip = passage(page, 2).getByRole('button', { name: /Last service check/ });
+  await expect(slip).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText('Casebook General Hospital · Estates')).toBeHidden();
+
+  await slip.click();
+  await expect(slip).toHaveAttribute('aria-expanded', 'true');
+  const report = passage(page, 2).locator('.report');
+  await expect(report.getByText('Teaching example')).toBeVisible();
+  await expect(report.getByText('Coffee machine, staff room')).toBeVisible();
+  await expect(report.getByRole('row', { name: /Hardness 310 high ppm <150 290 high/ })).toBeVisible();
+  await expect(report.getByRole('row', { name: /Display DESCALE abnormal/ })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Microbiology on the vinegar ending: sensitivities say their letter's meaning.
+  await page.keyboard.press('2');
+  await passage(page, 3)
+    .getByRole('button', { name: /Drip tray swab/ })
+    .click();
+  await expect(passage(page, 3).getByRole('row', { name: /A firm hand resistant/ })).toBeVisible();
+
+  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  await rail.getByRole('button', { name: /Last service check/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Last service check' });
+  await expect(dialog.getByRole('row', { name: /Pump pressure 4 low/ })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(rail.getByRole('button', { name: /Last service check/ })).toBeFocused();
+});

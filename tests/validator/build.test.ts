@@ -38,6 +38,20 @@ describe('build gate', () => {
     expect([...files.values()].join()).not.toContain('UNUSED-ASIDE');
   });
 
+  it('bundles only the reports a case shows, resolved, with its patient', () => {
+    const s = sandbox();
+    s.write(
+      'content/cases/demo/coffee-machine/reports/spare.yaml',
+      'kind: text\ntitle: Spare\ndepartment: X\nbody: UNUSED-REPORT\n',
+    );
+    const { files } = build(s.root, '2027-01-01');
+    const file = JSON.parse(files.get('cases/coffee-machine.json')!);
+    expect(Object.keys(file.reports).sort()).toEqual(['drip-tray', 'engineer', 'water-test']);
+    expect(file.reports['water-test'].sections[0].rows[0]).toMatchObject({ name: 'Hardness', value: '310', flag: 'H' });
+    expect(file.patient).toEqual({ name: 'Coffee machine, staff room' });
+    expect([...files.values()].join()).not.toContain('UNUSED-REPORT');
+  });
+
   it('escapes raw HTML in an aside, so content cannot inject markup', () => {
     const s = sandbox();
     s.edit('content/asides/whose-job.md', 'A quick fix', '<img src=x onerror=alert(1)> A quick fix');

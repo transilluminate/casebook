@@ -17,6 +17,36 @@ const SHOTS: Shot[] = [
   { name: 'home', path: './' },
   { name: 'case-start', path: CASE },
   { name: 'case-why', path: CASE, keys: ['2'], then: (p) => p.getByRole('button', { name: 'Why not just fix it?' }).click() },
+  {
+    name: 'report',
+    path: CASE,
+    keys: ['2'],
+    then: (p) =>
+      p
+        .locator('.now')
+        .getByRole('button', { name: /Last service check/ })
+        .click(),
+  },
+  {
+    name: 'report-micro',
+    path: CASE,
+    keys: ['2', '2'],
+    then: (p) =>
+      p
+        .locator('.now')
+        .getByRole('button', { name: /Drip tray swab/ })
+        .click(),
+  },
+  {
+    name: 'report-text',
+    path: CASE,
+    keys: ['2', '1'],
+    then: (p) =>
+      p
+        .locator('.now')
+        .getByRole('button', { name: /Engineer/ })
+        .click(),
+  },
   { name: 'case-end', path: `${CASE}?role=paramedic`, keys: ['2', '1'] },
   { name: 'case-partial', path: CASE, keys: ['2', '2'] },
   { name: 'map', path: CASE, keys: ['2', '1', 'm'], dialog: true },

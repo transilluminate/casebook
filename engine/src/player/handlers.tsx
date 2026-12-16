@@ -8,6 +8,7 @@ import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import type { Outcome, TagName } from '../tags.ts';
+import { ReportSlip } from './Report.tsx';
 
 export interface RenderContext {
   file: CaseFile;
@@ -59,6 +60,12 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   widget: { before: (id) => <p class="pending">The “{id}” widget will appear here once widgets are built.</p> },
   why: { after: (id, ctx) => <Why id={id} ctx={ctx} /> },
   pearl: { after: (id, ctx) => <PearlCard id={id} ctx={ctx} /> },
+  report: {
+    after: (id, { file }) => {
+      const report = file.reports[id];
+      return report ? <ReportSlip report={report} patient={file.patient} /> : null;
+    },
+  },
   scope: {
     chosen: () => (
       <>

@@ -4,7 +4,10 @@ import type { Settings } from '../settings.ts';
 import type { Tier } from '../tags.ts';
 import type { RewindMode } from './game.ts';
 import { trend, type Rail as RailData, type Reading } from './game.ts';
+import { useState } from 'preact/hooks';
+import { Dialog } from './Dialog.tsx';
 import { RefChip } from './handlers.tsx';
+import { ReportView, reportIcon } from './Report.tsx';
 
 const REWIND_LABEL: Record<RewindMode, string> = {
   end: 'after an ending',
@@ -25,6 +28,9 @@ interface Props {
 
 export function Rail({ rail, latest, file, settings, tier, role, rewind }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
+  const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
+  const [shown, setShown] = useState<string | null>(null);
+  const shownReport = shown ? file.reports[shown] : undefined;
   return (
     <div class="rail__inner">
       {rail.obs.length > 0 && (
@@ -37,6 +43,25 @@ export function Rail({ rail, latest, file, settings, tier, role, rewind }: Props
         <section aria-labelledby="rail-labs">
           <h2 id="rail-labs">Results</h2>
           <Readings readings={rail.labs} latest={latest} label="Results" />
+        </section>
+      )}
+      {reports.length > 0 && (
+        <section aria-labelledby="rail-reports">
+          <h2 id="rail-reports">Reports</h2>
+          <ul class="rail__reports">
+            {reports.map(({ id, report }) => (
+              <li key={id}>
+                <button type="button" class="link-button" onClick={() => setShown(id)}>
+                  {reportIcon(report.kind)}
+                  <span>{report.title}</span>
+                  {report.taken && <span class="rail__taken">{report.taken}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Dialog open={Boolean(shownReport)} onClose={() => setShown(null)} title={shownReport?.title ?? ''}>
+            {shownReport && <ReportView report={shownReport} patient={file.patient} />}
+          </Dialog>
         </section>
       )}
       {pearls.length > 0 && (

@@ -50,6 +50,8 @@ function file(): CaseFile {
     caseRefs: [],
     stages: ['Assess'],
     map: storyMap(ink.json, SOURCE),
+    patient: null,
+    reports: {},
   };
 }
 

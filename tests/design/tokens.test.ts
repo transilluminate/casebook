@@ -40,6 +40,8 @@ const TEXT: [string, string][] = [
   ['accent-ink', 'accent'],
   ['caution', 'caution-bg'],
   ['caution', 'paper'],
+  ['caution', 'paper-raised'],
+  ['caution', 'paper-sunk'],
   ['danger', 'paper'],
   ['draft', 'draft-bg'],
 ];
