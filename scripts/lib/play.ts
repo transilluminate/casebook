@@ -1,0 +1,368 @@
+/**
+ * A text player: a case as a learner would read it, for AI playtesters and quick reading. It drives the engine's own
+ * game model (engine/src/player/game.ts) and tag registry, so it plays exactly what the browser plays.
+ * Stateless: every run replays its moves from the start. `pnpm play` is the command; tests/validator/play.test.ts.
+ *
+ * Moves, in order:
+ *   3              take the 3rd choice shown
+ *   rx:a/b/c       fill in the prescription pad shown, one option per part in order, then sign and issue it
+ *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
+ *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
+ */
+import type { CaseFile, Report, Visual } from '../../engine/src/manifest.ts';
+import { RX_LABEL } from '../../engine/src/manifest.ts';
+import { describe as countsSay } from '../../engine/src/player/counts.ts';
+import { Game, compareWithPlan, deriveRail, type Passage } from '../../engine/src/player/game.ts';
+import { travel, verdict } from '../../engine/src/player/loop.ts';
+import { markOf, summary } from '../../engine/src/player/pick.ts';
+import { doseText } from '../../engine/src/player/prescription.ts';
+import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
+
+export interface PlayOptions {
+  tier?: Tier;
+  version?: string;
+  /** Only the scene happening now, not the whole story so far. */
+  last?: boolean;
+}
+
+const ENDING: Record<string, string> = {
+  good: 'Good',
+  partial: 'Partly right',
+  harm: 'Harm',
+  referred: 'Referred',
+};
+
+const plain = (html: string) =>
+  html
+    .replace(/<\/(p|li|h\d)>/g, '\n')
+    .replace(/<li>/g, '- ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+
+const indent = (text: string, by = '    ') =>
+  text
+    .split('\n')
+    .map((l) => by + l)
+    .join('\n');
+
+export function play(file: CaseFile, moves: string[], options: PlayOptions = {}): string {
+  const game = new Game(file, { tier: options.tier ?? 'core', version: options.version, rewind: 'off' });
+  const guesses = new Map<string, string>(); // report id → option, or 'look'
+  let problem = '';
+
+  for (const move of moves) {
+    const done = apply(game, guesses, move);
+    if (done !== true) {
+      problem = `Could not do "${move}": ${done}. Stopped there.`;
+      break;
+    }
+  }
+
+  const out: string[] = [];
+  const from = options.last ? game.passages.length - 1 : 0;
+  game.passages.slice(from).forEach((p, k) => {
+    const i = from + k;
+    out.push(`── ${i + 1} ──`);
+    out.push(...renderPassage(file, game, p, i, guesses));
+    if (p.chose) out.push('', `> You chose: ${p.wrote ? `prescribed ${p.wrote.drug} ${p.wrote.dose}` : p.chose.text}`);
+    out.push('');
+  });
+  out.push(...whatNext(file, game, guesses));
+  if (problem) out.push('', problem);
+  return out.join('\n');
+}
+
+/** One move; true if it was made, or why not. */
+function apply(game: Game, guesses: Map<string, string>, move: string): true | string {
+  const file = game.file;
+  const now = game.passages[game.passages.length - 1]!;
+  if (/^\d+$/.test(move)) {
+    const shown = game.visibleChoices[Number(move) - 1];
+    if (!shown) return `there are ${game.visibleChoices.length} choices to take now`;
+    return game.choose(shown.index) || 'that choice is not open';
+  }
+  const [kind, rest = ''] = [move.slice(0, move.indexOf(':')), move.slice(move.indexOf(':') + 1)];
+  if (kind === 'rx') {
+    const padId = tagArg(now, 'prescribe');
+    const pad = padId ? file.prescriptions[padId] : undefined;
+    if (!padId || !pad) return 'there is no prescription pad in this scene';
+    const parts = rest.split('/').map((s) => s.trim());
+    const values = Object.fromEntries(pad.fields.map((f, i) => [f.key, parts[i] ?? '']));
+    return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
+  }
+  if (kind === 'pick') {
+    const id = game.pickShown;
+    const pick = id ? file.picks[id] : undefined;
+    if (!id || !pick) return 'there is no pick list in this scene';
+    const ticked = rest.split(',').map((s) => pick.options[Number(s.trim()) - 1]?.text);
+    if (ticked.some((t) => !t)) return `tick options by number, 1 to ${pick.options.length}`;
+    return game.pick(id, ticked as string[]) || (pick.choose ? `tick 1 to ${pick.choose}, once` : 'tick at least one, once');
+  }
+  if (kind === 'guess') {
+    const waiting = reportsIn(now).find((r) => file.reports[r]?.predict && !guesses.has(r));
+    if (!waiting) return 'no report in this scene is waiting for a guess';
+    const predict = file.reports[waiting]!.predict!;
+    if (rest === 'look') guesses.set(waiting, 'look');
+    else {
+      const option = predict.options[Number(rest) - 1];
+      if (!option) return `guess by number, 1 to ${predict.options.length}, or guess:look`;
+      guesses.set(waiting, option);
+    }
+    return true;
+  }
+  return 'moves are a choice number, rx:a/b/c, pick:1,3 or guess:2';
+}
+
+const tagArg = (p: Passage, name: string) => p.lines.flatMap((l) => l.tags).find((t) => t.name === name)?.arg;
+const reportsIn = (p: Passage) => p.lines.flatMap((l) => l.tags.filter((t) => t.name === 'report' && t.arg).map((t) => t.arg!));
+
+function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, guesses: Map<string, string>): string[] {
+  const out: string[] = [];
+  for (const line of p.lines) {
+    const before: string[] = [];
+    const after: string[] = [];
+    let speaker = '';
+    for (const t of line.tags) {
+      const arg = t.arg ?? '';
+      switch (t.name) {
+        case 'stage':
+          before.push(`== Stage: ${arg} ==`);
+          break;
+        case 'timeskip':
+          before.push(`[Time: ${arg}]`);
+          break;
+        case 'obs':
+          before.push(`[Observations: ${arg}]`);
+          break;
+        case 'labs':
+          before.push(`[Results: ${arg}]`);
+          break;
+        case 'speaker':
+          speaker = file.speakers[arg] ?? arg;
+          break;
+        case 'why': {
+          const a = file.asides[arg];
+          if (a) after.push(`[Why? ${a.title}]`, indent(plain(a.html)));
+          break;
+        }
+        case 'pearl': {
+          const pearl = file.pearls[arg];
+          if (pearl) after.push(`[Pearl: ${pearl.title}] ${pearl.fact}${pearl.flavour ? ` ${pearl.flavour}` : ''}`);
+          break;
+        }
+        case 'ref':
+          after.push(`[Reference: ${file.refs[arg]?.title ?? arg}]`);
+          break;
+        case 'report':
+          after.push(...renderReport(file.reports[arg], guesses.get(arg)));
+          break;
+        case 'medicines':
+          after.push(...renderRecord(file));
+          break;
+        case 'visual':
+          after.push(...renderVisual(file, arg));
+          break;
+        case 'compare': {
+          const chart = deriveRail(game.passages.slice(0, i + 1), file.medicines).medicines;
+          after.push(...renderCompare(file, chart));
+          break;
+        }
+        case 'prescribe':
+          after.push(...renderPad(file, arg, p));
+          break;
+        case 'pick':
+          after.push(...renderPick(file, arg, p));
+          break;
+        case 'outcome':
+          after.push(`ENDING: ${ENDING[arg] ?? arg}`);
+          break;
+        case 'start':
+        case 'found':
+        case 'stop':
+        case 'hold':
+        case 'change': {
+          const word = { start: 'Started', found: 'Found, not on the record', stop: 'Stopped', hold: 'Held', change: 'Changed' }[
+            t.name
+          ];
+          after.push(`[Case notes: ${word}: ${arg}]`);
+          break;
+        }
+        case 'widget':
+          after.push(`[Widget: ${arg}]`);
+          break;
+        default:
+          break; // tier, quip, scope and the like change nothing a reader sees here
+      }
+    }
+    out.push(...before);
+    if (line.text) out.push(speaker ? `${speaker}: ${line.text}` : line.text);
+    out.push(...after);
+  }
+  return out;
+}
+
+function renderReport(report: Report | undefined, guess: string | undefined): string[] {
+  if (!report) return [];
+  const out = [`[Report: ${report.title}${report.taken ? `, taken ${report.taken}` : ''}]`];
+  if (report.predict) {
+    const p = report.predict;
+    if (!guess) {
+      out.push(`    Before it unrolls: ${p.question}`);
+      p.options.forEach((o, k) => out.push(`      ${k + 1}. ${o}`));
+      out.push('    (guess:N to answer, or guess:look to skip)');
+      return out;
+    }
+    const said =
+      guess === 'look'
+        ? `You didn't guess. The answer: ${p.answer}.`
+        : guess === p.answer
+          ? `You guessed ${guess}: right.`
+          : `You guessed ${guess}. The answer: ${p.answer}.`;
+    out.push(`    ${said}${p.why ? ` ${p.why}` : ''}`);
+  }
+  if (report.kind === 'results') {
+    for (const s of report.sections) {
+      if (s.name) out.push(`    ${s.name}`);
+      for (const r of s.rows) {
+        const flag = r.flag ? ` ${r.flag}` : '';
+        const range = r.range ? ` (range ${r.range})` : '';
+        const was = r.was ? `, was ${r.was}${r.wasFlag ? ` ${r.wasFlag}` : ''}` : '';
+        out.push(`      ${r.name}: ${r.value}${r.unit ? ` ${r.unit}` : ''}${flag}${range}${was}`);
+      }
+    }
+  } else if (report.kind === 'micro') {
+    out.push(`    Specimen: ${report.specimen}`);
+    for (const [label, value] of report.microscopy) out.push(`      ${label}: ${value}`);
+    out.push(`    Grew: ${report.organisms.map((o) => (o.count ? `${o.name} (${o.count})` : o.name)).join('; ') || 'nothing'}`);
+    for (const s of report.sensitivities) {
+      out.push(
+        `      ${s.drug}: ${s.results.map((r) => ({ S: 'sensitive', I: 'intermediate', R: 'resistant', '': 'not tested' })[r]).join(', ')}`,
+      );
+    }
+    if (report.comment) out.push(`    Comment: ${report.comment}`);
+  } else if (report.kind === 'text') {
+    out.push(indent(plain(report.html)));
+  }
+  return out;
+}
+
+function renderRecord(file: CaseFile): string[] {
+  const allergies = file.patient?.allergies;
+  return [
+    '[GP record: medicines]',
+    ...file.medicines.map((m) => `      ${m.drug}: ${m.dose}${m.for ? `, for ${m.for}` : ''}${m.note ? ` (${m.note})` : ''}`),
+    `    Allergies: ${allergies === undefined || allergies === null ? 'not recorded' : allergies.length ? allergies.join('; ') : 'none known'}`,
+  ];
+}
+
+function renderVisual(file: CaseFile, arg: string): string[] {
+  const { id, step: stepId } = parseVisualArg(arg);
+  const v: Visual | undefined = file.visuals[id];
+  if (!v) return [];
+  const step = (stepId ? v.steps.find((s) => s.id === stepId) : v.steps[0]) as Visual['steps'][number] | undefined;
+  const out = [`[Diagram (${v.kind}): ${v.title}]`];
+  if (v.kind === 'counts' && step && 'counts' in step) {
+    const against = step.vs ? v.steps.find((s) => s.id === step.vs) : undefined;
+    out.push(`    Out of 100 ${v.of}, ${step.label.toLowerCase()}:`);
+    for (const l of countsSay(v, step.counts, against && { label: against.label, counts: against.counts }))
+      out.push(`      ${l}`);
+  }
+  if (v.kind === 'loop') {
+    const s = v.steps.find((x) => x.id === step?.id);
+    if (s?.push) out.push(`    ${verdict(v, s.push, travel(v, s.push, s.blocks))}`);
+  }
+  if (step?.caption) out.push(`    ${step.caption}`);
+  return out;
+}
+
+function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['medicines']): string[] {
+  // As in the browser (Compare.tsx): medicines nobody touched and nobody explains go in one line at the end.
+  const all = compareWithPlan(chart, file.plan);
+  const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
+  const rows = all.filter((r) => !quiet(r));
+  const untouched = all.filter(quiet).map((r) => r.drug);
+  const out = [
+    '[Your medicines beside an expert’s]',
+    `    The same as an expert for ${rows.filter((r) => r.same).length} of ${rows.length}.`,
+  ];
+  for (const r of rows) {
+    const you =
+      r.you.map((a) => a.kind + (a.dose ? ` ${a.dose}` : '')).join(', then ') || (r.onRecord ? 'no change' : 'not started');
+    const expert =
+      r.expert.join(', then ') + (r.expertDose ? ` ${r.expertDose}` : '') || (r.onRecord ? 'no change' : 'not started');
+    const mark = r.same ? 'same' : r.otherDose ? 'different dose' : 'different';
+    out.push(`    ${r.drug} (${mark}). You: ${you}. Expert: ${expert}.${r.why ? ` ${r.why}` : ''}`);
+  }
+  if (untouched.length) out.push(`    You and an expert both left these alone: ${untouched.join(', ')}.`);
+  return out;
+}
+
+function renderPad(file: CaseFile, id: string, p: Passage): string[] {
+  const pad = file.prescriptions[id];
+  if (!pad) return [];
+  if (p.wrote?.pad === id)
+    return [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
+  const out = [`[Prescription pad: ${pad.title}]${file.patient ? ` for ${file.patient.name}` : ''}`];
+  for (const f of pad.fields) {
+    const options = Array.isArray(f.options)
+      ? f.options.join(' | ')
+      : Object.entries(f.options)
+          .map(([drug, opts]) => `for ${drug}: ${opts.join(' | ')}`)
+          .join('; ');
+    out.push(`    ${RX_LABEL[f.key]}: ${options}`);
+  }
+  return out;
+}
+
+function renderPick(file: CaseFile, id: string, p: Passage): string[] {
+  const pick = file.picks[id];
+  if (!pick) return [];
+  const done = p.picked?.pick === id ? p.picked.chosen : null;
+  const out = [`[${pick.title}] ${pick.ask}${pick.choose ? ` (choose up to ${pick.choose})` : ''}`];
+  pick.options.forEach((o, k) => {
+    if (!done) return out.push(`      ${k + 1}. ${o.text}`);
+    const ticked = done.includes(o.text);
+    const mark = markOf(o.expert, ticked).label;
+    out.push(`      ${ticked ? '[x]' : '[ ]'} ${o.text}: ${mark}.${o.why ? ` ${o.why}` : ''}`);
+  });
+  if (done) out.push(`    ${summary(pick, done)}`);
+  return out;
+}
+
+function whatNext(file: CaseFile, game: Game, guesses: Map<string, string>): string[] {
+  const now = game.passages[game.passages.length - 1]!;
+  const waiting = reportsIn(now).filter((r) => file.reports[r]?.predict && !guesses.has(r));
+  const out: string[] = [];
+  if (waiting.length) out.push('A report is waiting for your guess: guess:N, or guess:look.');
+  const pad = tagArg(now, 'prescribe');
+  if (pad && !now.wrote && file.prescriptions[pad]) {
+    const fields = file.prescriptions[pad].fields;
+    const first = Array.isArray(fields[0]!.options) ? fields[0]!.options[0]! : '';
+    const example = fields.map((f) => (Array.isArray(f.options) ? f.options[0] : f.options[first]?.[0])).join('/');
+    out.push(`Write the prescription: rx:${fields.map((f) => RX_LABEL[f.key].toLowerCase()).join('/')}, e.g. rx:${example}`);
+  }
+  if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');
+  const choices = game.visibleChoices;
+  if (choices.length) {
+    out.push('Choices:');
+    choices.forEach((c, k) => out.push(`  ${k + 1}. ${c.text}${c.tags.some((t) => t.name === 'scope') ? ' (referral)' : ''}`));
+  } else if (game.ended) {
+    out.push('THE END.');
+  }
+  const rail = deriveRail(game.passages, file.medicines);
+  const notes = [
+    rail.stage && `Stage: ${rail.stage}`,
+    rail.obs.length && `Observations: ${rail.obs.map((o) => `${o.name} ${o.value}`).join('; ')}`,
+    rail.labs.length && `Results: ${rail.labs.map((l) => `${l.name} ${l.value}`).join('; ')}`,
+    rail.medicines.length &&
+      `Medicines: ${rail.medicines.map((m) => `${m.drug} ${m.dose}${m.status !== 'record' ? ` (${m.status})` : ''}`).join('; ')}`,
+  ].filter(Boolean);
+  if (notes.length) out.push('', '[Case notes]', ...notes.map((n) => `  ${n}`));
+  return out;
+}

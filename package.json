@@ -15,6 +15,7 @@
     "new:case": "tsx scripts/new-case.ts",
     "tags": "tsx scripts/tags.ts",
     "visuals": "tsx scripts/visuals.ts",
+    "play": "tsx scripts/play.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
