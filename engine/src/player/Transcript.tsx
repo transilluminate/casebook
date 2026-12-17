@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } 
 import { Fragment, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
-import type { CalcValues } from './calc.ts';
 import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 
@@ -18,7 +17,7 @@ interface Props {
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
   onPick: (pick: string, chosen: string[]) => boolean;
-  onWork: (widget: string, values: CalcValues) => boolean;
+  onWork: (widget: string, answer: number) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
   onOpenMap: () => void;

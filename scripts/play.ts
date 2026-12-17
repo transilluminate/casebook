@@ -1,7 +1,7 @@
 /**
  * `pnpm play <case-id> [moves…] [--tier=core] [--version=id] [--last]`, or `pnpm play --help`: a case as text, for AI playtesters and quick
  * reading. Every run replays its moves from the start; the end of the output says what moves are open now.
- * Moves: 3 (the 3rd choice), rx:a/b/c (the pad, one option per part), pick:1,3 (a pick list), guess:2 (a prediction), calc:78,F,52,112 (a calculator).
+ * Moves: 3 (the 3rd choice), rx:a/b/c (the pad, one option per part), pick:1,3 (a pick list), guess:2 (a prediction), calc:30 (a calculator's answer).
  * Drafts and the example case play too.
  */
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ Moves, in order:
   pick:1,3     tick options 1 and 3 on the scene's pick list
   find:words   search all medicines, when a pad is searched (e.g. find:codamol 8/500)
   guess:2      guess option 2 for a report that asks first (guess:look to just look)
-  calc:78,F,52,112  work out the calculator shown: age, sex (F or M), weight in kg, creatinine in µmol/L
+  calc:30      answer the calculator shown, worked out your own way (30 mL/min)
   pick:, find:, guess: and calc: happen within a scene, so the scene number stays the same.
 
   --last       show only the latest scene

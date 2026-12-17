@@ -432,11 +432,11 @@ describe('pnpm check', () => {
       egfr: 64,
       use: 'actual',
     });
-    expect(play(file, [])).toContain('Work it out with the values from the case: calc:');
-    const worked = play(file, ['calc:68,F,70,64']);
-    expect(worked).toContain('Your working: (140 − 68) × 70 × 1.04 ÷ 64 = 82 mL/min');
-    expect(worked).toContain('- It takes serum creatinine in µmol/L, not eGFR: here, 96. 64 is the eGFR.');
+    expect(play(file, [])).toContain('Work it out from the case, your own way, and answer: calc:');
+    const worked = play(file, ['calc:64']);
+    expect(worked).toContain('Your answer: 64 mL/min. That is the eGFR (64), not the creatinine clearance.');
     expect(worked).toContain("With the case's values: (140 − 68) × 70 × 1.04 ÷ 96 = 55 mL/min");
+    expect(play(file, ['calc:55'])).toContain('Your answer: 55 mL/min. That matches.');
   });
 
   it('rejects a review pathway that lists a draft, since a review pathway deploys', () => {

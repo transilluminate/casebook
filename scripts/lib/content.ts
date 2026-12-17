@@ -637,7 +637,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             ...at,
             code: 'calculator-var',
             message: `the story never reads the learner's result: there is no VAR ${arg.replace(/-/g, '_')}`,
-            fix: `declare it at the top of case.ink, e.g. VAR ${arg.replace(/-/g, '_')} = 0, then respond to it, e.g. {${arg.replace(/-/g, '_')} < 30: …}`,
+            fix: `declare it at the top of case.ink, e.g. VAR ${arg.replace(/-/g, '_')} = 0, then respond to the learner's answer, e.g. {${arg.replace(/-/g, '_')} < 30: …}`,
           });
         }
       }

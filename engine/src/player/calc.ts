@@ -1,5 +1,6 @@
 /**
- * Calculators: the sums, the working, and the traps. Pure, so it is tested directly (tests/engine/calc.test.ts).
+ * Calculators: the sum, the working, and the traps an answer falls into. Pure, so it is tested directly
+ * (tests/engine/calc.test.ts).
  * Cockcroft–Gault, with creatinine in µmol/L, as the BNF gives it; ideal body weight by Devine.
  */
 import type { Calculator } from '../manifest.ts';
@@ -37,35 +38,37 @@ export const caseValues = (c: Calculator): CalcValues => ({
   creatinine: c.creatinine,
 });
 
-const near = (a: number, b: number, by: number) => Math.abs(a - b) <= by;
+const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(1.5, 0.03 * b);
 
-/** Each value that differs from the case's, as a line that starts with the clinical reason. Empty: all match. */
-export function traps(c: Calculator, v: CalcValues): string[] {
+/** What the learner's answer says: whether it matches, and if not, which trap it matches, reason first. */
+export function judge(c: Calculator, answer: number): { right: boolean; note: string } {
   const want = caseValues(c);
-  const out: string[] = [];
-  if (v.age !== c.age) out.push(`It takes the age in years: here, ${c.age}.`);
-  if (v.sex !== c.sex) {
-    out.push(
-      `The factor is ${FACTOR[c.sex]} for ${c.sex === 'F' ? 'a woman' : 'a man'} (${FACTOR[v.sex]} is for ${v.sex === 'F' ? 'a woman' : 'a man'}).`,
+  if (near(answer, crcl(want))) return { right: true, note: 'That matches.' };
+  const wrong = (note: string) => ({ right: false, note });
+  if (c.egfr !== null && near(answer, c.egfr)) {
+    return wrong(
+      `That is the eGFR (${fmt(c.egfr)}), not the creatinine clearance. Cockcroft–Gault works it out from age, weight, sex and serum creatinine.`,
     );
   }
-  if (!near(v.creatinine, c.creatinine, 0.5)) {
-    out.push(
-      c.egfr !== null && near(v.creatinine, c.egfr, 0.5)
-        ? `It takes serum creatinine in µmol/L, not eGFR: here, ${fmt(c.creatinine)}. ${fmt(c.egfr)} is the eGFR.`
-        : `It takes serum creatinine in µmol/L: here, ${fmt(c.creatinine)}.`,
+  if (c.egfr !== null && near(answer, crcl({ ...want, creatinine: c.egfr }))) {
+    return wrong(
+      `That matches the eGFR used in place of creatinine. It takes serum creatinine in µmol/L: here, ${fmt(c.creatinine)}.`,
     );
   }
-  if (!near(v.weight, want.weight, 1)) {
-    const other = c.use === 'actual' ? c.ideal : c.weight;
-    const which = c.use === 'ideal' ? `ideal body weight, from a height of ${fmt(c.height ?? 0)} cm` : 'actual body weight';
-    out.push(
-      other !== null && near(v.weight, other, 1)
-        ? `${c.why ?? `This uses ${which}.`} Here, that is ${fmt(want.weight)} kg.`
-        : `It takes weight in kg, here ${which}: ${fmt(want.weight)} kg.`,
+  const other = c.use === 'actual' ? c.ideal : c.weight;
+  if (other !== null && near(answer, crcl({ ...want, weight: other }))) {
+    const which = c.use === 'actual' ? 'actual body weight' : `ideal body weight, from a height of ${fmt(c.height ?? 0)} cm`;
+    return wrong(
+      `That matches ${c.use === 'actual' ? 'ideal' : 'actual'} body weight (${fmt(other)} kg). ${c.why ?? `This uses ${which}.`} Here, that is ${fmt(want.weight)} kg.`,
     );
   }
-  return out;
+  const sex = want.sex === 'F' ? 'M' : 'F';
+  if (near(answer, crcl({ ...want, sex }))) {
+    return wrong(
+      `That matches the factor for ${sex === 'F' ? 'a woman' : 'a man'} (${FACTOR[sex]}). For ${want.sex === 'F' ? 'a woman' : 'a man'} it is ${FACTOR[want.sex]}.`,
+    );
+  }
+  return wrong('That doesn’t match the case’s values: check each against the working.');
 }
 
 /** "78", "78.5", "78,5" → a number; anything else → null. */

@@ -17,7 +17,6 @@ import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
-import type { CalcValues } from './calc.ts';
 import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
@@ -45,7 +44,7 @@ export interface RenderContext {
   onPick?: (pick: string, chosen: string[]) => boolean;
   /** What was entered in this passage's calculator, once worked out. */
   worked?: Passage['worked'];
-  onWork?: (widget: string, values: CalcValues) => boolean;
+  onWork?: (widget: string, answer: number) => boolean;
   /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
   guesses?: Record<string, string>;
   onGuess?: (report: string, guess: string) => void;
@@ -100,8 +99,8 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       return (
         <CalculatorCard
           calc={calc}
-          done={worked?.widget === id ? worked.values : null}
-          onWork={onWork && ((v) => onWork(id, v))}
+          done={worked?.widget === id ? worked.answer : null}
+          onWork={onWork && ((a) => onWork(id, a))}
         />
       );
     },

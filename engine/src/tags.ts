@@ -76,7 +76,7 @@ export const TAGS = {
     arg: { kind: 'id' },
     placement: 'any',
     description:
-      "Shows a calculator from calculators: in case.yaml (Cockcroft–Gault for now). The learner enters the values they find in the case, sees the working and any trap (eGFR for creatinine, the wrong weight), then the scene's choices appear. The story reads the learner's result as VAR <id>, and VAR <id>_expected and <id>_traps if declared (- in the id becomes _), e.g. {crcl < 30: …}.",
+      "Shows a calculator from calculators: in case.yaml (Cockcroft–Gault for now). As in practice, the learner works the answer out their own way (by hand, or an external calculator: cite one with # ref: mdcalc-crcl) and enters it; then the working with the case's values, and which trap their answer matches, if any (the eGFR, the other weight). The scene's choices wait until then. The story reads the answer as VAR <id>, and VAR <id>_expected and <id>_right (1 or 0) if declared (- in the id becomes _), e.g. {crcl < 30: …}.",
     example: '# widget: crcl',
   },
   why: {

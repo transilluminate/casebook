@@ -8,12 +8,12 @@
  *   rx:a/b/c       fill in the prescription pad shown, one option per part in order, then sign and issue it
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
- *   calc:78,F,52,112  work out the calculator shown: age, sex (F or M), weight in kg, creatinine in µmol/L
+ *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
 import type { CaseFile, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 import { RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
-import { FACTOR, caseValues, readNumber, traps, working } from '../../engine/src/player/calc.ts';
+import { FACTOR, caseValues, judge, readNumber, working } from '../../engine/src/player/calc.ts';
 import { search } from '../../engine/src/player/formulary.ts';
 import {
   Game,
@@ -147,14 +147,9 @@ function apply(game: Game, s: Session, move: string): true | string {
   if (kind === 'calc') {
     const id = game.calcShown;
     if (!id) return 'there is no calculator in this scene';
-    const [age, sex, weight, creatinine] = rest.split(',').map((x) => x.trim());
-    const nums = [age, weight, creatinine].map((x) => readNumber(x ?? ''));
-    if (nums.some((n) => n === null) || (sex !== 'F' && sex !== 'M'))
-      return 'calc:age,sex,weight,creatinine, e.g. calc:78,F,52,112';
-    return (
-      game.work(id, { age: nums[0]!, sex, weight: nums[1]!, creatinine: nums[2]! }) ||
-      'worked out once only, with an age under 140'
-    );
+    const answer = readNumber(rest);
+    if (answer === null) return 'calc:<your answer>, e.g. calc:30';
+    return game.work(id, answer) || 'answered once only';
   }
   if (kind === 'guess') {
     const waiting = reportsIn(now).find((r) => file.reports[r]?.predict && !guesses.has(r));
@@ -171,7 +166,7 @@ function apply(game: Game, s: Session, move: string): true | string {
     }
     return true;
   }
-  return 'moves are a choice number, rx:a/b/c, pick:1,3, guess:2 or calc:78,F,52,112';
+  return 'moves are a choice number, rx:a/b/c, pick:1,3, guess:2 or calc:30';
 }
 
 /** A reference as its title and where the link goes, so a tester can see where it lands. */
@@ -433,12 +428,12 @@ function renderCalc(file: CaseFile, id: string, p: Passage): string[] {
   const out = [
     `[${calc.title}] CrCl (mL/min) = (140 − age) × weight (kg) × factor ÷ serum creatinine (µmol/L). The factor is ${FACTOR.F} for a woman, ${FACTOR.M} for a man.`,
   ];
-  const done = p.worked?.widget === id ? p.worked.values : null;
-  if (!done) return out;
-  out.push(`    Your working: ${working(done)}`);
-  const flags = traps(calc, done);
-  if (!flags.length) out.push('    Every value matches the case.');
-  else out.push(...flags.map((f) => `    - ${f}`), `    With the case's values: ${working(caseValues(calc))}`);
+  const done = p.worked?.widget === id ? p.worked.answer : null;
+  if (done === null) return out;
+  out.push(
+    `    Your answer: ${done} mL/min. ${judge(calc, done).note}`,
+    `    With the case's values: ${working(caseValues(calc))}`,
+  );
   return out;
 }
 
@@ -462,9 +457,7 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   }
   if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');
   if (game.calcShown && !now.worked)
-    out.push(
-      'Work it out with the values from the case: calc:age,sex,weight,creatinine (e.g. calc:78,F,52,112), then the story goes on.',
-    );
+    out.push('Work it out from the case, your own way, and answer: calc:<mL/min> (e.g. calc:30), then the story goes on.');
   const choices = game.visibleChoices;
   if (choices.length) {
     out.push('Choices:');

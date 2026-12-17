@@ -501,9 +501,9 @@ function CasePlayer({
                 if (done) rerender(0);
                 return done;
               }}
-              onWork={(widget, values) => {
-                // As with a pick list: the result shows and takes focus; the choices follow it.
-                const done = game.current!.work(widget, values);
+              onWork={(widget, answer) => {
+                // As with a pick list: the working shows and takes focus; the choices follow it.
+                const done = game.current!.work(widget, answer);
                 if (done) rerender(0);
                 return done;
               }}

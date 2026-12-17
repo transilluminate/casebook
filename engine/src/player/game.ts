@@ -5,7 +5,7 @@
 import { Story } from 'inkjs';
 import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
 import { totals } from './pick.ts';
-import { caseValues, crcl, traps, type CalcValues } from './calc.ts';
+import { caseValues, crcl, judge } from './calc.ts';
 import { doseText, missing, outcomeOf, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
@@ -44,8 +44,8 @@ export interface Passage {
   picked?: { pick: string; chosen: string[] };
   /** The pick list's options as this attempt shows them (indices into its options): shuffled each time. */
   order?: number[];
-  /** What the learner entered in this passage's calculator, once they worked it out. */
-  worked?: { widget: string; values: CalcValues };
+  /** The learner's answer to this passage's calculator, once given. */
+  worked?: { widget: string; answer: number };
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -117,19 +117,17 @@ export class Game {
     return null;
   }
 
-  /** Work out the calculator: remember the values, and give the story the result. Once per attempt. */
-  work(id: string, values: CalcValues): boolean {
+  /** The learner's answer to the calculator, worked out their own way: remember it, and give it to the story. Once. */
+  work(id: string, answer: number): boolean {
     const c = this.file.calculators[id];
     const last = this.passages[this.passages.length - 1]!;
-    if (!c || this.calcShown !== id || last.worked) return false;
-    if (![values.age, values.weight, values.creatinine].every((n) => Number.isFinite(n) && n > 0) || values.age >= 140)
-      return false;
-    this.passages = [...this.passages.slice(0, -1), { ...last, worked: { widget: id, values } }];
-    // For the story to respond to, if it declares them: VAR <id>, <id>_expected and <id>_traps (- becomes _).
+    if (!c || this.calcShown !== id || last.worked || !Number.isFinite(answer) || answer <= 0) return false;
+    this.passages = [...this.passages.slice(0, -1), { ...last, worked: { widget: id, answer } }];
+    // For the story to respond to, if it declares them: VAR <id>, <id>_expected and <id>_right (- becomes _).
     const name = id.replace(/-/g, '_');
-    this.set(name, Math.round(crcl(values)));
+    this.set(name, Math.round(answer));
     this.set(`${name}_expected`, Math.round(crcl(caseValues(c))));
-    this.set(`${name}_traps`, traps(c, values).length);
+    this.set(`${name}_right`, judge(c, answer).right ? 1 : 0);
     return true;
   }
 

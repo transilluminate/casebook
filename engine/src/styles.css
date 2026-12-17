@@ -1730,15 +1730,6 @@ button.predict__option:hover {
   font-size: var(--step--1);
   color: var(--ink-muted);
 }
-.calc__fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
 .calc__field {
   margin: 0;
   padding: 0;
@@ -1776,13 +1767,8 @@ button.predict__option:hover {
   gap: var(--space-1);
   font-weight: 700;
 }
-.calc__traps {
-  margin: 0;
-  padding-left: var(--space-4);
-  color: var(--ink);
-}
-.calc__traps li {
-  margin-bottom: var(--space-1);
+.calc__trap {
+  font-weight: 700;
 }
 .compare {
   container-type: inline-size;

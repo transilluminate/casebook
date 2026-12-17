@@ -1,55 +1,47 @@
 /**
- * A calculator: an insert like the others (a tab, and a sheet joined to it). The learner finds the values in the case
- * and enters them, then works it out: the working appears, then any value that differs from the case's, each with its
- * reason (eGFR for creatinine, the wrong weight), and the sum with the case's values. Then the scene's choices appear,
- * and the story has the learner's result.
+ * A calculator: an insert like the others (a tab, and a sheet joined to it). As in practice, where the record system
+ * seldom fills one in, the learner works the answer out their own way (by hand, or an external calculator the case
+ * links to) and enters it. Then the working with the case's values appears, and whether their answer matches; if not,
+ * which trap it matches (the eGFR, eGFR for creatinine, the other weight, the other sex), reason first. Then the
+ * scene's choices appear, and the story has the learner's answer.
  */
 import { Calculator as CalcIcon, Check, ChevronDown } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { Calculator } from '../manifest.ts';
-import { FACTOR, caseValues, readNumber, traps, working, type CalcValues } from './calc.ts';
+import { FACTOR, caseValues, judge, readNumber, working } from './calc.ts';
 
 interface Props {
   calc: Calculator;
-  /** What was entered, once worked out. */
-  done: CalcValues | null;
+  /** The answer given, once given. */
+  done: number | null;
   /** Present only while the calculator is in the scene happening now. */
-  onWork?: ((values: CalcValues) => boolean) | undefined;
+  onWork?: ((answer: number) => boolean) | undefined;
 }
-
-const FIELDS = [
-  ['age', 'Age', 'years'],
-  ['weight', 'Weight', 'kg'],
-  ['creatinine', 'Serum creatinine', 'µmol/L'],
-] as const;
 
 export function CalculatorCard({ calc, done, onWork }: Props) {
   const [open, setOpen] = useState(true);
-  const [text, setText] = useState<Record<string, string>>(
-    done ? { age: String(done.age), weight: String(done.weight), creatinine: String(done.creatinine) } : {},
-  );
-  const [sex, setSex] = useState<CalcValues['sex'] | null>(done?.sex ?? null);
+  const [text, setText] = useState(done === null ? '' : String(done));
   const [problem, setProblem] = useState('');
   const ids = useId();
-  const live = Boolean(onWork) && !done;
+  const live = Boolean(onWork) && done === null;
   const result = useRef<HTMLDivElement>(null);
   const justDone = useRef(false);
   useEffect(() => {
-    if (done && justDone.current) result.current?.focus();
+    if (done !== null && justDone.current) result.current?.focus();
     justDone.current = false;
   }, [done]);
 
   const submit = (e: Event) => {
     e.preventDefault();
-    const [age, weight, creatinine] = FIELDS.map(([k]) => readNumber(text[k] ?? ''));
-    if (age === null || weight === null || creatinine === null || sex === null) {
-      setProblem('Fill in every value, as a number, and choose the sex.');
+    const answer = readNumber(text);
+    if (answer === null) {
+      setProblem('Enter your answer as a number.');
       return;
     }
     justDone.current = true;
-    if (!onWork?.({ age: age!, sex, weight: weight!, creatinine: creatinine! })) setProblem('Check the age: under 140.');
+    onWork?.(answer);
   };
-  const flags = done ? traps(calc, done) : [];
+  const verdict = done === null ? null : judge(calc, done);
 
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
@@ -60,69 +52,43 @@ export function CalculatorCard({ calc, done, onWork }: Props) {
       </button>
       <form id={`${ids}-sheet`} class="sheet calc" hidden={!open} onSubmit={submit} aria-label={calc.title}>
         <p class="calc__formula">
-          CrCl (mL/min) = (140 − age) × weight × factor ÷ serum creatinine. The factor is {FACTOR.F} for a woman, {FACTOR.M} for a
-          man.
+          CrCl (mL/min) = (140 − age) × weight (kg) × factor ÷ serum creatinine (µmol/L). The factor is {FACTOR.F} for a woman,{' '}
+          {FACTOR.M} for a man.
         </p>
-        <fieldset class="calc__fields" disabled={!live}>
-          <legend class="visually-hidden">Values from the case</legend>
-          {FIELDS.map(([key, label, unit]) => (
-            <label key={key} class="calc__field">
-              <span class="rx__label">{label}</span>
-              <span class="calc__entry">
-                <input
-                  class="rx__input calc__input"
-                  type="text"
-                  inputMode="decimal"
-                  autocomplete="off"
-                  value={text[key] ?? ''}
-                  onInput={(e) => {
-                    setText({ ...text, [key]: e.currentTarget.value });
-                    setProblem('');
-                  }}
-                />
-                <span class="calc__unit">{unit}</span>
-              </span>
-            </label>
-          ))}
-          <fieldset class="calc__field calc__sex">
-            <legend class="rx__label">Sex</legend>
-            <span class="rx__options">
-              {(['F', 'M'] as const).map((s) => (
-                <label key={s} class={sex === s ? 'rx__option rx__option--chosen' : 'rx__option'}>
-                  <input type="radio" name={`${ids}-sex`} checked={sex === s} onChange={() => setSex(s)} />
-                  <span data-text={s === 'F' ? 'Female' : 'Male'}>{s === 'F' ? 'Female' : 'Male'}</span>
-                </label>
-              ))}
-            </span>
-          </fieldset>
-        </fieldset>
+        <label class="calc__field" for={`${ids}-answer`}>
+          <span class="rx__label">Your answer, worked out from the case</span>
+        </label>
+        <span class="calc__entry">
+          <input
+            id={`${ids}-answer`}
+            class="rx__input calc__input"
+            type="text"
+            inputMode="decimal"
+            autocomplete="off"
+            disabled={!live}
+            value={text}
+            onInput={(e) => {
+              setText(e.currentTarget.value);
+              setProblem('');
+            }}
+          />
+          <span class="calc__unit">mL/min</span>
+        </span>
         <div class="calc__done">
-          {done ? (
+          {verdict ? (
             <div class="calc__result" tabindex={-1} ref={result}>
-              <p class="calc__working">
-                <strong>Your working:</strong> {working(done)}
+              <p class={verdict.right ? 'calc__match' : 'calc__trap'}>
+                {verdict.right && <Check size={16} aria-hidden="true" />}
+                {verdict.note}
               </p>
-              {flags.length === 0 ? (
-                <p class="calc__match">
-                  <Check size={16} aria-hidden="true" /> Every value matches the case.
-                </p>
-              ) : (
-                <>
-                  <ul class="calc__traps">
-                    {flags.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                  <p class="calc__working">
-                    <strong>With the case’s values:</strong> {working(caseValues(calc))}
-                  </p>
-                </>
-              )}
+              <p class="calc__working">
+                <strong>With the case’s values:</strong> {working(caseValues(calc))}
+              </p>
             </div>
           ) : onWork ? (
             <button type="submit" class="button">
-              <CalcIcon size={16} aria-hidden="true" />
-              Work it out
+              <Check size={16} aria-hidden="true" />
+              Check my answer
             </button>
           ) : null}
           <p class="rx__problem" role="status">

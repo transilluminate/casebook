@@ -67,8 +67,8 @@ picks:                   # lists the learner ticks, then sees beside an expert's
         expert: useful
         why: Paracetamol alone may not be enough; she knows what happens next.
 # Calculators, for "# widget: <id>" at the end of a line in case.ink (age and sex come from patient:). The learner
-# enters the values they find in the case and sees the working and any trap; the scene's choices wait until then.
-# The story reads their result as VAR crcl (and VAR crcl_expected, crcl_traps, if declared). To use one:
+# works the answer out from the case, their own way, and enters it; then sees the working and any trap it matches.
+# The story reads their answer as VAR crcl (and VAR crcl_expected, crcl_right, if declared). To use one:
 # calculators:
 #   crcl:
 #     formula: cockcroft-gault

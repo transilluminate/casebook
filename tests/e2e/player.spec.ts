@@ -725,7 +725,9 @@ test('a tank settles where dose and clearance balance, and the learner can try i
   await expect(status).toContainText('DESCALE');
 });
 
-test('a calculator: the learner enters the values, sees the working and any trap, then the story goes on', async ({ page }) => {
+test('a calculator: the learner gives their answer, sees the working and the trap it matches, then the story goes on', async ({
+  page,
+}) => {
   // The demo case, given a story with a calculator: no clinical case needs publishing for this.
   const source = [
     'VAR crcl = 0',
@@ -765,20 +767,17 @@ test('a calculator: the learner enters the values, sees the working and any trap
   await expect(calc).toBeVisible();
   await expect(page.getByRole('button', { name: 'Choose a dose' })).toHaveCount(0); // the story waits
   await expectNoAxeViolations(page);
-  await calc.getByRole('button', { name: 'Work it out' }).click();
-  await expect(calc.getByRole('status')).toHaveText('Fill in every value, as a number, and choose the sex.');
-  await calc.getByRole('textbox', { name: 'Age' }).fill('78');
-  await calc.getByRole('textbox', { name: 'Weight' }).fill('52');
-  await calc.getByRole('textbox', { name: 'Serum creatinine' }).fill('48'); // the eGFR
-  await calc.getByRole('radio', { name: 'Female' }).check();
-  await calc.getByRole('button', { name: 'Work it out' }).click();
-  await expect(calc).toContainText('Your working: (140 − 78) × 52 × 1.04 ÷ 48 = 70 mL/min');
-  await expect(calc).toContainText('It takes serum creatinine in µmol/L, not eGFR: here, 112. 48 is the eGFR.');
+  const answer = calc.getByRole('textbox', { name: 'Your answer, worked out from the case' });
+  await calc.getByRole('button', { name: 'Check my answer' }).click();
+  await expect(calc.getByRole('status')).toHaveText('Enter your answer as a number.');
+  await answer.fill('48'); // the eGFR
+  await calc.getByRole('button', { name: 'Check my answer' }).click();
+  await expect(calc).toContainText('That is the eGFR (48), not the creatinine clearance.');
   await expect(calc).toContainText('With the case’s values: (140 − 78) × 52 × 1.04 ÷ 112 = 30 mL/min');
-  await expect(calc.getByRole('textbox', { name: 'Age' })).toBeDisabled();
+  await expect(answer).toBeDisabled();
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Choose a dose' }).click();
-  await expect(page.getByText('You made it 70 mL/min.')).toBeVisible();
+  await expect(page.getByText('You made it 48 mL/min.')).toBeVisible();
 });
 
 test('the case notes’ references start folded: long, and in places they give the answer away', async ({ page }) => {
