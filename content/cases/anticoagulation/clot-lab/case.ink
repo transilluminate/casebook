@@ -38,19 +38,17 @@ She goes. The phone rings almost at once.
 His INR from this morning has just come through. # report: inr-day2
 # speaker: ward
 “The doctor's asking if we should double tonight's warfarin, to get him there faster.”
-* [Double tonight's dose: he's a long way off]
+* [Double tonight's dose, then recheck his INR tomorrow]
     ~ doubled_warfarin = true
-    You suggest doubling it. They thank you and ring off.
+    You suggest doubling tonight's dose. They thank you and ring off.
     -> call_apixaban
-* [Give tonight's dose as the trust's warfarin starting plan says, and keep the enoxaparin going]
-    ~ right += 1
-    The clotting factors already in his blood last for days, so one dose barely moves the INR. # visual: coag-cascade warfarin
-    The enoxaparin protects him in the meantime. The two overlap until his INR is in range on two readings, and for at least five days. # ref: nice-ng158
-    They thank you and ring off.
-    -> call_apixaban
-* [Stop the enoxaparin, now the warfarin has started]
+* [Give tonight's warfarin as planned, and stop the enoxaparin]
     ~ stopped_heparin = true
-    You tell them the warfarin can take over. They thank you and ring off.
+    You suggest stopping the enoxaparin. They thank you and ring off.
+    -> call_apixaban
+* [Give tonight's warfarin as planned, and keep the enoxaparin going]
+    ~ right += 1
+    You suggest carrying on as planned. They thank you and ring off.
     -> call_apixaban
 * [Take his details for Kemi to ring back # scope: refer]
     ~ handed += 1
@@ -65,19 +63,17 @@ She reads them out. # report: apixaban-routine
 # speaker: practice
 “Her INR's completely normal. So is the apixaban even doing anything? Should we increase it?”
 Before you answer: what would actually tell you something useful about her apixaban? # pick: apixaban-checks
-* [Increase the apixaban: the normal INR says it isn't working]
+* [Keep her dose; check her kidneys, blood count and missed doses instead]
+    ~ right += 1
+    You suggest those checks. She says she'll let the GP know.
+    -> call_heparin
+* [Increase her apixaban dose, and recheck her INR in a week]
     ~ raised_apixaban = true
     You suggest a higher dose. She says she'll let the GP know.
     -> call_heparin
-* [Switch her to warfarin, which you can at least measure]
+* [Switch her to warfarin, so her clotting can be monitored]
     ~ switched_warfarin = true
     You suggest warfarin. She says she'll let the GP know.
-    -> call_heparin
-* [The INR doesn't show what apixaban is doing. Check her kidneys and blood count, and ask how she takes it]
-    ~ right += 1
-    The INR was built for warfarin. A normal one says nothing about apixaban, either way. # visual: coag-cascade inr
-    What does matter: her kidneys clear it, her blood count shows quiet bleeding, and only she knows whether she takes it. # ref: cks-anticoagulation-oral
-    She says she'll ask Mrs Fenwick about missed doses.
     -> call_heparin
 * [Take her details for Kemi to ring back # scope: refer]
     ~ handed += 1
@@ -90,16 +86,15 @@ The phone, a third time.
 “Hello, district nurse. I'm with Mr Clarke, two weeks after his hip replacement. He's on enoxaparin injections for a few more weeks.”
 # speaker: district-nurse
 “His daughter read online that blood thinners need an INR. Does he need one?”
-* [No blood test of the level is needed. Check the injections are going well, and that he knows the signs of bleeding]
-    ~ right += 1
-    Heparin works through the body's own brake, antithrombin, mostly against factor Xa. # visual: coag-cascade heparin
-    At the usual doses its level isn't checked. A specialist anti-Xa test is kept for special cases: very low or high body weight, poor kidney function, some pregnancies. # ref: nice-ng158
-    -> kemi_back
-* [Arrange an INR]
+* [Check an INR this week, to show the injections are working]
     ~ inr_for_heparin = true
     You suggest an INR. The caller books it.
     -> kemi_back
-* [Arrange an anti-Xa level, to be safe]
+* [No level needed; check his injection technique and that he knows the signs of bleeding]
+    ~ right += 1
+    You suggest that. The caller says she'll go through it with him.
+    -> kemi_back
+* [Check an anti-Xa level this week, to make sure the dose is right]
     ~ routine_antixa = true
     You suggest an anti-Xa level. The caller says she'll find out where that's done.
     -> kemi_back
@@ -157,7 +152,7 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 - doubled_warfarin or stopped_heparin or raised_apixaban:
     Advice given on the line led to harm. The debrief below shows why. # outcome: harm
 - handed == 3:
-    Every call went to Kemi, and every caller got a careful answer twenty minutes later. Knowing what you don't know is a skill. # outcome: referred # pearl: referral-is-a-decision
+    Every call went to Kemi, and every caller got a careful answer twenty minutes later. Knowing what you don't know is a skill. # outcome: referred
 - right + handed == 3:
     Three callers, three safe answers. # outcome: good
 - else:
@@ -167,9 +162,31 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 
 === debrief ===
 # stage: Debrief
-Kemi takes the pen and goes back over the diagram with you.
-Warfarin works upstream and slowly: the old clotting factors have to run out first. Never chase an early INR. # visual: coag-cascade warfarin # pearl: warfarin-takes-days
-Apixaban, edoxaban and rivaroxaban block factor Xa directly; dabigatran blocks thrombin. All within hours. # visual: coag-cascade doac
-The INR is for warfarin. It cannot tell you whether a DOAC is working. Kidneys, blood count and adherence can. # visual: coag-cascade inr # pearl: inr-is-for-warfarin
-Heparin works through antithrombin, and at usual doses its level isn't checked. # visual: coag-cascade heparin # pearl: heparin-no-routine-levels
+Kemi takes the pen and goes back over your three calls with you.
+{
+- doubled_warfarin:
+    Mr Adeyemi: warfarin works upstream and slowly, because the clotting factors already in his blood last for days. His INR couldn't have moved yet, and doubling chased it. # visual: coag-cascade warfarin
+- stopped_heparin:
+    Mr Adeyemi: warfarin works upstream and slowly, because the clotting factors already in his blood last for days. Stopping the enoxaparin left him with nothing working in the meantime. # visual: coag-cascade warfarin
+- else:
+    Mr Adeyemi: warfarin works upstream and slowly, because the clotting factors already in his blood last for days. So his INR hadn't moved, and the enoxaparin covers the gap. # visual: coag-cascade warfarin
+}
+The two overlap for at least five days, and until his INR is in range on two readings. # ref: nice-ng158 # pearl: warfarin-takes-days
+Mrs Fenwick: apixaban, edoxaban and rivaroxaban block factor Xa directly; dabigatran blocks thrombin. All within hours. # visual: coag-cascade doac
+{raised_apixaban or switched_warfarin:
+    The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. Changing her treatment to fix a number that doesn't apply put her at risk or made her life harder for no gain. # visual: coag-cascade inr
+- else:
+    The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. What does matter: her kidneys clear it, her blood count shows quiet bleeding, and only she knows whether she takes it. # visual: coag-cascade inr
+}
+For a DOAC: kidneys, blood count and adherence. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
+Mr Clarke: heparin switches on antithrombin, the body's own brake, which mostly mops up factor Xa. # visual: coag-cascade heparin
+{inr_for_heparin or routine_antixa:
+    At usual doses its level isn't checked. The INR doesn't measure it at all, and an anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies.
+- else:
+    At usual doses its level isn't checked. An anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies. Some services also check platelets in the first weeks after an operation.
+}
+Getting the injections in, and spotting bleeding, matter more. # ref: nice-ng158 # pearl: heparin-no-routine-levels
+{handed > 0:
+    The calls you passed to Kemi: never the wrong answer when you're unsure. She answered them with exactly the points above, and you'll know them next time. # pearl: referral-is-a-decision
+}
 -> END

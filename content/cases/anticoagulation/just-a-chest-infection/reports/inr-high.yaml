@@ -8,6 +8,6 @@ department: Haematology
 was_taken: Before the antibiotic
 sections:
   Clotting:
-    inr: { value: 7.4, was: 2.6 }
+    inr-warfarin: { value: 7.4, was: 2.6 }
   Full blood count:
     hb: { value: 124, was: 138 }

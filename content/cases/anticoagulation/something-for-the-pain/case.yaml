@@ -45,21 +45,21 @@ picks:
     ask: Before she goes, what do you make sure she knows?
     choose: 4
     options:
-      - text: Not to buy ibuprofen, naproxen or aspirin from a shop, and to tell the pharmacist she takes apixaban
+      - text: Not to add any painkiller from a shop without asking the pharmacist, and to tell them she takes apixaban
         expert: essential
-        why: Most of the risky painkillers are sold over the counter. The pharmacist can only help if they know.
+        why: Most of the risky painkillers, and aspirin, are sold over the counter. The pharmacist can only help if they know.
       - text: Black or tarry stools, vomiting blood, or bruising she can't explain mean help the same day
         expert: essential
         why: Bleeding from the gut can be quiet. These are the signs she can spot.
-      - text: Co-codamol can make her drowsy, so take care getting up at night
+      - text: Numbness between her legs, or new trouble with her bladder or bowels, means A&E straight away
         expert: essential
-        why: A fall is worse on an anticoagulant, especially a knock to the head.
+        why: Rare, but the back pain red flags that can't wait.
       - text: To stop her apixaban until the back settles, to be on the safe side
         expert: harmful
         why: Her stroke risk doesn't pause for back pain. Stopping it trades a sore back for a stroke risk.
       - text: To keep moving gently rather than rest in bed
         expert: useful
         why: Staying active helps acute back pain settle. Bed rest slows it down.
-      - text: Co-codamol can cause constipation, so drink well and say if it becomes a problem
+      - text: To come back if it isn't easing in a couple of weeks
         expert: useful
-        why: Common, and the reason many people stop it.
+        why: Most strains settle. One that doesn't needs a second look.

@@ -40,6 +40,7 @@ mcv: { name: MCV, unit: fL, low: 80, high: 100, dp: 0 }
 # ── Clotting ──────────────────────────────────────────────────────────────
 pt: { name: Prothrombin time, unit: s, low: 10, high: 14, dp: 0 }
 inr: { name: INR, unit: '', low: 0.8, high: 1.2, dp: 1 }
+inr-warfarin: { name: INR (target 2–3), unit: '', low: 2.0, high: 3.0, dp: 1 }   # for patients on warfarin for VTE or AF: flags against their target, not the normal range
 aptt: { name: APTT, unit: s, low: 25, high: 35, dp: 0 }
 fibrinogen: { name: Fibrinogen, unit: g/L, low: 1.5, high: 4.0, dp: 1 }
 

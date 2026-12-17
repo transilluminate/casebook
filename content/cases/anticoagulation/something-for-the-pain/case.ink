@@ -13,7 +13,7 @@ VAR choice = ""           // ibuprofen | naproxen | paracetamol | cocodamol | re
 
 === opening ===
 # stage: History
-A ten-minute slot at Elm Road surgery. Your next patient lowers herself into the chair, very carefully.
+A ten-minute slot at Elm Road surgery. Your next patient, 78, lowers herself into the chair, very carefully.
 Kemi on the advice line would know her: Mrs Fenwick, she of the new pill organiser. # quip
 # speaker: patient
 “It's my back. I turned the mattress on Sunday, and it's been murder ever since.”
@@ -42,13 +42,13 @@ She has taken it every day for about a year. It isn't on her GP record. # found:
 -> ask
 
 === ask_flags ===
-No numbness between her legs, no trouble with her bladder or bowels, no fever, no weight loss, no history of cancer. It started the moment she lifted the mattress.
-Nothing worrying: a strained back, by the sound of it.
+No numbness between her legs, no trouble with her bladder or bowels, no fever, no weight loss, no history of cancer, no fall. It started the moment she lifted the mattress.
+At 78, and on apixaban, your threshold for worrying is lower: a fracture, or rarely a bleed. But a clear lift, normal legs and no fall make a strain by far the most likely.
 -> ask
 
 === ask_bloods ===
 Her bloods from last month. # report: bloods
-Her kidneys are a little below par. That matters more for some painkillers than others.
+Her kidneys are a little below par. That matters for NSAIDs, which can strain them, more than for most painkillers.
 -> ask
 
 === aspirin ===
@@ -71,15 +71,15 @@ What do you offer for her back? One answer is best.
 * [Ibuprofen, with omeprazole to protect her stomach]
     ~ choice = "ibuprofen"
     -> rx_ibuprofen
-* [Naproxen, with omeprazole to protect her stomach]
-    ~ choice = "naproxen"
-    -> rx_naproxen
-* [Paracetamol, taken regularly]
-    ~ choice = "paracetamol"
-    -> rx_paracetamol
 * [Co-codamol for a short time, and keep moving]
     ~ choice = "cocodamol"
     -> rx_cocodamol
+* [Paracetamol, taken regularly]
+    ~ choice = "paracetamol"
+    -> rx_paracetamol
+* [Naproxen, with omeprazole to protect her stomach]
+    ~ choice = "naproxen"
+    -> rx_naproxen
 * [Ask a GP to see her: you're not sure what's safe with her apixaban # scope: refer]
     ~ choice = "refer"
     -> refer
@@ -103,12 +103,12 @@ You suggest paracetamol, taken regularly rather than now and then. # start: Para
 
 === rx_cocodamol ===
 # stage: Prescribing
-You prescribe co-codamol for up to a week, and tell her that keeping moving will help most. # start: Co-codamol 30/500, one or two tablets up to four times a day, for up to a week
+You prescribe co-codamol for up to a week. It can make her drowsy, so you tell her to take care getting up at night, and that it may bung her up. Keeping moving will help most. # start: Co-codamol 30/500, one or two tablets up to four times a day, for up to a week
 -> safety
 
 === safety ===
 # stage: Safety-netting
-Before she goes, what do you make sure she knows? # pick: safety-net
+One last thing. # pick: safety-net
 * [Let her go] -> outcome
 
 === refer ===
@@ -131,7 +131,7 @@ You ask the duty GP to see her this afternoon, and explain why: she's on apixaba
 
 === outcome_bleed ===
 Mrs Fenwick was admitted on Saturday with black, tarry stools. # report: bloods-later
-A camera test found a bleeding stomach ulcer. She needed a blood transfusion.
+A camera test found a bleeding stomach ulcer: the blood she digested is why her urea climbed. She needed a blood transfusion.
 {not stopped_aspirin:
     She had been taking her shop aspirin all along, too.
 }
@@ -161,10 +161,24 @@ The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {fou
 
 === debrief ===
 # stage: Debrief
-The four answers, as an examiner would explain them:
-Ibuprofen or naproxen, even with omeprazole: an NSAID is usually first choice for a strained back, but with apixaban it raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too. # ref: nice-ng59 # pearl: nsaid-plus-anticoagulant
-Paracetamol on its own: safe with apixaban, but NICE advises against it alone for back pain because it barely helps. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
-Co-codamol, for a short time: NICE's fallback when an NSAID isn't suitable. Not risk-free: drowsiness and constipation, and a fall matters more on an anticoagulant. This was the best answer. # ref: nice-ng59
-The aspirin from the shop: always ask. People rarely mention what they buy, and on top of apixaban it adds bleeding without adding protection. # pearl: ask-about-the-shop
+{
+- choice == "ibuprofen" or choice == "naproxen":
+    You chose {choice}, with omeprazole. It is the usual first choice for a strained back, which is what makes it the trap.
+- choice == "paracetamol":
+    You chose paracetamol on its own: safe with apixaban, but it barely helps back pain.
+- choice == "cocodamol":
+    You chose co-codamol for a short time: the best answer here.
+- else:
+    You asked a GP to see her: never the wrong answer when you're unsure. Here is what the GP was weighing.
+}
+The four drug answers, as an examiner would explain them:
+Ibuprofen or naproxen, even with omeprazole: an NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too. # ref: nice-ng59 # pearl: nsaid-plus-anticoagulant
+Paracetamol on its own: NICE advises against it alone for back pain, because it barely helps. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
+Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Not risk-free: drowsiness and constipation, and a fall matters more on an anticoagulant. # ref: nice-ng59
+{found_aspirin:
+    And the aspirin you found: on top of apixaban it adds bleeding without adding protection. # pearl: ask-about-the-shop
+- else:
+    And the aspirin nobody found: she'd been buying it for a year. Always ask about the shop. # pearl: ask-about-the-shop
+}
 Her medicines as you left them, beside an expert's. # compare
 -> END

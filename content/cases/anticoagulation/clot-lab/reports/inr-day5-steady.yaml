@@ -8,4 +8,4 @@ department: Haematology
 was_taken: Day 5
 sections:
   Clotting:
-    inr: { value: 2.4, was: 2.1 }
+    inr-warfarin: { value: 2.4, was: 2.1 }

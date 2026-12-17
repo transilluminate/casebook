@@ -34,7 +34,7 @@ plan:
   - drug: Amoxicillin
     do: start
     dose: 500 mg three times a day for 5 days
-    why: First choice for a low-severity chest infection, and the antibiotic least likely to upset his warfarin. Least likely is not never, so the INR still gets checked.
+    why: First choice for a chest infection like his, and the antibiotic least likely to upset his warfarin. Least likely is not never, so the INR still gets checked.
 picks:
   safety-net:
     title: Safety-netting
@@ -47,15 +47,15 @@ picks:
       - text: Watch for bleeding gums, nosebleeds, blood in his urine or black stools, or bruising he can't explain, and get help the same day
         expert: essential
         why: The signs his INR has climbed too high.
-      - text: Keep his INR appointment in a few days, and let the anticoagulation clinic know he is on an antibiotic
-        expert: essential
-        why: The clinic can only adjust his warfarin if they know something has changed.
+      - text: Take his yellow book to every appointment, including the pharmacy
+        expert: useful
+        why: Anyone adding a medicine can see at a glance that he's on warfarin.
       - text: For a fever or aches, use paracetamol, not ibuprofen or aspirin
         expert: useful
         why: Both add to bleeding risk on warfarin.
-      - text: Skip his warfarin while he is on the antibiotic, to be safe
-        expert: harmful
-        why: That leaves his clot unprotected, and makes his INR swing when he restarts.
+      - text: Finish the whole course, even once he feels better
+        expert: useful
+        why: Five days is already short. Stopping early risks the infection coming back.
       - text: Mention to the clinic if he goes off his food for more than a day or two
         expert: useful
         why: Eating less, especially fewer greens, means less vitamin K, which can push the INR up.
