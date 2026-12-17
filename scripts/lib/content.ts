@@ -88,7 +88,7 @@ export interface Content {
   refs: z.infer<typeof refsSchema>;
   ranges: RangesYaml;
   /** Visual building blocks from content/visuals/, by id. */
-  visuals: Map<string, { file: string; visual: Visual }>;
+  visuals: Map<string, { file: string; visual: Visual; subject: string }>;
   pathways: LoadedPathway[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
 }
@@ -120,6 +120,32 @@ function listDirs(path: string): string[] {
     .filter((name) => !name.startsWith('.') && statSync(join(path, name)).isDirectory())
     .sort();
 }
+
+/**
+ * Folders for content/visuals/, so thousands stay findable: the BNF's chapters, which prescribers know, plus
+ * principles (pharmacokinetics, pharmacodynamics, physiology that crosses chapters) and demo. Ids stay unique across
+ * them all, so a case's # visual: never names a folder and moving a file breaks nothing.
+ */
+export const VISUAL_SUBJECTS = [
+  'principles',
+  'gastro-intestinal',
+  'cardiovascular',
+  'respiratory',
+  'nervous-system',
+  'infection',
+  'endocrine',
+  'genito-urinary',
+  'malignant-disease',
+  'blood-and-nutrition',
+  'musculoskeletal',
+  'eye',
+  'ear-nose-oropharynx',
+  'skin',
+  'vaccines',
+  'anaesthesia',
+  'poisoning',
+  'demo',
+] as const;
 
 function listFiles(path: string, ext: string): string[] {
   if (!existsSync(path)) return [];
@@ -158,9 +184,46 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     pearl?.refs.forEach((r) => checkRef(r, file));
     if (pearl) pearls.set(basename(name, '.yaml'), pearl);
   }
-  const visuals = new Map<string, { file: string; visual: Visual }>();
-  for (const name of listFiles(join(root, 'content/visuals'), '.yaml')) {
-    const file = `content/visuals/${name}`;
+  const visuals = new Map<string, { file: string; visual: Visual; subject: string }>();
+  const visualDir = join(root, 'content/visuals');
+  for (const name of listFiles(visualDir, '.yaml')) {
+    problems.error({
+      code: 'visual-folder',
+      file: `content/visuals/${name}`,
+      message: 'a visual goes in a subject folder, not loose in content/visuals/',
+      fix: `move it to one of: ${VISUAL_SUBJECTS.map((s) => `content/visuals/${s}/`).join(', ')}`,
+    });
+  }
+  const subjects = existsSync(visualDir)
+    ? readdirSync(visualDir)
+        .filter((d) => statSync(join(visualDir, d)).isDirectory())
+        .sort()
+    : [];
+  const visualFiles = subjects.flatMap((subject) => {
+    if (!(VISUAL_SUBJECTS as readonly string[]).includes(subject)) {
+      problems.error({
+        code: 'visual-folder',
+        file: `content/visuals/${subject}/`,
+        message: `"${subject}" is not one of the subject folders`,
+        fix: `use one of: ${VISUAL_SUBJECTS.join(', ')} (the BNF's chapters, plus principles and demo)`,
+      });
+      return [];
+    }
+    return listFiles(join(visualDir, subject), '.yaml').map((name) => ({ subject, name }));
+  });
+  for (const { subject, name } of visualFiles) {
+    const file = `content/visuals/${subject}/${name}`;
+    const id = basename(name, '.yaml');
+    const twin = visuals.get(id);
+    if (twin) {
+      problems.error({
+        code: 'visual-id',
+        file,
+        message: `there is already a visual called "${id}", in ${twin.file}`,
+        fix: 'ids are shared by every folder: give this one another name, or use the one that exists (pnpm visuals lists them)',
+      });
+      continue;
+    }
     const raw = parseYaml(root, file, visualSchema, problems, EXAMPLES.visual);
     if (!raw) continue;
     const resolved = resolveVisual(raw);
@@ -176,7 +239,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         example: EXAMPLES.visual,
       });
     }
-    visuals.set(basename(name, '.yaml'), { file, visual: resolved.visual });
+    visuals.set(id, { file, visual: resolved.visual, subject });
   }
 
   if (existsSync(join(root, EXAMPLES.aside))) checkAside(EXAMPLES.aside);
@@ -433,7 +496,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             ...at,
             code: 'missing-visual',
             message: `visual "${v.id}" does not exist`,
-            fix: `use one of: ${[...visuals.keys()].join(', ')}, or add content/visuals/${v.id}.yaml by copying one of them`,
+            fix: `use one of: ${[...visuals.keys()].join(', ')} (pnpm visuals describes them); or add content/visuals/<subject>/${v.id}.yaml by copying one`,
             example: EXAMPLES.visual,
           });
         } else if (v.step && !found.visual.steps.some((s) => s.id === v.step)) {

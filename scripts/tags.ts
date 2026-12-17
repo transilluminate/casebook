@@ -18,7 +18,7 @@ const describe = (a: ArgKind): string => {
     case 'enum':
       return a.values.join(' | ');
     case 'visual':
-      return 'visual id from content/visuals/, then optionally a step id';
+      return 'visual id from content/visuals/<subject>/ (pnpm visuals lists them), then optionally a step id';
     case 'text':
       return 'free text';
     case 'pairs':

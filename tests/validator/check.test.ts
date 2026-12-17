@@ -234,8 +234,8 @@ describe('pnpm check', () => {
 
   it('rejects a visual whose arrows name a node that is not there, at its line', () => {
     const s = sandbox();
-    s.edit('content/visuals/brew.yaml', '  - pump -> coffee', '  - pump -> cofee');
-    expect(s.check().errors).toMatchObject([{ code: 'visual', file: 'content/visuals/brew.yaml', line: 14 }]);
+    s.edit('content/visuals/demo/brew.yaml', '  - pump -> coffee', '  - pump -> cofee');
+    expect(s.check().errors).toMatchObject([{ code: 'visual', file: 'content/visuals/demo/brew.yaml', line: 14 }]);
   });
 
   it('rejects a why or pearl tag whose file does not exist', () => {
