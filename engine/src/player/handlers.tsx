@@ -75,12 +75,8 @@ export const MEDICINES_SEEN = '#medicines';
 export const HANDLERS: { [K in TagName]: Handler } = {
   speaker: {
     lineClass: 'line--speech',
-    prefix: (id, { file }) => (
-      <span class="speaker">
-        {file.speakers[id] ?? id}
-        <span class="visually-hidden">: </span>
-      </span>
-    ),
+    // No hidden colon: VoiceOver stops on it as an item of its own. The quotation marks already say it is speech.
+    prefix: (id, { file }) => <span class="speaker">{file.speakers[id] ?? id} </span>,
   },
   obs: {}, // shown in the case notes (Rail.tsx), derived by the game model
   labs: {}, // likewise
