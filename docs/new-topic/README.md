@@ -47,7 +47,8 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
     - lost symbols (≥, µ, ₂);
     - page numbers that don't match the PDF's own page count.
   - If the text is poor, use a different tool or quote from the PDF by hand. Record the PDF page, not the printed page number, unless the two match.
-  - NICE and the BNF often block automated downloads. If so, open the page in a browser and save or copy it. Don't guess what a page says.
+  - **Web pages:** `pnpm source <url>` saves a page as text in `.sources/` (git ignores it), to check a claim against. It says who it is, follows each site's robots.txt and waits between requests, so it suits a handful of pages, not scraping. Never copy the text into `content/`: cite the page in `content/refs.yaml`.
+  - The BNF and CKS turn scripts away, and `pnpm source` says BLOCKED with the link. Then open the page in a browser and quote it, or ask the clinical lead to paste the passage. Don't guess what a page says.
 
 ### 1. Where it fits ✋ (ask every time)
 

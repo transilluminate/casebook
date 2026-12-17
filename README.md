@@ -68,15 +68,16 @@ Code: MIT ([LICENSE](LICENSE)). Content: CC BY 4.0 ([content/LICENSE.md](content
 Read [CLAUDE.md](CLAUDE.md) first (Codex and others: [AGENTS.md](AGENTS.md) points there). It says where things live and the rules.
 A topic follows [docs/new-topic/README.md](docs/new-topic/README.md): start with `pnpm topic <name>`, which prints the stage to do next. Log problems with the tools in [docs/FRICTION.md](docs/FRICTION.md).
 
-| Command                       | What it does                                                                              |
-| ----------------------------- | ----------------------------------------------------------------------------------------- |
-| `pnpm topic [name]`           | where a topic is up to, and its next stage of the guide                                   |
-| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`                                        |
-| `pnpm check`                  | the validator; each error says how to fix it                                              |
-| `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`, `guess:2`, `calc:30`) |
-| `pnpm tags`                   | every Ink tag the player understands                                                      |
-| `pnpm visuals [words]`        | every visual; look before making one                                                      |
-| `pnpm dmd <zip> <bonus zip>`  | refreshes the searchable medicines from NHS dm+d (content/formulary/)                     |
-| `pnpm dev --drafts`           | the site with drafts, watermarked                                                         |
-| `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks                                   |
-| `pnpm typecheck`              | TypeScript                                                                                |
+| Command                       | What it does                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm topic [name]`           | where a topic is up to, and its next stage of the guide                                                                     |
+| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`                                                                          |
+| `pnpm check`                  | the validator; each error says how to fix it                                                                                |
+| `pnpm source <url>`           | a source page as text in `.sources/` (not committed), to check a citation; BLOCKED and the link if the site refuses scripts |
+| `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`, `guess:2`, `calc:30`)                                   |
+| `pnpm tags`                   | every Ink tag the player understands                                                                                        |
+| `pnpm visuals [words]`        | every visual; look before making one                                                                                        |
+| `pnpm dmd <zip> <bonus zip>`  | refreshes the searchable medicines from NHS dm+d (content/formulary/)                                                       |
+| `pnpm dev --drafts`           | the site with drafts, watermarked                                                                                           |
+| `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks                                                                     |
+| `pnpm typecheck`              | TypeScript                                                                                                                  |
