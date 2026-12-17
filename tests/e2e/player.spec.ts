@@ -306,6 +306,13 @@ test('the prescription pad: the patient on top but not the allergies, every opti
   // Allergies are for checking in the case notes, as in most e-prescribing systems.
   await expect(pad).not.toContainText('Allergies');
   await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');
+  // Its tab folds it away and back.
+  const tab = passage(page, 2).getByRole('button', { name: 'Prescription: Descaling' });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await expect(pad).toBeHidden();
+  await tab.click();
+  await expect(pad).toBeVisible();
   // The pad's outcomes are not buttons; the referral is, numbered 1.
   const buttons = passage(page, 2).getByRole('navigation', { name: 'Your choices' }).getByRole('button');
   await expect(buttons).toHaveText([/^1\s*Do as the instructions say/]);

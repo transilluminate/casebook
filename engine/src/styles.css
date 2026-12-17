@@ -4,6 +4,10 @@
 *::after {
   box-sizing: border-box;
 }
+/* `hidden` always hides, even on things this file gives a display (a grid sheet, a flex row). */
+[hidden] {
+  display: none !important;
+}
 
 html,
 body,
