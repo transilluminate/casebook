@@ -15,8 +15,8 @@ VAR answer = ""           // stop | ppi | leave | swap | refer
 Mrs Fenwick's blood pressure review at Elm Road surgery. She's 78, and brisk about it.
 # speaker: patient
 “My blood pressure's always fine. I only come so you don't worry.” # quip
-# obs: BP 134/78; HR 76, irregular
-Her blood pressure is on target. Her GP record lists her medicines. # medicines
+Her blood pressure is 134/78, on target. Her pulse is 76 and irregular, as it always is with her AF. # obs: BP 134/78; HR 76, irregular
+Her GP record lists her medicines. # medicines
 -> ask
 
 === ask ===

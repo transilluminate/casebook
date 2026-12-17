@@ -14,7 +14,7 @@ VAR plan = ""             // check | hold | halve | none | refer
 A same-day appointment at Elm Road surgery. Mr Adeyemi, 72 now, has another cough, and a fever since last night.
 # speaker: patient
 “Before you say it: yes, it's another chest infection. And no, it isn't man flu.” # quip
-His GP record lists his medicines, and something new since last winter. # medicines
+His GP record lists his medicines, and something new since last winter: an allergy to penicillin. # medicines
 -> ask
 
 === ask ===
@@ -28,9 +28,21 @@ His GP record lists his medicines, and something new since last winter. # medici
 -> ask
 
 === exam ===
-# obs: Temp 38.0; HR 90; RR 20; BP 134/82; SpO₂ 96%
+Temperature 38.0, pulse 90, breathing 20 a minute, blood pressure 134/82, oxygen 96% on air. # obs: Temp 38.0; HR 90; RR 20; BP 134/82; SpO₂ 96%
 Crackles at his left base. He is alert, and talking in full sentences.
-His CRB-65 is 1, for his age alone. He is eating and drinking, and his wife is at home. With clinical judgement, you treat him at home. # ref: nice-ng250
+-> crb65 ->
+He is eating and drinking, and his wife is at home. With clinical judgement, you treat him at home.
+->->
+
+=== crb65 ===
+Work out his CRB-65. One point each for: confusion; breathing 30 or more a minute; low blood pressure (systolic under 90, or diastolic 60 or less); age 65 or over. # ref: nice-ng250
+* [0] -> crb65_answer
+* [1] -> crb65_answer
+* [2] -> crb65_answer
+* [3] -> crb65_answer
+
+=== crb65_answer ===
+It's 1, for his age alone. He isn't confused, he's breathing 20 a minute, and his blood pressure is 134/82. NICE puts 1 or 2 at intermediate risk: clinical judgement decides home or hospital.
 ->->
 
 === ask_inr ===
