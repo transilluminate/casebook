@@ -104,7 +104,9 @@ You suggest paracetamol, taken regularly rather than now and then. # start: Para
 
 === rx_cocodamol ===
 # stage: Prescribing
-You prescribe co-codamol for up to a week. It can make her drowsy, so you tell her to take care getting up at night, and that it may bung her up. Keeping moving will help most. # start: Co-codamol 30/500, one or two tablets up to four times a day, for up to a week
+You prescribe the lowest strength of co-codamol for up to a week: she has never taken codeine, and she is 78. If it isn't enough and she's coping with it, the strength can go up. # start: Co-codamol, 8/500, one or two tablets up to four times a day, for up to a week
+Codeine bungs most people up, so you add a laxative from the start, and tell her to drink plenty and eat some fibre. # start: Senna, 7.5 to 15 mg at night, while she takes the co-codamol
+It can make her drowsy, so you tell her to take care getting up at night. Keeping moving will help most.
 -> safety
 
 === safety ===
@@ -145,7 +147,7 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
 -> debrief
 
 === outcome_settled ===
-Her back settled within a fortnight. She was a bit bunged up for a few days, and a bit sheepish about the mattress. # quip
+Her back settled within a fortnight. Two of the lowest strength were enough, the senna kept things moving, and she was a bit sheepish about the mattress. # quip
 {
 - stopped_aspirin:
     The aspirin is gone, and her GP has noted why. # outcome: good
@@ -174,8 +176,9 @@ The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {fou
 }
 The four drug answers, as an examiner would explain them:
 Ibuprofen or naproxen, even with omeprazole: an NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too. # ref: nice-ng59 # pearl: nsaid-plus-anticoagulant
+The sources differ on how firm to be: the apixaban product information asks for care, and the BNF rates the interaction as severe. For her, at 78, on ramipril, with kidneys that are slowing, most prescribers would avoid it. Where you work may have its own guidance. # ref: smpc-apixaban
 Paracetamol on its own: NICE advises against offering it alone for back pain, and it had already barely touched hers. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
-Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Not risk-free: drowsiness and constipation, and a fall matters more on an anticoagulant. # ref: nice-ng59
+Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Start at the lowest strength in someone older who hasn't had codeine, with a laxative. Not risk-free: drowsiness and constipation, and a fall matters more on an anticoagulant. # ref: nice-ng59
 {found_aspirin:
     And the aspirin you found: on top of apixaban it adds to her bleeding risk, with no reason to take it. # pearl: ask-about-the-shop
 - else:

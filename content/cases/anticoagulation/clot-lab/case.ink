@@ -34,7 +34,7 @@ She goes. The phone rings almost at once.
 === call_warfarin ===
 # stage: Decision
 # speaker: ward
-“Hi, it's Ward 6. Mr Adeyemi, 71, has a clot in his leg. He's on enoxaparin injections, and his team started warfarin last night.”
+“Hi, it's Ward 6. Mr Adeyemi, 71, has a clot in his leg. He's on enoxaparin injections, and his team started warfarin last night. No metal valve or anything like that: he chose warfarin after they talked it through.”
 His INR from this morning has just come through. # report: inr-day2
 # speaker: ward
 “The doctor's asking if we should double tonight's warfarin, to get him there faster.”
@@ -183,7 +183,7 @@ Mr Clarke: heparin switches on antithrombin, the body's own brake, which mostly 
 {inr_for_heparin or routine_antixa:
     At usual doses its level isn't checked. The INR doesn't measure it at all, and an anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies.
 - else:
-    At usual doses its level isn't checked. An anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies. Some services also check platelets in the first weeks after an operation.
+    At usual doses its level isn't checked. An anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies. Platelet checks after an operation are where the sources differ: the product information advises checking them regularly, and UK haematology guidance says it isn't routinely needed after most operations. Follow your local policy. # ref: smpc-enoxaparin # ref: bsh-hit-2023
 }
 Getting the injections in, and spotting bleeding, matter more. # ref: nice-ng158 # pearl: heparin-no-routine-levels
 {handed > 0:

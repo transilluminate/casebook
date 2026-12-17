@@ -22,8 +22,8 @@ patient:
 medicines:
   - drug: Warfarin
     dose: As directed by the anticoagulation clinic
-    for: Clot in the leg (DVT)
-    note: Doses in his yellow book
+    for: Clot in the leg (DVT), unprovoked, so long term
+    note: Doses in his yellow book. No metal heart valve; he chose warfarin over a newer tablet
   - drug: Amlodipine
     dose: 5 mg once a day
     for: Blood pressure

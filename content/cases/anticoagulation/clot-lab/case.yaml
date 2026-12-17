@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO5]
 competencies: [RPS-2, RPS-4]
-refs: [bsh-warfarin-2011, nice-ng158, smpc-apixaban, cks-anticoagulation-oral]
+refs: [bsh-warfarin-2011, nice-ng158, smpc-apixaban, cks-anticoagulation-oral, smpc-enoxaparin, bsh-hit-2023]
 est_minutes: 10
 speakers:
   kemi: Kemi, anticoagulation nurse specialist
@@ -24,9 +24,9 @@ picks:
       - text: Her INR
         expert: unneeded
         why: The INR was built for warfarin. A normal INR on apixaban means nothing either way.
-      - text: Her kidney function, to work out her creatinine clearance
+      - text: Her kidney function
         expert: essential
-        why: Her kidneys clear part of her apixaban. If they slow down, it builds up, and her dose may need to change.
+        why: Her kidneys clear part of her apixaban. If they slow down, it builds up, and her dose may need to change. Dosing uses creatinine clearance, which needs her weight too.
       - text: Her full blood count
         expert: essential
         why: A falling haemoglobin can be the first sign of slow, hidden bleeding.

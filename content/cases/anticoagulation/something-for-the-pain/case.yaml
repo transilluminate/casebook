@@ -23,6 +23,7 @@ medicines:
   - drug: Apixaban
     dose: 5 mg twice a day
     for: Stroke prevention (AF)
+    note: No metal heart valve
   - drug: Ramipril
     dose: 5 mg once a day
     for: Blood pressure
@@ -38,7 +39,12 @@ plan:
     why: 'Bought from a shop "for her heart". On top of apixaban it adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Tell her GP.'
   - drug: Co-codamol
     do: start
-    why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback.
+    dose: 8/500, one or two tablets up to four times a day, for up to a week
+    why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback. The lowest strength first, because she is 78 and has never taken codeine. It can go up if needed.
+  - drug: Senna
+    do: start
+    dose: 7.5 to 15 mg at night, while she takes the co-codamol
+    why: Codeine constipates. A laxative from the start, with plenty to drink and some fibre.
 picks:
   safety-net:
     title: Safety-netting

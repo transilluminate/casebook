@@ -44,3 +44,11 @@ bnf-interactions-warfarin:
   title: "BNF: Warfarin interactions"
   url: https://bnf.nice.org.uk/interactions/warfarin/
   last_checked: null
+smpc-enoxaparin:
+  title: "Clexane (enoxaparin): Summary of Product Characteristics (emc)"
+  url: https://www.medicines.org.uk/emc/product/4499/smpc
+  last_checked: null
+bsh-hit-2023:
+  title: "British Society for Haematology: Guideline on the diagnosis and management of heparin-induced thrombocytopenia (2023)"
+  url: https://doi.org/10.1111/bjh.19180
+  last_checked: null
