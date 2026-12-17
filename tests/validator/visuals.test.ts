@@ -160,3 +160,41 @@ describe('resolveVisual: loops', () => {
     ]);
   });
 });
+
+const countsYaml = (steps: Record<string, unknown>) =>
+  resolveVisual(
+    visualSchema.parse({
+      kind: 'counts',
+      title: 'Strokes',
+      of: 'people like her, over a year',
+      groups: { stroke: { label: 'Have a stroke', tone: 'harm' } },
+      steps,
+    }),
+  );
+
+describe('resolveVisual: counts', () => {
+  it('reads each step and what it is compared with', () => {
+    const { visual, problems } = countsYaml({
+      none: { caption: 'One', label: 'No treatment', counts: { stroke: 5 } },
+      doac: { caption: 'Two', label: 'A DOAC', counts: { stroke: 2 }, vs: 'none' },
+    });
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'counts' && visual.steps.map((s) => [s.id, s.vs])).toEqual([
+      ['none', null],
+      ['doac', 'none'],
+    ]);
+  });
+
+  it('says when a step counts a group it does not have, passes 100, or compares with itself or nothing', () => {
+    const { problems } = countsYaml({
+      a: { caption: 'One', label: 'A', counts: { stroke: 60, bleed: 50 }, vs: 'a' },
+      b: { caption: 'Two', label: 'B', counts: { stroke: 1 }, vs: 'nowhere' },
+    });
+    expect(problems.map((p) => p.message)).toEqual([
+      'step "a" counts "bleed", which is not a group',
+      'step "a" counts 110 of 100',
+      'step "a" compares with "a", which is not another step',
+      'step "b" compares with "nowhere", which is not another step',
+    ]);
+  });
+});

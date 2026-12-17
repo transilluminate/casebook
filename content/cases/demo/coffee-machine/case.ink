@@ -86,6 +86,7 @@ The machine foams like a bubble bath, and keeps foaming. Estates arrive with a m
 # labs: Limescale 0.0 mm
 # start: Service visit, every 6 months by Estates
 A new machine arrives with a note: “Thanks for reporting this through the proper channel.” Below it, in different handwriting: “Please do not use vinegar.” # report: engineer # pearl: proper-channel
+Monthly descaling would probably have saved the old one. # visual: machines descaled
 # outcome: referred
 -> debrief
 

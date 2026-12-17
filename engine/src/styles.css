@@ -761,6 +761,75 @@ span.player__brand {
   fill: var(--accent-line);
   opacity: 0.55;
 }
+/* Counts: 100 small figures; colour only where something happens, an outline where it no longer does. */
+.counts {
+  max-width: 15rem;
+  margin: var(--space-2) 0 !important;
+}
+.counts__person {
+  fill: var(--rule);
+  transition:
+    fill calc(var(--duration) * 3),
+    stroke calc(var(--duration) * 3);
+}
+.counts__person--harm {
+  fill: var(--danger);
+  color: var(--danger);
+}
+.counts__person--caution {
+  fill: var(--caution);
+  color: var(--caution);
+}
+.counts__person--good {
+  fill: var(--accent-line);
+  color: var(--accent-line);
+}
+.counts__person--spared {
+  fill: var(--paper-sunk);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 1.5;
+}
+.counts__of {
+  margin-top: var(--space-2) !important;
+}
+.counts__switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.counts__unused {
+  visibility: hidden;
+}
+/* Choosing which situation to see is not switching a drug on: no red. */
+.counts__switch .visual__toggle[aria-pressed='true'] {
+  color: var(--ink);
+  border: 2px solid var(--accent-line);
+}
+.counts__legend {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.counts__legend li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.counts__swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.counts__swatch--spared {
+  color: var(--ink-muted);
+  background: none;
+  border: 1.5px dashed currentColor;
+}
 /* Loop: boxes round a circle like a clock; each arc says + or −; a nudge travels round, one box at a time. */
 .loop {
   max-width: 26rem;

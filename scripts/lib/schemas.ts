@@ -356,6 +356,27 @@ export const visualSchema = z.discriminatedUnion('kind', [
     ),
   }),
   z.strictObject({
+    /** Counts: 100 figures, coloured by what happens to them; a toggle compares two situations. */
+    kind: z.literal('counts'),
+    title: z.string().min(1),
+    /** Who the 100 are, e.g. "people like her, over a year". */
+    of: z.string().min(1),
+    /** What can happen, in the order the figures fill. tone: harm (red), caution (amber), good (green). */
+    groups: z.record(id, z.strictObject({ label: z.string().min(1), tone: z.enum(['harm', 'caution', 'good']) })),
+    steps: z.record(
+      id,
+      z.strictObject({
+        caption: z.string().min(1),
+        /** A short name for this situation, for the toggle, e.g. "With apixaban". */
+        label: z.string().min(1),
+        /** How many of the 100, per group. The rest: nothing happens. */
+        counts: z.record(id, z.number().int().min(0).max(100)),
+        /** Another step to compare with: the toggle switches between them. */
+        vs: id.optional(),
+      }),
+    ),
+  }),
+  z.strictObject({
     /** A feedback loop: things in a circle, each pushing the next the same way or the opposite way. */
     kind: z.literal('loop'),
     title: z.string().min(1),

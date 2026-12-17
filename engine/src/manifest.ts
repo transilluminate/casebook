@@ -142,6 +142,14 @@ export interface CurveStep {
   shift: Record<string, number>;
 }
 
+export interface CountsStep {
+  id: string;
+  caption: string;
+  label: string;
+  counts: Record<string, number>;
+  vs: string | null;
+}
+
 export interface LoopStep {
   id: string;
   caption: string;
@@ -151,6 +159,13 @@ export interface LoopStep {
 }
 
 export type Visual =
+  | {
+      kind: 'counts';
+      title: string;
+      of: string;
+      groups: { id: string; label: string; tone: 'harm' | 'caution' | 'good' }[];
+      steps: CountsStep[];
+    }
   | {
       kind: 'loop';
       title: string;

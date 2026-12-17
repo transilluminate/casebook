@@ -462,6 +462,24 @@ test('a loop follows a nudge round, and a block stops it pushing back', async ({
   );
 });
 
+test('counts show 100 machines, and the learner can switch between with and without', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('3'); // log it with Estates: a new machine, and what descaling would have done
+  const figure = page.locator('.visual--counts');
+  const legend = figure.locator('.counts__legend');
+  await expect(figure.getByText('What regular descaling does')).toBeVisible();
+  await expect(legend).toContainText('6 in 100 break down: 24 fewer than never descaled (80% fewer)');
+  await expect(figure.locator('.counts__person--spared')).toHaveCount(24);
+  await expectNoAxeViolations(page);
+
+  const height = (await figure.boundingBox())!.height;
+  await figure.getByRole('button', { name: 'Never descaled' }).click();
+  await expect(figure.getByRole('button', { name: 'Never descaled' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(legend).toContainText('30 in 100 break down: 24 more than descaled every month (5 times as many)');
+  await expect(figure.locator('.counts__person--spared')).toHaveCount(0);
+  expect((await figure.boundingBox())!.height).toBe(height);
+});
+
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
   await open(page);
   await page.keyboard.press('1'); // press the button: limescale blocks the heater

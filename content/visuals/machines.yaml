@@ -1,0 +1,16 @@
+# Demo visual: non-clinical. Counts: 100 machines, without and with monthly descaling.
+kind: counts
+title: What regular descaling does
+of: coffee machines like this one, over a year
+groups:
+  broken: { label: Break down, tone: harm }
+steps:
+  neglected:
+    caption: Never descaled, 30 in every 100 break down within the year.
+    label: Never descaled
+    counts: { broken: 30 }
+  descaled:
+    caption: “80% fewer breakdowns” sounds big, and it is. It is also 24 machines in every 100, and 6 still break down.
+    label: Descaled every month
+    counts: { broken: 6 }
+    vs: neglected

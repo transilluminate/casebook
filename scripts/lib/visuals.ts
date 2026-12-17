@@ -26,6 +26,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
 
   if (raw.kind === 'curve') return resolveCurve(raw, problems);
   if (raw.kind === 'loop') return resolveLoop(raw, problems);
+  if (raw.kind === 'counts') return resolveCounts(raw, problems);
 
   if (raw.kind === 'tank') {
     const steps = Object.entries(raw.steps).map(([id, s]) => ({ id, caption: s.caption, in: s.in, out: s.out }));
@@ -232,4 +233,39 @@ function resolveLoop(
     return { id, caption: s.caption, push: push ? { node: push[0], dir: push[1] } : null, blocks, focus: s.focus ?? [] };
   });
   return { visual: { kind: 'loop', title: raw.title, nodes, steps }, problems };
+}
+
+function resolveCounts(
+  raw: Extract<VisualYaml, { kind: 'counts' }>,
+  problems: VisualProblem[],
+): { visual: Visual; problems: VisualProblem[] } {
+  const groups = Object.entries(raw.groups).map(([id, g]) => ({ id, ...g }));
+  const steps = Object.entries(raw.steps).map(([id, s]) => {
+    for (const g of Object.keys(s.counts)) {
+      if (!raw.groups[g])
+        problems.push({
+          message: `step "${id}" counts "${g}", which is not a group`,
+          fix: `use one of: ${Object.keys(raw.groups).join(', ')}`,
+          near: `${id}:`,
+        });
+    }
+    const total = Object.values(s.counts).reduce((a, b) => a + b, 0);
+    if (total > 100)
+      problems.push({
+        message: `step "${id}" counts ${total} of 100`,
+        fix: 'the groups can add up to 100 at most: the rest are those it does not happen to',
+        near: `${id}:`,
+      });
+    if (s.vs !== undefined && (!raw.steps[s.vs] || s.vs === id)) {
+      problems.push({
+        message: `step "${id}" compares with "${s.vs}", which is not another step`,
+        fix: `use one of: ${Object.keys(raw.steps)
+          .filter((k) => k !== id)
+          .join(', ')}`,
+        near: `${id}:`,
+      });
+    }
+    return { id, caption: s.caption, label: s.label, counts: s.counts, vs: s.vs ?? null };
+  });
+  return { visual: { kind: 'counts', title: raw.title, of: raw.of, groups, steps }, problems };
 }
