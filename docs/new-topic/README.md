@@ -9,6 +9,7 @@ How to go from "I need a topic on X" to playable, sourced draft cases that a cli
 3. Your part:
    - **answer its questions about where the topic fits:** the course, the learners, what they already know, how they're assessed;
    - **approve** the outcomes, the path and the storyboards at each ✋;
+   - **play the drafts yourself**: ask the assistant to start the preview, or run `pnpm dev --drafts`, and open the links it gives you. Drafts never appear on the live site until a clinician publishes them;
    - **review the claims list**: every clinical statement, with its source and page;
    - **get colleagues to test-drive** the cases before learners do.
 4. Expect it to take a session or two per topic. Everything it makes is a draft until a clinician reviews it.
@@ -92,6 +93,8 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 
 `pnpm new:case <topic>/<id>`, then write case.ink, case.yaml and reports/. Run `pnpm check` until it's clean. Its errors say how to fix things. Every clinical file starts with the UNREVIEWED DRAFT header and stays `status: draft`. Add the case to its pathway. Play every route with `pnpm play <case-id> [moves]`, and read at least the best and worst routes from start to finish.
 
+Then start the drafts preview (`pnpm dev --drafts`, left running) and give the clinical lead the links it prints: the pathway at `/casebook/v1/<course>/<topic>/`, and each case at `/casebook/v1/drafts/all-cases/?case=<id>`. Tell them the order to play the cases in. Say that drafts are watermarked, and that they reach the live site only once published (stage 7).
+
 ### 5. Claims list
 
 List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened, and check it's still current: NICE withdraws and replaces guidelines, and its page then says so (NG138 became NG250 in 2025). Where sources disagree, quote both; the case should say so and point to local policy.
@@ -117,6 +120,8 @@ The clinical lead works through the claims list. Then ask: **"Ready to answer th
 - Write each answer into the claims list with the date, apply it, and say what you changed.
 
 Answers that set a general rule ("show both and point to local policy") go into this guide, so the next topic starts with them. Before real learners, colleagues play it. Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
+
+**Publishing** is the clinical lead's step, never an agent's on its own. For each case, `case.yaml` gets `status: published`, `reviewer:` and `reviewed_on:`; then the pathway gets `status: published` too. You can prepare this as a PR for them to tick. CI deploys only published, in-date cases in published pathways, so that's when the topic appears on the live site.
 
 ### When the tools get in the way
 
