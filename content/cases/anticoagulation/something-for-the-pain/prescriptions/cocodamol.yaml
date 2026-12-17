@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Mrs Fenwick's co-codamol: 78, never taken codeine, eGFR 58. Shown with `# prescribe: cocodamol`.
+title: Co-codamol
+fields:
+  drug: [Co-codamol 8/500 tablets, Co-codamol 15/500 tablets, Co-codamol 30/500 tablets]
+  dose: [one tablet, one or two tablets, two tablets]
+  frequency: [at night, twice a day, up to four times a day]
+  duration: [for 3 days, for up to a week, for 4 weeks]
+# The first outcome whose when: matches wins. The last catches everything else.
+outcomes:
+  - rx: strong
+    when: { drug: Co-codamol 30/500 tablets }
+  - rx: long
+    when: { duration: for 4 weeks }
+  - rx: right
+    when: { drug: Co-codamol 8/500 tablets, frequency: up to four times a day }
+  - rx: not-quite

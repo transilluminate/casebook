@@ -8,6 +8,8 @@ VAR tier_level = 2        // set by the player: 1, 2 or 3
 VAR found_aspirin = false // only if the learner asks about medicines from a shop
 VAR stopped_aspirin = false
 VAR choice = ""           // ibuprofen | naproxen | paracetamol | cocodamol | refer
+VAR cc = ""               // the co-codamol pad: right | strong | long | not-quite
+VAR lax = ""              // senna | if-needed | none
 
 -> opening
 
@@ -104,11 +106,34 @@ You suggest paracetamol, taken regularly rather than now and then. # start: Para
 
 === rx_cocodamol ===
 # stage: Prescribing
-You prescribe the lowest strength of co-codamol for up to a week: she has never taken codeine, and she is 78. If it isn't enough and she's coping with it, the strength can go up. # start: Co-codamol, 8/500, one or two tablets up to four times a day, for up to a week
-It already contains paracetamol, so she stops taking her own while she's on it.
-Codeine bungs most people up, so you add a laxative from the start, and tell her to drink plenty and eat some fibre. # ref: cks-palliative-constipation
-# start: Senna, 7.5 to 15 mg at night, while she takes the co-codamol
-It can make her drowsy, so you tell her to take care getting up at night. Keeping moving will help most.
+She is 78, and has never taken codeine. Check the dose in the BNF. # ref: bnf-co-codamol
+Write her prescription. # prescribe: cocodamol
+* [Issue it # rx: right]
+    ~ cc = "right"
+    -> laxative
+* [Issue it # rx: strong]
+    ~ cc = "strong"
+    -> laxative
+* [Issue it # rx: long]
+    ~ cc = "long"
+    -> laxative
+* [Issue it # rx: not-quite]
+    ~ cc = "not-quite"
+    -> laxative
+
+=== laxative ===
+It already contains paracetamol, so you tell her to stop taking her own while she's on it.
+Anything to go with it?
+* [Senna at night, starting today, while she takes the co-codamol]
+    ~ lax = "senna"
+    You add senna. # start: Senna, 7.5 to 15 mg at night, while she takes the co-codamol
+* [Senna only if she gets bunged up, and to ring if she needs it]
+    ~ lax = "if-needed"
+    You tell her to ring if she gets bunged up.
+* [Nothing more: it's only for a short time, and she can ring]
+    ~ lax = "none"
+    You leave it there.
+- You tell her to drink plenty and eat some fibre, to take care getting up at night, and that keeping moving will help most. # ref: cks-palliative-constipation
 -> safety
 
 === safety ===
@@ -149,15 +174,37 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
 -> debrief
 
 === outcome_settled ===
-Her back settled within a fortnight. Two of the lowest strength were enough, the senna kept things moving, and she was a bit sheepish about the mattress. # quip
 {
-- stopped_aspirin:
+- cc == "strong":
+    -> outcome_fell
+- cc == "long":
+    Her back settled within a fortnight. She kept taking the co-codamol "just in case" until the box ran out, and asked for more.
+- cc == "not-quite":
+    Her back settled within a fortnight, though the first few days were harder than they needed to be.
+- else:
+    Her back settled within a fortnight. The lowest strength was enough, and she was a bit sheepish about the mattress. # quip
+}
+{
+- lax == "if-needed":
+    By the time she rang about her bowels, she hadn't been for four days.
+- lax == "none":
+    By day four she was badly bunged up, and felt faint straining on the toilet.
+}
+{
+- stopped_aspirin and cc == "right" and lax == "senna":
     The aspirin is gone, and her GP has noted why. # outcome: good
+- stopped_aspirin:
+    The aspirin is gone, and her GP has noted why. # outcome: partial
 - found_aspirin:
     The aspirin is still in her handbag. Her bleeding risk is higher than it needs to be, every day. # outcome: partial
 - else:
     At her next review, the practice nurse finds aspirin in her handbag. Nobody had asked about the shop. # outcome: partial
 }
+-> debrief
+
+=== outcome_fell ===
+The 30/500 left her drowsy and muddled. On the second night she got up for the toilet and fell, knocking her head on the bedside table.
+Because she's on apixaban, A&E scanned her head. It was clear, and she went home the next day, with a bruise and a fright. # ref: nice-ng232 # outcome: harm
 -> debrief
 
 === outcome_referred ===
@@ -173,6 +220,22 @@ The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {fou
     You chose paracetamol on its own: safe with apixaban, but NICE advises against it alone for back pain.
 - choice == "cocodamol":
     You chose co-codamol for a short time: the best answer here.
+    {
+    - cc == "right":
+        And you wrote it well: the lowest strength, as needed up to four times a day, for no more than a week.
+    - cc == "strong":
+        But 30/500 is the strongest, and too much to start with for a 78-year-old who has never had codeine. Start at 8/500 and go up only if she needs it and copes.
+    - cc == "long":
+        But four weeks is too long: a strain usually settles in a fortnight, and codeine for weeks risks her relying on it. A week, then review.
+    - else:
+        The expert would have written 8/500, one or two tablets up to four times a day, for up to a week: the lowest strength, often enough to work.
+    }
+    {
+    - lax == "senna":
+        With senna from the start, because codeine bungs most people up.
+    - else:
+        Codeine bungs most people up, so a stimulant laxative such as senna starts with it, not after the problem.
+    }
 - else:
     You asked a GP to see her: never the wrong answer when you're unsure. Here is what the GP was weighing.
 }

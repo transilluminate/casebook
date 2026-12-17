@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO8]
 competencies: [RPS-2, RPS-3, RPS-4]
-refs: [bnf-interactions-apixaban, nice-ng59, nice-ng196, smpc-apixaban, nice-ng232, cks-palliative-constipation]
+refs: [bnf-co-codamol, bnf-interactions-apixaban, nice-ng59, nice-ng196, smpc-apixaban, nice-ng232, cks-palliative-constipation]
 est_minutes: 12
 speakers:
   patient: Mrs Fenwick
@@ -37,14 +37,14 @@ plan:
   - drug: Aspirin
     do: stop
     why: 'Bought from a shop "for her heart". On top of apixaban it adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Tell her GP.'
-  - drug: Co-codamol
+  - drug: Co-codamol 8/500 tablets
     do: start
-    dose: 8/500, one or two tablets up to four times a day, for up to a week
-    why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback. The lowest strength first, because she is 78 and has never taken codeine. It can go up if needed.
+    dose: one or two tablets up to four times a day for up to a week
+    why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback. The lowest strength first, because she is 78 and has never taken codeine. It can go up if needed. It contains paracetamol, so she stops her own.
   - drug: Senna
     do: start
     dose: 7.5 to 15 mg at night, while she takes the co-codamol
-    why: Codeine constipates. A stimulant laxative from the start, with plenty to drink and some fibre. Co-codamol contains paracetamol, so she stops her own.
+    why: Codeine constipates. A stimulant laxative from the start, with plenty to drink and some fibre.
 picks:
   safety-net:
     title: Safety-netting
