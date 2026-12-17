@@ -138,6 +138,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   rx: {}, // never shown: the prescription pad chooses it
+  found: {},
   start: {}, // these four change the medicines list in the case notes (Rail.tsx), derived by the game model
   stop: {},
   hold: {},

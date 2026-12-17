@@ -133,6 +133,13 @@ export const TAGS = {
       'Starts a medicine: it joins the list in the case notes, marked New. Without a dose, restarts one that was stopped or held.',
     example: 'You start a lower dose. # start: Apixaban, 2.5 mg twice a day',
   },
+  found: {
+    arg: { kind: 'medicine', dose: 'required' },
+    placement: 'any',
+    description:
+      'Reveals a medicine the patient already takes but that is not on their GP record (e.g. bought from a shop, or from another service). It joins the case notes marked "Not on record", not New: the learner found it, they did not start it.',
+    example: 'She mentions she takes an aspirin a day, from the shop. # found: Aspirin, 75 mg once a day',
+  },
   stop: {
     arg: { kind: 'medicine', dose: 'none' },
     placement: 'any',

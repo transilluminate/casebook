@@ -125,6 +125,7 @@ function Readings({ readings, latest, label }: { readings: Reading[]; latest: nu
 }
 
 const STATUS_WORD: Record<Exclude<MedicineStatus, 'record'>, string> = {
+  found: 'Not on record',
   new: 'New',
   changed: 'Changed',
   restarted: 'Restarted',

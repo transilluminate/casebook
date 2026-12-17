@@ -440,11 +440,11 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     // Tags: only those declared in engine/src/tags.ts.
     const occurrences = new Map<string, number>();
     const usedReports = new Set<string>();
-    // Medicines a tag may name: those on the GP record, and any the story starts with a dose.
+    // Medicines a tag may name: those on the GP record, and any the story starts or finds with a dose.
     const onRecord = (meta?.medicines ?? []).map((m) => m.drug);
     const startedWithDose = collectTags(ink.json).flatMap((t) => {
       const p = parseTag(t.text);
-      if (!p.ok || p.tag.name !== 'start' || !p.tag.arg) return [];
+      if (!p.ok || (p.tag.name !== 'start' && p.tag.name !== 'found') || !p.tag.arg) return [];
       const m = parseMedicineArg(p.tag.arg);
       return m.dose ? [m.drug] : [];
     });
@@ -511,7 +511,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
       if (spec.kind === 'medicine' && arg && meta) {
         const { drug, dose } = parseMedicineArg(arg);
-        if (!(name === 'start' && dose) && !knownMedicines.has(medicineKey(drug))) {
+        if (!((name === 'start' || name === 'found') && dose) && !knownMedicines.has(medicineKey(drug))) {
           problems.error({
             ...at,
             code: 'unknown-medicine',

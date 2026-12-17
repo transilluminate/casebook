@@ -191,7 +191,7 @@ export interface Reading {
 }
 
 /** How a medicine stands now. `record`: as on the GP record, untouched. */
-export type MedicineStatus = 'record' | 'new' | 'changed' | 'restarted' | 'held' | 'stopped';
+export type MedicineStatus = 'record' | 'found' | 'new' | 'changed' | 'restarted' | 'held' | 'stopped';
 
 export interface MedicineRow {
   drug: string;
@@ -262,7 +262,10 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
           }
         }
         if (t.name === 'stage' && t.arg) stage = t.arg;
-        if ((t.name === 'start' || t.name === 'stop' || t.name === 'hold' || t.name === 'change') && t.arg) {
+        if (
+          (t.name === 'start' || t.name === 'found' || t.name === 'stop' || t.name === 'hold' || t.name === 'change') &&
+          t.arg
+        ) {
           medicines.apply(t.name, t.arg, i);
         }
       }
@@ -285,6 +288,8 @@ class MedicineList {
       dose: string;
       for: string | null;
       added: boolean;
+      /** Already taken, but not on the GP record: revealed by # found. */
+      found: boolean;
       state: 'on' | 'held' | 'stopped';
       restarted: boolean;
       was: string | null;
@@ -300,6 +305,7 @@ class MedicineList {
         dose: m.dose,
         for: m.for ?? null,
         added: false,
+        found: false,
         state: 'on',
         restarted: false,
         was: null,
@@ -309,9 +315,27 @@ class MedicineList {
     }
   }
 
-  apply(action: 'start' | 'stop' | 'hold' | 'change', arg: string, i: number) {
+  apply(action: 'start' | 'found' | 'stop' | 'hold' | 'change', arg: string, i: number) {
     const { drug, dose } = parseMedicineArg(arg);
     const m = this.meds.get(medicineKey(drug));
+    if (action === 'found') {
+      // Something they were already taking: no action of the learner's, so the debrief counts it as already there.
+      if (!m) {
+        this.meds.set(medicineKey(drug), {
+          drug,
+          dose: dose ?? '',
+          for: null,
+          added: false,
+          found: true,
+          state: 'on',
+          restarted: false,
+          was: null,
+          changedIn: i,
+          actions: [],
+        });
+      }
+      return;
+    }
     if (!m) {
       // Starting a new medicine; the validator makes sure nothing else names one the list doesn't have.
       if (action === 'start') {
@@ -320,6 +344,7 @@ class MedicineList {
           dose: dose ?? '',
           for: null,
           added: true,
+          found: false,
           state: 'on',
           restarted: false,
           was: null,
@@ -356,7 +381,18 @@ class MedicineList {
       changedIn: m.changedIn,
       actions: m.actions,
       onRecord: !m.added,
-      status: m.state !== 'on' ? m.state : m.added ? 'new' : m.restarted ? 'restarted' : m.was ? 'changed' : 'record',
+      status:
+        m.state !== 'on'
+          ? m.state
+          : m.added
+            ? 'new'
+            : m.restarted
+              ? 'restarted'
+              : m.was
+                ? 'changed'
+                : m.found
+                  ? 'found'
+                  : 'record',
     }));
   }
 }

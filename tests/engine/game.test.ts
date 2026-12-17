@@ -220,6 +220,17 @@ describe('the debrief comparison', () => {
     { drug: 'Paracetamol', do: ['start'] as MedicineAction[], dose: null, why: null },
   ];
 
+  it('finds a medicine taken but not on the record: shown, marked so, and not counted as started', () => {
+    const chart = deriveRail(passages(['found: Aspirin, 75 mg once a day']), record, {
+      record: false,
+      reports: new Set(),
+      results: () => [],
+    }).medicines;
+    expect(chart).toMatchObject([{ drug: 'Aspirin', dose: '75 mg once a day', status: 'found', actions: [], onRecord: true }]);
+    const stopped = deriveRail(passages(['found: Aspirin, 75 mg once a day'], ['stop: aspirin']), record).medicines;
+    expect(stopped.find((m) => m.drug === 'Aspirin')).toMatchObject({ status: 'stopped', actions: [{ kind: 'stop' }] });
+  });
+
   it('records what the story did to each medicine, in order, with doses', () => {
     const chart = deriveRail(
       passages(['hold: ramipril', 'change: apixaban, 2.5 mg twice a day'], ['start: Ramipril']),
