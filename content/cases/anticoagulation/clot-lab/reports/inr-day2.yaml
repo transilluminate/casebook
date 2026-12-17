@@ -10,6 +10,7 @@ predict:
   options: [Barely changed, Already in range, Too high]
   answer: Barely changed
   why: Warfarin stops the liver making new working clotting factors, but most of the ones already in his blood last for days. One dose barely moves the INR; the full effect takes several days.
+  required: true          # the guess is the point: it sets up the "double the dose" trap
 sections:
   Clotting:
     inr-warfarin: { value: 1.1, was: 1.0 }
