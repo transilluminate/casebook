@@ -4,6 +4,11 @@ title: Last service check
 taken: Mon 07:30
 department: Estates
 was_taken: March
+predict:
+  question: Before you look, has the limescale got better or worse since March?
+  options: [Worse, About the same, Better]
+  answer: Worse
+  why: The water is hard, and nobody has descaled it since March.
 sections:
   Water:
     hardness: { name: Hardness, value: 310, was: 290, unit: ppm, high: 150 }

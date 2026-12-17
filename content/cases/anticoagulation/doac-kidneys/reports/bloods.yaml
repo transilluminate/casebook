@@ -4,6 +4,11 @@ title: Bloods
 taken: Thu 10:20
 from: practice
 was_taken: Last month
+predict:
+  question: Before you look, what do you expect his kidney function to have done since last month?
+  options: [Got worse, Stayed about the same, Got better]
+  answer: Got worse
+  why: Days of vomiting and diarrhoea leave him dry, and dry kidneys filter less.
 sections:
   Urea and electrolytes:
     sodium: { value: 134, was: 139 }
