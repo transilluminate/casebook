@@ -264,6 +264,20 @@ describe('the debrief comparison', () => {
     expect(found.find((r) => r.drug === 'aspirin' || r.drug === 'Aspirin')).toMatchObject({ unfound: false });
   });
 
+  it('lines up another strength of the same medicine on one row, as a different strength', () => {
+    const plan = [{ drug: 'Co-codamol 8/500 tablets', do: ['start'] as MedicineAction[], dose: null, why: null }];
+    const chart = deriveRail(passages(['start: Co-codamol 30/500 tablets, two tablets four times a day']), record).medicines;
+    const rows = compareWithPlan(chart, plan).filter((r) => r.drug.startsWith('Co-codamol'));
+    expect(rows).toEqual([
+      expect.objectContaining({
+        drug: 'Co-codamol 8/500 tablets',
+        yourDrug: 'Co-codamol 30/500 tablets',
+        otherStrength: true,
+        same: false,
+      }),
+    ]);
+  });
+
   it('needs the dose too when the plan gives one, whatever its spacing or capitals', () => {
     const dosed = [{ drug: 'Apixaban', do: ['change'] as MedicineAction[], dose: '2.5 mg twice a day', why: null }];
     const row = (arg: string) => compareWithPlan(deriveRail(passages([`change: apixaban, ${arg}`]), record).medicines, dosed)[0]!;

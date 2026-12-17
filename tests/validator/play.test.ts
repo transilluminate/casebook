@@ -45,6 +45,19 @@ describe('the text player', () => {
     );
   });
 
+  it('writes a prescription whose options have a "/" in them, such as a strength', () => {
+    const s = sandbox();
+    s.edit(`content/cases/demo/coffee-machine/prescriptions/descale.yaml`, /Descaler tablets/g, 'Descaler 5/10 tablets');
+    const { content } = checkContent(s.root);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'coffee-machine')!,
+    );
+    expect(play(file, ['2', '2', 'rx:Descaler 5/10 tablets/1 tablet/once'])).toContain(
+      'You chose: prescribed Descaler 5/10 tablets 1 tablet once',
+    );
+  });
+
   it('plays a version', () => {
     expect(play(demo(), [], { version: 'night' })).toContain('It is three in the morning.');
   });

@@ -9,13 +9,13 @@
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  */
-import type { CaseFile, Report, Visual } from '../../engine/src/manifest.ts';
+import type { CaseFile, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 import { RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
 import { Game, compareWithPlan, deriveRail, type Passage } from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
-import { doseText } from '../../engine/src/player/prescription.ts';
+import { doseText, optionsFor } from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
 export interface PlayOptions {
@@ -92,8 +92,7 @@ function apply(game: Game, guesses: Map<string, string>, move: string): true | s
     const padId = tagArg(now, 'prescribe');
     const pad = padId ? file.prescriptions[padId] : undefined;
     if (!padId || !pad) return 'there is no prescription pad in this scene';
-    const parts = rest.split('/').map((s) => s.trim());
-    const values = Object.fromEntries(pad.fields.map((f, i) => [f.key, parts[i] ?? '']));
+    const values = rxValues(pad, rest);
     return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
   }
   if (kind === 'pick') {
@@ -121,6 +120,28 @@ function apply(game: Game, guesses: Map<string, string>, move: string): true | s
 
 /** A reference as its title and where the link goes, so a tester can see where it lands. */
 const refText = (file: CaseFile, id: string) => (file.refs[id] ? `${file.refs[id].title} <${file.refs[id].url}>` : id);
+
+/**
+ * "Co-codamol 8/500 tablets/two tablets/…" → one value per part. A "/" can be inside an option, so each part takes as
+ * many pieces as make one of its options, and one piece if none do.
+ */
+function rxValues(pad: Prescription, text: string): Record<string, string> {
+  const pieces = text.split('/');
+  const values: Record<string, string> = {};
+  for (const f of pad.fields) {
+    const options = optionsFor(pad, f.key, values.drug).map((o) => o.toLowerCase());
+    let take = 1;
+    for (let n = pieces.length; n > 1; n--) {
+      if (options.includes(pieces.slice(0, n).join('/').trim().toLowerCase())) {
+        take = n;
+        break;
+      }
+    }
+    const said = pieces.splice(0, take).join('/').trim();
+    values[f.key] = optionsFor(pad, f.key, values.drug).find((o) => o.toLowerCase() === said.toLowerCase()) ?? said;
+  }
+  return values;
+}
 
 const tagArg = (p: Passage, name: string) => p.lines.flatMap((l) => l.tags).find((t) => t.name === name)?.arg;
 const reportsIn = (p: Passage) => p.lines.flatMap((l) => l.tags.filter((t) => t.name === 'report' && t.arg).map((t) => t.arg!));
@@ -295,12 +316,12 @@ function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['med
     `    The same as an expert for ${all.filter((r) => r.same).length} of ${all.length}.`,
   ];
   for (const r of rows) {
-    const you = r.unfound
-      ? 'not found'
-      : r.you.map((a) => a.kind + (a.dose ? ` ${a.dose}` : '')).join(', then ') || (r.onRecord ? 'no change' : 'not started');
+    const did =
+      r.you.map((a) => a.kind + (a.dose ? ` ${a.dose}` : '')).join(', then ') || (r.onRecord ? 'no change' : 'not started');
+    const you = r.unfound ? 'not found' : r.yourDrug ? `${r.yourDrug}, ${did}` : did;
     const expert =
       r.expert.join(', then ') + (r.expertDose ? ` ${r.expertDose}` : '') || (r.onRecord ? 'no change' : 'not started');
-    const mark = r.same ? 'same' : r.otherDose ? 'different dose' : 'different';
+    const mark = r.same ? 'same' : r.otherStrength ? 'different strength' : r.otherDose ? 'different dose' : 'different';
     out.push(`    ${r.drug} (${mark}). You: ${you}. Expert: ${expert}.${r.why ? ` ${r.why}` : ''}`);
   }
   if (untouched.length) out.push(`    You and an expert both left these alone: ${untouched.join(', ')}.`);

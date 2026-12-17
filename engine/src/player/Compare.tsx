@@ -55,10 +55,16 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
                 {r.drug}
                 <span class="compare__mark">
                   {r.same && <Check size={14} aria-hidden="true" />}
-                  {r.same ? 'Same' : r.otherDose ? 'Different dose' : 'Different'}
+                  {r.same ? 'Same' : r.otherStrength ? 'Different strength' : r.otherDose ? 'Different dose' : 'Different'}
                 </span>
               </th>
-              <td data-label="You">{r.unfound ? 'Not found' : said(r.you, r.onRecord)}</td>
+              <td data-label="You">
+                {r.unfound
+                  ? 'Not found'
+                  : r.yourDrug
+                    ? `${r.yourDrug}: ${said(r.you, r.onRecord).toLowerCase()}`
+                    : said(r.you, r.onRecord)}
+              </td>
               <td data-label="Expert">{said(expertActions(r.expert, r.expertDose), r.onRecord)}</td>
             </tr>
             {r.why && (
