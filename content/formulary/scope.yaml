@@ -1,0 +1,21 @@
+# Which dm+d products learners can search for on a prescription pad, by BNF code: the start of a code
+# matches everything under it ('04' is chapter 4, '0407' its section 4.7, analgesics). Codes: bnf.nice.org.uk.
+# dmd.tsv holds every prescribable product; this keeps what is in scope for prescribing students.
+include:
+  - '01' # gastro-intestinal
+  - '02' # cardiovascular
+  - '03' # respiratory
+  - '04' # nervous system
+  - '05' # infection
+  - '06' # endocrine
+  - '07' # obstetrics, gynaecology and urinary tract
+  - '08' # malignant disease and immunosuppression
+  - '09' # nutrition and blood
+  - '10' # musculoskeletal and joint
+  - '11' # eye
+  - '12' # ear, nose and oropharynx
+  - '13' # skin
+  - '14' # immunological products and vaccines
+  - '1502' # local anaesthesia (general anaesthesia, 15.1, is out of scope)
+# Within those, anything to leave out (same rules).
+exclude: []

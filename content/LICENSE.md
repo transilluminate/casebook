@@ -8,5 +8,8 @@ You may share and adapt them for any purpose, provided you give appropriate cred
 They are an educational simulation, not clinical guidance. All patients are fictional.
 Content marked `draft` or `review` has not been checked by a clinician and is not for clinical use.
 
+`content/formulary/dmd.tsv` is not ours: it is from the NHS Dictionary of Medicines and Devices (NHS Business
+Services Authority) and is under the Open Government Licence v3.0 (see `content/formulary/README.md`).
+
 The code is MIT licensed (see `/LICENSE`). Fonts are under the SIL Open Font Licence (Atkinson Hyperlegible
 Next and Mono: Braille Institute; Source Serif 4: Adobe). Icons: Lucide (ISC).
