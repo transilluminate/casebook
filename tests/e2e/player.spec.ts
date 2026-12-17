@@ -179,11 +179,41 @@ test('keyboard focus is never hidden behind the player chrome', async ({ page })
   await expect(focused).toBeInViewport();
 });
 
+test('a report can ask for a guess first; the notes hold it back until then, and skipping is always there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  await page.keyboard.press('2'); // the instructions, with the last service check
+  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  const guess = passage(page, 2).getByRole('group', { name: /Last service check.*has the limescale got better or worse/ });
+  await expect(guess.getByRole('button')).toHaveText(['Worse', 'About the same', 'Better', 'Just show me']);
+  await expect(rail.getByRole('button', { name: /Last service check/ })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  await guess.getByRole('button', { name: 'About the same' }).click();
+  const result = passage(page, 2).locator('.predict__result');
+  await expect(result).toBeFocused();
+  await expect(result).toHaveText(/You guessed About the same\. The answer: Worse\..*nobody has descaled it/);
+  await expect(passage(page, 2).getByRole('button', { name: /Last service check/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(rail.getByRole('button', { name: /Last service check/ })).toBeVisible();
+
+  // Playing again clears the guess; skipping just unrolls the report.
+  await page.keyboard.press('2');
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await page.keyboard.press('2');
+  await passage(page, 2).getByRole('button', { name: 'Just show me' }).click();
+  await expect(passage(page, 2).getByRole('button', { name: /Last service check/ })).toBeFocused();
+  await expect(passage(page, 2).locator('.predict__result')).toHaveCount(0);
+});
+
 test('a report is a slip that unrolls into a printout, flags in words, and stays in the case notes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   await page.keyboard.press('2'); // the instructions, with the last service check
+  await passage(page, 2).getByRole('button', { name: 'Worse' }).click();
   const slip = passage(page, 2).getByRole('button', { name: /Last service check/ });
+  await expect(slip).toHaveAttribute('aria-expanded', 'true');
+  await expect(passage(page, 2).locator('.predict__result')).toHaveText(/You guessed Worse, and you were right\./);
+  await slip.click();
   await expect(slip).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByText('Casebook General Hospital · Estates')).toBeHidden();
 

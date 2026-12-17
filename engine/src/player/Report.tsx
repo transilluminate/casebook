@@ -2,9 +2,9 @@
  * Reports: bloods, urine dips, microbiology and text reports (ECG, imaging, letters), laid out like a results
  * viewer but plainly fictional. Everything clinical (ranges, flags) was worked out at build time.
  */
-import { ChevronDown, FileText, FlaskConical, Microscope, Pill } from 'lucide-preact';
+import { Check, ChevronDown, FileText, FlaskConical, Microscope, Pill } from 'lucide-preact';
 import { Fragment } from 'preact';
-import { useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { SITES, type CaseFile, type Flag, type Patient, type Report } from '../manifest.ts';
 
 const FLAG_WORD: Record<Flag, string> = { H: 'high', L: 'low', A: 'abnormal' };
@@ -22,13 +22,63 @@ export const reportIcon = (kind: Report['kind'], size = 16) =>
     <FlaskConical size={size} aria-hidden="true" />
   );
 
-/** A one-line paper slip in the story; unrolls into the full report. */
-export function ReportSlip({ report, patient }: { report: Report; patient: Patient | null }) {
+interface SlipProps {
+  report: Report;
+  patient: Patient | null;
+  /** The learner's guess, if the report asks for one: undefined until they make it, '' if they skipped. */
+  guess?: string | undefined;
+  onGuess?: (guess: string) => void;
+}
+
+/** A one-line paper slip in the story; unrolls into the full report. If it asks for a guess, that comes first. */
+export function ReportSlip({ report, patient, guess, onGuess }: SlipProps) {
   const [open, setOpen] = useState(false);
   const panel = useId();
+  const result = useRef<HTMLParagraphElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const justGuessed = useRef(false);
+  // The options have gone, so keep the keyboard's place: on the answer, or on the slip if they skipped.
+  useEffect(() => {
+    if (justGuessed.current) (result.current ?? toggle.current)?.focus();
+    justGuessed.current = false;
+  }, [guess]);
+
+  if (report.predict && guess === undefined && onGuess) {
+    const choose = (g: string) => {
+      justGuessed.current = true;
+      setOpen(true);
+      onGuess(g);
+    };
+    return <Predict report={report} onChoose={choose} />;
+  }
+  const p = report.predict;
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
-      <button type="button" class="slip__toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+      {p && guess && (
+        <p class="predict__result" tabindex={-1} ref={result}>
+          {guess === p.answer ? (
+            <>
+              <Check size={16} aria-hidden="true" />
+              <span>
+                You guessed <strong>{guess}</strong>, and you were right.
+              </span>
+            </>
+          ) : (
+            <span>
+              You guessed <strong>{guess}</strong>. The answer: <strong>{p.answer}</strong>.
+            </span>
+          )}
+          {p.why && <span class="predict__why">{p.why}</span>}
+        </p>
+      )}
+      <button
+        ref={toggle}
+        type="button"
+        class="slip__toggle"
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={() => setOpen(!open)}
+      >
         {reportIcon(report.kind)}
         <span class="slip__title">{report.title}</span>
         {report.taken && <span class="slip__taken">{report.taken}</span>}
@@ -37,6 +87,33 @@ export function ReportSlip({ report, patient }: { report: Report; patient: Patie
       <div id={panel} hidden={!open}>
         {open && <ReportView report={report} patient={patient} />}
       </div>
+    </div>
+  );
+}
+
+/** The question, the options and a way out: a guess is never compulsory. */
+function Predict({ report, onChoose }: { report: Report; onChoose: (guess: string) => void }) {
+  const p = report.predict!;
+  const legend = useId();
+  return (
+    <div class="predict" role="group" aria-labelledby={`${legend}-title ${legend}`}>
+      <p class="predict__head" id={`${legend}-title`}>
+        {reportIcon(report.kind)}
+        <span>{report.title}</span>
+      </p>
+      <p class="predict__question" id={legend}>
+        {p.question}
+      </p>
+      <p class="predict__options">
+        {p.options.map((o) => (
+          <button key={o} type="button" class="predict__option" onClick={() => onChoose(o)}>
+            {o}
+          </button>
+        ))}
+        <button type="button" class="link-button predict__skip" onClick={() => onChoose('')}>
+          Just show me
+        </button>
+      </p>
     </div>
   );
 }
@@ -76,6 +153,7 @@ export const medicinesReport = (file: CaseFile): Report => ({
   kind: 'medicines',
   title: 'Medicines',
   taken: null,
+  predict: null,
   from: `${SITES.practice} · GP record`,
   items: file.medicines,
   allergies: file.patient?.allergies ?? null,

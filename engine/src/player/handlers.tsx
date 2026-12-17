@@ -18,6 +18,9 @@ export interface RenderContext {
   settings: Settings;
   /** The drug chart as it stood at the passage being drawn. */
   chart?: () => MedicineRow[];
+  /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
+  guesses?: Record<string, string>;
+  onGuess?: (report: string, guess: string) => void;
 }
 
 export interface Handler {
@@ -72,9 +75,12 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   report: {
-    after: (id, { file }) => {
+    after: (id, { file, guesses, onGuess }) => {
       const report = file.reports[id];
-      return report ? <ReportSlip report={report} patient={file.patient} /> : null;
+      if (!report) return null;
+      return (
+        <ReportSlip report={report} patient={file.patient} guess={guesses?.[id]} onGuess={onGuess && ((g) => onGuess(id, g))} />
+      );
     },
   },
   medicines: { after: (_, { file }) => <ReportSlip report={medicinesReport(file)} patient={file.patient} /> },

@@ -138,9 +138,18 @@ export interface ResultRow {
   wasFlag: Flag | null;
 }
 
+export interface Prediction {
+  question: string;
+  options: string[];
+  answer: string;
+  why: string | null;
+}
+
 interface ReportBase {
   title: string;
   taken: string | null;
+  /** A guess the learner makes before the report unrolls. */
+  predict: Prediction | null;
   /** The header's site and department, e.g. "Casebook General Hospital · Pathology". */
   from: string;
 }

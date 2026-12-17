@@ -64,7 +64,7 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/reports/water-test.yaml`, '  Water:\n', '  Water:\n    sodum: 140\n');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-test', file: `${DEMO}/reports/water-test.yaml`, line: 9 });
+    expect(p).toMatchObject({ code: 'unknown-test', file: `${DEMO}/reports/water-test.yaml`, line: 14 });
     expect(p!.fix).toContain('content/ranges.yaml');
   });
 
@@ -122,6 +122,14 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# stage: History', '# stage: Assessment');
     expect(s.check().errors[0]!.message).toContain('is not one of: History, Decision, Prescribing, Safety-netting');
+  });
+
+  it('needs a prediction’s answer to be one of its options', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/reports/water-test.yaml`, 'answer: Worse', 'answer: worse');
+    expect(s.check().errors).toMatchObject([
+      { code: 'schema', file: `${DEMO}/reports/water-test.yaml`, message: expect.stringContaining('word for word') },
+    ]);
   });
 
   it('explains a comma that split an allergy in two', () => {

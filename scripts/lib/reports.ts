@@ -19,7 +19,12 @@ interface Range {
 }
 
 export function resolveReport(raw: ReportYaml, ranges: RangesYaml): Resolved {
-  const base = { title: raw.title, taken: raw.taken ?? null, from: `${SITES[raw.from]} · ${raw.department}` };
+  const base = {
+    title: raw.title,
+    taken: raw.taken ?? null,
+    from: `${SITES[raw.from]} · ${raw.department}`,
+    predict: raw.predict ? { ...raw.predict, why: raw.predict.why ?? null } : null,
+  };
   const unknownTests: string[] = [];
 
   if (raw.kind === 'text') {

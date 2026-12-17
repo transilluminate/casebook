@@ -243,10 +243,14 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     cases.push(c);
 
     // Reports: results, microbiology and text reports, shown with `# report: <name>`.
+    const brokenReports = new Set<string>(); // already reported; not also "missing"
     for (const name of listFiles(join(root, dir, 'reports'), '.yaml')) {
       const file = `${dir}/reports/${name}`;
       const raw = parseYaml(root, file, reportSchema, problems, EXAMPLES.report);
-      if (!raw) continue;
+      if (!raw) {
+        brokenReports.add(basename(name, '.yaml'));
+        continue;
+      }
       const resolved = resolveReport(raw, ranges);
       c.reports.set(basename(name, '.yaml'), { file, report: resolved.report });
       const lineOf = (key: string) => {
@@ -436,7 +440,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         if (spec.resolves === 'ref') cite(arg);
         if (spec.resolves === 'report') {
           usedReports.add(arg);
-          if (!c.reports.has(arg)) {
+          if (!c.reports.has(arg) && !brokenReports.has(arg)) {
             problems.error({
               ...at,
               code: 'missing-report',

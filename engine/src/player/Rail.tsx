@@ -13,11 +13,16 @@ interface Props {
   latest: number;
   file: CaseFile;
   settings: Settings;
+  guesses: Record<string, string>;
 }
 
-export function Rail({ rail, latest, file, settings }: Props) {
+export function Rail({ rail, latest, file, settings, guesses }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
-  const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
+  // A report that asks for a guess joins the notes once the guess is made, so the notes never give the answer away.
+  const reports = rail.reports.flatMap((id) => {
+    const report = file.reports[id];
+    return report && (!report.predict || id in guesses) ? [{ id, report }] : [];
+  });
   const [shown, setShown] = useState<string | null>(null);
   const shownReport = shown ? file.reports[shown] : undefined;
   return (

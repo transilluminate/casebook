@@ -226,6 +226,26 @@ const reportBase = {
   taken: z.string().optional(),
   /** Which fictional site the report comes from. */
   from: z.enum(['hospital', 'practice']).default('hospital'),
+  /** Asks the learner to guess before the report unrolls: committing to a guess makes the answer stick. */
+  predict: z
+    .strictObject({
+      /** e.g. "Before you look: what has his kidney function done since last month?" */
+      question: z.string().min(1),
+      options: z
+        .array(z.string().min(1))
+        .min(2, 'give two to four options')
+        .max(4, 'give two to four options')
+        .refine((o) => new Set(o).size === o.length, 'the options must all be different'),
+      /** One of the options, word for word. */
+      answer: z.string().min(1),
+      /** Why, in a sentence: shown with the answer. */
+      why: z.string().min(1).optional(),
+    })
+    .refine((p) => p.options.includes(p.answer), {
+      path: ['answer'],
+      message: 'the answer must be one of the options, word for word',
+    })
+    .optional(),
 };
 
 /** A report in a case's reports/ folder, shown with `# report: <file name>`. */

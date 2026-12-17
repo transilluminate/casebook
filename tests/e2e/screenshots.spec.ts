@@ -17,15 +17,12 @@ const SHOTS: Shot[] = [
   { name: 'home', path: './' },
   { name: 'case-start', path: CASE },
   { name: 'case-why', path: CASE, keys: ['2'], then: (p) => p.getByRole('button', { name: 'Why not just fix it?' }).click() },
+  { name: 'predict', path: CASE, keys: ['2'] },
   {
     name: 'report',
     path: CASE,
     keys: ['2'],
-    then: (p) =>
-      p
-        .locator('.now')
-        .getByRole('button', { name: /Last service check/ })
-        .click(),
+    then: (p) => p.locator('.now').getByRole('button', { name: 'About the same' }).click(),
   },
   {
     name: 'report-micro',

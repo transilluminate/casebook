@@ -165,6 +165,8 @@ function CasePlayer({
   const wide = useWide();
   const [panel, setPanel] = useState<Panel>(null);
   const [notesSeen, setNotesSeen] = useState(0);
+  /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
+  const [guesses, setGuesses] = useState<Record<string, string>>({});
 
   // The game is mutable, so it lives in a ref and is read live. That keeps fast key presses in step.
   const game = useRef<Game | null>(null);
@@ -189,6 +191,7 @@ function CasePlayer({
   const rewindTo = (i: number) => after(game.current!.rewindTo(i));
   const restart = () => {
     game.current!.restart();
+    setGuesses({});
     after(true);
   };
   const panelRef = useRef(panel);
@@ -254,11 +257,16 @@ function CasePlayer({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const ctx: RenderContext = { file, settings };
+  const ctx: RenderContext = {
+    file,
+    settings,
+    guesses,
+    onGuess: (id, g) => setGuesses((all) => ({ ...all, [id]: g })),
+  };
   const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
-  const railView = <Rail rail={rail} latest={latest} file={file} settings={settings} />;
+  const railView = <Rail rail={rail} latest={latest} file={file} settings={settings} guesses={guesses} />;
 
   return (
     <div class="player">
