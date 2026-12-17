@@ -190,10 +190,23 @@ export interface Rail {
   reports: string[];
   /** The GP record's medicines with the case's changes applied, then any new ones. */
   medicines: MedicineRow[];
+  /** The learner has opened the GP record, so the notes may show it, allergies and all. */
+  recordSeen: boolean;
   stage: string | null;
 }
 
-export function deriveRail(passages: Passage[], gpRecord: Medicine[] = []): Rail {
+/** What the learner has opened. The case notes hold only what they have looked at, and what they have done. */
+export interface Looked {
+  /** The GP record (`# medicines`). */
+  record: boolean;
+  /** Reports opened, or guessed at, by id. */
+  reports: ReadonlySet<string>;
+  /** The values a results report shows (e.g. "2.9 mm", was "1.2 mm"), which join the notes' Results once it is opened. */
+  results: (report: string) => { name: string; value: string; was: string | null }[];
+}
+
+/** Without a `looked`, everything counts as seen: the debrief's chart, and tests. */
+export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looked?: Looked): Rail {
   const obs = new Map<string, Reading>();
   const labs = new Map<string, Reading>();
   const pearls: string[] = [];
@@ -213,7 +226,15 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = []): Rail
         if (t.name === 'obs' && t.arg) record(obs, t.arg, i);
         if (t.name === 'labs' && t.arg) record(labs, t.arg, i);
         if (t.name === 'pearl' && t.arg && !pearls.includes(t.arg)) pearls.push(t.arg);
-        if (t.name === 'report' && t.arg && !reports.includes(t.arg)) reports.push(t.arg);
+        if (t.name === 'report' && t.arg && !reports.includes(t.arg) && (!looked || looked.reports.has(t.arg))) {
+          reports.push(t.arg);
+          for (const r of looked?.results(t.arg) ?? []) {
+            const prev = labs.get(r.name);
+            if (prev?.value === r.value) continue;
+            const history = prev ? [...prev.history, prev.value] : r.was ? [r.was] : [];
+            labs.set(r.name, { name: r.name, value: r.value, history, changedIn: i });
+          }
+        }
         if (t.name === 'stage' && t.arg) stage = t.arg;
         if ((t.name === 'start' || t.name === 'stop' || t.name === 'hold' || t.name === 'change') && t.arg) {
           medicines.apply(t.name, t.arg, i);
@@ -223,7 +244,10 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = []): Rail
     // Signing the pad: what they wrote goes on the chart, as if the next scene said `# start: <drug>, <dose>`.
     if (p.wrote) medicines.apply('start', `${p.wrote.drug}, ${p.wrote.dose}`, i + 1);
   });
-  return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: medicines.rows(), stage };
+  const recordSeen = !looked || looked.record;
+  // Unopened, the record stays out of the notes: only what the learner (or the story) changed is there.
+  const rows = medicines.rows().filter((m) => recordSeen || m.status !== 'record');
+  return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: rows, recordSeen, stage };
 }
 
 /** The medicines list as the story changes it. */

@@ -13,16 +13,12 @@ interface Props {
   latest: number;
   file: CaseFile;
   settings: Settings;
-  guesses: Record<string, string>;
 }
 
-export function Rail({ rail, latest, file, settings, guesses }: Props) {
+export function Rail({ rail, latest, file, settings }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
-  // A report that asks for a guess joins the notes once the guess is made, so the notes never give the answer away.
-  const reports = rail.reports.flatMap((id) => {
-    const report = file.reports[id];
-    return report && (!report.predict || id in guesses) ? [{ id, report }] : [];
-  });
+  // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
+  const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
   const [shown, setShown] = useState<string | null>(null);
   const shownReport = shown ? file.reports[shown] : undefined;
   return (
@@ -42,7 +38,7 @@ export function Rail({ rail, latest, file, settings, guesses }: Props) {
       {rail.medicines.length > 0 && (
         <section aria-labelledby="rail-meds">
           <h2 id="rail-meds">Medicines</h2>
-          <Allergies allergies={file.patient?.allergies ?? null} stacked />
+          {rail.recordSeen && <Allergies allergies={file.patient?.allergies ?? null} stacked />}
           <Medicines rows={rail.medicines} latest={latest} />
         </section>
       )}

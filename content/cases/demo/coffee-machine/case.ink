@@ -11,7 +11,7 @@ VAR presses = 0
 # stage: History
 # timeskip: 07:58
 # obs: Display DESCALE; Water 62 °C; Pressure 4 bar
-# labs: Limescale 2.9 mm; Hardness 310 ppm
+// No # labs yet: its results reach the case notes when the learner opens the last service check.
 The staff room. Your shift starts in two minutes, and the coffee machine is showing a single word: DESCALE.
 It has said this since March. # quip
 {role == "paramedic": You have driven forty miles on the promise of this coffee.}

@@ -154,6 +154,22 @@ describe('the medicines list', () => {
     ]);
   });
 
+  it('keeps the record, its allergies and reports out of the notes until the learner opens them', () => {
+    const story = passages(['report: bloods', 'stop: ibuprofen'], ['labs: eGFR 40'], ['report: ecg']);
+    const results = (id: string) => (id === 'bloods' ? [{ name: 'eGFR', value: '33', was: '68' }] : []);
+    const unopened = deriveRail(story, record, { record: false, reports: new Set(), results });
+    expect(show(unopened)).toEqual([['Ibuprofen', '400 mg when needed', 'stopped', null]]); // only what changed
+    expect(unopened.recordSeen).toBe(false);
+    expect(unopened.reports).toEqual([]);
+    expect(unopened.labs.map((r) => [r.name, r.value, r.history])).toEqual([['eGFR', '40', []]]); // told by the story
+
+    const opened = deriveRail(story, record, { record: true, reports: new Set(['bloods']), results });
+    expect(show(opened)).toHaveLength(3);
+    expect(opened.recordSeen).toBe(true);
+    expect(opened.reports).toEqual(['bloods']);
+    expect(opened.labs.map((r) => [r.name, r.value, r.history])).toEqual([['eGFR', '40', ['68', '33']]]);
+  });
+
   it('applies the story’s changes in order, matching names whatever their case', () => {
     const rail = deriveRail(
       passages(

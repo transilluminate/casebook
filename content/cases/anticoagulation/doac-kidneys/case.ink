@@ -20,7 +20,6 @@ His GP record lists three medicines. # medicines
 
 === bloods ===
 # stage: Decision
-# labs: Creatinine 168; eGFR 33
 His bloods come back the same afternoon. # report: bloods
 His kidneys are clearing far less than usual, and apixaban is partly cleared by the kidneys. # visual: renal-clearance aki
 * [Review the apixaban with his GP today # scope: refer] -> review
@@ -31,7 +30,7 @@ His kidneys are clearing far less than usual, and apixaban is partly cleared by 
 The GP pauses his ramipril and furosemide until he is eating and drinking again. # hold: ramipril # hold: furosemide
 # timeskip: Ten days later
 # obs: HR 78 irregular; BP 128/74
-# labs: Creatinine 98; eGFR 62
+# labs: Creatinine 98 µmol/L; eGFR 62 mL/min/1.73m²
 The GP reviews his apixaban while he recovers, and again once his kidneys have. # visual: renal-clearance matched
 His ramipril and furosemide restart now that he is eating and drinking. # start: ramipril # start: furosemide
 # outcome: referred

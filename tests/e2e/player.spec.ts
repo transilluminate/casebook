@@ -102,6 +102,10 @@ test('on a wide screen the case notes sit beside the story, show trends, and can
   const rail = page.getByRole('complementary', { name: 'Case notes' });
   await expect(rail).toBeVisible();
   await page.keyboard.press('2');
+  // Results reach the notes only once the learner looks: here, by answering the service check's question.
+  await expect(rail.getByRole('region', { name: 'Results' })).toHaveCount(0);
+  await passage(page, 2).getByRole('button', { name: 'Worse' }).click();
+  await expect(rail.getByRole('row', { name: /Limescale 2.9 mm.*up from 1.2 mm/ })).toBeVisible();
   await prescribe(page, VINEGAR); // descale it with the vinegar
   await expect(rail.getByRole('row', { name: /Limescale 0.4 mm.*updated.*down from 2.9 mm/ })).toBeVisible();
 
@@ -248,19 +252,17 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
   await expect(rail.getByRole('button', { name: /Last service check/ })).toBeFocused();
 });
 
-test('the GP record unrolls with allergies first; the case notes keep the drug chart as the story changes it', async ({
-  page,
-}) => {
+test('the GP record reaches the case notes once opened; they keep the drug chart as the story changes it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   const rail = page.getByRole('complementary', { name: 'Case notes' });
   const meds = rail.getByRole('region', { name: 'Medicines' });
-  await expect(meds.getByText('Allergies Vinegar (perished its seals in 2023)')).toBeVisible();
-  await expect(meds.getByRole('listitem')).toHaveText([/^Descaler tablets/, /^Water filter/, /^Milk system cleaner/]);
-
   await page.keyboard.press('2'); // the instructions, with its care record
+  await expect(meds).toHaveCount(0); // not looked at yet
   const slip = passage(page, 2).getByRole('button', { name: /Medicines/ });
   await slip.click();
+  await expect(meds.getByText('Allergies Vinegar (perished its seals in 2023)')).toBeVisible();
+  await expect(meds.getByRole('listitem')).toHaveText([/^Descaler tablets/, /^Water filter/, /^Milk system cleaner/]);
   const record = passage(page, 2).locator('.report');
   await expect(record.getByText('Casebook Health Centre · GP record')).toBeVisible();
   await expect(
@@ -361,7 +363,7 @@ test('the prescription pad: its own scene, every option in view, signed then iss
   // Rewinding unsigns it, and takes it off the chart.
   await page.getByRole('button', { name: /Choose again from here, instead of: Prescribed/ }).click();
   await expect(passage(page, 3).getByRole('button', { name: 'Sign the prescription' })).toBeVisible();
-  await expect(meds.getByRole('listitem').first()).not.toContainText('Changed');
+  await expect(meds).toHaveCount(0); // the record was never opened, so only changes showed
 });
 
 test('a past scene unrolls downwards, under a line that stays put', async ({ page }) => {

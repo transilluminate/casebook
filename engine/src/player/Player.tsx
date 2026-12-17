@@ -15,7 +15,7 @@ import { BranchMap } from './BranchMap.tsx';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
 import { Game, REWIND_MODES, deriveRail, type RewindMode } from './game.ts';
-import type { RenderContext } from './handlers.tsx';
+import { MEDICINES_SEEN, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { Transcript } from './Transcript.tsx';
@@ -168,13 +168,27 @@ function CasePlayer({
   const [notesSeen, setNotesSeen] = useState(0);
   /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
   const [guesses, setGuesses] = useState<Record<string, string>>({});
+  /** Reports, and the GP record, the learner has opened: only these reach the case notes. Playing again clears them. */
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+  const see = (what: string) => setSeen((s) => (s.has(what) ? s : new Set([...s, what])));
 
   // The game is mutable, so it lives in a ref and is read live. That keeps fast key presses in step.
   const game = useRef<Game | null>(null);
   game.current ??= new Game(file, { tier, role: role?.id, rewind });
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const g = game.current;
-  const rail = deriveRail(g.passages, file.medicines);
+  const rail = deriveRail(g.passages, file.medicines, {
+    record: seen.has(MEDICINES_SEEN),
+    reports: seen,
+    results: (id) => {
+      const report = file.reports[id];
+      if (report?.kind !== 'results') return [];
+      const withUnit = (value: string, unit: string) => `${value} ${unit}`.trim();
+      return report.sections.flatMap((s) =>
+        s.rows.map((r) => ({ name: r.name, value: withUnit(r.value, r.unit), was: r.was && withUnit(r.was, r.unit) })),
+      );
+    },
+  });
   const latest = g.passages.length - 1;
 
   const now = useRef<HTMLDivElement>(null);
@@ -193,6 +207,7 @@ function CasePlayer({
   const restart = () => {
     game.current!.restart();
     setGuesses({});
+    setSeen(new Set());
     after(true);
   };
   const panelRef = useRef(panel);
@@ -263,12 +278,16 @@ function CasePlayer({
     file,
     settings,
     guesses,
-    onGuess: (id, g) => setGuesses((all) => ({ ...all, [id]: g })),
+    onGuess: (id, g) => {
+      setGuesses((all) => ({ ...all, [id]: g }));
+      see(id);
+    },
+    onSeen: see,
   };
   const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
-  const railView = <Rail rail={rail} latest={latest} file={file} settings={settings} guesses={guesses} />;
+  const railView = <Rail rail={rail} latest={latest} file={file} settings={settings} />;
 
   return (
     <div class="player">

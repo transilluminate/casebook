@@ -29,13 +29,15 @@ interface SlipProps {
   /** The learner's guess, if the report asks for one: undefined until they make it, '' if they skipped. */
   guess?: string | undefined;
   onGuess?: (guess: string) => void;
+  /** The learner opened it: it may now join the case notes. */
+  onOpen?: () => void;
 }
 
 /**
  * An insert: a tab, and a sheet joined to it. Everything the learner does happens inside the sheet, in place, so
  * nothing they clicked disappears. A report that asks for a guess opens on its question; the report follows below.
  */
-export function ReportSlip({ report, patient, guess, onGuess }: SlipProps) {
+export function ReportSlip({ report, patient, guess, onGuess, onOpen }: SlipProps) {
   const asking = Boolean(report.predict && onGuess && guess === undefined);
   const [open, setOpen] = useState(asking);
   const panel = useId();
@@ -53,7 +55,17 @@ export function ReportSlip({ report, patient, guess, onGuess }: SlipProps) {
   };
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
-      <button type="button" class="tab slip__toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        class="tab slip__toggle"
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={() => {
+          // A report still asking for a guess is not yet seen: the guess is what opens it.
+          if (!open && !asking) onOpen?.();
+          setOpen(!open);
+        }}
+      >
         {reportIcon(report.kind)}
         <span class="slip__title">{report.title}</span>
         {report.taken && <span class="slip__taken">{report.taken}</span>}

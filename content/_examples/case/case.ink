@@ -16,7 +16,8 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
     A ten-minute slot, already running seven minutes late.
 }
 # obs: HR 72 regular; BP 128/76
-# labs: eGFR 74; potassium 4.2
+// The bloods report's results join the case notes once the learner opens it. For results the story simply tells
+// ("Ten days later, his eGFR is 62"), use # labs: eGFR 62 mL/min/1.73m²
 Mrs Hale has come for her own blood pressure review. It has gone well: ramipril is doing its job. # visual: raas ace-inhibitor
 Her bloods are back. # report: bloods
 Her ECG is on file too. # report: ecg

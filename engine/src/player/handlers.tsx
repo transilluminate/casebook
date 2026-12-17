@@ -36,6 +36,8 @@ export interface RenderContext {
   /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
   guesses?: Record<string, string>;
   onGuess?: (report: string, guess: string) => void;
+  /** The learner opened a report (by id), or the GP record (MEDICINES_SEEN). */
+  onSeen?: (what: string) => void;
 }
 
 export interface Handler {
@@ -67,6 +69,9 @@ const OUTCOME_ICON: Record<Outcome, ComponentChild> = {
   referred: <Forward size={18} aria-hidden="true" />,
 };
 
+/** What `onSeen` is called with when the GP record is opened: not a report id (those have no #). */
+export const MEDICINES_SEEN = '#medicines';
+
 export const HANDLERS: { [K in TagName]: Handler } = {
   speaker: {
     lineClass: 'line--speech',
@@ -90,15 +95,25 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   report: {
-    after: (id, { file, guesses, onGuess }) => {
+    after: (id, { file, guesses, onGuess, onSeen }) => {
       const report = file.reports[id];
       if (!report) return null;
       return (
-        <ReportSlip report={report} patient={file.patient} guess={guesses?.[id]} onGuess={onGuess && ((g) => onGuess(id, g))} />
+        <ReportSlip
+          report={report}
+          patient={file.patient}
+          guess={guesses?.[id]}
+          onGuess={onGuess && ((g) => onGuess(id, g))}
+          onOpen={() => onSeen?.(id)}
+        />
       );
     },
   },
-  medicines: { after: (_, { file }) => <ReportSlip report={medicinesReport(file)} patient={file.patient} /> },
+  medicines: {
+    after: (_, { file, onSeen }) => (
+      <ReportSlip report={medicinesReport(file)} patient={file.patient} onOpen={() => onSeen?.(MEDICINES_SEEN)} />
+    ),
+  },
   compare: { after: (_, { file, chart }) => (chart ? <Compare file={file} chart={chart()} /> : null) },
   prescribe: {
     after: (id, { file, wrote, onPrescribe }) => {
