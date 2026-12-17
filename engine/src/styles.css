@@ -1774,6 +1774,28 @@ button.predict__option:hover {
   display: grid;
   gap: var(--space-4);
 }
+.settings__embed .sheet {
+  display: grid;
+  gap: var(--space-2);
+}
+.settings__code {
+  width: 100%;
+  padding: var(--space-2);
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  resize: none;
+}
+.settings__copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  min-height: 2.5rem;
+}
 .settings__link {
   margin: 0;
   padding-top: var(--space-3);

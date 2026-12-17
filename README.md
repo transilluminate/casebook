@@ -23,7 +23,7 @@ pnpm dev --drafts                 # preview it
   src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=<id>&tier=core&role=nurse"
   title="Casebook"
   style="width:100%;height:640px;border:0"
-  allow="fullscreen"
+  allow="fullscreen; clipboard-write"
 ></iframe>
 ```
 

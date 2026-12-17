@@ -54,6 +54,22 @@ test('URL parameters choose the case, tier and role', async ({ page }) => {
   await expect(page.getByText('You have driven forty miles')).toBeVisible();
 });
 
+test('settings unroll the embed code for this case, as the link set it up', async ({ page }) => {
+  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&role=paramedic&rewind=anytime`);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  const tab = dialog.getByRole('button', { name: 'Embed this case' });
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await tab.click();
+  const code = dialog.getByRole('textbox', { name: 'Embed code' });
+  await expect(code).toHaveValue(
+    /^<iframe\n {2}src="http:\/\/localhost:\d+\/casebook\/v1\/demo\/hello\/\?case=coffee-machine&tier=advanced&role=paramedic&rewind=anytime"\n/,
+  );
+  await expectNoAxeViolations(page);
+  await dialog.getByRole('button', { name: 'Copy' }).click();
+  await expect(dialog.getByRole('status')).toHaveText(/Copied\.|Selected/);
+});
+
 test('an unknown case explains itself and lists the real ones', async ({ page }) => {
   await page.goto(`${PATHWAY}?case=tea-urn`);
   await expect(page.getByText('There is no case called "tea-urn"')).toBeVisible();

@@ -17,7 +17,7 @@ import { Dialog } from './Dialog.tsx';
 import { Game, REWIND_MODES, deriveRail, type RewindMode } from './game.ts';
 import { MEDICINES_SEEN, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
-import { SettingsPanel } from './SettingsPanel.tsx';
+import { SettingsPanel, embedCode } from './SettingsPanel.tsx';
 import { Transcript } from './Transcript.tsx';
 
 function params() {
@@ -394,7 +394,10 @@ function CasePlayer({
         <BranchMap map={file.map} explored={g.explored} endings={g.endings} />
       </Dialog>
       <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
-        <SettingsPanel link={{ tier, role: role?.label, rewind: REWIND_LABEL[rewind] }} />
+        <SettingsPanel
+          link={{ tier, role: role?.label, rewind: REWIND_LABEL[rewind] }}
+          embed={embedCode(location.origin + location.pathname, { caseId: file.id, tier, role: role?.id, rewind })}
+        />
       </Dialog>
     </div>
   );
