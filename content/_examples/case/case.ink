@@ -35,7 +35,25 @@ Her GP record lists her medicines. # medicines
 # speaker: patient
 “His GP is impossible to get hold of. The receptionist has a waiting list for the waiting list.” # quip
 She mentions, in passing, that the nurse dipped her urine this morning. # report: urine-dip
-And the ibuprofen for her knee is not helping much anyway. You suggest paracetamol instead. # stop: ibuprofen # start: Paracetamol, 1 g up to four times a day
+And the ibuprofen for her knee is not helping much anyway. You agree she should stop it. # stop: ibuprofen
+# stage: Prescribing
+What would you offer instead? # prescribe: knee-pain
+// The pad picks one of the # rx choices when the learner signs; untagged choices stay as ordinary buttons.
+* [Sign it # rx: paracetamol] -> knee_paracetamol
+* [Sign it # rx: nsaid] -> knee_nsaid
+* [Sign it # rx: not-quite] -> knee_not_quite
+* [Nothing for now] -> refer
+
+=== knee_paracetamol ===
+Paracetamol at a full dose first: simple, and safe alongside her ramipril.
+-> refer
+
+=== knee_nsaid ===
+Another anti-inflammatory with ramipril is the same problem in a different box.
+-> refer
+
+=== knee_not_quite ===
+Worth another look: most would start with paracetamol, at its usual full dose.
 -> refer
 
 === outside ===

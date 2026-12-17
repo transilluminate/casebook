@@ -37,19 +37,40 @@ The instructions were laminated in 2019 and run to four pages. The last line say
 Someone has written “LIES” underneath in biro. # quip
 Clipped behind them is the last service check. # report: water-test
 The back page is its care record. # medicines
+# stage: Prescribing
+Or you could write it up yourself. # prescribe: descale
 * [Do as the instructions say and log a job with Estates # scope: refer] -> estates
-* [Descale it yourself with the vinegar from the ward kitchen] -> vinegar
+* [Sign it # rx: vinegar] -> vinegar
+* [Sign it # rx: tablets] -> tablets
+* [Sign it # rx: foam] -> foam
 
 === vinegar ===
 # stage: Outcome
 # timeskip: 40 minutes later
 # obs: Display SERVICE; Water 20 °C; Pressure 0 bar
 # labs: Limescale 0.4 mm
-# start: White vinegar, one bottle, neat
 The ward smells faintly of chips. The machine works for one cup, then not at all. Estates are now involved anyway, and would like a word about the vinegar. They swab the drip tray while they are here. # report: drip-tray
 The scale is already on its way back. # visual: limescale neglected
 Vinegar was on its allergy list, as it happens.
 # outcome: partial
+-> debrief
+
+=== tablets ===
+# stage: Outcome
+# timeskip: 20 minutes later
+# obs: Display SERVICE; Water 88 °C; Pressure 7 bar
+# labs: Limescale 1.1 mm
+Right product, right dose, and the machine coughs back to life. The SERVICE light stays on, though: the pump is worn, and only Estates can see to that.
+Being able to do something is not the same as it being yours to do.
+# outcome: partial
+-> debrief
+
+=== foam ===
+# stage: Outcome
+# timeskip: Five minutes later
+# obs: Display ERROR; Water 30 °C; Pressure 1 bar
+The machine foams like a bubble bath, and keeps foaming. Estates arrive with a mop and a form.
+# outcome: harm
 -> debrief
 
 === estates ===

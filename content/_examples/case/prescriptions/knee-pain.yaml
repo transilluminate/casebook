@@ -1,0 +1,19 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A prescription pad, shown with `# prescribe: knee-pain`. Fields, in the order they are written:
+# drug (required), dose (required), then optionally route, frequency and duration. Each is a list, or a list per drug.
+title: Knee pain
+fields:
+  drug: [Paracetamol, Naproxen, Codeine]
+  dose:                   # a list per drug: the dose options change with the medicine chosen
+    Paracetamol: [500 mg, 1 g]
+    Naproxen: [250 mg, 500 mg]
+    Codeine: [30 mg, 60 mg]
+  frequency: [once a day, twice a day, up to four times a day]
+# Outcomes, in order: the first whose when: matches wins, and leads to the choice tagged # rx: <rx>.
+# A when: value can be one option or a list. The last outcome has no when: it catches everything else.
+outcomes:
+  - rx: paracetamol
+    when: { drug: Paracetamol, dose: 1 g, frequency: up to four times a day }
+  - rx: nsaid
+    when: { drug: Naproxen }
+  - rx: not-quite

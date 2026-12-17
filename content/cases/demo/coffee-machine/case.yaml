@@ -32,6 +32,9 @@ plan:
   - drug: White vinegar
     do: keep
     why: It is on the allergy list.
+  - drug: Washing-up liquid
+    do: keep
+    why: Not for anything you want to drink from.
   - drug: Service visit
     do: start
     why: Reported through the proper channel, Estates take it from there.
