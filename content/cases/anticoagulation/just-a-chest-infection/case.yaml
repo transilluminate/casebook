@@ -1,67 +1,61 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Copy me with `pnpm new:case <topic>/<id>`. Field rules live in scripts/lib/schemas.ts.
+# Core: a patient on warfarin needs an antibiotic. Look up the interaction, choose, and plan the INR. Written by Claude for the clinical lead.
 id: just-a-chest-infection
 title: Just a chest infection
-tier: core               # foundation | core | advanced
-status: draft            # draft | review | published
-reviewer: null           # GitHub handle of the clinical reviewer, once reviewed
-reviewed_on: null        # YYYY-MM-DD
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
 review_interval_months: 12
-outcomes: [LO3]          # module learning outcomes this case serves
-competencies: [RPS-9]    # RPS prescribing competencies
-refs: [rps-prescribing-framework]   # ids from content/refs.yaml
-est_minutes: 5
-versions:                # optional: one case, more than one setting or patient; the first is the default
-  clinic: In clinic        # chosen in the embed code (?version=home), never by profession
-  home: Home visit
-speakers:                # for `# speaker: <id>` tags: id → the name shown
-  patient: Mrs Hale
-patient:                 # shown on reports. Fictional; NHS numbers must be 999 test numbers
-  name: Jean Hale
-  age: 68
-  sex: F
-  nhs: 999 000 0018
-  allergies: [Penicillin (rash)]   # [] for none known. Needed whenever the case lists medicines
-medicines:               # her GP record as the case starts. `# medicines` shows it; start/stop/hold/change tags change it
-  - drug: Ramipril
+outcomes: [LO2, LO4, LO5]
+competencies: [RPS-2, RPS-4, RPS-6]
+refs: [bnf-interactions-warfarin, nice-ng138, bsh-warfarin-2011]
+est_minutes: 10
+speakers:
+  patient: Mr Adeyemi
+patient:
+  name: Samuel Adeyemi
+  age: 71
+  sex: M
+  nhs: 999 000 0042
+  allergies: []
+medicines:
+  - drug: Warfarin
+    dose: As directed by the anticoagulation clinic
+    for: Clot in the leg (DVT)
+    note: Doses in his yellow book
+  - drug: Amlodipine
     dose: 5 mg once a day
     for: Blood pressure
-  - drug: Atorvastatin
-    dose: 20 mg at night
-    for: Cholesterol
-  - drug: Ibuprofen
-    dose: 400 mg up to three times a day
-    for: Knee pain
-    note: Bought over the counter, she says
-plan:                    # what an expert would do with each medicine; `# compare` shows it beside what the learner did
-  - drug: Ibuprofen
-    do: stop               # in order, any of: keep, start, restart, stop, hold, change (e.g. "hold, restart")
-    why: With ramipril, an anti-inflammatory strains the kidneys. Paracetamol first.
-  - drug: Paracetamol
+plan:
+  - drug: Warfarin
+    do: keep
+    why: Keep taking it as the clinic directs. Check his INR within a few days of starting the antibiotic, and tell the clinic, because the infection and the antibiotic can both push it up.
+  - drug: Amoxicillin
     do: start
-    dose: 1 g up to four times a day   # optional: as the pad or a # start: tag writes it; "Same" then needs the dose too
-    why: Simple pain relief, and safe alongside her other medicines.
-picks:                   # lists the learner ticks, then sees beside an expert's view; shown with `# pick: <id>`
-  knee-advice:
+    dose: 500 mg three times a day for 5 days
+    why: First choice for a low-severity chest infection, and the antibiotic least likely to upset his warfarin. Least likely is not never, so the INR still gets checked.
+picks:
+  safety-net:
     title: Safety-netting
-    ask: What do you make sure she knows before she goes?
-    choose: 4              # optional: at most this many, so they have to weigh it up
-    options:               # mix them up: the list is shown in this order
-      - text: Not to take other medicines that contain paracetamol, such as some cold remedies
-        expert: essential  # essential, useful, unneeded or harmful
-        why: Doubling up is the commonest way to take too much.
-      - text: She can take her ibuprofen as well if the pain is bad
-        expert: harmful
-        why: It was stopped for a reason. With ramipril, it strains the kidneys.
-      - text: The most she can take in 24 hours, and to leave 4 hours between doses
+    ask: Before he goes, what do you make sure he knows?
+    choose: 4
+    options:
+      - text: Come back the same day if his breathing gets worse, he becomes confused, or he can't keep fluids down
         expert: essential
-        why: A limit she can remember keeps a full dose safe.
-      - text: To rest the knee completely until the pain goes
-        expert: unneeded
-        why: Staying active usually helps knee pain more than rest does.
-      - text: To come back the same day if the knee turns hot, red and swollen, or she feels feverish
+        why: The signs that a chest infection is getting the upper hand.
+      - text: Watch for bleeding gums, nosebleeds, blood in his urine or black stools, or bruising he can't explain, and get help the same day
         expert: essential
-        why: A hot, swollen joint can be an infection, and needs seeing that day.
-      - text: To book a review in a few weeks if it is no better
+        why: The signs his INR has climbed too high.
+      - text: Keep his INR appointment in a few days, and let the anticoagulation clinic know he is on an antibiotic
+        expert: essential
+        why: The clinic can only adjust his warfarin if they know something has changed.
+      - text: For a fever or aches, use paracetamol, not ibuprofen or aspirin
         expert: useful
-        why: Paracetamol alone may not be enough; she knows what happens next.
+        why: Both add to bleeding risk on warfarin.
+      - text: Skip his warfarin while he is on the antibiotic, to be safe
+        expert: harmful
+        why: That leaves his clot unprotected, and makes his INR swing when he restarts.
+      - text: Mention to the clinic if he goes off his food for more than a day or two
+        expert: useful
+        why: Eating less, especially fewer greens, means less vitamin K, which can push the INR up.

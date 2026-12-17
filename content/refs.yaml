@@ -36,3 +36,11 @@ bnf-interactions-apixaban:
   title: "BNF: Apixaban interactions"
   url: https://bnf.nice.org.uk/interactions/apixaban/
   last_checked: null
+nice-ng138:
+  title: "NICE NG138: Pneumonia (community-acquired): antimicrobial prescribing"
+  url: https://www.nice.org.uk/guidance/ng138
+  last_checked: null
+bnf-interactions-warfarin:
+  title: "BNF: Warfarin interactions"
+  url: https://bnf.nice.org.uk/interactions/warfarin/
+  last_checked: null
