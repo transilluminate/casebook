@@ -208,7 +208,7 @@ test('a report can ask for a guess first; the options stay put and say what they
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.keyboard.press('2');
   await passage(page, 2).getByRole('button', { name: 'Just show me' }).click();
-  await expect(passage(page, 2).locator('.predict--answered')).toContainText('The answer: Worse.');
+  await expect(passage(page, 2).locator('.predict--answered')).toContainText("You didn't guess. The answer: Worse.");
   await expect(passage(page, 2).locator('.predict__option--guess')).toHaveCount(0);
 });
 
@@ -219,7 +219,7 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
   await passage(page, 2).getByRole('button', { name: 'Worse' }).click();
   const slip = passage(page, 2).getByRole('button', { name: /Last service check/ });
   await expect(slip).toHaveAttribute('aria-expanded', 'true');
-  await expect(passage(page, 2).locator('.predict--answered')).toContainText('You guessed Worse, the answer.');
+  await expect(passage(page, 2).locator('.predict--answered')).toContainText('You guessed Worse: right.');
   await slip.click();
   await expect(slip).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByText('Casebook General Hospital · Estates')).toBeHidden();

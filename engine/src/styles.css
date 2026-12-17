@@ -941,8 +941,12 @@ button.predict__option:hover {
   font-weight: 400;
   color: var(--ink-muted);
 }
+.predict__said {
+  margin-top: var(--space-3) !important;
+  font-family: var(--font-ui);
+}
 .predict__why {
-  margin-top: var(--space-2) !important;
+  margin-top: var(--space-1) !important;
   font-family: var(--font-ui);
   color: var(--ink-muted);
 }

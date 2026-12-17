@@ -69,7 +69,8 @@ export function ReportSlip({ report, patient, guess, onGuess }: SlipProps) {
 
 /**
  * The question and its options. Once answered, the options stay where they were and say what they turned out to be:
- * the learner's guess, the answer, or neither. A guess is never compulsory.
+ * the learner's guess, the answer, or neither, and a sentence says it in words, so the marked answer never reads as
+ * a choice made for them. A guess is never compulsory.
  */
 function Predict({
   p,
@@ -104,13 +105,12 @@ function Predict({
   }
   const said = guess
     ? guess === p.answer
-      ? `You guessed ${guess}, the answer.`
+      ? `You guessed ${guess}: right.`
       : `You guessed ${guess}. The answer: ${p.answer}.`
-    : `The answer: ${p.answer}.`;
+    : `You didn't guess. The answer: ${p.answer}.`;
   return (
     <div class="predict predict--answered" tabindex={-1} ref={outcome}>
       <p class="predict__question">{p.question}</p>
-      <p class="visually-hidden">{said}</p>
       <ul class="predict__options" aria-hidden="true">
         {p.options.map((o) => {
           const label = [o === guess && 'your guess', o === p.answer && 'answer'].filter(Boolean).join(', ');
@@ -131,6 +131,7 @@ function Predict({
           );
         })}
       </ul>
+      <p class="predict__said">{said}</p>
       {p.why && <p class="predict__why">{p.why}</p>}
     </div>
   );
