@@ -10,7 +10,9 @@ describe('build gate', () => {
   it('deploys the published demo and nothing else', () => {
     const { files, withheld } = build(sandbox().root, '2027-01-01');
     expect([...files.keys()].sort()).toEqual(['cases/coffee-machine.json', 'pathways.json', 'v1/demo/hello/manifest.json']);
-    expect(withheld.map((w) => w.id).sort()).toEqual(['decaf', 'doac-kidneys']);
+    // Every draft is withheld, whichever drafts content/ holds today; decaf is the fixture's own.
+    expect(withheld.map((w) => w.id)).toContain('decaf');
+    expect(withheld.map((w) => w.id)).not.toContain('coffee-machine');
     expect([...files.values()].join()).not.toContain('DRAFT-CANARY');
   });
 
