@@ -75,5 +75,4 @@ Where heparin works: # visual: coag-cascade heparin
     The best answer: no blood test; check his injection technique and the signs of bleeding.
 }
 At usual doses, low molecular weight heparin needs no routine level. Getting the injections in, and spotting bleeding, matter more. # ref: nice-ng158 # pearl: heparin-no-routine-levels
-Try another answer to see where it leads.
 -> END

@@ -120,6 +120,5 @@ What do you advise about the aspirin? One answer is best.
     The best answer: stop the aspirin, and let her GP know why.
 }
 On top of apixaban, aspirin adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Her GP needs to know, so the record is right. # ref: cks-anticoagulation-oral
-Try another answer to see where it leads.
 Her medicines as you left them, beside an expert's. # compare
 -> END
