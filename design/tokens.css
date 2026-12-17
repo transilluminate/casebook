@@ -21,6 +21,7 @@
   --danger: #9e2a20;
   --draft: #9e2a20;
   --draft-bg: #f6dcd6;
+  --backdrop: rgb(29 27 24 / 0.4);
 
   --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-story: 'Source Serif 4', Georgia, serif;
@@ -66,6 +67,7 @@
     --danger: #f08a7e;
     --draft: #f08a7e;
     --draft-bg: #3d1d19;
+    --backdrop: rgb(0 0 0 / 0.6);
   }
 }
 
@@ -86,6 +88,7 @@
   --danger: #f08a7e;
   --draft: #f08a7e;
   --draft-bg: #3d1d19;
+  --backdrop: rgb(0 0 0 / 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {

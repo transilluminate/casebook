@@ -47,7 +47,14 @@ function Toggle({ name, label, hint }: { name: 'straight' | 'shortcuts'; label: 
   );
 }
 
-export function SettingsPanel() {
+/** What the tutor's link chose, so they can check it. Not the learner's to change, so it sits quietly at the end. */
+export interface LinkSettings {
+  tier: string;
+  role: string | undefined;
+  rewind: string;
+}
+
+export function SettingsPanel({ link }: { link?: LinkSettings }) {
   return (
     <form class="settings" onSubmit={(e) => e.preventDefault()}>
       <Radios
@@ -86,6 +93,12 @@ export function SettingsPanel() {
       />
       <Toggle name="straight" label="Hide jokes and flavour text" />
       <Toggle name="shortcuts" label="Single-key shortcuts" hint="1–9 choose, R undoes, M opens the map." />
+      {link && (
+        <p class="settings__link">
+          Set by the link: level {link.tier}
+          {link.role && <>, role {link.role}</>}, rewind {link.rewind}.
+        </p>
+      )}
     </form>
   );
 }

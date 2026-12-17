@@ -4,7 +4,7 @@ import { expectNoAxeViolations, open, passage } from './helpers.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.stages')).toHaveText(/1 of 3.*Assessment/);
+  await expect(page.locator('.stages')).toHaveText(/1 of 3.*Finding out/);
   await expect(page.getByText('07:58')).toBeVisible();
   await expect(page.locator('.speaker', { hasText: 'A colleague' })).toBeVisible();
 
@@ -31,7 +31,6 @@ test('by default, rewind opens only once an ending is reached', async ({ page })
   await page.keyboard.press('r');
   await expect(passage(page, 2)).toBeVisible(); // nothing undone
   await expect(page.getByRole('button', { name: /Choose again/ })).toHaveCount(0);
-  await expect(page.getByText('Rewind').locator('..')).toContainText('after an ending');
 
   await page.keyboard.press('3'); // log a job with Estates
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();

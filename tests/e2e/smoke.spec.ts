@@ -46,9 +46,11 @@ test('fast key presses record the choices actually made', async ({ page }) => {
 
 test('URL parameters choose the case, tier and role', async ({ page }) => {
   await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&role=paramedic`);
-  const notes = page.getByRole('complementary', { name: 'Case notes' });
-  await expect(notes).toContainText('Advanced');
-  await expect(notes).toContainText('Paramedic');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText(
+    'Set by the link: level advanced, role Paramedic, rewind after an ending.',
+  );
+  await page.keyboard.press('Escape');
   await expect(page.getByText('You have driven forty miles')).toBeVisible();
 });
 

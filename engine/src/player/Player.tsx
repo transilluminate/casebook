@@ -38,6 +38,12 @@ function useWide() {
   return wide;
 }
 
+const REWIND_LABEL: Record<RewindMode, string> = {
+  end: 'after an ending',
+  anytime: 'any time',
+  off: 'off',
+};
+
 export function Player({ course, topic }: { course: string; topic: string }) {
   const [manifest, setManifest] = useState<PathwayManifest | null>(null);
   const [caseFile, setCaseFile] = useState<CaseFile | null>(null);
@@ -252,9 +258,7 @@ function CasePlayer({
   const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
-  const railView = (
-    <Rail rail={rail} latest={latest} file={file} settings={settings} tier={tier} role={role?.label} rewind={rewind} />
-  );
+  const railView = <Rail rail={rail} latest={latest} file={file} settings={settings} />;
 
   return (
     <div class="player">
@@ -355,7 +359,7 @@ function CasePlayer({
         <BranchMap map={file.map} explored={g.explored} endings={g.endings} />
       </Dialog>
       <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
-        <SettingsPanel />
+        <SettingsPanel link={{ tier, role: role?.label, rewind: REWIND_LABEL[rewind] }} />
       </Dialog>
     </div>
   );

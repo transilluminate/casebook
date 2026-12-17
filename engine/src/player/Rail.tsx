@@ -1,19 +1,11 @@
 /** The side rail: observations, results, medicines, reports, pearls and the case's settings. Beside the story when wide, a drawer when not. */
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
-import type { Tier } from '../tags.ts';
-import type { RewindMode } from './game.ts';
 import { trend, type MedicineRow, type MedicineStatus, type Rail as RailData, type Reading } from './game.ts';
 import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './handlers.tsx';
 import { Allergies, ReportView, reportIcon } from './Report.tsx';
-
-const REWIND_LABEL: Record<RewindMode, string> = {
-  end: 'after an ending',
-  anytime: 'any time',
-  off: 'off',
-};
 
 interface Props {
   rail: RailData;
@@ -21,12 +13,9 @@ interface Props {
   latest: number;
   file: CaseFile;
   settings: Settings;
-  tier: Tier;
-  role: string | undefined;
-  rewind: RewindMode;
 }
 
-export function Rail({ rail, latest, file, settings, tier, role, rewind }: Props) {
+export function Rail({ rail, latest, file, settings }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
   const [shown, setShown] = useState<string | null>(null);
@@ -48,7 +37,7 @@ export function Rail({ rail, latest, file, settings, tier, role, rewind }: Props
       {rail.medicines.length > 0 && (
         <section aria-labelledby="rail-meds">
           <h2 id="rail-meds">Medicines</h2>
-          <Allergies allergies={file.patient?.allergies ?? null} />
+          <Allergies allergies={file.patient?.allergies ?? null} stacked />
           <Medicines rows={rail.medicines} latest={latest} />
         </section>
       )}
@@ -60,7 +49,7 @@ export function Rail({ rail, latest, file, settings, tier, role, rewind }: Props
               <li key={id}>
                 <button type="button" class="link-button" onClick={() => setShown(id)}>
                   {reportIcon(report.kind)}
-                  <span>{report.title}</span>
+                  <span class="rail__report-title">{report.title}</span>
                   {report.taken && <span class="rail__taken">{report.taken}</span>}
                 </button>
               </li>
@@ -85,28 +74,17 @@ export function Rail({ rail, latest, file, settings, tier, role, rewind }: Props
           </ul>
         </section>
       )}
-      <section aria-labelledby="rail-about">
-        <h2 id="rail-about">This case</h2>
-        <dl class="rail__about">
-          <dt>Level</dt>
-          <dd>{tier.charAt(0).toUpperCase() + tier.slice(1)}</dd>
-          {role && (
-            <>
-              <dt>Role</dt>
-              <dd>{role}</dd>
-            </>
-          )}
-          <dt>Rewind</dt>
-          <dd>{REWIND_LABEL[rewind]}</dd>
-        </dl>
-        {file.caseRefs.length > 0 && (
+      {/* Only what the learner works with: the tutor's settings (level, role, rewind) are in the link, not here. */}
+      {file.caseRefs.length > 0 && (
+        <section aria-labelledby="rail-refs">
+          <h2 id="rail-refs">References</h2>
           <p class="chips">
             {file.caseRefs.map((r) => (
               <RefChip key={r} id={r} file={file} />
             ))}
           </p>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

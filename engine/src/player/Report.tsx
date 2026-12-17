@@ -81,18 +81,21 @@ export const medicinesReport = (file: CaseFile): Report => ({
   allergies: file.patient?.allergies ?? null,
 });
 
-/** "None known", "Not recorded" or the list: always said, never left blank. */
-export function Allergies({ allergies }: { allergies: string[] | null }) {
+/**
+ * "None known", "Not recorded" or the list: always said, never left blank. `stacked` (the narrow case notes) puts
+ * the label above and each allergy on its own line, so none breaks awkwardly.
+ */
+export function Allergies({ allergies, stacked = false }: { allergies: string[] | null; stacked?: boolean }) {
+  const items = allergies === null ? ['Not recorded'] : allergies.length === 0 ? ['None known'] : allergies;
   return (
-    <p class="allergies">
+    <p class={stacked ? 'allergies allergies--stacked' : 'allergies'}>
       <span class="allergies__label">Allergies</span>{' '}
-      {allergies === null ? (
-        <strong>Not recorded</strong>
-      ) : allergies.length === 0 ? (
-        <strong>None known</strong>
-      ) : (
-        <strong class="allergies__list">{allergies.join('; ')}</strong>
-      )}
+      {items.map((a, i) => (
+        <strong key={a} class={allergies?.length ? 'allergies__item allergies__item--known' : 'allergies__item'}>
+          {a}
+          {i < items.length - 1 && <span class="allergies__sep">; </span>}
+        </strong>
+      ))}
     </p>
   );
 }
