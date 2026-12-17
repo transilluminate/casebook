@@ -89,6 +89,6 @@ bnf-renal-impairment:
   url: https://bnf.nice.org.uk/medicines-guidance/prescribing-in-renal-impairment/
   last_checked: null
 mdcalc-crcl:
-  title: "MDCalc: Creatinine Clearance (Cockcroft-Gault Equation)"
+  title: "MDCalc: Creatinine clearance (Cockcroft-Gault equation)"
   url: https://www.mdcalc.com/calc/43/creatinine-clearance-cockcroft-gault-equation
   last_checked: null
