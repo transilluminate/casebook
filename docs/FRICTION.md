@@ -8,6 +8,7 @@ One line each, newest at the bottom: `- YYYY-MM-DD <what you were doing>: <what 
 ## Open
 
 - 2026-12-17 AI playtests (pnpm play): "A report is waiting for your guess" still accepts a plain choice, so the learner never sees the predicted INR (clot-lab 1 2). Does the widget allow skipping too? (pnpm play, # report predict) **Open, for the clinical lead:** the widget allows it too, on purpose ("A guess is never compulsory", Report.tsx): the question opens with the slip, with a "just show me" link, and taking a choice instead means not looking. Should a case be able to require the guess, as a pick list does?
+- 2026-12-17 Adding a co-codamol pad (something-for-the-pain): `rx:` in pnpm play splits on "/", so a medicine named by strength ("Co-codamol 8/500 tablets", as dm+d names it) can't be written; play's own hint prints that broken form. And # compare treats each strength as a different medicine ("30/500: not started by expert" plus "8/500: not started by you"), where "different strength" would read better. (scripts/lib/play.ts, # compare)
 
 ## Fixed
 
