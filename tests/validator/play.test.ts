@@ -90,7 +90,7 @@ describe('the text player', () => {
     expect(pad).not.toContain('e.g. rx:White vinegar'); // searching, the example gives nothing away
     expect(play(file, ['2', '2', 'find:vinegar'], search)).toContain('[Search: vinegar]\n    White vinegar');
     expect(play(file, ['2', '2', 'rx:Bleach/a squirt/once'], search)).toContain(
-      "there's no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.",
+      'no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.',
     );
     expect(play(file, ['2', '2', 'rx:White vinegar/one cup/once'], search)).toContain('prescribed White vinegar one cup once');
     // An equivalent form takes the path of the one listed.

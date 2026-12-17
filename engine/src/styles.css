@@ -1240,6 +1240,16 @@ button.predict__option:hover {
 .rx__field:disabled .rx__option {
   cursor: default;
 }
+/* Waiting for a medicine the case knows: in place, so nothing moves when one is chosen, but plainly not yet. */
+.rx__field--waiting legend,
+.rx__field--waiting .rx__option {
+  color: var(--ink-muted);
+}
+.rx__field--waiting .rx__option {
+  background: none;
+  border-style: dashed;
+  border-color: var(--rule-strong);
+}
 .rx__label {
   display: block;
   margin-bottom: var(--space-1);
@@ -1287,9 +1297,24 @@ button.predict__option:hover {
   box-shadow: inset 3px 0 0 var(--accent-line);
 }
 .rx__hint {
-  min-height: 2lh;
+  min-height: calc(2lh + 2 * var(--space-2));
   margin: var(--space-1) 0 0;
   font-size: var(--step--1);
+}
+.rx__off-piste {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  background: var(--caution-bg);
+  border-left: 4px solid var(--caution);
+  border-radius: var(--radius);
+}
+.rx__off-piste svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--caution);
 }
 .rx__waiting {
   color: var(--ink-muted);

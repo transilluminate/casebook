@@ -125,7 +125,7 @@ function apply(game: Game, s: Session, move: string): true | string {
     const values = rxValues(pad, rest, names);
     if (names && values.drug && listedAs(pad, values.drug) === undefined) {
       return names.includes(values.drug)
-        ? `there's no path for ${values.drug} in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on`
+        ? `no path for ${values.drug} in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on`
         : `"${values.drug}" is not a medicine name: find:<words> searches for one`;
     }
     return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;

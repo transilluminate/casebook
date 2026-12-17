@@ -7,7 +7,7 @@
  * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
  * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { BookOpen, ChevronDown, PenLine, Send, Trash2 } from 'lucide-preact';
+import { BookOpen, ChevronDown, PenLine, Send, Signpost, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { search as searchNames } from './formulary.ts';
@@ -129,8 +129,14 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
             );
           }
           const options = optionsFor(pad, f.key, shown.drug);
+          // Searching all medicines: the rest of the pad waits, greyed but in place, until one the case knows is chosen.
+          const waiting = search && Boolean(file.formulary) && live && !shown.drug;
           return (
-            <fieldset key={f.key} class="rx__field" disabled={!live || held !== null}>
+            <fieldset
+              key={f.key}
+              class={waiting ? 'rx__field rx__field--waiting' : 'rx__field'}
+              disabled={!live || held !== null || waiting}
+            >
               <legend>{RX_LABEL[f.key]}</legend>
               <div class="rx__options">
                 {options.length === 0 ? (
@@ -308,10 +314,17 @@ function MedicineSearch({
         </ul>
       </div>
       {/* A slot kept for the message, so it never pushes the pad about. (dm+d is credited in the page footer.) */}
-      <p id={hint} class="rx__hint" role="status">
-        {offPiste &&
-          `There’s no path for ${offPiste} in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on.`}
-      </p>
+      <div id={hint} class="rx__hint" role="status">
+        {offPiste && (
+          <p class="rx__off-piste">
+            <Signpost size={16} aria-hidden="true" />
+            <span>
+              <strong>No path for {offPiste} in this case.</strong> It may be right or wrong: talk it over with your tutor. Choose
+              another to carry on.
+            </span>
+          </p>
+        )}
+      </div>
     </div>
   );
 }

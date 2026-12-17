@@ -416,6 +416,7 @@ test('searching for the medicine: matches as you type, and no path for one the c
   const pad = page.locator('.now form.rx');
   const box = pad.getByRole('combobox', { name: 'Medicine' });
   await expect(pad.getByRole('radio', { name: 'White vinegar' })).toHaveCount(0); // no list to pick from
+  await expect(pad.getByRole('group', { name: 'Dose' })).toHaveAttribute('disabled'); // waits for a medicine the case knows
   // dm+d is credited in the page footer, out of the pad's way.
   await expect(pad).not.toContainText('Dictionary of Medicines');
   await expect(page.locator('.site-footer')).toContainText('NHS Dictionary of Medicines and Devices (dm+d)');
@@ -433,16 +434,19 @@ test('searching for the medicine: matches as you type, and no path for one the c
 
   await box.fill('bleach');
   await matches.getByRole('option', { name: 'Bleach' }).click();
-  await expect(pad).toContainText(
-    'There’s no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.',
+  await expect(pad.locator('.rx__off-piste')).toHaveText(
+    'No path for Bleach in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on.',
   );
+  await expect(pad.getByRole('group', { name: 'Dose' })).toHaveAttribute('disabled');
   await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');
+  await expectNoAxeViolations(page);
 
   // Another form of a medicine on the pad, equivalent to it, is on the pad too.
   await box.fill('vinegar caps');
   await box.press('Enter');
   await expect(box).toHaveValue('White vinegar capsules');
-  await expect(pad).not.toContainText('There’s no path');
+  await expect(pad.locator('.rx__off-piste')).toHaveCount(0);
+  await expect(pad.getByRole('group', { name: 'Dose' })).not.toHaveAttribute('disabled');
   await expect(pad.getByRole('radio', { name: 'one bottle', exact: true })).toBeVisible();
 
   await box.fill('vinegar');
