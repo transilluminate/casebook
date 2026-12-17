@@ -333,11 +333,14 @@ test('searching for the medicine: matches as you type, and no path for one the c
   await page.route('**/cases/coffee-machine.json', async (route) => {
     const file = await (await route.fetch()).json();
     file.prescriptions.descale.searchable = true;
+    file.prescriptions.descale.equivalents = { 'White vinegar capsules': 'White vinegar' };
     file.formulary = 'formulary/test.json';
     await route.fulfill({ json: file });
   });
   await page.route('**/formulary/test.json', (route) =>
-    route.fulfill({ json: ['Bleach', 'Descaler tablets', 'Washing-up liquid', 'White vinegar', 'White spirit'] }),
+    route.fulfill({
+      json: ['Bleach', 'Descaler tablets', 'Washing-up liquid', 'White vinegar', 'White vinegar capsules', 'White spirit'],
+    }),
   );
   await open(page, '?tier=core'); // core searches by default
   await page.keyboard.press('2');
@@ -352,7 +355,7 @@ test('searching for the medicine: matches as you type, and no path for one the c
 
   await box.fill('white');
   const matches = pad.getByRole('listbox', { name: 'Matching medicines' });
-  await expect(matches.getByRole('option')).toHaveText(['White spirit', 'White vinegar']);
+  await expect(matches.getByRole('option')).toHaveText(['White spirit', 'White vinegar', 'White vinegar capsules']);
   await expectNoAxeViolations(page);
   await box.press('ArrowDown');
   await expect(box).toHaveAttribute('aria-activedescendant', /-1$/);
@@ -367,6 +370,13 @@ test('searching for the medicine: matches as you type, and no path for one the c
     'There’s no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.',
   );
   await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');
+
+  // Another form of a medicine on the pad, equivalent to it, is on the pad too.
+  await box.fill('vinegar caps');
+  await box.press('Enter');
+  await expect(box).toHaveValue('White vinegar capsules');
+  await expect(pad).not.toContainText('There’s no path');
+  await expect(pad.getByRole('radio', { name: 'one bottle', exact: true })).toBeVisible();
 
   await box.fill('vinegar');
   await box.press('Enter');

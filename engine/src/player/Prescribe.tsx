@@ -11,7 +11,7 @@ import { BookOpen, ChevronDown, PenLine, Send, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { search as searchNames } from './formulary.ts';
-import { missing, optionsFor, type Written } from './prescription.ts';
+import { listedAs, missing, optionsFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
 import { motionReduced } from '../settings.ts';
 
@@ -120,7 +120,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 offPiste={offPiste}
                 disabled={!live || held !== null}
                 onChoose={(name) => {
-                  const onPad = optionsFor(pad, 'drug', undefined).includes(name);
+                  const onPad = listedAs(pad, name) !== undefined;
                   setOffPiste(onPad ? null : name);
                   if (onPad) pick('drug', name);
                   else setValues({});

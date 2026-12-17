@@ -2,7 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Prescription } from '../../engine/src/manifest.ts';
 import { Game, deriveRail } from '../../engine/src/player/game.ts';
-import { doseText, missing, optionsFor, outcomeOf, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
+import {
+  doseText,
+  listedAs,
+  missing,
+  optionsFor,
+  outcomeOf,
+  sameDose,
+  writableDoses,
+} from '../../engine/src/player/prescription.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
 const PAD: Prescription = {
@@ -18,6 +26,7 @@ const PAD: Prescription = {
     { rx: 'other', when: {} },
   ],
   searchable: false,
+  equivalents: {},
 };
 
 describe('the prescription pad', () => {
@@ -46,6 +55,51 @@ describe('the prescription pad', () => {
     expect(writableDoses(PAD, 'Warfarin')).toEqual(['as per INR once a day', 'as per INR twice a day']);
     expect(writableDoses(PAD, 'Apixaban')).toHaveLength(4);
     expect(sameDose(' 2.5 MG  twice a day', '2.5 mg twice a day')).toBe(true);
+  });
+});
+
+describe('an equivalent form on a searchable pad', () => {
+  const pad: Prescription = {
+    title: 'Pain',
+    fields: [
+      { key: 'drug', options: ['Co-codamol 8mg/500mg tablets', 'Naproxen 250mg tablets'] },
+      {
+        key: 'dose',
+        options: { 'Co-codamol 8mg/500mg tablets': ['one tablet', 'two Tablets'], 'Naproxen 250mg tablets': ['one tablet'] },
+      },
+      { key: 'frequency', options: ['four times a day'] },
+    ],
+    outcomes: [
+      { rx: 'right', when: { drug: ['Co-codamol 8mg/500mg tablets'], dose: ['two Tablets'] } },
+      { rx: 'other', when: {} },
+    ],
+    searchable: true,
+    equivalents: {
+      'Co-codamol 8mg/500mg capsules': 'Co-codamol 8mg/500mg tablets',
+      'Co-codamol 8mg/500mg effervescent tablets': 'Co-codamol 8mg/500mg tablets',
+    },
+  };
+  const capsules = 'Co-codamol 8mg/500mg capsules';
+
+  it('counts as the medicine listed, and nothing else does', () => {
+    expect(listedAs(pad, capsules)).toBe('Co-codamol 8mg/500mg tablets');
+    expect(listedAs(pad, 'Naproxen 250mg tablets')).toBe('Naproxen 250mg tablets');
+    expect(listedAs(pad, 'Co-codamol 8mg/500mg modified-release tablets')).toBeUndefined();
+  });
+
+  it('offers the listed medicine’s doses, worded for its own form', () => {
+    expect(optionsFor(pad, 'dose', capsules)).toEqual(['one capsule', 'two Capsules']);
+    expect(optionsFor(pad, 'dose', 'Co-codamol 8mg/500mg effervescent tablets')).toEqual(['one tablet', 'two Tablets']);
+  });
+
+  it('leads where the listed medicine does, and writes the dose as chosen', () => {
+    const w = { drug: capsules, dose: 'two Capsules', frequency: 'four times a day' };
+    expect(missing(pad, w)).toEqual([]);
+    expect(outcomeOf(pad, w)).toBe('right');
+    expect(outcomeOf(pad, { ...w, dose: 'one capsule' })).toBe('other');
+    expect(doseText(pad, w)).toBe('two Capsules four times a day');
+    expect(sameDose('two capsules four times a day', 'two tablets four times a day')).toBe(true);
+    expect(sameDose('two units', 'two tablets')).toBe(false);
   });
 });
 

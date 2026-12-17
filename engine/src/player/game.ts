@@ -497,21 +497,25 @@ export interface Comparison {
   yourDrug: string | null;
   /** Both name a strength, and they differ: "Co-codamol 30/500 tablets" against the plan's 8/500. */
   otherStrength: boolean;
+  /** The same strength in a form that is not equivalent: modified-release against ordinary tablets. */
+  otherForm: boolean;
 }
 
 /** Every medicine on the chart or in the plan, the GP record's first. */
-export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Comparison[] {
+export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[], equivalents: Record<string, string> = {}): Comparison[] {
   const planned = new Map(plan.map((p) => [medicineKey(p.drug), p]));
   const charted = new Set(chart.map((m) => medicineKey(m.drug)));
   const rows: Comparison[] = chart.map((m) => {
-    // The plan's line for it: by name, or failing that, the same medicine at another strength or in another form.
-    const key = planned.has(medicineKey(m.drug))
-      ? medicineKey(m.drug)
-      : [...planned.keys()].find((k) => !charted.has(k) && baseName(k) === baseName(m.drug));
+    // The plan's line for it: by name (or the name of the form it is equivalent to), or failing that, the same
+    // medicine at another strength or in another form.
+    const named = medicineKey(equivalents[m.drug] ?? m.drug);
+    const key = planned.has(named) ? named : [...planned.keys()].find((k) => !charted.has(k) && baseName(k) === baseName(m.drug));
     const p = key === undefined ? undefined : planned.get(key);
     if (key !== undefined) planned.delete(key);
     const yourDrug = p && medicineKey(p.drug) !== medicineKey(m.drug) ? m.drug : null;
-    const otherStrength = yourDrug !== null && /\d/.test(m.drug) && /\d/.test(p!.drug);
+    const other = yourDrug !== null && named !== medicineKey(p!.drug) && /\d/.test(m.drug) && /\d/.test(p!.drug);
+    const otherStrength = other && strength(m.drug) !== strength(p!.drug);
+    const otherForm = other && !otherStrength;
     const expert = p?.do ?? [];
     const expertDose = p?.dose ?? null;
     const actions = sameActions(m.actions, expert);
@@ -525,11 +529,12 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Compari
       expertDose,
       why: p?.why ?? null,
       onRecord: m.onRecord,
-      same: actions && !otherDose && !otherStrength,
+      same: actions && !otherDose && !otherStrength && !otherForm,
       otherDose,
       unfound: false,
       yourDrug,
       otherStrength,
+      otherForm,
     };
   });
   for (const p of planned.values()) {
@@ -547,6 +552,7 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Compari
       unfound,
       yourDrug: null,
       otherStrength: false,
+      otherForm: false,
     });
   }
   return rows;
@@ -554,6 +560,9 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Compari
 
 /** A medicine's name without its strength and form: "Co-codamol 8/500 tablets" → "co-codamol". */
 const baseName = (drug: string) => medicineKey(drug).replace(/\s*\d.*$/, '');
+
+/** Its strength, as numbers: "Co-codamol 8mg/500mg tablets" → "8/500". */
+const strength = (drug: string) => (drug.match(/\d+(?:\.\d+)?/g) ?? []).join('/');
 
 const sameActions = (you: MedicineRow['actions'], expert: MedicineAction[]) =>
   you.length === expert.length && you.every((a, i) => a.kind === expert[i]);

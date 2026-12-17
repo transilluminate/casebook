@@ -86,5 +86,5 @@ export function resolvePrescription(raw: PrescriptionYaml): { prescription: Pres
   }
 
   // Searchable is decided against the formulary when the case is checked (content.ts).
-  return { prescription: { title: raw.title, fields, outcomes, searchable: false }, problems };
+  return { prescription: { title: raw.title, fields, outcomes, searchable: false, equivalents: {} }, problems };
 }

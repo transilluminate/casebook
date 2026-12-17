@@ -51,7 +51,8 @@ export const FORMULARY = [
   '# NHS Dictionary of Medicines and Devices (dm+d), release 0.0.0 (2027-01-01), for tests.',
   '01010101\tDescaler tablets',
   '01010101\tWashing-up liquid',
-  '01010101\tWhite vinegar',
+  '01010101\tWhite vinegar\tv1',
+  '01010101\tWhite vinegar capsules\tv1',
   '15010100\tPropofol 200mg/20ml emulsion for injection ampoules',
   '',
 ].join('\n');

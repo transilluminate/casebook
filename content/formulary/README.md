@@ -5,8 +5,18 @@ core tier up). A pad's own options are always the ones its story responds to; an
 gets "no path for that in this case: talk it over with your tutor".
 
 - `dmd.tsv`: every valid, available, prescribable generic product in the NHS Dictionary of Medicines and Devices
-  (dm+d), with its BNF code. Written by `pnpm dmd`; never edit it by hand.
+  (dm+d), with its BNF code and, for ordinary oral forms, an equivalence group. Written by `pnpm dmd`; never edit it
+  by hand.
 - `scope.yaml`: which BNF chapters and sections learners see. Edit this to widen or narrow the search.
+
+## Equivalent forms
+
+A product in the same group as one a pad lists (same medicine, same strength, an ordinary oral form) counts as that
+one: a learner who searches for capsules or effervescent tablets where the pad lists tablets gets the tablets'
+outcomes, with the dose worded for what they chose ("two capsules"). The forms that count: tablets, capsules, and
+effervescent, soluble, dispersible, orodispersible and chewable tablets. Modified-release, gastro-resistant,
+sublingual, buccal and liquid forms are each their own medicine. So list one form per medicine on a pad; `pnpm check`
+warns when two listed are equivalent.
 
 ## Refreshing it
 

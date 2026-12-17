@@ -279,6 +279,35 @@ describe('the debrief comparison', () => {
     ]);
   });
 
+  it('counts an equivalent form as the same medicine, and another form at the same strength as different', () => {
+    const plan = [
+      {
+        drug: 'Co-codamol 8mg/500mg tablets',
+        do: ['start'] as MedicineAction[],
+        dose: 'two tablets four times a day',
+        why: null,
+      },
+    ];
+    const chart = (drug: string, dose: string) => deriveRail(passages([`start: ${drug}, ${dose}`]), record).medicines;
+    const equivalents = { 'Co-codamol 8mg/500mg capsules': 'Co-codamol 8mg/500mg tablets' };
+    const capsules = compareWithPlan(chart('Co-codamol 8mg/500mg capsules', 'two capsules four times a day'), plan, equivalents);
+    expect(capsules.find((r) => r.drug.startsWith('Co-codamol'))).toMatchObject({
+      yourDrug: 'Co-codamol 8mg/500mg capsules',
+      same: true,
+      otherForm: false,
+    });
+    const slow = compareWithPlan(
+      chart('Co-codamol 8mg/500mg modified-release tablets', 'two tablets four times a day'),
+      plan,
+      equivalents,
+    );
+    expect(slow.find((r) => r.drug.startsWith('Co-codamol'))).toMatchObject({
+      otherForm: true,
+      otherStrength: false,
+      same: false,
+    });
+  });
+
   it('needs the dose too when the plan gives one, whatever its spacing or capitals', () => {
     const dosed = [{ drug: 'Apixaban', do: ['change'] as MedicineAction[], dose: '2.5 mg twice a day', why: null }];
     const row = (arg: string) => compareWithPlan(deriveRail(passages([`change: apixaban, ${arg}`]), record).medicines, dosed)[0]!;

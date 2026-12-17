@@ -89,7 +89,14 @@ describe('build gate', () => {
     expect(file.prescriptions.descale.searchable).toBe(true);
     expect(file.formulary).toMatch(/^formulary\/[0-9a-f]{10}\.json$/);
     // Chapter 1 is in scope; chapter 15.1 (general anaesthesia) is not.
-    expect(JSON.parse(files.get(file.formulary)!)).toEqual(['Descaler tablets', 'Washing-up liquid', 'White vinegar']);
+    expect(JSON.parse(files.get(file.formulary)!)).toEqual([
+      'Descaler tablets',
+      'Washing-up liquid',
+      'White vinegar',
+      'White vinegar capsules',
+    ]);
+    // An equivalent form of a medicine on the pad takes its path.
+    expect(file.prescriptions.descale.equivalents).toEqual({ 'White vinegar capsules': 'White vinegar' });
   });
 
   it('adds a gallery of every visual to the drafts preview, never to a deploy', () => {

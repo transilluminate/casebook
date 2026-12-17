@@ -97,6 +97,11 @@ export interface Prescription {
   outcomes: { rx: string; when: Partial<Record<RxField, string[]>> }[];
   /** Every medicine on it is named as in dm+d, so in search mode the learner can find it among all of them. */
   searchable: boolean;
+  /**
+   * Searchable products that are the same medicine, strength and (ordinary oral) form as one listed, e.g. capsules or
+   * effervescent tablets for tablets: each maps to the one listed, whose outcomes it shares.
+   */
+  equivalents: Record<string, string>;
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */

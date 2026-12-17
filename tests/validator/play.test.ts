@@ -93,6 +93,13 @@ describe('the text player', () => {
       "there's no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.",
     );
     expect(play(file, ['2', '2', 'rx:White vinegar/one cup/once'], search)).toContain('prescribed White vinegar one cup once');
+    // An equivalent form takes the path of the one listed.
+    const listed = play(file, ['2', '2', 'rx:White vinegar/one cup/once'], search);
+    const twin = play(file, ['2', '2', 'rx:White vinegar capsules/one cup/once'], search);
+    expect(twin).toContain('prescribed White vinegar capsules one cup once');
+    expect(twin).toContain('ENDING: Harm');
+    expect(listed).toContain('ENDING: Harm');
+    expect(twin).toContain('White vinegar (different). You: White vinegar capsules, start one cup once.');
     expect(play(file, ['2', '2'], { ...search, medicines: 'list' })).toContain('Medicine: White vinegar | Descaler tablets');
   });
 

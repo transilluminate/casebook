@@ -5,7 +5,9 @@ title: Knee pain
 fields:
   # Name each medicine as dm+d does ("Paracetamol 500mg tablets": pnpm check suggests the nearest). From core tier up,
   # learners then search all medicines rather than pick from this list (?medicines=list keeps the list). Anything
-  # they find that is not here gets "no path for that in this case: talk it over with your tutor".
+  # they find that is not here gets "no path for that in this case: talk it over with your tutor", except an
+  # equivalent form (capsules, soluble or effervescent tablets for tablets), which takes this one's path. So list one
+  # form of each; modified-release is its own medicine, so list it too if it matters.
   # At foundation they pick from this list, so include plausible wrong answers: a list of only right ones gives it away.
   drug: [Paracetamol 500mg tablets, Naproxen 250mg tablets, Codeine 30mg tablets]
   dose: [one tablet, two tablets]       # one list for every medicine; or a list per medicine, e.g.

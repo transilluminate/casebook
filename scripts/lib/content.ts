@@ -382,6 +382,34 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const drugs = resolved.prescription.fields.find((f) => f.key === 'drug')?.options;
       const unknown = Array.isArray(drugs) ? drugs.filter((d) => !inFormulary.has(d)) : [];
       resolved.prescription.searchable = formulary !== null && Array.isArray(drugs) && unknown.length === 0;
+      // Capsules for tablets, fizzy for plain: the same medicine to take, so the same path through the case.
+      if (formulary && Array.isArray(drugs)) {
+        const listed = new Map<string, string>();
+        for (const d of drugs) {
+          const g = formulary.groups.get(d);
+          if (!g) continue;
+          const twin = listed.get(g);
+          if (twin) {
+            problems.warn({
+              code: 'pad-equivalent-forms',
+              file,
+              line:
+                read(file)
+                  .split('\n')
+                  .findIndex((l) => /^\s*drug:/.test(l)) + 1 || undefined,
+              message: `${twin} and ${d} are the same medicine and strength in equivalent forms, and learners who search find either as the same`,
+              fix: `list just one of them (${twin}); a learner who searches for the other gets its outcomes`,
+              example: EXAMPLES.prescription,
+            });
+          } else listed.set(g, d);
+        }
+        const equivalents: Record<string, string> = {};
+        for (const [name, g] of formulary.groups) {
+          const to = listed.get(g);
+          if (to && !drugs.includes(name)) equivalents[name] = to;
+        }
+        if (resolved.prescription.searchable) resolved.prescription.equivalents = equivalents;
+      }
       if (formulary && unknown.length && topic !== 'demo') {
         const lines = read(file).split('\n');
         problems.warn({

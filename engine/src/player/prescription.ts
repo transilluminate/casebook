@@ -3,21 +3,61 @@ import type { Prescription, RxField } from '../manifest.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
-/** A field's options, which may depend on the medicine chosen. */
+/**
+ * The medicine on the pad's list that a learner's choice counts as: itself, or the one it is an equivalent form of
+ * (capsules for tablets, say). Undefined: the case has no path for it.
+ */
+export function listedAs(p: Prescription, drug: string | undefined): string | undefined {
+  if (drug === undefined) return undefined;
+  const listed = p.fields.find((f) => f.key === 'drug')?.options;
+  if (Array.isArray(listed) && listed.includes(drug)) return drug;
+  return p.equivalents[drug];
+}
+
+/** What a medicine is counted in, from its name: "Co-codamol 8mg/500mg capsules" → "capsule". */
+const formNoun = (drug: string | undefined) => drug?.match(/\b(tablet|capsule)s?\b/i)?.[1]?.toLowerCase() ?? null;
+
+/** "two tablets" → "two capsules", when the learner chose capsules where the pad lists tablets. */
+function inForm(text: string, from: string | null, to: string | null): string {
+  if (!from || !to || from === to) return text;
+  return text.replace(
+    new RegExp(`\\b${from}(s?)\\b`, 'gi'),
+    (word, s: string) => (word[0] === word[0]!.toUpperCase() ? to[0]!.toUpperCase() + to.slice(1) : to) + s,
+  );
+}
+
+/** A field's options, which may depend on the medicine chosen, worded for its form. */
 export function optionsFor(p: Prescription, key: RxField, drug: string | undefined): string[] {
   const field = p.fields.find((f) => f.key === key);
   if (!field) return [];
-  if (Array.isArray(field.options)) return field.options;
-  return drug ? (field.options[drug] ?? []) : [];
+  const listed = listedAs(p, drug);
+  const options = Array.isArray(field.options) ? field.options : listed ? (field.options[listed] ?? []) : [];
+  return key === 'drug' ? options : options.map((o) => inForm(o, formNoun(listed), formNoun(drug)));
+}
+
+/** What was written, as the pad lists it: the listed medicine, and its options' own words. */
+function asListed(p: Prescription, w: Written): Written {
+  const listed = listedAs(p, w.drug);
+  if (listed === undefined || listed === w.drug) return w;
+  const out: Written = { drug: listed };
+  for (const f of p.fields) {
+    if (f.key === 'drug' || w[f.key] === undefined) continue;
+    const at = optionsFor(p, f.key, w.drug).indexOf(w[f.key]!);
+    out[f.key] = at < 0 ? w[f.key] : optionsFor(p, f.key, listed)[at];
+  }
+  return out;
 }
 
 /** The fields still to fill in, in order. */
 export function missing(p: Prescription, w: Written): RxField[] {
-  return p.fields.filter((f) => !w[f.key] || !optionsFor(p, f.key, w.drug).includes(w[f.key]!)).map((f) => f.key);
+  const fits = (key: RxField, value: string) =>
+    key === 'drug' ? listedAs(p, value) !== undefined : optionsFor(p, key, w.drug).includes(value);
+  return p.fields.filter((f) => !w[f.key] || !fits(f.key, w[f.key]!)).map((f) => f.key);
 }
 
 /** The first outcome whose conditions all hold. The last outcome has none, so there is always one. */
-export function outcomeOf(p: Prescription, w: Written): string {
+export function outcomeOf(p: Prescription, written: Written): string {
+  const w = asListed(p, written);
   const hit = p.outcomes.find((o) => Object.entries(o.when).every(([key, values]) => values.includes(w[key as RxField] ?? '')));
   return (hit ?? p.outcomes[p.outcomes.length - 1]!).rx;
 }
@@ -42,6 +82,18 @@ export function writableDoses(p: Prescription, drug: string): string[] {
   return out.map((w) => doseText(p, w));
 }
 
-/** Doses match whatever the spacing or capitals: "1 g" is "1 G". */
-export const sameDose = (a: string, b: string) =>
-  a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+/** Every pad's equivalent forms in a case: product → the medicine listed. */
+export const equivalentsIn = (pads: Record<string, Prescription>): Record<string, string> =>
+  Object.assign({}, ...Object.values(pads).map((p) => p.equivalents));
+
+/**
+ * Doses match whatever the spacing or capitals ("1 g" is "1 G"), and in either form: "two capsules" is "two tablets"
+ * (whether the medicine is the same is for whoever compares the medicines).
+ */
+export const sameDose = (a: string, b: string) => doseKey(a) === doseKey(b);
+const doseKey = (dose: string) =>
+  dose
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/\b(?:tablet|capsule)(s?)\b/g, '\u0000$1');

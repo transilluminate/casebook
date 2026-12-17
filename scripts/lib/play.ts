@@ -23,7 +23,7 @@ import {
 } from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
-import { doseText, optionsFor } from '../../engine/src/player/prescription.ts';
+import { doseText, equivalentsIn, listedAs, optionsFor } from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
 export interface PlayOptions {
@@ -121,7 +121,7 @@ function apply(game: Game, s: Session, move: string): true | string {
     if (!padId || !pad) return 'there is no prescription pad in this scene';
     const names = s.names && pad.searchable ? s.names : null;
     const values = rxValues(pad, rest, names);
-    if (names && values.drug && !optionsFor(pad, 'drug', undefined).includes(values.drug)) {
+    if (names && values.drug && listedAs(pad, values.drug) === undefined) {
       return names.includes(values.drug)
         ? `there's no path for ${values.drug} in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on`
         : `"${values.drug}" is not a medicine name: find:<words> searches for one`;
@@ -351,7 +351,7 @@ function renderVisual(file: CaseFile, arg: string): string[] {
 
 function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['medicines']): string[] {
   // As in the browser (Compare.tsx): medicines nobody touched and nobody explains go in one line at the end.
-  const all = compareWithPlan(chart, file.plan);
+  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions));
   const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
   const rows = all.filter((r) => !quiet(r));
   const untouched = all.filter(quiet).map((r) => r.drug);

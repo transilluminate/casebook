@@ -5,6 +5,7 @@
 import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { checkContent } from '../../scripts/lib/content.ts';
 import { FORMULARY, codes, sandbox } from './helpers.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
@@ -321,6 +322,24 @@ describe('pnpm check', () => {
     const warning = padWarning()!;
     expect(warning).toMatchObject({ file: 'content/cases/kitchen/coffee-machine/prescriptions/descale.yaml', line: 4 });
     expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
+  });
+
+  it('maps equivalent forms to the medicine a pad lists, and warns when a pad lists two of them', () => {
+    const s = sandbox({ formulary: true });
+    s.write('content/formulary/dmd.tsv', FORMULARY);
+    const pad = `${DEMO}/prescriptions/descale.yaml`;
+    const descale = checkContent(s.root, { today: '2027-01-01' })
+      .content.cases.find((c) => c.id === 'coffee-machine')!
+      .prescriptions.get('descale')!;
+    expect(descale.prescription.equivalents).toEqual({ 'White vinegar capsules': 'White vinegar' });
+    const twin = () => s.check().warnings.find((w) => w.code === 'pad-equivalent-forms');
+    expect(twin()).toBeUndefined();
+    s.edit(pad, 'drug: [White vinegar,', 'drug: [White vinegar, White vinegar capsules,');
+    expect(twin()).toMatchObject({
+      file: pad,
+      line: 4,
+      message: expect.stringContaining('White vinegar and White vinegar capsules'),
+    });
   });
 
   it('warns when a medicine on a pad reaches only the catch-all outcome, unless an outcome names it', () => {
