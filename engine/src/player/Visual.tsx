@@ -538,9 +538,9 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
               ) : (
                 <g class="loop__sign">
                   <circle cx={c.mid.x} cy={c.mid.y} r="11" />
-                  <text x={c.mid.x} y={c.mid.y + 5}>
-                    {c.sign === 'same' ? '+' : '−'}
-                  </text>
+                  {/* Drawn, not typed: a font's + and − sit on its own baseline, never quite at the circle's centre. */}
+                  <line x1={c.mid.x - 5} y1={c.mid.y} x2={c.mid.x + 5} y2={c.mid.y} />
+                  {c.sign === 'same' && <line x1={c.mid.x} y1={c.mid.y - 5} x2={c.mid.x} y2={c.mid.y + 5} />}
                 </g>
               )}
             </g>

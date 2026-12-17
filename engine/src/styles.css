@@ -862,10 +862,10 @@ span.player__brand {
   fill: var(--paper-sunk);
   stroke: var(--ink-muted);
 }
-.loop__sign text {
-  fill: var(--ink);
-  font-weight: 700;
-  text-anchor: middle;
+.loop__sign line {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 .loop__moved {
   fill: var(--accent);
