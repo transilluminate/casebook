@@ -12,7 +12,7 @@ Case id: `<id>` · Errors targeted: <from the plan> · About <N> minutes
 | 4 | Prescribing | | | `# start` / `# stop` / `# change`, or `# prescribe` | |
 | 5 | Safety-netting | | Ticks | `# pick` (makes sense on every route) | |
 | 6 | Outcome | `# timeskip`, then a consequence for each route | — | `# report`, `# outcome` | |
-| 7 | Debrief | What you chose; all four options explained; referral explained | — | `# compare`, `# pearl`, `# ref` | |
+| 7 | Debrief | What you chose and why; the best answer named; other paths left to explore | — | `# compare`, `# pearl`, `# ref` | |
 
 ## The four options
 

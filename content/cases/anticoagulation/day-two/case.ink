@@ -75,21 +75,21 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 
 === debrief ===
 # stage: Debrief
+Where warfarin works: # visual: coag-cascade warfarin
+Most of the clotting factors already in his blood last for days. So the INR can start to creep up after a day or two, but the full effect takes several days.
 {
 - answer == "double":
-    You suggested doubling tonight's dose.
+    You suggested doubling the dose. One dose had barely moved the INR, so there was nothing to chase. The extra warfarin landed days later, all at once, and the INR overshot.
 - answer == "stop-heparin":
-    You suggested stopping the enoxaparin.
+    You suggested stopping the enoxaparin. Until the warfarin is working, the enoxaparin is the only thing stopping the clot growing.
 - answer == "as-planned":
-    You suggested carrying on as planned, with both.
+    You suggested carrying on as planned: the best answer.
 - else:
     You passed the call to Kemi: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
 }
-Where warfarin works: # visual: coag-cascade warfarin
-Most of the clotting factors already in his blood last for days. So the INR can start to creep up after a day or two, but the full effect takes several days.
-The three answers, as an examiner would explain them:
-Doubling the dose: one dose barely moves the INR, so there was nothing to chase. The extra warfarin lands days later, all at once, and the INR overshoots.
-Stopping the enoxaparin: until the warfarin is working, the enoxaparin is the only thing stopping the clot growing.
-Carrying on as planned: the best answer. The enoxaparin covers the gap while the warfarin builds up.
-The two overlap for at least five days, and until his INR is 2 or more on two readings, whichever takes longer. # ref: bsh-warfarin-2011 # pearl: warfarin-takes-days
+{answer != "as-planned":
+    The best answer: give tonight's warfarin as planned, and keep the enoxaparin going.
+}
+The enoxaparin covers the gap while the warfarin builds up. The two overlap for at least five days, and until his INR is 2 or more on two readings, whichever takes longer. # ref: bsh-warfarin-2011 # pearl: warfarin-takes-days
+Try another answer to see where it leads.
 -> END

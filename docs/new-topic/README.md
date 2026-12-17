@@ -76,7 +76,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
   2. **look it up** (a `# ref:` chip to the BNF or guideline page);
   3. a **single best answer** from four plausible options;
   4. **delayed consequences** after a `# timeskip`;
-  5. a debrief that explains **all four** options, as an exam answer explanation would.
+  5. a debrief that explains **the learner's own answer**, then names the best one and why. The other paths are left to explore: rewind unlocks at the outcome, and their pearls reward it.
 - **Feedback comes later, not at the moment of choice.** Respond to every option the same neutral way when it's chosen. If only the right answer gets an explanation straight away, it gives itself away.
 - **Avoid answer-shape tells.** Make wrong options as specific and as long as the right one, vary where the best answer sits, and don't make "to be safe" options always wrong (or always right).
 - **Referral (`# scope: refer`) is always on offer and never punished.** The debrief says what the referral weighed.

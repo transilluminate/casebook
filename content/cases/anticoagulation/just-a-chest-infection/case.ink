@@ -110,15 +110,20 @@ You ask the duty GP to see him, and explain why: he's on warfarin and you're not
 === debrief ===
 # stage: Debrief
 {
-- abx == "refer":
-    You asked a GP to see him: never the wrong answer when you're unsure. Here is what the GP was weighing. # pearl: referral-is-a-decision
+- abx == "doxycycline":
+    You chose doxycycline: an alternative when someone can't take penicillin, and he can. It can raise the INR too, so it gained nothing here.
+- abx == "clarithromycin":
+    You chose clarithromycin: also for people who can't take penicillin, and one of the best-known warfarin interactions. It makes warfarin build up, and the INR can climb fast. # pearl: macrolides-and-warfarin
+- abx == "amoxicillin":
+    You chose amoxicillin: the best answer.
 - else:
-    You chose {abx}.
+    You asked a GP to see him: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
 }
-The three antibiotics, as an examiner would explain them:
-Amoxicillin: first choice for a chest infection like his, and he can take penicillin. The best answer. # ref: nice-ng250
-Doxycycline: an alternative when someone can't take penicillin. It can raise the INR too, so it gains nothing here.
-Clarithromycin: also for people who can't take penicillin, and one of the best-known warfarin interactions: it makes warfarin build up, and the INR can climb fast. # pearl: macrolides-and-warfarin
-In fact the BNF lists an interaction with warfarin for all three, and an infection can push the INR up on its own. That's why the practice checks the INR whichever antibiotic he takes. # ref: bnf-interactions-warfarin
+{abx != "amoxicillin":
+    The best answer: amoxicillin.
+}
+Amoxicillin is first choice for a chest infection like his, and he can take penicillin. # ref: nice-ng250
+Even so, the BNF lists an interaction with warfarin for many antibiotics, and an infection can push the INR up on its own. That's why the practice checks the INR whichever antibiotic he takes. # ref: bnf-interactions-warfarin
+Try another answer to see where it leads.
 His medicines as you left them, beside an expert's. # compare
 -> END

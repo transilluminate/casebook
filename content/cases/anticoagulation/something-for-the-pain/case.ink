@@ -195,11 +195,12 @@ The GP saw her that afternoon, and chose a short course of co-codamol at the low
 # stage: Debrief
 {
 - choice == "ibuprofen" or choice == "naproxen":
-    You chose {choice}, with omeprazole. It is the usual first choice for a strained back, which is what makes it the trap.
+    You chose {choice}, with omeprazole. It is the usual first choice for a strained back, which is what makes it the trap. An NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too.
+    The sources differ on how firm to be: the apixaban product information asks for care, and the BNF rates the interaction as severe. For her, at 78, on ramipril, with kidneys that are slowing, most prescribers would avoid it. Where you work may have its own guidance. # ref: smpc-apixaban
 - choice == "paracetamol":
-    You chose paracetamol on its own: safe with apixaban, but NICE advises against it alone for back pain.
+    You chose paracetamol on its own: safe with apixaban, but NICE advises against it alone for back pain{ask_tried:, and it had already barely touched hers|. She'd already tried it, which you'd have found out by asking}. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
 - choice == "cocodamol":
-    You chose co-codamol for a short time: the best answer here.
+    You chose co-codamol for a short time: the best answer.
     {
     - cc == "right":
         And you wrote it well: the lowest strength, as needed up to four times a day, for no more than a week.
@@ -217,15 +218,15 @@ The GP saw her that afternoon, and chose a short course of co-codamol at the low
         Codeine bungs most people up, so a stimulant laxative such as senna starts with it, not after the problem.
     }
 - else:
-    You asked a GP to see her: never the wrong answer when you're unsure. Here is what the GP was weighing.
+    You asked a GP to see her: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
 }
-The four drug answers, as an examiner would explain them:
-Ibuprofen or naproxen, even with omeprazole: an NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too. # ref: nice-ng59 # pearl: nsaid-plus-anticoagulant
-The sources differ on how firm to be: the apixaban product information asks for care, and the BNF rates the interaction as severe. For her, at 78, on ramipril, with kidneys that are slowing, most prescribers would avoid it. Where you work may have its own guidance. # ref: smpc-apixaban
-Paracetamol on its own: NICE advises against offering it alone for back pain{ask_tried:, and it had already barely touched hers|. She'd already tried it, which you'd have found out by asking}. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
-Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Start at the lowest strength in someone older who hasn't had codeine, with a laxative. Not risk-free: drowsiness, constipation and falls, and anyone on an anticoagulant who knocks their head should be considered for a scan. # ref: nice-ng59 # ref: nice-ng232
+{choice != "cocodamol":
+    The best answer: co-codamol for a short time, at the lowest strength, with a laxative.
+}
+Co-codamol is NICE's fallback for back pain when an NSAID isn't suitable, and for her, on apixaban, it isn't. Not risk-free: drowsiness, constipation and falls, and anyone on an anticoagulant who knocks their head should be considered for a scan. # ref: nice-ng59 # ref: nice-ng232 # pearl: nsaid-plus-anticoagulant
 {not ask_flags:
     You didn't check for red flags. At 78 and on apixaban, a heavy lift can crack a thinning spine, and rarely there's a bleed. It was a strain this time; ask every time.
 }
+Try another answer to see where it leads.
 Her medicines as you left them, beside an expert's. # compare
 -> END

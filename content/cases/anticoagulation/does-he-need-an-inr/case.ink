@@ -60,19 +60,20 @@ The diagram above the desk: the chain that ends in a clot, and the drugs that sl
 
 === debrief ===
 # stage: Debrief
+Where heparin works: # visual: coag-cascade heparin
 {
 - answer == "inr":
-    You suggested an INR.
+    You suggested an INR. It measures the part of the chain warfarin slows, not heparin. A normal result said nothing, and made his daughter think the injections weren't working.
 - answer == "antixa":
-    You suggested an anti-Xa level.
+    You suggested an anti-Xa level: a specialist test for special cases, such as very low or high body weight, poor kidney function and some pregnancies. Not for a routine check after a hip replacement.
 - answer == "none":
-    You suggested no blood test, and a check of his technique and the signs of bleeding.
+    You suggested no blood test, and a check of his technique and the signs of bleeding: the best answer.
 - else:
     You passed the call to Kemi: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
 }
-Where heparin works: # visual: coag-cascade heparin
-The three answers, as an examiner would explain them:
-An INR: it measures the part of the chain warfarin slows, not heparin. A normal result says nothing, and can make people think the injections aren't working.
-An anti-Xa level: a specialist test for special cases, such as very low or high body weight, poor kidney function and some pregnancies. Not for a routine check after a hip replacement.
-No blood test, with his technique and the signs of bleeding: the best answer. Getting the injections in, and spotting bleeding, matter more. # ref: nice-ng158 # pearl: heparin-no-routine-levels
+{answer != "none":
+    The best answer: no blood test; check his injection technique and the signs of bleeding.
+}
+At usual doses, low molecular weight heparin needs no routine level. Getting the injections in, and spotting bleeding, matter more. # ref: nice-ng158 # pearl: heparin-no-routine-levels
+Try another answer to see where it leads.
 -> END
