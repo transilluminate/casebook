@@ -1,5 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Core: a patient on warfarin needs an antibiotic. Look up the interaction, choose, and plan the INR. Written by Claude for the clinical lead.
+# Core: a patient on warfarin needs an antibiotic. One decision: which one. Look up the interaction, then choose. Written by Claude for the clinical lead.
 id: just-a-chest-infection
 title: Just a chest infection
 tier: core

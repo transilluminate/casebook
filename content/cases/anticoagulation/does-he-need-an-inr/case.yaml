@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Foundation 3 of 3 on the advice line: low molecular weight heparin needs no routine level, and the INR doesn't measure it. Written by Claude for the clinical lead.
+id: does-he-need-an-inr
+title: "The advice line: does he need an INR?"
+tier: foundation
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2, LO5]
+competencies: [RPS-2, RPS-4]
+refs: [nice-ng158]
+est_minutes: 4
+speakers:
+  kemi: Kemi, anticoagulation nurse specialist
+  district-nurse: District nurse

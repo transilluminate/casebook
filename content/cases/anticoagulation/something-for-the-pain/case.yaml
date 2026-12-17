@@ -1,5 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Core: a patient on apixaban needs pain relief for something else. Look up the interaction, then choose. Written by Claude for the clinical lead.
+# Core: a patient on apixaban needs pain relief for something else. One decision: the painkiller. Look up the interaction, choose, then write it. Written by Claude for the clinical lead.
 id: something-for-the-pain
 title: Something for the pain
 tier: core
@@ -9,8 +9,8 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO8]
 competencies: [RPS-2, RPS-3, RPS-4]
-refs: [bnf-co-codamol, bnf-interactions-apixaban, nice-ng59, nice-ng196, smpc-apixaban, nice-ng232, cks-palliative-constipation]
-est_minutes: 12
+refs: [bnf-co-codamol, bnf-interactions-apixaban, nice-ng59, smpc-apixaban, nice-ng232, cks-palliative-constipation]
+est_minutes: 10
 speakers:
   patient: Mrs Fenwick
 patient:
@@ -34,10 +34,7 @@ plan:
   - drug: Apixaban
     do: keep
     why: Her stroke risk hasn't changed because her back hurts. Keep it going, and build the pain relief around it.
-  - drug: Aspirin
-    do: stop
-    why: 'Bought from a shop "for her heart". On top of apixaban it adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Tell her GP.'
-  - drug: Co-codamol 8/500 tablets
+  - drug: Co-codamol 8mg/500mg tablets
     do: start
     dose: one or two tablets up to four times a day for up to a week
     why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback. The lowest strength first, because she is 78 and has never taken codeine. It can go up if needed. It contains paracetamol, so she stops her own.

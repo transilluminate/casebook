@@ -1,12 +1,10 @@
 // UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-// Core: Mrs Fenwick (from the advice line) is on apixaban and has hurt her back. You're prescribing for the back,
-// not the anticoagulant, which is how most prescribers will meet one. Look it up, then a single best answer.
+// Core: Mrs Fenwick is on apixaban and has hurt her back. You're prescribing for the back, not the anticoagulant,
+// which is how most prescribers will meet one. One decision: the painkiller. Look it up, choose, then write it.
 
 VAR tier = "core"         // set by the player from ?tier=
 VAR tier_level = 2        // set by the player: 1, 2 or 3
 
-VAR found_aspirin = false // only if the learner asks about medicines from a shop
-VAR stopped_aspirin = false
 VAR choice = ""           // ibuprofen | naproxen | paracetamol | cocodamol | refer
 VAR cc = ""               // the co-codamol pad: right | strong | long | not-quite
 VAR lax = ""              // senna | if-needed | none
@@ -30,7 +28,7 @@ Her GP record lists her medicines. # medicines
 + {not ask_shop} [Ask what else she takes, including anything from a shop] -> ask_shop
 + {not ask_flags} [Check for red flags] -> ask_flags
 + {not ask_bloods} [Look at her recent bloods] -> ask_bloods
-* [Decide what to offer] -> aspirin
+* [Decide what to offer] -> lookup
 
 === ask_tried ===
 # speaker: patient
@@ -39,9 +37,7 @@ Her GP record lists her medicines. # medicines
 
 === ask_shop ===
 # speaker: patient
-“Only my little aspirin, from the supermarket. My sister takes one for her heart, so I thought I would too.”
-~ found_aspirin = true
-She has taken it every day for about a year. It isn't on her GP record. # found: Aspirin, 75 mg once a day
+“Nothing now. They stopped my little aspirin at my blood pressure review.”
 -> ask
 
 === ask_flags ===
@@ -55,21 +51,8 @@ Her bloods from last month. # report: bloods
 Her kidneys are a little below par. That matters for NSAIDs, which can strain them, more than for most painkillers.
 -> ask
 
-=== aspirin ===
-# stage: Decision
-{found_aspirin:
-    First, the aspirin.
-- else:
-    -> lookup
-}
-* [Advise her to stop the aspirin, and let her GP know]
-    ~ stopped_aspirin = true
-    On top of apixaban, aspirin adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. She's happy to stop: it was her sister's idea anyway. # stop: aspirin # ref: nice-ng196
-    -> lookup
-* [Leave it: it's a small dose, and her choice]
-    -> lookup
-
 === lookup ===
+# stage: Decision
 Before you choose, look up apixaban's interactions in the BNF. # ref: bnf-interactions-apixaban
 What do you offer for her back? One answer is best.
 * [Ibuprofen, with omeprazole to protect her stomach]
@@ -166,9 +149,6 @@ You ask the duty GP to see her this afternoon, and explain why: she's on apixaba
 === outcome_bleed ===
 Mrs Fenwick was admitted on Saturday with black, tarry stools. # report: bloods-later
 A camera test found a bleeding stomach ulcer: the blood she digested is why her urea climbed. She was short of breath and dizzy when she stood, and needed a blood transfusion.
-{not stopped_aspirin:
-    She had been taking her shop aspirin all along, too.
-}
 Her apixaban is paused while the ulcer heals, and her stroke protection with it. # outcome: harm
 -> debrief
 
@@ -195,14 +175,10 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
     By day four she was badly bunged up, and felt faint straining on the toilet.
 }
 {
-- stopped_aspirin and cc == "right" and lax == "senna" and safety_net_harmful == 0:
-    The aspirin is gone, and her GP has noted why. # outcome: good
-- stopped_aspirin:
-    The aspirin is gone, and her GP has noted why. # outcome: partial
-- found_aspirin:
-    The aspirin is still in her handbag. Her bleeding risk is higher than it needs to be, every day. # outcome: partial
+- cc == "right" and lax == "senna" and safety_net_harmful == 0:
+    Nothing she didn't need, and nothing that hurt her. # outcome: good
 - else:
-    At her next review, the practice nurse finds aspirin in her handbag. Nobody had asked about the shop. # outcome: partial
+    No lasting harm, but it could have gone more smoothly. # outcome: partial
 }
 -> debrief
 
@@ -212,7 +188,7 @@ Because she's on apixaban, A&E scanned her head. It was clear, and she went home
 -> debrief
 
 === outcome_referred ===
-The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {found_aspirin: agreed the aspirin should go|found the shop aspirin while she was at it}. # outcome: referred
+The GP saw her that afternoon, and chose a short course of co-codamol at the lowest strength, with senna. Her back settled within a fortnight. # outcome: referred
 -> debrief
 
 === debrief ===
@@ -248,11 +224,6 @@ Ibuprofen or naproxen, even with omeprazole: an NSAID with apixaban raises the r
 The sources differ on how firm to be: the apixaban product information asks for care, and the BNF rates the interaction as severe. For her, at 78, on ramipril, with kidneys that are slowing, most prescribers would avoid it. Where you work may have its own guidance. # ref: smpc-apixaban
 Paracetamol on its own: NICE advises against offering it alone for back pain{ask_tried:, and it had already barely touched hers|. She'd already tried it, which you'd have found out by asking}. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
 Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Start at the lowest strength in someone older who hasn't had codeine, with a laxative. Not risk-free: drowsiness, constipation and falls, and anyone on an anticoagulant who knocks their head should be considered for a scan. # ref: nice-ng59 # ref: nice-ng232
-{found_aspirin:
-    And the aspirin you found: on top of apixaban it adds to her bleeding risk, with no reason to take it. # pearl: ask-about-the-shop
-- else:
-    And the aspirin nobody found: she'd been buying it for a year. Always ask about the shop. # pearl: ask-about-the-shop
-}
 {not ask_flags:
     You didn't check for red flags. At 78 and on apixaban, a heavy lift can crack a thinning spine, and rarely there's a bleed. It was a strain this time; ask every time.
 }

@@ -1,9 +1,13 @@
 # UNREVIEWED DRAFT pathway: anticoagulation, for independent prescribers.
 # URL once published: /casebook/v1/prescribing/anticoagulation/
 title: Anticoagulation
-summary: Where anticoagulants act and which test tells you what, then the gotchas when you prescribe something else for a patient on one.
+summary: Where anticoagulants act and which test tells you what, then the gotchas when you prescribe something else for a patient on one. One decision per case.
 status: draft
 cases:
-  - clot-lab
+  - day-two
+  - a-normal-inr
+  - does-he-need-an-inr
+  - only-my-little-aspirin
   - something-for-the-pain
   - just-a-chest-infection
+  - no-penicillin-this-time
