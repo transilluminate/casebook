@@ -435,7 +435,7 @@ test('searching for the medicine: matches as you type, and no path for one the c
   await box.fill('bleach');
   await matches.getByRole('option', { name: 'Bleach' }).click();
   await expect(pad.locator('.rx__off-piste')).toHaveText(
-    'No path for Bleach in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on.',
+    'No path for Bleach in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on (hint: this case has a path for White vinegar, Descaler tablets or Washing-up liquid).',
   );
   await expect(pad.getByRole('group', { name: 'Dose' })).toHaveAttribute('disabled');
   await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');

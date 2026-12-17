@@ -35,6 +35,28 @@ export function optionsFor(p: Prescription, key: RxField, drug: string | undefin
   return key === 'drug' ? options : options.map((o) => inForm(o, formNoun(listed), formNoun(drug)));
 }
 
+/**
+ * The medicines a pad has paths for, without their strengths ("Co-codamol 30mg/500mg tablets" → "Co-codamol"), for a
+ * hint when a search lands off the pad: it names the medicine, and leaves finding the strength to the learner.
+ */
+export function padMedicines(p: Prescription): string[] {
+  const names = optionsFor(p, 'drug', undefined).map((o) => {
+    const words = o.split(' ');
+    const at = words.findIndex((w) => /\d/.test(w));
+    return (at > 0 ? words.slice(0, at) : words).join(' ');
+  });
+  return [...new Set(names)];
+}
+
+/** "Choose another to carry on", with that hint. */
+export function offPisteHint(p: Prescription): string {
+  const names = padMedicines(p);
+  if (names.length === 0) return 'Choose another to carry on.';
+  if (names.length === 1) return `Choose another to carry on (hint: you wanted ${names[0]}).`;
+  const list = `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
+  return `Choose another to carry on (hint: this case has a path for ${list}).`;
+}
+
 /** What was written, as the pad lists it: the listed medicine, and its options' own words. */
 function asListed(p: Prescription, w: Written): Written {
   const listed = listedAs(p, w.drug);

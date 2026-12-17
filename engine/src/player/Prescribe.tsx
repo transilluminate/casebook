@@ -11,7 +11,7 @@ import { BookOpen, ChevronDown, PenLine, Send, Signpost, Trash2 } from 'lucide-p
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { search as searchNames } from './formulary.ts';
-import { listedAs, missing, optionsFor, type Written } from './prescription.ts';
+import { listedAs, missing, offPisteHint, optionsFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
 import { motionReduced } from '../settings.ts';
 
@@ -118,6 +118,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 path={file.formulary}
                 chosen={shown.drug}
                 offPiste={offPiste}
+                hint={offPisteHint(pad)}
                 disabled={!live || held !== null}
                 onChoose={(name) => {
                   const onPad = listedAs(pad, name) !== undefined;
@@ -227,12 +228,15 @@ function MedicineSearch({
   path,
   chosen,
   offPiste,
+  hint: carryOn,
   disabled,
   onChoose,
 }: {
   path: string;
   chosen: string | undefined;
   offPiste: string | null;
+  /** What to do next, with a hint at the medicine the case has a path for. */
+  hint: string;
   disabled: boolean;
   onChoose: (name: string) => void;
 }) {
@@ -319,8 +323,8 @@ function MedicineSearch({
           <p class="rx__off-piste">
             <Signpost size={16} aria-hidden="true" />
             <span>
-              <strong>No path for {offPiste} in this case.</strong> It may be right or wrong: talk it over with your tutor. Choose
-              another to carry on.
+              <strong>No path for {offPiste} in this case.</strong> It may be right or wrong: talk it over with your tutor.{' '}
+              {carryOn}
             </span>
           </p>
         )}

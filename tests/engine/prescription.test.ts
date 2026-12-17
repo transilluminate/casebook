@@ -6,6 +6,7 @@ import {
   doseText,
   listedAs,
   missing,
+  offPisteHint,
   optionsFor,
   outcomeOf,
   sameDose,
@@ -163,5 +164,16 @@ describe('signing the pad in a story', () => {
     expect(apixaban).toMatchObject({ dose: '5 mg once a day', was: '5 mg twice a day', status: 'changed', changedIn: 1 });
     g.undo();
     expect(deriveRail(g.passages, g.file.medicines).medicines[0]!.status).toBe('record');
+  });
+});
+
+describe('a search that lands off the pad', () => {
+  it('hints at the medicine the case has a path for, without its strength', () => {
+    const one = {
+      ...PAD,
+      fields: [{ key: 'drug' as const, options: ['Co-codamol 8mg/500mg tablets', 'Co-codamol 30mg/500mg tablets'] }],
+    };
+    expect(offPisteHint(one)).toBe('Choose another to carry on (hint: you wanted Co-codamol).');
+    expect(offPisteHint(PAD)).toBe('Choose another to carry on (hint: this case has a path for Apixaban or Warfarin).');
   });
 });
