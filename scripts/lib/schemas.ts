@@ -148,7 +148,7 @@ export const caseSchema = z
     reviewer: z.string().min(1).nullable(),
     reviewed_on: isoDate.nullable(),
     review_interval_months: z.int().min(1).max(36).default(12),
-    /** Module learning outcomes, e.g. V300-LO3. */
+    /** Module learning outcomes, e.g. LO3. Free text: module codes change when courses are renamed. */
     outcomes: z.array(z.string()).default([]),
     /** RPS competency framework ids, e.g. RPS-1. */
     competencies: z.array(z.string()).default([]),
