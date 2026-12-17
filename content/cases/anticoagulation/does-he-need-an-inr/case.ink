@@ -60,8 +60,7 @@ The diagram above the desk: the chain that ends in a clot, and the drugs that sl
 
 === debrief ===
 # stage: Debrief
-Where heparin works: # visual: coag-cascade heparin
-And what the INR measures: # visual: coag-cascade inr
+Where heparin works, and what the INR measures: # visual: coag-cascade heparin
 {
 - answer == "inr":
     You suggested an INR. It measures the part of the chain warfarin slows, not heparin. A normal result said nothing, and made his daughter think the injections weren't working.
