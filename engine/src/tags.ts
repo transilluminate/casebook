@@ -172,7 +172,8 @@ export const TAGS = {
   outcome: {
     arg: { kind: 'enum', values: OUTCOMES },
     placement: 'any',
-    description: 'Marks an ending and its type.',
+    description:
+      'Marks an ending and its type. good: the right thing, done well. partial: it helped, but less than ideal (the right idea, incomplete, or the real problem missed), and no harm done. harm: worse off because of what was done, including ignoring a known risk such as a listed allergy. referred: handed on to the right person, which is never the wrong answer.',
     example: '# outcome: referred',
   },
   ref: {

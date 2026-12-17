@@ -57,7 +57,7 @@ You find a pen that works, eventually. # prescribe: descale
 The ward smells faintly of chips. The machine works for one cup, then not at all. Estates are now involved anyway, and would like a word about the vinegar. They swab the drip tray while they are here. # report: drip-tray
 The scale is already on its way back. # visual: limescale neglected
 Vinegar was on its allergy list, as it happens.
-# outcome: partial
+# outcome: harm
 -> debrief
 
 === tablets ===
