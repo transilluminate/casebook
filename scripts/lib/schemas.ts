@@ -411,6 +411,8 @@ export const visualSchema = z.discriminatedUnion('kind', [
         show: z.array(id).optional(),
         /** Drug name → the arrow(s) it blocks, e.g. Warfarin: "vit-k -> factors". Only for this step. */
         block: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
+        /** As block:, but each starts off: a comparison the learner turns on, e.g. Warfarin beside Apixaban. */
+        compare: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
         /** Nodes to draw attention to at this step. */
         focus: z.array(id).optional(),
         /**

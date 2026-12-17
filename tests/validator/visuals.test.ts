@@ -42,7 +42,7 @@ describe('resolveVisual: pathways', () => {
       ],
       [['a', 'b', 'c', 'd'], []],
     ]);
-    expect(steps[2]!.blocks).toEqual([{ drug: 'Warfarin', from: 'a', to: 'b' }]);
+    expect(steps[2]!.blocks).toEqual([{ drug: 'Warfarin', from: 'a', to: 'b', compare: false }]);
   });
 
   it('says when an arrow, step or block names something that is not there', () => {
@@ -67,6 +67,19 @@ describe('resolveVisual: pathways', () => {
     expect(problems.map((p) => p.message)).toEqual(['step "start": "INR" measures c, not shown yet at this step']);
     const steps = visual.kind === 'pathway' ? visual.steps : [];
     expect(steps[1]!.measures).toEqual([{ label: 'INR', nodes: ['a', 'b'] }]);
+  });
+
+  it('adds a comparison that starts off, and refuses a drug under both block: and compare:', () => {
+    const { visual, problems } = pathway({
+      steps: { s: { caption: 'S', block: { Apixaban: 'b -> c' }, compare: { Warfarin: 'a -> b' } } },
+    });
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'pathway' && visual.steps[0]!.blocks).toEqual([
+      { drug: 'Apixaban', from: 'b', to: 'c', compare: false },
+      { drug: 'Warfarin', from: 'a', to: 'b', compare: true },
+    ]);
+    const both = pathway({ steps: { s: { caption: 'S', block: { Warfarin: 'a -> b' }, compare: { Warfarin: 'a -> b' } } } });
+    expect(both.problems.map((p) => p.message)).toEqual(['step "s": Warfarin is under both block: and compare:']);
   });
 
   it('refuses arrows that loop back', () => {

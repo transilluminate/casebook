@@ -136,7 +136,8 @@ export interface PathwayStep {
   visible: string[];
   /** Nodes added at this step: these animate in. */
   added: string[];
-  blocks: { drug: string; from: string; to: string }[];
+  /** `compare`: drawn only once the learner turns it on, e.g. warfarin beside apixaban. */
+  blocks: { drug: string; from: string; to: string; compare: boolean }[];
   focus: string[];
   /** Tests bracketed beside the nodes they read, e.g. "INR (made for warfarin)" over vitamin K to the factors. */
   measures: { label: string; nodes: string[] }[];

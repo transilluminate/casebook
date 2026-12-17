@@ -129,7 +129,9 @@ export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>):
 
 function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep }) {
   const drugs = [...new Set(step.blocks.map((b) => b.drug))];
-  const [off, setOff] = useState<Set<string>>(new Set());
+  /** A comparison starts off; the learner turns it on. */
+  const compared = new Set(step.blocks.filter((b) => b.compare).map((b) => b.drug));
+  const [off, setOff] = useState<Set<string>>(() => new Set(compared));
   const arrow = useId();
   const { boxes, width, height } = layoutPathway(pathway);
   const visible = new Set(step.visible);
@@ -244,7 +246,7 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
                 setOff(next);
               }}
             >
-              {d}: {off.has(d) ? 'off' : 'on'}
+              {compared.has(d) ? `Compare ${d}` : d}: {off.has(d) ? 'off' : 'on'}
             </button>
           ))}
         </p>

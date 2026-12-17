@@ -64,7 +64,18 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     const adding = i === 0 && !s.show ? [...nodeIds] : (s.show ?? []);
     const added = adding.filter((n) => !visible.includes(n));
     visible = [...visible, ...added];
-    const blocks = Object.entries(s.block ?? {}).flatMap(([drug, which]) =>
+    for (const drug of Object.keys(s.compare ?? {}).filter((d) => s.block?.[d])) {
+      problems.push({
+        message: `step "${id}": ${drug} is under both block: and compare:`,
+        fix: 'block: starts on, compare: starts off; keep it under one',
+        near: drug,
+      });
+    }
+    const entries = [
+      ...Object.entries(s.block ?? {}).map(([drug, which]) => ({ drug, which, compare: false })),
+      ...Object.entries(s.compare ?? {}).map(([drug, which]) => ({ drug, which, compare: true })),
+    ];
+    const blocks = entries.flatMap(({ drug, which, compare }) =>
       (Array.isArray(which) ? which : [which]).map((w) => {
         const e = parseEdge(w);
         if (!edgeKeys.has(edgeKey(e))) {
@@ -74,7 +85,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
             near: drug,
           });
         }
-        return { drug, from: e.from, to: e.to };
+        return { drug, from: e.from, to: e.to, compare };
       }),
     );
     const measures = Object.entries(s.measure ?? {}).map(([label, nodes]) => {
