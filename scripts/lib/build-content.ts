@@ -86,6 +86,10 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: p.meta.summary,
       status: p.meta.status,
       cases: listed.map(entry),
+      takeaways: p.meta.takeaways.map((t) => ({
+        text: t.text,
+        refs: t.refs.flatMap((r) => (content.refs[r] ? [{ title: content.refs[r].title, url: content.refs[r].url }] : [])),
+      })),
     });
   }
 
@@ -101,6 +105,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       title: 'All cases (drafts preview)',
       summary: 'Every case in the repo, whatever its status, and a gallery of every visual. Only with pnpm dev --drafts.',
       status: 'draft',
+      takeaways: [],
       cases: [
         ...all.map(entry),
         ...(gallery

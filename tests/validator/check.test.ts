@@ -439,6 +439,19 @@ describe('pnpm check', () => {
     expect(play(file, ['calc:55'])).toContain('Your answer: 55 mL/min. That matches.');
   });
 
+  it('checks a pathway’s takeaways: known references, one line each, and not too many', () => {
+    const s = sandbox();
+    const many = Array.from({ length: 8 }, (_, i) => `  - text: Rule ${i + 1}.\n`).join('');
+    s.write(
+      'pathways/demo/try.yaml',
+      `title: Try\nsummary: To try.\nstatus: draft\ncases:\n  - decaf\ntakeaways:\n  - text: ${'Long. '.repeat(30)}\n    refs: [no-such-ref]\n${many}`,
+    );
+    const p = s.check();
+    expect(p.errors.find((e) => e.code === 'missing-ref')).toMatchObject({ file: 'pathways/demo/try.yaml', line: 7 });
+    expect(p.warnings.find((w) => w.code === 'takeaway-long')).toMatchObject({ line: 7 });
+    expect(p.warnings.find((w) => w.code === 'takeaways-many')).toMatchObject({ line: 6 });
+  });
+
   it('rejects a review pathway that lists a draft, since a review pathway deploys', () => {
     const s = sandbox();
     s.write('pathways/demo/try.yaml', 'title: Try\nsummary: To try.\nstatus: review\ncases:\n  - decaf\n');

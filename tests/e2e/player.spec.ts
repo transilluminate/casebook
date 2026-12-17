@@ -85,6 +85,46 @@ test('in a pathway of several: which case of how many, a list of them ticked off
   );
 });
 
+test('a pathway’s takeaways: in its list of cases, and after the ending of its last case', async ({ page }) => {
+  const takeaways = [
+    {
+      text: 'Read the sign before you press the button.',
+      refs: [{ title: 'The machine’s manual', url: 'https://example.org/' }],
+    },
+    { text: 'Report a fault through the proper channel.', refs: [] },
+  ];
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.push({ ...manifest.cases[0], id: 'decaf', title: 'Decaf' });
+    await route.fulfill({ json: { ...manifest, takeaways } });
+  });
+  await page.route('**/cases/decaf.json', async (route) => {
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
+  });
+  await open(page);
+  await page.getByRole('button', { name: 'Case 1 of 2' }).click();
+  const list = page.getByRole('dialog', { name: 'Hello, Casebook' });
+  await expect(list.getByRole('heading', { name: 'Key takeaways' })).toBeVisible();
+  await expect(list.locator('.takeaways__text')).toHaveText(takeaways.map((t) => t.text));
+  await expect(list.getByRole('link', { name: /The machine’s manual/ })).toHaveAttribute('href', 'https://example.org/');
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+
+  // Not at the end of the first case: there is another to come.
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await expect(page.locator('.now .takeaways')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Next case: Decaf' }).click();
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  const end = page.getByRole('region', { name: 'Key takeaways: Hello, Casebook' });
+  await expect(end.getByRole('heading', { level: 2 })).toHaveText('Key takeaways: Hello, Casebook');
+  await expect(end.locator('.takeaways__text')).toHaveText(takeaways.map((t) => t.text));
+  await expectNoAxeViolations(page);
+});
+
 test('?scope=case keeps to the one case, and an ending offers no next one', async ({ page }) => {
   await page.route('**/v1/demo/hello/manifest.json', async (route) => {
     const manifest = await (await route.fetch()).json();

@@ -6,7 +6,8 @@ import { Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookText, Sliders
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { DMD_CREDIT, Footer } from '../Footer.tsx';
-import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest } from '../manifest.ts';
+import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest, type Takeaway } from '../manifest.ts';
+import { Takeaways } from './Takeaways.tsx';
 import { BASE, framed, getJson } from '../route.ts';
 import { updateSettings, useSettings } from '../settings.ts';
 import { load, loadList, save } from '../storage.ts';
@@ -48,6 +49,7 @@ interface InPathway {
   title: string;
   cases: ManifestCase[];
   at: number;
+  takeaways: Takeaway[];
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -115,7 +117,9 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   if (caseFile && selected) {
     const version = caseFile.versions.find((v) => v.id === p.version) ?? caseFile.versions[0];
     const at = manifest!.cases.indexOf(selected);
-    const inPathway = manifest!.cases.length > 1 ? { title: manifest!.title, cases: manifest!.cases, at } : null;
+    const takeaways = manifest!.takeaways ?? [];
+    const inPathway =
+      manifest!.cases.length > 1 || takeaways.length ? { title: manifest!.title, cases: manifest!.cases, at, takeaways } : null;
     return (
       <CasePlayer
         key={caseFile.id}
@@ -420,7 +424,7 @@ function CasePlayer({
           </p>
         )}
         <div class="tools">
-          {pathway && (
+          {pathway && pathway.cases.length > 1 && (
             <button
               type="button"
               class="tool tool--cases"
@@ -512,6 +516,12 @@ function CasePlayer({
               onOpenMap={() => setPanel('map')}
               previous={previous && { title: previous.title, href: caseHref(previous.id) }}
               next={next && { title: next.title, href: caseHref(next.id) }}
+              takeaways={
+                // At the end of the pathway's last case: the unit's rules to remember.
+                pathway && !next && pathway.takeaways.length ? (
+                  <Takeaways heading={`Key takeaways: ${pathway.title}`} items={pathway.takeaways} />
+                ) : null
+              }
             />
           </article>
           <Footer credit={medicines === 'search' && hasSearch(file) ? DMD_CREDIT : undefined} />
@@ -566,7 +576,7 @@ function CasePlayer({
             medicines,
             search: hasSearch(file),
             versions: file.versions,
-            pathway: inPathway && { title: inPathway.title, count: inPathway.cases.length },
+            pathway: inPathway && inPathway.cases.length > 1 ? { title: inPathway.title, count: inPathway.cases.length } : null,
             alone: scope === 'case',
           }}
         />
@@ -611,6 +621,7 @@ function CaseList({ pathway }: { pathway: InPathway }) {
           );
         })}
       </ol>
+      <Takeaways items={pathway.takeaways} />
     </>
   );
 }

@@ -6,3 +6,7 @@ status: draft            # draft (local only) | review (deployed by link, for pe
 cases:                   # in play order; tiers come from each case.yaml
   - example-case
 peer_review: []          # e.g. - { by: AB, on: 2027-01-10, note: tried all seven } (initials or a role, never a name)
+takeaways:               # the unit's rules to remember, one line each (5–7): shown at the end of the last case
+                         # and in the list of cases
+  - text: Check what the patient takes already before you add anything.
+    refs: [rps-prescribing-framework]   # optional, ids from content/refs.yaml

@@ -1115,6 +1115,42 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       });
     }
     const lines = read(file).split('\n');
+    meta.takeaways.forEach((t, i) => {
+      // The line of the i-th "- text:" under takeaways:, near enough to find it.
+      const start = lines.findIndex((l) => /^takeaways:/.test(l));
+      const items = start < 0 ? [] : lines.map((l, n) => (n > start && /^\s*- /.test(l) ? n + 1 : 0)).filter(Boolean);
+      const line = items[i];
+      for (const r of t.refs) {
+        if (!refs[r]) {
+          problems.error({
+            code: 'missing-ref',
+            file,
+            line,
+            message: `takeaway ${i + 1} cites "${r}", which is not in content/refs.yaml`,
+            fix: `add "${r}" to content/refs.yaml with its title, url and last_checked date, or fix the spelling`,
+            example: EXAMPLES.refs,
+          });
+        } else if (meta.status === 'published') citedByPublished.add(r);
+      }
+      if (t.text.length > 140) {
+        problems.warn({
+          code: 'takeaway-long',
+          file,
+          line,
+          message: `takeaway ${i + 1} runs to ${t.text.length} characters: a takeaway is one line to remember`,
+          fix: 'cut it to one rule, under about 100 characters; the reason belongs in the case',
+        });
+      }
+    });
+    if (meta.takeaways.length > 7) {
+      problems.warn({
+        code: 'takeaways-many',
+        file,
+        line: lines.findIndex((l) => /^takeaways:/.test(l)) + 1,
+        message: `${meta.takeaways.length} takeaways: more than 7 is hard to remember`,
+        fix: 'keep the 5–7 that matter most',
+      });
+    }
     const lineOf = (caseId: string) => {
       const i = lines.findIndex((l) => new RegExp(`(^|[\\s\\[,-])${caseId}([\\s\\],]|$)`).test(l));
       return i === -1 ? undefined : i + 1;

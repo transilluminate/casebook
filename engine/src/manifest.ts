@@ -20,8 +20,15 @@ export interface PathwayManifest {
   summary: string;
   status: CaseStatus;
   cases: ManifestCase[];
+  /** The unit's rules to remember, one line each, with their references: from the pathway's takeaways. */
+  takeaways: Takeaway[];
   /** Old case id → current case id, so old links keep working. */
   aliases: Record<string, string>;
+}
+
+export interface Takeaway {
+  text: string;
+  refs: Ref[];
 }
 
 export interface CaseFile {

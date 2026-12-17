@@ -22,6 +22,18 @@ describe('build gate', () => {
     expect([...files.values()].join()).not.toContain('DRAFT-CANARY');
   });
 
+  it('gives the pathway manifest its takeaways, with their references written out', () => {
+    const s = sandbox();
+    s.write(
+      'pathways/demo/hello.yaml',
+      s.read('pathways/demo/hello.yaml') + 'takeaways:\n  - text: Read the sign first.\n    refs: [rps-prescribing-framework]\n',
+    );
+    const manifest = JSON.parse(build(s.root, '2027-01-01').files.get('v1/demo/hello/manifest.json')!);
+    expect(manifest.takeaways).toEqual([
+      { text: 'Read the sign first.', refs: [{ title: expect.any(String), url: expect.stringMatching(/^https:/) }] },
+    ]);
+  });
+
   it('withholds a case whose review has lapsed, leaving a placeholder entry', () => {
     const { files } = build(sandbox().root, '2028-01-01');
     expect(files.has('cases/coffee-machine.json')).toBe(false);

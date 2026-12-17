@@ -4,7 +4,7 @@
  * downwards, under a heading that stays put, to show the scene that choice was made in.
  */
 import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
-import { Fragment, type Ref } from 'preact';
+import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import type { Written } from './prescription.ts';
@@ -24,6 +24,8 @@ interface Props {
   /** The pathway's cases either side of this one, when the learner can move between them. */
   previous?: { title: string; href: string } | undefined;
   next?: { title: string; href: string } | undefined;
+  /** After the ending row, at the end of a pathway's last case. */
+  takeaways?: ComponentChildren;
 }
 
 export function Transcript({
@@ -39,6 +41,7 @@ export function Transcript({
   onOpenMap,
   previous,
   next,
+  takeaways,
 }: Props) {
   const { passages, visibleChoices: choices, ended, canRewind } = game;
   /** Each passage is drawn with the drug chart as it stood then, worked out only if a line asks for it. */
@@ -124,6 +127,7 @@ export function Transcript({
             )}
           </p>
         )}
+        {ended && takeaways}
       </div>
     </>
   );
