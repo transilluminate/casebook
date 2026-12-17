@@ -23,25 +23,33 @@ steps:
     caption: Those factors drive a chain that ends in a clot. Each step needs the one before it.
     show: [xa, thrombin, clot]
   warfarin:
-    caption: Warfarin works upstream. It stops vitamin K being recycled, so the liver makes fewer working factors. That takes days, and every later step slows.
+    caption: Warfarin works upstream. It stops vitamin K being recycled, so the liver makes fewer working factors. That takes days, and every later step slows. The INR was made to measure exactly this.
     block:
       Warfarin: vit-k -> liver
     focus: [vit-k]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
   doac:
-    caption: Apixaban, edoxaban and rivaroxaban work downstream. They block factor Xa directly, within hours.
+    caption: Apixaban, edoxaban and rivaroxaban work downstream. They block factor Xa directly, within hours. The INR was made for warfarin, further up, so it can't reliably show what they're doing. Compare where warfarin works.
     block:
       Apixaban: xa -> thrombin
+    compare:
+      Warfarin: vit-k -> liver
     focus: [xa]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
   dabigatran:
     caption: Dabigatran blocks the last step, thrombin, directly.
     block:
       Dabigatran: thrombin -> clot
     focus: [thrombin]
   heparin:
-    caption: Heparin needs a helper. It switches on antithrombin, the body's own brake, which then mops up factor Xa (and, for unfractionated heparin, thrombin too). It works within hours.
+    caption: Heparin needs a helper. It switches on antithrombin, the body's own brake, which then mops up factor Xa (and, for unfractionated heparin, thrombin too). It works within hours. The INR was made for warfarin, further up, so it doesn't measure heparin. Compare where warfarin works.
     block:
       Heparin: xa -> thrombin
+    compare:
+      Warfarin: vit-k -> liver
     focus: [xa]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
   inr:
     caption: The INR measures how quickly blood clots using the factors the liver makes. It was built for warfarin, which cuts exactly those. It does not reliably show what a DOAC or heparin is doing, so a normal INR on apixaban means nothing either way.
     focus: [factors]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }

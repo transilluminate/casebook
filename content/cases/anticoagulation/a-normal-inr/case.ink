@@ -66,8 +66,7 @@ Kemi is back. The fourth-floor machine was a myth. # quip
 
 === debrief ===
 # stage: Debrief
-Where apixaban works: # visual: coag-cascade doac
-And what the INR measures: # visual: coag-cascade inr
+Where apixaban works, and what the INR measures: # visual: coag-cascade doac
 {
 - answer == "increase":
     You suggested increasing her dose: chasing a number that doesn't apply. A higher dose than she needs raised her bleeding risk for no gain.

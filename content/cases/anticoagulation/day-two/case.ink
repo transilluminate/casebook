@@ -75,7 +75,7 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 
 === debrief ===
 # stage: Debrief
-Where warfarin works: # visual: coag-cascade warfarin
+Where warfarin works, and what the INR measures: # visual: coag-cascade warfarin
 Most of the clotting factors already in his blood last for days. So the INR can start to creep up after a day or two, but the full effect takes several days.
 {
 - answer == "double":
