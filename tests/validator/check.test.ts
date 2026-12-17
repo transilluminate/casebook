@@ -129,6 +129,16 @@ describe('pnpm check', () => {
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
   });
 
+  it('keeps visuals in subject folders, with ids unique across them', () => {
+    const s = sandbox();
+    s.write('content/visuals/brew.yaml', s.read('content/visuals/demo/brew.yaml'));
+    s.write('content/visuals/principles/brew.yaml', s.read('content/visuals/demo/brew.yaml'));
+    expect(s.check().errors.map((p) => [p.code, p.file])).toEqual([
+      ['visual-folder', 'content/visuals/brew.yaml'],
+      ['visual-id', 'content/visuals/principles/brew.yaml'],
+    ]);
+  });
+
   it('reads versions from case.yaml as VAR version, and retires roles', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '{version == "night":', '{version == "nights":');

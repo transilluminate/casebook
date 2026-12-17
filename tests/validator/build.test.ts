@@ -72,4 +72,15 @@ describe('build gate', () => {
     expect(file.asides['whose-job'].html).toContain('&lt;img');
     expect(file.asides['whose-job'].html).not.toContain('<img');
   });
+
+  it('adds a gallery of every visual to the drafts preview, never to a deploy', () => {
+    const root = sandbox().root;
+    expect(build(root, '2027-01-01').files.has('cases/visual-gallery.json')).toBe(false);
+    const { files } = build(root, '2027-01-01', true);
+    const manifest = JSON.parse(files.get('v1/drafts/all-cases/manifest.json')!);
+    expect(manifest.cases.at(-1)).toMatchObject({ id: 'visual-gallery', title: 'Visual gallery' });
+    const gallery = JSON.parse(files.get('cases/visual-gallery.json')!);
+    expect(Object.keys(gallery.visuals)).toContain('coag-cascade');
+    expect(gallery.map.nodes.map((n: { id: string }) => n.id)).toContain('v_coag_cascade');
+  });
 });

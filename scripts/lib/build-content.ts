@@ -13,7 +13,8 @@ import {
 import { micromark } from 'micromark';
 import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
-import { collectTags, stagesOf, storyMap } from './ink.ts';
+import { catalogue } from './catalogue.ts';
+import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
   /** Local preview of everything, watermarked. Never used for a deploy. */
@@ -32,6 +33,9 @@ export interface BuiltContent {
 
 /** A synthetic pathway listing every case, for previewing with --drafts. */
 export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
+
+/** A synthetic case in that pathway: every visual, at every step, to browse by eye. */
+export const GALLERY_ID = 'visual-gallery';
 
 export function buildContent(content: Content, { drafts }: BuildOptions): BuiltContent {
   const files = new Map<string, string>();
@@ -84,11 +88,18 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       if (c.isExample) files.set(casePath(c.id), json(caseFile(content, c)));
       else emitCase(c);
     });
+    const gallery = galleryFile(content);
+    if (gallery) files.set(casePath(GALLERY_ID), json(gallery));
     emitPathway(ALL_CASES.course, ALL_CASES.topic, {
       title: 'All cases (drafts preview)',
-      summary: 'Every case in the repo, whatever its status. Only visible with pnpm dev --drafts.',
+      summary: 'Every case in the repo, whatever its status, and a gallery of every visual. Only with pnpm dev --drafts.',
       status: 'draft',
-      cases: all.map(entry),
+      cases: [
+        ...all.map(entry),
+        ...(gallery
+          ? [{ id: GALLERY_ID, title: gallery.title, tier: 'foundation' as const, est_minutes: 1, status: 'draft' as const }]
+          : []),
+      ],
     });
   }
 
@@ -175,4 +186,53 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     }
   }
   return file;
+}
+
+/** The gallery: a list of every visual by subject; each leads to a scene showing it at every step. */
+export function galleryFile(content: Content): CaseFile | null {
+  const entries = catalogue(content);
+  if (!entries.length) return null;
+  // Titles go into Ink, so anything Ink reads as markup is dropped.
+  const plain = (s: string) =>
+    s
+      .replace(/[[\]{}#|<>~]|\/\/|->/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const knot = (id: string) => `v_${id.replace(/-/g, '_')}`;
+  const source = [
+    '-> start',
+    '=== start ===',
+    'Every visual in content/visuals/, by subject. Choose one to see it at every step. pnpm visuals lists them too.',
+    ...entries.map((e) => `+ [${e.subject}: ${plain(e.title)} (${e.id})] -> ${knot(e.id)}`),
+    ...entries.flatMap((e) => [
+      `=== ${knot(e.id)} ===`,
+      `${plain(e.title)}. A ${e.kind}, in ${e.file}. Used by: ${e.usedBy.join(', ') || 'no case yet'}.`,
+      ...e.steps.map((s) => `Step ${s}: # visual: ${e.id} ${s}`),
+      '+ [Back to the list] -> start',
+    ]),
+  ].join('\n');
+  const ink = compileInk(source, 'gallery.ink');
+  if (!ink.json) throw new Error(`the visual gallery did not compile: ${JSON.stringify(ink.errors)}`);
+  return {
+    schema: 1,
+    id: GALLERY_ID,
+    title: 'Visual gallery',
+    status: 'draft',
+    ink: ink.json,
+    speakers: {},
+    asides: {},
+    pearls: {},
+    refs: {},
+    caseRefs: [],
+    stages: [],
+    map: storyMap(ink.json, source),
+    patient: null,
+    reports: {},
+    visuals: Object.fromEntries(entries.map((e) => [e.id, content.visuals.get(e.id)!.visual])),
+    medicines: [],
+    plan: [],
+    prescriptions: {},
+    picks: {},
+    versions: [],
+  };
 }

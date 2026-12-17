@@ -8,12 +8,12 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 - `pnpm check`: the validator; its errors say how to fix things
 - `pnpm dev` (as deployed) · `pnpm dev --drafts` (everything, watermarked; all cases at /casebook/v1/drafts/all-cases/)
 - `pnpm test` (unit) · `pnpm test:e2e` (build + Playwright + axe) · `pnpm screenshots` · `pnpm typecheck`
-- `pnpm tags`: every Ink tag the player understands
+- `pnpm tags`: every Ink tag the player understands · `pnpm visuals [words]`: every visual; look before making one
 
 ## Where things live
 
 - `content/_examples/`: canonical case, aside, pearl, pathway. **Copy these; don't write from scratch.**
-- `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs.yaml`, `content/ranges.yaml`, `content/visuals/`
+- `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs.yaml`, `content/ranges.yaml`, `content/visuals/<subject>/` (BNF chapters, principles, demo; ids unique across all)
 - `content/ids.yaml`: every published id, forever; renames are aliases
 - `pathways/<course>/<topic>.yaml` → served at `/casebook/v1/<course>/<topic>/`
 - `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/content.ts`: check rules
