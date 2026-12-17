@@ -8,8 +8,14 @@ const build = (root: string, today: string, drafts = false) => buildContent(chec
 
 describe('build gate', () => {
   it('deploys the published demo and nothing else', () => {
+    // Real content/ may hold review topics, which deploy by design: judge it by status, not by name.
     const { files, withheld } = build(sandbox().root, '2027-01-01');
-    expect([...files.keys()].sort()).toEqual(['cases/coffee-machine.json', 'pathways.json', 'v1/demo/hello/manifest.json']);
+    const keys = [...files.keys()];
+    expect(keys).toEqual(expect.arrayContaining(['cases/coffee-machine.json', 'pathways.json', 'v1/demo/hello/manifest.json']));
+    expect(keys.filter((k) => k.includes('demo/') || k.includes('decaf'))).toEqual(['v1/demo/hello/manifest.json']);
+    for (const k of keys.filter((k) => k.startsWith('cases/'))) {
+      expect([k, JSON.parse(files.get(k)!).status]).not.toEqual([k, 'draft']);
+    }
     // Every draft is withheld, whichever drafts content/ holds today; decaf is the fixture's own.
     expect(withheld.map((w) => w.id)).toContain('decaf');
     expect(withheld.map((w) => w.id)).not.toContain('coffee-machine');
