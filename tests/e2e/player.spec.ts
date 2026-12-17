@@ -43,6 +43,66 @@ test('by default, rewind opens only once an ending is reached', async ({ page })
   await expect(page.getByRole('button', { name: /Read the laminated instructions/ })).toBeVisible();
 });
 
+test('in a pathway of several: which case of how many, a list of them ticked off, and the next one at the end', async ({
+  page,
+}) => {
+  // The demo pathway, with a stand-in second case: no real one needs publishing for this.
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.push({ ...manifest.cases[0], id: 'decaf', title: 'Decaf' });
+    await route.fulfill({ json: manifest });
+  });
+  await page.route('**/cases/decaf.json', async (route) => {
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
+  });
+  await open(page);
+  const cases = page.getByRole('button', { name: 'Case 1 of 2' });
+  await cases.click();
+  const list = page.getByRole('dialog', { name: 'Hello, Casebook' });
+  await expect(list.getByRole('listitem')).toHaveText([/coffee machine.*\(this case\).*Not done yet/, /Decaf.*Not done yet/]);
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.keyboard.press('3'); // log a job with Estates
+  await tapeNote(page);
+  // Back to the last decision (here the note's list), past any "carry on" after it.
+  await page.getByRole('button', { name: 'Try another answer' }).click();
+  await expect(page.locator('.now').getByRole('form', { name: 'A note for the machine' })).toBeVisible();
+  await tapeNote(page);
+  await cases.click();
+  await expect(list.getByRole('listitem').first()).toContainText('Done. Referred');
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('link', { name: 'Next case: Decaf' }).click();
+  await expect(page).toHaveURL(/\?case=decaf$/);
+  await expect(page.getByRole('button', { name: 'Case 2 of 2' })).toBeVisible();
+  await expect(page.locator('.story__title')).toHaveText('Decaf');
+});
+
+test('?scope=case keeps to the one case, and an ending offers no next one', async ({ page }) => {
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.push({ ...manifest.cases[0], id: 'decaf', title: 'Decaf' });
+    await route.fulfill({ json: manifest });
+  });
+  await open(page, '?scope=case');
+  await expect(page.getByRole('button', { name: /^Case \d of/ })).toHaveCount(0);
+  // The embed code keeps to it too, unless the tutor opens it up.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await settings.getByRole('button', { name: 'Embed this case' }).click();
+  const code = settings.getByRole('textbox', { name: 'Embed code' });
+  await expect(code).toHaveValue(/&scope=case"/);
+  await settings.getByRole('radio', { name: 'All 2 in Hello, Casebook, starting here' }).check();
+  await expect(code).not.toHaveValue(/scope=/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Log a job with Estates' }).click();
+  await tapeNote(page);
+  await expect(page.getByRole('button', { name: 'Try another answer' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Next case/ })).toHaveCount(0);
+});
+
 test('?rewind=anytime lets a group step back mid-case; R undoes the last choice', async ({ page }) => {
   await open(page, '?rewind=anytime');
   await page.keyboard.press('2');

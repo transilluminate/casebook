@@ -207,6 +207,16 @@ export class Game {
     return this.rewindTo(this.passages.length - 2);
   }
 
+  /**
+   * The step of the most recent real decision: a pad signed, a list ticked, or a choice among several. "Try another
+   * answer" goes back to it, past any "carry on" steps after it. -1 if there was none.
+   */
+  get lastDecision(): number {
+    const past = this.passages.slice(0, -1);
+    const i = past.findLastIndex((p) => p.wrote || p.picked || p.choices.length > 1);
+    return i < 0 ? past.length - 1 : i;
+  }
+
   private advance(): Passage {
     const lines: Line[] = [];
     const tier = TIER_LEVEL[this.options.tier];

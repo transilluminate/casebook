@@ -187,6 +187,7 @@ span.player__brand {
    as the buttons' names for screen readers, and as tooltips. */
 .player__bar:is([data-squeeze='1'], [data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .stages,
 .player__bar:is([data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--settings .tool__label,
+.player__bar:is([data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--cases .tool__label,
 .player__bar:is([data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--map .tool__label,
 .player__bar:is([data-squeeze='4'], [data-squeeze='5']) .tool--notes .tool__label {
   position: absolute;
@@ -1886,6 +1887,9 @@ button.predict__option:hover {
   color: var(--accent);
   background: transparent;
 }
+a.button {
+  text-decoration: none;
+}
 .loading {
   color: var(--ink-muted);
 }
@@ -2242,4 +2246,52 @@ button.predict__option:hover {
 }
 .site-footer a {
   white-space: nowrap;
+}
+
+/* ── The cases in a pathway (the "Case 2 of 7" dialog) ───────────────────── */
+.case-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.case-list__item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.case-list__mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+}
+.case-list__item--done .case-list__mark {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.case-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.case-list__body a {
+  font-weight: 700;
+}
+.case-list__body a[aria-current] {
+  color: var(--ink);
+}
+.case-list__here,
+.case-list__meta {
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-muted);
 }

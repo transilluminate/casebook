@@ -3,7 +3,7 @@
  * Everything before it rolls up above: one small grey card per choice made ("You chose: …"), each of which unrolls
  * downwards, under a heading that stays put, to show the scene that choice was made in.
  */
-import { ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
+import { ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
@@ -20,9 +20,11 @@ interface Props {
   onRewind: (passage: number) => void;
   onRestart: () => void;
   onOpenMap: () => void;
+  /** The pathway's next case, when the learner can go on to it. */
+  next?: { title: string; href: string } | undefined;
 }
 
-export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onPick, onRewind, onRestart, onOpenMap }: Props) {
+export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onPick, onRewind, onRestart, onOpenMap, next }: Props) {
   const { passages, visibleChoices: choices, ended, canRewind } = game;
   /** Each passage is drawn with the drug chart as it stood then, worked out only if a line asks for it. */
   const at = (i: number): RenderContext => ({
@@ -67,7 +69,20 @@ export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onPick
 
         {ended && (
           <p class="actions story__end">
-            <button type="button" class="button" onClick={onRestart}>
+            {next && (
+              <a class="button" href={next.href}>
+                Next case: {next.title}
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            )}
+            {canRewind && game.lastDecision >= 0 && (
+              <button type="button" class={next ? 'button button--quiet' : 'button'} onClick={() => onRewind(game.lastDecision)}>
+                <Undo2 size={16} aria-hidden="true" />
+                Try another answer
+              </button>
+            )}
+            {/* The first action is the one to take; the rest stay quiet. */}
+            <button type="button" class={next || canRewind ? 'button button--quiet' : 'button'} onClick={onRestart}>
               <RotateCcw size={16} aria-hidden="true" />
               Play again
             </button>

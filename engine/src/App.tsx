@@ -84,8 +84,8 @@ function About() {
       </p>
       <h2>Privacy</h2>
       <p>
-        There are no accounts, cookies, analytics or tracking. Your settings and collected pearls are kept only on your own
-        device, where your browser allows it.
+        There are no accounts, cookies, analytics or tracking. Your settings, collected pearls and the cases you have finished are
+        kept only on your own device, where your browser allows it.
       </p>
       <h2>Licence</h2>
       <p>

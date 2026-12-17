@@ -73,10 +73,14 @@ export interface EmbedSetup {
   search: boolean;
   /** The case's versions, default first; the tutor can pick one for the code. */
   versions: { id: string; label: string }[];
+  /** The pathway the case was opened in, if the learner can move between its cases: the code can offer them all. */
+  pathway?: { title: string; count: number } | null;
+  /** This case alone, even in a pathway of several. */
+  alone?: boolean;
 }
 
 /** The iframe for a case, ready to paste into a Canvas page's HTML editor. The default version needs no parameter. */
-export function embedCode({ page, caseId, tier, version, rewind, medicines, search, versions }: EmbedSetup) {
+export function embedCode({ page, caseId, tier, version, rewind, medicines, search, versions, pathway, alone }: EmbedSetup) {
   const query = new URLSearchParams({
     case: caseId,
     tier,
@@ -84,6 +88,7 @@ export function embedCode({ page, caseId, tier, version, rewind, medicines, sear
     ...(rewind !== 'end' ? { rewind } : {}),
     // The tier sets it unless the tutor chose otherwise.
     ...(search && medicines !== defaultMedicines(tier) ? { medicines } : {}),
+    ...(pathway && alone ? { scope: 'case' } : {}),
   });
   return [
     '<iframe',
@@ -100,7 +105,8 @@ function Embed({ setup }: { setup: EmbedSetup }) {
   const [open, setOpen] = useState(false);
   const [version, setVersion] = useState(setup.version ?? setup.versions[0]?.id);
   const [medicines, setMedicines] = useState(setup.medicines);
-  const code = embedCode({ ...setup, version, medicines });
+  const [alone, setAlone] = useState(setup.alone ?? false);
+  const code = embedCode({ ...setup, version, medicines, alone });
   const [copied, setCopied] = useState('');
   const sheet = useId();
   const box = useRef<HTMLTextAreaElement>(null);
@@ -121,6 +127,21 @@ function Embed({ setup }: { setup: EmbedSetup }) {
       </button>
       <div id={sheet} class="sheet" hidden={!open}>
         <p class="field__hint">Paste into a Canvas page with the HTML editor. It opens this case, at this level.</p>
+        {setup.pathway && (
+          <fieldset class="field">
+            <legend>Cases learners can reach</legend>
+            <div class="field__options">
+              <label class="option">
+                <input type="radio" name="embed-scope" checked={!alone} onChange={() => setAlone(false)} />
+                All {setup.pathway.count} in {setup.pathway.title}, starting here
+              </label>
+              <label class="option">
+                <input type="radio" name="embed-scope" checked={alone} onChange={() => setAlone(true)} />
+                This case only
+              </label>
+            </div>
+          </fieldset>
+        )}
         {setup.versions.length > 0 && (
           <fieldset class="field">
             <legend>Version</legend>

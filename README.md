@@ -48,6 +48,7 @@ It will ask you about the course and stop for your approval at each step. Read [
 | `version`   | an id from the case's `versions:` (a setting or patient)                                                     | the case's first version                 |
 | `rewind`    | `end` (once an ending is reached), `anytime` (live group work), `off`                                        | `end`                                    |
 | `medicines` | `list` (pick from the pad's own list), `search` (find it among all medicines, as on an e-prescribing system) | `list` at foundation, `search` from core |
+| `scope`     | `pathway` ("Case 2 of 7", the list of cases, and "Next case" at the end), `case` (this case alone)           | `pathway`                                |
 
 Or let the player write it: open a case, then Settings → Embed this case.
 

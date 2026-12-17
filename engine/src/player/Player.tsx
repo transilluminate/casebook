@@ -2,20 +2,20 @@
  * The player. Loads a pathway's manifest, picks a case from the URL, and plays it:
  * the story in the middle, the case notes (side rail) beside it or in a drawer, and the map and settings in dialogs.
  */
-import { ExternalLink, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
+import { Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { Footer } from '../Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest } from '../manifest.ts';
 import { BASE, framed, getJson } from '../route.ts';
 import { updateSettings, useSettings } from '../settings.ts';
-import { loadList, save } from '../storage.ts';
-import { TIERS, type Tier } from '../tags.ts';
+import { load, loadList, save } from '../storage.ts';
+import { TIERS, type Outcome, type Tier } from '../tags.ts';
 import { BranchMap } from './BranchMap.tsx';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
 import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type MedicineMode, type RewindMode } from './game.ts';
-import { MEDICINES_SEEN, type RenderContext } from './handlers.tsx';
+import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { Transcript } from './Transcript.tsx';
@@ -24,7 +24,30 @@ function params() {
   const q = new URLSearchParams(location.search);
   const rewind = REWIND_MODES.find((m) => m === q.get('rewind')) ?? 'end';
   const medicines = MEDICINE_MODES.find((m) => m === q.get('medicines')) ?? null;
-  return { caseId: q.get('case'), tier: q.get('tier'), version: q.get('version'), rewind, medicines };
+  // scope=case: this case alone, with no way on to the pathway's others (an embed of one case).
+  const scope: Scope = q.get('scope') === 'case' ? 'case' : 'pathway';
+  return { caseId: q.get('case'), tier: q.get('tier'), version: q.get('version'), rewind, medicines, scope };
+}
+
+export type Scope = 'pathway' | 'case';
+
+/** This page with another case of the pathway: the same settings, bar the version, which belongs to one case. */
+function caseHref(id: string) {
+  const q = new URLSearchParams(location.search);
+  q.set('case', id);
+  q.delete('version');
+  return `?${q.toString()}`;
+}
+
+/** The endings reached in each case, on this device only: what the list of a pathway's cases ticks off. */
+const DONE = 'done';
+const loadDone = () => load<Record<string, Outcome[]>>(DONE, {});
+
+/** Where a case sits in its pathway, when the learner can move between its cases. */
+interface InPathway {
+  title: string;
+  cases: ManifestCase[];
+  at: number;
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -91,9 +114,13 @@ export function Player({ course, topic }: { course: string; topic: string }) {
 
   if (caseFile && selected) {
     const version = caseFile.versions.find((v) => v.id === p.version) ?? caseFile.versions[0];
+    const at = manifest!.cases.indexOf(selected);
+    const inPathway = manifest!.cases.length > 1 ? { title: manifest!.title, cases: manifest!.cases, at } : null;
     return (
       <CasePlayer
         key={caseFile.id}
+        pathway={inPathway}
+        scope={p.scope}
         file={caseFile}
         tier={tier}
         version={version}
@@ -202,15 +229,19 @@ function Problem({ message, manifest }: { message: string; manifest: PathwayMani
   );
 }
 
-type Panel = 'notes' | 'map' | 'settings' | null;
+type Panel = 'notes' | 'map' | 'settings' | 'cases' | null;
 
 function CasePlayer({
+  pathway: inPathway,
+  scope,
   file,
   tier,
   version,
   rewind,
   medicines,
 }: {
+  pathway: InPathway | null;
+  scope: Scope;
   file: CaseFile;
   tier: Tier;
   version?: { id: string; label: string } | undefined;
@@ -219,6 +250,8 @@ function CasePlayer({
 }) {
   const settings = useSettings();
   const wide = useWide();
+  /** The pathway the learner can move around in: none when the link keeps to this case. */
+  const pathway = scope === 'pathway' ? inPathway : null;
   const [panel, setPanel] = useState<Panel>(null);
   const [notesSeen, setNotesSeen] = useState(0);
   const [folded, setFolded] = useState<Record<string, string>>({});
@@ -294,6 +327,16 @@ function CasePlayer({
     const fresh = rail.pearls.filter((id) => !deck.includes(id));
     if (fresh.length) save('pearls', [...deck, ...fresh]);
   }, [rail.pearls.join()]);
+
+  // Remember the endings reached, for the list of the pathway's cases.
+  useEffect(() => {
+    if (!g.endings.size) return;
+    const done = loadDone();
+    const had = done[file.id] ?? [];
+    const reached = [...new Set([...had, ...g.endings])];
+    if (reached.length > had.length) save(DONE, { ...done, [file.id]: reached });
+  }, [g.endings.size]);
+  const next = pathway?.cases.slice(pathway.at + 1).find((c) => c.status !== 'under-review');
 
   // While the notes are visible, the learner has seen every reading in them.
   useEffect(() => {
@@ -375,6 +418,22 @@ function CasePlayer({
           </p>
         )}
         <div class="tools">
+          {pathway && (
+            <button
+              type="button"
+              class="tool tool--cases"
+              aria-haspopup="dialog"
+              title={`Cases in ${pathway.title}`}
+              onClick={() => setPanel('cases')}
+            >
+              <ListOrdered size={16} aria-hidden="true" />
+              <span class="tool__label">Case</span>
+              <span class="visually-hidden"> </span>
+              <span>
+                {pathway.at + 1} of {pathway.cases.length}
+              </span>
+            </button>
+          )}
           <button
             ref={notesButton}
             type="button"
@@ -438,6 +497,7 @@ function CasePlayer({
               onRewind={rewindTo}
               onRestart={restart}
               onOpenMap={() => setPanel('map')}
+              next={next && { title: next.title, href: caseHref(next.id) }}
             />
           </article>
           <Footer />
@@ -470,6 +530,11 @@ function CasePlayer({
       <Dialog open={panel === 'map'} onClose={() => setPanel(null)} title="Map">
         <BranchMap map={file.map} explored={g.explored} endings={g.endings} />
       </Dialog>
+      {pathway && (
+        <Dialog open={panel === 'cases'} onClose={() => setPanel(null)} title={pathway.title}>
+          <CaseList pathway={pathway} />
+        </Dialog>
+      )}
       <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
         <SettingsPanel
           link={{
@@ -487,9 +552,51 @@ function CasePlayer({
             medicines,
             search: hasSearch(file),
             versions: file.versions,
+            pathway: inPathway && { title: inPathway.title, count: inPathway.cases.length },
+            alone: scope === 'case',
           }}
         />
       </Dialog>
     </div>
+  );
+}
+
+/** The pathway's cases in order, each ticked once an ending has been reached in it on this device. */
+function CaseList({ pathway }: { pathway: InPathway }) {
+  const done = loadDone();
+  return (
+    <>
+      <p class="field__hint">
+        {pathway.cases.length} cases, in order. A tick shows one you have finished on this device, and the endings you reached.
+      </p>
+      <ol class="case-list">
+        {pathway.cases.map((c, i) => {
+          const endings = done[c.id] ?? [];
+          return (
+            <li key={c.id} class={endings.length ? 'case-list__item case-list__item--done' : 'case-list__item'}>
+              <span class="case-list__mark" aria-hidden="true">
+                {endings.length ? <Check size={16} /> : i + 1}
+              </span>
+              <span class="case-list__body">
+                {c.status === 'under-review' ? (
+                  <span>{c.title} (being re-reviewed)</span>
+                ) : i === pathway.at ? (
+                  <a href={caseHref(c.id)} aria-current="page">
+                    {c.title}
+                    <span class="case-list__here"> (this case)</span>
+                  </a>
+                ) : (
+                  <a href={caseHref(c.id)}>{c.title}</a>
+                )}
+                <span class="case-list__meta">
+                  {endings.length ? `Done. ${endings.map((e) => OUTCOME_LABEL[e]).join(', ')}` : 'Not done yet'} · about{' '}
+                  {c.est_minutes} min
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Browser storage, used only for reader settings and collected pearls, on the learner's own device.
+ * Browser storage, used only for reader settings, collected pearls and the endings reached in each case, on the learner's own device.
  * Storage may be blocked (private browsing, some iframes); then everything still works, it just isn't remembered.
  */
 const PREFIX = 'casebook:';
