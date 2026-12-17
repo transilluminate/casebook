@@ -51,6 +51,18 @@ export interface CaseFile {
   visuals: Record<string, Visual>;
   /** The patient's medicines on their GP record as the case starts, from case.yaml. */
   medicines: Medicine[];
+  /** What an expert would do with each medicine, for `# compare`. */
+  plan: PlanItem[];
+}
+
+/** Something done to a medicine. `restart` follows a stop or hold. */
+export type MedicineAction = 'start' | 'restart' | 'stop' | 'hold' | 'change';
+
+export interface PlanItem {
+  drug: string;
+  /** In order. Empty: leave it as it is. */
+  do: MedicineAction[];
+  why: string | null;
 }
 
 export interface Medicine {

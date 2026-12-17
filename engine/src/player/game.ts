@@ -3,7 +3,7 @@
  * (tests/engine/game.test.ts). The story is mutable, so the view reads this object live rather than copying it.
  */
 import { Story } from 'inkjs';
-import type { CaseFile, Medicine } from '../manifest.ts';
+import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
@@ -152,6 +152,10 @@ export interface MedicineRow {
   was: string | null;
   /** Index of the passage that last changed it; -1 if never. */
   changedIn: number;
+  /** Everything the story did to it, in order, with the dose where one was given. */
+  actions: { kind: MedicineAction; dose: string | null }[];
+  /** On the GP record when the case started. */
+  onRecord: boolean;
 }
 
 export interface Rail {
@@ -209,6 +213,7 @@ class MedicineList {
       restarted: boolean;
       was: string | null;
       changedIn: number;
+      actions: MedicineRow['actions'];
     }
   >();
 
@@ -223,6 +228,7 @@ class MedicineList {
         restarted: false,
         was: null,
         changedIn: -1,
+        actions: [],
       });
     }
   }
@@ -242,16 +248,21 @@ class MedicineList {
           restarted: false,
           was: null,
           changedIn: i,
+          actions: [{ kind: 'start', dose }],
         });
       }
       return;
     }
     m.changedIn = i;
+    if (action === 'stop' || action === 'hold') m.actions.push({ kind: action, dose: null });
     if (action === 'stop') m.state = 'stopped';
     if (action === 'hold') m.state = 'held';
     if (action === 'start' && m.state !== 'on') {
       m.state = 'on';
       m.restarted = !m.added;
+      m.actions.push({ kind: 'restart', dose });
+    } else if ((action === 'start' || action === 'change') && dose && dose !== m.dose) {
+      m.actions.push({ kind: 'change', dose });
     }
     if ((action === 'start' || action === 'change') && dose && dose !== m.dose) {
       if (!m.added) m.was ??= m.dose;
@@ -267,6 +278,8 @@ class MedicineList {
       for: m.for,
       was: m.state === 'on' ? m.was : null,
       changedIn: m.changedIn,
+      actions: m.actions,
+      onRecord: !m.added,
       status: m.state !== 'on' ? m.state : m.added ? 'new' : m.restarted ? 'restarted' : m.was ? 'changed' : 'record',
     }));
   }
@@ -280,3 +293,41 @@ export function trend(r: Reading): 'up' | 'down' | 'same' | null {
   if (Number.isNaN(a) || Number.isNaN(b)) return null;
   return b > a ? 'up' : b < a ? 'down' : 'same';
 }
+
+// ── The debrief: the learner's chart beside an expert's plan ──
+
+export interface Comparison {
+  drug: string;
+  you: MedicineRow['actions'];
+  /** What an expert did; empty means no change (or, for a medicine not on the record, not started). */
+  expert: MedicineAction[];
+  why: string | null;
+  onRecord: boolean;
+  /** The same actions, in the same order. Doses are the author's to discuss in `why`. */
+  same: boolean;
+}
+
+/** Every medicine on the chart or in the plan, the GP record's first. */
+export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Comparison[] {
+  const planned = new Map(plan.map((p) => [medicineKey(p.drug), p]));
+  const rows: Comparison[] = chart.map((m) => {
+    const p = planned.get(medicineKey(m.drug));
+    planned.delete(medicineKey(m.drug));
+    const expert = p?.do ?? [];
+    return {
+      drug: m.drug,
+      you: m.actions,
+      expert,
+      why: p?.why ?? null,
+      onRecord: m.onRecord,
+      same: sameActions(m.actions, expert),
+    };
+  });
+  for (const p of planned.values()) {
+    rows.push({ drug: p.drug, you: [], expert: p.do, why: p.why, onRecord: false, same: p.do.length === 0 });
+  }
+  return rows;
+}
+
+const sameActions = (you: MedicineRow['actions'], expert: MedicineAction[]) =>
+  you.length === expert.length && you.every((a, i) => a.kind === expert[i]);

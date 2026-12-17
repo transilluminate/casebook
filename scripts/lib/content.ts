@@ -344,6 +344,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       return m.dose ? [m.drug] : [];
     });
     const knownMedicines = new Set([...onRecord, ...startedWithDose].map(medicineKey));
+    let compared = false;
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
       const nth = occurrences.get(tag.text) ?? 0;
@@ -410,6 +411,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           });
         }
       }
+      if (name === 'compare' && meta) {
+        compared = true;
+        if (meta.plan.length === 0) {
+          problems.error({
+            ...at,
+            code: 'no-plan',
+            message: "# compare shows the learner's medicines beside an expert's plan, but this case has no plan",
+            fix: `add plan: to ${yamlFile}: for each medicine, what an expert would do (keep, start, restart, stop, hold, change) and why`,
+            example: `${EXAMPLES.case}case.yaml`,
+          });
+        }
+      }
       if (name === 'medicines' && meta && meta.medicines.length === 0) {
         problems.error({
           ...at,
@@ -463,6 +476,33 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             example: EXAMPLES.pearl,
           });
         }
+      }
+    }
+
+    if (meta?.plan.length) {
+      const source = read(yamlFile).split('\n');
+      const planAt = source.findIndex((l) => /^plan:/.test(l));
+      for (const p of meta.plan) {
+        // An expert may start something no branch of the story does; anything else must be on the chart.
+        if (knownMedicines.has(medicineKey(p.drug)) || p.do[0] === 'start') continue;
+        const line = source.findIndex((l, i) => i > planAt && l.includes(`drug: ${p.drug}`));
+        problems.error({
+          code: 'unknown-medicine',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: `the plan says to ${p.do[0] ?? 'keep'} "${p.drug}", which is not on the medicines list`,
+          fix: `use one of: ${[...new Set([...onRecord, ...startedWithDose])].join(', ')}; or, for a new medicine, begin with "do: start"`,
+          example: `${EXAMPLES.case}case.yaml`,
+        });
+      }
+      if (!compared) {
+        problems.warn({
+          code: 'unused-plan',
+          file: yamlFile,
+          line: planAt + 1,
+          message: 'the plan is never shown',
+          fix: 'show it at the debrief with "# compare" at the end of a line in case.ink, or delete plan:',
+        });
       }
     }
 

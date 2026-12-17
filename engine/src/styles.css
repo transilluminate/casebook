@@ -1041,6 +1041,75 @@ h2 {
   color: var(--accent);
 }
 /* Flat inset, not a card inside the card. */
+/* The debrief comparison: one entry per medicine, You above Expert, so it reads the same on a phone. */
+.compare {
+  flex-basis: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  background: var(--paper-sunk);
+  border-radius: var(--radius);
+}
+.compare p {
+  margin: 0;
+}
+.compare__summary {
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+.compare__untouched {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+}
+.compare__list {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+}
+.compare__item {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule);
+}
+.compare__drug {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+.compare__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+.compare__item--differs .compare__mark {
+  color: var(--caution);
+}
+.compare__sides {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0 0;
+}
+.compare__sides dt {
+  color: var(--ink-muted);
+}
+.compare__sides dd {
+  margin: 0;
+}
+.compare__why {
+  display: block;
+  color: var(--ink-muted);
+}
 .pearl {
   flex-basis: 100%;
   margin-top: var(--space-2);

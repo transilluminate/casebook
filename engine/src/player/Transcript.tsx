@@ -6,7 +6,7 @@
 import { ChevronUp, ChevronsDownUp, ChevronsUpDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Game, Line, Passage } from './game.ts';
+import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 
 interface Props {
@@ -19,14 +19,20 @@ interface Props {
   onOpenMap: () => void;
 }
 
-export function Transcript({ game, ctx, now, onChoose, onRewind, onRestart, onOpenMap }: Props) {
+export function Transcript({ game, ctx: base, now, onChoose, onRewind, onRestart, onOpenMap }: Props) {
   const { passages, choices, ended, canRewind } = game;
+  /** Each passage is drawn with the drug chart as it stood then, worked out only if a line asks for it. */
+  const at = (i: number): RenderContext => ({
+    ...base,
+    chart: () => deriveRail(passages.slice(0, i + 1), base.file.medicines).medicines,
+  });
+  const ctx = at(passages.length - 1);
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 
   return (
     <>
-      {passages.length > 1 && <Receipt past={passages.slice(0, -1)} ctx={ctx} canRewind={canRewind} onRewind={onRewind} />}
+      {passages.length > 1 && <Receipt past={passages.slice(0, -1)} ctxAt={at} canRewind={canRewind} onRewind={onRewind} />}
 
       {/* Keyed by step, so each new moment is a fresh card (and animates in, unless motion is reduced). */}
       <div key={passages.length} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
@@ -73,12 +79,12 @@ export function Transcript({ game, ctx, now, onChoose, onRewind, onRestart, onOp
 /** One line per choice made. Each unrolls upwards to show the scene it was made in; rewind sits beside it when open. */
 function Receipt({
   past,
-  ctx,
+  ctxAt,
   canRewind,
   onRewind,
 }: {
   past: Passage[];
-  ctx: RenderContext;
+  ctxAt: (i: number) => RenderContext;
   canRewind: boolean;
   onRewind: (passage: number) => void;
 }) {
@@ -99,7 +105,7 @@ function Receipt({
           <li key={i} class={open.has(i) ? 'receipt__item receipt__item--open' : 'receipt__item'}>
             <div id={`step-${i + 1}`} class="receipt__detail" hidden={!open.has(i)}>
               {p.lines.map((line, j) => (
-                <LineView key={j} line={line} ctx={ctx} />
+                <LineView key={j} line={line} ctx={ctxAt(i)} />
               ))}
             </div>
             <div class="receipt__line">

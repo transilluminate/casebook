@@ -121,6 +121,13 @@ export const TAGS = {
     description: 'Changes the dose of a medicine: the case notes show the new dose, marked Changed, and the old one.',
     example: 'You halve the dose. # change: apixaban, 2.5 mg twice a day',
   },
+  compare: {
+    arg: { kind: 'none' },
+    placement: 'line-end',
+    description:
+      'For the debrief: shows what the learner did with each medicine beside what an expert would have done (plan: in case.yaml), and why.',
+    example: 'Here is your chart beside an expert’s. # compare',
+  },
   pearl: {
     arg: { kind: 'id', resolves: 'pearl' },
     placement: 'any',

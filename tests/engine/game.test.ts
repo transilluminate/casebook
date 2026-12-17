@@ -1,7 +1,7 @@
 /** The game model: what the player does with a story, without a browser. */
 import { describe, expect, it } from 'vitest';
-import type { CaseFile } from '../../engine/src/manifest.ts';
-import { Game, deriveRail, trend, type GameOptions, type Passage } from '../../engine/src/player/game.ts';
+import type { CaseFile, MedicineAction } from '../../engine/src/manifest.ts';
+import { Game, compareWithPlan, deriveRail, trend, type GameOptions, type Passage } from '../../engine/src/player/game.ts';
 import { parseTag, type ParsedTag } from '../../engine/src/tags.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
@@ -55,6 +55,7 @@ function file(): CaseFile {
     reports: {},
     visuals: {},
     medicines: [],
+    plan: [],
   };
 }
 
@@ -181,6 +182,48 @@ describe('the medicines list', () => {
       ['Apixaban', '5 mg twice a day', 'record', null],
       ['Ramipril', '5 mg once a day', 'restarted', null],
     ]);
+  });
+});
+
+describe('the debrief comparison', () => {
+  const record = [
+    { drug: 'Apixaban', dose: '5 mg twice a day' },
+    { drug: 'Ramipril', dose: '5 mg once a day' },
+  ];
+  const passages = (...steps: string[][]): Passage[] =>
+    steps.map((tags) => ({
+      lines: [{ text: '…', tags: tags.map((t) => (parseTag(t) as { tag: ParsedTag }).tag) }],
+      choices: [],
+      snapshot: '',
+    }));
+  const plan = [
+    { drug: 'Ramipril', do: ['hold', 'restart'] as MedicineAction[], why: 'Sick day rules.' },
+    { drug: 'Paracetamol', do: ['start'] as MedicineAction[], why: null },
+  ];
+
+  it('records what the story did to each medicine, in order, with doses', () => {
+    const chart = deriveRail(
+      passages(['hold: ramipril', 'change: apixaban, 2.5 mg twice a day'], ['start: Ramipril']),
+      record,
+    ).medicines;
+    expect(chart.map((m) => m.actions)).toEqual([
+      [{ kind: 'change', dose: '2.5 mg twice a day' }],
+      [
+        { kind: 'hold', dose: null },
+        { kind: 'restart', dose: null },
+      ],
+    ]);
+  });
+
+  it('lines each medicine up against the plan, including ones only the expert started', () => {
+    const chart = deriveRail(passages(['hold: ramipril'], ['start: ramipril']), record).medicines;
+    expect(compareWithPlan(chart, plan).map((r) => [r.drug, r.same, r.why])).toEqual([
+      ['Apixaban', true, null],
+      ['Ramipril', true, 'Sick day rules.'],
+      ['Paracetamol', false, null],
+    ]);
+    const untouched = deriveRail(passages([]), record).medicines;
+    expect(compareWithPlan(untouched, plan).map((r) => r.same)).toEqual([true, false, false]);
   });
 });
 

@@ -8,12 +8,16 @@ import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
+import { Compare } from './Compare.tsx';
+import type { MedicineRow } from './game.ts';
 import { ReportSlip, medicinesReport } from './Report.tsx';
 import { VisualFigure } from './Visual.tsx';
 
 export interface RenderContext {
   file: CaseFile;
   settings: Settings;
+  /** The drug chart as it stood at the passage being drawn. */
+  chart?: () => MedicineRow[];
 }
 
 export interface Handler {
@@ -74,6 +78,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   medicines: { after: (_, { file }) => <ReportSlip report={medicinesReport(file)} patient={file.patient} /> },
+  compare: { after: (_, { file, chart }) => (chart ? <Compare file={file} chart={chart()} /> : null) },
   start: {}, // these four change the medicines list in the case notes (Rail.tsx), derived by the game model
   stop: {},
   hold: {},

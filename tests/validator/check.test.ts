@@ -92,7 +92,30 @@ describe('pnpm check', () => {
     expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('allergies: []') }]);
     const t = sandbox();
     t.edit(`${DEMO}/case.yaml`, /medicines:[\s\S]*$/, '');
-    expect(t.check().errors.map((p) => p.code)).toEqual(['no-medicines']);
+    expect(t.check().errors.map((p) => p.code)).toEqual(['no-medicines', 'no-plan']);
+  });
+
+  it('needs a plan for # compare, and warns of a plan never shown', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.yaml`, /plan:[\s\S]*$/, '');
+    expect(s.check().errors).toMatchObject([{ code: 'no-plan', file: `${DEMO}/case.ink` }]);
+    const t = sandbox();
+    t.edit(`${DEMO}/case.ink`, ' # compare', '');
+    expect(t.check().list).toMatchObject([{ code: 'unused-plan', level: 'warning', file: `${DEMO}/case.yaml` }]);
+  });
+
+  it('checks the plan: medicines on the chart, in plain actions', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.yaml`, 'drug: Descaler tablets\n    do: keep', 'drug: Descaler tabs\n    do: keep');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'unknown-medicine', file: `${DEMO}/case.yaml`, line: 29 });
+    expect(p!.fix).toContain('Descaler tablets');
+    const t = sandbox();
+    t.edit(`${DEMO}/case.yaml`, 'do: keep', 'do: keep, wait');
+    expect(t.check().errors[0]!.message).toContain('one or more of: keep, start');
+    const u = sandbox();
+    u.edit(`${DEMO}/case.yaml`, 'do: keep', 'do: keep, stop');
+    expect(u.check().errors[0]!.message).toContain('"keep" means no change');
   });
 
   it('explains a comma that split an allergy in two', () => {

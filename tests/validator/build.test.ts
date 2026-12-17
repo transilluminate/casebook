@@ -49,6 +49,11 @@ describe('build gate', () => {
     expect(Object.keys(file.reports).sort()).toEqual(['drip-tray', 'engineer', 'water-test']);
     expect(file.reports['water-test'].sections[0].rows[0]).toMatchObject({ name: 'Hardness', value: '310', flag: 'H' });
     expect(file.patient).toEqual({ name: 'Coffee machine, staff room', allergies: ['Vinegar (perished its seals in 2023)'] });
+    expect(file.plan[0]).toEqual({
+      drug: 'Descaler tablets',
+      do: [],
+      why: 'Estates descale it on their visit. Nobody else needs to.',
+    });
     expect(file.medicines.map((m: { drug: string }) => m.drug)).toEqual([
       'Descaler tablets',
       'Water filter',

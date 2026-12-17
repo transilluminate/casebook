@@ -240,6 +240,24 @@ test('the GP record unrolls with allergies first; the case notes keep the drug c
   await expect(meds.getByRole('listitem')).toHaveCount(3);
 });
 
+test('the debrief lines up what the learner did with each medicine against an expert, and says why', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('2');
+  await page.keyboard.press('2'); // vinegar
+  const compare = page.locator('.now').getByRole('region', { name: 'Your medicines beside an expert’s' });
+  await expect(compare.getByText('The same as an expert for 1 of 3.')).toBeVisible();
+  const vinegar = compare.getByRole('listitem').filter({ hasText: 'White vinegar' });
+  await expect(vinegar).toContainText('Different');
+  await expect(vinegar).toContainText('YouStarted, one bottle, neat');
+  await expect(vinegar).toContainText('ExpertNot startedIt is on the allergy list.');
+  await expect(compare).toContainText('Left as they were, as an expert would: Water filter and Milk system cleaner.');
+  await expectNoAxeViolations(page);
+
+  await page.keyboard.press('r');
+  await page.keyboard.press('1'); // Estates, as the instructions say
+  await expect(page.locator('.now').getByText('The same as an expert for 3 of 3.')).toBeVisible();
+});
+
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
   await open(page);
   await page.keyboard.press('1'); // press the button: limescale blocks the heater

@@ -129,6 +129,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     reports: {},
     visuals: {},
     medicines: meta.medicines,
+    plan: meta.plan,
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];

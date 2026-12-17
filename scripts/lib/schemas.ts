@@ -52,6 +52,33 @@ export const medicineSchema = z.strictObject({
   note: z.string().min(1).optional(),
 });
 
+const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change'] as const;
+
+/** What an expert would do with one medicine, for `# compare`. */
+export const planItemSchema = z
+  .strictObject({
+    drug: z
+      .string()
+      .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
+      .min(1),
+    /** In order, e.g. "hold, restart". "keep" leaves it as it is. */
+    do: z.preprocess(
+      (v) => (Array.isArray(v) ? v.join(',') : v),
+      z
+        .string()
+        .transform((s) => s.split(',').map((t) => t.trim()))
+        .pipe(z.array(z.enum(PLAN_ACTIONS, { error: `write what an expert does as one or more of: ${PLAN_ACTIONS.join(', ')}` })))
+        .refine((a) => !a.includes('keep') || a.length === 1, '"keep" means no change, so it goes on its own'),
+    ),
+    /** Why, in a sentence: shown under the expert's choice. */
+    why: z.string().min(1).optional(),
+  })
+  .transform((p) => ({
+    drug: p.drug,
+    do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep'> => a !== 'keep'),
+    why: p.why ?? null,
+  }));
+
 export const caseSchema = z
   .strictObject({
     /** Permanent. Must match the folder name. */
@@ -77,6 +104,8 @@ export const caseSchema = z
     patient: patientSchema.optional(),
     /** The patient's medicines as on their GP record when the case starts. Tags like `# stop:` change them. */
     medicines: z.array(medicineSchema).default([]),
+    /** What an expert would do with each medicine. `# compare` shows it beside what the learner did. */
+    plan: z.array(planItemSchema).default([]),
   })
   .superRefine((c, ctx) => {
     if (c.medicines.length && c.patient?.allergies === undefined) {
