@@ -108,7 +108,7 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.yaml`, 'drug: Descaler tablets\n    do: keep', 'drug: Descaler tabs\n    do: keep');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-medicine', file: `${DEMO}/case.yaml`, line: 29 });
+    expect(p).toMatchObject({ code: 'unknown-medicine', file: `${DEMO}/case.yaml`, line: 32 });
     expect(p!.fix).toContain('Descaler tablets');
     const t = sandbox();
     t.edit(`${DEMO}/case.yaml`, 'do: keep', 'do: keep, wait');
@@ -127,6 +127,20 @@ describe('pnpm check', () => {
     const t = sandbox();
     t.edit('content/_examples/case/case.yaml', 'do: start\n    dose:', 'do: stop\n    dose:');
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
+  });
+
+  it('reads versions from case.yaml as VAR version, and retires roles', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '{version == "night":', '{version == "nights":');
+    expect(s.check().errors).toMatchObject([
+      { code: 'unknown-version', file: `${DEMO}/case.ink`, fix: expect.stringContaining('day, night') },
+    ]);
+    const t = sandbox();
+    t.edit(`${DEMO}/case.ink`, 'VAR version = "day"', 'VAR version = "day"\nVAR role = "nurse"');
+    expect(t.check().errors.map((p) => p.code)).toEqual(['role-retired']);
+    const u = sandbox();
+    u.edit(`${DEMO}/case.yaml`, /versions:\n  day: Day shift\n  night: Night shift\n/, '');
+    expect(u.check().errors.map((p) => p.code)).toEqual(['version-var']);
   });
 
   it('ties # pick: to picks: in case.yaml, and needs a choice in its scene for after', () => {

@@ -2,7 +2,7 @@
 
 VAR tier = "core"
 VAR tier_level = 2
-VAR role = "nurse"
+VAR version = "day"
 VAR presses = 0
 
 -> staff_room
@@ -14,7 +14,7 @@ VAR presses = 0
 // No # labs yet: its results reach the case notes when the learner opens the last service check.
 The staff room. Your shift starts in two minutes, and the coffee machine is showing a single word: DESCALE.
 It has said this since March. # quip
-{role == "paramedic": You have driven forty miles on the promise of this coffee.}
+{version == "night": It is three in the morning. Estates will not answer until eight.}
 # speaker: colleague
 “It just needs a firm hand.”
 * [Press the big button again] -> press

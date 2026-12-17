@@ -19,7 +19,6 @@ export interface PathwayManifest {
   title: string;
   summary: string;
   status: CaseStatus;
-  roles: { id: string; label: string }[];
   cases: ManifestCase[];
   /** Old case id → current case id, so old links keep working. */
   aliases: Record<string, string>;
@@ -55,6 +54,8 @@ export interface CaseFile {
   plan: PlanItem[];
   /** Only the prescription pads this case shows. */
   prescriptions: Record<string, Prescription>;
+  /** Versions by setting or patient, the default first; empty if the case has one version. */
+  versions: { id: string; label: string }[];
   /** Only the pick lists this case shows. */
   picks: Record<string, Pick>;
 }

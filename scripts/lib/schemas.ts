@@ -155,6 +155,14 @@ export const caseSchema = z
     /** Ids from content/refs.yaml. */
     refs: z.array(id).default([]),
     est_minutes: z.int().min(1).max(60),
+    /**
+     * Versions of the case, by setting or patient, e.g. { community: In the community, postnatal: Postnatal }. The
+     * first is the default; a link's ?version= picks another. Ink reads it as VAR version. Not by profession.
+     */
+    versions: z
+      .record(id, z.string().min(1))
+      .refine((v) => Object.keys(v).length >= 2, 'give at least two versions, or leave versions: out')
+      .optional(),
     /** Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. */
     speakers: z.record(id, z.string().min(1)).default({}),
     /** The patient shown on reports. Fictional; the NHS number must be a 999 test number. */
@@ -190,8 +198,6 @@ export const pathwaySchema = z.strictObject({
   summary: z.string().min(1),
   /** A published pathway may list only published cases. A draft pathway is never deployed. */
   status: z.enum(['draft', 'review', 'published']),
-  /** Role ids from content/roles.yaml. Omit to offer every role. */
-  roles: z.array(id).optional(),
   /** Case ids in play order. Tiers come from each case's case.yaml. */
   cases: z.array(id).min(1),
 });
@@ -206,8 +212,6 @@ export const refsSchema = z.record(
     last_checked: isoDate.nullable(),
   }),
 );
-
-export const rolesSchema = z.array(z.strictObject({ id, label: z.string().min(1) })).min(1);
 
 export const idsSchema = z.strictObject({
   /** Every case id ever published. Never delete one. */

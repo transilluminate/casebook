@@ -70,12 +70,10 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     if (!drafts && p.meta.status !== 'published') continue;
     const listed = p.meta.cases.map((id) => byId.get(id)).filter((c): c is LoadedCase => !!c?.meta);
     listed.forEach(emitCase);
-    const roles = p.meta.roles ? content.roles.filter((r) => p.meta!.roles!.includes(r.id)) : content.roles;
     emitPathway(p.course, p.topic, {
       title: p.meta.title,
       summary: p.meta.summary,
       status: p.meta.status,
-      roles,
       cases: listed.map(entry),
     });
   }
@@ -90,7 +88,6 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       title: 'All cases (drafts preview)',
       summary: 'Every case in the repo, whatever its status. Only visible with pnpm dev --drafts.',
       status: 'draft',
-      roles: content.roles,
       cases: all.map(entry),
     });
   }
@@ -132,6 +129,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     plan: meta.plan,
     prescriptions: {},
     picks: {},
+    versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];

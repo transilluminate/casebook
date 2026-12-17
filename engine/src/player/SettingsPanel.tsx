@@ -52,16 +52,30 @@ function Toggle({ name, label, hint }: { name: 'straight' | 'shortcuts'; label: 
 /** What the tutor's link chose, so they can check it. Not the learner's to change, so it sits quietly at the end. */
 export interface LinkSettings {
   tier: string;
-  role: string | undefined;
+  /** The version's label, if the case has versions. */
+  version: string | undefined;
   rewind: string;
 }
 
-/** The iframe for this case as it is set up now, ready to paste into a Canvas page's HTML editor. */
-export function embedCode(
-  page: string,
-  { caseId, tier, role, rewind }: { caseId: string; tier: string; role?: string | undefined; rewind: string },
-) {
-  const query = new URLSearchParams({ case: caseId, tier, ...(role ? { role } : {}), ...(rewind !== 'end' ? { rewind } : {}) });
+/** What the embed code is built from: this case as it is set up now. */
+export interface EmbedSetup {
+  page: string;
+  caseId: string;
+  tier: string;
+  version?: string | undefined;
+  rewind: string;
+  /** The case's versions, default first; the tutor can pick one for the code. */
+  versions: { id: string; label: string }[];
+}
+
+/** The iframe for a case, ready to paste into a Canvas page's HTML editor. The default version needs no parameter. */
+export function embedCode({ page, caseId, tier, version, rewind, versions }: EmbedSetup) {
+  const query = new URLSearchParams({
+    case: caseId,
+    tier,
+    ...(version && version !== versions[0]?.id ? { version } : {}),
+    ...(rewind !== 'end' ? { rewind } : {}),
+  });
   return [
     '<iframe',
     `  src="${page}?${query.toString()}"`,
@@ -73,8 +87,10 @@ export function embedCode(
 }
 
 /** A tab that unrolls the embed code, with a copy button. For tutors; tucked away at the end. */
-function Embed({ code }: { code: string }) {
+function Embed({ setup }: { setup: EmbedSetup }) {
   const [open, setOpen] = useState(false);
+  const [version, setVersion] = useState(setup.version ?? setup.versions[0]?.id);
+  const code = embedCode({ ...setup, version });
   const [copied, setCopied] = useState('');
   const sheet = useId();
   const box = useRef<HTMLTextAreaElement>(null);
@@ -94,7 +110,20 @@ function Embed({ code }: { code: string }) {
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet" hidden={!open}>
-        <p class="field__hint">Paste into a Canvas page with the HTML editor. It opens this case, at this level and role.</p>
+        <p class="field__hint">Paste into a Canvas page with the HTML editor. It opens this case, at this level.</p>
+        {setup.versions.length > 0 && (
+          <fieldset class="field">
+            <legend>Version</legend>
+            <div class="field__options">
+              {setup.versions.map((v) => (
+                <label key={v.id} class="option">
+                  <input type="radio" name="embed-version" checked={version === v.id} onChange={() => setVersion(v.id)} />
+                  {v.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <textarea
           ref={box}
           class="settings__code"
@@ -116,7 +145,7 @@ function Embed({ code }: { code: string }) {
   );
 }
 
-export function SettingsPanel({ link, embed }: { link?: LinkSettings; embed?: string }) {
+export function SettingsPanel({ link, embed }: { link?: LinkSettings; embed?: EmbedSetup }) {
   return (
     <form class="settings" onSubmit={(e) => e.preventDefault()}>
       <Radios
@@ -158,10 +187,10 @@ export function SettingsPanel({ link, embed }: { link?: LinkSettings; embed?: st
       {link && (
         <p class="settings__link">
           Set by the link: level {link.tier}
-          {link.role && <>, role {link.role}</>}, rewind {link.rewind}.
+          {link.version && <>, version {link.version}</>}, rewind {link.rewind}.
         </p>
       )}
-      {embed && <Embed code={embed} />}
+      {embed && <Embed setup={embed} />}
     </form>
   );
 }

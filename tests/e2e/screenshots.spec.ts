@@ -83,7 +83,7 @@ const SHOTS: Shot[] = [
   },
   { name: 'visual-pathway', path: CASE, keys: ['1'] },
   { name: 'visual-tank', path: CASE, keys: ['2'], rx: VINEGAR },
-  { name: 'case-end', path: `${CASE}?role=paramedic`, keys: ['2', '1'] },
+  { name: 'case-end', path: `${CASE}?version=night`, keys: ['2', '1'] },
   { name: 'case-partial', path: CASE, keys: ['2'], rx: ['Descaler tablets', '1 tablet', 'once'] },
   { name: 'case-harm', path: CASE, keys: ['2'], rx: VINEGAR },
   { name: 'map', path: CASE, keys: ['2', '1', 'm'], dialog: true },

@@ -40,7 +40,8 @@ export interface Passage {
 
 export interface GameOptions {
   tier: Tier;
-  role?: string | undefined;
+  /** The case version a link chose; the case's default if none. */
+  version?: string | undefined;
   rewind: RewindMode;
 }
 
@@ -72,7 +73,7 @@ export class Game {
     };
     set('tier', this.options.tier);
     set('tier_level', TIER_LEVEL[this.options.tier]);
-    if (this.options.role) set('role', this.options.role);
+    if (this.options.version) set('version', this.options.version);
     this.passages = [this.advance()];
   }
 

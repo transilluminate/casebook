@@ -17,13 +17,13 @@ import { Dialog } from './Dialog.tsx';
 import { Game, REWIND_MODES, deriveRail, type RewindMode } from './game.ts';
 import { MEDICINES_SEEN, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
-import { SettingsPanel, embedCode } from './SettingsPanel.tsx';
+import { SettingsPanel } from './SettingsPanel.tsx';
 import { Transcript } from './Transcript.tsx';
 
 function params() {
   const q = new URLSearchParams(location.search);
   const rewind = REWIND_MODES.find((m) => m === q.get('rewind')) ?? 'end';
-  return { caseId: q.get('case'), tier: q.get('tier'), role: q.get('role'), rewind };
+  return { caseId: q.get('case'), tier: q.get('tier'), version: q.get('version'), rewind };
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -78,14 +78,14 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   }, [manifest, selected]);
 
   const tier: Tier = TIERS.find((t) => t === p.tier) ?? selected?.tier ?? 'core';
-  const role = manifest?.roles.find((r) => r.id === p.role);
 
   useEffect(() => {
     if (manifest) document.title = `${selected?.title ?? manifest.title} · ${manifest.title} · Casebook`;
   }, [manifest, selected]);
 
   if (caseFile && selected) {
-    return <CasePlayer key={caseFile.id} file={caseFile} tier={tier} role={role} rewind={p.rewind} />;
+    const version = caseFile.versions.find((v) => v.id === p.version) ?? caseFile.versions[0];
+    return <CasePlayer key={caseFile.id} file={caseFile} tier={tier} version={version} rewind={p.rewind} />;
   }
 
   return (
@@ -192,12 +192,12 @@ type Panel = 'notes' | 'map' | 'settings' | null;
 function CasePlayer({
   file,
   tier,
-  role,
+  version,
   rewind,
 }: {
   file: CaseFile;
   tier: Tier;
-  role?: { id: string; label: string } | undefined;
+  version?: { id: string; label: string } | undefined;
   rewind: RewindMode;
 }) {
   const settings = useSettings();
@@ -212,7 +212,7 @@ function CasePlayer({
 
   // The game is mutable, so it lives in a ref and is read live. That keeps fast key presses in step.
   const game = useRef<Game | null>(null);
-  game.current ??= new Game(file, { tier, role: role?.id, rewind });
+  game.current ??= new Game(file, { tier, version: version?.id, rewind });
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const g = game.current;
   const rail = deriveRail(g.passages, file.medicines, {
@@ -443,8 +443,15 @@ function CasePlayer({
       </Dialog>
       <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
         <SettingsPanel
-          link={{ tier, role: role?.label, rewind: REWIND_LABEL[rewind] }}
-          embed={embedCode(location.origin + location.pathname, { caseId: file.id, tier, role: role?.id, rewind })}
+          link={{ tier, version: version?.label, rewind: REWIND_LABEL[rewind] }}
+          embed={{
+            page: location.origin + location.pathname,
+            caseId: file.id,
+            tier,
+            version: version?.id,
+            rewind,
+            versions: file.versions,
+          }}
         />
       </Dialog>
     </div>

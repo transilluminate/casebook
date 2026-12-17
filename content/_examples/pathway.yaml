@@ -3,6 +3,5 @@
 title: Example pathway
 summary: One line that tells a tutor what this pathway covers.
 status: draft            # a published pathway may list only published cases
-roles: [nurse, paramedic]   # optional: omit to offer every role in content/roles.yaml
 cases:                   # in play order; tiers come from each case.yaml
   - example-case

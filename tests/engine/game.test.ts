@@ -7,14 +7,14 @@ import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
 const SOURCE = `
 VAR tier = "core"
-VAR role = "nurse"
+VAR version = "clinic"
 VAR careful = 0
 -> start
 === start ===
 # stage: History
 # obs: HR 80; BP 120/80
 # labs: creatinine 90
-You meet the patient. {role == "paramedic": In their kitchen.}
+You meet the patient. {version == "home": In their kitchen.}
 Only advanced learners see this. # tier: advanced
 * [Check the kidneys]
     ~ careful = 1
@@ -58,6 +58,7 @@ function file(): CaseFile {
     plan: [],
     prescriptions: {},
     picks: {},
+    versions: [],
   };
 }
 
@@ -72,10 +73,10 @@ describe('the game model', () => {
     expect(g.choices[1]!.tags).toEqual([{ name: 'scope', arg: 'refer' }]);
   });
 
-  it('hides lines above the learner’s tier, and sets tier and role from the URL', () => {
+  it('hides lines above the learner’s tier, and sets tier and version from the URL', () => {
     expect(text(game())).not.toContain('Only advanced');
     expect(text(game({ tier: 'advanced' }))).toContain('Only advanced');
-    expect(text(game({ role: 'paramedic' }))).toContain('In their kitchen.');
+    expect(text(game({ version: 'home' }))).toContain('In their kitchen.');
   });
 
   it('by default, opens rewind only once an ending is reached', () => {

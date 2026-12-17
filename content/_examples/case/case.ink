@@ -3,14 +3,14 @@
 
 VAR tier = "core"     // set by the player from ?tier=  (foundation | core | advanced)
 VAR tier_level = 2    // set by the player too: 1, 2 or 3, handy for "at or above"
-VAR role = "nurse"    // set by the player from ?role=  (ids in content/roles.yaml)
+VAR version = "clinic" // set by the player from ?version=  (versions: in case.yaml, the default first)
 VAR rapport = 0       // shared state: later knots read it, so consequences arrive later
 
 -> opening
 
 === opening ===
 # stage: History
-{role == "paramedic":
+{version == "home":
     A kitchen table. The tea you were offered is going cold.
 - else:
     A ten-minute slot, already running seven minutes late.

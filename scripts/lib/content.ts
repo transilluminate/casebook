@@ -28,7 +28,6 @@ import {
   reportSchema,
   visualSchema,
   type RangesYaml,
-  rolesSchema,
   type CaseYaml,
   type PathwayYaml,
 } from './schemas.ts';
@@ -91,7 +90,6 @@ export interface Content {
   /** Visual building blocks from content/visuals/, by id. */
   visuals: Map<string, { file: string; visual: Visual }>;
   pathways: LoadedPathway[];
-  roles: { id: string; label: string }[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
 }
 
@@ -138,7 +136,6 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   // ── Shared files ───────────────────────────────────────────────────────────
   const refs = existsSync(join(root, EXAMPLES.refs)) ? (parseYaml(root, EXAMPLES.refs, refsSchema, problems) ?? {}) : {};
   const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
-  const roles = parseYaml(root, 'content/roles.yaml', rolesSchema, problems) ?? [];
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
     cases: [],
     pathways: [],
@@ -614,6 +611,62 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       });
       flush();
     }
+    // Versions: by setting or patient, declared in case.yaml, read in Ink as VAR version. Professions are gone.
+    {
+      const lines = inkSource.split('\n');
+      const lineOf = (re: RegExp) => {
+        const i = lines.findIndex((l) => re.test(l));
+        return i === -1 ? undefined : i + 1;
+      };
+      const roleLine = lineOf(/^\s*VAR\s+role\b/);
+      if (roleLine) {
+        problems.error({
+          code: 'role-retired',
+          file: inkFile,
+          line: roleLine,
+          message: 'cases no longer vary by profession, so nothing sets VAR role',
+          fix: `to vary the setting or patient, declare versions: in ${yamlFile} (e.g. community: In the community) and read VAR version in Ink`,
+          example: `${EXAMPLES.case}case.yaml`,
+        });
+      }
+      const versions = Object.keys(meta?.versions ?? {});
+      const versionLine = lineOf(/^\s*VAR\s+version\b/);
+      if (versions.length && !versionLine) {
+        problems.error({
+          code: 'version-var',
+          file: inkFile,
+          message: `${yamlFile} declares versions, but case.ink has no VAR version to read them`,
+          fix: `add near the top: VAR version = "${versions[0]}"   // set by the player from ?version=`,
+          example: `${EXAMPLES.case}case.ink`,
+        });
+      }
+      if (meta && !versions.length && versionLine) {
+        problems.error({
+          code: 'version-var',
+          file: inkFile,
+          line: versionLine,
+          message: 'case.ink reads VAR version, but the case declares no versions',
+          fix: `declare them under versions: in ${yamlFile}, default first; or remove VAR version`,
+          example: `${EXAMPLES.case}case.yaml`,
+        });
+      }
+      if (versions.length) {
+        lines.forEach((text, i) => {
+          if (text.trim().startsWith('//')) return;
+          for (const m of text.matchAll(/\bversion\s*[!=]=\s*"([^"]*)"/g)) {
+            if (versions.includes(m[1]!)) continue;
+            problems.error({
+              code: 'unknown-version',
+              file: inkFile,
+              line: i + 1,
+              message: `"${m[1]}" is not one of this case's versions`,
+              fix: `use one of: ${versions.join(', ')}; or add it under versions: in ${yamlFile}`,
+              example: `${EXAMPLES.case}case.yaml`,
+            });
+          }
+        });
+      }
+    }
     // A pick's choices appear once the learner is done, so its scene needs one: the story waits for them.
     {
       let pick: number | null = null;
@@ -842,7 +895,6 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     pathwayFiles.push({ file: EXAMPLES.pathway, course: '_examples', topic: 'pathway', isExample: true });
   }
 
-  const roleIds = new Set(roles.map((r) => r.id));
   for (const { file, course, topic, isExample } of pathwayFiles) {
     const meta = parseYaml(root, file, pathwaySchema, problems, EXAMPLES.pathway);
     pathways.push({ course, topic, file, isExample, meta });
@@ -886,17 +938,6 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line,
           message: `this pathway is published but case "${caseId}" is ${target.meta.status}`,
           fix: `get "${caseId}" clinically reviewed and set status: published, or remove it from the list, or set this pathway to status: draft`,
-        });
-      }
-    }
-    for (const role of meta.roles ?? []) {
-      if (!roleIds.has(role)) {
-        problems.error({
-          code: 'unknown-role',
-          file,
-          line: lineOf(role),
-          message: `role "${role}" is not in content/roles.yaml`,
-          fix: `use one of: ${[...roleIds].join(', ')}`,
         });
       }
     }
@@ -992,7 +1033,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, asides, pearls, refs, ranges, visuals, pathways, roles, aliases: ids.aliases },
+    content: { root, today, cases, asides, pearls, refs, ranges, visuals, pathways, aliases: ids.aliases },
     problems,
   };
 }

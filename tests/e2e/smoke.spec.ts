@@ -58,18 +58,23 @@ test('fast key presses record the choices actually made', async ({ page }) => {
   await expect(page.getByText('Someone has written')).toBeAttached(); // rolled up in the receipt
 });
 
-test('URL parameters choose the case, tier and role', async ({ page }) => {
-  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&role=paramedic`);
+test('URL parameters choose the case, tier and version', async ({ page }) => {
+  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&version=night`);
   await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText(
-    'Set by the link: level advanced, role Paramedic, rewind after an ending.',
-  );
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings).toContainText('Set by the link: level advanced, version Night shift, rewind after an ending.');
+  // The embed code keeps the version, and the tutor can pick another; the default needs no parameter.
+  await settings.getByRole('button', { name: 'Embed this case' }).click();
+  const code = settings.getByRole('textbox', { name: 'Embed code' });
+  await expect(code).toHaveValue(/case=coffee-machine&tier=advanced&version=night"/);
+  await settings.getByRole('radio', { name: 'Day shift' }).check();
+  await expect(code).toHaveValue(/case=coffee-machine&tier=advanced"/);
   await page.keyboard.press('Escape');
-  await expect(page.getByText('You have driven forty miles')).toBeVisible();
+  await expect(page.getByText('It is three in the morning')).toBeVisible();
 });
 
 test('settings unroll the embed code for this case, as the link set it up', async ({ page }) => {
-  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&role=paramedic&rewind=anytime`);
+  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&version=night&rewind=anytime`);
   await page.getByRole('button', { name: 'Settings' }).click();
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   const tab = dialog.getByRole('button', { name: 'Embed this case' });
@@ -77,7 +82,7 @@ test('settings unroll the embed code for this case, as the link set it up', asyn
   await tab.click();
   const code = dialog.getByRole('textbox', { name: 'Embed code' });
   await expect(code).toHaveValue(
-    /^<iframe\n {2}src="http:\/\/localhost:\d+\/casebook\/v1\/demo\/hello\/\?case=coffee-machine&tier=advanced&role=paramedic&rewind=anytime"\n/,
+    /^<iframe\n {2}src="http:\/\/localhost:\d+\/casebook\/v1\/demo\/hello\/\?case=coffee-machine&tier=advanced&version=night&rewind=anytime"\n/,
   );
   await expectNoAxeViolations(page);
   await dialog.getByRole('button', { name: 'Copy' }).click();

@@ -85,6 +85,7 @@ function file(): CaseFile {
     plan: [],
     prescriptions: { anticoag: PAD },
     picks: {},
+    versions: [],
   };
 }
 

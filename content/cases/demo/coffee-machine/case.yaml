@@ -10,6 +10,9 @@ outcomes: []
 competencies: []
 refs: []
 est_minutes: 2
+versions:
+  day: Day shift
+  night: Night shift
 speakers:
   colleague: A colleague
 patient:

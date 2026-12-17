@@ -4,7 +4,7 @@
 
 VAR tier = "foundation"   // set by the player from ?tier=
 VAR tier_level = 1        // set by the player: 1, 2 or 3
-VAR role = "nurse"        // set by the player from ?role=  (this pathway: nurse | midwife)
+VAR version = "community" // set by the player from ?version=  (versions: in case.yaml)
 
 VAR right = 0             // calls answered as an expert would
 VAR handed = 0            // calls passed to Kemi to ring back: never wrong
@@ -87,7 +87,7 @@ Before you answer: what would actually tell you something useful about her apixa
 
 === call_heparin ===
 The phone, a third time.
-{role == "midwife":
+{version == "postnatal":
     # speaker: midwife-caller
     “Hi, community midwife here. I'm with Priya, three days after her caesarean. She's on enoxaparin injections for the next few weeks.”
     # speaker: midwife-caller
@@ -98,11 +98,11 @@ The phone, a third time.
     # speaker: district-nurse
     “His daughter read online that blood thinners need an INR. Does he need one?”
 }
-* [{role == "midwife":No blood test of the level is needed. Check the injections are going well, that she knows the signs of bleeding, and that breastfeeding is fine|No blood test of the level is needed. Check the injections are going well, and that he knows the signs of bleeding}]
+* [{version == "postnatal":No blood test of the level is needed. Check the injections are going well, that she knows the signs of bleeding, and that breastfeeding is fine|No blood test of the level is needed. Check the injections are going well, and that he knows the signs of bleeding}]
     ~ right += 1
     Heparin works through the body's own brake, antithrombin, mostly against factor Xa. # visual: coag-cascade heparin
     At the usual doses its level isn't checked. A specialist anti-Xa test is kept for special cases: very low or high body weight, poor kidney function, some pregnancies. # ref: nice-ng158
-    {role == "midwife":
+    {version == "postnatal":
         Heparin is safe while breastfeeding. # ref: rcog-gtg37a
     }
     -> kemi_back
@@ -155,11 +155,11 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 === outcome_heparin ===
 {
 - inr_for_heparin:
-    {role == "midwife": Priya's|Mr Clarke's} INR came back normal, as it would. {role == "midwife": Her partner|His daughter} decided the injections weren't working, and they nearly stopped. The {role == "midwife": midwife|district nurse} talked them round.
+    {version == "postnatal": Priya's|Mr Clarke's} INR came back normal, as it would. {version == "postnatal": Her partner|His daughter} decided the injections weren't working, and they nearly stopped. The {version == "postnatal": midwife|district nurse} talked them round.
 - routine_antixa:
     The anti-Xa level was fine. It took a trip to the hospital, a needle and two days of worry to find that out.
 - else:
-    {role == "midwife": Priya is managing the injections and feeding well.|Mr Clarke is managing his injections. His daughter has stopped googling, mostly.}
+    {version == "postnatal": Priya is managing the injections and feeding well.|Mr Clarke is managing his injections. His daughter has stopped googling, mostly.}
 }
 -> ending
 
