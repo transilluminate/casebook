@@ -12,6 +12,7 @@ import { updateSettings, useSettings } from '../settings.ts';
 import { loadList, save } from '../storage.ts';
 import { TIERS, type Tier } from '../tags.ts';
 import { BranchMap } from './BranchMap.tsx';
+import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
 import { Game, REWIND_MODES, deriveRail, type RewindMode } from './game.ts';
 import type { RenderContext } from './handlers.tsx';
@@ -344,6 +345,7 @@ function CasePlayer({
             />
           </article>
           <Footer />
+          <MoreBelow />
         </div>
         {docked && (
           <aside class="rail" id="case-notes" aria-label="Case notes">

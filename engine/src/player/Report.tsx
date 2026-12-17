@@ -140,10 +140,7 @@ export function ReportView({ report, patient }: { report: Report; patient: Patie
   return (
     <div class="report">
       <div class="report__head">
-        <p>
-          <span>{report.from}</span>
-          <span class="report__teaching">Teaching example</span>
-        </p>
+        <p>{report.from}</p>
         {(patient || report.taken) && (
           <p class="report__patient">
             {patient && (

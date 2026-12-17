@@ -227,7 +227,7 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
   await slip.click();
   await expect(slip).toHaveAttribute('aria-expanded', 'true');
   const report = passage(page, 2).locator('.report');
-  await expect(report.getByText('Teaching example')).toBeVisible();
+  await expect(report.getByText('Casebook General Hospital · Estates')).toBeVisible();
   await expect(report.getByText('Coffee machine, staff room')).toBeVisible();
   await expect(report.getByRole('row', { name: /Hardness 310 high ppm <150 290 high/ })).toBeVisible();
   await expect(report.getByRole('row', { name: /Display DESCALE abnormal/ })).toBeVisible();
@@ -294,14 +294,17 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await expect(page.locator('.now').getByText('The same as an expert for 4 of 4.')).toBeVisible();
 });
 
-test('the prescription pad: allergies on top, every option in view, signing takes the matching branch', async ({ page }) => {
+test('the prescription pad: the patient on top but not the allergies, every option in view, signing takes the matching branch', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, '?rewind=anytime');
   await page.keyboard.press('2'); // the instructions
   await expect(page.locator('.stages')).toHaveText(/2 of 4.*Prescribing/);
   const pad = passage(page, 2).getByRole('form', { name: 'Prescription: Descaling' });
   await expect(pad).toContainText('Coffee machine, staff room');
-  await expect(pad).toContainText('Allergies Vinegar (perished its seals in 2023)');
+  // Allergies are for checking in the case notes, as in most e-prescribing systems.
+  await expect(pad).not.toContainText('Allergies');
   await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');
   // The pad's outcomes are not buttons; the referral is, numbered 1.
   const buttons = passage(page, 2).getByRole('navigation', { name: 'Your choices' }).getByRole('button');
@@ -337,6 +340,43 @@ test('the prescription pad: allergies on top, every option in view, signing take
   await page.getByRole('button', { name: /Choose again from here, instead of: Prescribed/ }).click();
   await expect(passage(page, 2).getByRole('button', { name: 'Sign the prescription' })).toBeVisible();
   await expect(meds.getByRole('listitem').first()).not.toContainText('Changed');
+});
+
+test('in a short frame, a quiet marker says there is more below, and goes at the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 420 });
+  await open(page);
+  await page.keyboard.press('2'); // the instructions: longer than the frame
+  const pill = page.locator('.more__pill');
+  await expect(pill).toBeVisible();
+  const scroll = page.locator('.player__scroll');
+  const top = await scroll.evaluate((el) => el.scrollTop);
+  await pill.click();
+  await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(top);
+  await scroll.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+  await expect(pill).toBeHidden();
+  await expectNoAxeViolations(page);
+});
+
+test('signing writes a quick signature, which stays on the signed pad', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('2');
+  const pad = page.locator('.now form.rx');
+  for (const p of ['Descaler tablets', '1 tablet', 'once']) await pad.getByRole('radio', { name: p, exact: true }).click();
+  await pad.getByRole('button', { name: 'Sign the prescription' }).click();
+  await expect(pad.locator('.signature--drawing')).toBeVisible(); // the moment, before the story moves on
+  await expect(passage(page, 3)).toContainText('Right product, right dose');
+  await page.getByRole('button', { name: /You chose: Prescribed Descaler tablets/ }).click();
+  await expect(page.locator('#step-2 .signature')).toBeVisible();
+  await expect(page.locator('#step-2 .signature--drawing')).toHaveCount(0);
+});
+
+test('with motion reduced, signing moves straight on', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await page.keyboard.press('2');
+  await prescribe(page, ['Descaler tablets', '1 tablet', 'once']);
+  await expect(passage(page, 3)).toContainText('Right product, right dose');
+  await expect(page.locator('.signature--drawing')).toHaveCount(0);
 });
 
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {

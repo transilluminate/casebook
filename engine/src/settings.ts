@@ -59,3 +59,7 @@ export function useSettings(): Settings {
   }, []);
   return s;
 }
+
+/** Should movement be skipped? The reader's setting, or else their device's. */
+export const motionReduced = () =>
+  document.documentElement.dataset['motion'] === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,13 +1,29 @@
 /**
- * The prescription pad: an insert like the others (a tab, and a sheet joined to it). Allergies and the patient sit at
- * the top, as on a real chart, then one row of options per part of the prescription. Signing it takes the story's
+ * The prescription pad: an insert like the others (a tab, and a sheet joined to it). The patient's name sits at the
+ * top, then one row of options per part of the prescription. Allergies are not repeated here: as in most e-prescribing
+ * systems, checking them takes a look elsewhere (the case notes). Signing it takes the story's
  * matching `# rx` choice. Once signed, it stays as written: the choices made stay marked, the rest fade.
  */
-import { Check, ChevronDown, PenLine } from 'lucide-preact';
-import { useId, useState } from 'preact/hooks';
+import { ChevronDown, PenLine } from 'lucide-preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { missing, optionsFor, type Written } from './prescription.ts';
-import { Allergies } from './Report.tsx';
+import { motionReduced } from '../settings.ts';
+
+/** How long the signature takes to write itself: long enough to see, short enough never to wait for. */
+const SIGN_MS = 550;
+
+/** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once. */
+function Signature({ drawing }: { drawing: boolean }) {
+  return (
+    <svg class={drawing ? 'signature signature--drawing' : 'signature'} viewBox="0 0 120 36" aria-hidden="true">
+      <path
+        pathLength={1}
+        d="M4 26 C 10 6, 16 6, 14 22 S 22 30, 26 16 C 28 8, 32 10, 30 24 C 34 14, 40 12, 42 22 C 44 28, 50 24, 52 16 C 54 10, 58 12, 56 22 C 60 14, 66 14, 68 22 C 70 28, 76 24, 80 14 C 84 6, 88 12, 86 24 C 92 20, 100 18, 116 20"
+      />
+    </svg>
+  );
+}
 
 interface Props {
   id: string;
@@ -23,6 +39,10 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
   const [open, setOpen] = useState(true);
   const [values, setValues] = useState<Written>(signed ?? {});
   const [problem, setProblem] = useState('');
+  /** The moment between pressing Sign and the story moving on, while the signature writes itself. */
+  const [signing, setSigning] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const sheet = useId();
   const live = Boolean(onSign) && !signed;
   const shown = signed ?? values;
@@ -45,7 +65,12 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
       setProblem(`Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`);
       return;
     }
-    onSign?.(values);
+    if (motionReduced()) {
+      onSign?.(values);
+      return;
+    }
+    setSigning(true);
+    timer.current = setTimeout(() => onSign?.(values), SIGN_MS);
   };
 
   const patient = file.patient;
@@ -57,21 +82,16 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <form id={sheet} class="sheet rx" hidden={!open} onSubmit={sign} aria-label={`Prescription: ${pad.title}`}>
-        {(patient || file.medicines.length > 0) && (
-          <div class="rx__head">
-            {patient && (
-              <p class="rx__patient">
-                <strong>{patient.name}</strong>
-                {patient.age !== undefined && <span>{patient.age} years</span>}
-              </p>
-            )}
-            {patient?.allergies !== undefined && <Allergies allergies={patient.allergies} />}
-          </div>
+        {patient && (
+          <p class="rx__patient">
+            <strong>{patient.name}</strong>
+            {patient.age !== undefined && <span>{patient.age} years</span>}
+          </p>
         )}
         {pad.fields.map((f) => {
           const options = optionsFor(pad, f.key, shown.drug);
           return (
-            <fieldset key={f.key} class="rx__field" disabled={!live}>
+            <fieldset key={f.key} class="rx__field" disabled={!live || signing}>
               <legend>{RX_LABEL[f.key]}</legend>
               <div class="rx__options">
                 {options.length === 0 ? (
@@ -99,10 +119,10 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
           );
         })}
         <div class="rx__sign">
-          {signed ? (
+          {signed || signing ? (
             <p class="rx__signed">
-              <Check size={16} aria-hidden="true" />
-              Signed
+              <Signature drawing={signing} />
+              <span>Signed</span>
             </p>
           ) : onSign ? (
             <button type="submit" class="button">

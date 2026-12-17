@@ -188,6 +188,44 @@ h2 {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* "More below": sticks to the bottom of the frame while there is more page under it, and takes no room. */
+.more {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 2;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.more__pill {
+  position: absolute;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration),
+    visibility var(--duration);
+}
+.more__pill--on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.more__pill svg {
+  color: var(--accent);
+}
 
 .stages {
   min-width: 0;
@@ -919,21 +957,12 @@ button.predict__option:hover {
 .rx p {
   margin: 0;
 }
-.rx__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--rule);
-}
-.rx__head .allergies {
-  margin: 0;
-}
 .rx__patient {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
 }
 .rx__field {
   margin: 0;
@@ -1016,15 +1045,37 @@ button.predict__option:hover {
   padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
+/* The button and the signature that replaces it are the same height, so signing moves nothing. */
+.rx__sign .button,
+.rx__signed {
+  min-height: 2.75rem;
+}
 .rx__signed {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 2.75rem;
+  gap: var(--space-2);
   font-weight: 700;
 }
-.rx__signed svg {
-  color: var(--accent);
+.signature {
+  width: 6rem;
+  height: 1.8rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.signature--drawing path {
+  stroke-dasharray: 1;
+  animation: sign 550ms ease-out both;
+}
+@keyframes sign {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 .rx__problem {
   min-height: 1.5em;
@@ -1051,12 +1102,6 @@ button.predict__option:hover {
   color: var(--ink-muted);
   border-bottom: 1px solid var(--rule);
 }
-.report__head p:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
 .report__patient {
   display: flex;
   flex-wrap: wrap;
@@ -1064,9 +1109,6 @@ button.predict__option:hover {
 }
 .report__patient strong {
   color: var(--ink);
-}
-.report__teaching {
-  font-style: italic;
 }
 .report__scroll {
   overflow-x: auto;
