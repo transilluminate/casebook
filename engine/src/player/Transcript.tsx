@@ -1,11 +1,11 @@
 /**
  * The story so far, in two parts. The current moment sits in a card: what is happening now and what you can do.
- * Everything before it rolls up into a receipt above: one line per choice made, each of which unrolls to show
- * what happened at that point.
+ * Everything before it rolls up into a receipt above: one line per choice made, each of which unrolls downwards, under
+ * a line that stays put, to show the scene that choice was made in.
  */
-import { ChevronUp, ChevronsDownUp, ChevronsUpDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
+import { ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type Ref } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
@@ -92,47 +92,26 @@ function Receipt({
   onRewind: (passage: number) => void;
 }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
-  const all = past.every((_, i) => open.has(i));
-  // A scene unrolls upwards, above its line: the page scrolls with it, so the button pressed stays under the pointer.
-  const anchor = useRef<{ el: Element; top: number } | null>(null);
-  const hold = (e: Event) => {
-    const el = e.currentTarget as Element;
-    anchor.current = { el, top: el.getBoundingClientRect().top };
-  };
-  useLayoutEffect(() => {
-    const a = anchor.current;
-    anchor.current = null;
-    if (!a) return;
-    const moved = a.el.getBoundingClientRect().top - a.top;
-    if (moved) (a.el.closest('.player__scroll') ?? document.scrollingElement)?.scrollBy(0, moved);
-  }, [open]);
-  const toggle = (i: number, e: Event) => {
-    hold(e);
+  const toggle = (i: number) =>
     setOpen((s) => {
       const next = new Set(s);
       if (next.has(i)) next.delete(i);
       else next.add(i);
       return next;
     });
-  };
 
   return (
     <div class="receipt">
       <ol class="receipt__items" aria-label="Your choices so far">
         {past.map((p, i) => (
           <li key={i} class={open.has(i) ? 'receipt__item receipt__item--open' : 'receipt__item'}>
-            <div id={`step-${i + 1}`} class="receipt__detail" hidden={!open.has(i)}>
-              {p.lines.map((line, j) => (
-                <LineView key={j} line={line} ctx={ctxAt(i)} />
-              ))}
-            </div>
             <div class="receipt__line">
               <button
                 type="button"
                 class="receipt__toggle"
                 aria-expanded={open.has(i)}
                 aria-controls={`step-${i + 1}`}
-                onClick={(e) => toggle(i, e)}
+                onClick={() => toggle(i)}
               >
                 <span class="receipt__no" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
@@ -144,7 +123,7 @@ function Receipt({
                     <Fragment key={t.name}>{HANDLERS[t.name].chosen?.(t.arg ?? '')}</Fragment>
                   ))}
                 </span>
-                <ChevronUp class="receipt__chevron" size={16} aria-hidden="true" />
+                <ChevronDown class="receipt__chevron" size={16} aria-hidden="true" />
               </button>
               {canRewind && p.chose && (
                 <button
@@ -158,22 +137,14 @@ function Receipt({
                 </button>
               )}
             </div>
+            <div id={`step-${i + 1}`} class="receipt__detail" hidden={!open.has(i)}>
+              {p.lines.map((line, j) => (
+                <LineView key={j} line={line} ctx={ctxAt(i)} />
+              ))}
+            </div>
           </li>
         ))}
       </ol>
-      <button
-        type="button"
-        class="receipt__all"
-        aria-expanded={all}
-        title={all ? 'Roll up the story so far' : 'Unroll the story so far'}
-        onClick={(e) => {
-          hold(e);
-          setOpen(all ? new Set() : new Set(past.map((_, i) => i)));
-        }}
-      >
-        {all ? <ChevronsDownUp size={16} aria-hidden="true" /> : <ChevronsUpDown size={16} aria-hidden="true" />}
-        <span class="visually-hidden">{all ? 'Roll up the story so far' : 'Unroll the story so far'}</span>
-      </button>
     </div>
   );
 }

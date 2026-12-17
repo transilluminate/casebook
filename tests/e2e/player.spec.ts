@@ -130,10 +130,8 @@ test('past steps roll up into a receipt; each unrolls to show its scene', async 
   await expect(first).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByText('The staff room. Your shift starts')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Unroll the story so far' }).click();
-  await expect(page.getByText('The machine hums with real conviction')).toBeVisible();
   await expectNoAxeViolations(page);
-  await page.getByRole('button', { name: 'Roll up the story so far' }).click();
+  await first.click();
   await expect(page.getByText('The staff room. Your shift starts')).toBeHidden();
 });
 
@@ -366,7 +364,7 @@ test('the prescription pad: its own scene, every option in view, signed then iss
   await expect(meds.getByRole('listitem').first()).not.toContainText('Changed');
 });
 
-test('unrolling a past scene keeps the line clicked where it was', async ({ page }) => {
+test('a past scene unrolls downwards, under a line that stays put', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
   await page.keyboard.press('1'); // press the button
@@ -375,18 +373,9 @@ test('unrolling a past scene keeps the line clicked where it was', async ({ page
   await first.scrollIntoViewIfNeeded(); // as a click would, before measuring
   const before = (await first.boundingBox())!.y;
   await first.click();
-  await expect(first).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#step-1')).toBeVisible();
-  expect(Math.abs((await first.boundingBox())!.y - before)).toBeLessThan(2);
-  await first.click();
-  await expect(first).toHaveAttribute('aria-expanded', 'false');
-  expect(Math.abs((await first.boundingBox())!.y - before)).toBeLessThan(2);
-
-  const all = page.getByRole('button', { name: 'Unroll the story so far' });
-  await all.scrollIntoViewIfNeeded();
-  const at = (await all.boundingBox())!.y;
-  await all.click();
-  expect(Math.abs((await page.getByRole('button', { name: 'Roll up the story so far' }).boundingBox())!.y - at)).toBeLessThan(2);
+  expect((await first.boundingBox())!.y).toBe(before);
+  expect((await page.locator('#step-1').boundingBox())!.y).toBeGreaterThan(before);
 });
 
 test('in a short frame, a quiet marker says there is more below, and goes at the bottom', async ({ page }) => {
