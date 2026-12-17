@@ -10,6 +10,7 @@ VAR stopped_aspirin = false
 VAR choice = ""           // ibuprofen | naproxen | paracetamol | cocodamol | refer
 VAR cc = ""               // the co-codamol pad: right | strong | long | not-quite
 VAR lax = ""              // senna | if-needed | none
+VAR safety_net_harmful = 0 // set by the player after the safety-net pick
 
 -> opening
 
@@ -148,6 +149,9 @@ You ask the duty GP to see her this afternoon, and explain why: she's on apixaba
 === outcome ===
 # stage: Outcome
 # timeskip: Three weeks later
+{safety_net_harmful > 0 and choice != "refer":
+    She stopped her apixaban for ten days, as you'd told her. For those days, nothing was protecting her from a stroke. Nothing happened, this time.
+}
 {
 - choice == "ibuprofen" or choice == "naproxen":
     -> outcome_bleed
@@ -191,7 +195,7 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
     By day four she was badly bunged up, and felt faint straining on the toilet.
 }
 {
-- stopped_aspirin and cc == "right" and lax == "senna":
+- stopped_aspirin and cc == "right" and lax == "senna" and safety_net_harmful == 0:
     The aspirin is gone, and her GP has noted why. # outcome: good
 - stopped_aspirin:
     The aspirin is gone, and her GP has noted why. # outcome: partial
