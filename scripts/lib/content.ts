@@ -962,6 +962,20 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
     });
 
+    // Observations reach the story, not only the case notes, which learners may keep folded. The demo is not clinical.
+    if (topic !== 'demo') {
+      for (const { line, missing } of obsOnlyInNotes(inkSource)) {
+        problems.warn({
+          code: 'obs-notes-only',
+          file: inkFile,
+          line,
+          message: `${missing.join(', ')} ${missing.length === 1 ? 'reaches' : 'reach'} only the case notes, which learners may keep folded`,
+          fix: `if ${missing.length === 1 ? 'it matters' : 'they matter'} to the decision, say ${missing.length === 1 ? 'it' : 'them'} in the scene too (e.g. "Her BP is 128/76."); if not, leave ${missing.length === 1 ? 'it' : 'them'} out`,
+          example: `${EXAMPLES.case}case.ink`,
+        });
+      }
+    }
+
     // Every case has a route where the right answer is "outside my scope, refer".
     const referChoices = collectTags(ink.json).filter((t) => /^scope\s*:\s*refer$/.test(t.text)).length;
     if (meta && meta.status !== 'draft' && referChoices === 0) {
@@ -1192,4 +1206,42 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     content: { root, today, cases, asides, pearls, refs, ranges, formulary, visuals, pathways, aliases: ids.aliases },
     problems,
   };
+}
+
+/**
+ * Each `# obs:` whose values the story never says: not on its own line, nor in the scene's text after it (up to the
+ * next choice, knot or divert). A value counts as said when its numbers appear ("BP 128/76" → 128/76), or, with no
+ * numbers, its words ("Display SERVICE" → SERVICE).
+ */
+export function obsOnlyInNotes(inkSource: string): { line: number; missing: string[] }[] {
+  const lines = inkSource.split('\n');
+  const textOf = (l: string) =>
+    l
+      .replace(/\/\/.*$/, '')
+      .split('#')[0]!
+      .trim();
+  const out: { line: number; missing: string[] }[] = [];
+  lines.forEach((sourceLine, i) => {
+    const m = /#\s*obs\s*:([^#]*)/.exec(sourceLine.replace(/\/\/.*$/, ''));
+    if (!m) return;
+    let scene = textOf(sourceLine);
+    for (const next of lines.slice(i + 1)) {
+      const t = next.trim();
+      if (/^(\*|\+|=|->|<-)/.test(t)) break;
+      if (t.startsWith('//')) continue;
+      scene += ' ' + textOf(next);
+    }
+    const said = scene.toLowerCase();
+    const missing = m[1]!
+      .split(';')
+      .map((v) => v.trim())
+      .filter(Boolean)
+      .filter((v) => {
+        const numbers = v.match(/\d+(?:[.,/]\d+)*/g);
+        const words = numbers ? numbers : v.split(/\s+/).slice(1);
+        return !words.every((w) => said.includes(w.toLowerCase()));
+      });
+    if (missing.length) out.push({ line: i + 1, missing });
+  });
+  return out;
 }

@@ -5,7 +5,7 @@
 import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkContent } from '../../scripts/lib/content.ts';
+import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
 import { FORMULARY, codes, sandbox } from './helpers.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
@@ -339,6 +339,34 @@ describe('pnpm check', () => {
       file: pad,
       line: 4,
       message: expect.stringContaining('White vinegar and White vinegar capsules'),
+    });
+  });
+
+  it('warns when observations reach only the case notes, not the story', () => {
+    expect(
+      obsOnlyInNotes(
+        [
+          '# obs: HR 72 regular; BP 128/76; Display READY',
+          'Her BP is 128/76, and the display reads ready.',
+          '* [Go on] -> next',
+          'He looks well. # obs: Temp 38.1',
+          '# obs: RR 20',
+          '-> next',
+        ].join('\n'),
+      ),
+    ).toEqual([
+      { line: 1, missing: ['HR 72 regular'] },
+      { line: 4, missing: ['Temp 38.1'] },
+      { line: 5, missing: ['RR 20'] },
+    ]);
+    const s = sandbox();
+    const example = 'content/_examples/case/case.ink';
+    const warning = () => s.check().warnings.find((w) => w.code === 'obs-notes-only' && w.file === example);
+    expect(warning()).toBeUndefined();
+    s.edit(example, 'Her BP is 128/76, pulse 72 and regular', 'It has gone well');
+    expect(warning()).toMatchObject({
+      line: 23,
+      message: expect.stringContaining('HR 72 regular, BP 128/76 reach only the case notes'),
     });
   });
 
