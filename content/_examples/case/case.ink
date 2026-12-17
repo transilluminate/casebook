@@ -9,7 +9,7 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 -> opening
 
 === opening ===
-# stage: Consultation
+# stage: History
 {role == "paramedic":
     A kitchen table. The tea you were offered is going cold.
 - else:

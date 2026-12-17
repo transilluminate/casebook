@@ -8,7 +8,7 @@ VAR presses = 0
 -> staff_room
 
 === staff_room ===
-# stage: Finding out
+# stage: History
 # timeskip: 07:58
 # obs: Display DESCALE; Water 62 °C; Pressure 4 bar
 # labs: Limescale 2.9 mm; Hardness 310 ppm

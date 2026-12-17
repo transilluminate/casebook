@@ -8,7 +8,7 @@ VAR role = "nurse"
 -> call
 
 === call ===
-# stage: The phone call
+# stage: History
 # obs: HR 92 irregular; BP 102/60; Temp 37.4
 Derek Hollis is 81. He has atrial fibrillation and takes apixaban to prevent a stroke. # visual: coag-cascade doac
 His GP record lists three medicines. # medicines
@@ -19,6 +19,7 @@ His GP record lists three medicines. # medicines
 * [Tell him to stop the apixaban for good] -> stop
 
 === bloods ===
+# stage: Decision
 # labs: Creatinine 168; eGFR 33
 His bloods come back the same afternoon. # report: bloods
 His kidneys are clearing far less than usual, and apixaban is partly cleared by the kidneys. # visual: renal-clearance aki
