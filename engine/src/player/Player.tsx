@@ -336,6 +336,7 @@ function CasePlayer({
     const reached = [...new Set([...had, ...g.endings])];
     if (reached.length > had.length) save(DONE, { ...done, [file.id]: reached });
   }, [g.endings.size]);
+  const previous = pathway?.cases.slice(0, pathway.at).findLast((c) => c.status !== 'under-review');
   const next = pathway?.cases.slice(pathway.at + 1).find((c) => c.status !== 'under-review');
 
   // While the notes are visible, the learner has seen every reading in them.
@@ -497,6 +498,7 @@ function CasePlayer({
               onRewind={rewindTo}
               onRestart={restart}
               onOpenMap={() => setPanel('map')}
+              previous={previous && { title: previous.title, href: caseHref(previous.id) }}
               next={next && { title: next.title, href: caseHref(next.id) }}
             />
           </article>

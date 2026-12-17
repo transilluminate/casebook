@@ -24,7 +24,9 @@ export function summary(p: Pick, chosen: string[]): string {
   const got = essentials.filter((o) => ticked.has(o.text)).length;
   const harm = p.options.filter((o) => o.expert === 'harmful' && ticked.has(o.text)).length;
   const harmful = harm === 0 ? 'nothing harmful' : harm === 1 ? 'one harmful one' : `${harm} harmful ones`;
-  if (essentials.length === 0) return `You picked ${harmful}.`;
+  const spare = p.options.filter((o) => o.expert === 'unneeded' && ticked.has(o.text)).length;
+  const extra = spare === 1 ? 'one that wasn’t needed' : `${spare} that weren’t needed`;
+  if (essentials.length === 0) return spare ? `You picked ${harmful} and ${extra}.` : `You picked ${harmful}.`;
   const n = essentials.length;
   const head =
     got === n
@@ -41,7 +43,11 @@ export function summary(p: Pick, chosen: string[]): string {
             : `You included none of the ${n} essentials`
         : `You included ${got} of the ${n} essentials`;
   // "but" only turns from something good: "both essentials, but one harmful one".
-  return `${head}, ${harm && got ? 'but' : 'and'} ${harmful}.`;
+  if (!spare) return `${head}, ${harm && got ? 'but' : 'and'} ${harmful}.`;
+  // Ticking what isn't needed costs something too (extra advice crowds out what matters), so it is named.
+  if (got && !harm) return `${head} and nothing harmful, but also ${extra}.`;
+  if (got) return `${head}, but ${harmful} and ${extra}.`;
+  return `${head}, ${harmful}, and ${extra}.`;
 }
 
 /** For a score: the learner's total from what they ticked, and an expert's from the essential options. */

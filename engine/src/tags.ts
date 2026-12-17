@@ -116,7 +116,7 @@ export const TAGS = {
     arg: { kind: 'id', resolves: 'pick' },
     placement: 'line-end',
     description:
-      "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_harmful, <id>_missed (essentials left out) or <id>_points (- in the id becomes _), then e.g. {safety_net_missed > 0: …}.",
+      "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_harmful, <id>_missed (essentials left out), <id>_unneeded or <id>_points (- in the id becomes _), then e.g. {safety_net_missed > 0: …}.",
     example: 'Before she goes, you make sure she knows a few things. # pick: safety-net',
   },
   rx: {

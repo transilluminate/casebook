@@ -174,6 +174,7 @@ export class Game {
     const ticked = (expert: string) => p.options.filter((o) => o.expert === expert && chosen.includes(o.text)).length;
     this.set(`${name}_harmful`, ticked('harmful'));
     this.set(`${name}_missed`, p.options.filter((o) => o.expert === 'essential').length - ticked('essential'));
+    this.set(`${name}_unneeded`, ticked('unneeded'));
     const t = totals(p, chosen);
     if (t) this.set(`${name}_points`, t.yours);
     return true;
@@ -205,16 +206,6 @@ export class Game {
   /** Rewind the most recent decision. */
   undo(): boolean {
     return this.rewindTo(this.passages.length - 2);
-  }
-
-  /**
-   * The step of the most recent real decision: a pad signed, a list ticked, or a choice among several. "Try another
-   * answer" goes back to it, past any "carry on" steps after it. -1 if there was none.
-   */
-  get lastDecision(): number {
-    const past = this.passages.slice(0, -1);
-    const i = past.findLastIndex((p) => p.wrote || p.picked || p.choices.length > 1);
-    return i < 0 ? past.length - 1 : i;
   }
 
   private advance(): Passage {

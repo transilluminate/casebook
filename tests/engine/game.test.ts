@@ -98,16 +98,6 @@ describe('the game model', () => {
     expect([...g.endings].sort()).toEqual(['good', 'referred']);
   });
 
-  it('finds the last real decision for "Try another answer", past any "carry on" after it', () => {
-    const g = game();
-    g.choose(0); // check the kidneys: a choice of two
-    g.choose(0); // carry on: no choice at all
-    expect(g.ended).toBe(true);
-    expect(g.lastDecision).toBe(0);
-    expect(g.rewindTo(g.lastDecision)).toBe(true);
-    expect(g.choices.map((c) => c.text)).toEqual(['Check the kidneys', 'Refer']);
-  });
-
   it('with ?rewind=anytime, rewinds mid-case; with ?rewind=off, never', () => {
     const any = game({ rewind: 'anytime' });
     any.choose(0);

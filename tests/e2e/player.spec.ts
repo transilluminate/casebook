@@ -64,20 +64,24 @@ test('in a pathway of several: which case of how many, a list of them ticked off
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
 
-  await page.keyboard.press('3'); // log a job with Estates
-  await tapeNote(page);
-  // Back to the last decision (here the note's list), past any "carry on" after it.
-  await page.getByRole('button', { name: 'Try another answer' }).click();
-  await expect(page.locator('.now').getByRole('form', { name: 'A note for the machine' })).toBeVisible();
+  await page.getByRole('button', { name: /Log a job/ }).click();
   await tapeNote(page);
   await cases.click();
   await expect(list.getByRole('listitem').first()).toContainText('Done. Referred');
   await page.keyboard.press('Escape');
 
+  await expect(page.getByRole('link', { name: /Previous case/ })).toHaveCount(0); // the first has none
   await page.getByRole('link', { name: 'Next case: Decaf' }).click();
   await expect(page).toHaveURL(/\?case=decaf$/);
   await expect(page.getByRole('button', { name: 'Case 2 of 2' })).toBeVisible();
   await expect(page.locator('.story__title')).toHaveText('Decaf');
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await expect(page.getByRole('link', { name: /Next case/ })).toHaveCount(0); // the last has none
+  await expect(page.getByRole('link', { name: 'Previous case: The coffee machine' })).toHaveAttribute(
+    'href',
+    /case=coffee-machine/,
+  );
 });
 
 test('?scope=case keeps to the one case, and an ending offers no next one', async ({ page }) => {
@@ -99,7 +103,7 @@ test('?scope=case keeps to the one case, and an ending offers no next one', asyn
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Log a job with Estates' }).click();
   await tapeNote(page);
-  await expect(page.getByRole('button', { name: 'Try another answer' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Next case/ })).toHaveCount(0);
 });
 

@@ -43,6 +43,27 @@ describe('summary', () => {
     expect(summary(p, ['C', 'D', 'E'])).toBe('You included neither essential, and 2 harmful ones.');
     expect(summary({ ...p, options: p.options.slice(1) }, ['B'])).toBe('You included the essential one, and nothing harmful.');
   });
+
+  it('names ticks that weren’t needed, so over-ticking costs something', () => {
+    const spare: Pick = {
+      ...p,
+      options: [
+        ...p.options,
+        { text: 'F', expert: 'unneeded', why: null, points: null },
+        { text: 'G', expert: 'unneeded', why: null, points: null },
+      ],
+    };
+    expect(summary(spare, ['A', 'B', 'F', 'G'])).toBe(
+      'You included both essentials and nothing harmful, but also 2 that weren’t needed.',
+    );
+    expect(summary(spare, ['A', 'D', 'F'])).toBe(
+      'You included 1 of the 2 essentials, but one harmful one and one that wasn’t needed.',
+    );
+    expect(summary(spare, ['C', 'F'])).toBe('You included neither essential, nothing harmful, and one that wasn’t needed.');
+    expect(summary({ ...spare, options: spare.options.filter((o) => o.expert !== 'essential') }, ['G'])).toBe(
+      'You picked nothing harmful and one that wasn’t needed.',
+    );
+  });
 });
 
 const SOURCE = `

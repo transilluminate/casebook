@@ -1890,6 +1890,33 @@ button.predict__option:hover {
 a.button {
   text-decoration: none;
 }
+/* An ending's actions, on one line: previous case at the start, next at the end, play again and map between. */
+.story__end .button {
+  padding-inline: var(--space-3);
+  white-space: nowrap;
+}
+.story__end--pathway {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+.story__end--pathway .actions {
+  flex-wrap: nowrap;
+}
+.story__side--end {
+  justify-self: end;
+}
+@media (max-width: 36rem) {
+  .story__words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .loading {
   color: var(--ink-muted);
 }
