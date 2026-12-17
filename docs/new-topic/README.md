@@ -35,7 +35,7 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
 ### 0. Set up
 
 - **Tools:** Git, Node (the version in `package.json` → `engines`) and pnpm (`corepack enable`). Then `pnpm install` and `pnpm check`. Both should pass before you change anything.
-- **Work on a branch** and open a pull request. Don't push to `main`. A PR that touches `content/` needs the clinical review tick.
+- **Work on a branch** and open a pull request. Don't push to `main`. If other sessions or people share your checkout, give each branch its own git worktree (`git worktree add`), so nobody's half-done work gets committed by mistake. A PR that touches `content/` needs the clinical lead's review tick; once it's ticked and CI passes, merge it and delete the branch.
 - **What's public:** this repo is public, and anything committed is effectively published. Never commit material that is internal to a university or trust: module documents, outcome wording, staff names, links to internal sites, student feedback. Keep that in a private folder outside the repo. Cases and claims lists cite public sources only.
 - **Sources:** you'll need the current guideline PDFs (NICE, BNF or SmPC pages, society guidelines) as text you can quote with page numbers.
   - Get text from a PDF with whatever is available. Poppler's `pdftotext -layout` is good: it comes from `brew install poppler` (macOS), `apt install poppler-utils` (Debian/Ubuntu) or `choco install poppler` (Windows). Python's `pypdf` or `pdfplumber` (`pip install pdfplumber`) also work. Or have your AI tool read the PDF directly.
@@ -67,7 +67,7 @@ Course plans change, so **ask the clinical lead these questions every time**, ev
 
 ### 3. Path and storyboards ✋
 
-Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
+Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
 
 **Patterns that worked:**
 
@@ -91,8 +91,9 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 - **One decision per case.** A delayed consequence only teaches if the learner can trace it to one choice. Split a case with two decisions into two cases; recurring patients keep them feeling like a set.
 - **Distractors are sourced too.** A wrong option in a tick-list or a single best answer needs a source that says it's wrong, ideally a guideline's "do not" recommendation. If nobody can know for sure, leave it out.
 - **What changes management goes in the story, not only the case notes.** Learners may keep the notes folded. `# obs` updates only the notes, so write the numbers in the line too.
-- **Let them work it out.** Where a score or calculation feeds the decision (CRB-65, CHA₂DS₂-VASc), ask for it with a quick choice, then give the answer and how it adds up.
+- **Let them work it out.** Where a score or calculation feeds the decision (CRB-65, CHA₂DS₂-VASc), ask for it with a quick choice, then give the answer and how it adds up. For creatinine clearance, use the calculator (`# widget: crcl`, with `# ref:` to MDCalc on the same line). The learner works it out their own way and enters the number. The calculator then shows the working, and names the trap their answer matches (the eGFR, eGFR typed for creatinine).
 - **Diagrams: build up once, then one per case.** Reveal a diagram step by step the first time it's met; after that, show it once per case, in the debrief, with the drug and the test on it. A bare reminder adds a diagram without adding anything.
+- **Grade outcomes by what happens to the patient.** Any harm to the patient is `harm`, even a nosebleed managed at home. An error caught before it hurts anyone (say, at a pharmacist's audit), or a choice that protects the patient less well than it should, is `partial`.
 - **Every line serves the case's decision.** Sourcing turns up true, interesting things; leave out what this case's decision doesn't need, however well sourced.
 
 ### 4. Build
