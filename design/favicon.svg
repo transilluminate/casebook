@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Casebook mark (engine/src/Logo.tsx), in the light and dark themes' colours (design/tokens.css). -->
+  <style>
+    .book { fill: #fcfaf5; stroke: #1d1b18; }
+    .fork { stroke: #006f66; }
+    .end { fill: #006f66; }
+    @media (prefers-color-scheme: dark) {
+      .book { fill: #201e1b; stroke: #ebe5d9; }
+      .fork { stroke: #84c7bd; }
+      .end { fill: #84c7bd; }
+    }
+  </style>
+  <path class="book" d="M16 9.5 C12.5 7.3 8 7 3.5 8 V25 C8 24 12.5 24.3 16 26.5 C19.5 24.3 24 24 28.5 25 V8 C24 7 19.5 7.3 16 9.5 Z" stroke-width="2.2" stroke-linejoin="round"/>
+  <path class="fork" d="M16 26 V18 M16 18 L10 12.5 M16 18 L22 12.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="end" cx="10" cy="12.5" r="2"/>
+  <circle class="end" cx="22" cy="12.5" r="2"/>
+</svg>

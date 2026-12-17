@@ -6,6 +6,7 @@
 import { Printer } from 'lucide-preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { Footer } from './Footer.tsx';
+import { Logo } from './Logo.tsx';
 import { pathwayPath, type PathwayManifest } from './manifest.ts';
 import { BASE, getJson } from './route.ts';
 
@@ -45,7 +46,10 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
       )}
       <main id="main" class="page__main">
         <p class="wordmark">
-          <a href={BASE}>Casebook</a>
+          <a href={BASE}>
+            <Logo />
+            Casebook
+          </a>
         </p>
         {error && (
           <>

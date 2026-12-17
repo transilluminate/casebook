@@ -7,6 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { DMD_CREDIT, Footer } from '../Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest, type Takeaway } from '../manifest.ts';
+import { Logo } from '../Logo.tsx';
 import { Takeaways } from './Takeaways.tsx';
 import { BASE, framed, getJson } from '../route.ts';
 import { updateSettings, useSettings } from '../settings.ts';
@@ -207,6 +208,7 @@ function Bar({ title, children }: { title?: string; children?: ComponentChildren
         </span>
       ) : (
         <a class="player__brand" href={BASE}>
+          <Logo size={20} />
           Casebook
         </a>
       )}

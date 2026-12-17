@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteIndex } from './manifest.ts';
 import { Footer } from './Footer.tsx';
+import { Logo } from './Logo.tsx';
 import { Player } from './player/Player.tsx';
 import { Summary } from './Summary.tsx';
 import { BASE, getJson, route } from './route.ts';
@@ -32,10 +33,16 @@ function Page({ title, children }: { title: string; children: ComponentChildren 
       <main id="main" class="page__main">
         {title !== 'Casebook' && (
           <p class="wordmark">
-            <a href={BASE}>Casebook</a>
+            <a href={BASE}>
+              <Logo />
+              Casebook
+            </a>
           </p>
         )}
-        <h1>{title}</h1>
+        <h1 class={title === 'Casebook' ? 'page__brand' : undefined}>
+          {title === 'Casebook' && <Logo size={40} />}
+          {title}
+        </h1>
         {children}
       </main>
       <Footer />

@@ -87,9 +87,36 @@ h2 {
   letter-spacing: 0.01em;
   margin: 0 0 var(--space-6);
 }
+.wordmark a,
+.page__brand,
+a.player__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
 .wordmark a {
   color: var(--ink);
   text-decoration: none;
+}
+/* The mark: the book in the theme's ink, the story's fork in its accent. */
+.logo {
+  flex: none;
+}
+.logo__book {
+  fill: var(--paper-raised);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.logo__fork {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo__end {
+  fill: var(--accent);
 }
 .lede {
   font-family: var(--font-story);
@@ -2569,7 +2596,8 @@ a.button {
     padding: 0;
   }
   .summary .wordmark {
-    margin-bottom: var(--space-4);
+    margin: var(--space-4) 0;
+    font-size: var(--step-1);
   }
   .summary h2 {
     margin-top: var(--space-5);

@@ -85,3 +85,20 @@ it('keeps colour values out of everything but design/', () => {
     );
   expect(offenders).toEqual([]);
 });
+
+it('draws the tab icon as the mark, in the themes’ colours', async () => {
+  const { LOGO } = await import('../../engine/src/Logo.tsx');
+  const icon = readFileSync(join(repo, 'design/favicon.svg'), 'utf8');
+  expect(icon).toContain(`d="${LOGO.book}"`);
+  expect(icon).toContain(`d="${LOGO.fork}"`);
+  for (const [cx, cy] of LOGO.ends) expect(icon).toContain(`cx="${cx}" cy="${cy}"`);
+  const [lightRules, darkRules] = icon.split('@media (prefers-color-scheme: dark)') as [string, string];
+  for (const [rules, t] of [
+    [lightRules, light],
+    [darkRules, dark],
+  ] as const) {
+    expect(rules).toContain(`.book { fill: ${t['paper-raised']}; stroke: ${t.ink}; }`);
+    expect(rules).toContain(`.fork { stroke: ${t.accent}; }`);
+    expect(rules).toContain(`.end { fill: ${t.accent}; }`);
+  }
+});
