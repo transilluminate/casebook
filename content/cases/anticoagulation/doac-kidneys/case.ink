@@ -54,4 +54,5 @@ He recovers from the bug, but nobody restarts the apixaban. Every step of the ch
 === debrief ===
 # stage: Debrief
 Acute illness changes how the body handles a drug. The decision is rarely stop or carry on: it is who reviews it, and when.
+His medicines as the week left them, beside an expert’s. # compare
 -> END

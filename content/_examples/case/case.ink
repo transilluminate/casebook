@@ -54,4 +54,5 @@ Her urine culture came back while she was away. # report: urine-mcs
 - else:
     He was seen in the end, after a second, crosser phone call. # outcome: partial
 }
+Her medicines as you left them, beside an expert’s. # compare
 -> END

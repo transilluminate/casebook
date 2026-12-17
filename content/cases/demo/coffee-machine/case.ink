@@ -64,5 +64,6 @@ A new machine arrives with a note: “Thanks for reporting this through the prop
 
 === debrief ===
 # stage: Debrief
+Its care, as you left it, beside an expert’s. # compare
 The point, such as it is: knowing whose job something is, and handing it over cleanly, is a skill. In the clinical cases this is the “outside my scope, refer” route, and it is never the wrong answer.
 -> END

@@ -25,3 +25,13 @@ medicines:
     for: Hard water
   - drug: Milk system cleaner
     dose: Daily, after the last cup
+plan:
+  - drug: Descaler tablets
+    do: keep
+    why: Estates descale it on their visit. Nobody else needs to.
+  - drug: White vinegar
+    do: keep
+    why: It is on the allergy list.
+  - drug: Service visit
+    do: start
+    why: Reported through the proper channel, Estates take it from there.

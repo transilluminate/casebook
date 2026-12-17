@@ -29,3 +29,13 @@ medicines:
   - drug: Furosemide
     dose: 40 mg each morning
     for: Ankle swelling
+plan:
+  - drug: Apixaban
+    do: keep
+    why: Review it rather than stop it, because his stroke risk does not pause. The GP checks the dose against his kidneys as he recovers.
+  - drug: Ramipril
+    do: hold, restart
+    why: Paused while he cannot keep fluids down, then restarted once he is eating and drinking again.
+  - drug: Furosemide
+    do: hold, restart
+    why: Likewise. Both can push struggling kidneys further when he is dry.

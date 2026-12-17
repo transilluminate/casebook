@@ -30,3 +30,10 @@ medicines:               # her GP record as the case starts. `# medicines` shows
     dose: 400 mg up to three times a day
     for: Knee pain
     note: Bought over the counter, she says
+plan:                    # what an expert would do with each medicine; `# compare` shows it beside what the learner did
+  - drug: Ibuprofen
+    do: stop               # in order, any of: keep, start, restart, stop, hold, change (e.g. "hold, restart")
+    why: With ramipril, an anti-inflammatory strains the kidneys. Paracetamol first.
+  - drug: Paracetamol
+    do: start
+    why: Simple pain relief, and safe alongside her other medicines.
