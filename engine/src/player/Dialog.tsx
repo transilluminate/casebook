@@ -47,7 +47,10 @@ export function Dialog({ open, onClose, title, variant = 'centre', children }: P
           <X size={20} aria-hidden="true" />
         </button>
       </div>
-      <div class="dialog__body">{open && children}</div>
+      {/* Focusable, so a keyboard can scroll it when it is longer than the screen. */}
+      <div class="dialog__body" tabIndex={0}>
+        {open && children}
+      </div>
     </dialog>
   );
 }

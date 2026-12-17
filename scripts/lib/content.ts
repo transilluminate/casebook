@@ -4,7 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { TAGS, isTagName, parseTag, parseVisualArg, type ArgKind } from '../../engine/src/tags.ts';
+import { TAGS, isTagName, medicineKey, parseMedicineArg, parseTag, parseVisualArg, type ArgKind } from '../../engine/src/tags.ts';
 import {
   collectTags,
   compileInk,
@@ -335,6 +335,15 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     // Tags: only those declared in engine/src/tags.ts.
     const occurrences = new Map<string, number>();
     const usedReports = new Set<string>();
+    // Medicines a tag may name: those on the GP record, and any the story starts with a dose.
+    const onRecord = (meta?.medicines ?? []).map((m) => m.drug);
+    const startedWithDose = collectTags(ink.json).flatMap((t) => {
+      const p = parseTag(t.text);
+      if (!p.ok || p.tag.name !== 'start' || !p.tag.arg) return [];
+      const m = parseMedicineArg(p.tag.arg);
+      return m.dose ? [m.drug] : [];
+    });
+    const knownMedicines = new Set([...onRecord, ...startedWithDose].map(medicineKey));
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
       const nth = occurrences.get(tag.text) ?? 0;
@@ -386,6 +395,29 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             example: found.file,
           });
         }
+      }
+      if (spec.kind === 'medicine' && arg && meta) {
+        const { drug, dose } = parseMedicineArg(arg);
+        if (!(name === 'start' && dose) && !knownMedicines.has(medicineKey(drug))) {
+          problems.error({
+            ...at,
+            code: 'unknown-medicine',
+            message: `# ${name}: "${drug}" is not on the patient's medicines list`,
+            fix: onRecord.length
+              ? `use one of: ${[...new Set([...onRecord, ...startedWithDose])].join(', ')}; or add it under medicines: in ${yamlFile}`
+              : `list the patient's medicines under medicines: in ${yamlFile}, or start it with a dose: # start: ${drug}, <dose>`,
+            example: EXAMPLES.case,
+          });
+        }
+      }
+      if (name === 'medicines' && meta && meta.medicines.length === 0) {
+        problems.error({
+          ...at,
+          code: 'no-medicines',
+          message: '# medicines shows the GP record, but this case lists no medicines',
+          fix: `list them under medicines: in ${yamlFile}, with the patient's allergies under patient:`,
+          example: `${EXAMPLES.case}case.yaml`,
+        });
       }
       if (spec.kind === 'id' && spec.resolves && arg) {
         if (spec.resolves === 'ref') cite(arg);

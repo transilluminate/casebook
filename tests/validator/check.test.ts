@@ -23,14 +23,14 @@ describe('pnpm check', () => {
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 49 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 52 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 40 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 41 });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -66,6 +66,39 @@ describe('pnpm check', () => {
     const [p] = s.check().errors;
     expect(p).toMatchObject({ code: 'unknown-test', file: `${DEMO}/reports/water-test.yaml`, line: 9 });
     expect(p!.fix).toContain('content/ranges.yaml');
+  });
+
+  it('checks the medicines a tag names against the GP record', () => {
+    const s = sandbox();
+    s.edit('content/_examples/case/case.ink', '# stop: ibuprofen', '# stop: ibuprofren');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'unknown-medicine', file: 'content/_examples/case/case.ink', line: 38 });
+    expect(p!.fix).toContain('Ramipril, Atorvastatin, Ibuprofen, Paracetamol');
+  });
+
+  it('lets a case start a new medicine, and restart one by name only', () => {
+    const s = sandbox();
+    s.edit(
+      'content/_examples/case/case.ink',
+      '# stop: ibuprofen',
+      '# hold: paracetamol # start: ibuprofen # change: ramipril, 10 mg once a day',
+    );
+    expect(s.check().errors).toEqual([]);
+  });
+
+  it('needs allergies recorded, and a list to show, for medicines', () => {
+    const s = sandbox();
+    s.edit('content/_examples/case/case.yaml', /  allergies: .*\n/, '');
+    expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('allergies: []') }]);
+    const t = sandbox();
+    t.edit(`${DEMO}/case.yaml`, /medicines:[\s\S]*$/, '');
+    expect(t.check().errors.map((p) => p.code)).toEqual(['no-medicines']);
+  });
+
+  it('explains a comma that split an allergy in two', () => {
+    const s = sandbox();
+    s.edit('content/_examples/case/case.yaml', '[Penicillin (rash)]', '[Penicillin (rash, 2019)]');
+    expect(s.check().errors[0]!.message).toContain('comma inside [ ]');
   });
 
   it('rejects an NHS number outside the 999 test range', () => {

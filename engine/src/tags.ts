@@ -24,7 +24,9 @@ export type ArgKind =
   /** `name value; name value`, e.g. `HR 118 irregular; BP 146/88`. */
   | { kind: 'pairs' }
   /** A visual's id, then optionally one of its step ids, e.g. `coag-cascade warfarin`. */
-  | { kind: 'visual' };
+  | { kind: 'visual' }
+  /** A medicine's name, then (after a comma) its dose, e.g. `Apixaban, 2.5 mg twice a day`. */
+  | { kind: 'medicine'; dose: 'none' | 'optional' | 'required' };
 
 /**
  * Where the tag must be written. Ink attaches a tag on its own line to the *next* line of text,
@@ -61,12 +63,6 @@ export const TAGS = {
     description: 'Updates the lab panel; repeated values show as a trend.',
     example: '# labs: creatinine 142; weight 58',
   },
-  chart: {
-    arg: { kind: 'id' },
-    placement: 'any',
-    description: "Shows a drug chart or medicines list from the case's assets folder.",
-    example: '# chart: drug-chart-01',
-  },
   widget: {
     arg: { kind: 'id' },
     placement: 'any',
@@ -92,6 +88,38 @@ export const TAGS = {
     description:
       'Shows a visual building block from content/visuals/ (a pathway, a tank…) at one of its steps. Showing it again at a later step moves the story on.',
     example: 'Warfarin works upstream. # visual: coag-cascade warfarin',
+  },
+  medicines: {
+    arg: { kind: 'none' },
+    placement: 'line-end',
+    description:
+      "Shows the patient's medicines and allergies, as on their GP record (medicines: in case.yaml), as a slip the learner unrolls. The case notes always show the list as it stands.",
+    example: 'His GP record lists four medicines. # medicines',
+  },
+  start: {
+    arg: { kind: 'medicine', dose: 'optional' },
+    placement: 'any',
+    description:
+      'Starts a medicine: it joins the list in the case notes, marked New. Without a dose, restarts one that was stopped or held.',
+    example: 'You start a lower dose. # start: Apixaban, 2.5 mg twice a day',
+  },
+  stop: {
+    arg: { kind: 'medicine', dose: 'none' },
+    placement: 'any',
+    description: 'Stops a medicine: the case notes strike it through, marked Stopped.',
+    example: 'You advise him to stop the ibuprofen. # stop: ibuprofen',
+  },
+  hold: {
+    arg: { kind: 'medicine', dose: 'none' },
+    placement: 'any',
+    description: 'Pauses a medicine, e.g. while unwell: the case notes mark it Held. Restart it with # start.',
+    example: 'Pause the ramipril until he is eating and drinking. # hold: ramipril',
+  },
+  change: {
+    arg: { kind: 'medicine', dose: 'required' },
+    placement: 'any',
+    description: 'Changes the dose of a medicine: the case notes show the new dose, marked Changed, and the old one.',
+    example: 'You halve the dose. # change: apixaban, 2.5 mg twice a day',
   },
   pearl: {
     arg: { kind: 'id', resolves: 'pearl' },
@@ -193,6 +221,17 @@ export function parseTag(raw: string): TagParseResult {
         return { ok: false, error: `write a visual as "<visual id>" or "<visual id> <step id>"` };
       }
       break;
+    case 'medicine': {
+      const { drug, dose } = parseMedicineArg(arg);
+      if (!drug) return { ok: false, error: `"${name}" needs the medicine's name first` };
+      if (spec.dose === 'none' && dose !== null) {
+        return { ok: false, error: `"${name}" takes the medicine's name only, without a dose` };
+      }
+      if (spec.dose === 'required' && !dose) {
+        return { ok: false, error: `write the medicine, a comma, then the new dose, e.g. "apixaban, 2.5 mg twice a day"` };
+      }
+      break;
+    }
     case 'text':
       break;
   }
@@ -216,3 +255,13 @@ export function parseVisualArg(arg: string): { id: string; step: string | null }
   const [id, step] = arg.split(' ');
   return { id: id!, step: step ?? null };
 }
+
+/** `Apixaban, 2.5 mg twice a day` → { drug: 'Apixaban', dose: '2.5 mg twice a day' }. */
+export function parseMedicineArg(arg: string): { drug: string; dose: string | null } {
+  const comma = arg.indexOf(',');
+  if (comma === -1) return { drug: arg.trim(), dose: null };
+  return { drug: arg.slice(0, comma).trim(), dose: arg.slice(comma + 1).trim() || null };
+}
+
+/** Medicines are matched by name, ignoring case and spacing: `# stop: ibuprofen` stops "Ibuprofen". */
+export const medicineKey = (drug: string) => drug.toLowerCase().replace(/\s+/g, ' ').trim();

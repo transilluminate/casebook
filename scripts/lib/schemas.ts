@@ -24,6 +24,32 @@ export const patientSchema = z.strictObject({
     .string()
     .refine(isTestNhsNumber, 'use a test NHS number: 999, then 7 digits with a valid check digit, e.g. "999 000 0018"')
     .optional(),
+  /** Allergies and what happened, e.g. "Penicillin (rash)". An empty list means none known. */
+  allergies: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .refine(
+          (a) => a.split('(').length === a.split(')').length,
+          'unmatched bracket: a comma inside [ ] splits the list, so put each allergy on its own "- " line, or drop the comma',
+        ),
+    )
+    .optional(),
+});
+
+/** One medicine on the patient's GP record. */
+export const medicineSchema = z.strictObject({
+  drug: z
+    .string()
+    .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
+    .min(1),
+  /** As the label would say it, e.g. "5 mg twice a day". */
+  dose: z.string().min(1),
+  /** What it is for, in plain words, e.g. "Stroke prevention (AF)". */
+  for: z.string().min(1).optional(),
+  /** Anything the learner should notice, e.g. "Last issued 4 months ago". */
+  note: z.string().min(1).optional(),
 });
 
 export const caseSchema = z
@@ -49,8 +75,18 @@ export const caseSchema = z
     speakers: z.record(id, z.string().min(1)).default({}),
     /** The patient shown on reports. Fictional; the NHS number must be a 999 test number. */
     patient: patientSchema.optional(),
+    /** The patient's medicines as on their GP record when the case starts. Tags like `# stop:` change them. */
+    medicines: z.array(medicineSchema).default([]),
   })
   .superRefine((c, ctx) => {
+    if (c.medicines.length && c.patient?.allergies === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: c.patient ? ['patient'] : ['medicines'],
+        message:
+          'a case with medicines must record allergies: add "allergies: [Penicillin (rash)]" under patient:, or "allergies: []" for none known',
+      });
+    }
     if (c.status === 'published' && (!c.reviewer || !c.reviewed_on)) {
       ctx.addIssue({
         code: 'custom',

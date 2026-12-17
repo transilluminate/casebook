@@ -1,6 +1,6 @@
 /** How tags are written. The registry itself is engine/src/tags.ts. */
 import { expect, it } from 'vitest';
-import { parsePairs, parseTag, TAGS, type TagSpec } from '../../engine/src/tags.ts';
+import { parseMedicineArg, parsePairs, parseTag, TAGS, type TagSpec } from '../../engine/src/tags.ts';
 import { tagContext } from '../../scripts/lib/ink.ts';
 
 it('parses every example in the registry, written where the tag belongs', () => {
@@ -18,6 +18,17 @@ it('explains what is wrong with a bad tag', () => {
   expect(parseTag('outcome')).toEqual({ ok: false, error: '"outcome" needs an argument' });
   expect(parseTag('quip: ha')).toEqual({ ok: false, error: '"quip" takes no argument' });
   expect(parseTag('ref: NICE NG196').ok).toBe(false);
+});
+
+it('reads a medicine as a name, then optionally a comma and a dose', () => {
+  expect(parseMedicineArg('Apixaban, 2.5 mg twice a day')).toEqual({ drug: 'Apixaban', dose: '2.5 mg twice a day' });
+  expect(parseMedicineArg('insulin glargine')).toEqual({ drug: 'insulin glargine', dose: null });
+  expect(parseTag('stop: ibuprofen, 400 mg')).toEqual({
+    ok: false,
+    error: '"stop" takes the medicine\'s name only, without a dose',
+  });
+  expect(parseTag('change: apixaban').ok).toBe(false);
+  expect(parseTag('start: , 5 mg').ok).toBe(false);
 });
 
 it('reads obs and labs as name/value pairs', () => {

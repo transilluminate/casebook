@@ -165,7 +165,7 @@ function CasePlayer({
   game.current ??= new Game(file, { tier, role: role?.id, rewind });
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const g = game.current;
-  const rail = deriveRail(g.passages);
+  const rail = deriveRail(g.passages, file.medicines);
   const latest = g.passages.length - 1;
 
   const now = useRef<HTMLDivElement>(null);
@@ -249,7 +249,7 @@ function CasePlayer({
   }, []);
 
   const ctx: RenderContext = { file, settings };
-  const notesUpdated = !docked && rail.obs.concat(rail.labs).some((r) => r.changedIn > notesSeen);
+  const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
   const railView = (

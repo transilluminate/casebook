@@ -49,7 +49,22 @@ export interface CaseFile {
   reports: Record<string, Report>;
   /** Only the visual building blocks this case shows. */
   visuals: Record<string, Visual>;
+  /** The patient's medicines on their GP record as the case starts, from case.yaml. */
+  medicines: Medicine[];
 }
+
+export interface Medicine {
+  drug: string;
+  dose: string;
+  for?: string | undefined;
+  note?: string | undefined;
+}
+
+/** Fictional sites only, so a report can never pass for a real trust's or practice's. */
+export const SITES = {
+  hospital: 'Casebook General Hospital',
+  practice: 'Casebook Health Centre',
+} as const;
 
 export interface PathwayStep {
   id: string;
@@ -91,6 +106,8 @@ export interface Patient {
   age?: number | undefined;
   sex?: 'F' | 'M' | undefined;
   nhs?: string | undefined;
+  /** An empty list means none known; absent means not recorded. */
+  allergies?: string[] | undefined;
 }
 
 /** H high, L low, A abnormal (a text result that isn't the expected one). */
@@ -130,6 +147,12 @@ export type Report =
       /** One row per antibiotic, one result per organism ("" where not tested). */
       sensitivities: { drug: string; results: ('S' | 'I' | 'R' | '')[] }[];
       comment: string | null;
+    })
+  | (ReportBase & {
+      kind: 'medicines';
+      items: Medicine[];
+      /** null: not recorded. */
+      allergies: string[] | null;
     })
   | (ReportBase & {
       kind: 'text';

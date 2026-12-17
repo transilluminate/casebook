@@ -1,7 +1,8 @@
 /** The game model: what the player does with a story, without a browser. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../../engine/src/manifest.ts';
-import { Game, deriveRail, trend, type GameOptions } from '../../engine/src/player/game.ts';
+import { Game, deriveRail, trend, type GameOptions, type Passage } from '../../engine/src/player/game.ts';
+import { parseTag, type ParsedTag } from '../../engine/src/tags.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
 const SOURCE = `
@@ -53,6 +54,7 @@ function file(): CaseFile {
     patient: null,
     reports: {},
     visuals: {},
+    medicines: [],
   };
 }
 
@@ -124,6 +126,61 @@ describe('the game model', () => {
     expect(trend(creatinine)).toBe('up');
     g.undo();
     expect(deriveRail(g.passages).labs[0]!.value).toBe('90');
+  });
+});
+
+describe('the medicines list', () => {
+  const record = [
+    { drug: 'Apixaban', dose: '5 mg twice a day' },
+    { drug: 'Ramipril', dose: '5 mg once a day', for: 'Blood pressure' },
+    { drug: 'Ibuprofen', dose: '400 mg when needed' },
+  ];
+  /** One passage per group of tags, as if each came after a choice. */
+  const passages = (...steps: string[][]): Passage[] =>
+    steps.map((tags) => ({
+      lines: [{ text: '…', tags: tags.map((t) => (parseTag(t) as { tag: ParsedTag }).tag) }],
+      choices: [],
+      snapshot: '',
+    }));
+  const show = (rail: ReturnType<typeof deriveRail>) => rail.medicines.map((m) => [m.drug, m.dose, m.status, m.was]);
+
+  it('starts as the GP record', () => {
+    expect(show(deriveRail(passages([]), record))).toEqual([
+      ['Apixaban', '5 mg twice a day', 'record', null],
+      ['Ramipril', '5 mg once a day', 'record', null],
+      ['Ibuprofen', '400 mg when needed', 'record', null],
+    ]);
+  });
+
+  it('applies the story’s changes in order, matching names whatever their case', () => {
+    const rail = deriveRail(
+      passages(
+        ['hold: ramipril', 'stop: IBUPROFEN'],
+        ['change: apixaban, 2.5 mg twice a day', 'start: Paracetamol, 1 g four times a day'],
+      ),
+      record,
+    );
+    expect(show(rail)).toEqual([
+      ['Apixaban', '2.5 mg twice a day', 'changed', '5 mg twice a day'],
+      ['Ramipril', '5 mg once a day', 'held', null],
+      ['Ibuprofen', '400 mg when needed', 'stopped', null],
+      ['Paracetamol', '1 g four times a day', 'new', null],
+    ]);
+    expect(rail.medicines.map((m) => m.changedIn)).toEqual([1, 0, 0, 1]);
+  });
+
+  it('restarts a held medicine by name, and forgets a change that went back', () => {
+    const rail = deriveRail(
+      passages(
+        ['hold: ramipril', 'change: apixaban, 2.5 mg twice a day'],
+        ['start: ramipril', 'change: apixaban, 5 mg twice a day'],
+      ),
+      record,
+    );
+    expect(show(rail).slice(0, 2)).toEqual([
+      ['Apixaban', '5 mg twice a day', 'record', null],
+      ['Ramipril', '5 mg once a day', 'restarted', null],
+    ]);
   });
 });
 

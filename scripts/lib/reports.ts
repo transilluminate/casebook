@@ -3,14 +3,8 @@
  * so the player only lays them out. Pure, so it is tested directly (tests/validator/reports.test.ts).
  */
 import { micromark } from 'micromark';
-import type { Flag, Report, ResultRow } from '../../engine/src/manifest.ts';
+import { SITES, type Flag, type Report, type ResultRow } from '../../engine/src/manifest.ts';
 import type { RangesYaml, ReportYaml } from './schemas.ts';
-
-/** Fictional sites only, so a report can never pass for a real trust's or practice's. */
-export const SITES = {
-  hospital: 'Casebook General Hospital',
-  practice: 'Casebook Health Centre',
-} as const;
 
 export interface Resolved {
   report: Report;

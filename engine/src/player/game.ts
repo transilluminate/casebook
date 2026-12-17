@@ -3,8 +3,8 @@
  * (tests/engine/game.test.ts). The story is mutable, so the view reads this object live rather than copying it.
  */
 import { Story } from 'inkjs';
-import type { CaseFile } from '../manifest.ts';
-import { parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
+import type { CaseFile, Medicine } from '../manifest.ts';
+import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
 
@@ -140,20 +140,37 @@ export interface Reading {
   changedIn: number;
 }
 
+/** How a medicine stands now. `record`: as on the GP record, untouched. */
+export type MedicineStatus = 'record' | 'new' | 'changed' | 'restarted' | 'held' | 'stopped';
+
+export interface MedicineRow {
+  drug: string;
+  dose: string;
+  for: string | null;
+  status: MedicineStatus;
+  /** The dose before it was changed. */
+  was: string | null;
+  /** Index of the passage that last changed it; -1 if never. */
+  changedIn: number;
+}
+
 export interface Rail {
   obs: Reading[];
   labs: Reading[];
   pearls: string[];
   /** Report ids, in the order they appeared. */
   reports: string[];
+  /** The GP record's medicines with the case's changes applied, then any new ones. */
+  medicines: MedicineRow[];
   stage: string | null;
 }
 
-export function deriveRail(passages: Passage[]): Rail {
+export function deriveRail(passages: Passage[], gpRecord: Medicine[] = []): Rail {
   const obs = new Map<string, Reading>();
   const labs = new Map<string, Reading>();
   const pearls: string[] = [];
   const reports: string[] = [];
+  const medicines = new MedicineList(gpRecord);
   let stage: string | null = null;
   const record = (into: Map<string, Reading>, arg: string, i: number) => {
     for (const { name, value } of parsePairs(arg)) {
@@ -170,10 +187,89 @@ export function deriveRail(passages: Passage[]): Rail {
         if (t.name === 'pearl' && t.arg && !pearls.includes(t.arg)) pearls.push(t.arg);
         if (t.name === 'report' && t.arg && !reports.includes(t.arg)) reports.push(t.arg);
         if (t.name === 'stage' && t.arg) stage = t.arg;
+        if ((t.name === 'start' || t.name === 'stop' || t.name === 'hold' || t.name === 'change') && t.arg) {
+          medicines.apply(t.name, t.arg, i);
+        }
       }
     }
   });
-  return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, stage };
+  return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: medicines.rows(), stage };
+}
+
+/** The medicines list as the story changes it. */
+class MedicineList {
+  private readonly meds = new Map<
+    string,
+    {
+      drug: string;
+      dose: string;
+      for: string | null;
+      added: boolean;
+      state: 'on' | 'held' | 'stopped';
+      restarted: boolean;
+      was: string | null;
+      changedIn: number;
+    }
+  >();
+
+  constructor(record: Medicine[]) {
+    for (const m of record) {
+      this.meds.set(medicineKey(m.drug), {
+        drug: m.drug,
+        dose: m.dose,
+        for: m.for ?? null,
+        added: false,
+        state: 'on',
+        restarted: false,
+        was: null,
+        changedIn: -1,
+      });
+    }
+  }
+
+  apply(action: 'start' | 'stop' | 'hold' | 'change', arg: string, i: number) {
+    const { drug, dose } = parseMedicineArg(arg);
+    const m = this.meds.get(medicineKey(drug));
+    if (!m) {
+      // Starting a new medicine; the validator makes sure nothing else names one the list doesn't have.
+      if (action === 'start') {
+        this.meds.set(medicineKey(drug), {
+          drug,
+          dose: dose ?? '',
+          for: null,
+          added: true,
+          state: 'on',
+          restarted: false,
+          was: null,
+          changedIn: i,
+        });
+      }
+      return;
+    }
+    m.changedIn = i;
+    if (action === 'stop') m.state = 'stopped';
+    if (action === 'hold') m.state = 'held';
+    if (action === 'start' && m.state !== 'on') {
+      m.state = 'on';
+      m.restarted = !m.added;
+    }
+    if ((action === 'start' || action === 'change') && dose && dose !== m.dose) {
+      if (!m.added) m.was ??= m.dose;
+      m.dose = dose;
+      if (m.dose === m.was) m.was = null;
+    }
+  }
+
+  rows(): MedicineRow[] {
+    return [...this.meds.values()].map((m) => ({
+      drug: m.drug,
+      dose: m.dose,
+      for: m.for,
+      was: m.state === 'on' ? m.was : null,
+      changedIn: m.changedIn,
+      status: m.state !== 'on' ? m.state : m.added ? 'new' : m.restarted ? 'restarted' : m.was ? 'changed' : 'record',
+    }));
+  }
 }
 
 /** Which way a numeric reading moved: `up`, `down`, or null if it is not a number or has no history. */

@@ -8,7 +8,7 @@ import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
-import { ReportSlip } from './Report.tsx';
+import { ReportSlip, medicinesReport } from './Report.tsx';
 import { VisualFigure } from './Visual.tsx';
 
 export interface RenderContext {
@@ -57,7 +57,6 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   },
   obs: {}, // shown in the case notes (Rail.tsx), derived by the game model
   labs: {}, // likewise
-  chart: { before: (id) => <p class="pending">The drug chart “{id}” will appear here once widgets are built.</p> },
   widget: { before: (id) => <p class="pending">The “{id}” widget will appear here once widgets are built.</p> },
   why: { after: (id, ctx) => <Why id={id} ctx={ctx} /> },
   pearl: { after: (id, ctx) => <PearlCard id={id} ctx={ctx} /> },
@@ -74,6 +73,11 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       return report ? <ReportSlip report={report} patient={file.patient} /> : null;
     },
   },
+  medicines: { after: (_, { file }) => <ReportSlip report={medicinesReport(file)} patient={file.patient} /> },
+  start: {}, // these four change the medicines list in the case notes (Rail.tsx), derived by the game model
+  stop: {},
+  hold: {},
+  change: {},
   scope: {
     chosen: () => (
       <>

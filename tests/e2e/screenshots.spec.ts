@@ -47,6 +47,16 @@ const SHOTS: Shot[] = [
         .getByRole('button', { name: /Engineer/ })
         .click(),
   },
+  {
+    name: 'medicines',
+    path: CASE,
+    keys: ['2'],
+    then: (p) =>
+      p
+        .locator('.now')
+        .getByRole('button', { name: /Medicines/ })
+        .click(),
+  },
   { name: 'visual-pathway', path: CASE, keys: ['1'] },
   { name: 'visual-tank', path: CASE, keys: ['2', '2'] },
   { name: 'case-end', path: `${CASE}?role=paramedic`, keys: ['2', '1'] },

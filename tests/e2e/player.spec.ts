@@ -214,6 +214,32 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
   await expect(rail.getByRole('button', { name: /Last service check/ })).toBeFocused();
 });
 
+test('the GP record unrolls with allergies first; the case notes keep the drug chart as the story changes it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  const meds = rail.getByRole('region', { name: 'Medicines' });
+  await expect(meds.getByText('Allergies Vinegar (perished its seals in 2023)')).toBeVisible();
+  await expect(meds.getByRole('listitem')).toHaveText([/^Descaler tablets/, /^Water filter/, /^Milk system cleaner/]);
+
+  await page.keyboard.press('2'); // the instructions, with its care record
+  const slip = passage(page, 2).getByRole('button', { name: /Medicines/ });
+  await slip.click();
+  const record = passage(page, 2).locator('.report');
+  await expect(record.getByText('Casebook Health Centre · GP record')).toBeVisible();
+  await expect(
+    record.getByRole('row', { name: /Descaler tablets Last given in March 1 tablet every month Limescale/ }),
+  ).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.keyboard.press('2'); // descale it with vinegar
+  await expect(meds.getByRole('listitem').last()).toHaveText(/White vinegar\s*New\s*\(just now\)\s*one bottle, neat/);
+  await page.keyboard.press('r'); // rewinding takes it off the chart
+  await expect(meds.getByRole('listitem')).toHaveCount(3);
+});
+
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
   await open(page);
   await page.keyboard.press('1'); // press the button: limescale blocks the heater

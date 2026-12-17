@@ -48,7 +48,12 @@ describe('build gate', () => {
     const file = JSON.parse(files.get('cases/coffee-machine.json')!);
     expect(Object.keys(file.reports).sort()).toEqual(['drip-tray', 'engineer', 'water-test']);
     expect(file.reports['water-test'].sections[0].rows[0]).toMatchObject({ name: 'Hardness', value: '310', flag: 'H' });
-    expect(file.patient).toEqual({ name: 'Coffee machine, staff room' });
+    expect(file.patient).toEqual({ name: 'Coffee machine, staff room', allergies: ['Vinegar (perished its seals in 2023)'] });
+    expect(file.medicines.map((m: { drug: string }) => m.drug)).toEqual([
+      'Descaler tablets',
+      'Water filter',
+      'Milk system cleaner',
+    ]);
     expect([...files.values()].join()).not.toContain('UNUSED-REPORT');
   });
 

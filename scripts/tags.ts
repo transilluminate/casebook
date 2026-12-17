@@ -23,6 +23,12 @@ const describe = (a: ArgKind): string => {
       return 'free text';
     case 'pairs':
       return 'name value; name value';
+    case 'medicine':
+      return {
+        none: "a medicine's name (on the list in case.yaml, or started earlier)",
+        optional: "a medicine's name, then optionally a comma and its dose",
+        required: "a medicine's name, a comma, then its new dose",
+      }[a.dose];
   }
 };
 

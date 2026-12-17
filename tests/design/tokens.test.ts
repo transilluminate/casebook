@@ -43,6 +43,8 @@ const TEXT: [string, string][] = [
   ['caution', 'paper-raised'],
   ['caution', 'paper-sunk'],
   ['danger', 'paper'],
+  ['danger', 'paper-raised'],
+  ['danger', 'paper-sunk'],
   ['draft', 'draft-bg'],
 ];
 const UI: [string, string][] = [

@@ -2,17 +2,19 @@
  * Reports: bloods, urine dips, microbiology and text reports (ECG, imaging, letters), laid out like a results
  * viewer but plainly fictional. Everything clinical (ranges, flags) was worked out at build time.
  */
-import { ChevronDown, FileText, FlaskConical, Microscope } from 'lucide-preact';
+import { ChevronDown, FileText, FlaskConical, Microscope, Pill } from 'lucide-preact';
 import { Fragment } from 'preact';
 import { useId, useState } from 'preact/hooks';
-import type { Flag, Patient, Report } from '../manifest.ts';
+import { SITES, type CaseFile, type Flag, type Patient, type Report } from '../manifest.ts';
 
 const FLAG_WORD: Record<Flag, string> = { H: 'high', L: 'low', A: 'abnormal' };
 const SENS_WORD = { S: 'sensitive', I: 'susceptible at increased exposure', R: 'resistant' } as const;
 const SEX_WORD = { F: 'Female', M: 'Male' } as const;
 
 export const reportIcon = (kind: Report['kind'], size = 16) =>
-  kind === 'micro' ? (
+  kind === 'medicines' ? (
+    <Pill size={size} aria-hidden="true" />
+  ) : kind === 'micro' ? (
     <Microscope size={size} aria-hidden="true" />
   ) : kind === 'text' ? (
     <FileText size={size} aria-hidden="true" />
@@ -63,7 +65,67 @@ export function ReportView({ report, patient }: { report: Report; patient: Patie
       </div>
       {report.kind === 'results' && <Results report={report} />}
       {report.kind === 'micro' && <Micro report={report} />}
+      {report.kind === 'medicines' && <Medicines report={report} />}
       {report.kind === 'text' && <div class="report__text prose" dangerouslySetInnerHTML={{ __html: report.html }} />}
+    </div>
+  );
+}
+
+/** The patient's GP record of medicines, as the case starts. */
+export const medicinesReport = (file: CaseFile): Report => ({
+  kind: 'medicines',
+  title: 'Medicines',
+  taken: null,
+  from: `${SITES.practice} · GP record`,
+  items: file.medicines,
+  allergies: file.patient?.allergies ?? null,
+});
+
+/** "None known", "Not recorded" or the list: always said, never left blank. */
+export function Allergies({ allergies }: { allergies: string[] | null }) {
+  return (
+    <p class="allergies">
+      <span class="allergies__label">Allergies</span>{' '}
+      {allergies === null ? (
+        <strong>Not recorded</strong>
+      ) : allergies.length === 0 ? (
+        <strong>None known</strong>
+      ) : (
+        <strong class="allergies__list">{allergies.join('; ')}</strong>
+      )}
+    </p>
+  );
+}
+
+function Medicines({ report }: { report: Extract<Report, { kind: 'medicines' }> }) {
+  const hasFor = report.items.some((m) => m.for);
+  return (
+    <div class="report__meds">
+      <Allergies allergies={report.allergies} />
+      <div class="report__scroll" tabindex={0} role="region" aria-label="Medicines">
+        <table class="report__table">
+          <caption class="visually-hidden">Medicines</caption>
+          <thead>
+            <tr>
+              <th scope="col">Medicine</th>
+              <th scope="col">Dose</th>
+              {hasFor && <th scope="col">For</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {report.items.map((m) => (
+              <tr key={m.drug}>
+                <th scope="row">
+                  {m.drug}
+                  {m.note && <span class="report__med-note">{m.note}</span>}
+                </th>
+                <td>{m.dose}</td>
+                {hasFor && <td>{m.for ?? ''}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
