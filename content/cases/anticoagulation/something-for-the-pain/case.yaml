@@ -62,9 +62,9 @@ picks:
       - text: To keep moving gently rather than rest in bed
         expert: useful
         why: Staying active helps acute back pain settle. Bed rest slows it down.
-      - text: To take her apixaban at a different time of day from the painkiller
+      - text: To buy a back support belt from the pharmacy
         expert: unneeded
-        why: The risk with painkillers like NSAIDs is what they do together, not when they're taken. Spacing them out changes nothing.
+        why: NICE advises against belts and corsets for back pain. Keeping moving does more.
       - text: Numbness between her legs, or new trouble with her bladder or bowels, means A&E straight away
         expert: essential
         why: Rare, but the back pain red flags that can't wait.

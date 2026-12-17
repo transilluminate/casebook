@@ -43,9 +43,9 @@ picks:
       - text: Come back if he isn't improving within 3 days, or the same day if his breathing gets worse, he becomes confused, or he can't keep fluids down
         expert: essential
         why: The signs that a chest infection is getting the upper hand.
-      - text: Take his warfarin at a different time of day from the antibiotic
-        expert: unneeded
-        why: The interaction is about what the two do together over days, not the hour he takes them. Spacing them out changes nothing.
+      - text: His cough may take a few weeks to clear, even once the fever has gone
+        expert: useful
+        why: NICE says the fever usually goes within a week, but the cough can take up to 6 weeks to settle. Knowing that saves a worried return.
       - text: Watch for bleeding gums, nosebleeds, blood in his urine or black stools, or bruising he can't explain, and get help the same day
         expert: essential
         why: The signs his INR has climbed too high.
