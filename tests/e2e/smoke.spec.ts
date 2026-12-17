@@ -98,7 +98,7 @@ test('a case in review says so in a banner, and is not for teaching yet', async 
     await route.fulfill({ json: { ...file, status: 'review' } });
   });
   await page.goto(PATHWAY);
-  await expect(page.getByRole('note')).toHaveText(/PEER REVIEW\s*Needs peer review: not for teaching yet/);
+  await expect(page.getByRole('note')).toHaveText(/UNREVIEWED\s*Not for teaching use yet\./);
 });
 
 test('an unknown case explains itself and lists the real ones', async ({ page }) => {

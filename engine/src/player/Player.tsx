@@ -472,7 +472,7 @@ function CasePlayer({
       </Bar>
       {file.status === 'review' && (
         <p class="draft-banner" role="note">
-          <strong>PEER REVIEW</strong> Needs peer review: not for teaching yet, and not for clinical use.
+          <strong>UNREVIEWED</strong> Not for teaching use yet.
         </p>
       )}
       {file.status === 'draft' && (
