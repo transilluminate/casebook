@@ -4,9 +4,10 @@
  * ticks beside it; then the scene's choices appear. Marks are words, never a score.
  */
 import { Check, ChevronDown, ListChecks } from 'lucide-preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Pick } from '../manifest.ts';
 import { markOf, summary, totals } from './pick.ts';
+import { holdPlace } from './steady.ts';
 
 interface Props {
   pick: Pick;
@@ -28,12 +29,17 @@ export function PickList({ pick, order, done, onDone }: Props) {
   const ticked = new Set(done ?? chosen);
   const full = pick.choose !== null && chosen.length >= pick.choose;
   const score = totals(pick, [...ticked]);
-  // Done goes away when pressed, so focus moves to the summary that takes its place.
+  // Done goes away when pressed, so focus moves to the summary that takes its place. The list stays where it was on
+  // screen, growing downwards, so the learner reads the expert's view from the top rather than being taken to the end.
+  const slip = useRef<HTMLDivElement>(null);
   const summaryRef = useRef<HTMLParagraphElement>(null);
-  const justDone = useRef(false);
-  useEffect(() => {
-    if (done && justDone.current) summaryRef.current?.focus();
-    justDone.current = false;
+  const restore = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    if (done && restore.current) {
+      restore.current();
+      summaryRef.current?.focus({ preventScroll: true });
+    }
+    restore.current = null;
   }, [done]);
 
   const toggle = (text: string) => {
@@ -46,13 +52,13 @@ export function PickList({ pick, order, done, onDone }: Props) {
       setProblem('Tick at least one first.');
       return;
     }
-    justDone.current = true;
+    restore.current = holdPlace(slip.current);
     // Keep the author's order, whatever order they were ticked in.
     onDone?.(pick.options.map((o) => o.text).filter((t) => chosen.includes(t)));
   };
 
   return (
-    <div class={open ? 'slip slip--open' : 'slip'}>
+    <div class={open ? 'slip slip--open' : 'slip'} ref={slip}>
       <button type="button" class="tab" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
         <ListChecks size={16} aria-hidden="true" />
         <span>{pick.title}</span>

@@ -45,7 +45,7 @@ export function ReportSlip({ report, patient, guess, onGuess, onOpen }: SlipProp
   const justGuessed = useRef(false);
   // The options stop being buttons, so keep the keyboard's place: on what the guess turned out to be.
   useEffect(() => {
-    if (justGuessed.current) outcome.current?.focus();
+    if (justGuessed.current) outcome.current?.focus({ preventScroll: true });
     justGuessed.current = false;
   }, [guess]);
 

@@ -641,6 +641,7 @@ test('a loop follows a nudge round, and a block stops it pushing back', async ({
 test('a pick list: tick up to three, Done, and each option sits beside an expert’s view before the story goes on', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 560 }); // short, so the expert's view runs past the bottom
   await open(page);
   await page.keyboard.press('3'); // log a job with Estates
   const note = page.locator('.now').getByRole('form', { name: 'A note for the machine' });
@@ -658,9 +659,13 @@ test('a pick list: tick up to three, Done, and each option sits beside an expert
   await note.getByRole('checkbox', { name: /Press the big button/ }).uncheck();
   await note.getByRole('checkbox', { name: /Reported to Estates/ }).check();
   expect((await note.boundingBox())!.height).toBe(height); // ticking moves nothing
-  await note.getByRole('button', { name: 'Done' }).click();
+  const done = note.getByRole('button', { name: 'Done' });
+  await done.scrollIntoViewIfNeeded();
+  const top = (await note.boundingBox())!.y;
+  await done.click();
 
   await expect(note.getByText('You included all 3 essentials, and nothing harmful.')).toBeFocused();
+  expect((await note.boundingBox())!.y).toBe(top); // the list grows downwards; the page doesn't jump to the summary
   const vinegar = note.getByRole('listitem').filter({ hasText: 'vinegar' });
   await expect(vinegar).toContainText('Harmful');
   await expect(vinegar).toContainText('Vinegar is on its allergy list.');

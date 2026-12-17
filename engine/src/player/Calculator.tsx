@@ -6,9 +6,10 @@
  * scene's choices appear, and the story has the learner's answer.
  */
 import { Calculator as CalcIcon, Check, ChevronDown } from 'lucide-preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Calculator } from '../manifest.ts';
 import { FACTOR, caseValues, judge, readNumber, working } from './calc.ts';
+import { holdPlace } from './steady.ts';
 
 interface Props {
   calc: Calculator;
@@ -24,11 +25,15 @@ export function CalculatorCard({ calc, done, onWork }: Props) {
   const [problem, setProblem] = useState('');
   const ids = useId();
   const live = Boolean(onWork) && done === null;
+  const slip = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
-  const justDone = useRef(false);
-  useEffect(() => {
-    if (done !== null && justDone.current) result.current?.focus();
-    justDone.current = false;
+  const restore = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    if (done !== null && restore.current) {
+      restore.current();
+      result.current?.focus({ preventScroll: true });
+    }
+    restore.current = null;
   }, [done]);
 
   const submit = (e: Event) => {
@@ -38,13 +43,13 @@ export function CalculatorCard({ calc, done, onWork }: Props) {
       setProblem('Enter your answer as a number.');
       return;
     }
-    justDone.current = true;
+    restore.current = holdPlace(slip.current);
     onWork?.(answer);
   };
   const verdict = done === null ? null : judge(calc, done);
 
   return (
-    <div class={open ? 'slip slip--open' : 'slip'}>
+    <div class={open ? 'slip slip--open' : 'slip'} ref={slip}>
       <button type="button" class="tab" aria-expanded={open} aria-controls={`${ids}-sheet`} onClick={() => setOpen(!open)}>
         <CalcIcon size={16} aria-hidden="true" />
         <span>{calc.title}</span>
