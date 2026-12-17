@@ -14,7 +14,6 @@ VAR answer = ""           // increase | switch | keep | refer
 The anticoagulation advice line again. Kemi has heard a rumour about a working coffee machine on the fourth floor, and gone to check. # quip
 # speaker: kemi
 “Same as before: anything you're not sure about, take a number.”
-The diagram above the desk: the chain that ends in a clot, and the drugs that slow it down. # visual: coag-cascade chain
 * [Pick up] -> call
 
 === call ===
