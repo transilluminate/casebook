@@ -7,7 +7,7 @@
  * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
  * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { ChevronDown, PenLine, Send, Trash2 } from 'lucide-preact';
+import { BookOpen, ChevronDown, PenLine, Send, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { missing, optionsFor, type Written } from './prescription.ts';
@@ -94,12 +94,16 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <form id={sheet} class="sheet rx" hidden={!open} onSubmit={submit} aria-label={`Prescription: ${pad.title}`}>
-        {patient && (
-          <p class="rx__patient">
-            <strong>{patient.name}</strong>
-            {patient.age !== undefined && <span>{patient.age} years</span>}
-          </p>
-        )}
+        <p class="rx__patient">
+          {patient && <strong>{patient.name}</strong>}
+          {patient?.age !== undefined && <span>{patient.age} years</span>}
+          {/* As on NHS e-prescribing systems: the BNF a click away. Its home page, not a deep link, so it never breaks. */}
+          <a class="ref-chip rx__bnf" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
+            <BookOpen size={14} aria-hidden="true" />
+            <span>BNF</span>
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
         {pad.fields.map((f) => {
           const options = optionsFor(pad, f.key, shown.drug);
           return (
