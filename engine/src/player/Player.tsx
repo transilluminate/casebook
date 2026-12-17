@@ -254,7 +254,8 @@ function CasePlayer({
   const pathway = scope === 'pathway' ? inPathway : null;
   const [panel, setPanel] = useState<Panel>(null);
   const [notesSeen, setNotesSeen] = useState(0);
-  const [folded, setFolded] = useState<Record<string, string>>({});
+  // References start folded: useful, but long, and in places they give the answer away.
+  const [folded, setFolded] = useState<Record<string, string>>({ refs: '' });
   /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
   const [guesses, setGuesses] = useState<Record<string, string>>({});
   /** Reports, and the GP record, the learner has opened: only these reach the case notes. Playing again clears them. */
@@ -497,6 +498,12 @@ function CasePlayer({
               onPick={(pick, chosen) => {
                 // The story stays here: the list shows an expert's view and takes focus; the choices follow it.
                 const done = game.current!.pick(pick, chosen);
+                if (done) rerender(0);
+                return done;
+              }}
+              onWork={(widget, values) => {
+                // As with a pick list: the result shows and takes focus; the choices follow it.
+                const done = game.current!.work(widget, values);
                 if (done) rerender(0);
                 return done;
               }}

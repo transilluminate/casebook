@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } 
 import { Fragment, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
+import type { CalcValues } from './calc.ts';
 import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 
@@ -17,6 +18,7 @@ interface Props {
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
   onPick: (pick: string, chosen: string[]) => boolean;
+  onWork: (widget: string, values: CalcValues) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
   onOpenMap: () => void;
@@ -32,6 +34,7 @@ export function Transcript({
   onChoose,
   onPrescribe,
   onPick,
+  onWork,
   onRewind,
   onRestart,
   onOpenMap,
@@ -46,8 +49,9 @@ export function Transcript({
     wrote: passages[i]?.wrote,
     picked: passages[i]?.picked,
     pickOrder: passages[i]?.order,
+    worked: passages[i]?.worked,
   });
-  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick };
+  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick, onWork };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 

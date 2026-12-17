@@ -75,7 +75,8 @@ export const TAGS = {
   widget: {
     arg: { kind: 'id' },
     placement: 'any',
-    description: 'Shows an interactive widget; its result is written back to an Ink variable.',
+    description:
+      "Shows a calculator from calculators: in case.yaml (Cockcroft–Gault for now). The learner enters the values they find in the case, sees the working and any trap (eGFR for creatinine, the wrong weight), then the scene's choices appear. The story reads the learner's result as VAR <id>, and VAR <id>_expected and <id>_traps if declared (- in the id becomes _), e.g. {crcl < 30: …}.",
     example: '# widget: crcl',
   },
   why: {

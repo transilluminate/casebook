@@ -529,6 +529,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     let compared = false;
     const usedPads = new Set<string>();
     const usedPicks = new Set<string>();
+    const usedCalcs = new Set<string>();
     const rxChoices = new Map<string, number | undefined>(); // rx id → a line it is on
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
@@ -618,6 +619,25 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             message: `pick list "${arg}" is not in case.yaml`,
             fix: `add it under picks: in ${yamlFile}, copying the example case's, or fix the spelling`,
             example: `${EXAMPLES.case}case.yaml`,
+          });
+        }
+      }
+      if (name === 'widget' && arg && meta) {
+        usedCalcs.add(arg);
+        if (!Object.hasOwn(meta.calculators, arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-calculator',
+            message: `calculator "${arg}" is not in case.yaml`,
+            fix: `add it under calculators: in ${yamlFile} (see the end of the example case's), or fix the spelling`,
+            example: `${EXAMPLES.case}case.yaml`,
+          });
+        } else if (!new RegExp(`^\\s*VAR\\s+${arg.replace(/-/g, '_')}\\b`, 'm').test(inkSource)) {
+          problems.warn({
+            ...at,
+            code: 'calculator-var',
+            message: `the story never reads the learner's result: there is no VAR ${arg.replace(/-/g, '_')}`,
+            fix: `declare it at the top of case.ink, e.g. VAR ${arg.replace(/-/g, '_')} = 0, then respond to it, e.g. {${arg.replace(/-/g, '_')} < 30: …}`,
           });
         }
       }
@@ -814,6 +834,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     // A pick's choices appear once the learner is done, so its scene needs one: the story waits for them.
     {
       let pick: number | null = null;
+      let what = 'pick list';
       let choices: number[] = [];
       const flush = () => {
         if (pick !== null && choices.length === 0) {
@@ -821,7 +842,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             code: 'pick-choice',
             file: inkFile,
             line: pick,
-            message: "a pick list's scene has no choices, so the story would run on before the learner is done with it",
+            message: `a ${what}'s scene has no choices, so the story would run on before the learner is done with it`,
             fix: 'end the scene with a choice that appears once they are done, e.g. * [Send her home] -> <next knot>',
             example: `${EXAMPLES.case}case.ink`,
           });
@@ -833,10 +854,26 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         const line = text.trim();
         if (line.startsWith('//')) return;
         if (/^=+\s*\w/.test(line)) flush();
-        else if (/#\s*pick\s*:/.test(line)) pick = i + 1;
-        else if (/^[*+]/.test(line)) choices.push(i + 1);
+        else if (/#\s*(pick|widget)\s*:/.test(line)) {
+          pick = i + 1;
+          what = /#\s*widget\s*:/.test(line) ? 'calculator' : 'pick list';
+        } else if (/^[*+]/.test(line)) choices.push(i + 1);
       });
       flush();
+    }
+    for (const name of Object.keys(meta?.calculators ?? {})) {
+      if (!usedCalcs.has(name)) {
+        const line = read(yamlFile)
+          .split('\n')
+          .findIndex((l) => new RegExp(`^\\s+${name}:`).test(l));
+        problems.warn({
+          code: 'unused-calculator',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: `calculator "${name}" is never shown`,
+          fix: `show it with "# widget: ${name}" at the end of a line in case.ink, or delete it`,
+        });
+      }
     }
     for (const name of Object.keys(meta?.picks ?? {})) {
       if (!usedPicks.has(name)) {

@@ -1,6 +1,7 @@
 /** The player's features, end to end: tags, rewind, the map, case notes, reader settings and shortcuts. */
 import { expect, test } from '@playwright/test';
-import { VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote } from './helpers.ts';
+import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
+import { PATHWAY, VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote } from './helpers.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
@@ -722,4 +723,77 @@ test('a tank settles where dose and clearance balance, and the learner can try i
   expect((await figure.boundingBox())!.height).toBe(height); // Reset appearing must not resize the figure
   await figure.getByRole('button', { name: 'Reset' }).click();
   await expect(status).toContainText('DESCALE');
+});
+
+test('a calculator: the learner enters the values, sees the working and any trap, then the story goes on', async ({ page }) => {
+  // The demo case, given a story with a calculator: no clinical case needs publishing for this.
+  const source = [
+    'VAR crcl = 0',
+    'Work out her creatinine clearance. # widget: crcl',
+    '* [Choose a dose] You made it {crcl} mL/min.',
+    '  -> END',
+  ].join('\n');
+  const ink = compileInk(source, 'test.ink').json!;
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    await route.fulfill({
+      json: {
+        ...file,
+        ink,
+        map: storyMap(ink, source),
+        stages: [],
+        calculators: {
+          crcl: {
+            formula: 'cockcroft-gault',
+            title: 'Creatinine clearance (Cockcroft–Gault)',
+            age: 78,
+            sex: 'F',
+            weight: 52,
+            height: null,
+            ideal: null,
+            creatinine: 112,
+            egfr: 48,
+            use: 'actual',
+            why: null,
+          },
+        },
+      },
+    });
+  });
+  await page.goto(PATHWAY);
+  const calc = page.locator('.now').getByRole('form', { name: 'Creatinine clearance (Cockcroft–Gault)' });
+  await expect(calc).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose a dose' })).toHaveCount(0); // the story waits
+  await expectNoAxeViolations(page);
+  await calc.getByRole('button', { name: 'Work it out' }).click();
+  await expect(calc.getByRole('status')).toHaveText('Fill in every value, as a number, and choose the sex.');
+  await calc.getByRole('textbox', { name: 'Age' }).fill('78');
+  await calc.getByRole('textbox', { name: 'Weight' }).fill('52');
+  await calc.getByRole('textbox', { name: 'Serum creatinine' }).fill('48'); // the eGFR
+  await calc.getByRole('radio', { name: 'Female' }).check();
+  await calc.getByRole('button', { name: 'Work it out' }).click();
+  await expect(calc).toContainText('Your working: (140 − 78) × 52 × 1.04 ÷ 48 = 70 mL/min');
+  await expect(calc).toContainText('It takes serum creatinine in µmol/L, not eGFR: here, 112. 48 is the eGFR.');
+  await expect(calc).toContainText('With the case’s values: (140 − 78) × 52 × 1.04 ÷ 112 = 30 mL/min');
+  await expect(calc.getByRole('textbox', { name: 'Age' })).toBeDisabled();
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Choose a dose' }).click();
+  await expect(page.getByText('You made it 70 mL/min.')).toBeVisible();
+});
+
+test('the case notes’ references start folded: long, and in places they give the answer away', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    await route.fulfill({
+      json: { ...file, caseRefs: ['manual'], refs: { manual: { title: 'The machine’s manual', url: 'https://example.org/' } } },
+    });
+  });
+  await open(page);
+  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  const refs = rail.getByRole('button', { name: 'References' });
+  await expect(refs).toHaveAttribute('aria-expanded', 'false');
+  await expect(rail.getByRole('link', { name: /manual/ })).toBeHidden();
+  await refs.click();
+  await expect(rail.getByRole('link', { name: /manual/ })).toBeVisible();
 });

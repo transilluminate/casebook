@@ -5,6 +5,7 @@
 import { Story } from 'inkjs';
 import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
 import { totals } from './pick.ts';
+import { caseValues, crcl, traps, type CalcValues } from './calc.ts';
 import { doseText, missing, outcomeOf, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
@@ -43,6 +44,8 @@ export interface Passage {
   picked?: { pick: string; chosen: string[] };
   /** The pick list's options as this attempt shows them (indices into its options): shuffled each time. */
   order?: number[];
+  /** What the learner entered in this passage's calculator, once they worked it out. */
+  worked?: { widget: string; values: CalcValues };
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -98,9 +101,36 @@ export class Game {
   get visibleChoices(): Choice[] {
     // A pick list's choices wait until the learner is done with it, and has seen an expert's view.
     if (this.pickShown && !this.passages[this.passages.length - 1]!.picked) return [];
-    // So do a report's, when its guess is required.
+    // So do a report's, when its guess is required, and a calculator's, until it is worked out.
     if (this.guessWaiting) return [];
+    if (this.calcShown && !this.passages[this.passages.length - 1]!.worked) return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
+  }
+
+  /** The calculator in the scene happening now, if there is one. */
+  get calcShown(): string | null {
+    const last = this.passages[this.passages.length - 1];
+    for (const line of last?.lines ?? []) {
+      const tag = line.tags.find((t) => t.name === 'widget');
+      if (tag?.arg && this.file.calculators[tag.arg]) return tag.arg;
+    }
+    return null;
+  }
+
+  /** Work out the calculator: remember the values, and give the story the result. Once per attempt. */
+  work(id: string, values: CalcValues): boolean {
+    const c = this.file.calculators[id];
+    const last = this.passages[this.passages.length - 1]!;
+    if (!c || this.calcShown !== id || last.worked) return false;
+    if (![values.age, values.weight, values.creatinine].every((n) => Number.isFinite(n) && n > 0) || values.age >= 140)
+      return false;
+    this.passages = [...this.passages.slice(0, -1), { ...last, worked: { widget: id, values } }];
+    // For the story to respond to, if it declares them: VAR <id>, <id>_expected and <id>_traps (- becomes _).
+    const name = id.replace(/-/g, '_');
+    this.set(name, Math.round(crcl(values)));
+    this.set(`${name}_expected`, Math.round(crcl(caseValues(c))));
+    this.set(`${name}_traps`, traps(c, values).length);
+    return true;
   }
 
   /** The pick list in the scene happening now, if there is one. */
@@ -199,7 +229,10 @@ export class Game {
     this.story.state.LoadJson(target.snapshot);
     // A pick list comes back in a new order: a retry should test what the options mean, not where they were.
     const order = target.order && this.shuffled(target.order.length, target.order);
-    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined, wrote: undefined, picked: undefined, order }];
+    this.passages = [
+      ...this.passages.slice(0, i),
+      { ...target, chose: undefined, wrote: undefined, picked: undefined, worked: undefined, order },
+    ];
     return true;
   }
 

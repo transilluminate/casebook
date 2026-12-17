@@ -12,6 +12,7 @@ import {
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
 import { micromark } from 'micromark';
+import { idealWeight } from '../../engine/src/player/calc.ts';
 import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
@@ -151,6 +152,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     plan: meta.plan,
     prescriptions: {},
     picks: {},
+    calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
   };
   const addRef = (id: string) => {
@@ -191,6 +193,26 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'pick') {
       const pick = meta.picks[arg];
       if (pick) file.picks[arg] = pick;
+    }
+    if (name === 'widget') {
+      const calc = meta.calculators[arg];
+      const { age, sex } = meta.patient ?? {};
+      if (calc && age !== undefined && sex !== undefined) {
+        const height = calc.height ?? null;
+        file.calculators[arg] = {
+          formula: calc.formula,
+          title: calc.title,
+          age,
+          sex,
+          weight: calc.weight,
+          height,
+          ideal: height === null ? null : idealWeight(sex, height),
+          creatinine: calc.creatinine,
+          egfr: calc.egfr ?? null,
+          use: calc.use,
+          why: calc.why ?? null,
+        };
+      }
     }
     if (name === 'report') {
       const report = c.reports.get(arg);
@@ -246,6 +268,7 @@ export function galleryFile(content: Content): CaseFile | null {
     plan: [],
     prescriptions: {},
     picks: {},
+    calculators: {},
     versions: [],
   };
 }

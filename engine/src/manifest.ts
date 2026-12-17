@@ -60,9 +60,34 @@ export interface CaseFile {
   versions: { id: string; label: string }[];
   /** Only the pick lists this case shows. */
   picks: Record<string, Pick>;
+  calculators: Record<string, Calculator>;
 }
 
 export type PickExpert = 'essential' | 'useful' | 'unneeded' | 'harmful';
+
+/**
+ * A calculator (`# widget: <id>`): the learner enters the values, sees the working and any trap, and the story gets
+ * the result. Cockcroft–Gault for now. Age and sex come from the case's patient; ideal weight from height.
+ */
+export interface Calculator {
+  formula: 'cockcroft-gault';
+  title: string;
+  age: number;
+  sex: 'F' | 'M';
+  /** Actual body weight, kg. */
+  weight: number;
+  height: number | null;
+  /** Ideal body weight (Devine), kg, if a height is given. */
+  ideal: number | null;
+  /** Serum creatinine, µmol/L. */
+  creatinine: number;
+  /** The eGFR the case shows, if any: the commonest trap. */
+  egfr: number | null;
+  /** Which weight the case expects. */
+  use: 'actual' | 'ideal';
+  /** Why that weight, in a sentence, shown if the learner used the other. */
+  why: string | null;
+}
 
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */
 export interface Pick {

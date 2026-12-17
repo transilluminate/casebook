@@ -17,6 +17,8 @@ import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
+import type { CalcValues } from './calc.ts';
+import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
@@ -41,6 +43,9 @@ export interface RenderContext {
   /** The order this attempt shows the pick list's options in. */
   pickOrder?: Passage['order'];
   onPick?: (pick: string, chosen: string[]) => boolean;
+  /** What was entered in this passage's calculator, once worked out. */
+  worked?: Passage['worked'];
+  onWork?: (widget: string, values: CalcValues) => boolean;
   /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
   guesses?: Record<string, string>;
   onGuess?: (report: string, guess: string) => void;
@@ -88,7 +93,19 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   },
   obs: {}, // shown in the case notes (Rail.tsx), derived by the game model
   labs: {}, // likewise
-  widget: { before: (id) => <p class="pending">The “{id}” widget will appear here once widgets are built.</p> },
+  widget: {
+    after: (id, { file, worked, onWork }) => {
+      const calc = file.calculators[id];
+      if (!calc) return null;
+      return (
+        <CalculatorCard
+          calc={calc}
+          done={worked?.widget === id ? worked.values : null}
+          onWork={onWork && ((v) => onWork(id, v))}
+        />
+      );
+    },
+  },
   why: { after: (id, ctx) => <Why id={id} ctx={ctx} /> },
   pearl: { after: (id, ctx) => <PearlCard id={id} ctx={ctx} /> },
   visual: {

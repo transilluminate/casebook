@@ -8,7 +8,7 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 - `pnpm check`: the validator; its errors say how to fix things
 - `pnpm dev` (as deployed) · `pnpm dev --drafts` (everything, watermarked; all cases at /casebook/v1/drafts/all-cases/)
 - `pnpm test` (unit) · `pnpm test:e2e` (build + Playwright + axe) · `pnpm screenshots` · `pnpm typecheck`
-- `pnpm play <case-id> [moves]`: the case as text, replayed from moves (3, rx:a/b/c, pick:1,3, guess:2); for playtesting
+- `pnpm play <case-id> [moves]`: the case as text, replayed from moves (3, rx:a/b/c, pick:1,3, guess:2, calc:78,F,52,112); for playtesting
 - `pnpm tags`: every Ink tag the player understands · `pnpm visuals [words]`: every visual; look before making one
 
 ## Where things live

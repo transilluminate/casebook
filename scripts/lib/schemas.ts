@@ -154,6 +154,29 @@ const peerReviewSchema = z
   .array(z.strictObject({ by: z.string().min(1), on: isoDate, note: z.string().min(1).optional() }))
   .default([]);
 
+/** A calculator for `# widget: <id>`. Age and sex come from patient:. */
+const calculatorSchema = z
+  .strictObject({
+    formula: z.literal('cockcroft-gault'),
+    title: z.string().min(1).default('Creatinine clearance (Cockcroft–Gault)'),
+    /** Actual body weight, kg. */
+    weight: z.number().positive().max(400),
+    /** Height, cm: gives ideal body weight. */
+    height: z.number().positive().max(250).optional(),
+    /** Serum creatinine, µmol/L. */
+    creatinine: z.number().positive(),
+    /** The eGFR the case shows, if any: entered for creatinine, it is named as the trap it is. */
+    egfr: z.number().positive().optional(),
+    /** Which weight this case expects. */
+    use: z.enum(['actual', 'ideal']).default('actual'),
+    /** Why that weight, in a sentence, e.g. "The DOAC SmPCs use actual body weight." Shown if the other is used. */
+    why: z.string().min(1).optional(),
+  })
+  .refine((c) => c.use !== 'ideal' || c.height !== undefined, {
+    path: ['height'],
+    message: 'ideal body weight needs a height: add height: <cm>',
+  });
+
 export const caseSchema = z
   .strictObject({
     /** Permanent. Must match the folder name. */
@@ -195,6 +218,8 @@ export const caseSchema = z
     plan: z.array(planItemSchema).default([]),
     /** Lists the learner picks from, by id, for `# pick: <id>`. */
     picks: z.record(id, pickSchema).default({}),
+    /** Calculators the learner works through, by id, for `# widget: <id>`. */
+    calculators: z.record(id, calculatorSchema).default({}),
   })
   .superRefine((c, ctx) => {
     if (c.medicines.length && c.patient?.allergies === undefined) {
@@ -203,6 +228,13 @@ export const caseSchema = z
         path: c.patient ? ['patient'] : ['medicines'],
         message:
           'a case with medicines must record allergies: add "allergies: [Penicillin (rash)]" under patient:, or "allergies: []" for none known',
+      });
+    }
+    if (Object.keys(c.calculators).length && (c.patient?.age === undefined || c.patient.sex === undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: c.patient ? ['patient'] : ['calculators'],
+        message: 'a calculator takes age and sex from the patient: add "age: 78" and "sex: F" under patient:',
       });
     }
     if (c.status === 'published' && (!c.reviewer || !c.reviewed_on)) {

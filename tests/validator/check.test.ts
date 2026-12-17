@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
 import { FORMULARY, codes, sandbox } from './helpers.ts';
+import { caseFile } from '../../scripts/lib/build-content.ts';
+import { play } from '../../scripts/lib/play.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
 
@@ -378,6 +380,63 @@ describe('pnpm check', () => {
     s.edit(pad, '  - rx: foam\n    when: { drug: Washing-up liquid }\n', '');
     expect(warning()).toMatchObject({ line: 4, message: expect.stringContaining('no outcome names Washing-up liquid') });
     expect(warning()!.fix).toContain('a shared path is fine if you meant it');
+  });
+
+  it('ties # widget: to calculators: in case.yaml, which needs the patient’s age and sex, and the story to read it', () => {
+    const s = sandbox();
+    const yaml = 'content/_examples/case/case.yaml';
+    const ink = 'content/_examples/case/case.ink';
+    s.write(
+      yaml,
+      s.read(yaml) +
+        'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    height: 160\n    creatinine: 96\n    egfr: 64\n',
+    );
+    expect(s.check().warnings.find((w) => w.code === 'unused-calculator')).toMatchObject({ file: yaml });
+    s.edit(ink, '# visual: raas ace-inhibitor', '# visual: raas ace-inhibitor # widget: crcl');
+    expect(s.check().warnings.find((w) => w.code === 'calculator-var')).toMatchObject({ file: ink, line: 26 });
+    s.edit(ink, 'VAR rapport = 0', 'VAR crcl = 0\nVAR rapport = 0');
+    const after = s.check();
+    expect(after.list.filter((p) => /calculator/.test(p.code))).toEqual([]);
+    s.edit(ink, '# widget: crcl', '# widget: kidneys');
+    expect(s.check().errors.find((e) => e.code === 'missing-calculator')!.message).toBe(
+      'calculator "kidneys" is not in case.yaml',
+    );
+    s.edit(yaml, '  sex: F\n', '');
+    expect(
+      s
+        .check()
+        .errors.map((e) => e.message)
+        .join(),
+    ).toContain('a calculator takes age and sex from the patient');
+  });
+
+  it('builds the calculator with ideal weight from height, and plays it as text', () => {
+    const s = sandbox();
+    s.write(
+      'content/_examples/case/case.yaml',
+      s.read('content/_examples/case/case.yaml') +
+        'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    height: 160\n    creatinine: 96\n    egfr: 64\n',
+    );
+    s.edit('content/_examples/case/case.ink', '# visual: raas ace-inhibitor', '# visual: raas ace-inhibitor # widget: crcl');
+    const { content } = checkContent(s.root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.isExample)!,
+    );
+    expect(file.calculators.crcl).toMatchObject({
+      age: 68,
+      sex: 'F',
+      weight: 70,
+      ideal: 52.4,
+      creatinine: 96,
+      egfr: 64,
+      use: 'actual',
+    });
+    expect(play(file, [])).toContain('Work it out with the values from the case: calc:');
+    const worked = play(file, ['calc:68,F,70,64']);
+    expect(worked).toContain('Your working: (140 − 68) × 70 × 1.04 ÷ 64 = 82 mL/min');
+    expect(worked).toContain('- It takes serum creatinine in µmol/L, not eGFR: here, 96. 64 is the eGFR.');
+    expect(worked).toContain("With the case's values: (140 − 68) × 70 × 1.04 ÷ 96 = 55 mL/min");
   });
 
   it('rejects a review pathway that lists a draft, since a review pathway deploys', () => {

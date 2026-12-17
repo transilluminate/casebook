@@ -66,3 +66,15 @@ picks:                   # lists the learner ticks, then sees beside an expert's
       - text: To book a review in a few weeks if it is no better
         expert: useful
         why: Paracetamol alone may not be enough; she knows what happens next.
+# Calculators, for "# widget: <id>" at the end of a line in case.ink (age and sex come from patient:). The learner
+# enters the values they find in the case and sees the working and any trap; the scene's choices wait until then.
+# The story reads their result as VAR crcl (and VAR crcl_expected, crcl_traps, if declared). To use one:
+# calculators:
+#   crcl:
+#     formula: cockcroft-gault
+#     weight: 70             # kg, actual body weight
+#     height: 160            # cm, optional: gives ideal body weight (Devine)
+#     creatinine: 96         # µmol/L
+#     egfr: 64               # the eGFR the case shows, if any: entered for creatinine, it is named as the trap
+#     use: actual            # which weight this case expects: actual | ideal
+#     why: One sentence on why that weight, from the source the case cites.
