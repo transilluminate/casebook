@@ -381,27 +381,26 @@ h2 {
 }
 
 /* The receipt: what has happened, rolled up. It feeds out from behind the card and tears off along a perforation. */
-.receipt {
-  position: relative;
-  margin: 0 var(--space-3);
-  padding: var(--space-1) var(--space-3);
-  background: var(--paper-sunk);
-  border-bottom: 2px dashed var(--rule-strong);
-  font-family: var(--font-data);
-  font-size: var(--step--1);
-}
+/* The story so far: one small grey card per choice made, the same width as the card for now. Each unrolls downwards,
+   under a heading that stays put, to show the scene the choice was made in. */
 .receipt__items {
+  display: grid;
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.receipt__item + .receipt__item {
-  border-top: 1px dotted var(--rule-strong);
+.receipt__item {
+  color: var(--ink-muted);
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
 }
 .receipt__line {
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  padding-inline: var(--space-5) var(--space-3);
 }
 .receipt__toggle {
   flex: 1;
@@ -410,9 +409,11 @@ h2 {
   align-items: baseline;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  font: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  line-height: 1.5;
   text-align: left;
-  color: var(--ink-muted);
+  color: inherit;
   background: none;
   border: 0;
   cursor: pointer;
@@ -421,8 +422,8 @@ h2 {
 .receipt__item--open .receipt__toggle {
   color: var(--ink);
 }
-.receipt__no {
-  flex: none;
+.receipt__label {
+  color: var(--ink-muted);
 }
 .receipt__text {
   flex: 1;
@@ -441,9 +442,12 @@ h2 {
   color: var(--accent);
 }
 .receipt__detail {
-  padding: var(--space-1) 0 var(--space-3) calc(2ch + var(--space-3));
-  color: var(--ink-muted);
+  padding: var(--space-2) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--rule);
   font-size: var(--step-0);
+}
+.receipt__detail > :first-child {
+  margin-top: 0;
 }
 .receipt__detail p:last-child {
   margin-bottom: 0;
@@ -1033,7 +1037,8 @@ button.predict__option:hover {
   padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
-/* The buttons and the signature that replaces them are the same height, so signing moves nothing. */
+/* The buttons and the signature are the same height, and each keeps its place until its turn, so signing moves
+   nothing. */
 .rx__sign .button,
 .rx__signed {
   min-height: 2.75rem;
@@ -1043,6 +1048,20 @@ button.predict__option:hover {
   align-items: center;
   gap: var(--space-2);
   font-weight: 700;
+}
+.rx__issue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.rx__waiting-step {
+  visibility: hidden;
+}
+.rx__sign .button:disabled {
+  color: var(--ink-muted);
+  background: transparent;
+  border-color: var(--rule-strong);
+  cursor: default;
 }
 .signature {
   width: 6rem;
@@ -1066,6 +1085,7 @@ button.predict__option:hover {
   }
 }
 .rx__problem {
+  flex-basis: 100%;
   min-height: 1.5em;
   color: var(--caution);
 }
@@ -1710,9 +1730,11 @@ button.predict__option:hover {
   .now {
     padding: var(--space-4) var(--space-3);
   }
-  .receipt {
-    margin: 0 var(--space-2);
-    padding-inline: var(--space-2);
+  .receipt__line {
+    padding-inline: var(--space-3) var(--space-2);
+  }
+  .receipt__detail {
+    padding-inline: var(--space-3);
   }
 }
 .site-footer a {

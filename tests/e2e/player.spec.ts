@@ -399,8 +399,13 @@ test('signing writes a quick signature, which stays on the issued pad', async ({
   await page.keyboard.press('2'); // write it up yourself
   const pad = page.locator('.now form.rx');
   for (const p of ['Descaler tablets', '1 tablet', 'once']) await pad.getByRole('radio', { name: p, exact: true }).click();
-  await pad.getByRole('button', { name: 'Sign the prescription' }).click();
+  const sign = pad.getByRole('button', { name: 'Sign the prescription' });
+  await expect(pad.getByRole('button', { name: 'Issue it' })).toBeHidden(); // its place is kept, empty
+  const at = await sign.boundingBox();
+  await sign.click();
   await expect(pad.locator('.signature--drawing')).toBeVisible();
+  await expect(sign).toBeDisabled();
+  expect(await sign.boundingBox()).toEqual(at); // one row, in order: nothing moves
   await pad.getByRole('button', { name: 'Issue it' }).click();
   await expect(passage(page, 4)).toContainText('Right product, right dose');
   await page.getByRole('button', { name: /You chose: Prescribed Descaler tablets/ }).click();

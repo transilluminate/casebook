@@ -1,7 +1,7 @@
 /**
  * The story so far, in two parts. The current moment sits in a card: what is happening now and what you can do.
- * Everything before it rolls up into a receipt above: one line per choice made, each of which unrolls downwards, under
- * a line that stays put, to show the scene that choice was made in.
+ * Everything before it rolls up above: one small grey card per choice made ("You chose: …"), each of which unrolls
+ * downwards, under a heading that stays put, to show the scene that choice was made in.
  */
 import { ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type Ref } from 'preact';
@@ -113,11 +113,8 @@ function Receipt({
                 aria-controls={`step-${i + 1}`}
                 onClick={() => toggle(i)}
               >
-                <span class="receipt__no" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <span class="receipt__text">
-                  <span class="visually-hidden">You chose: </span>
+                  <span class="receipt__label">You chose: </span>
                   {p.chose?.text}
                   {p.chose?.tags.map((t) => (
                     <Fragment key={t.name}>{HANDLERS[t.name].chosen?.(t.arg ?? '')}</Fragment>

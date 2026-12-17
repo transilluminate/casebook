@@ -136,25 +136,27 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
               <Signature drawing={false} />
               <span>Signed and issued</span>
             </p>
-          ) : held && onSign ? (
+          ) : onSign ? (
+            // One row, in order: sign, the signature, issue. Each has its place from the start, so nothing moves.
             <>
-              <p class="rx__signed">
-                <Signature drawing={held.drawing} />
+              <button type="submit" class="button" ref={signButton} disabled={held !== null}>
+                <PenLine size={16} aria-hidden="true" />
+                Sign the prescription
+              </button>
+              <p class={held ? 'rx__signed' : 'rx__signed rx__waiting-step'}>
+                <Signature drawing={held?.drawing ?? false} />
                 <span>Signed</span>
               </p>
-              <button type="submit" class="button" ref={issueButton}>
-                <Send size={16} aria-hidden="true" />
-                Issue it
-              </button>
-              <button type="button" class="link-button" onClick={tearUp}>
-                Tear it up
-              </button>
+              <span class={held ? 'rx__issue' : 'rx__issue rx__waiting-step'}>
+                <button type="submit" class="button" ref={issueButton}>
+                  <Send size={16} aria-hidden="true" />
+                  Issue it
+                </button>
+                <button type="button" class="link-button" onClick={tearUp}>
+                  Tear it up
+                </button>
+              </span>
             </>
-          ) : onSign ? (
-            <button type="submit" class="button" ref={signButton}>
-              <PenLine size={16} aria-hidden="true" />
-              Sign the prescription
-            </button>
           ) : (
             <p class="rx__signed">Not signed</p>
           )}
