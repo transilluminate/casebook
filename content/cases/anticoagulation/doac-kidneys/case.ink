@@ -8,7 +8,7 @@ VAR role = "nurse"
 -> call
 
 === call ===
-# stage: Assessment
+# stage: The phone call
 # obs: HR 92 irregular; BP 102/60; Temp 37.4
 Derek Hollis is 81. He has atrial fibrillation and takes apixaban to prevent a stroke. # visual: coag-cascade doac
 His GP record lists three medicines. # medicines
