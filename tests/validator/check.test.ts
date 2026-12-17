@@ -23,14 +23,14 @@ describe('pnpm check', () => {
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 52 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 55 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 41 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 43 });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -129,6 +129,27 @@ describe('pnpm check', () => {
     s.edit(`${DEMO}/reports/water-test.yaml`, 'answer: Worse', 'answer: worse');
     expect(s.check().errors).toMatchObject([
       { code: 'schema', file: `${DEMO}/reports/water-test.yaml`, message: expect.stringContaining('word for word') },
+    ]);
+  });
+
+  it('ties a prescription pad’s outcomes to choices tagged # rx, both ways', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '* [Sign it # rx: foam] -> foam', '* [Sign it # rx: foamy] -> foam');
+    expect(s.check().errors.map((p) => [p.code, p.message])).toEqual([
+      ['rx-choice', 'prescription "descale" can lead to "foam", but no choice is tagged # rx: foam'],
+      ['rx-choice', '# rx: foamy is not an outcome of any prescription pad this case shows'],
+    ]);
+  });
+
+  it('checks a prescription pad exists, and that its YAML holds together', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# prescribe: descale', '# prescribe: decsale');
+    expect(s.check().errors.map((p) => p.code)).toContain('missing-prescription');
+    expect(s.check().list.find((p) => p.code === 'unused-prescription')).toMatchObject({ level: 'warning' });
+    const t = sandbox();
+    t.edit(`${DEMO}/prescriptions/descale.yaml`, 'dose: 1 tablet', 'dose: 2 tablets');
+    expect(t.check().errors).toMatchObject([
+      { code: 'prescription', line: 13, message: 'outcome "tablets": "2 tablets" is not one of the dose options' },
     ]);
   });
 

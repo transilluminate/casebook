@@ -30,3 +30,13 @@ export async function open(page: Page, query = '') {
   await page.goto(PATHWAY + query);
   await expect(page.getByRole('button', { name: /Press the big button/ })).toBeVisible();
 }
+
+/** Fill in the prescription pad in the scene happening now, one option per part, and sign it. */
+export async function prescribe(page: Page, picks: string[]) {
+  const pad = page.locator('.now form.rx');
+  for (const p of picks) await pad.getByRole('radio', { name: p, exact: true }).click();
+  await pad.getByRole('button', { name: 'Sign the prescription' }).click();
+}
+
+/** The demo's vinegar route: descale it yourself, with the vinegar on its allergy list. */
+export const VINEGAR = ['White vinegar', 'one bottle', 'once'];

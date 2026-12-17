@@ -18,7 +18,9 @@ import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { Compare } from './Compare.tsx';
-import type { MedicineRow } from './game.ts';
+import type { MedicineRow, Passage } from './game.ts';
+import { PrescriptionPad } from './Prescribe.tsx';
+import type { Written } from './prescription.ts';
 import { ReportSlip, medicinesReport } from './Report.tsx';
 import { VisualFigure } from './Visual.tsx';
 
@@ -27,6 +29,10 @@ export interface RenderContext {
   settings: Settings;
   /** The drug chart as it stood at the passage being drawn. */
   chart?: () => MedicineRow[];
+  /** What was signed on this passage's prescription pad, if anything. */
+  wrote?: Passage['wrote'];
+  /** Signs a pad: only in the scene happening now. */
+  onPrescribe?: (pad: string, values: Written) => boolean;
   /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
   guesses?: Record<string, string>;
   onGuess?: (report: string, guess: string) => void;
@@ -94,6 +100,22 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   },
   medicines: { after: (_, { file }) => <ReportSlip report={medicinesReport(file)} patient={file.patient} /> },
   compare: { after: (_, { file, chart }) => (chart ? <Compare file={file} chart={chart()} /> : null) },
+  prescribe: {
+    after: (id, { file, wrote, onPrescribe }) => {
+      const pad = file.prescriptions[id];
+      if (!pad) return null;
+      return (
+        <PrescriptionPad
+          id={id}
+          pad={pad}
+          file={file}
+          signed={wrote?.pad === id ? wrote.values : null}
+          onSign={onPrescribe && ((values) => onPrescribe(id, values))}
+        />
+      );
+    },
+  },
+  rx: {}, // never shown: the prescription pad chooses it
   start: {}, // these four change the medicines list in the case notes (Rail.tsx), derived by the game model
   stop: {},
   hold: {},

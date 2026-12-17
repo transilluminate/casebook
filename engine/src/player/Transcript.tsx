@@ -7,6 +7,7 @@ import { ChevronUp, ChevronsDownUp, ChevronsUpDown, Map as MapIcon, RotateCcw, U
 import { Fragment, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
+import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 
 interface Props {
@@ -14,19 +15,21 @@ interface Props {
   ctx: RenderContext;
   now: Ref<HTMLDivElement>;
   onChoose: (index: number) => void;
+  onPrescribe: (pad: string, values: Written) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
   onOpenMap: () => void;
 }
 
-export function Transcript({ game, ctx: base, now, onChoose, onRewind, onRestart, onOpenMap }: Props) {
-  const { passages, choices, ended, canRewind } = game;
+export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onRewind, onRestart, onOpenMap }: Props) {
+  const { passages, visibleChoices: choices, ended, canRewind } = game;
   /** Each passage is drawn with the drug chart as it stood then, worked out only if a line asks for it. */
   const at = (i: number): RenderContext => ({
     ...base,
     chart: () => deriveRail(passages.slice(0, i + 1), base.file.medicines).medicines,
+    wrote: passages[i]?.wrote,
   });
-  const ctx = at(passages.length - 1);
+  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 
@@ -40,15 +43,15 @@ export function Transcript({ game, ctx: base, now, onChoose, onRewind, onRestart
           <LineView key={j} line={line} ctx={ctx} />
         ))}
 
-        {!ended && (
+        {!ended && choices.length > 0 && (
           <nav class="choices" aria-label="Your choices">
             <ol>
-              {choices.map((c) => (
+              {choices.map((c, k) => (
                 <li key={c.index}>
                   <button type="button" class="choice" onClick={() => onChoose(c.index)}>
-                    {shortcuts && c.index < 9 && (
+                    {shortcuts && k < 9 && (
                       <span class="choice__key" aria-hidden="true">
-                        {c.index + 1}
+                        {k + 1}
                       </span>
                     )}
                     <span>{c.text}</span>

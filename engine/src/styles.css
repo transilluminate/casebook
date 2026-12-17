@@ -909,6 +909,128 @@ button.predict__option:hover {
   color: var(--ink-muted);
 }
 
+/* The prescription pad. Options are radio buttons drawn as chips, so every option is in view; signed, the choices
+   stay marked and the rest fade. */
+.rx {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-ui);
+}
+.rx p {
+  margin: 0;
+}
+.rx__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.rx__head .allergies {
+  margin: 0;
+}
+.rx__patient {
+  display: flex;
+  gap: var(--space-3);
+}
+.rx__field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.rx__field legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.rx__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  align-items: center;
+}
+.rx__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.rx__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.rx__option:hover {
+  border-color: var(--accent);
+}
+.rx__option:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Chosen: bolder, but no wider, so nothing beside it moves. The bold width is reserved, the thicker edge drawn inside. */
+.rx__option span {
+  display: inline-flex;
+  flex-direction: column;
+}
+.rx__option span::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+.rx__option--chosen {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 700;
+}
+.rx__option--other {
+  color: var(--ink-muted);
+  background: none;
+  border-color: var(--rule);
+}
+.rx__field:disabled .rx__option {
+  cursor: default;
+}
+.rx__waiting {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.rx__sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+.rx__signed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+.rx__signed svg {
+  color: var(--accent);
+}
+.rx__problem {
+  min-height: 1.5em;
+  color: var(--caution);
+}
+
 .report {
   padding: var(--space-3) var(--space-4) var(--space-4);
   font-family: var(--font-data);

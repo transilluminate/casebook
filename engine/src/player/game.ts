@@ -4,6 +4,7 @@
  */
 import { Story } from 'inkjs';
 import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
+import { doseText, missing, outcomeOf, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
@@ -29,6 +30,8 @@ export interface Passage {
   choices: Choice[];
   /** What the learner chose, once they have. */
   chose?: Choice;
+  /** What they prescribed on this passage's pad, if they signed it. */
+  wrote?: { pad: string; values: Written; drug: string; dose: string };
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -75,6 +78,11 @@ export class Game {
     return this.passages[this.passages.length - 1]?.choices ?? [];
   }
 
+  /** The choices the learner sees as buttons: a prescription pad's outcomes (`# rx`) are chosen by signing it. */
+  get visibleChoices(): Choice[] {
+    return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
+  }
+
   get ended(): boolean {
     return this.choices.length === 0;
   }
@@ -88,10 +96,26 @@ export class Game {
 
   choose(index: number): boolean {
     const choice = this.choices[index];
+    if (!choice || !this.visibleChoices.includes(choice)) return false;
+    return this.take(choice);
+  }
+
+  /** Sign the prescription pad: take the choice its outcome names, and remember what was written. */
+  prescribe(pad: string, values: Written): boolean {
+    const p = this.file.prescriptions[pad];
+    if (!p || missing(p, values).length) return false;
+    const rx = outcomeOf(p, values);
+    const choice = this.choices.find((c) => c.tags.some((t) => t.name === 'rx' && t.arg === rx));
     if (!choice) return false;
-    this.story.ChooseChoiceIndex(index);
+    const drug = values.drug!;
+    const dose = doseText(p, values);
+    return this.take({ ...choice, text: `Prescribed ${drug} ${dose}` }, { pad, values, drug, dose });
+  }
+
+  private take(choice: Choice, wrote?: Passage['wrote']): boolean {
+    this.story.ChooseChoiceIndex(choice.index);
     const last = this.passages[this.passages.length - 1]!;
-    this.passages = [...this.passages.slice(0, -1), { ...last, chose: choice }, this.advance()];
+    this.passages = [...this.passages.slice(0, -1), { ...last, chose: choice, wrote }, this.advance()];
     return true;
   }
 
@@ -100,7 +124,7 @@ export class Game {
     const target = this.passages[i];
     if (!this.canRewind || !target || i === this.passages.length - 1) return false;
     this.story.state.LoadJson(target.snapshot);
-    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined }];
+    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined, wrote: undefined }];
     return true;
   }
 
@@ -196,6 +220,8 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = []): Rail
         }
       }
     }
+    // Signing the pad: what they wrote goes on the chart, as if the next scene said `# start: <drug>, <dose>`.
+    if (p.wrote) medicines.apply('start', `${p.wrote.drug}, ${p.wrote.dose}`, i + 1);
   });
   return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: medicines.rows(), stage };
 }

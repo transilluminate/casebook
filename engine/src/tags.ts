@@ -25,7 +25,7 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type ArgKind =
   | { kind: 'none' }
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' }
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -104,6 +104,20 @@ export const TAGS = {
     description:
       "Shows the patient's medicines and allergies, as on their GP record (medicines: in case.yaml), as a slip the learner unrolls. The case notes always show the list as it stands.",
     example: 'His GP record lists four medicines. # medicines',
+  },
+  prescribe: {
+    arg: { kind: 'id', resolves: 'prescription' },
+    placement: 'line-end',
+    description:
+      "Shows a prescription pad from the case's prescriptions/ folder. The learner picks the medicine, dose and so on, and signs; the pad then takes the choice tagged with the matching # rx. What they wrote goes on the drug chart. Choices without # rx (e.g. refer) stay as they are.",
+    example: 'Write his prescription. # prescribe: anticoagulant',
+  },
+  rx: {
+    arg: { kind: 'id' },
+    placement: 'choice',
+    description:
+      'Marks a choice as one outcome of the prescription pad above it. The pad chooses it; the learner never sees it as a button. Its text is not shown: write it as, e.g., [Sign it # rx: right].',
+    example: '* [Sign it # rx: reduced-dose] -> reduced',
   },
   start: {
     arg: { kind: 'medicine', dose: 'optional' },

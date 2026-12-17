@@ -348,3 +348,40 @@ export const visualSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 export type VisualYaml = z.infer<typeof visualSchema>;
+
+/** A pick list: the same options for every medicine, or a list per medicine. */
+const rxOptions = z.union([z.array(z.string().min(1)).min(1), z.record(z.string(), z.array(z.string().min(1)).min(1))]);
+/** One value or a list of them: `dose: 5 mg` or `dose: [2.5 mg, 5 mg]`. */
+const oneOrMore = z.preprocess((v) => (Array.isArray(v) ? v : [v]), z.array(z.coerce.string().min(1)).min(1));
+
+/** A prescription pad in a case's prescriptions/ folder, shown with `# prescribe: <file name>`. */
+export const prescriptionSchema = z.strictObject({
+  /** The tab's label, e.g. "Anticoagulation". */
+  title: z.string().min(1),
+  fields: z.strictObject({
+    drug: z.array(z.string().min(1)).min(2, 'offer at least two medicines'),
+    dose: rxOptions,
+    route: rxOptions.optional(),
+    frequency: rxOptions.optional(),
+    duration: rxOptions.optional(),
+  }),
+  /** In order: the first whose `when` matches wins. The last has no `when`: it catches everything else. */
+  outcomes: z
+    .array(
+      z.strictObject({
+        /** The Ink choice it leads to: `* [Sign it # rx: <this>] -> knot`. */
+        rx: id,
+        when: z
+          .strictObject({
+            drug: oneOrMore.optional(),
+            dose: oneOrMore.optional(),
+            route: oneOrMore.optional(),
+            frequency: oneOrMore.optional(),
+            duration: oneOrMore.optional(),
+          })
+          .optional(),
+      }),
+    )
+    .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),
+});
+export type PrescriptionYaml = z.infer<typeof prescriptionSchema>;

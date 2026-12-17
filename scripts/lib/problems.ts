@@ -18,6 +18,7 @@ export const EXAMPLES = {
   refs: 'content/refs.yaml',
   ranges: 'content/ranges.yaml',
   report: 'content/_examples/case/reports/',
+  prescription: 'content/_examples/case/prescriptions/',
   visual: 'content/visuals/',
   ids: 'content/ids.yaml',
   tags: 'engine/src/tags.ts',

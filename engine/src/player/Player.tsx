@@ -240,7 +240,8 @@ function CasePlayer({
       if (!shortcutsOn.current || panelRef.current || e.altKey || e.ctrlKey || e.metaKey) return;
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= 9 && game.current!.choose(n - 1)) {
+      const shown = game.current!.visibleChoices[n - 1];
+      if (n >= 1 && n <= 9 && shown && game.current!.choose(shown.index)) {
         e.preventDefault();
         after(true);
       } else if (e.key === 'r' || e.key === 'R') {
@@ -332,6 +333,11 @@ function CasePlayer({
               ctx={ctx}
               now={now}
               onChoose={choose}
+              onPrescribe={(pad, values) => {
+                const signed = game.current!.prescribe(pad, values);
+                after(signed);
+                return signed;
+              }}
               onRewind={rewindTo}
               onRestart={restart}
               onOpenMap={() => setPanel('map')}

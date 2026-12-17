@@ -1,5 +1,6 @@
 /** `pnpm screenshots`: every milestone is reviewed against the design rules at these sizes. Output: screenshots/ */
 import { test, type Page } from '@playwright/test';
+import { VINEGAR, prescribe } from './helpers.ts';
 
 const WIDTHS = [375, 768, 1280];
 const CASE = 'v1/demo/hello/';
@@ -8,6 +9,8 @@ interface Shot {
   name: string;
   path: string;
   keys?: string[];
+  /** A prescription to sign after the keys, one option per part. */
+  rx?: string[];
   /** Done after the keys, e.g. opening a dialog. Dialogs are shot as the viewport, not unrolled. */
   then?: (page: Page) => Promise<unknown>;
   dialog?: boolean;
@@ -27,7 +30,8 @@ const SHOTS: Shot[] = [
   {
     name: 'report-micro',
     path: CASE,
-    keys: ['2', '2'],
+    keys: ['2'],
+    rx: VINEGAR,
     then: (p) =>
       p
         .locator('.now')
@@ -54,13 +58,29 @@ const SHOTS: Shot[] = [
         .getByRole('button', { name: /Medicines/ })
         .click(),
   },
+  {
+    name: 'prescription',
+    path: CASE,
+    keys: ['2'],
+    then: async (p) => {
+      await p.locator('.now form.rx').getByRole('radio', { name: 'Descaler tablets', exact: true }).click();
+      await p.locator('.now form.rx').getByRole('radio', { name: '1 tablet', exact: true }).click();
+    },
+  },
   { name: 'visual-pathway', path: CASE, keys: ['1'] },
-  { name: 'visual-tank', path: CASE, keys: ['2', '2'] },
+  { name: 'visual-tank', path: CASE, keys: ['2'], rx: VINEGAR },
   { name: 'case-end', path: `${CASE}?role=paramedic`, keys: ['2', '1'] },
-  { name: 'case-partial', path: CASE, keys: ['2', '2'] },
+  { name: 'case-partial', path: CASE, keys: ['2'], rx: VINEGAR },
   { name: 'map', path: CASE, keys: ['2', '1', 'm'], dialog: true },
   { name: 'settings', path: CASE, then: (p) => p.getByRole('button', { name: 'Settings' }).click(), dialog: true },
-  { name: 'notes', path: CASE, keys: ['2', '2'], then: (p) => p.getByRole('button', { name: /^Notes/ }).click(), dialog: true },
+  {
+    name: 'notes',
+    path: CASE,
+    keys: ['2'],
+    rx: VINEGAR,
+    then: (p) => p.getByRole('button', { name: /^Notes/ }).click(),
+    dialog: true,
+  },
 ];
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -76,6 +96,7 @@ for (const scheme of ['light', 'dark'] as const) {
         // Unroll the player's internal scroll so the full case is captured.
         if (!s.dialog) await page.addStyleTag({ content: '.player{height:auto}.player__scroll{overflow:visible}' });
         for (const key of s.keys ?? []) await page.keyboard.press(key);
+        if (s.rx) await prescribe(page, s.rx);
         await s.then?.(page);
         await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
         await page.screenshot({ path: `screenshots/${s.name}-${width}-${scheme}.png`, fullPage: !s.dialog });

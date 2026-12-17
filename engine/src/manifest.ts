@@ -53,6 +53,31 @@ export interface CaseFile {
   medicines: Medicine[];
   /** What an expert would do with each medicine, for `# compare`. */
   plan: PlanItem[];
+  /** Only the prescription pads this case shows. */
+  prescriptions: Record<string, Prescription>;
+}
+
+/** The parts of a prescription, in the order they are written. `drug` comes first and is always there. */
+export const RX_FIELDS = ['drug', 'dose', 'route', 'frequency', 'duration'] as const;
+export type RxField = (typeof RX_FIELDS)[number];
+export const RX_LABEL: Record<RxField, string> = {
+  drug: 'Medicine',
+  dose: 'Dose',
+  route: 'Route',
+  frequency: 'How often',
+  duration: 'How long',
+};
+
+/** A prescription pad: pick lists, and which Ink choice (`# rx: <id>`) each combination leads to. */
+export interface Prescription {
+  title: string;
+  fields: {
+    key: RxField;
+    /** The same for every medicine, or per medicine. */
+    options: string[] | Record<string, string[]>;
+  }[];
+  /** First match wins; the last has no conditions, so every prescription leads somewhere. */
+  outcomes: { rx: string; when: Partial<Record<RxField, string[]>> }[];
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */

@@ -1,10 +1,10 @@
 /** The player's features, end to end: tags, rewind, the map, case notes, reader settings and shortcuts. */
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations, open, passage } from './helpers.ts';
+import { VINEGAR, expectNoAxeViolations, open, passage, prescribe } from './helpers.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.stages')).toHaveText(/1 of 3.*History/);
+  await expect(page.locator('.stages')).toHaveText(/1 of 4.*History/);
   await expect(page.getByText('07:58')).toBeVisible();
   await expect(page.locator('.speaker', { hasText: 'A colleague' })).toBeVisible();
 
@@ -19,7 +19,7 @@ test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and end
   await page.keyboard.press('1'); // log a job with Estates
   await expect(page.locator('.pearl')).toContainText('The proper channel');
   await expect(page.getByRole('heading', { name: /Ending\s*:\s*Referred/ })).toBeVisible();
-  await expect(page.locator('.stages')).toHaveText(/3 of 3.*Debrief/);
+  await expect(page.locator('.stages')).toHaveText(/4 of 4.*Debrief/);
   await expect(page.getByText('You chose: Do as the instructions say and log a job with Estates (Referral)')).toBeAttached();
   await expectNoAxeViolations(page);
 });
@@ -64,14 +64,14 @@ test('the map reveals scenes as they are explored, opens with M and closes with 
   await page.keyboard.press('m');
   const map = page.getByRole('dialog', { name: 'Map', exact: true });
   await expect(map).toBeVisible();
-  await expect(map).toContainText('1 of 6 scenes, 0 of 2 endings found.');
+  await expect(map).toContainText('1 of 8 scenes, 0 of 3 endings found.');
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(map).toBeHidden();
 
   await page.keyboard.press('3');
   await page.getByRole('button', { name: 'Open the map' }).click();
-  await expect(map).toContainText('3 of 6 scenes, 1 of 2 endings found.');
+  await expect(map).toContainText('3 of 8 scenes, 1 of 3 endings found.');
   await map.getByText('As a list').click();
   await expect(map.getByText('(ending: Referred)')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -102,7 +102,7 @@ test('on a wide screen the case notes sit beside the story, show trends, and can
   const rail = page.getByRole('complementary', { name: 'Case notes' });
   await expect(rail).toBeVisible();
   await page.keyboard.press('2');
-  await page.keyboard.press('2'); // vinegar
+  await prescribe(page, VINEGAR); // descale it with the vinegar
   await expect(rail.getByRole('row', { name: /Limescale 0.4 mm.*updated.*down from 2.9 mm/ })).toBeVisible();
 
   await rail.getByRole('button', { name: 'Close case notes' }).click();
@@ -204,7 +204,7 @@ test('a report can ask for a guess first; the options stay put and say what they
   await expectNoAxeViolations(page);
 
   // Playing again clears the guess; skipping still shows the answer.
-  await page.keyboard.press('2');
+  await page.keyboard.press('1'); // log a job with Estates
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.keyboard.press('2');
   await passage(page, 2).getByRole('button', { name: 'Just show me' }).click();
@@ -234,7 +234,7 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
   await expectNoAxeViolations(page);
 
   // Microbiology on the vinegar ending: sensitivities say their letter's meaning.
-  await page.keyboard.press('2');
+  await prescribe(page, VINEGAR);
   await passage(page, 3)
     .getByRole('button', { name: /Drip tray swab/ })
     .click();
@@ -270,8 +270,8 @@ test('the GP record unrolls with allergies first; the case notes keep the drug c
   ).toBeVisible();
   await expectNoAxeViolations(page);
 
-  await page.keyboard.press('2'); // descale it with vinegar
-  await expect(meds.getByRole('listitem').last()).toHaveText(/White vinegar\s*New\s*\(just now\)\s*one bottle, neat/);
+  await prescribe(page, VINEGAR); // descale it with the vinegar
+  await expect(meds.getByRole('listitem').last()).toHaveText(/White vinegar\s*New\s*\(just now\)\s*one bottle once/);
   await page.keyboard.press('r'); // rewinding takes it off the chart
   await expect(meds.getByRole('listitem')).toHaveCount(3);
 });
@@ -279,19 +279,64 @@ test('the GP record unrolls with allergies first; the case notes keep the drug c
 test('the debrief lines up what the learner did with each medicine against an expert, and says why', async ({ page }) => {
   await open(page);
   await page.keyboard.press('2');
-  await page.keyboard.press('2'); // vinegar
+  await prescribe(page, VINEGAR); // descale it with the vinegar
   const compare = page.locator('.now').getByRole('region', { name: 'Your medicines beside an expert’s' });
-  await expect(compare.getByText('The same as an expert for 1 of 3.')).toBeVisible();
+  await expect(compare.getByText('The same as an expert for 2 of 4.')).toBeVisible();
   const vinegar = compare.getByRole('listitem').filter({ hasText: 'White vinegar' });
   await expect(vinegar).toContainText('Different');
-  await expect(vinegar).toContainText('YouStarted, one bottle, neat');
+  await expect(vinegar).toContainText('YouStarted, one bottle once');
   await expect(vinegar).toContainText('ExpertNot startedIt is on the allergy list.');
   await expect(compare).toContainText('Left as they were, as an expert would: Water filter and Milk system cleaner.');
   await expectNoAxeViolations(page);
 
   await page.keyboard.press('r');
   await page.keyboard.press('1'); // Estates, as the instructions say
-  await expect(page.locator('.now').getByText('The same as an expert for 3 of 3.')).toBeVisible();
+  await expect(page.locator('.now').getByText('The same as an expert for 4 of 4.')).toBeVisible();
+});
+
+test('the prescription pad: allergies on top, every option in view, signing takes the matching branch', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, '?rewind=anytime');
+  await page.keyboard.press('2'); // the instructions
+  await expect(page.locator('.stages')).toHaveText(/2 of 4.*Prescribing/);
+  const pad = passage(page, 2).getByRole('form', { name: 'Prescription: Descaling' });
+  await expect(pad).toContainText('Coffee machine, staff room');
+  await expect(pad).toContainText('Allergies Vinegar (perished its seals in 2023)');
+  await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');
+  // The pad's outcomes are not buttons; the referral is, numbered 1.
+  const buttons = passage(page, 2).getByRole('navigation', { name: 'Your choices' }).getByRole('button');
+  await expect(buttons).toHaveText([/^1\s*Do as the instructions say/]);
+
+  await pad.getByRole('button', { name: 'Sign the prescription' }).click();
+  await expect(pad.getByRole('status')).toHaveText('Choose the medicine, dose, how often first.');
+  await pad.getByRole('radio', { name: 'Descaler tablets', exact: true }).click();
+  await expect(pad.getByRole('group', { name: 'Dose' }).getByRole('radio')).toHaveCount(2);
+  await pad.getByRole('radio', { name: '4 tablets', exact: true }).click();
+  await pad.getByRole('radio', { name: 'White vinegar', exact: true }).click(); // a different medicine clears a dose that no longer fits
+  await expect(pad.getByRole('group', { name: 'Dose' }).getByRole('radio', { checked: true })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  await page.keyboard.press('1'); // keys do nothing while a radio has focus
+  await expect(passage(page, 3)).toHaveCount(0);
+  await prescribe(page, ['Descaler tablets', '1 tablet', 'once']);
+  await expect(passage(page, 3)).toContainText('Right product, right dose');
+  await expect(page.getByText('You chose: Prescribed Descaler tablets 1 tablet once')).toBeAttached();
+  const meds = page.getByRole('complementary', { name: 'Case notes' }).getByRole('region', { name: 'Medicines' });
+  await expect(meds.getByRole('listitem').first()).toHaveText(
+    /Descaler tablets\s*Changed.*1 tablet once\s*was 1 tablet every month/,
+  );
+
+  // In the story so far, the signed pad stays as written.
+  await page.getByRole('button', { name: /You chose: Prescribed Descaler tablets/ }).click();
+  const signed = page.locator('#step-2').getByRole('form', { name: 'Prescription: Descaling' });
+  await expect(signed).toContainText('Signed');
+  await expect(signed.getByRole('radio', { checked: true })).toHaveCount(3);
+  await expectNoAxeViolations(page);
+
+  // Rewinding unsigns it, and takes it off the chart.
+  await page.getByRole('button', { name: /Choose again from here, instead of: Prescribed/ }).click();
+  await expect(passage(page, 2).getByRole('button', { name: 'Sign the prescription' })).toBeVisible();
+  await expect(meds.getByRole('listitem').first()).not.toContainText('Changed');
 });
 
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
@@ -312,7 +357,7 @@ test('a pathway shows what a blocker does downstream; switching it off brings th
 test('a tank settles where dose and clearance balance, and the learner can try it', async ({ page }) => {
   await open(page);
   await page.keyboard.press('2');
-  await page.keyboard.press('2'); // vinegar: the scale comes back
+  await prescribe(page, VINEGAR); // descale it with the vinegar
   const figure = passage(page, 3).getByRole('figure');
   const status = figure.locator('.visual__status');
   await expect(status).toContainText('DESCALE');

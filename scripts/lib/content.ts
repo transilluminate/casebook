@@ -24,6 +24,7 @@ import {
   pearlSchema,
   rangesSchema,
   refsSchema,
+  prescriptionSchema,
   reportSchema,
   visualSchema,
   type RangesYaml,
@@ -35,7 +36,8 @@ import type { z } from 'zod';
 import { parseYaml, splitFrontmatter } from './yaml.ts';
 import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
-import type { Report, Visual } from '../../engine/src/manifest.ts';
+import { resolvePrescription } from './prescriptions.ts';
+import type { Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
 const REVIEW_WARNING_DAYS = 30;
@@ -52,6 +54,8 @@ export interface LoadedCase {
   review: ReviewState | null;
   /** File name (without .yaml) → the report, resolved, from the case's reports/ folder. */
   reports: Map<string, { file: string; report: Report }>;
+  /** File name (without .yaml) → the prescription pad, from the case's prescriptions/ folder. */
+  prescriptions: Map<string, { file: string; prescription: Prescription }>;
 }
 
 export interface ReviewState {
@@ -239,7 +243,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const meta = parseYaml(root, yamlFile, caseSchema, problems, EXAMPLES.case);
     const inkSource = read(inkFile);
     const ink = compileInk(inkSource, 'case.ink');
-    const c: LoadedCase = { id, topic, dir, isExample, meta, inkSource, ink, review: null, reports: new Map() };
+    const c: LoadedCase = {
+      id,
+      topic,
+      dir,
+      isExample,
+      meta,
+      inkSource,
+      ink,
+      review: null,
+      reports: new Map(),
+      prescriptions: new Map(),
+    };
     cases.push(c);
 
     // Reports: results, microbiology and text reports, shown with `# report: <name>`.
@@ -271,6 +286,31 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
     }
 
+    // Prescription pads, shown with `# prescribe: <name>`.
+    const brokenPads = new Set<string>();
+    for (const name of listFiles(join(root, dir, 'prescriptions'), '.yaml')) {
+      const file = `${dir}/prescriptions/${name}`;
+      const raw = parseYaml(root, file, prescriptionSchema, problems, EXAMPLES.prescription);
+      if (!raw) {
+        brokenPads.add(basename(name, '.yaml'));
+        continue;
+      }
+      const resolved = resolvePrescription(raw);
+      const lines = read(file).split('\n');
+      for (const p of resolved.problems) {
+        const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;
+        problems.error({
+          code: 'prescription',
+          file,
+          line: at < 0 ? undefined : at + 1,
+          message: p.message,
+          fix: p.fix,
+          example: EXAMPLES.prescription,
+        });
+      }
+      c.prescriptions.set(basename(name, '.yaml'), { file, prescription: resolved.prescription });
+    }
+
     if (meta && meta.id !== id) {
       problems.error({
         code: 'id-folder',
@@ -287,7 +327,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       for (const [file, text, comment] of [
         [inkFile, inkSource, '//'],
         [yamlFile, read(yamlFile), '#'],
-        ...[...c.reports.values()].map(({ file }) => [file, read(file), '#'] as const),
+        ...[...c.reports.values(), ...c.prescriptions.values()].map(({ file }) => [file, read(file), '#'] as const),
       ] as const) {
         const hasHeader = (text.split('\n')[0] ?? '').includes('UNREVIEWED');
         if (!reviewed && !hasHeader) {
@@ -347,8 +387,14 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const m = parseMedicineArg(p.tag.arg);
       return m.dose ? [m.drug] : [];
     });
-    const knownMedicines = new Set([...onRecord, ...startedWithDose].map(medicineKey));
+    // A pad's medicines can be prescribed, so they can be named too.
+    const onPads = [...c.prescriptions.values()].flatMap(({ prescription }) =>
+      prescription.fields.flatMap((f) => (f.key === 'drug' && Array.isArray(f.options) ? f.options : [])),
+    );
+    const knownMedicines = new Set([...onRecord, ...startedWithDose, ...onPads].map(medicineKey));
     let compared = false;
+    const usedPads = new Set<string>();
+    const rxChoices = new Map<string, number | undefined>(); // rx id → a line it is on
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
       const nth = occurrences.get(tag.text) ?? 0;
@@ -409,9 +455,22 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             code: 'unknown-medicine',
             message: `# ${name}: "${drug}" is not on the patient's medicines list`,
             fix: onRecord.length
-              ? `use one of: ${[...new Set([...onRecord, ...startedWithDose])].join(', ')}; or add it under medicines: in ${yamlFile}`
+              ? `use one of: ${[...new Set([...onRecord, ...startedWithDose, ...onPads])].join(', ')}; or add it under medicines: in ${yamlFile}`
               : `list the patient's medicines under medicines: in ${yamlFile}, or start it with a dose: # start: ${drug}, <dose>`,
             example: EXAMPLES.case,
+          });
+        }
+      }
+      if (name === 'rx' && arg && !rxChoices.has(arg)) rxChoices.set(arg, at.line);
+      if (name === 'prescribe' && arg) {
+        usedPads.add(arg);
+        if (!c.prescriptions.has(arg) && !brokenPads.has(arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-prescription',
+            message: `prescription "${arg}" does not exist`,
+            fix: `create ${dir}/prescriptions/${arg}.yaml by copying the example case's, or fix the spelling`,
+            example: EXAMPLES.prescription,
           });
         }
       }
@@ -483,6 +542,46 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
     }
 
+    // Every outcome of a pad needs its choice, and every # rx an outcome to come from.
+    const outcomes = new Set<string>();
+    for (const name of usedPads) {
+      const pad = c.prescriptions.get(name);
+      if (!pad) continue;
+      for (const o of pad.prescription.outcomes) {
+        outcomes.add(o.rx);
+        if (!rxChoices.has(o.rx)) {
+          problems.error({
+            code: 'rx-choice',
+            file: inkFile,
+            message: `prescription "${name}" can lead to "${o.rx}", but no choice is tagged # rx: ${o.rx}`,
+            fix: `after the pad, add a choice: * [Sign it # rx: ${o.rx}] -> <knot>`,
+            example: EXAMPLES.prescription,
+          });
+        }
+      }
+    }
+    for (const [rx, line] of rxChoices) {
+      if (outcomes.has(rx)) continue;
+      problems.error({
+        code: 'rx-choice',
+        file: inkFile,
+        line,
+        message: `# rx: ${rx} is not an outcome of any prescription pad this case shows`,
+        fix: `use one of: ${[...outcomes].join(', ') || '(no pads shown)'}; or add it under outcomes: in the pad's YAML`,
+        example: EXAMPLES.prescription,
+      });
+    }
+    for (const [name, { file }] of c.prescriptions) {
+      if (!usedPads.has(name)) {
+        problems.warn({
+          code: 'unused-prescription',
+          file,
+          message: `prescription "${name}" is never shown`,
+          fix: `show it with "# prescribe: ${name}" at the end of a line in case.ink, or delete the file`,
+        });
+      }
+    }
+
     if (meta?.plan.length) {
       const source = read(yamlFile).split('\n');
       const planAt = source.findIndex((l) => /^plan:/.test(l));
@@ -495,7 +594,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           file: yamlFile,
           line: line === -1 ? undefined : line + 1,
           message: `the plan says to ${p.do[0] ?? 'keep'} "${p.drug}", which is not on the medicines list`,
-          fix: `use one of: ${[...new Set([...onRecord, ...startedWithDose])].join(', ')}; or, for a new medicine, begin with "do: start"`,
+          fix: `use one of: ${[...new Set([...onRecord, ...startedWithDose, ...onPads])].join(', ')}; or, for a new medicine, begin with "do: start"`,
           example: `${EXAMPLES.case}case.yaml`,
         });
       }
