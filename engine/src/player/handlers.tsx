@@ -3,7 +3,16 @@
  * The type below needs one entry per tag, so a new tag fails `pnpm typecheck` until it is handled here.
  */
 import type { ComponentChild } from 'preact';
-import { BookmarkCheck, BookOpen, CircleCheck, CircleDashed, CircleHelp, Forward, TriangleAlert } from 'lucide-preact';
+import {
+  BookmarkCheck,
+  BookOpen,
+  ChevronDown,
+  CircleCheck,
+  CircleDashed,
+  CircleHelp,
+  Forward,
+  TriangleAlert,
+} from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
@@ -138,11 +147,12 @@ function Why({ id, ctx }: { id: string; ctx: RenderContext }) {
   if (!aside) return null;
   return (
     <div class={open ? 'why why--open' : 'why'}>
-      <button type="button" class="why__toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+      <button type="button" class="tab why__toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
         <CircleHelp size={16} aria-hidden="true" />
         {aside.title}
+        <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
-      <div id={panel} class="why__panel" hidden={!open}>
+      <div id={panel} class="sheet why__panel" hidden={!open}>
         <div class="prose" dangerouslySetInnerHTML={{ __html: aside.html }} />
         {aside.refs.length > 0 && (
           <p class="chips">
@@ -160,7 +170,7 @@ function PearlCard({ id, ctx }: { id: string; ctx: RenderContext }) {
   const pearl = ctx.file.pearls[id];
   if (!pearl) return null;
   return (
-    <div class="pearl">
+    <div class="sheet pearl">
       <p class="pearl__title">
         <BookmarkCheck size={18} aria-hidden="true" />
         <span class="visually-hidden">Pearl: </span>

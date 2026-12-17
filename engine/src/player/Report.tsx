@@ -5,7 +5,8 @@
 import { Check, ChevronDown, FileText, FlaskConical, Microscope, Pill } from 'lucide-preact';
 import { Fragment } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import { SITES, type CaseFile, type Flag, type Patient, type Report } from '../manifest.ts';
+import type { Ref } from 'preact';
+import { SITES, type CaseFile, type Flag, type Patient, type Prediction, type Report } from '../manifest.ts';
 
 const FLAG_WORD: Record<Flag, string> = { H: 'high', L: 'low', A: 'abnormal' };
 const SENS_WORD = { S: 'sensitive', I: 'susceptible at increased exposure', R: 'resistant' } as const;
@@ -30,90 +31,107 @@ interface SlipProps {
   onGuess?: (guess: string) => void;
 }
 
-/** A one-line paper slip in the story; unrolls into the full report. If it asks for a guess, that comes first. */
+/**
+ * An insert: a tab, and a sheet joined to it. Everything the learner does happens inside the sheet, in place, so
+ * nothing they clicked disappears. A report that asks for a guess opens on its question; the report follows below.
+ */
 export function ReportSlip({ report, patient, guess, onGuess }: SlipProps) {
-  const [open, setOpen] = useState(false);
+  const asking = Boolean(report.predict && onGuess && guess === undefined);
+  const [open, setOpen] = useState(asking);
   const panel = useId();
-  const result = useRef<HTMLParagraphElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const outcome = useRef<HTMLDivElement>(null);
   const justGuessed = useRef(false);
-  // The options have gone, so keep the keyboard's place: on the answer, or on the slip if they skipped.
+  // The options stop being buttons, so keep the keyboard's place: on what the guess turned out to be.
   useEffect(() => {
-    if (justGuessed.current) (result.current ?? toggle.current)?.focus();
+    if (justGuessed.current) outcome.current?.focus();
     justGuessed.current = false;
   }, [guess]);
 
-  if (report.predict && guess === undefined && onGuess) {
-    const choose = (g: string) => {
-      justGuessed.current = true;
-      setOpen(true);
-      onGuess(g);
-    };
-    return <Predict report={report} onChoose={choose} />;
-  }
-  const p = report.predict;
+  const choose = (g: string) => {
+    justGuessed.current = true;
+    onGuess?.(g);
+  };
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
-      {p && guess && (
-        <p class="predict__result" tabindex={-1} ref={result}>
-          {guess === p.answer ? (
-            <>
-              <Check size={16} aria-hidden="true" />
-              <span>
-                You guessed <strong>{guess}</strong>, and you were right.
-              </span>
-            </>
-          ) : (
-            <span>
-              You guessed <strong>{guess}</strong>. The answer: <strong>{p.answer}</strong>.
-            </span>
-          )}
-          {p.why && <span class="predict__why">{p.why}</span>}
-        </p>
-      )}
-      <button
-        ref={toggle}
-        type="button"
-        class="slip__toggle"
-        aria-expanded={open}
-        aria-controls={panel}
-        onClick={() => setOpen(!open)}
-      >
+      <button type="button" class="tab slip__toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
         {reportIcon(report.kind)}
         <span class="slip__title">{report.title}</span>
         {report.taken && <span class="slip__taken">{report.taken}</span>}
-        <ChevronDown class="slip__chevron" size={16} aria-hidden="true" />
+        <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
-      <div id={panel} hidden={!open}>
-        {open && <ReportView report={report} patient={patient} />}
+      <div id={panel} class="sheet slip__sheet" hidden={!open}>
+        {report.predict && onGuess && <Predict p={report.predict} guess={guess} onChoose={choose} outcome={outcome} />}
+        {open && !asking && <ReportView report={report} patient={patient} />}
       </div>
     </div>
   );
 }
 
-/** The question, the options and a way out: a guess is never compulsory. */
-function Predict({ report, onChoose }: { report: Report; onChoose: (guess: string) => void }) {
-  const p = report.predict!;
-  const legend = useId();
-  return (
-    <div class="predict" role="group" aria-labelledby={`${legend}-title ${legend}`}>
-      <p class="predict__head" id={`${legend}-title`}>
-        {reportIcon(report.kind)}
-        <span>{report.title}</span>
-      </p>
-      <p class="predict__question" id={legend}>
-        {p.question}
-      </p>
-      <p class="predict__options">
-        {p.options.map((o) => (
-          <button key={o} type="button" class="predict__option" onClick={() => onChoose(o)}>
-            {o}
+/**
+ * The question and its options. Once answered, the options stay where they were and say what they turned out to be:
+ * the learner's guess, the answer, or neither. A guess is never compulsory.
+ */
+function Predict({
+  p,
+  guess,
+  onChoose,
+  outcome,
+}: {
+  p: Prediction;
+  guess: string | undefined;
+  onChoose: (guess: string) => void;
+  outcome: Ref<HTMLDivElement>;
+}) {
+  const question = useId();
+  if (guess === undefined) {
+    return (
+      <div class="predict" role="group" aria-labelledby={question}>
+        <p class="predict__question" id={question}>
+          {p.question}
+        </p>
+        <p class="predict__options">
+          {p.options.map((o) => (
+            <button key={o} type="button" class="predict__option" onClick={() => onChoose(o)}>
+              {o}
+            </button>
+          ))}
+          <button type="button" class="link-button predict__skip" onClick={() => onChoose('')}>
+            Just show me
           </button>
-        ))}
-        <button type="button" class="link-button predict__skip" onClick={() => onChoose('')}>
-          Just show me
-        </button>
-      </p>
+        </p>
+      </div>
+    );
+  }
+  const said = guess
+    ? guess === p.answer
+      ? `You guessed ${guess}, the answer.`
+      : `You guessed ${guess}. The answer: ${p.answer}.`
+    : `The answer: ${p.answer}.`;
+  return (
+    <div class="predict predict--answered" tabindex={-1} ref={outcome}>
+      <p class="predict__question">{p.question}</p>
+      <p class="visually-hidden">{said}</p>
+      <ul class="predict__options" aria-hidden="true">
+        {p.options.map((o) => {
+          const label = [o === guess && 'your guess', o === p.answer && 'answer'].filter(Boolean).join(', ');
+          return (
+            <li
+              key={o}
+              class={[
+                'predict__option',
+                o === p.answer ? 'predict__option--answer' : '',
+                o === guess ? 'predict__option--guess' : '',
+                !label ? 'predict__option--other' : '',
+              ].join(' ')}
+            >
+              {o === p.answer && <Check size={14} aria-hidden="true" />}
+              {o}
+              {label && <span class="predict__label">{label}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      {p.why && <p class="predict__why">{p.why}</p>}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export function VisualFigure({ visual, step }: { visual: Visual; step: string | 
   const s = visual.steps.find((x) => x.id === step) ?? visual.steps[0];
   if (!s) return null;
   return (
-    <figure class={`visual visual--${visual.kind}`}>
+    <figure class={`sheet visual visual--${visual.kind}`}>
       <p class="visual__title">{visual.title}</p>
       {visual.kind === 'pathway' ? (
         <PathwayView pathway={visual} step={s as PathwayStep} />

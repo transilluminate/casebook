@@ -33,7 +33,7 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
   const untouched = all.filter(quiet).map((r) => r.drug);
   const same = rows.filter((r) => r.same).length;
   return (
-    <section class="compare" aria-label="Your medicines beside an expert’s">
+    <section class="sheet compare" aria-label="Your medicines beside an expert’s">
       {/* The author's line before it says what this is; the count is what the learner looks for first. */}
       <p class="compare__summary">
         The same as an expert for {same} of {rows.length}.

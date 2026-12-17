@@ -543,28 +543,8 @@ h2 {
 .why--open {
   flex-basis: 100%;
 }
-.why__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0 var(--space-2);
-  font: inherit;
-  line-height: 1.7;
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.why__toggle[aria-expanded='true'] {
-  background: var(--paper-sunk);
-}
 .why__panel {
-  margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-4);
   font-size: var(--step-0);
-  background: var(--paper-raised);
-  border-left: 3px solid var(--accent);
 }
 .prose p {
   margin: 0 0 var(--space-3);
@@ -578,13 +558,9 @@ h2 {
   flex-basis: 100%;
   min-width: 0;
   margin: var(--space-2) 0 var(--space-3);
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding-bottom: var(--space-4);
   font-family: var(--font-ui);
   font-size: var(--step--1);
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
 }
 .visual p {
   margin: 0;
@@ -784,15 +760,20 @@ h2 {
 .slip--open {
   flex-basis: 100%;
 }
-.slip__toggle {
+
+/*
+ * Inserts: everything added to the story (reports, asides, visuals, pearls, the debrief comparison) is a sheet of
+ * the same recessed paper. One that opens has a tab; open, the tab sits over the sheet's top edge (its background
+ * fills the dash gaps) so the two join. A sheet never holds another box: its parts are split by a rule.
+ */
+.tab {
   display: inline-flex;
   max-width: 100%;
   text-align: left;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  font-family: var(--font-data);
-  font-size: var(--step--1);
+  font: inherit;
   line-height: 1.6;
   color: var(--ink);
   background: var(--paper-sunk);
@@ -800,44 +781,76 @@ h2 {
   border-radius: var(--radius);
   cursor: pointer;
 }
-.slip__toggle:hover {
+.tab:hover {
   border-color: var(--accent);
 }
-.slip__toggle svg {
+.tab svg {
   flex: none;
   color: var(--accent);
 }
-.slip__taken {
-  color: var(--ink-muted);
-}
-.slip__chevron {
+.tab__chevron {
   transition: transform var(--duration);
 }
-/* Predict, then reveal: a guess before the report unrolls. Plain buttons; skipping is always there. */
-.predict {
+.tab[aria-expanded='true'] {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-style: dashed;
+}
+.tab[aria-expanded='true'] .tab__chevron {
+  transform: rotate(180deg);
+}
+.sheet {
   flex-basis: 100%;
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
+  color: var(--ink);
   background: var(--paper-sunk);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
 }
-.predict p {
-  margin: 0;
+.tab + .sheet {
+  border-top-left-radius: 0;
 }
-.predict__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+
+.slip__toggle {
   font-family: var(--font-data);
   font-size: var(--step--1);
+}
+.slip__taken {
   color: var(--ink-muted);
 }
-.predict__head svg {
-  flex: none;
-  color: var(--accent);
+.slip__sheet {
+  padding-bottom: var(--space-4);
+}
+.slip__sheet .report {
+  padding: 0;
+  background: none;
+}
+/* After a guess, the report follows under a rule, in the same sheet. */
+.predict + .report {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3) !important;
+  border-top: 1px solid var(--rule);
+}
+
+/* Predict, then reveal: plain buttons, and skipping is always there. Answered, the options stay put and say what
+   they turned out to be. */
+.predict p,
+.predict ul {
+  margin: 0;
+}
+.predict:focus {
+  outline: none;
+}
+.predict:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .predict__question {
-  margin-top: var(--space-1) !important;
+  font-family: var(--font-ui);
   font-size: var(--step-0);
 }
 .predict__options {
@@ -846,8 +859,15 @@ h2 {
   align-items: center;
   gap: var(--space-2) var(--space-3);
   margin-top: var(--space-3) !important;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
 }
 .predict__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
   min-height: 2.25rem;
   font: inherit;
@@ -855,42 +875,38 @@ h2 {
   background: var(--paper-raised);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
+}
+button.predict__option {
   cursor: pointer;
   transition: border-color var(--duration);
 }
-.predict__option:hover {
+button.predict__option:hover {
   border-color: var(--accent);
 }
-.predict__result {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-2);
-  margin: 0 0 var(--space-2) !important;
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--accent);
-  font-size: var(--step-0);
+.predict__option--answer {
+  border: 2px solid var(--accent);
+  font-weight: 700;
 }
-.predict__result svg {
-  align-self: center;
+.predict__option--answer svg {
   color: var(--accent);
 }
-.predict__why {
-  flex-basis: 100%;
+.predict__option--guess:not(.predict__option--answer) {
+  border-style: dashed;
+}
+.predict__option--other {
   color: var(--ink-muted);
+  background: none;
+  border-color: var(--rule);
+}
+.predict__label {
   font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-muted);
 }
-/* Open, the tab sits over the report's top edge (its background fills the dash gaps), so the two join. */
-.slip__toggle[aria-expanded='true'] {
-  position: relative;
-  z-index: 1;
-  margin-bottom: -1px;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  border-bottom-style: dashed;
-}
-.slip__toggle[aria-expanded='true'] .slip__chevron {
-  transform: rotate(180deg);
+.predict__why {
+  margin-top: var(--space-2) !important;
+  font-family: var(--font-ui);
+  color: var(--ink-muted);
 }
 
 .report {
@@ -900,12 +916,6 @@ h2 {
   line-height: 1.5;
   color: var(--ink);
   background: var(--paper-sunk);
-  border-radius: 0 var(--radius) var(--radius) var(--radius);
-}
-.slip .report {
-  border: 1px solid var(--rule-strong);
-}
-.dialog .report {
   border-radius: var(--radius);
 }
 .report p {
@@ -1008,7 +1018,8 @@ h2 {
   margin: 0;
 }
 @media (max-width: 30rem) {
-  .report {
+  .report,
+  .sheet {
     padding: var(--space-3);
   }
   .slip__taken {
@@ -1117,13 +1128,9 @@ h2 {
 /* Flat inset, not a card inside the card. */
 /* The debrief comparison: one entry per medicine, You above Expert, so it reads the same on a phone. */
 .compare {
-  flex-basis: 100%;
   margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-4);
   font-family: var(--font-ui);
   font-size: var(--step--1);
-  background: var(--paper-sunk);
-  border-radius: var(--radius);
 }
 .compare p {
   margin: 0;
@@ -1185,11 +1192,7 @@ h2 {
   color: var(--ink-muted);
 }
 .pearl {
-  flex-basis: 100%;
   margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  background: var(--paper-sunk);
-  border-radius: var(--radius);
 }
 .pearl p {
   margin: 0 0 var(--space-1);
