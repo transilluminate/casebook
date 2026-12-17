@@ -10,13 +10,16 @@ import { markOf, summary, totals } from './pick.ts';
 
 interface Props {
   pick: Pick;
+  /** The order to show the options in (indices into them): shuffled for each attempt. The author's, if absent. */
+  order?: number[] | undefined;
   /** What was ticked, once done. */
   done: string[] | null;
   /** Present only while the list is in the scene happening now. */
   onDone?: ((chosen: string[]) => boolean) | undefined;
 }
 
-export function PickList({ pick, done, onDone }: Props) {
+export function PickList({ pick, order, done, onDone }: Props) {
+  const options = order ? order.flatMap((i) => (pick.options[i] ? [pick.options[i]] : [])) : pick.options;
   const [open, setOpen] = useState(true);
   const [chosen, setChosen] = useState<string[]>(done ?? []);
   const [problem, setProblem] = useState('');
@@ -65,7 +68,7 @@ export function PickList({ pick, done, onDone }: Props) {
             </p>
           )}
           <ul class="pick__list">
-            {pick.options.map((o) => {
+            {options.map((o) => {
               const on = ticked.has(o.text);
               const mark = done ? markOf(o.expert, on) : null;
               return (

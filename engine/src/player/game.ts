@@ -41,6 +41,8 @@ export interface Passage {
   wrote?: { pad: string; values: Written; drug: string; dose: string };
   /** What they ticked on this passage's pick list, once they were done. */
   picked?: { pick: string; chosen: string[] };
+  /** The pick list's options as this attempt shows them (indices into its options): shuffled each time. */
+  order?: number[];
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -50,6 +52,10 @@ export interface GameOptions {
   /** The case version a link chose; the case's default if none. */
   version?: string | undefined;
   rewind: RewindMode;
+  /** Shuffle pick lists, so a retry tests the meaning, not where things were. Default true; pnpm play turns it off. */
+  shuffle?: boolean;
+  /** For tests: the source of randomness. */
+  random?: () => number;
 }
 
 const parseAll = (raw: string[] | null | undefined): ParsedTag[] =>
@@ -190,7 +196,9 @@ export class Game {
     const target = this.passages[i];
     if (!this.canRewind || !target || i === this.passages.length - 1) return false;
     this.story.state.LoadJson(target.snapshot);
-    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined, wrote: undefined, picked: undefined }];
+    // A pick list comes back in a new order: a retry should test what the options mean, not where they were.
+    const order = target.order && this.shuffled(target.order.length, target.order);
+    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined, wrote: undefined, picked: undefined, order }];
     return true;
   }
 
@@ -215,7 +223,29 @@ export class Game {
       if ((this.story.state.VisitCountAtPathString(node.id) ?? 0) > 0) this.explored.add(node.id);
     }
     const choices = this.story.currentChoices.map((c, index) => ({ index, text: c.text, tags: parseAll(c.tags) }));
-    return { lines, choices, snapshot: this.story.state.ToJson() };
+    const pickId = lines.flatMap((l) => l.tags).find((t) => t.name === 'pick')?.arg;
+    const pick = pickId ? this.file.picks[pickId] : undefined;
+    return {
+      lines,
+      choices,
+      snapshot: this.story.state.ToJson(),
+      ...(pick ? { order: this.shuffled(pick.options.length) } : {}),
+    };
+  }
+
+  /** 0…n-1 in a random order, unlike `before` where it can be; in order if shuffling is off. */
+  private shuffled(n: number, before?: number[]): number[] {
+    const order = [...Array(n).keys()];
+    if (this.options.shuffle === false || n < 2) return order;
+    const random = this.options.random ?? Math.random;
+    for (let tries = 0; tries < 8; tries++) {
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [order[i], order[j]] = [order[j]!, order[i]!];
+      }
+      if (!before || order.some((x, k) => x !== before[k])) break;
+    }
+    return order;
   }
 }
 

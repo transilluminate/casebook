@@ -75,7 +75,8 @@ const indent = (text: string, by = '    ') =>
 
 export function play(file: CaseFile, moves: string[], options: PlayOptions = {}): string {
   const tier = options.tier ?? 'core';
-  const game = new Game(file, { tier, version: options.version, rewind: 'off' });
+  // In the author's order, so pick:1,3 means the same options on every run.
+  const game = new Game(file, { tier, version: options.version, rewind: 'off', shuffle: false });
   const searching = (options.medicines ?? defaultMedicines(tier)) === 'search';
   const s: Session = { guesses: new Map(), names: searching ? (options.formulary ?? null) : null, found: [] };
   let problem = '';

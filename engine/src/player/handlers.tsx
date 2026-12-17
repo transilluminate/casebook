@@ -38,6 +38,8 @@ export interface RenderContext {
   onPrescribe?: (pad: string, values: Written) => boolean;
   /** What was ticked on this passage's pick list, once done. */
   picked?: Passage['picked'];
+  /** The order this attempt shows the pick list's options in. */
+  pickOrder?: Passage['order'];
   onPick?: (pick: string, chosen: string[]) => boolean;
   /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
   guesses?: Record<string, string>;
@@ -134,10 +136,19 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   pick: {
-    after: (id, { file, picked, onPick }) => {
+    after: (id, { file, picked, pickOrder, onPick }) => {
       const pick = file.picks[id];
       if (!pick) return null;
-      return <PickList pick={pick} done={picked?.pick === id ? picked.chosen : null} onDone={onPick && ((c) => onPick(id, c))} />;
+      return (
+        <PickList
+          // A new attempt, in a new order, starts with nothing ticked.
+          key={pickOrder?.join(',')}
+          pick={pick}
+          order={pickOrder}
+          done={picked?.pick === id ? picked.chosen : null}
+          onDone={onPick && ((c) => onPick(id, c))}
+        />
+      );
     },
   },
   rx: {}, // never shown: the prescription pad chooses it

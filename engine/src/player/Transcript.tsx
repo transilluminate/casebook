@@ -30,6 +30,7 @@ export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onPick
     chart: () => deriveRail(passages.slice(0, i + 1), base.file.medicines).medicines,
     wrote: passages[i]?.wrote,
     picked: passages[i]?.picked,
+    pickOrder: passages[i]?.order,
   });
   const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick };
   const current = passages[passages.length - 1]!;

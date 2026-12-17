@@ -122,4 +122,19 @@ describe('a pick list in a story', () => {
     g.choose(0);
     expect(said(g)).toBe('Done.');
   });
+
+  it('shuffles the options for each attempt, keeps that order while it is shown, and plays in order when asked', () => {
+    let seed = 1;
+    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const g = new Game(file(), { tier: 'core', rewind: 'anytime', random });
+    const first = g.passages[0]!.order!;
+    expect([...first].sort()).toEqual([0, 1, 2, 3, 4]);
+    g.pick('net', ['A']);
+    expect(g.passages[0]!.order).toEqual(first); // ticking doesn't move anything
+    g.choose(0);
+    g.rewindTo(0);
+    expect(g.passages[0]!.order).not.toEqual(first); // a retry gets a new order
+    const inOrder = new Game(file(), { tier: 'core', rewind: 'anytime', shuffle: false });
+    expect(inOrder.passages[0]!.order).toEqual([0, 1, 2, 3, 4]);
+  });
 });

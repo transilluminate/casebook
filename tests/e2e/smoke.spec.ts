@@ -24,15 +24,18 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(passage(page, 2)).toBeFocused();
     await page.keyboard.press('1'); // log a job with Estates
     await expect(passage(page, 3)).toBeFocused(); // the new scene has focus, so Tab starts from it
-    // The note: Tab past the tab to each box, Space to tick. Once three are ticked, the rest are skipped, so Done is next.
-    const tick = async (tabs: number) => {
-      for (let i = 0; i < tabs; i++) await page.keyboard.press('Tab');
-      await page.keyboard.press('Space');
-    };
-    await tick(2); // Out of order
-    await tick(2); // Reported to Estates
-    await tick(3); // Your name and the date
-    await page.keyboard.press('Tab');
+    // The note: its options are shuffled, so Tab along them and Space the right ones by name. Once three are ticked,
+    // the rest are skipped, so Tab reaches Done.
+    const wanted = [/Out of order/, /Reported to Estates/, /Your name and the date/];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      const name = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        return (el?.closest('label') ?? el)?.textContent?.trim() ?? '';
+      });
+      if (name === 'Done') break;
+      if (wanted.some((w) => w.test(name))) await page.keyboard.press('Space');
+    }
     await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByText('You included all 3 essentials, and nothing harmful.')).toBeFocused();
