@@ -87,7 +87,7 @@ What do you advise about the aspirin? One answer is best.
 - answer == "stop":
     The aspirin is gone, and her GP has noted why. She told her sister, too. # outcome: good
 - answer == "ppi":
-    Her stomach has been fine. But in the spring she had a nosebleed that took an hour to stop. Omeprazole protects the stomach, not the nose. # outcome: partial
+    Her stomach has been fine. But in the spring she had a nosebleed that took an hour to stop. Omeprazole protects the stomach, not the nose. # outcome: harm
 - answer == "leave":
     In the spring she came into A&E with a nosebleed that wouldn't stop: two hours, and a pack in her nose. The aspirin was still in her handbag. # outcome: harm
 - answer == "swap":
