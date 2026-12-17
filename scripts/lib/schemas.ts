@@ -299,6 +299,15 @@ const edge = z.preprocess((v) => {
   return v;
 }, edgeText);
 
+const axis = z.strictObject({
+  label: z.string().min(1),
+  unit: z.string().default(''),
+  min: z.number(),
+  max: z.number(),
+  /** Decimal places to show. */
+  dp: z.number().int().min(0).max(3).default(0),
+});
+
 /**
  * A visual building block in content/visuals/, shown with `# visual: <id> <step>`. Shared across cases,
  * so learners meet the same pictures again and again.
@@ -343,6 +352,45 @@ export const visualSchema = z.discriminatedUnion('kind', [
         in: z.number().min(0).max(2),
         /** How wide the drain is: 1 is usual, 0.5 is half. */
         out: z.number().min(0.1).max(2),
+      }),
+    ),
+  }),
+  z.strictObject({
+    /** A curve: one thing against another, a dot on it the learner can slide, and what a step shifts. */
+    kind: z.literal('curve'),
+    title: z.string().min(1),
+    x: axis,
+    y: axis,
+    /** The curve's family and its numbers. exponential: from (at x = 0) towards to; sigmoid: an S from low to high. */
+    curve: z.discriminatedUnion('shape', [
+      z.strictObject({ shape: z.literal('exponential'), from: z.number(), to: z.number(), rate: z.number().positive() }),
+      z.strictObject({
+        shape: z.literal('sigmoid'),
+        low: z.number(),
+        high: z.number(),
+        /** The x where it is halfway. */
+        mid: z.number(),
+        slope: z.number().positive(),
+      }),
+    ]),
+    /** A range of y that matters, e.g. the therapeutic window, and what to call below, inside and above it. */
+    band: z
+      .strictObject({
+        from: z.number(),
+        to: z.number(),
+        names: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+      })
+      .optional(),
+    steps: z.record(
+      id,
+      z.strictObject({
+        caption: z.string().min(1),
+        /** Where the dot sits on x. */
+        at: z.number(),
+        /** Where it was, shown faintly, with the way along the curve between. */
+        was: z.number().optional(),
+        /** Change some of the curve's numbers for this step, e.g. { mid: 2 } to shift it right. The old curve stays, faint. */
+        shift: z.record(z.string(), z.number()).optional(),
       }),
     ),
   }),

@@ -428,6 +428,24 @@ test('with motion reduced, the signature is simply there', async ({ page }) => {
   await expect(page.locator('.signature--drawing')).toHaveCount(0);
 });
 
+test('a curve puts a dot on it the learner can slide, and says where in the band it lands', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('2');
+  await prescribe(page, ['Descaler tablets', '1 tablet', 'once']);
+  const figure = passage(page, 4).getByRole('figure');
+  await expect(figure.getByText('How limescale holds the heat back')).toBeVisible();
+  await expect(figure.locator('.visual__status')).toContainText('Too cool');
+  await expect(figure.getByText('Limescale 1.1 mm: Water 79 °C.')).toBeAttached();
+  await expectNoAxeViolations(page);
+  const height = (await figure.boundingBox())!.height;
+
+  await figure.getByRole('slider', { name: 'Limescale' }).fill('0');
+  await expect(figure.locator('.visual__status')).toContainText('Good coffee');
+  expect((await figure.boundingBox())!.height).toBe(height); // nothing resizes as it moves
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await expect(figure.locator('.visual__status')).toContainText('Too cool');
+});
+
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
   await open(page);
   await page.keyboard.press('1'); // press the button: limescale blocks the heater

@@ -121,7 +121,37 @@ export interface TankStep {
   out: number;
 }
 
+export type CurveShape =
+  | { shape: 'exponential'; from: number; to: number; rate: number }
+  | { shape: 'sigmoid'; low: number; high: number; mid: number; slope: number };
+
+export interface CurveAxis {
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  dp: number;
+}
+
+export interface CurveStep {
+  id: string;
+  caption: string;
+  at: number;
+  was: number | null;
+  /** Numbers of the curve changed at this step; empty if none. */
+  shift: Record<string, number>;
+}
+
 export type Visual =
+  | {
+      kind: 'curve';
+      title: string;
+      x: CurveAxis;
+      y: CurveAxis;
+      curve: CurveShape;
+      band: { from: number; to: number; names: [string, string, string] } | null;
+      steps: CurveStep[];
+    }
   | {
       kind: 'pathway';
       title: string;

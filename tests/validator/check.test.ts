@@ -23,7 +23,7 @@ describe('pnpm check', () => {
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 70 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 71 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 

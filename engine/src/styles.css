@@ -746,6 +746,71 @@ h2 {
   fill: var(--accent-line);
   opacity: 0.55;
 }
+/* Curve: the line is the one strong mark; the band, grid and guides stay quiet behind it. */
+.curve__axis {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.curve__grid {
+  stroke: var(--rule);
+}
+.curve__tick,
+.curve__name,
+.curve__band-label {
+  fill: var(--ink-muted);
+  font-size: 13px;
+}
+.curve__band-label {
+  fill: var(--accent);
+  font-weight: 700;
+}
+.curve__band {
+  fill: var(--accent-line);
+  opacity: 0.16;
+}
+.curve__line,
+.curve__ghost,
+.curve__trail {
+  fill: none;
+  stroke-linecap: round;
+}
+.curve__line {
+  stroke: var(--accent-line);
+  stroke-width: 3;
+}
+.curve__ghost {
+  stroke: var(--rule-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.curve__trail {
+  stroke: var(--ink-muted);
+  stroke-width: 7;
+  opacity: 0.25;
+}
+.curve__was {
+  fill: var(--paper-sunk);
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.curve__marker {
+  transition: transform var(--duration);
+}
+.curve__guide {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 2 4;
+}
+.curve__dot {
+  fill: var(--accent-line);
+  stroke: var(--paper-sunk);
+  stroke-width: 3;
+}
+.curve__value {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
 .visual__band {
   padding: 0 var(--space-3);
   font-weight: 700;

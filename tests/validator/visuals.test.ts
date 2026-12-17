@@ -91,3 +91,37 @@ describe('tanks', () => {
     expect(tankBand(tankLevel(0.5, 1))).toBe(0);
   });
 });
+
+const curve = (extra: Record<string, unknown> = {}, step: Record<string, unknown> = {}) =>
+  resolveVisual(
+    visualSchema.parse({
+      kind: 'curve',
+      title: 'Dose and response',
+      x: { label: 'Dose', unit: 'mg', min: 0, max: 10 },
+      y: { label: 'Response', unit: '%', min: 0, max: 100 },
+      curve: { shape: 'sigmoid', low: 0, high: 100, mid: 4, slope: 1.2 },
+      band: { from: 40, to: 80, names: ['Too little', 'Works', 'Too much'] },
+      steps: { usual: { caption: 'One', at: 4 }, blocked: { caption: 'Two', at: 4, was: 2, shift: { mid: 6 }, ...step } },
+      ...extra,
+    }),
+  );
+
+describe('resolveVisual: curves', () => {
+  it('reads a curve with a band, a dot, where it was and a shift', () => {
+    const { visual, problems } = curve();
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'curve' && visual.steps).toEqual([
+      { id: 'usual', caption: 'One', at: 4, was: null, shift: {} },
+      { id: 'blocked', caption: 'Two', at: 4, was: 2, shift: { mid: 6 } },
+    ]);
+  });
+
+  it('says when a dot is off the axis, a band does not fit, or a shift names a number the curve lacks', () => {
+    const { problems } = curve({ band: { from: 90, to: 120, names: ['a', 'b', 'c'] } }, { at: 12, shift: { rate: 2 } });
+    expect(problems.map((p) => p.message)).toEqual([
+      'the band (90 to 120) does not fit inside the y axis (0 to 100)',
+      'step "blocked" puts the dot at 12, outside the x axis (0 to 10)',
+      'step "blocked" shifts "rate", which a sigmoid curve does not have',
+    ]);
+  });
+});

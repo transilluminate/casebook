@@ -2,14 +2,17 @@
  * Visual building blocks. Each kind has one job and always looks the same, so learners come to recognise them:
  * - pathway: boxes and arrows; a drug blocks an arrow and everything downstream fades.
  * - tank: a tap (dose) fills it, a drain (clearance) empties it; the level settles where they balance.
+ * - curve: one thing against another; a dot the learner slides along it, a band that matters, and shifts.
  * The story picks the step; the learner can then play with it. Motion follows the reader's motion setting.
  */
 import { RotateCcw } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
-import type { PathwayStep, TankStep, Visual } from '../manifest.ts';
+import type { CurveStep, PathwayStep, TankStep, Visual } from '../manifest.ts';
+import { bandOf, curveAt, niceTicks, shifted } from './curve.ts';
 
 type Pathway = Extract<Visual, { kind: 'pathway' }>;
 type Tank = Extract<Visual, { kind: 'tank' }>;
+type Curve = Extract<Visual, { kind: 'curve' }>;
 
 export function VisualFigure({ visual, step }: { visual: Visual; step: string | null }) {
   const s = visual.steps.find((x) => x.id === step) ?? visual.steps[0];
@@ -19,6 +22,8 @@ export function VisualFigure({ visual, step }: { visual: Visual; step: string | 
       <p class="visual__title">{visual.title}</p>
       {visual.kind === 'pathway' ? (
         <PathwayView pathway={visual} step={s as PathwayStep} />
+      ) : visual.kind === 'curve' ? (
+        <CurveView curve={visual} step={s as CurveStep} />
       ) : (
         <TankView tank={visual} step={s as TankStep} />
       )}
@@ -320,6 +325,119 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
           value={outflow}
           aria-valuetext={pct(outflow)}
           onInput={(e) => setOut(Number(e.currentTarget.value))}
+        />
+      </div>
+    </>
+  );
+}
+
+// ── Curve ────────────────────────────────────────────────────────────────────
+
+// Plot area inside a 360 × 250 drawing; the y axis's name sits above it, the x axis's below.
+const [CL, CR, CT, CB] = [46, 344, 30, 200];
+
+function CurveView({ curve, step }: { curve: Curve; step: CurveStep }) {
+  const [at, setAt] = useState(step.at);
+  const id = useId();
+  const { x, y, band } = curve;
+  const now = shifted(curve.curve, step.shift);
+  const moved = Object.keys(step.shift).length > 0;
+  const sx = (v: number) => CL + ((v - x.min) / (x.max - x.min)) * (CR - CL);
+  const sy = (v: number) => CB - ((Math.min(y.max, Math.max(y.min, v)) - y.min) / (y.max - y.min)) * (CB - CT);
+  const fmt = (v: number, a: { unit: string; dp: number }) => `${v.toFixed(a.dp)}${a.unit ? ` ${a.unit}` : ''}`;
+  const path = (c: typeof now, from = x.min, to = x.max) => {
+    const n = 96;
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const v = from + ((to - from) * i) / n;
+      return `${i ? 'L' : 'M'}${sx(v).toFixed(1)} ${sy(curveAt(c, v)).toFixed(1)}`;
+    }).join(' ');
+  };
+  const value = curveAt(now, at);
+  const zone = band ? bandOf(band, value) : null;
+  const [dotX, dotY] = [sx(at), sy(value)];
+  const flip = dotX > CR - 70; // keep the value's label inside the drawing
+
+  return (
+    <>
+      <svg class="curve" viewBox="0 0 360 250" aria-hidden="true">
+        <text x={CL - 8} y={CT - 14} class="curve__name">
+          {y.label}
+          {y.unit && ` (${y.unit})`}
+        </text>
+        {band && (
+          <>
+            <rect class="curve__band" x={CL} y={sy(band.to)} width={CR - CL} height={sy(band.from) - sy(band.to)} />
+            <text x={CR - 6} y={sy(band.to) + 14} text-anchor="end" class="curve__band-label">
+              {band.names[1]}
+            </text>
+          </>
+        )}
+        {niceTicks(y.min, y.max).map((t) => (
+          <g key={`y${t}`}>
+            <line class="curve__grid" x1={CL} x2={CR} y1={sy(t)} y2={sy(t)} />
+            <text x={CL - 8} y={sy(t) + 4} text-anchor="end" class="curve__tick">
+              {t}
+            </text>
+          </g>
+        ))}
+        {niceTicks(x.min, x.max).map((t) => (
+          <text key={`x${t}`} x={sx(t)} y={CB + 18} text-anchor="middle" class="curve__tick">
+            {t}
+          </text>
+        ))}
+        <path class="curve__axis" d={`M${CL} ${CT} V${CB} H${CR}`} />
+        <text x={(CL + CR) / 2} y={CB + 40} text-anchor="middle" class="curve__name">
+          {x.label}
+          {x.unit && ` (${x.unit})`}
+        </text>
+        {moved && <path class="curve__ghost" d={path(curve.curve)} />}
+        <path class="curve__line" d={path(now)} />
+        {step.was !== null && (
+          <>
+            <path class="curve__trail" d={path(now, Math.min(step.was, at), Math.max(step.was, at))} />
+            <circle class="curve__was" cx={sx(step.was)} cy={sy(curveAt(now, step.was))} r="5" />
+          </>
+        )}
+        <g class="curve__marker" style={{ transform: `translate(${dotX}px, ${dotY}px)` }}>
+          <line class="curve__guide" x1="0" y1="0" x2="0" y2={CB - dotY} />
+          <line class="curve__guide" x1="0" y1="0" x2={CL - dotX} y2="0" />
+          <circle class="curve__dot" r="7" />
+          <text x={flip ? -12 : 12} y="-12" text-anchor={flip ? 'end' : 'start'} class="curve__value">
+            {fmt(value, y)}
+          </text>
+        </g>
+      </svg>
+      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <div class="visual__status">
+        <p aria-live="polite">
+          {zone !== null && band && <span class={`visual__band visual__band--${zone}`}>{band.names[zone]}</span>}
+          <span class="visually-hidden">
+            {' '}
+            {x.label} {fmt(at, x)}: {y.label} {fmt(value, y)}.
+          </span>
+        </p>
+        {/* Always laid out, only shown once something has moved, so the figure never changes size. */}
+        <button
+          type="button"
+          class="link-button visual__reset"
+          style={{ visibility: at !== step.at ? 'visible' : 'hidden' }}
+          onClick={() => setAt(step.at)}
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          Reset
+        </button>
+      </div>
+      <div class="visual__sliders">
+        <label for={`${id}-x`}>{x.label}</label>
+        <input
+          id={`${id}-x`}
+          type="range"
+          min={x.min}
+          max={x.max}
+          step={10 ** -x.dp}
+          value={at}
+          aria-valuetext={`${fmt(at, x)}: ${y.label} ${fmt(value, y)}`}
+          onInput={(e) => setAt(Number(e.currentTarget.value))}
         />
       </div>
     </>

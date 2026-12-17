@@ -1,0 +1,15 @@
+# Demo visual: non-clinical. A curve: how hot the heater can get the water, as scale builds up on it.
+kind: curve
+title: How limescale holds the heat back
+x: { label: Limescale, unit: mm, min: 0, max: 3, dp: 1 }
+y: { label: Water, unit: °C, min: 20, max: 100 }
+curve: { shape: exponential, from: 96, to: 40, rate: 0.32 }
+band: { from: 90, to: 96, names: [Too cool, Good coffee, Too hot] }
+steps:
+  neglected:
+    caption: At 2.9 mm of scale, the heater can only get the water to 62 °C. Good coffee needs 90 to 96.
+    at: 2.9
+  tablets:
+    caption: One dose of tablets took the scale from 2.9 mm to 1.1 mm. The water is hotter, but not hot enough yet.
+    at: 1.1
+    was: 2.9

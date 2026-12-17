@@ -65,7 +65,8 @@ Vinegar was on its allergy list, as it happens.
 # timeskip: 20 minutes later
 # obs: Display SERVICE; Water 88 °C; Pressure 7 bar
 # labs: Limescale 1.1 mm
-Right product, right dose, and the machine coughs back to life. The SERVICE light stays on, though: the pump is worn, and only Estates can see to that.
+Right product, right dose, and the machine coughs back to life. # visual: heater tablets
+The SERVICE light stays on, though: the pump is worn, and only Estates can see to that.
 Being able to do something is not the same as it being yours to do.
 # outcome: partial
 -> debrief

@@ -24,6 +24,8 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     problems.push({ message: 'a visual needs at least one step', fix: 'add a step under steps:, with a caption' });
   }
 
+  if (raw.kind === 'curve') return resolveCurve(raw, problems);
+
   if (raw.kind === 'tank') {
     const steps = Object.entries(raw.steps).map(([id, s]) => ({ id, caption: s.caption, in: s.in, out: s.out }));
     return { visual: { kind: 'tank', title: raw.title, in: raw.in, out: raw.out, bands: raw.bands, steps }, problems };
@@ -101,4 +103,58 @@ function hasCycle(edges: { from: string; to: string }[]): boolean {
     return looped;
   };
   return [...out.keys()].some(visit);
+}
+
+function resolveCurve(
+  raw: Extract<VisualYaml, { kind: 'curve' }>,
+  problems: VisualProblem[],
+): { visual: Visual; problems: VisualProblem[] } {
+  for (const [name, a] of [
+    ['x', raw.x],
+    ['y', raw.y],
+  ] as const) {
+    if (a.min >= a.max)
+      problems.push({
+        message: `the ${name} axis runs from ${a.min} to ${a.max}`,
+        fix: `make ${name}'s min smaller than its max`,
+        near: `${name}:`,
+      });
+  }
+  if (raw.band && !(raw.y.min <= raw.band.from && raw.band.from < raw.band.to && raw.band.to <= raw.y.max)) {
+    problems.push({
+      message: `the band (${raw.band.from} to ${raw.band.to}) does not fit inside the y axis (${raw.y.min} to ${raw.y.max})`,
+      fix: 'give the band a from below its to, both inside the y axis',
+      near: 'band:',
+    });
+  }
+  const params = new Set(Object.keys(raw.curve).filter((k) => k !== 'shape'));
+  const inX = (n: number) => raw.x.min <= n && n <= raw.x.max;
+  const steps = Object.entries(raw.steps).map(([id, s]) => {
+    for (const [what, n] of [
+      ['at', s.at],
+      ['was', s.was],
+    ] as const) {
+      if (n !== undefined && !inX(n)) {
+        problems.push({
+          message: `step "${id}" puts the dot ${what === 'was' ? 'it was at' : 'at'} ${n}, outside the x axis (${raw.x.min} to ${raw.x.max})`,
+          fix: `use a number from ${raw.x.min} to ${raw.x.max}, or widen the x axis`,
+          near: `${id}:`,
+        });
+      }
+    }
+    for (const k of Object.keys(s.shift ?? {})) {
+      if (!params.has(k)) {
+        problems.push({
+          message: `step "${id}" shifts "${k}", which a ${raw.curve.shape} curve does not have`,
+          fix: `shift one of: ${[...params].join(', ')}`,
+          near: `${id}:`,
+        });
+      }
+    }
+    return { id, caption: s.caption, at: s.at, was: s.was ?? null, shift: s.shift ?? {} };
+  });
+  return {
+    visual: { kind: 'curve', title: raw.title, x: raw.x, y: raw.y, curve: raw.curve, band: raw.band ?? null, steps },
+    problems,
+  };
 }
