@@ -9,4 +9,5 @@ Follow `docs/new-topic/README.md` stage by stage, using the templates in `docs/n
 - Don't assume the operating system, a local PDF library or any particular PDF tool. Install what's missing, and check extraction quality as stage 0 describes.
 - Keep anything internal to a course or institution out of the repo. It's public.
 - Run AI playtests in fresh sub-agents (Agent tool) that are given only the filled-in playtest brief.
+- Clinical questions go to the clinical lead one at a time, each with its context and a free-text answer (stage 7). Only ask what no source settles.
 - Problems with the tools go in `docs/FRICTION.md`, not in workarounds in engine code.

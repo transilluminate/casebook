@@ -85,6 +85,8 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 - **Cases don't vary by profession.** `versions:` (setting or patient) only where it earns its place.
 - **Humour is in the world, never in harm, and never at a patient's expense.** Tag it `# quip`.
 - **Recurring patients** give spaced recall across cases.
+- **Put the facts that rule a choice in or out in the stem** (no metal valve, an unprovoked clot, never taken codeine), so a sharp learner isn't left asking why.
+- **Where the sources differ, show both and point to local policy.** Don't pick a winner the evidence hasn't picked.
 
 ### 4. Build
 
@@ -92,7 +94,9 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 
 ### 5. Claims list
 
-List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened, and check it's still current: NICE withdraws and replaces guidelines, and its page then says so (NG138 became NG250 in 2025).
+List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened, and check it's still current: NICE withdraws and replaces guidelines, and its page then says so (NG138 became NG250 in 2025). Where sources disagree, quote both; the case should say so and point to local policy.
+
+Then draft the **clinical questions**: only the items a guideline doesn't settle, or where the sources differ or there is genuine equipoise. Everything a source answers is fixed by you, not asked. Write each one in the claims list's "Clinical questions" section: what the case says now, what the sources say (with links), and the options you can see.
 
 ### 6. AI playtests
 
@@ -105,7 +109,13 @@ Run **two personas** who differ in confidence and experience (for example, a ner
 
 ### 7. Clinical review and test drive ✋
 
-The clinical lead works through the claims list and decides which items are a matter of clinical judgement. Before real learners, colleagues play it. Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
+The clinical lead works through the claims list. Then ask: **"Ready to answer the clinical questions?"** and, once they say yes, ask them **one at a time**:
+
+- Give each question its context in a few lines (what the case says, what the sources say), because the question box may be all they can see.
+- Offer two or three likely answers, and always a free-text box. In Claude Code, the ask-the-user tool's "Other" option is the text box; in other tools, use their question feature, or plain chat.
+- Write each answer into the claims list with the date, apply it, and say what you changed.
+
+Answers that set a general rule ("show both and point to local policy") go into this guide, so the next topic starts with them. Before real learners, colleagues play it. Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
 
 ### When the tools get in the way
 
