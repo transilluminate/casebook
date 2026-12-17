@@ -1861,7 +1861,7 @@ button.predict__option:hover {
   margin: 0 0 var(--space-2);
   font-size: var(--step-0);
 }
-/* Each heading folds its section away. The heading never moves; a dot says when a folded section has something new. */
+/* Each heading folds its section away, by a chevron on the left (clear of the close button above). The heading never moves; a dot says when a folded section has something new. */
 .rail__toggle {
   display: flex;
   align-items: center;
@@ -1885,7 +1885,8 @@ button.predict__option:hover {
 }
 .rail__chevron {
   flex: none;
-  margin-left: auto;
+  /* Hung slightly into the margin, so the chevron sits clear of the close button and the titles stay near the edge. */
+  margin-left: calc(-1 * var(--space-1));
   color: var(--ink-muted);
   transition: transform var(--duration);
 }

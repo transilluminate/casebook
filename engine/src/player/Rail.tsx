@@ -42,12 +42,12 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
             aria-controls={`rail-${id}-body`}
             onClick={() => onFold(id, isFolded ? null : mark)}
           >
+            <ChevronDown class="rail__chevron" size={18} aria-hidden="true" />
             <span class="rail__title">
               {title}
               {changed && <span class="visually-hidden">, updated</span>}
             </span>
             {changed && <span class="dot" aria-hidden="true" />}
-            <ChevronDown class="rail__chevron" size={18} aria-hidden="true" />
           </button>
         </h2>
         <div id={`rail-${id}-body`} hidden={isFolded}>
