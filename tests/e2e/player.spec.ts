@@ -288,11 +288,13 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await prescribe(page, VINEGAR); // descale it with the vinegar
   const compare = page.locator('.now').getByRole('region', { name: 'Your medicines beside an expert’s' });
   await expect(compare.getByText('The same as an expert for 2 of 4.')).toBeVisible();
-  const vinegar = compare.getByRole('listitem').filter({ hasText: 'White vinegar' });
-  await expect(vinegar).toContainText('Different');
-  await expect(vinegar).toContainText('YouStarted, one bottle once');
-  await expect(vinegar).toContainText('ExpertNot startedIt is on the allergy list.');
-  await expect(compare).toContainText('Left as they were, as an expert would: Water filter and Milk system cleaner.');
+  const vinegar = compare.getByRole('rowgroup').filter({ hasText: 'White vinegar' });
+  await expect(vinegar.getByRole('rowheader')).toHaveText('White vinegarDifferent');
+  // Read across: the column headings name each cell.
+  await expect(vinegar.getByRole('cell').nth(0)).toHaveText('Started, one bottle once');
+  await expect(vinegar.getByRole('cell').nth(1)).toHaveText('Not started');
+  await expect(vinegar.getByRole('cell').nth(2)).toHaveText('It is on the allergy list.');
+  await expect(compare).toContainText('You and an expert both left these alone: Water filter and Milk system cleaner.');
   await expectNoAxeViolations(page);
 
   await page.keyboard.press('r'); // back to the pad

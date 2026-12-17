@@ -1,0 +1,13 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# After clarithromycin with no INR check: well above range.
+kind: results
+title: Clotting
+taken: One week later
+from: hospital
+department: Haematology
+was_taken: Before the antibiotic
+sections:
+  Clotting:
+    inr: { value: 7.4, was: 2.6 }
+  Full blood count:
+    hb: { value: 124, was: 138 }

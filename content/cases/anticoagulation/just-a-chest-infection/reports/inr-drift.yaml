@@ -1,0 +1,11 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Infection plus an antibiotic, nobody told the clinic: found high at his next routine check.
+kind: results
+title: Anticoagulation clinic
+taken: Ten days later
+from: hospital
+department: Haematology
+was_taken: Before the antibiotic
+sections:
+  Clotting:
+    inr: { value: 4.6, was: 2.6 }

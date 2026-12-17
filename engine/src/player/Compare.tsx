@@ -38,29 +38,39 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
       <p class="compare__summary">
         The same as an expert for {same} of {rows.length}.
       </p>
-      <ul class="compare__list">
+      {/* Side by side: one row per medicine, the reason under it. Narrow screens stack the cells, each labelled. */}
+      <table class="compare__table">
+        <thead>
+          <tr>
+            <th scope="col">Medicine</th>
+            <th scope="col">You</th>
+            <th scope="col">Expert</th>
+          </tr>
+        </thead>
         {rows.map((r) => (
-          <li key={r.drug} class={r.same ? 'compare__item' : 'compare__item compare__item--differs'}>
-            <p class="compare__drug">
-              <span>{r.drug}</span>
-              <span class="compare__mark">
-                {r.same && <Check size={14} aria-hidden="true" />}
-                {r.same ? 'Same' : r.otherDose ? 'Different dose' : 'Different'}
-              </span>
-            </p>
-            <dl class="compare__sides">
-              <dt>You</dt>
-              <dd>{said(r.you, r.onRecord)}</dd>
-              <dt>Expert</dt>
-              <dd>
-                {said(expertActions(r.expert, r.expertDose), r.onRecord)}
-                {r.why && <span class="compare__why">{r.why}</span>}
-              </dd>
-            </dl>
-          </li>
+          <tbody key={r.drug} class={r.same ? 'compare__item' : 'compare__item compare__item--differs'}>
+            <tr>
+              <th scope="row" class="compare__drug">
+                {r.drug}
+                <span class="compare__mark">
+                  {r.same && <Check size={14} aria-hidden="true" />}
+                  {r.same ? 'Same' : r.otherDose ? 'Different dose' : 'Different'}
+                </span>
+              </th>
+              <td data-label="You">{said(r.you, r.onRecord)}</td>
+              <td data-label="Expert">{said(expertActions(r.expert, r.expertDose), r.onRecord)}</td>
+            </tr>
+            {r.why && (
+              <tr>
+                <td class="compare__why" colSpan={3}>
+                  {r.why}
+                </td>
+              </tr>
+            )}
+          </tbody>
         ))}
-      </ul>
-      {untouched.length > 0 && <p class="compare__untouched">Left as they were, as an expert would: {list(untouched)}.</p>}
+      </table>
+      {untouched.length > 0 && <p class="compare__untouched">You and an expert both left these alone: {list(untouched)}.</p>}
     </section>
   );
 }

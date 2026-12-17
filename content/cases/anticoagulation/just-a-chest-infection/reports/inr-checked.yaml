@@ -1,0 +1,11 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Checked on day 4 as planned: a little high, caught early, and the clinic adjusted his dose.
+kind: results
+title: Clotting
+taken: Day 4 of the antibiotic
+from: practice
+department: Pathology
+was_taken: Before the antibiotic
+sections:
+  Clotting:
+    inr: { value: 3.6, was: 2.6 }

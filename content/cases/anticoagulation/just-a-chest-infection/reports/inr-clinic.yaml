@@ -1,0 +1,11 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Mr Adeyemi's anticoagulation clinic record: stable on warfarin for months.
+kind: results
+title: Anticoagulation clinic
+taken: Two weeks ago
+from: hospital
+department: Haematology
+was_taken: Six weeks ago
+sections:
+  Clotting:
+    inr: { value: 2.6, was: 2.4 }

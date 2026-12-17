@@ -1645,26 +1645,45 @@ button.predict__option:hover {
 .pick__summary {
   font-weight: 700;
 }
-.compare__list {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
+.compare {
+  container-type: inline-size;
+}
+.compare__table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  /* You and Expert share what Medicine leaves, equally, so the two read as a pair. */
+  table-layout: fixed;
+}
+.compare__table th,
+.compare__table td {
+  padding: var(--space-2) var(--space-3) 0 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.compare__table thead th {
+  padding-bottom: var(--space-1);
+  color: var(--ink-muted);
+}
+.compare__table th:first-child {
+  width: 34%;
 }
 .compare__item {
-  padding: var(--space-2) 0;
   border-top: 1px solid var(--rule);
 }
-.compare__drug {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
+.compare__item > tr:last-child > * {
+  padding-bottom: var(--space-2);
+}
+.compare__table .compare__drug {
   font-weight: 700;
 }
 .compare__mark {
-  display: inline-flex;
+  display: flex;
+  width: max-content;
   align-items: center;
   gap: var(--space-1);
+  margin-top: var(--space-1);
   padding: 0 var(--space-2);
   border: 1px solid currentColor;
   border-radius: 999px;
@@ -1675,21 +1694,39 @@ button.predict__option:hover {
 .compare__item--differs .compare__mark {
   color: var(--caution);
 }
-.compare__sides {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0 var(--space-3);
-  margin: var(--space-1) 0 0;
-}
-.compare__sides dt {
+.compare__table .compare__why {
+  padding-top: var(--space-1);
   color: var(--ink-muted);
 }
-.compare__sides dd {
-  margin: 0;
-}
-.compare__why {
-  display: block;
-  color: var(--ink-muted);
+/* Too narrow for three columns: each medicine stacks, its cells labelled You and Expert. */
+@container (max-width: 30rem) {
+  .compare__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .compare__table tr,
+  .compare__table th,
+  .compare__table td {
+    display: block;
+  }
+  .compare__table th:first-child {
+    width: auto;
+  }
+  .compare__table td {
+    padding-top: var(--space-1);
+  }
+  .compare__table td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 4.5rem;
+    color: var(--ink-muted);
+  }
+  .compare__table .compare__why {
+    padding-left: 4.5rem;
+  }
 }
 .pearl {
   margin-top: var(--space-2);
