@@ -12,3 +12,19 @@ cases:
   - just-a-chest-infection
   - no-penicillin-this-time
   - a-dose-from-two-years-ago
+  - last-hour-on-the-line
+takeaways:
+  - text: Look it up every time, even when you're sure. The BNF lists the interactions.
+    refs: [bnf-interactions-warfarin, bnf-interactions-apixaban]
+  - text: The INR measures warfarin. It doesn't tell you what a DOAC or heparin is doing.
+    refs: [cks-anticoagulation-oral]
+  - text: Ask what they buy from the shop. Aspirin, ibuprofen and St John's wort all matter.
+    refs: [cks-anticoagulation-oral]
+  - text: No NSAIDs on top of an anticoagulant. Paracetamol, or low-strength co-codamol with a laxative.
+    refs: [nice-ng59]
+  - text: Many antibiotics push the INR up. Check it, and tell the anticoagulation clinic.
+    refs: [bnf-interactions-warfarin]
+  - text: Dose a DOAC on creatinine clearance, not eGFR, and check it again as people age.
+    refs: [mhra-dsu-2019-renal]
+  - text: Don't stop an anticoagulant for a fall or a missed dose. Get advice first.
+    refs: [nice-ng196, smpc-apixaban]
