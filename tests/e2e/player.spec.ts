@@ -311,7 +311,7 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await page.keyboard.press('2');
   await prescribe(page, VINEGAR); // descale it with the vinegar
   const compare = page.locator('.now').getByRole('region', { name: 'Your medicines beside an expert’s' });
-  await expect(compare.getByText('The same as an expert for 2 of 4.')).toBeVisible();
+  await expect(compare.getByText('The same as an expert for 4 of 6.')).toBeVisible();
   const vinegar = compare.getByRole('rowgroup').filter({ hasText: 'White vinegar' });
   await expect(vinegar.getByRole('rowheader')).toHaveText('White vinegarDifferent');
   // Read across: the column headings name each cell.
@@ -325,7 +325,7 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await page.keyboard.press('r'); // back to the decision
   await page.keyboard.press('1'); // Estates, as the instructions say
   await tapeNote(page);
-  await expect(page.locator('.now').getByText('The same as an expert for 4 of 4.')).toBeVisible();
+  await expect(page.locator('.now').getByText('The same as an expert for 6 of 6.')).toBeVisible();
 });
 
 test('the prescription pad: its own scene, every option in view, signed then issued to take the matching branch', async ({

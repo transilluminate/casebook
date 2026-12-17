@@ -256,6 +256,14 @@ describe('the debrief comparison', () => {
     expect(compareWithPlan(untouched, plan).map((r) => r.same)).toEqual([true, false, false]);
   });
 
+  it('says a medicine the patient was already taking was not found, when the learner never came across it', () => {
+    const shop = [{ drug: 'Aspirin', do: ['stop'] as MedicineAction[], dose: null, why: 'Bought in a shop.' }];
+    const missed = compareWithPlan(deriveRail(passages([]), record).medicines, shop).find((r) => r.drug === 'Aspirin')!;
+    expect(missed).toMatchObject({ unfound: true, onRecord: true, same: false });
+    const found = compareWithPlan(deriveRail(passages(['found: aspirin, 75 mg once a day']), record).medicines, shop);
+    expect(found.find((r) => r.drug === 'aspirin' || r.drug === 'Aspirin')).toMatchObject({ unfound: false });
+  });
+
   it('needs the dose too when the plan gives one, whatever its spacing or capitals', () => {
     const dosed = [{ drug: 'Apixaban', do: ['change'] as MedicineAction[], dose: '2.5 mg twice a day', why: null }];
     const row = (arg: string) => compareWithPlan(deriveRail(passages([`change: apixaban, ${arg}`]), record).medicines, dosed)[0]!;

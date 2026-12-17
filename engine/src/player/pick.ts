@@ -17,7 +17,7 @@ export function markOf(expert: PickExpert, ticked: boolean): { label: string; to
   }
 }
 
-/** The one line that sums it up: "You included 2 of the 3 essentials, and nothing harmful." */
+/** The one line that sums it up, in words: "You included both essentials, and nothing harmful." */
 export function summary(p: Pick, chosen: string[]): string {
   const ticked = new Set(chosen);
   const essentials = p.options.filter((o) => o.expert === 'essential');
@@ -25,13 +25,23 @@ export function summary(p: Pick, chosen: string[]): string {
   const harm = p.options.filter((o) => o.expert === 'harmful' && ticked.has(o.text)).length;
   const harmful = harm === 0 ? 'nothing harmful' : harm === 1 ? 'one harmful one' : `${harm} harmful ones`;
   if (essentials.length === 0) return `You picked ${harmful}.`;
+  const n = essentials.length;
   const head =
-    got === essentials.length
-      ? essentials.length === 1
+    got === n
+      ? n === 1
         ? 'You included the essential one'
-        : `You included all ${essentials.length} essentials`
-      : `You included ${got} of the ${essentials.length} essentials`;
-  return `${head}, ${harm ? 'but' : 'and'} ${harmful}.`;
+        : n === 2
+          ? 'You included both essentials'
+          : `You included all ${n} essentials`
+      : got === 0
+        ? n === 1
+          ? 'You left out the essential one'
+          : n === 2
+            ? 'You included neither essential'
+            : `You included none of the ${n} essentials`
+        : `You included ${got} of the ${n} essentials`;
+  // "but" only turns from something good: "both essentials, but one harmful one".
+  return `${head}, ${harm && got ? 'but' : 'and'} ${harmful}.`;
 }
 
 /** For a score: the learner's total from what they ticked, and an expert's from the essential options. */

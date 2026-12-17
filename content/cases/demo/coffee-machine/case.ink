@@ -4,6 +4,7 @@ VAR tier = "core"
 VAR tier_level = 2
 VAR version = "day"
 VAR presses = 0
+VAR note_harmful = 0
 
 -> staff_room
 
@@ -91,6 +92,7 @@ You log the job. Estates can come on Thursday. Until then, the machine needs a n
 # labs: Limescale 0.0 mm
 # start: Service visit, every 6 months by Estates
 A new machine arrives with a note: “Thanks for reporting this through the proper channel.” Below it, in different handwriting: “Please do not use vinegar.” # report: engineer # pearl: proper-channel
+{note_harmful > 0: On the old machine, a line of your note has been crossed out, with “NO!” beside it.}
 Monthly descaling would probably have saved the old one. # visual: machines descaled
 # outcome: referred
 -> debrief

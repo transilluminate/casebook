@@ -38,14 +38,16 @@ describe('totals', () => {
 
 describe('summary', () => {
   it('counts the essentials included and any harm, in words', () => {
-    expect(summary(p, ['A', 'B', 'C'])).toBe('You included all 2 essentials, and nothing harmful.');
+    expect(summary(p, ['A', 'B', 'C'])).toBe('You included both essentials, and nothing harmful.');
     expect(summary(p, ['A', 'D'])).toBe('You included 1 of the 2 essentials, but one harmful one.');
-    expect(summary(p, ['C', 'D', 'E'])).toBe('You included 0 of the 2 essentials, but 2 harmful ones.');
+    expect(summary(p, ['C', 'D', 'E'])).toBe('You included neither essential, and 2 harmful ones.');
     expect(summary({ ...p, options: p.options.slice(1) }, ['B'])).toBe('You included the essential one, and nothing harmful.');
   });
 });
 
 const SOURCE = `
+VAR net_harmful = 0
+VAR net_missed = 0
 -> start
 === start ===
 Before she goes. # pick: net
@@ -53,6 +55,8 @@ Before she goes. # pick: net
 === done ===
 # outcome: good
 Done.
+{net_harmful > 0: Harmful: {net_harmful}.}
+{net_missed > 0: Missed: {net_missed}.}
 -> END
 `;
 
@@ -99,5 +103,22 @@ describe('a pick list in a story', () => {
     expect(g.passages[0]).toMatchObject({ chose: { text: 'Send her home' }, picked: { pick: 'net', chosen: ['A', 'C'] } });
     expect(g.rewindTo(0)).toBe(true);
     expect(g.passages[0]!.picked).toBeUndefined();
+  });
+
+  it('tells the story what was ticked, for the scenes after it, and rewinding forgets it', () => {
+    const g = new Game(file(), { tier: 'core', rewind: 'anytime' });
+    g.pick('net', ['A', 'D', 'E']);
+    g.choose(0);
+    const said = (game: Game) =>
+      game.passages
+        .at(-1)!
+        .lines.map((l) => l.text)
+        .join(' ');
+    expect(said(g)).toContain('Harmful: 2.');
+    expect(said(g)).toContain('Missed: 1.');
+    g.rewindTo(0);
+    g.pick('net', ['A', 'B']);
+    g.choose(0);
+    expect(said(g)).toBe('Done.');
   });
 });

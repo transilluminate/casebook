@@ -4,6 +4,7 @@
  */
 import { Story } from 'inkjs';
 import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
+import { totals } from './pick.ts';
 import { doseText, missing, outcomeOf, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
@@ -68,12 +69,9 @@ export class Game {
 
   restart() {
     this.story = new Story(this.file.ink as Record<string, unknown>);
-    const set = (name: string, value: string | number) => {
-      if (this.story.variablesState.GlobalVariableExistsWithName(name)) this.story.variablesState.$(name, value);
-    };
-    set('tier', this.options.tier);
-    set('tier_level', TIER_LEVEL[this.options.tier]);
-    if (this.options.version) set('version', this.options.version);
+    this.set('tier', this.options.tier);
+    this.set('tier_level', TIER_LEVEL[this.options.tier]);
+    if (this.options.version) this.set('version', this.options.version);
     this.passages = [this.advance()];
   }
 
@@ -135,7 +133,19 @@ export class Game {
     if (p.choose !== null && chosen.length > p.choose) return false;
     if (!chosen.every((c) => p.options.some((o) => o.text === c))) return false;
     this.passages = [...this.passages.slice(0, -1), { ...last, picked: { pick: id, chosen } }];
+    // For the story to respond to, if it declares them: VAR <id>_harmful, <id>_missed and <id>_points (- becomes _).
+    const name = id.replace(/-/g, '_');
+    const ticked = (expert: string) => p.options.filter((o) => o.expert === expert && chosen.includes(o.text)).length;
+    this.set(`${name}_harmful`, ticked('harmful'));
+    this.set(`${name}_missed`, p.options.filter((o) => o.expert === 'essential').length - ticked('essential'));
+    const t = totals(p, chosen);
+    if (t) this.set(`${name}_points`, t.yours);
     return true;
+  }
+
+  /** Set an Ink variable, if the story declares it. */
+  private set(name: string, value: string | number) {
+    if (this.story.variablesState.GlobalVariableExistsWithName(name)) this.story.variablesState.$(name, value);
   }
 
   private take(choice: Choice, wrote?: Passage['wrote']): boolean {
@@ -421,6 +431,8 @@ export interface Comparison {
   same: boolean;
   /** The same actions, but a different dose from the plan's. */
   otherDose: boolean;
+  /** Already taken (an expert stops, holds or changes it), but it never came up on the learner's route. */
+  unfound: boolean;
 }
 
 /** Every medicine on the chart or in the plan, the GP record's first. */
@@ -444,11 +456,23 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Compari
       onRecord: m.onRecord,
       same: actions && !otherDose,
       otherDose,
+      unfound: false,
     };
   });
   for (const p of planned.values()) {
-    const same = p.do.length === 0;
-    rows.push({ drug: p.drug, you: [], expert: p.do, expertDose: p.dose, why: p.why, onRecord: false, same, otherDose: false });
+    // An expert acting on it as something already taken means the patient was on it: the learner never found it.
+    const unfound = p.do.length > 0 && p.do[0] !== 'start';
+    rows.push({
+      drug: p.drug,
+      you: [],
+      expert: p.do,
+      expertDose: p.dose,
+      why: p.why,
+      onRecord: unfound,
+      same: p.do.length === 0,
+      otherDose: false,
+      unfound,
+    });
   }
   return rows;
 }

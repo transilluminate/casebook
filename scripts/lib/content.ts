@@ -75,8 +75,10 @@ export interface LoadedPathway {
 export interface LoadedAside {
   title: string;
   refs: string[];
-  /** Markdown body. */
+  /** Markdown body, without HTML comments: they are notes for authors, and the player would print them as text. */
   body: string;
+  /** Opens with the UNREVIEWED draft comment. */
+  unreviewed: boolean;
 }
 
 export interface Content {
@@ -260,7 +262,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
     const meta = parseYaml(root, file, asideFrontmatter, problems, EXAMPLES.aside, parts.frontmatter);
     meta?.refs.forEach((r) => checkRef(r, file));
-    return meta ? { ...meta, body: parts.body } : null;
+    if (!meta) return null;
+    const unreviewed = /<!--[^]*?UNREVIEWED[^]*?-->/.test(parts.body);
+    return { ...meta, body: parts.body.replace(/<!--[^]*?-->\s*/g, ''), unreviewed };
   }
 
   function checkRef(refId: string, file: string, line?: number) {
@@ -584,6 +588,14 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           }
         }
         if (spec.resolves === 'aside') asides.get(arg)?.refs.forEach(cite);
+        if (spec.resolves === 'aside' && meta?.status === 'published' && asides.get(arg)?.unreviewed) {
+          problems.warn({
+            code: 'draft-header',
+            file: `content/asides/${arg}.md`,
+            message: `this aside is shown in a published case (${meta.id}) but still says it is unreviewed`,
+            fix: 'once a clinician has reviewed it, delete the <!-- UNREVIEWED ... --> line',
+          });
+        }
         if (spec.resolves === 'pearl') pearls.get(arg)?.refs.forEach(cite);
         if (spec.resolves === 'ref') checkRef(arg, inkFile, at.line);
         if (spec.resolves === 'aside' && !asides.has(arg)) {

@@ -73,6 +73,14 @@ describe('build gate', () => {
     expect(file.asides['whose-job'].html).not.toContain('<img');
   });
 
+  it('drops HTML comments from an aside, such as its draft header, so learners never see them', () => {
+    const s = sandbox();
+    s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');
+    const file = JSON.parse(build(s.root, '2027-01-01').files.get('cases/coffee-machine.json')!);
+    expect(file.asides['whose-job'].html).not.toContain('UNREVIEWED');
+    expect(file.asides['whose-job'].html).toMatch(/^<p>/);
+  });
+
   it('adds a gallery of every visual to the drafts preview, never to a deploy', () => {
     const root = sandbox().root;
     expect(build(root, '2027-01-01').files.has('cases/visual-gallery.json')).toBe(false);

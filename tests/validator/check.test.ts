@@ -18,21 +18,21 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, 'It has said this since March. # quip', 'It has said this since March. # sparkle: yes');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: 16 });
+    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: 17 });
     expect(p!.fix).toContain('pnpm tags');
   });
 
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 71 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 72 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 48 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 49 });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -58,7 +58,7 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# report: water-test', '# report: water-tset');
     const problems = s.check();
-    expect(problems.errors).toMatchObject([{ code: 'missing-report', file: `${DEMO}/case.ink`, line: 38 }]);
+    expect(problems.errors).toMatchObject([{ code: 'missing-report', file: `${DEMO}/case.ink`, line: 39 }]);
     expect(problems.warnings).toMatchObject([{ code: 'unused-report', file: `${DEMO}/reports/water-test.yaml` }]);
   });
 
@@ -264,7 +264,7 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# speaker: colleague', '# speaker: colleage');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-speaker', file: `${DEMO}/case.ink`, line: 18 });
+    expect(p).toMatchObject({ code: 'unknown-speaker', file: `${DEMO}/case.ink`, line: 19 });
     expect(p!.fix).toContain('speakers:');
   });
 
@@ -276,7 +276,7 @@ describe('pnpm check', () => {
       '* [Log a job with Estates] # scope: refer\n    -> estates',
     );
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'tag-placement', line: 22 });
+    expect(p).toMatchObject({ code: 'tag-placement', line: 23 });
     expect(p!.fix).toContain('[Refer to the GP # scope: refer]');
   });
 
@@ -287,7 +287,7 @@ describe('pnpm check', () => {
       '“If DESCALE appears, do not use. Contact Estates.” # why: whose-job',
       '“If DESCALE appears, do not use. Contact Estates.”\n# why: whose-job',
     );
-    expect(s.check().errors).toMatchObject([{ code: 'tag-placement', line: 37 }]);
+    expect(s.check().errors).toMatchObject([{ code: 'tag-placement', line: 38 }]);
   });
 
   it('requires a refer route in every case that is beyond draft', () => {
@@ -301,6 +301,12 @@ describe('pnpm check', () => {
     expect(codes(s.check())).toEqual([]); // the demo cites nothing
     renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
     expect(s.check().errors).toMatchObject([{ code: 'no-refs', file: 'content/cases/kitchen/coffee-machine/case.yaml' }]);
+  });
+
+  it('warns when a published case shows an aside that still says it is unreviewed', () => {
+    const s = sandbox();
+    s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');
+    expect(s.check().warnings).toMatchObject([{ code: 'draft-header', file: 'content/asides/whose-job.md' }]);
   });
 
   it('rejects a published pathway that lists a case which is not published', () => {

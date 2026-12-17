@@ -31,12 +31,13 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
   const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
   const rows = all.filter((r) => !quiet(r));
   const untouched = all.filter(quiet).map((r) => r.drug);
-  const same = rows.filter((r) => r.same).length;
+  // Counted over every medicine, the quiet ones too, so the count means the same on every route.
+  const same = all.filter((r) => r.same).length;
   return (
     <section class="sheet compare" aria-label="Your medicines beside an expert’s">
       {/* The author's line before it says what this is; the count is what the learner looks for first. */}
       <p class="compare__summary">
-        The same as an expert for {same} of {rows.length}.
+        The same as an expert for {same} of {all.length}.
       </p>
       {/* Side by side: one row per medicine, the reason under it. Narrow screens stack the cells, each labelled. */}
       <table class="compare__table">
@@ -57,7 +58,7 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
                   {r.same ? 'Same' : r.otherDose ? 'Different dose' : 'Different'}
                 </span>
               </th>
-              <td data-label="You">{said(r.you, r.onRecord)}</td>
+              <td data-label="You">{r.unfound ? 'Not found' : said(r.you, r.onRecord)}</td>
               <td data-label="Expert">{said(expertActions(r.expert, r.expertDose), r.onRecord)}</td>
             </tr>
             {r.why && (
