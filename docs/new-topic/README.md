@@ -1,0 +1,99 @@
+# Building a new topic
+
+How to go from "I need a topic on X" to playable, sourced draft cases that a clinician can review.
+Any AI assistant (Claude Code, Claude desktop, Codex, ChatGPT with files…) or a person can follow it.
+Nothing here assumes a particular operating system, editor or AI tool.
+
+The stages are in order. **Stop at every ✋ and wait for the clinical lead.** Every stage leaves a file behind
+(templates in [templates/](templates/)), so another session or person can pick up where you left off.
+
+| Stage | You produce | Template |
+| --- | --- | --- |
+| 0. Set up | A working checkout and readable sources | none |
+| 1. Where it fits ✋ | The answers to the fit questions | [topic-plan.md](templates/topic-plan.md) §1 |
+| 2. Outcomes and errors ✋ | Outcomes, and the real-world mistakes to target | topic-plan.md §2–3 |
+| 3. Path and storyboards ✋ | Which cases, at which tier; one storyboard per case | topic-plan.md §4, [storyboard.md](templates/storyboard.md) |
+| 4. Build | Draft cases that pass `pnpm check` | `pnpm new:case` |
+| 5. Claims list | Every clinical statement, with a located source | [claims.md](templates/claims.md) |
+| 6. AI playtests | Two blind persona playthroughs, fixes made | [playtest-brief.md](templates/playtest-brief.md) |
+| 7. Clinical review and test drive ✋ | Reviewed claims, human feedback | [feedback-survey.md](templates/feedback-survey.md) |
+
+## 0. Set up
+
+- **Tools:** Git, Node (the version in `package.json` → `engines`) and pnpm (`corepack enable`). Then `pnpm install` and `pnpm check`. Both should pass before you change anything.
+- **Work on a branch** and open a pull request. Don't push to `main`. A PR that touches `content/` needs the clinical review tick.
+- **What's public:** this repo is public, and anything committed is effectively published. Never commit material that is internal to a university or trust: module documents, outcome wording, staff names, links to internal sites, student feedback. Keep that in a private folder outside the repo. Cases and claims lists cite public sources only.
+- **Sources:** you'll need the current guideline PDFs (NICE, BNF or SmPC pages, society guidelines) as text you can quote with page numbers.
+  - Get text from a PDF with whatever is available. Poppler's `pdftotext -layout` is good: it comes from `brew install poppler` (macOS), `apt install poppler-utils` (Debian/Ubuntu) or `choco install poppler` (Windows). Python's `pypdf` or `pdfplumber` (`pip install pdfplumber`) also work. Or have your AI tool read the PDF directly.
+  - **Check the extraction before you rely on it.** Compare one page of text with the PDF itself. Look for:
+    - two-column pages read in the wrong order;
+    - tables flattened into nonsense;
+    - lost symbols (≥, µ, ₂);
+    - page numbers that don't match the PDF's own page count.
+  - If the text is poor, use a different tool or quote from the PDF by hand. Record the PDF page, not the printed page number, unless the two match.
+  - NICE and the BNF often block automated downloads. If so, open the page in a browser and save or copy it. Don't guess what a page says.
+
+## 1. Where it fits ✋ (ask every time)
+
+Course plans change, so **ask the clinical lead these questions every time**, even if an earlier topic answered them. Write the answers in topic-plan.md §1.
+
+1. Which course and pathway is this for? Where does it sit in the course (week, before or after what)?
+2. Who are the learners? Their professions, their experience, and how mixed the cohort is.
+3. **Will most of them prescribe these drugs, or meet patients already on them?** This one question changes the whole design.
+4. What should they already know? Can you test recall, rather than re-teach?
+5. How are they assessed? (For example, using the BNF to look up interactions, then a single best answer from four plausible options.) Cases should practise that exact skill.
+6. Which guidelines and formularies apply? Are learners from one area, or many?
+7. What's taught elsewhere (lectures, tabletop simulation), so the cases don't repeat it?
+8. Is there a date to work to (a session, a cohort)? That sets how many cases.
+
+## 2. Outcomes and errors ✋
+
+- Write 4–8 topic outcomes, mapped to the course's outcome codes. Use **neutral codes** in public files (`LO2`, not a module code).
+- List the **real-world errors** the topic should target. Use safety alerts, litigation and adverse-event data, guideline "do not" recommendations, and audits. Each case is built around one or two of them. This is what makes a case worth playing: a gotcha learners remember, plus the habit of looking it up again.
+
+## 3. Path and storyboards ✋
+
+Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
+
+**Patterns that worked:**
+
+- **Core case:**
+  1. history, in any order (sticky `+` choices; hidden facts surface only if asked);
+  2. **look it up** (a `# ref:` chip to the BNF or guideline page);
+  3. a **single best answer** from four plausible options;
+  4. **delayed consequences** after a `# timeskip`;
+  5. a debrief that explains **all four** options, as an exam answer explanation would.
+- **Feedback comes later, not at the moment of choice.** Respond to every option the same neutral way when it's chosen. If only the right answer gets an explanation straight away, it gives itself away.
+- **Avoid answer-shape tells.** Make wrong options as specific and as long as the right one, vary where the best answer sits, and don't make "to be safe" options always wrong (or always right).
+- **Referral (`# scope: refer`) is always on offer and never punished.** The debrief says what the referral weighed.
+- **The debrief responds to what the learner chose**, and gives the clinical reason first, never a verdict.
+- **Safety-netting tick-lists must make sense on every route.** Put advice that belongs to one drug in that route's prescribing line instead.
+- **Delayed outcomes should come from the state the story has built up** (Ink variables), and there should be more than one way to reach each ending.
+- **Cases don't vary by profession.** `versions:` (setting or patient) only where it earns its place.
+- **Humour is in the world, never in harm, and never at a patient's expense.** Tag it `# quip`.
+- **Recurring patients** give spaced recall across cases.
+
+## 4. Build
+
+`pnpm new:case <topic>/<id>`, then write case.ink, case.yaml and reports/. Run `pnpm check` until it's clean. Its errors say how to fix things. Every clinical file starts with the UNREVIEWED DRAFT header and stays `status: draft`. Add the case to its pathway. Play every route with `pnpm play <case-id> [moves]`, and read at least the best and worst routes from start to finish.
+
+## 5. Claims list
+
+List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened.
+
+## 6. AI playtests
+
+Run **two personas** who differ in confidence and experience (for example, a nervous practitioner who rarely sees these drugs, and a confident one who skims). Use [playtest-brief.md](templates/playtest-brief.md).
+
+- Each playtest runs in a **fresh session** with no memory of the build. If your tool can start sub-agents, use those; if not, open a new chat. Paste in the brief, and nothing else.
+- They play only through `pnpm play`, and must not read the case source.
+- Read both reports, fix what they agree on, and list what they disagree on for the clinical lead.
+- Then rerun with fresh personas to check the fixes worked.
+
+## 7. Clinical review and test drive ✋
+
+The clinical lead works through the claims list and decides which items are a matter of clinical judgement. Before real learners, colleagues play it. Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
+
+## When the tools get in the way
+
+Add one dated line to `docs/FRICTION.md`. Someone working on the engine reads it and fixes the problem in code.
