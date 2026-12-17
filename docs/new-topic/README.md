@@ -113,6 +113,7 @@ The clinical lead works through the claims list. Then ask: **"Ready to answer th
 
 - Give each question its context in a few lines (what the case says, what the sources say), because the question box may be all they can see.
 - Offer two or three likely answers, and always a free-text box. In Claude Code, the ask-the-user tool's "Other" option is the text box; in other tools, use their question feature, or plain chat.
+- If a source blocked you, say so in the question. The clinical lead can often paste the passage in their answer.
 - Write each answer into the claims list with the date, apply it, and say what you changed.
 
 Answers that set a general rule ("show both and point to local policy") go into this guide, so the next topic starts with them. Before real learners, colleagues play it. Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
