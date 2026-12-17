@@ -36,7 +36,7 @@ He is otherwise well, eating and drinking, with his wife at home. With clinical 
 ->->
 
 === crb65 ===
-Work out his CRB-65. One point each for: confusion; breathing 30 or more a minute; low blood pressure (systolic under 90, or diastolic 60 or less); age 65 or over. # ref: nice-ng250 # ref: mdcalc-crb65
+Work out his CRB-65. One point each for: confusion (new disorientation, or an abbreviated mental test score of 8 or less); breathing 30 or more a minute; low blood pressure (systolic under 90, or diastolic 60 or less); age 65 or over. # ref: nice-ng250 # ref: mdcalc-crb65
 * [0] -> crb65_answer
 * [1] -> crb65_answer
 * [2] -> crb65_answer
