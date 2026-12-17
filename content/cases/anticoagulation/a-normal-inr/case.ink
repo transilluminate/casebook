@@ -66,20 +66,21 @@ Kemi is back. The fourth-floor machine was a myth. # quip
 
 === debrief ===
 # stage: Debrief
+Where apixaban works: # visual: coag-cascade doac
+And what the INR measures: # visual: coag-cascade inr
 {
 - answer == "increase":
-    You suggested increasing her apixaban.
+    You suggested increasing her dose: chasing a number that doesn't apply. A higher dose than she needs raised her bleeding risk for no gain.
 - answer == "switch":
-    You suggested switching her to warfarin.
+    You suggested warfarin. It would make the INR mean something, but swaps a tablet that needs no routine blood test for one that needs them often, with more interactions. A number is not a reason to switch.
 - answer == "keep":
-    You suggested keeping her dose and checking her kidneys and blood count.
+    You suggested keeping her dose and checking her kidneys and blood count: the best answer.
 - else:
     You passed the call to Kemi: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
 }
-Where apixaban works: # visual: coag-cascade doac
-And what the INR measures: # visual: coag-cascade inr
-The three answers, as an examiner would explain them:
-Increasing the dose: chasing a number that doesn't apply. A higher dose than she needs raises her bleeding risk for no gain.
-Switching to warfarin: it would make the INR mean something, but swaps a tablet that needs no routine blood test for one that needs them often, and more interactions. A number is not a reason to switch.
-Keeping her dose, and checking her kidneys and blood count: the best answer. Her kidneys clear part of her apixaban, her blood count shows quiet bleeding, and only she knows whether she takes it. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
+{answer != "keep":
+    The best answer: keep her dose as it is, and check her kidneys and blood count.
+}
+Her kidneys clear part of her apixaban, her blood count shows quiet bleeding, and only she knows whether she takes it. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
+Try another answer to see where it leads.
 -> END

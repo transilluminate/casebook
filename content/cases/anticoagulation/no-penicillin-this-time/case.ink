@@ -116,23 +116,23 @@ You ask the duty GP to see him, and explain why: he needs doxycycline, and you'r
 
 === debrief ===
 # stage: Debrief
-{
-- plan == "refer":
-    You asked a GP to see him: never the wrong answer when you're unsure. Here is what the GP was weighing. # pearl: referral-is-a-decision
-- plan == "check":
-    You chose an INR check in a few days, and a call to the clinic.
-- plan == "hold":
-    You chose to hold his warfarin.
-- plan == "halve":
-    You chose to halve his warfarin.
-- else:
-    You chose to carry on as usual.
-}
 Sometimes the antibiotic someone needs interacts with their warfarin. You can't avoid it, so you watch for it. # ref: bnf-interactions-warfarin
-The four answers, as an examiner would explain them:
-Checking his INR in 3 to 5 days and telling the clinic: the best answer. An infection, eating less and the antibiotic can all push the INR up, so someone needs to be looking, and the clinic adjusts the dose. # ref: bsh-warfarin-2011 # pearl: tell-the-clinic
-Holding it: swaps a bleeding risk you could have monitored for a clotting risk you can't see, and leaves the clinic guessing.
-Halving it: the same problem, just slower. Dosing warfarin is the clinic's job, with an INR to go on.
-Carrying on as usual: fine if nothing changes, but something always does when someone is ill. His routine check may be too late to catch it.
+{
+- plan == "hold":
+    You held his warfarin. That swapped a bleeding risk you could have monitored for a clotting risk you couldn't see, and left the clinic guessing.
+- plan == "halve":
+    You halved his warfarin: the same problem as holding it, just slower. Dosing warfarin is the clinic's job, with an INR to go on.
+- plan == "none":
+    You carried on as usual. Fine if nothing changes, but something always does when someone is ill, and his routine check came too late.
+- plan == "check":
+    You chose an INR check in a few days, and a call to the clinic: the best answer.
+- else:
+    You asked a GP to see him: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
+}
+{plan != "check":
+    The best answer: check his INR in 3 to 5 days, and tell the clinic.
+}
+An infection, eating less and the antibiotic can all push the INR up. Someone needs to be looking, and the clinic adjusts the dose. # ref: bsh-warfarin-2011 # pearl: tell-the-clinic
+Try another answer to see where it leads.
 His medicines as you left them, beside an expert's. # compare
 -> END

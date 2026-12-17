@@ -99,27 +99,27 @@ What do you advise about the aspirin? One answer is best.
 
 === debrief ===
 # stage: Debrief
-{
-- answer == "stop":
-    You advised her to stop the aspirin.
-- answer == "ppi":
-    You kept the aspirin, and added omeprazole.
-- answer == "leave":
-    You left the aspirin.
-- answer == "swap":
-    You suggested stopping the apixaban, and keeping the aspirin.
-- else:
-    You asked her GP to review it: never the wrong answer when you're unsure. Here is what the GP was weighing. # pearl: referral-is-a-decision
-}
 {asked_shop:
-    You found it because you asked. Shop medicines are often missing from the record. # pearl: ask-about-the-shop
+    You found the aspirin because you asked. Shop medicines are often missing from the record. # pearl: ask-about-the-shop
 - else:
     You didn't ask about the shop: she only mentioned it on the way out. Many people wouldn't. # pearl: ask-about-the-shop
 }
-The four answers, as an examiner would explain them:
-Stopping the aspirin: the best answer. On top of apixaban it adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Her GP needs to know, so the record is right. # ref: cks-anticoagulation-oral
-Adding omeprazole: it lowers the risk of a bleed from the stomach, not from anywhere else, and it adds a tablet. The aspirin still has no reason to be there.
-Leaving it: a small dose still adds to her bleeding risk, every day, with no benefit. Her choice matters, and she can only make it once someone explains.
-Stopping the apixaban instead: aspirin does not protect against strokes from AF. NICE advises against aspirin alone for stroke prevention in AF. # ref: nice-ng196
+{
+- answer == "ppi":
+    You kept the aspirin and added omeprazole. Omeprazole lowers the risk of a bleed from the stomach, not from anywhere else, and it adds a tablet. The aspirin still had no reason to be there.
+- answer == "leave":
+    You left the aspirin. A small dose still adds to her bleeding risk, every day, with no benefit. Her choice matters, and she can only make it once someone explains.
+- answer == "swap":
+    You suggested stopping the apixaban. Aspirin does not protect against strokes from AF, and NICE advises against aspirin alone for stroke prevention in AF. # ref: nice-ng196
+- answer == "stop":
+    You advised her to stop the aspirin: the best answer.
+- else:
+    You asked her GP to review it: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
+}
+{answer != "stop":
+    The best answer: stop the aspirin, and let her GP know why.
+}
+On top of apixaban, aspirin adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Her GP needs to know, so the record is right. # ref: cks-anticoagulation-oral
+Try another answer to see where it leads.
 Her medicines as you left them, beside an expert's. # compare
 -> END
