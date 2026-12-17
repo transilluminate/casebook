@@ -1,8 +1,8 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Call 2: someone added a clotting screen to her routine bloods. The INR is normal; that tells you nothing about apixaban.
+# Mrs Fenwick's routine bloods from last month.
 kind: results
 title: Bloods
-taken: Tue 09:20
+taken: Last month
 from: practice
 department: Pathology
 sections:
@@ -15,5 +15,3 @@ sections:
   Full blood count:
     hb: 131
     platelets: 260
-  Clotting:
-    inr: 1.0

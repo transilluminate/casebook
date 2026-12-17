@@ -1,0 +1,61 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Core: a patient on warfarin needs an antibiotic that interacts with it. One decision: what his warfarin needs. Written by Claude for the clinical lead.
+id: no-penicillin-this-time
+title: No penicillin this time
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2, LO4, LO5]
+competencies: [RPS-2, RPS-4, RPS-6]
+refs: [bsh-warfarin-2011, bnf-interactions-warfarin, nice-ng250, cks-anticoagulation-oral]
+est_minutes: 10
+speakers:
+  patient: Mr Adeyemi
+patient:
+  name: Samuel Adeyemi
+  age: 71
+  sex: M
+  nhs: 999 000 0042
+  allergies: [Penicillin (rash)]
+medicines:
+  - drug: Warfarin
+    dose: As directed by the anticoagulation clinic
+    for: Clot in the leg (DVT), unprovoked, so long term
+    note: Doses in his yellow book. No metal heart valve; he chose warfarin over a newer tablet
+  - drug: Amlodipine
+    dose: 5 mg once a day
+    for: Blood pressure
+plan:
+  - drug: Warfarin
+    do: keep
+    why: Keep taking it as the clinic directs. Check his INR within 3 to 5 days of starting the antibiotic, and tell the clinic, because the infection and the antibiotic can both push it up.
+  - drug: Doxycycline
+    do: start
+    dose: 200 mg on the first day, then 100 mg once a day, 5 days in all
+    why: An alternative for a chest infection like his when penicillin isn't an option. It can raise his INR, so the INR gets checked.
+picks:
+  safety-net:
+    title: Safety-netting
+    ask: Before he goes, what do you make sure he knows?
+    choose: 4
+    options:
+      - text: Come back if he isn't improving within 3 days, or the same day if his breathing gets worse, he becomes confused, or he can't keep fluids down
+        expert: essential
+        why: The signs that a chest infection is getting the upper hand.
+      - text: Watch for bleeding gums, nosebleeds, blood in his urine or black stools, or bruising he can't explain, and get help the same day
+        expert: essential
+        why: The signs his INR has climbed too high.
+      - text: Take his yellow book to every appointment, including the pharmacy
+        expert: useful
+        why: Anyone adding a medicine can see at a glance that he's on warfarin.
+      - text: For a fever or aches, use paracetamol, not ibuprofen or aspirin
+        expert: useful
+        why: Both add to bleeding risk on warfarin. Paracetamol is the better choice, though taken regularly for days it can nudge the INR too.
+      - text: Take the antibiotic for the 5 days prescribed, then stop if he's better
+        expert: useful
+        why: NICE advises 5 days for a chest infection like his, then stopping if he's stable. Longer adds side effects and resistance, not benefit.
+      - text: Mention to the clinic if he goes off his food for more than a day or two
+        expert: useful
+        why: Eating less, especially fewer greens, means less vitamin K, which can push the INR up.

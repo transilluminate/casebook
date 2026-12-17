@@ -88,6 +88,8 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 - **Recurring patients** give spaced recall across cases.
 - **Put the facts that rule a choice in or out in the stem** (no metal valve, an unprovoked clot, never taken codeine), so a sharp learner isn't left asking why.
 - **Where the sources differ, show both and point to local policy.** Don't pick a winner the evidence hasn't picked.
+- **One decision per case.** A delayed consequence only teaches if the learner can trace it to one choice. Split a case with two decisions into two cases; recurring patients keep them feeling like a set.
+- **Every line serves the case's decision.** Sourcing turns up true, interesting things; leave out what this case's decision doesn't need, however well sourced.
 
 ### 4. Build
 
