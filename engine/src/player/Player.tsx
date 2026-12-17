@@ -115,9 +115,36 @@ export function Player({ course, topic }: { course: string; topic: string }) {
  * the case's title takes the brand's place, and the page drops its big heading: the frame is short, and the page
  * around it (e.g. Canvas) has its own title already.
  */
+/**
+ * The bar stays one line. When it would not fit, it gives up width in this order, one step at a time: the stage
+ * progress, then the Settings and Full screen words (leaving their icons), then Map's, then Notes', and last of all
+ * the title shortens with an ellipsis. Hidden words stay as the buttons' names. Rechecked on every render and resize.
+ */
+const SQUEEZE_STEPS = 5;
+
+function useOneLine() {
+  const bar = useRef<HTMLElement>(null);
+  const fit = () => {
+    const el = bar.current;
+    if (!el) return;
+    for (let step = 0; step <= SQUEEZE_STEPS; step++) {
+      el.dataset.squeeze = String(step);
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+    }
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    const ro = new ResizeObserver(fit);
+    if (bar.current) ro.observe(bar.current);
+    return () => ro.disconnect();
+  }, []);
+  return bar;
+}
+
 function Bar({ title, children }: { title?: string; children?: ComponentChildren }) {
+  const bar = useOneLine();
   return (
-    <header class="player__bar">
+    <header class="player__bar" ref={bar}>
       {framed && title ? (
         <span class="player__brand" aria-hidden="true">
           {title}
@@ -129,7 +156,7 @@ function Bar({ title, children }: { title?: string; children?: ComponentChildren
       )}
       {children}
       {framed && (
-        <a class="tool tool--out" href={location.href} target="_blank" rel="noopener" title="Full screen">
+        <a class="tool tool--out tool--settings" href={location.href} target="_blank" rel="noopener" title="Full screen">
           <ExternalLink size={16} aria-hidden="true" />
           <span class="tool__label">Full screen</span>
           <span class="visually-hidden"> (opens in a new tab)</span>
@@ -203,14 +230,15 @@ function CasePlayer({
   const latest = g.passages.length - 1;
 
   const now = useRef<HTMLDivElement>(null);
-  const moveFocus = useRef(false);
+  /** The passage to focus once it is on screen: its number (data-passage), or null. */
+  const moveFocus = useRef<number | null>(null);
   const notesButton = useRef<HTMLButtonElement>(null);
   /** The case notes are beside the story: on a wide screen, unless the learner has closed them. */
   const docked = wide && settings.notes;
 
   const after = (changed: boolean) => {
     if (!changed) return;
-    moveFocus.current = true;
+    moveFocus.current = game.current!.passages.length;
     rerender(0);
   };
   const choose = (i: number) => after(game.current!.choose(i));
@@ -226,9 +254,10 @@ function CasePlayer({
 
   // Focus the new moment, so screen readers read it and keyboard users carry on from there. Scroll it near the top,
   // keeping the end of the receipt (up to a third of the screen) in view above it, so what came before stays in sight.
-  useEffect(() => {
+  // Only once that passage is the one on screen: an earlier render's effect may run in between, and must not use it up.
+  useLayoutEffect(() => {
     const card = now.current;
-    if (moveFocus.current && card) {
+    if (moveFocus.current !== null && card && Number(card.dataset.passage) === moveFocus.current) {
       card.focus({ preventScroll: true });
       const scroller = card.closest<HTMLElement>('.player__scroll');
       const receipt = card.previousElementSibling as HTMLElement | null;
@@ -237,8 +266,8 @@ function CasePlayer({
         const cardTop = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
         scroller.scrollTo({ top: Math.max(0, cardTop - context) });
       }
+      moveFocus.current = null;
     }
-    moveFocus.current = false;
   });
 
   // Remember collected pearls on this device, for the pearl deck.
@@ -320,14 +349,15 @@ function CasePlayer({
           <button
             ref={notesButton}
             type="button"
-            class={docked ? 'tool tool--on' : 'tool'}
+            class={docked ? 'tool tool--notes tool--on' : 'tool tool--notes'}
+            title="Notes"
             aria-expanded={wide ? docked : undefined}
             aria-controls={wide ? 'case-notes' : undefined}
             aria-haspopup={wide ? undefined : 'dialog'}
             onClick={toggleNotes}
           >
             <NotebookText size={16} aria-hidden="true" />
-            Notes
+            <span class="tool__label">Notes</span>
             {notesUpdated && (
               <>
                 <span class="dot" aria-hidden="true" />
@@ -337,16 +367,17 @@ function CasePlayer({
           </button>
           <button
             type="button"
-            class="tool"
+            class="tool tool--map"
             onClick={() => setPanel('map')}
             aria-keyshortcuts={settings.shortcuts ? 'M' : undefined}
+            title="Map"
           >
             <MapIcon size={16} aria-hidden="true" />
-            Map
+            <span class="tool__label">Map</span>
           </button>
-          <button type="button" class="tool" onClick={() => setPanel('settings')}>
+          <button type="button" class="tool tool--settings" onClick={() => setPanel('settings')} title="Settings">
             <SlidersHorizontal size={16} aria-hidden="true" />
-            Settings
+            <span class="tool__label">Settings</span>
           </button>
         </div>
       </Bar>

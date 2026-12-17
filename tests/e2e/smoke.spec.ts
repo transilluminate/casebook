@@ -23,6 +23,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.getByText('Someone has written “LIES”')).toBeVisible();
     await expect(passage(page, 2)).toBeFocused();
     await page.keyboard.press('1'); // log a job with Estates
+    await expect(passage(page, 3)).toBeFocused(); // the new scene has focus, so Tab starts from it
     // The note: Tab past the tab to each box, Space to tick. Once three are ticked, the rest are skipped, so Done is next.
     const tick = async (tabs: number) => {
       for (let i = 0; i < tabs; i++) await page.keyboard.press('Tab');
@@ -133,6 +134,12 @@ for (const width of [320, 700, 900]) {
     await expect(frame.locator('.player__brand')).toHaveText('The coffee machine');
     await expect(frame.getByRole('heading', { name: 'The coffee machine', level: 1 })).toHaveClass('visually-hidden');
     await expect(frame.getByRole('link', { name: /Full screen/ })).toBeVisible();
+    // The bar is one line: it gives up the stage progress, then words beside icons, then shortens the title.
+    const bar = frame.locator('.player__bar');
+    expect((await bar.boundingBox())!.height).toBeLessThan(48);
+    expect(await bar.evaluate((b) => b.scrollWidth <= b.clientWidth)).toBe(true);
+    await expect(bar).toHaveAttribute('data-squeeze', width === 320 ? '5' : width === 700 ? '1' : '0');
+    await expect(frame.getByRole('button', { name: 'Settings' })).toBeVisible(); // its name stays when its word goes
     const f = page.frames()[1]!;
     const { scrollWidth, clientWidth, scrollHeight, innerHeight } = await f.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

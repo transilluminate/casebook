@@ -161,7 +161,8 @@ h2 {
 .player__bar {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   align-items: center;
   gap: var(--space-1) var(--space-4);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
@@ -173,21 +174,33 @@ h2 {
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
+}
+.player__bar > * {
+  flex-shrink: 0;
 }
 span.player__brand {
   font-family: var(--font-story);
   font-size: var(--step-0);
 }
-/* In a narrow frame, "Full screen" is just its icon (its name stays for screen readers, and as a tooltip). */
-@media (max-width: 40rem) {
-  .tool--out .tool__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* Squeezed to stay on one line (useOneLine in Player.tsx): what goes first, step by step. Words hidden this way stay
+   as the buttons' names for screen readers, and as tooltips. */
+.player__bar:is([data-squeeze='1'], [data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .stages,
+.player__bar:is([data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--settings .tool__label,
+.player__bar:is([data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--map .tool__label,
+.player__bar:is([data-squeeze='4'], [data-squeeze='5']) .tool--notes .tool__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.player__bar[data-squeeze='5'] .player__brand {
+  flex-shrink: 1;
+  min-width: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .player__bar > .tool:last-child {
   margin-left: auto;
@@ -271,7 +284,7 @@ span.player__brand {
 
 .tools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-1);
   margin-left: auto;
 }
