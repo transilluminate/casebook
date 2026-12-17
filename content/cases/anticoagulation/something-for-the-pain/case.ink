@@ -38,7 +38,7 @@ Her GP record lists her medicines. # medicines
 # speaker: patient
 “Only my little aspirin, from the chemist. My sister takes one for her heart, so I thought I would too.”
 ~ found_aspirin = true
-She has taken it every day for about a year. It isn't on her GP record. # start: Aspirin, 75 mg once a day
+She has taken it every day for about a year. It isn't on her GP record. # found: Aspirin, 75 mg once a day
 -> ask
 
 === ask_flags ===
