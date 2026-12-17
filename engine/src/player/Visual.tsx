@@ -49,6 +49,9 @@ const LINE = 17;
 const PAD = 10;
 const GAP = 46;
 const WRAP = 18;
+/** Room on the left for a test's bracket and label, kept at every step if any step has one, so nothing moves. */
+const MEASURE_W = 116;
+const MEASURE_WRAP = 13;
 
 /** Split a label into lines of at most WRAP characters, at spaces. */
 export function wrap(label: string, width = WRAP): string[] {
@@ -70,7 +73,7 @@ interface Box {
 }
 
 /** Rows by longest path from a root, so every arrow points down. Positions don't move between steps. */
-export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: number; height: number } {
+export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: number; height: number; left: number } {
   const incoming = new Map<string, string[]>();
   for (const e of p.edges) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
   const depth = new Map<string, number>();
@@ -85,17 +88,26 @@ export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: num
   const rows: string[][] = [];
   for (const n of p.nodes) (rows[depthOf(n.id)] ??= []).push(n.id);
   const label = new Map(p.nodes.map((n) => [n.id, wrap(n.label)]));
+  const left = p.steps.some((s) => s.measures.length) ? MEASURE_W : 0;
   const width = Math.max(1, ...rows.map((r) => r?.length ?? 0)) * COL;
   const boxes = new Map<string, Box>();
   let y = 4;
   for (const row of rows) {
     if (!row) continue;
     const h = Math.max(...row.map((id) => label.get(id)!.length)) * LINE + PAD * 2;
-    const offset = (width - row.length * COL) / 2;
+    const offset = left + (width - row.length * COL) / 2;
     row.forEach((id, i) => boxes.set(id, { id, label: label.get(id)!, x: offset + i * COL + COL / 2, y, h }));
     y += h + GAP;
   }
-  return { boxes, width, height: y - GAP + 4 };
+  return { boxes, width: width + left, height: y - GAP + 4, left };
+}
+
+/** Where a test's bracket goes: down the left of the picture, from the top of its first node to the bottom of its last. */
+export function measureSpan(boxes: Map<string, Box>, nodes: string[], visible: Set<string>) {
+  const shown = nodes.filter((n) => visible.has(n)).map((n) => boxes.get(n)!);
+  if (!shown.length) return null;
+  const x = Math.min(...[...boxes.values()].map((b) => b.x - BOX_W / 2)) - 12;
+  return { x, top: Math.min(...shown.map((b) => b.y)), bottom: Math.max(...shown.map((b) => b.y + b.h)) };
 }
 
 /** Visible nodes that can't be reached from a visible root without crossing a blocked arrow. */
@@ -179,6 +191,22 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
               </g>
             );
           })}
+        {step.measures.map((m) => {
+          const span = measureSpan(boxes, m.nodes, visible);
+          if (!span) return null;
+          const lines = wrap(m.label, MEASURE_WRAP);
+          const mid = (span.top + span.bottom) / 2 - ((lines.length - 1) * LINE) / 2 + 5;
+          return (
+            <g key={m.label} class="pathway__measure vis-in">
+              <path d={`M${span.x + 6} ${span.top} H${span.x} V${span.bottom} H${span.x + 6}`} />
+              {lines.map((l, i) => (
+                <text key={i} x={span.x - 8} y={mid + i * LINE}>
+                  {l}
+                </text>
+              ))}
+            </g>
+          );
+        })}
         {active.map((blk) => {
           const a = boxes.get(blk.from);
           const b = boxes.get(blk.to);
@@ -197,6 +225,7 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
       <p class="visually-hidden">
         {edges.map((e) => `${label.get(e.from)} leads to ${label.get(e.to)}. `).join('')}
         {active.map((b) => `${b.drug} blocks ${label.get(b.from)} to ${label.get(b.to)}. `).join('')}
+        {step.measures.map((m) => `${m.label} measures: ${m.nodes.map((n) => label.get(n)).join(', ')}. `).join('')}
         {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
       </p>
       <figcaption class="visual__caption">{step.caption}</figcaption>

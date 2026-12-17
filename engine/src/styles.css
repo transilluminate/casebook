@@ -715,6 +715,16 @@ span.player__brand {
   fill: var(--ink-muted);
   font-size: 12px;
 }
+.pathway__measure path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.pathway__measure text {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: end;
+}
 .pathway__block line {
   stroke: var(--danger);
   stroke-width: 4;

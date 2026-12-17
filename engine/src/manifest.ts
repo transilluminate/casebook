@@ -138,6 +138,8 @@ export interface PathwayStep {
   added: string[];
   blocks: { drug: string; from: string; to: string }[];
   focus: string[];
+  /** Tests bracketed beside the nodes they read, e.g. "INR (made for warfarin)" over vitamin K to the factors. */
+  measures: { label: string; nodes: string[] }[];
 }
 
 export interface TankStep {

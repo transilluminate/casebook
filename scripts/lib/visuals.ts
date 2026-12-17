@@ -77,7 +77,19 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
         return { drug, from: e.from, to: e.to };
       }),
     );
-    return { id, caption: s.caption, visible: [...visible], added, blocks, focus: s.focus ?? [] };
+    const measures = Object.entries(s.measure ?? {}).map(([label, nodes]) => {
+      nodes.forEach((n) => known(n, `step "${id}" measure "${label}":`));
+      const hidden = nodes.filter((n) => nodeIds.has(n) && !visible.includes(n));
+      if (hidden.length) {
+        problems.push({
+          message: `step "${id}": "${label}" measures ${hidden.join(', ')}, not shown yet at this step`,
+          fix: `show ${hidden.length === 1 ? 'it' : 'them'} at this step or an earlier one first`,
+          near: label,
+        });
+      }
+      return { label, nodes };
+    });
+    return { id, caption: s.caption, visible: [...visible], added, blocks, focus: s.focus ?? [], measures };
   });
 
   return {

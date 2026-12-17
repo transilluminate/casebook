@@ -413,6 +413,11 @@ export const visualSchema = z.discriminatedUnion('kind', [
         block: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
         /** Nodes to draw attention to at this step. */
         focus: z.array(id).optional(),
+        /**
+         * A test → the run of nodes it reads, bracketed beside them in a neutral style (not a drug's), e.g.
+         * "INR (made for warfarin)": [vit-k, liver, factors]. Only for this step. Room is kept for it at every step.
+         */
+        measure: z.record(z.string().min(1), z.array(id).min(1)).optional(),
       }),
     ),
   }),

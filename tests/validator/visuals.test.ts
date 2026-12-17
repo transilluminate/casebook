@@ -1,7 +1,7 @@
 /** Visual building blocks: content/visuals/*.yaml → what the player draws (scripts/lib/visuals.ts, Visual.tsx). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { layoutPathway, reduced, tankBand, tankLevel, wrap } from '../../engine/src/player/Visual.tsx';
+import { layoutPathway, measureSpan, reduced, tankBand, tankLevel, wrap } from '../../engine/src/player/Visual.tsx';
 import { visualSchema } from '../../scripts/lib/schemas.ts';
 import { resolveVisual } from '../../scripts/lib/visuals.ts';
 
@@ -57,6 +57,18 @@ describe('resolveVisual: pathways', () => {
     ]);
   });
 
+  it('brackets a test beside the nodes it reads, only at its step, and says when they are not shown yet', () => {
+    const { visual, problems } = pathway({
+      steps: {
+        start: { caption: 'One', show: ['a', 'b'], measure: { INR: ['c'] } },
+        chain: { caption: 'Two', show: ['c', 'd'], measure: { INR: ['a', 'b'] } },
+      },
+    });
+    expect(problems.map((p) => p.message)).toEqual(['step "start": "INR" measures c, not shown yet at this step']);
+    const steps = visual.kind === 'pathway' ? visual.steps : [];
+    expect(steps[1]!.measures).toEqual([{ label: 'INR', nodes: ['a', 'b'] }]);
+  });
+
   it('refuses arrows that loop back', () => {
     expect(pathway({ edges: ['a -> b', 'b -> a'] }).problems[0]!.message).toBe('the arrows go round in a loop');
   });
@@ -70,6 +82,21 @@ describe('drawing a pathway', () => {
     expect(['a', 'b', 'c', 'd'].map((id) => boxes.get(id)!.y)).toEqual(
       [...['a', 'b', 'c', 'd'].map((id) => boxes.get(id)!.y)].sort((x, y) => x - y),
     );
+  });
+
+  it('keeps room for a test’s bracket at every step if any step has one, so nothing moves', () => {
+    const plain = layoutPathway(p);
+    expect(plain.left).toBe(0);
+    const measured = pathway({
+      steps: { start: { caption: 'One' }, inr: { caption: 'Two', measure: { INR: ['a', 'b'] } } },
+    }).visual as Extract<Visual, { kind: 'pathway' }>;
+    const { boxes, width, left } = layoutPathway(measured);
+    expect(left).toBeGreaterThan(0);
+    expect(width).toBe(plain.width + left);
+    const span = measureSpan(boxes, ['a', 'b'], new Set(['a', 'b', 'c', 'd']))!;
+    expect(span.x).toBeLessThan(boxes.get('a')!.x);
+    expect([span.top, span.bottom]).toEqual([boxes.get('a')!.y, boxes.get('b')!.y + boxes.get('b')!.h]);
+    expect(measureSpan(boxes, ['a'], new Set(['c']))).toBeNull();
   });
 
   it('fades everything downstream of a blocked arrow', () => {
