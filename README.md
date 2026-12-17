@@ -7,20 +7,34 @@ Static, embeddable in Canvas, no accounts or tracking.
 
 > An educational simulation, not clinical guidance. All patients are fictional. Content marked `draft` has not been reviewed by a clinician.
 
-## Add a case
+## For humans
 
-```sh
-pnpm install
-pnpm new:case <topic>/<case-id>   # copies content/_examples/case/
-pnpm check                        # tells you what to fix, and how
-pnpm dev --drafts                 # preview it
-```
+### Set up once
 
-## Embed in Canvas
+1. Install [Git](https://git-scm.com/downloads) and [Node](https://nodejs.org/) (the version in `.node-version`).
+2. Turn on pnpm, which comes with Node: `corepack enable`.
+3. Get the code and check it works:
+
+   ```sh
+   git clone https://github.com/transilluminate/casebook.git
+   cd casebook
+   pnpm install
+   pnpm check
+   ```
+
+4. Preview everything, drafts included: `pnpm dev --drafts`, then open the address it prints.
+
+### Build a topic
+
+Open your AI assistant (Claude Code, Codex or similar) in the `casebook` folder and say:
+**"I need a topic on X. Follow docs/new-topic/README.md."**
+It will ask you about the course and stop for your approval at each step. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send changes.
+
+### Embed in Canvas
 
 ```html
 <iframe
-  src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=<id>&tier=core&role=nurse"
+  src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=<id>&tier=core"
   title="Casebook"
   style="width:100%;height:640px;border:0"
   allow="fullscreen; clipboard-write"
@@ -34,4 +48,24 @@ pnpm dev --drafts                 # preview it
 | `version` | an id from the case's `versions:` (a setting or patient)              | the case's first version    |
 | `rewind`  | `end` (once an ending is reached), `anytime` (live group work), `off` | `end`                       |
 
-Code: MIT. Content: CC BY 4.0 (see `content/LICENSE.md`).
+Or let the player write it: open a case, then Settings → Embed this case.
+
+### Licences
+
+Code: MIT ([LICENSE](LICENSE)). Content: CC BY 4.0 ([content/LICENSE.md](content/LICENSE.md)).
+
+## For agents
+
+Read [CLAUDE.md](CLAUDE.md) first (Codex and others: [AGENTS.md](AGENTS.md) points there). It says where things live and the rules.
+A new topic follows [docs/new-topic/README.md](docs/new-topic/README.md). Log problems with the tools in [docs/FRICTION.md](docs/FRICTION.md).
+
+| Command                       | What it does                                                        |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`                  |
+| `pnpm check`                  | the validator; each error says how to fix it                        |
+| `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`) |
+| `pnpm tags`                   | every Ink tag the player understands                                |
+| `pnpm visuals [words]`        | every visual; look before making one                                |
+| `pnpm dev --drafts`           | the site with drafts, watermarked                                   |
+| `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks             |
+| `pnpm typecheck`              | TypeScript                                                          |
