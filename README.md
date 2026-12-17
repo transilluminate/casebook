@@ -26,9 +26,16 @@ Static, embeddable in Canvas, no accounts or tracking.
 
 ### Build a topic
 
-Open your AI assistant (Claude Code, Codex or similar) in the `casebook` folder and say:
-**"I need a topic on X. Follow docs/new-topic/README.md."**
-It will ask you about the course and stop for your approval at each step. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send changes.
+A topic is a set of cases on one subject (anticoagulation, say), played as a pathway. Open your AI assistant (Claude Code, Codex or similar) in the `casebook` folder and say:
+**"I need a topic on X. Follow docs/new-topic/README.md."** In Claude Code, `/new-topic x` does the same.
+
+1. **Plan.** It asks where the topic fits in your course, then drafts outcomes, the real-world errors to target, and a storyboard per case. It stops for your approval at each ✋.
+2. **Build.** It writes draft cases. Play them with `pnpm dev --drafts`; drafts are watermarked and never reach the live site.
+3. **Check.** It lists every clinical claim with its source and page, and blind AI playtesters play every case. You review the claims and answer the questions no source settles.
+4. **Peer review.** Set the cases and pathway to `status: review`. The pathway then goes live by its link alone, bannered "Unreviewed: not for teaching use yet", for colleagues to try.
+5. **Publish.** Only the clinical lead sets `status: published`. The topic then appears on the home page.
+
+To pick up where you left off, in a new session or on another computer, run **`pnpm topic x`**. It says where the topic is up to and what to do next. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send changes.
 
 ### Embed in Canvas
 
@@ -59,16 +66,17 @@ Code: MIT ([LICENSE](LICENSE)). Content: CC BY 4.0 ([content/LICENSE.md](content
 ## For agents
 
 Read [CLAUDE.md](CLAUDE.md) first (Codex and others: [AGENTS.md](AGENTS.md) points there). It says where things live and the rules.
-A new topic follows [docs/new-topic/README.md](docs/new-topic/README.md). Log problems with the tools in [docs/FRICTION.md](docs/FRICTION.md).
+A topic follows [docs/new-topic/README.md](docs/new-topic/README.md): start with `pnpm topic <name>`, which prints the stage to do next. Log problems with the tools in [docs/FRICTION.md](docs/FRICTION.md).
 
-| Command                       | What it does                                                          |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`                    |
-| `pnpm check`                  | the validator; each error says how to fix it                          |
-| `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`)   |
-| `pnpm tags`                   | every Ink tag the player understands                                  |
-| `pnpm visuals [words]`        | every visual; look before making one                                  |
-| `pnpm dmd <zip> <bonus zip>`  | refreshes the searchable medicines from NHS dm+d (content/formulary/) |
-| `pnpm dev --drafts`           | the site with drafts, watermarked                                     |
-| `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks               |
-| `pnpm typecheck`              | TypeScript                                                            |
+| Command                       | What it does                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm topic [name]`           | where a topic is up to, and its next stage of the guide                                   |
+| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`                                        |
+| `pnpm check`                  | the validator; each error says how to fix it                                              |
+| `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`, `guess:2`, `calc:30`) |
+| `pnpm tags`                   | every Ink tag the player understands                                                      |
+| `pnpm visuals [words]`        | every visual; look before making one                                                      |
+| `pnpm dmd <zip> <bonus zip>`  | refreshes the searchable medicines from NHS dm+d (content/formulary/)                     |
+| `pnpm dev --drafts`           | the site with drafts, watermarked                                                         |
+| `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks                                   |
+| `pnpm typecheck`              | TypeScript                                                                                |

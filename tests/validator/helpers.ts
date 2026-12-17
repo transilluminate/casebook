@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach } from 'vitest';
 import { checkContent } from '../../scripts/lib/content.ts';
 
-const repo = join(import.meta.dirname, '../..');
+export const repo = join(import.meta.dirname, '../..');
 const roots: string[] = [];
 /** The repo's own topics, bar the demo: content in progress, which tests leave to pnpm check. */
 const TOPICS = readdirSync(join(repo, 'content/cases')).filter((t) => t !== 'demo' && !t.startsWith('.'));

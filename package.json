@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "check": "tsx scripts/check.ts",
     "new:case": "tsx scripts/new-case.ts",
+    "topic": "tsx scripts/topic.ts",
     "tags": "tsx scripts/tags.ts",
     "visuals": "tsx scripts/visuals.ts",
     "play": "tsx scripts/play.ts",

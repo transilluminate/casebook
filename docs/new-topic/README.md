@@ -5,7 +5,7 @@ How to go from "I need a topic on X" to playable, sourced draft cases that a cli
 ## For humans
 
 1. Set up the repo once (see the main README). Then open your AI assistant in the repo folder. Claude Code, Claude desktop, Codex or similar all work.
-2. Say: **"I need a topic on X. Follow docs/new-topic/README.md."** (In Claude Code: `/new-topic X`.)
+2. Say: **"I need a topic on X. Follow docs/new-topic/README.md."** (In Claude Code: `/new-topic x`.) To pick up later, say "Where is topic X up to?", or run `pnpm topic x` yourself.
 3. Your part:
    - **answer its questions about where the topic fits:** the course, the learners, what they already know, how they're assessed;
    - **approve** the outcomes, the path and the storyboards at each ✋;
@@ -20,6 +20,8 @@ Any AI assistant (Claude Code, Claude desktop, Codex, ChatGPT with files…) or 
 
 The stages are in order. **Stop at every ✋ and wait for the clinical lead.** Every stage leaves a file behind
 (templates in [templates/](templates/)), so another session or person can pick up where you left off.
+
+**Start with `pnpm topic <name>`** (folder name, e.g. `heart-failure`). It reads the repo (the pathway, each case's status, what `pnpm check` finds, references nobody has dated) and prints the stage to do next, from this guide. Run it again after each stage; `pnpm topic --stage <n>` prints any one stage. It can't see what stays out of the repo (the topic plan, claims list, playtest reports), so ask the clinical lead about those.
 
 | Stage | You produce | Template |
 | --- | --- | --- |

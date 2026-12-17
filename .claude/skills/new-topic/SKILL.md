@@ -1,11 +1,18 @@
 ---
 name: new-topic
-description: Build a new Casebook topic (a set of branching clinical cases on a subject, e.g. anticoagulation) from scratch, through to sourced, playtested drafts for clinical review, then peer review by link. Use when someone says "I need a topic on X", "build cases on X", or wants to plan, storyboard, source or playtest cases for a new subject.
+description: Build a new Casebook topic (a set of branching clinical cases on a subject, e.g. anticoagulation) from scratch, through to sourced, playtested drafts for clinical review, then peer review by link; or pick up a topic in progress. Use when someone says "I need a topic on X", "build cases on X", "where is topic X up to", or wants to plan, storyboard, source or playtest cases for a subject.
+argument-hint: <topic, as a folder name, e.g. heart-failure>
+allowed-tools: Bash(pnpm -s topic:*)
 ---
 
-Follow `docs/new-topic/README.md` stage by stage, using the templates in `docs/new-topic/templates/`.
+Where the topic is up to, from the repo (`pnpm topic $ARGUMENTS`), with the stage to do next:
 
-- **Start at stage 1 and ask the "where it fits" questions every time**, even if an earlier topic or your memory has answers. Course plans change. Stop at every ✋ and wait for the clinical lead.
+!`pnpm -s topic $ARGUMENTS`
+
+The stages are in `docs/new-topic/README.md`, with templates in `docs/new-topic/templates/`. Read the guide's "For agents" introduction, then work from the stage above. Run `pnpm topic <name>` again after each stage, or `pnpm topic --stage <n>` for any one stage. If no topic name was given, ask which topic, as a folder name.
+
+- **A new topic starts at stage 1: ask the "where it fits" questions every time**, even if an earlier topic or your memory has answers. Course plans change. Stop at every ✋ and wait for the clinical lead.
+- The topic plan, claims list and playtest reports aren't in the repo, so `pnpm topic` can't see them. Ask the clinical lead where they're kept before you assume a stage is done.
 - Don't assume the operating system, a local PDF library or any particular PDF tool. Install what's missing, and check extraction quality as stage 0 describes.
 - Keep anything internal to a course or institution out of the repo. It's public.
 - Run AI playtests in fresh sub-agents (Agent tool) that are given only the filled-in playtest brief.
