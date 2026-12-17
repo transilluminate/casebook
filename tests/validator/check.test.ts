@@ -2,6 +2,8 @@
  * Worked examples of every rule `pnpm check` enforces. Each test breaks one thing on purpose.
  * If you add a rule to scripts/lib/content.ts, add its example here.
  */
+import { renameSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { codes, sandbox } from './helpers.ts';
 
@@ -292,6 +294,13 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, /# scope: refer/g, '');
     expect(codes(s.check())).toEqual(['no-refer-route']);
+  });
+
+  it('requires a reference in every clinical case beyond draft; the demo is exempt', () => {
+    const s = sandbox();
+    expect(codes(s.check())).toEqual([]); // the demo cites nothing
+    renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
+    expect(s.check().errors).toMatchObject([{ code: 'no-refs', file: 'content/cases/kitchen/coffee-machine/case.yaml' }]);
   });
 
   it('rejects a published pathway that lists a case which is not published', () => {

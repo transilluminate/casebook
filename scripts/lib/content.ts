@@ -893,6 +893,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       });
     }
 
+    // Every clinical case beyond draft cites a source, so a learner can check what it teaches. The demo is not clinical.
+    const citations = (meta?.refs.length ?? 0) + collectTags(ink.json).filter((t) => /^ref\s*:/.test(t.text)).length;
+    if (meta && meta.status !== 'draft' && topic !== 'demo' && citations === 0) {
+      problems.error({
+        code: 'no-refs',
+        file: `${dir}/case.yaml`,
+        message: 'this case cites no references',
+        fix: 'list the guidance it follows under refs: in case.yaml, or tag the line it supports with # ref: <id> (ids from content/refs.yaml)',
+        example: `${EXAMPLES.case}case.yaml`,
+      });
+    }
+
     // Unreferenced knots: dead story nobody can reach.
     const referenced = referencedKnots(ink.json);
     for (const knot of knotNames(ink.json)) {
