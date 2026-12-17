@@ -32,6 +32,8 @@ export interface Passage {
   chose?: Choice;
   /** What they prescribed on this passage's pad, if they signed it. */
   wrote?: { pad: string; values: Written; drug: string; dose: string };
+  /** What they ticked on this passage's pick list, once they were done. */
+  picked?: { pick: string; chosen: string[] };
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -80,7 +82,19 @@ export class Game {
 
   /** The choices the learner sees as buttons: a prescription pad's outcomes (`# rx`) are chosen by signing it. */
   get visibleChoices(): Choice[] {
+    // A pick list's choices wait until the learner is done with it, and has seen an expert's view.
+    if (this.pickShown && !this.passages[this.passages.length - 1]!.picked) return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
+  }
+
+  /** The pick list in the scene happening now, if there is one. */
+  get pickShown(): string | null {
+    const last = this.passages[this.passages.length - 1];
+    for (const line of last?.lines ?? []) {
+      const tag = line.tags.find((t) => t.name === 'pick');
+      if (tag?.arg) return tag.arg;
+    }
+    return null;
   }
 
   get ended(): boolean {
@@ -112,6 +126,17 @@ export class Game {
     return this.take({ ...choice, text: `Prescribed ${drug} ${dose}` }, { pad, values, drug, dose });
   }
 
+  /** Done with the pick list: remember what was ticked. The scene's choices then appear, under an expert's view. */
+  pick(id: string, chosen: string[]): boolean {
+    const p = this.file.picks[id];
+    const last = this.passages[this.passages.length - 1]!;
+    if (!p || this.pickShown !== id || last.picked || chosen.length === 0) return false;
+    if (p.choose !== null && chosen.length > p.choose) return false;
+    if (!chosen.every((c) => p.options.some((o) => o.text === c))) return false;
+    this.passages = [...this.passages.slice(0, -1), { ...last, picked: { pick: id, chosen } }];
+    return true;
+  }
+
   private take(choice: Choice, wrote?: Passage['wrote']): boolean {
     this.story.ChooseChoiceIndex(choice.index);
     const last = this.passages[this.passages.length - 1]!;
@@ -124,7 +149,7 @@ export class Game {
     const target = this.passages[i];
     if (!this.canRewind || !target || i === this.passages.length - 1) return false;
     this.story.state.LoadJson(target.snapshot);
-    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined, wrote: undefined }];
+    this.passages = [...this.passages.slice(0, i), { ...target, chose: undefined, wrote: undefined, picked: undefined }];
     return true;
   }
 

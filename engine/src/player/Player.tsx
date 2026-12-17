@@ -369,6 +369,12 @@ function CasePlayer({
                 after(signed);
                 return signed;
               }}
+              onPick={(pick, chosen) => {
+                // The story stays here: the list shows an expert's view and takes focus; the choices follow it.
+                const done = game.current!.pick(pick, chosen);
+                if (done) rerender(0);
+                return done;
+              }}
               onRewind={rewindTo}
               onRestart={restart}
               onOpenMap={() => setPanel('map')}

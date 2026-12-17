@@ -80,6 +80,11 @@ The machine foams like a bubble bath, and keeps foaming. Estates arrive with a m
 -> debrief
 
 === estates ===
+# stage: Safety-netting
+You log the job. Estates can come on Thursday. Until then, the machine needs a note. # pick: note
+* [Tape it to the machine] -> repaired
+
+=== repaired ===
 # stage: Outcome
 # timeskip: Three days later
 # obs: Display READY; Water 92 °C; Pressure 9 bar

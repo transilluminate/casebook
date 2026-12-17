@@ -58,7 +58,10 @@ What would you offer instead? # prescribe: knee-pain
 
 === knee_paracetamol ===
 Paracetamol at a full dose first: simple, and safe alongside her ramipril.
--> refer
+# stage: Safety-netting
+Before she goes, what do you make sure she knows? # pick: knee-advice
+// A pick list's choices appear once the learner is done with it and has seen an expert's view: put one after it.
+* [Let her go] -> refer
 
 === knee_nsaid ===
 Another anti-inflammatory with ramipril is the same problem in a different box.

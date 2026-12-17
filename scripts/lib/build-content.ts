@@ -131,6 +131,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     medicines: meta.medicines,
     plan: meta.plan,
     prescriptions: {},
+    picks: {},
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];
@@ -165,6 +166,10 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'prescribe') {
       const pad = c.prescriptions.get(arg);
       if (pad) file.prescriptions[arg] = pad.prescription;
+    }
+    if (name === 'pick') {
+      const pick = meta.picks[arg];
+      if (pick) file.picks[arg] = pick;
     }
     if (name === 'report') {
       const report = c.reports.get(arg);

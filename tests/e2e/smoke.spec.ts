@@ -23,6 +23,19 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.getByText('Someone has written “LIES”')).toBeVisible();
     await expect(passage(page, 2)).toBeFocused();
     await page.keyboard.press('1'); // log a job with Estates
+    // The note: Tab past the tab to each box, Space to tick. Once three are ticked, the rest are skipped, so Done is next.
+    const tick = async (tabs: number) => {
+      for (let i = 0; i < tabs; i++) await page.keyboard.press('Tab');
+      await page.keyboard.press('Space');
+    };
+    await tick(2); // Out of order
+    await tick(2); // Reported to Estates
+    await tick(3); // Your name and the date
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('You included all 3 essentials, and nothing harmful.')).toBeFocused();
+    await page.keyboard.press('1'); // tape it to the machine
     await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
     await expect(page.getByText('You chose: Do as the instructions say')).toBeAttached();
     await expectNoAxeViolations(page);

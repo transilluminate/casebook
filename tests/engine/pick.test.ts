@@ -1,0 +1,93 @@
+/** What a pick list says once the learner is done (engine/src/player/pick.ts), and how it moves the story on. */
+import { describe, expect, it } from 'vitest';
+import type { CaseFile, Pick } from '../../engine/src/manifest.ts';
+import { Game } from '../../engine/src/player/game.ts';
+import { markOf, summary } from '../../engine/src/player/pick.ts';
+import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
+
+const p: Pick = {
+  title: 'Safety-netting',
+  ask: 'What does she need to know?',
+  choose: 3,
+  options: [
+    { text: 'A', expert: 'essential', why: null },
+    { text: 'B', expert: 'essential', why: null },
+    { text: 'C', expert: 'useful', why: null },
+    { text: 'D', expert: 'harmful', why: 'No.' },
+    { text: 'E', expert: 'harmful', why: null },
+  ],
+};
+
+describe('marks', () => {
+  it('names a missed essential, and stays quiet about what was rightly left out', () => {
+    expect(markOf('essential', false)).toEqual({ label: 'Essential: missed', tone: 'caution' });
+    expect(markOf('harmful', true).tone).toBe('danger');
+    expect(markOf('harmful', false).tone).toBe('quiet');
+    expect(markOf('unneeded', true)).toEqual({ label: 'Not needed', tone: 'caution' });
+  });
+});
+
+describe('summary', () => {
+  it('counts the essentials included and any harm, in words', () => {
+    expect(summary(p, ['A', 'B', 'C'])).toBe('You included all 2 essentials, and nothing harmful.');
+    expect(summary(p, ['A', 'D'])).toBe('You included 1 of the 2 essentials, but one harmful one.');
+    expect(summary(p, ['C', 'D', 'E'])).toBe('You included 0 of the 2 essentials, but 2 harmful ones.');
+    expect(summary({ ...p, options: p.options.slice(1) }, ['B'])).toBe('You included the essential one, and nothing harmful.');
+  });
+});
+
+const SOURCE = `
+-> start
+=== start ===
+Before she goes. # pick: net
+* [Send her home] -> done
+=== done ===
+# outcome: good
+Done.
+-> END
+`;
+
+function file(): CaseFile {
+  const ink = compileInk(SOURCE, 'test.ink');
+  if (!ink.json) throw new Error(JSON.stringify(ink.errors));
+  return {
+    schema: 1,
+    id: 'test',
+    title: 'Test',
+    status: 'draft',
+    ink: ink.json,
+    speakers: {},
+    asides: {},
+    pearls: {},
+    refs: {},
+    caseRefs: [],
+    stages: [],
+    map: storyMap(ink.json, SOURCE),
+    patient: null,
+    reports: {},
+    visuals: {},
+    medicines: [],
+    plan: [],
+    prescriptions: {},
+    picks: { net: p },
+  };
+}
+
+describe('a pick list in a story', () => {
+  it('holds back the scene’s choices until the learner is done, then remembers what was ticked', () => {
+    const g = new Game(file(), { tier: 'core', rewind: 'anytime' });
+    expect(g.visibleChoices).toEqual([]);
+    expect(g.choose(0)).toBe(false);
+    expect(g.pick('net', [])).toBe(false); // nothing ticked
+    expect(g.pick('net', ['A', 'B', 'C', 'D'])).toBe(false); // more than choose: 3
+    expect(g.pick('net', ['A', 'Z'])).toBe(false); // not an option
+    expect(g.pick('net', ['A', 'C'])).toBe(true);
+    expect(g.pick('net', ['B'])).toBe(false); // once only
+    expect(g.passages).toHaveLength(1); // the story waits
+    expect(g.visibleChoices.map((c) => c.text)).toEqual(['Send her home']);
+    expect(g.choose(0)).toBe(true);
+    expect(g.passages[0]).toMatchObject({ chose: { text: 'Send her home' }, picked: { pick: 'net', chosen: ['A', 'C'] } });
+    expect(g.rewindTo(0)).toBe(true);
+    expect(g.passages[0]!.picked).toBeUndefined();
+  });
+});

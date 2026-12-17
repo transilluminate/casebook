@@ -52,6 +52,56 @@ export const medicineSchema = z.strictObject({
   note: z.string().min(1).optional(),
 });
 
+export const PICK_EXPERT = ['essential', 'useful', 'unneeded', 'harmful'] as const;
+
+/** A list the learner picks from, then sees beside an expert's view, for `# pick:` (e.g. safety-netting advice). */
+export const pickSchema = z
+  .strictObject({
+    /** On the tab, e.g. "Safety-netting". */
+    title: z.string().min(1),
+    /** What the learner is to do, e.g. "What do you make sure she knows before she goes?" */
+    ask: z.string().min(1),
+    /** At most this many, to make them choose. Leave out to let them pick any number. */
+    choose: z.int().min(1).optional(),
+    options: z
+      .array(
+        z.strictObject({
+          text: z.string().min(1),
+          /** What an expert makes of it: essential, useful, unneeded or harmful. */
+          expert: z.enum(PICK_EXPERT, { error: `say what an expert makes of it: ${PICK_EXPERT.join(', ')}` }),
+          /** Why, in a sentence: shown once they are done. */
+          why: z.string().min(1).optional(),
+        }),
+      )
+      .min(3, 'give at least 3 options, or there is nothing to weigh up')
+      .max(12, 'give at most 12 options: more is a reading test'),
+  })
+  .superRefine((p, ctx) => {
+    const essential = p.options.filter((o) => o.expert === 'essential').length;
+    if (p.choose !== undefined && p.choose < essential) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['choose'],
+        message: `choose: ${p.choose} is fewer than the ${essential} essential options, so no one could pick them all`,
+      });
+    }
+    if (p.choose !== undefined && p.choose >= p.options.length) {
+      ctx.addIssue({ code: 'custom', path: ['choose'], message: 'choose: lets them pick every option; leave it out instead' });
+    }
+    const seen = new Set<string>();
+    for (const [i, o] of p.options.entries()) {
+      if (seen.has(o.text))
+        ctx.addIssue({ code: 'custom', path: ['options', i, 'text'], message: `"${o.text}" is listed twice` });
+      seen.add(o.text);
+    }
+  })
+  .transform((p) => ({
+    title: p.title,
+    ask: p.ask,
+    choose: p.choose ?? null,
+    options: p.options.map((o) => ({ text: o.text, expert: o.expert, why: o.why ?? null })),
+  }));
+
 const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change'] as const;
 
 /** What an expert would do with one medicine, for `# compare`. */
@@ -113,6 +163,8 @@ export const caseSchema = z
     medicines: z.array(medicineSchema).default([]),
     /** What an expert would do with each medicine. `# compare` shows it beside what the learner did. */
     plan: z.array(planItemSchema).default([]),
+    /** Lists the learner picks from, by id, for `# pick: <id>`. */
+    picks: z.record(id, pickSchema).default({}),
   })
   .superRefine((c, ctx) => {
     if (c.medicines.length && c.patient?.allergies === undefined) {

@@ -34,7 +34,7 @@ describe('build gate', () => {
     const file = JSON.parse(files.get('cases/coffee-machine.json')!);
     expect(Object.keys(file.asides)).toEqual(['whose-job']);
     expect(Object.keys(file.pearls)).toEqual(['proper-channel']);
-    expect(file.stages).toEqual(['History', 'Decision', 'Prescribing', 'Outcome', 'Debrief']);
+    expect(file.stages).toEqual(['History', 'Decision', 'Prescribing', 'Safety-netting', 'Outcome', 'Debrief']);
     expect([...files.values()].join()).not.toContain('UNUSED-ASIDE');
   });
 

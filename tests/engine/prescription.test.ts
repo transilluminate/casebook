@@ -84,6 +84,7 @@ function file(): CaseFile {
     medicines: [{ drug: 'Apixaban', dose: '5 mg twice a day' }],
     plan: [],
     prescriptions: { anticoag: PAD },
+    picks: {},
   };
 }
 

@@ -38,3 +38,27 @@ plan:                    # what an expert would do with each medicine; `# compar
     do: start
     dose: 1 g up to four times a day   # optional: as the pad or a # start: tag writes it; "Same" then needs the dose too
     why: Simple pain relief, and safe alongside her other medicines.
+picks:                   # lists the learner ticks, then sees beside an expert's view; shown with `# pick: <id>`
+  knee-advice:
+    title: Safety-netting
+    ask: What do you make sure she knows before she goes?
+    choose: 4              # optional: at most this many, so they have to weigh it up
+    options:               # mix them up: the list is shown in this order
+      - text: Not to take other medicines that contain paracetamol, such as some cold remedies
+        expert: essential  # essential, useful, unneeded or harmful
+        why: Doubling up is the commonest way to take too much.
+      - text: She can take her ibuprofen as well if the pain is bad
+        expert: harmful
+        why: It was stopped for a reason. With ramipril, it strains the kidneys.
+      - text: The most she can take in 24 hours, and to leave 4 hours between doses
+        expert: essential
+        why: A limit she can remember keeps a full dose safe.
+      - text: To rest the knee completely until the pain goes
+        expert: unneeded
+        why: Staying active usually helps knee pain more than rest does.
+      - text: To come back the same day if the knee turns hot, red and swollen, or she feels feverish
+        expert: essential
+        why: A hot, swollen joint can be an infection, and needs seeing that day.
+      - text: To book a review in a few weeks if it is no better
+        expert: useful
+        why: Paracetamol alone may not be enough; she knows what happens next.

@@ -1522,6 +1522,116 @@ button.predict__option:hover {
   border-top: 1px solid var(--rule);
   color: var(--ink-muted);
 }
+.pick {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-ui);
+}
+.pick p {
+  margin: 0;
+}
+.pick__field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pick__ask {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+.pick__count {
+  margin-bottom: var(--space-2) !important;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.pick__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.pick__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.pick__option:hover {
+  border-color: var(--accent-line);
+}
+.pick__option:has(input:checked) {
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.pick__option input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.pick__option:has(input:disabled) {
+  cursor: default;
+}
+.pick__field:disabled .pick__option:hover {
+  border-color: var(--rule-strong);
+}
+.pick__item--other .pick__option {
+  color: var(--ink-muted);
+  background: none;
+  border-color: var(--rule);
+}
+.pick__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0 var(--space-3) !important;
+  font-size: var(--step--1);
+}
+.pick__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pick__mark--good {
+  color: var(--accent);
+}
+.pick__mark--caution {
+  color: var(--caution);
+}
+.pick__mark--danger {
+  color: var(--danger);
+  font-weight: 700;
+}
+.pick__mark--quiet {
+  color: var(--ink-muted);
+  border-style: dashed;
+}
+.pick__why {
+  color: var(--ink-muted);
+}
+.pick__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.pick__summary {
+  font-weight: 700;
+}
 .compare__list {
   list-style: none;
   margin: var(--space-2) 0 0;

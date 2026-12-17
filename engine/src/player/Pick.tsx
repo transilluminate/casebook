@@ -1,0 +1,107 @@
+/**
+ * A pick list: an insert like the others (a tab, and a sheet joined to it). The learner ticks what they would do or
+ * say, then Done. Every option stays where it was and gains an expert's mark and why, so the learner reads their own
+ * ticks beside it; then the scene's choices appear. Marks are words, never a score.
+ */
+import { Check, ChevronDown, ListChecks } from 'lucide-preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import type { Pick } from '../manifest.ts';
+import { markOf, summary } from './pick.ts';
+
+interface Props {
+  pick: Pick;
+  /** What was ticked, once done. */
+  done: string[] | null;
+  /** Present only while the list is in the scene happening now. */
+  onDone?: ((chosen: string[]) => boolean) | undefined;
+}
+
+export function PickList({ pick, done, onDone }: Props) {
+  const [open, setOpen] = useState(true);
+  const [chosen, setChosen] = useState<string[]>(done ?? []);
+  const [problem, setProblem] = useState('');
+  const sheet = useId();
+  const live = Boolean(onDone) && !done;
+  const ticked = new Set(done ?? chosen);
+  const full = pick.choose !== null && chosen.length >= pick.choose;
+  // Done goes away when pressed, so focus moves to the summary that takes its place.
+  const summaryRef = useRef<HTMLParagraphElement>(null);
+  const justDone = useRef(false);
+  useEffect(() => {
+    if (done && justDone.current) summaryRef.current?.focus();
+    justDone.current = false;
+  }, [done]);
+
+  const toggle = (text: string) => {
+    setChosen(chosen.includes(text) ? chosen.filter((c) => c !== text) : [...chosen, text]);
+    setProblem('');
+  };
+  const submit = (e: Event) => {
+    e.preventDefault();
+    if (!chosen.length) {
+      setProblem('Tick at least one first.');
+      return;
+    }
+    justDone.current = true;
+    // Keep the author's order, whatever order they were ticked in.
+    onDone?.(pick.options.map((o) => o.text).filter((t) => chosen.includes(t)));
+  };
+
+  return (
+    <div class={open ? 'slip slip--open' : 'slip'}>
+      <button type="button" class="tab" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
+        <ListChecks size={16} aria-hidden="true" />
+        <span>{pick.title}</span>
+        <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
+      </button>
+      <form id={sheet} class="sheet pick" hidden={!open} onSubmit={submit} aria-label={pick.title}>
+        <fieldset class="pick__field" disabled={!live}>
+          <legend class="pick__ask">{pick.ask}</legend>
+          {pick.choose !== null && (
+            <p class="pick__count" aria-live="polite">
+              Choose up to {pick.choose}: {ticked.size} chosen.
+            </p>
+          )}
+          <ul class="pick__list">
+            {pick.options.map((o) => {
+              const on = ticked.has(o.text);
+              const mark = done ? markOf(o.expert, on) : null;
+              return (
+                <li key={o.text} class={done && !on ? 'pick__item pick__item--other' : 'pick__item'}>
+                  <label class="pick__option">
+                    <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(o.text)} />
+                    <span>{o.text}</span>
+                  </label>
+                  {mark && (
+                    <p class="pick__verdict">
+                      <span class={`pick__mark pick__mark--${mark.tone}`}>
+                        {mark.tone === 'good' && <Check size={14} aria-hidden="true" />}
+                        {mark.label}
+                      </span>
+                      {o.why && <span class="pick__why">{o.why}</span>}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+        <div class="pick__done">
+          {done ? (
+            <p class="pick__summary" tabindex={-1} ref={summaryRef}>
+              {summary(pick, done)}
+            </p>
+          ) : onDone ? (
+            <button type="submit" class="button">
+              <Check size={16} aria-hidden="true" />
+              Done
+            </button>
+          ) : null}
+          <p class="rx__problem" role="status">
+            {problem}
+          </p>
+        </div>
+      </form>
+    </div>
+  );
+}

@@ -1,10 +1,10 @@
 /** The player's features, end to end: tags, rewind, the map, case notes, reader settings and shortcuts. */
 import { expect, test } from '@playwright/test';
-import { VINEGAR, expectNoAxeViolations, open, passage, prescribe } from './helpers.ts';
+import { VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote } from './helpers.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.stages')).toHaveText(/1 of 5.*History/);
+  await expect(page.locator('.stages')).toHaveText(/1 of 6.*History/);
   await expect(page.getByText('07:58')).toBeVisible();
   await expect(page.locator('.speaker', { hasText: 'A colleague' })).toBeVisible();
 
@@ -17,9 +17,10 @@ test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and end
   await expectNoAxeViolations(page);
 
   await page.keyboard.press('1'); // log a job with Estates
+  await tapeNote(page);
   await expect(page.locator('.pearl')).toContainText('The proper channel');
   await expect(page.getByRole('heading', { name: /Ending\s*:\s*Referred/ })).toBeVisible();
-  await expect(page.locator('.stages')).toHaveText(/5 of 5.*Debrief/);
+  await expect(page.locator('.stages')).toHaveText(/6 of 6.*Debrief/);
   await expect(page.getByText('You chose: Do as the instructions say and log a job with Estates (Referral)')).toBeAttached();
   await expectNoAxeViolations(page);
 });
@@ -33,6 +34,7 @@ test('by default, rewind opens only once an ending is reached', async ({ page })
   await expect(page.getByRole('button', { name: /Choose again/ })).toHaveCount(0);
 
   await page.keyboard.press('3'); // log a job with Estates
+  await tapeNote(page);
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   const again = page.getByRole('button', { name: /Choose again from here, instead of: Press the big button/ });
   await again.click();
@@ -53,6 +55,7 @@ test('?rewind=anytime lets a group step back mid-case; R undoes the last choice'
 test('?rewind=off never offers rewind, even after an ending', async ({ page }) => {
   await open(page, '?rewind=off');
   await page.keyboard.press('3');
+  await tapeNote(page);
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Choose again/ })).toHaveCount(0);
   await page.keyboard.press('r');
@@ -64,14 +67,15 @@ test('the map reveals scenes as they are explored, opens with M and closes with 
   await page.keyboard.press('m');
   const map = page.getByRole('dialog', { name: 'Map', exact: true });
   await expect(map).toBeVisible();
-  await expect(map).toContainText('1 of 9 scenes, 0 of 3 endings found.');
+  await expect(map).toContainText('1 of 10 scenes, 0 of 3 endings found.');
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(map).toBeHidden();
 
   await page.keyboard.press('3');
+  await tapeNote(page);
   await page.getByRole('button', { name: 'Open the map' }).click();
-  await expect(map).toContainText('3 of 9 scenes, 1 of 3 endings found.');
+  await expect(map).toContainText('4 of 10 scenes, 1 of 3 endings found.');
   await map.getByText('As a list').click();
   await expect(map.getByText('(ending: Referred)')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -207,6 +211,7 @@ test('a report can ask for a guess first; the options stay put and say what they
 
   // Playing again clears the guess; skipping still shows the answer.
   await page.keyboard.press('1'); // log a job with Estates
+  await tapeNote(page);
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.keyboard.press('2');
   await passage(page, 2).getByRole('button', { name: 'Just show me' }).click();
@@ -293,6 +298,7 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await page.keyboard.press('r'); // back to the pad
   await page.keyboard.press('r'); // back to the decision
   await page.keyboard.press('1'); // Estates, as the instructions say
+  await tapeNote(page);
   await expect(page.locator('.now').getByText('The same as an expert for 4 of 4.')).toBeVisible();
 });
 
@@ -302,10 +308,10 @@ test('the prescription pad: its own scene, every option in view, signed then iss
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, '?rewind=anytime');
   await page.keyboard.press('2'); // the instructions
-  await expect(page.locator('.stages')).toHaveText(/2 of 5.*Decision/);
+  await expect(page.locator('.stages')).toHaveText(/2 of 6.*Decision/);
   await expect(passage(page, 2).locator('form.rx')).toHaveCount(0); // deciding comes first
   await page.keyboard.press('2'); // write it up yourself
-  await expect(page.locator('.stages')).toHaveText(/3 of 5.*Prescribing/);
+  await expect(page.locator('.stages')).toHaveText(/3 of 6.*Prescribing/);
   const pad = passage(page, 3).getByRole('form', { name: 'Prescription: Descaling' });
   await expect(pad).toContainText('Coffee machine, staff room');
   // Allergies are for checking in the case notes, as in most e-prescribing systems.
@@ -462,9 +468,44 @@ test('a loop follows a nudge round, and a block stops it pushing back', async ({
   );
 });
 
+test('a pick list: tick up to three, Done, and each option sits beside an expert’s view before the story goes on', async ({
+  page,
+}) => {
+  await open(page);
+  await page.keyboard.press('3'); // log a job with Estates
+  const note = page.locator('.now').getByRole('form', { name: 'A note for the machine' });
+  await expect(note.getByText('What goes on the note? Choose the three that matter most.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tape it to the machine' })).toHaveCount(0); // not until Done
+  await note.getByRole('button', { name: 'Done' }).click();
+  await expect(note.getByRole('status')).toHaveText('Tick at least one first.');
+  await expectNoAxeViolations(page);
+
+  for (const name of [/Out of order/, /Press the big button/, /Your name and the date/])
+    await note.getByRole('checkbox', { name }).check();
+  await expect(note.getByText('Choose up to 3: 3 chosen.')).toBeVisible();
+  await expect(note.getByRole('checkbox', { name: /Reported to Estates/ })).toBeDisabled();
+  const height = (await note.boundingBox())!.height;
+  await note.getByRole('checkbox', { name: /Press the big button/ }).uncheck();
+  await note.getByRole('checkbox', { name: /Reported to Estates/ }).check();
+  expect((await note.boundingBox())!.height).toBe(height); // ticking moves nothing
+  await note.getByRole('button', { name: 'Done' }).click();
+
+  await expect(note.getByText('You included all 3 essentials, and nothing harmful.')).toBeFocused();
+  const vinegar = note.getByRole('listitem').filter({ hasText: 'vinegar' });
+  await expect(vinegar).toContainText('Harmful');
+  await expect(vinegar).toContainText('Vinegar is on its allergy list.');
+  await expect(note.getByRole('listitem').filter({ hasText: 'Reported to Estates' })).toContainText('Essential');
+  await expect(note.getByRole('checkbox', { name: /Out of order/ })).toBeDisabled();
+  await expectNoAxeViolations(page);
+
+  await page.getByRole('button', { name: 'Tape it to the machine' }).click();
+  await expect(page.locator('.now')).toContainText('Thanks for reporting this through the proper channel.');
+});
+
 test('counts show 100 machines, and the learner can switch between with and without', async ({ page }) => {
   await open(page);
   await page.keyboard.press('3'); // log it with Estates: a new machine, and what descaling would have done
+  await tapeNote(page);
   const figure = page.locator('.visual--counts');
   const legend = figure.locator('.counts__legend');
   await expect(figure.getByText('What regular descaling does')).toBeVisible();

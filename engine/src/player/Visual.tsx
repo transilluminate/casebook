@@ -457,7 +457,7 @@ function CurveView({ curve, step }: { curve: Curve; step: CurveStep }) {
 // ── Loop ─────────────────────────────────────────────────────────────────────
 
 const [LX, LY, LR] = [200, 178, 122];
-const LOOP_W = 132;
+const LOOP_W = 144;
 const LOOP_WRAP = 16;
 
 /** Where each box sits: round a circle from the top, clockwise, so the loop reads like a clock. */
@@ -476,7 +476,8 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
   const spots = layoutLoop(loop.nodes.length);
   const boxes = loop.nodes.map((n, i) => {
     const lines = wrap(n.label, LOOP_WRAP);
-    const h = lines.length * 16 + 14;
+    // Room round the words: a line's height, plus 12 above and below.
+    const h = lines.length * 16 + 24;
     return { ...n, lines, h, ...spots[i]! };
   });
   const inBox = (x: number, y: number, b: (typeof boxes)[number]) =>
@@ -506,7 +507,7 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
 
   return (
     <>
-      <svg class="loop" viewBox="0 0 400 360" aria-hidden="true">
+      <svg class="loop" viewBox="-24 0 448 360" aria-hidden="true">
         <defs>
           <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" class="pathway__head" />
@@ -553,12 +554,12 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
             Math.abs(dx) > 0.01 ? LOOP_W / 2 / Math.abs(dx) : Infinity,
             Math.abs(dy) > 0.01 ? b.h / 2 / Math.abs(dy) : Infinity,
           );
-          const inward = { x: b.x + dx * (edge + 22), y: b.y + dy * (edge + 14) };
+          const inward = { x: b.x + dx * (edge + 26), y: b.y + dy * (edge + 18) };
           return (
             <g key={b.id} class={step.focus.includes(b.id) ? 'pathway__node pathway__node--focus' : 'pathway__node'}>
               <rect x={b.x - LOOP_W / 2} y={b.y - b.h / 2} width={LOOP_W} height={b.h} rx="6" />
               {b.lines.map((l, k) => (
-                <text key={k} x={b.x} y={b.y - b.h / 2 + 22 + k * 16}>
+                <text key={k} x={b.x} y={b.y - b.h / 2 + 28 + k * 16}>
                   {l}
                 </text>
               ))}

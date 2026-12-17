@@ -55,6 +55,19 @@ export interface CaseFile {
   plan: PlanItem[];
   /** Only the prescription pads this case shows. */
   prescriptions: Record<string, Prescription>;
+  /** Only the pick lists this case shows. */
+  picks: Record<string, Pick>;
+}
+
+export type PickExpert = 'essential' | 'useful' | 'unneeded' | 'harmful';
+
+/** A list the learner picks from, then sees beside an expert's view (`# pick:`). */
+export interface Pick {
+  title: string;
+  ask: string;
+  /** At most this many; null for any number. */
+  choose: number | null;
+  options: { text: string; expert: PickExpert; why: string | null }[];
 }
 
 /** The parts of a prescription, in the order they are written. `drug` comes first and is always there. */

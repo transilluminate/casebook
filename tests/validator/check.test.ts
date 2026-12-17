@@ -91,13 +91,13 @@ describe('pnpm check', () => {
     s.edit('content/_examples/case/case.yaml', /  allergies: .*\n/, '');
     expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('allergies: []') }]);
     const t = sandbox();
-    t.edit(`${DEMO}/case.yaml`, /medicines:[\s\S]*$/, '');
+    t.edit(`${DEMO}/case.yaml`, /medicines:[\s\S]*(?=picks:)/, '');
     expect(t.check().errors.map((p) => p.code)).toEqual(['no-medicines', 'no-plan']);
   });
 
   it('needs a plan for # compare, and warns of a plan never shown', () => {
     const s = sandbox();
-    s.edit(`${DEMO}/case.yaml`, /plan:[\s\S]*$/, '');
+    s.edit(`${DEMO}/case.yaml`, /plan:[\s\S]*(?=picks:)/, '');
     expect(s.check().errors).toMatchObject([{ code: 'no-plan', file: `${DEMO}/case.ink` }]);
     const t = sandbox();
     t.edit(`${DEMO}/case.ink`, ' # compare', '');
@@ -127,6 +127,19 @@ describe('pnpm check', () => {
     const t = sandbox();
     t.edit('content/_examples/case/case.yaml', 'do: start\n    dose:', 'do: stop\n    dose:');
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
+  });
+
+  it('ties # pick: to picks: in case.yaml, and needs a choice in its scene for after', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# pick: note', '# pick: notes');
+    expect(s.check().errors).toMatchObject([{ code: 'missing-pick', file: `${DEMO}/case.ink` }]);
+    expect(s.check().warnings).toMatchObject([{ code: 'unused-pick', file: `${DEMO}/case.yaml` }]);
+    const t = sandbox();
+    t.edit(`${DEMO}/case.ink`, '* [Tape it to the machine] -> repaired', '-> repaired');
+    expect(t.check().errors).toMatchObject([{ code: 'pick-choice', file: `${DEMO}/case.ink` }]);
+    const u = sandbox();
+    u.edit(`${DEMO}/case.yaml`, 'choose: 3', 'choose: 2');
+    expect(u.check().errors[0]!.message).toContain('fewer than the 3 essential options');
   });
 
   it('keeps every case to the same stage names, shown in their shared order', () => {

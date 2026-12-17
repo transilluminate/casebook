@@ -18,6 +18,7 @@ import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { Compare } from './Compare.tsx';
+import { PickList } from './Pick.tsx';
 import type { MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
 import type { Written } from './prescription.ts';
@@ -33,6 +34,9 @@ export interface RenderContext {
   wrote?: Passage['wrote'];
   /** Signs a pad: only in the scene happening now. */
   onPrescribe?: (pad: string, values: Written) => boolean;
+  /** What was ticked on this passage's pick list, once done. */
+  picked?: Passage['picked'];
+  onPick?: (pick: string, chosen: string[]) => boolean;
   /** Guesses made before reports unrolled, by report id ('' if skipped), and how to record one. */
   guesses?: Record<string, string>;
   onGuess?: (report: string, guess: string) => void;
@@ -124,6 +128,13 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           onSign={onPrescribe && ((values) => onPrescribe(id, values))}
         />
       );
+    },
+  },
+  pick: {
+    after: (id, { file, picked, onPick }) => {
+      const pick = file.picks[id];
+      if (!pick) return null;
+      return <PickList pick={pick} done={picked?.pick === id ? picked.chosen : null} onDone={onPick && ((c) => onPick(id, c))} />;
     },
   },
   rx: {}, // never shown: the prescription pad chooses it

@@ -395,6 +395,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const knownMedicines = new Set([...onRecord, ...startedWithDose, ...onPads].map(medicineKey));
     let compared = false;
     const usedPads = new Set<string>();
+    const usedPicks = new Set<string>();
     const rxChoices = new Map<string, number | undefined>(); // rx id → a line it is on
     for (const tag of collectTags(ink.json)) {
       const lines = linesOfTag(inkSource, tag.text);
@@ -472,6 +473,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             message: `prescription "${arg}" does not exist`,
             fix: `create ${dir}/prescriptions/${arg}.yaml by copying the example case's, or fix the spelling`,
             example: EXAMPLES.prescription,
+          });
+        }
+      }
+      if (name === 'pick' && arg && meta) {
+        usedPicks.add(arg);
+        if (!Object.hasOwn(meta.picks, arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-pick',
+            message: `pick list "${arg}" is not in case.yaml`,
+            fix: `add it under picks: in ${yamlFile}, copying the example case's, or fix the spelling`,
+            example: `${EXAMPLES.case}case.yaml`,
           });
         }
       }
@@ -600,6 +613,46 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         else if (/^[*+]/.test(line) && !/#\s*rx\s*:/.test(line)) others.push(i + 1);
       });
       flush();
+    }
+    // A pick's choices appear once the learner is done, so its scene needs one: the story waits for them.
+    {
+      let pick: number | null = null;
+      let choices: number[] = [];
+      const flush = () => {
+        if (pick !== null && choices.length === 0) {
+          problems.error({
+            code: 'pick-choice',
+            file: inkFile,
+            line: pick,
+            message: "a pick list's scene has no choices, so the story would run on before the learner is done with it",
+            fix: 'end the scene with a choice that appears once they are done, e.g. * [Send her home] -> <next knot>',
+            example: `${EXAMPLES.case}case.ink`,
+          });
+        }
+        pick = null;
+        choices = [];
+      };
+      inkSource.split('\n').forEach((text, i) => {
+        const line = text.trim();
+        if (line.startsWith('//')) return;
+        if (/^=+\s*\w/.test(line)) flush();
+        else if (/#\s*pick\s*:/.test(line)) pick = i + 1;
+        else if (/^[*+]/.test(line)) choices.push(i + 1);
+      });
+      flush();
+    }
+    for (const name of Object.keys(meta?.picks ?? {})) {
+      if (!usedPicks.has(name)) {
+        const source = read(yamlFile).split('\n');
+        const line = source.findIndex((l) => new RegExp(`^\\s+${name}:`).test(l));
+        problems.warn({
+          code: 'unused-pick',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: `pick list "${name}" is never shown`,
+          fix: `show it with "# pick: ${name}" at the end of a line in case.ink, or delete it`,
+        });
+      }
     }
     for (const [name, { file }] of c.prescriptions) {
       if (!usedPads.has(name)) {

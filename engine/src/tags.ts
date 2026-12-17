@@ -25,7 +25,7 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type ArgKind =
   | { kind: 'none' }
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' }
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -111,6 +111,13 @@ export const TAGS = {
     description:
       "Shows a prescription pad from the case's prescriptions/ folder. The learner picks the medicine, dose and so on, signs, then issues it; the pad then takes the choice tagged with the matching # rx. What they wrote goes on the drug chart. Its scene offers only # rx choices: put any other way on (e.g. refer) in the scene before.",
     example: 'Write his prescription. # prescribe: anticoagulant',
+  },
+  pick: {
+    arg: { kind: 'id', resolves: 'pick' },
+    placement: 'line-end',
+    description:
+      "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it.",
+    example: 'Before she goes, you make sure she knows a few things. # pick: safety-net',
   },
   rx: {
     arg: { kind: 'id' },

@@ -4,8 +4,12 @@ import { expect, type Page } from '@playwright/test';
 export const PATHWAY = 'v1/demo/hello/';
 
 export async function expectNoAxeViolations(page: Page) {
-  // Contrast is measured on what is painted, so let fade-ins finish first.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  // Contrast is measured on what is painted, so let fade-ins finish first. Some start a moment late (the "More below"
+  // pill fades in once the page has laid out), so wait a beat and check again.
+  const settled = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  await settled();
+  await page.waitForTimeout(150);
+  await settled();
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -50,3 +54,12 @@ export async function prescribe(page: Page, picks: string[]) {
 
 /** The demo's vinegar route: descale it yourself, with the vinegar on its allergy list. */
 export const VINEGAR = ['White vinegar', 'one bottle', 'once'];
+
+/** The Estates route's note on the machine: tick the three that matter, Done, then tape it up. */
+export async function tapeNote(page: Page) {
+  const note = page.locator('.now').getByRole('form', { name: 'A note for the machine' });
+  for (const name of [/Out of order/, /Reported to Estates/, /Your name and the date/])
+    await note.getByRole('checkbox', { name }).check();
+  await note.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Tape it to the machine' }).click();
+}

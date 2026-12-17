@@ -16,20 +16,22 @@ interface Props {
   now: Ref<HTMLDivElement>;
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
+  onPick: (pick: string, chosen: string[]) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
   onOpenMap: () => void;
 }
 
-export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onRewind, onRestart, onOpenMap }: Props) {
+export function Transcript({ game, ctx: base, now, onChoose, onPrescribe, onPick, onRewind, onRestart, onOpenMap }: Props) {
   const { passages, visibleChoices: choices, ended, canRewind } = game;
   /** Each passage is drawn with the drug chart as it stood then, worked out only if a line asks for it. */
   const at = (i: number): RenderContext => ({
     ...base,
     chart: () => deriveRail(passages.slice(0, i + 1), base.file.medicines).medicines,
     wrote: passages[i]?.wrote,
+    picked: passages[i]?.picked,
   });
-  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe };
+  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 

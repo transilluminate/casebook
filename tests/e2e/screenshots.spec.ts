@@ -1,6 +1,6 @@
 /** `pnpm screenshots`: every milestone is reviewed against the design rules at these sizes. Output: screenshots/ */
 import { test, type Page } from '@playwright/test';
-import { VINEGAR, prescribe } from './helpers.ts';
+import { VINEGAR, prescribe, tapeNote } from './helpers.ts';
 
 const WIDTHS = [375, 768, 1280];
 const CASE = 'v1/demo/hello/';
@@ -42,12 +42,16 @@ const SHOTS: Shot[] = [
     name: 'report-text',
     path: CASE,
     keys: ['2', '1'],
-    then: (p) =>
-      p
+    then: async (p) => {
+      await tapeNote(p);
+      await p
         .locator('.now')
         .getByRole('button', { name: /Engineer/ })
-        .click(),
+        .click();
+    },
   },
+  { name: 'pick', path: CASE, keys: ['3'] },
+  { name: 'pick-done', path: CASE, keys: ['3'], then: tapeNote },
   {
     name: 'medicines',
     path: CASE,
