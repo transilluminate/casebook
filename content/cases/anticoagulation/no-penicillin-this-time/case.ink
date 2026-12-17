@@ -133,6 +133,5 @@ Sometimes the antibiotic someone needs interacts with their warfarin. You can't 
     The best answer: check his INR in 3 to 5 days, and tell the clinic.
 }
 An infection, eating less and the antibiotic can all push the INR up. Someone needs to be looking, and the clinic adjusts the dose. # ref: bsh-warfarin-2011 # pearl: tell-the-clinic
-Try another answer to see where it leads.
 His medicines as you left them, beside an expert's. # compare
 -> END

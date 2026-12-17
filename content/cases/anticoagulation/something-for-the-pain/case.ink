@@ -227,6 +227,5 @@ Co-codamol is NICE's fallback for back pain when an NSAID isn't suitable, and fo
 {not ask_flags:
     You didn't check for red flags. At 78 and on apixaban, a heavy lift can crack a thinning spine, and rarely there's a bleed. It was a strain this time; ask every time.
 }
-Try another answer to see where it leads.
 Her medicines as you left them, beside an expert's. # compare
 -> END

@@ -82,5 +82,4 @@ And what the INR measures: # visual: coag-cascade inr
     The best answer: keep her dose as it is, and check her kidneys and blood count.
 }
 Her kidneys clear part of her apixaban, her blood count shows quiet bleeding, and only she knows whether she takes it. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
-Try another answer to see where it leads.
 -> END
