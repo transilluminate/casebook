@@ -1049,10 +1049,22 @@ button.predict__option:hover {
   gap: var(--space-2);
   font-weight: 700;
 }
-.rx__issue {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
+/* The line it is signed on: there from the start, so the signature has somewhere to go. */
+.rx__line {
+  display: inline-block;
+  width: 6rem;
+  height: 1.8rem;
+  border-bottom: 1px dashed var(--rule-strong);
+}
+.rx__line .signature {
+  display: block;
+}
+.rx__tear {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--ink-muted);
 }
 .rx__waiting-step {
   visibility: hidden;
@@ -1205,6 +1217,12 @@ button.predict__option:hover {
 .report__organism {
   display: block;
 }
+/* Sensitivities are their own section: a rule and some room above, so they don't read as part of the culture. */
+.report__micro .report__scroll {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
+}
 .report__text {
   font-family: var(--font-ui);
   font-size: var(--step-0);
@@ -1288,7 +1306,7 @@ button.predict__option:hover {
   text-decoration: line-through;
 }
 .meds__row--fresh {
-  box-shadow: inset 3px 0 var(--accent-line);
+  position: relative;
   padding-left: var(--space-2);
   animation: vis-in calc(var(--duration) * 3) ease-out both;
 }
@@ -1514,9 +1532,21 @@ button.predict__option:hover {
   white-space: nowrap;
 }
 .readings__new th[scope='row'] {
-  box-shadow: inset 3px 0 var(--accent-line);
+  position: relative;
   padding-left: var(--space-2);
   color: var(--ink);
+}
+/* What just changed: a short bar by its name, inset from the row's edges so it never reads as a box. */
+.meds__row--fresh::before,
+.readings__new th[scope='row']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent-line);
 }
 .readings__value {
   font-family: var(--font-data);

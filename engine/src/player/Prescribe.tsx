@@ -7,7 +7,7 @@
  * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
  * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { ChevronDown, PenLine, Send } from 'lucide-preact';
+import { ChevronDown, PenLine, Send, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { missing, optionsFor, type Written } from './prescription.ts';
@@ -133,29 +133,35 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
         <div class="rx__sign">
           {signed ? (
             <p class="rx__signed">
-              <Signature drawing={false} />
+              <span class="rx__line">
+                <Signature drawing={false} />
+              </span>
               <span>Signed and issued</span>
             </p>
           ) : onSign ? (
-            // One row, in order: sign, the signature, issue. Each has its place from the start, so nothing moves.
+            // One row, in order: sign, the line it is signed on, issue. Each is there from the start, so nothing moves.
             <>
               <button type="submit" class="button" ref={signButton} disabled={held !== null}>
                 <PenLine size={16} aria-hidden="true" />
                 Sign the prescription
               </button>
-              <p class={held ? 'rx__signed' : 'rx__signed rx__waiting-step'}>
-                <Signature drawing={held?.drawing ?? false} />
-                <span>Signed</span>
+              <p class="rx__signed">
+                <span class="rx__line">{held && <Signature drawing={held.drawing} />}</span>
+                <span class={held ? undefined : 'rx__waiting-step'}>Signed</span>
               </p>
-              <span class={held ? 'rx__issue' : 'rx__issue rx__waiting-step'}>
-                <button type="submit" class="button" ref={issueButton}>
-                  <Send size={16} aria-hidden="true" />
-                  Issue it
-                </button>
-                <button type="button" class="link-button" onClick={tearUp}>
-                  Tear it up
-                </button>
-              </span>
+              <button type="submit" class="button" ref={issueButton} disabled={held === null}>
+                <Send size={16} aria-hidden="true" />
+                Issue it
+              </button>
+              <button
+                type="button"
+                class={held ? 'icon-button rx__tear' : 'icon-button rx__tear rx__waiting-step'}
+                aria-label="Tear it up"
+                title="Tear it up"
+                onClick={tearUp}
+              >
+                <Trash2 size={18} aria-hidden="true" />
+              </button>
             </>
           ) : (
             <p class="rx__signed">Not signed</p>
