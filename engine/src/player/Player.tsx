@@ -204,6 +204,7 @@ function CasePlayer({
   const wide = useWide();
   const [panel, setPanel] = useState<Panel>(null);
   const [notesSeen, setNotesSeen] = useState(0);
+  const [folded, setFolded] = useState<Record<string, string>>({});
   /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
   const [guesses, setGuesses] = useState<Record<string, string>>({});
   /** Reports, and the GP record, the learner has opened: only these reach the case notes. Playing again clears them. */
@@ -327,7 +328,16 @@ function CasePlayer({
   const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
-  const railView = <Rail rail={rail} latest={latest} file={file} settings={settings} />;
+  const railView = (
+    <Rail
+      rail={rail}
+      latest={latest}
+      file={file}
+      settings={settings}
+      folded={folded}
+      onFold={(id, mark) => setFolded(({ [id]: _, ...rest }) => (mark === null ? rest : { ...rest, [id]: mark }))}
+    />
+  );
 
   return (
     <div class="player">

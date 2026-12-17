@@ -82,6 +82,30 @@ test('the map reveals scenes as they are explored, opens with M and closes with 
   await expect(page.getByRole('button', { name: 'Open the map' })).toBeFocused();
 });
 
+test('a case notes section folds away, and its heading shows a dot when something in it changes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  await page.keyboard.press('2');
+  await passage(page, 2).getByRole('button', { name: 'Worse' }).click();
+  const results = rail.getByRole('button', { name: 'Results', exact: true });
+  const row = rail.getByRole('row', { name: /Limescale 2.9 mm/ });
+  await expect(row).toBeVisible();
+  const before = await results.boundingBox();
+  await results.click();
+  await expect(results).toHaveAttribute('aria-expanded', 'false');
+  await expect(row).toBeHidden();
+  expect(await results.boundingBox()).toEqual(before); // the heading stays put
+  await expectNoAxeViolations(page);
+
+  await prescribe(page, VINEGAR); // the limescale reading changes while Results is folded
+  const updated = rail.getByRole('button', { name: /^Results\b.*updated/ });
+  await expect(updated).toBeVisible();
+  await updated.click();
+  await expect(rail.getByRole('button', { name: 'Results', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(rail.getByRole('row', { name: /Limescale 0.4 mm/ })).toBeVisible();
+});
+
 test('on a narrow screen the case notes are a drawer, and a dot says when readings change', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 600 });
   await open(page);

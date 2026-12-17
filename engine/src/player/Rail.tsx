@@ -2,6 +2,8 @@
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { trend, type MedicineRow, type MedicineStatus, type Rail as RailData, type Reading } from './game.ts';
+import type { ComponentChildren } from 'preact';
+import { ChevronDown } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './handlers.tsx';
@@ -13,38 +15,68 @@ interface Props {
   latest: number;
   file: CaseFile;
   settings: Settings;
+  /** Folded sections, each with what it showed when folded. Kept by the player, so the docked notes and the drawer agree. */
+  folded: Record<string, string>;
+  /** Fold a section (with what it shows now), or unfold it (null). */
+  onFold: (id: string, mark: string | null) => void;
 }
 
-export function Rail({ rail, latest, file, settings }: Props) {
+export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
   const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
   const [shown, setShown] = useState<string | null>(null);
   const shownReport = shown ? file.reports[shown] : undefined;
+  // What each section shows, in short: when it differs from when the section was folded, its header gets a dot.
+  const latestIn = (rows: { changedIn: number }[]) => String(Math.max(0, ...rows.map((r) => r.changedIn)));
+  const section = (id: string, title: string, mark: string, body: ComponentChildren) => {
+    const isFolded = id in folded;
+    const changed = isFolded && folded[id] !== mark;
+    return (
+      <section aria-labelledby={`rail-${id}`}>
+        <h2 id={`rail-${id}`}>
+          <button
+            type="button"
+            class="rail__toggle"
+            aria-expanded={!isFolded}
+            aria-controls={`rail-${id}-body`}
+            onClick={() => onFold(id, isFolded ? null : mark)}
+          >
+            <span class="rail__title">
+              {title}
+              {changed && <span class="visually-hidden">, updated</span>}
+            </span>
+            {changed && <span class="dot" aria-hidden="true" />}
+            <ChevronDown class="rail__chevron" size={18} aria-hidden="true" />
+          </button>
+        </h2>
+        <div id={`rail-${id}-body`} hidden={isFolded}>
+          {body}
+        </div>
+      </section>
+    );
+  };
   return (
     <div class="rail__inner">
-      {rail.obs.length > 0 && (
-        <section aria-labelledby="rail-obs">
-          <h2 id="rail-obs">Observations</h2>
-          <Readings readings={rail.obs} latest={latest} label="Observations" />
-        </section>
-      )}
-      {rail.labs.length > 0 && (
-        <section aria-labelledby="rail-labs">
-          <h2 id="rail-labs">Results</h2>
-          <Readings readings={rail.labs} latest={latest} label="Results" />
-        </section>
-      )}
-      {rail.medicines.length > 0 && (
-        <section aria-labelledby="rail-meds">
-          <h2 id="rail-meds">Medicines</h2>
-          {rail.recordSeen && <Allergies allergies={file.patient?.allergies ?? null} stacked />}
-          <Medicines rows={rail.medicines} latest={latest} />
-        </section>
-      )}
-      {reports.length > 0 && (
-        <section aria-labelledby="rail-reports">
-          <h2 id="rail-reports">Reports</h2>
+      {rail.obs.length > 0 &&
+        section('obs', 'Observations', latestIn(rail.obs), <Readings readings={rail.obs} latest={latest} label="Observations" />)}
+      {rail.labs.length > 0 &&
+        section('labs', 'Results', latestIn(rail.labs), <Readings readings={rail.labs} latest={latest} label="Results" />)}
+      {rail.medicines.length > 0 &&
+        section(
+          'meds',
+          'Medicines',
+          `${latestIn(rail.medicines)} ${rail.recordSeen}`,
+          <>
+            {rail.recordSeen && <Allergies allergies={file.patient?.allergies ?? null} stacked />}
+            <Medicines rows={rail.medicines} latest={latest} />
+          </>,
+        )}
+      {reports.length > 0 &&
+        section(
+          'reports',
+          'Reports',
+          rail.reports.join(' '),
           <ul class="rail__reports">
             {reports.map(({ id, report }) => (
               <li key={id}>
@@ -55,15 +87,13 @@ export function Rail({ rail, latest, file, settings }: Props) {
                 </button>
               </li>
             ))}
-          </ul>
-          <Dialog open={Boolean(shownReport)} onClose={() => setShown(null)} title={shownReport?.title ?? ''}>
-            {shownReport && <ReportView report={shownReport} patient={file.patient} />}
-          </Dialog>
-        </section>
-      )}
-      {pearls.length > 0 && (
-        <section aria-labelledby="rail-pearls">
-          <h2 id="rail-pearls">Pearls</h2>
+          </ul>,
+        )}
+      {pearls.length > 0 &&
+        section(
+          'pearls',
+          'Pearls',
+          rail.pearls.join(' '),
           <ul class="rail__pearls">
             {pearls.map((pearl) => (
               <li key={pearl.id}>
@@ -72,20 +102,23 @@ export function Rail({ rail, latest, file, settings }: Props) {
                 {pearl.flavour && !settings.straight && <em>{pearl.flavour}</em>}
               </li>
             ))}
-          </ul>
-        </section>
-      )}
-      {/* Only what the learner works with: the tutor's settings (level, role, rewind) are in the link, not here. */}
-      {file.caseRefs.length > 0 && (
-        <section aria-labelledby="rail-refs">
-          <h2 id="rail-refs">References</h2>
+          </ul>,
+        )}
+      {/* Only what the learner works with: the tutor's settings (level, version, rewind) are in the link, not here. */}
+      {file.caseRefs.length > 0 &&
+        section(
+          'refs',
+          'References',
+          '',
           <p class="chips">
             {file.caseRefs.map((r) => (
               <RefChip key={r} id={r} file={file} />
             ))}
-          </p>
-        </section>
-      )}
+          </p>,
+        )}
+      <Dialog open={Boolean(shownReport)} onClose={() => setShown(null)} title={shownReport?.title ?? ''}>
+        {shownReport && <ReportView report={shownReport} patient={file.patient} />}
+      </Dialog>
     </div>
   );
 }

@@ -1861,6 +1861,44 @@ button.predict__option:hover {
   margin: 0 0 var(--space-2);
   font-size: var(--step-0);
 }
+/* Each heading folds its section away. The heading never moves; a dot says when a folded section has something new. */
+.rail__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2.75rem;
+  margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1));
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.rail__title {
+  text-underline-offset: 0.18em;
+}
+.rail__toggle:hover .rail__title {
+  text-decoration: underline;
+}
+.rail__chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-muted);
+  transition: transform var(--duration);
+}
+.rail__toggle[aria-expanded='false'] .rail__chevron {
+  transform: rotate(-90deg);
+}
+.rail__inner h2:has(.rail__toggle[aria-expanded='false']) {
+  margin-bottom: 0;
+}
+/* Folded headings sit closer together, as a short list. */
+.rail__inner section:has(.rail__toggle[aria-expanded='false']) + section {
+  margin-top: var(--space-3);
+}
 .readings {
   width: 100%;
   border-collapse: collapse;
