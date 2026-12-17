@@ -92,6 +92,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 - **Distractors are sourced too.** A wrong option in a tick-list or a single best answer needs a source that says it's wrong, ideally a guideline's "do not" recommendation. If nobody can know for sure, leave it out.
 - **What changes management goes in the story, not only the case notes.** Learners may keep the notes folded. `# obs` updates only the notes, so write the numbers in the line too.
 - **Let them work it out.** Where a score or calculation feeds the decision (CRB-65, CHA₂DS₂-VASc), ask for it with a quick choice, then give the answer and how it adds up.
+- **Diagrams: build up once, then one per case.** Reveal a diagram step by step the first time it's met; after that, show it once per case, in the debrief, with the drug and the test on it. A bare reminder adds a diagram without adding anything.
 - **Every line serves the case's decision.** Sourcing turns up true, interesting things; leave out what this case's decision doesn't need, however well sourced.
 
 ### 4. Build

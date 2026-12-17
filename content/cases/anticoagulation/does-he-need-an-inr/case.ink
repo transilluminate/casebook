@@ -14,7 +14,6 @@ VAR answer = ""           // inr | none | antixa | refer
 Last call of the afternoon on the advice line. Kemi has given up on coffee and is drinking something green. # quip
 # speaker: kemi
 “You know the drill. Not sure? Take a number.”
-The diagram above the desk: the chain that ends in a clot, and the drugs that slow it down. # visual: coag-cascade chain
 * [Pick up] -> call
 
 === call ===
