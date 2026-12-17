@@ -1101,13 +1101,22 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         });
         continue;
       }
+      if (meta.status === 'review' && target.meta?.status === 'draft') {
+        problems.error({
+          code: 'pathway-draft-case',
+          file,
+          line,
+          message: `this pathway is in review, so it deploys, but case "${caseId}" is a draft, which never does`,
+          fix: `set "${caseId}" to status: review once it is ready for colleagues to try, or remove it from the list`,
+        });
+      }
       if (meta.status === 'published' && target.meta && target.meta.status !== 'published') {
         problems.error({
           code: 'pathway-unpublished-case',
           file,
           line,
           message: `this pathway is published but case "${caseId}" is ${target.meta.status}`,
-          fix: `get "${caseId}" clinically reviewed and set status: published, or remove it from the list, or set this pathway to status: draft`,
+          fix: `get "${caseId}" clinically reviewed and set status: published, or remove it from the list, or set this pathway to status: review (deployed by link, for peer review) or draft`,
         });
       }
     }

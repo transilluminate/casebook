@@ -2,6 +2,7 @@
 # Its URL becomes /v1/<course>/<topic>/, permanently once published.
 title: Example pathway
 summary: One line that tells a tutor what this pathway covers.
-status: draft            # a published pathway may list only published cases
+status: draft            # draft (local only) | review (deployed by link, for peer review) | published
 cases:                   # in play order; tiers come from each case.yaml
   - example-case
+peer_review: []          # e.g. - { by: AB, on: 2027-01-10, note: tried all seven } (initials or a role, never a name)

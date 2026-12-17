@@ -1,6 +1,7 @@
 /**
  * The gate. Turns checked content into the JSON the player loads.
- * Only published pathways, and only published, in-date cases they list, are ever emitted.
+ * Only published and review pathways are ever emitted, with the published, in-date cases they list; a review pathway
+ * also emits its review cases (bannered in the player), and stays off the home page: colleagues get its link.
  */
 import {
   casePath,
@@ -44,7 +45,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   const json = (value: unknown) => JSON.stringify(value);
 
   const byId = new Map(content.cases.filter((c) => !c.isExample).map((c) => [c.id, c]));
-  const deployable = (c: LoadedCase) => drafts || (c.meta?.status === 'published' && !c.review?.lapsed);
+  const deployable = (c: LoadedCase, pathway: string) =>
+    drafts || (c.meta?.status === 'published' && !c.review?.lapsed) || (c.meta?.status === 'review' && pathway === 'review');
 
   const entry = (c: LoadedCase): ManifestCase => ({
     id: c.id,
@@ -54,8 +56,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     status: c.meta!.status === 'published' && c.review?.lapsed && !drafts ? 'under-review' : c.meta!.status,
   });
 
-  const emitCase = (c: LoadedCase) => {
-    if (!deployable(c) || !c.meta || !c.ink.json || deployed.has(c.id)) return;
+  const emitCase = (c: LoadedCase, pathway = 'published') => {
+    if (!deployable(c, pathway) || !c.meta || !c.ink.json || deployed.has(c.id)) return;
     deployed.add(c.id);
     files.set(casePath(c.id), json(caseFile(content, c)));
   };
@@ -66,14 +68,18 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     const manifest: PathwayManifest = { schema: 1, course, topic, aliases: content.aliases.cases, ...meta };
     files.set(`${path}manifest.json`, json(manifest));
     pages.push(path);
-    index.pathways.push({ course, topic, title: meta.title, summary: meta.summary, status: meta.status, path });
+    // In review, it is reached by its link alone: the home page lists what is ready for teaching.
+    if (drafts || meta.status === 'published')
+      index.pathways.push({ course, topic, title: meta.title, summary: meta.summary, status: meta.status, path });
   };
 
   for (const p of content.pathways) {
     if (p.isExample || !p.meta) continue;
-    if (!drafts && p.meta.status !== 'published') continue;
-    const listed = p.meta.cases.map((id) => byId.get(id)).filter((c): c is LoadedCase => !!c?.meta);
-    listed.forEach(emitCase);
+    if (!drafts && p.meta.status === 'draft') continue;
+    const listed = p.meta.cases
+      .map((id) => byId.get(id))
+      .filter((c): c is LoadedCase => !!c?.meta && (drafts || c.meta.status !== 'draft'));
+    listed.forEach((c) => emitCase(c, p.meta!.status));
     emitPathway(p.course, p.topic, {
       title: p.meta.title,
       summary: p.meta.summary,

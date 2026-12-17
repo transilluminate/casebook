@@ -470,7 +470,12 @@ function CasePlayer({
           </button>
         </div>
       </Bar>
-      {file.status !== 'published' && (
+      {file.status === 'review' && (
+        <p class="draft-banner" role="note">
+          <strong>PEER REVIEW</strong> Needs peer review: not for teaching yet, and not for clinical use.
+        </p>
+      )}
+      {file.status === 'draft' && (
         <p class="draft-banner" role="note">
           <strong>DRAFT</strong> Unreviewed. Not for clinical use.
         </p>

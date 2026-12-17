@@ -23,6 +23,26 @@ describe('build gate', () => {
     expect(manifest.cases).toEqual([expect.objectContaining({ id: 'coffee-machine', status: 'under-review' })]);
   });
 
+  it('deploys a review pathway by its link alone, with its review cases, and never a review case elsewhere', () => {
+    const s = sandbox();
+    s.edit('content/cases/demo/decaf/case.yaml', 'status: draft ', 'status: review');
+    const hello = build(s.root, '2027-01-01').files;
+    expect(hello.has('cases/decaf.json')).toBe(false); // in review, but in no review pathway
+    s.write(
+      'pathways/demo/try.yaml',
+      'title: Try these\nsummary: For colleagues to try.\nstatus: review\ncases:\n  - coffee-machine\n  - decaf\npeer_review:\n  - { by: AB, on: 2027-01-02 }\n',
+    );
+    const { files } = build(s.root, '2027-01-01');
+    expect(JSON.parse(files.get('cases/decaf.json')!).status).toBe('review');
+    const manifest = JSON.parse(files.get('v1/demo/try/manifest.json')!);
+    expect(manifest.cases.map((c: { id: string; status: string }) => [c.id, c.status])).toEqual([
+      ['coffee-machine', 'published'],
+      ['decaf', 'review'],
+    ]);
+    // Off the home page: what it lists is ready for teaching.
+    expect(JSON.parse(files.get('pathways.json')!).pathways.map((p: { path: string }) => p.path)).toEqual(['v1/demo/hello/']);
+  });
+
   it('shows everything, including drafts, only in drafts preview', () => {
     const { files } = build(sandbox().root, '2027-01-01', true);
     expect(files.has('cases/decaf.json')).toBe(true);

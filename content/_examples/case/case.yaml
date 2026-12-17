@@ -3,7 +3,7 @@
 id: example-case
 title: The example case
 tier: core               # foundation | core | advanced
-status: draft            # draft | review | published
+status: draft            # draft (local) | review (deployed for peer review) | published
 reviewer: null           # GitHub handle of the clinical reviewer, once reviewed
 reviewed_on: null        # YYYY-MM-DD
 review_interval_months: 12

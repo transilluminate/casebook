@@ -146,14 +146,26 @@ export const planItemSchema = z
     why: p.why ?? null,
   }));
 
+/**
+ * Who has peer-reviewed it, and when: the audit trail for status: review, recorded by the clinical lead. The repo is
+ * public, so `by` is initials or a role ("AB", "community pharmacist"), never a colleague's name.
+ */
+const peerReviewSchema = z
+  .array(z.strictObject({ by: z.string().min(1), on: isoDate, note: z.string().min(1).optional() }))
+  .default([]);
+
 export const caseSchema = z
   .strictObject({
     /** Permanent. Must match the folder name. */
     id,
     title: z.string().min(1),
     tier: z.enum(TIERS),
-    /** draft → review → published. Only published cases are ever deployed. */
+    /**
+     * draft → review → published. Drafts stay local. Review deploys, bannered for peer review, in a review pathway
+     * only. Published deploys in published pathways, and only the clinical lead publishes.
+     */
     status: z.enum(['draft', 'review', 'published']),
+    peer_review: peerReviewSchema,
     /** GitHub handle of the clinical reviewer. Required once published. */
     reviewer: z.string().min(1).nullable(),
     reviewed_on: isoDate.nullable(),
@@ -206,8 +218,12 @@ export type CaseYaml = z.infer<typeof caseSchema>;
 export const pathwaySchema = z.strictObject({
   title: z.string().min(1),
   summary: z.string().min(1),
-  /** A published pathway may list only published cases. A draft pathway is never deployed. */
+  /**
+   * A published pathway may list only published cases. A review pathway deploys (off the home page, by its link) with
+   * its review and published cases, bannered for peer review. A draft pathway is never deployed.
+   */
   status: z.enum(['draft', 'review', 'published']),
+  peer_review: peerReviewSchema,
   /** Case ids in play order. Tiers come from each case's case.yaml. */
   cases: z.array(id).min(1),
 });

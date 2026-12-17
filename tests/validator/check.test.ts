@@ -380,6 +380,14 @@ describe('pnpm check', () => {
     expect(warning()!.fix).toContain('a shared path is fine if you meant it');
   });
 
+  it('rejects a review pathway that lists a draft, since a review pathway deploys', () => {
+    const s = sandbox();
+    s.write('pathways/demo/try.yaml', 'title: Try\nsummary: To try.\nstatus: review\ncases:\n  - decaf\n');
+    const p = s.check().errors.find((e) => e.code === 'pathway-draft-case')!;
+    expect(p).toMatchObject({ file: 'pathways/demo/try.yaml', line: 5 });
+    expect(p.fix).toContain('status: review');
+  });
+
   it('rejects a published pathway that lists a case which is not published', () => {
     const s = sandbox();
     s.edit('pathways/demo/hello.yaml', '  - coffee-machine', '  - coffee-machine\n  - decaf');

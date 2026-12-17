@@ -92,6 +92,15 @@ test('settings unroll the embed code for this case, as the link set it up', asyn
   await expect(dialog.getByRole('status')).toHaveText(/Copied\.|Selected/);
 });
 
+test('a case in review says so in a banner, and is not for teaching yet', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...file, status: 'review' } });
+  });
+  await page.goto(PATHWAY);
+  await expect(page.getByRole('note')).toHaveText(/PEER REVIEW\s*Needs peer review: not for teaching yet/);
+});
+
 test('an unknown case explains itself and lists the real ones', async ({ page }) => {
   await page.goto(`${PATHWAY}?case=tea-urn`);
   await expect(page.getByText('There is no case called "tea-urn"')).toBeVisible();
