@@ -2,7 +2,7 @@
 # URL once published: /casebook/v1/prescribing/anticoagulation/
 title: Anticoagulation
 summary: Where anticoagulants act and which test tells you what, then the gotchas when you prescribe something else for a patient on one. One decision per case.
-status: draft
+status: review
 cases:
   - can-we-double-it
   - a-normal-inr
