@@ -153,6 +153,7 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   await expect(page.getByRole('region', { name: 'Competencies practised' })).toContainText(
     '10. Prescribe as part of a teamIn: The coffee machine',
   );
+  await page.getByRole('textbox', { name: 'Name' }).fill('A. Learner');
   const answer = page.getByRole('textbox', { name: 'What did I learn, or relearn?' });
   await answer.fill('Whose job it is.');
   await expectNoAxeViolations(page);
@@ -163,6 +164,8 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   await expect(answer).toBeHidden();
   await expect(page.locator('.summary__printed').first()).toHaveText('Whose job it is.');
   await expect(page.locator('.summary__printed').first()).toBeVisible();
+  await expect(page.locator('.summary__printed-name')).toHaveText('A. Learner');
+  await expect(page.getByRole('textbox', { name: 'Name' })).toBeHidden();
 });
 
 test('?scope=case keeps to the one case, and an ending offers no next one', async ({ page }) => {

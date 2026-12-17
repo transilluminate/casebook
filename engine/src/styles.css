@@ -2506,6 +2506,32 @@ a.button {
 .summary__printed {
   display: none;
 }
+.summary__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-weight: 600;
+}
+.summary__name {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.summary__printed-name {
+  display: none;
+}
+.summary__date {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
 .summary__made {
   margin-top: var(--space-6);
   color: var(--ink-muted);
@@ -2522,8 +2548,21 @@ a.button {
   .summary .summary__actions,
   .summary .screen-only,
   .summary .site-footer,
-  .summary__answer {
+  .summary__answer,
+  .summary__name {
     display: none;
+  }
+  /* The name on a line: theirs, or room to write it. */
+  .summary__printed-name {
+    display: inline-block;
+    min-width: 18rem;
+    padding: 0 var(--space-1);
+    font-weight: 400;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .summary__date {
+    margin-left: auto;
+    color: var(--ink);
   }
   .summary .page__main {
     max-width: none;

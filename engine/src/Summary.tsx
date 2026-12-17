@@ -57,6 +57,7 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
           <>
             <h1>{manifest.title}: summary</h1>
             <p class="lede">{manifest.summary}</p>
+            <Who />
             <div class="summary__actions">
               <button type="button" class="button" onClick={() => print()}>
                 <Printer size={16} aria-hidden="true" />
@@ -119,14 +120,37 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
             </section>
 
             <p class="summary__made">
-              From Casebook ({`${location.origin}${BASE}${path}`}), on {today()}. An educational simulation, not clinical
-              guidance: check the current BNF, the SmPC and your local policy before you prescribe.
+              From Casebook ({`${location.origin}${BASE}${path}`}). An educational simulation, not clinical guidance: check the
+              current BNF, the SmPC and your local policy before you prescribe.
             </p>
           </>
         )}
       </main>
       <Footer />
     </div>
+  );
+}
+
+/** Whose summary it is, for a portfolio: typed here, or written on the line once printed. Never stored. */
+function Who() {
+  const [name, setName] = useState('');
+  const id = useId();
+  return (
+    <p class="summary__who">
+      <label for={id}>Name</label>
+      <input
+        id={id}
+        class="summary__name"
+        type="text"
+        autocomplete="name"
+        value={name}
+        onInput={(e) => setName(e.currentTarget.value)}
+      />
+      <span class="summary__printed-name" aria-hidden="true">
+        {name || ' '}
+      </span>
+      <span class="summary__date">Date: {today()}</span>
+    </p>
   );
 }
 
