@@ -366,6 +366,29 @@ test('the prescription pad: its own scene, every option in view, signed then iss
   await expect(meds.getByRole('listitem').first()).not.toContainText('Changed');
 });
 
+test('unrolling a past scene keeps the line clicked where it was', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  await page.keyboard.press('1'); // press the button
+  await page.keyboard.press('2'); // read the instructions after all
+  const first = page.getByRole('button', { name: /You chose: Press the big button again/ });
+  await first.scrollIntoViewIfNeeded(); // as a click would, before measuring
+  const before = (await first.boundingBox())!.y;
+  await first.click();
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#step-1')).toBeVisible();
+  expect(Math.abs((await first.boundingBox())!.y - before)).toBeLessThan(2);
+  await first.click();
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  expect(Math.abs((await first.boundingBox())!.y - before)).toBeLessThan(2);
+
+  const all = page.getByRole('button', { name: 'Unroll the story so far' });
+  await all.scrollIntoViewIfNeeded();
+  const at = (await all.boundingBox())!.y;
+  await all.click();
+  expect(Math.abs((await page.getByRole('button', { name: 'Roll up the story so far' }).boundingBox())!.y - at)).toBeLessThan(2);
+});
+
 test('in a short frame, a quiet marker says there is more below, and goes at the bottom', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 420 });
   await open(page);

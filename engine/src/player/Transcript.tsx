@@ -5,7 +5,7 @@
  */
 import { ChevronUp, ChevronsDownUp, ChevronsUpDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type Ref } from 'preact';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
@@ -93,13 +93,28 @@ function Receipt({
 }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const all = past.every((_, i) => open.has(i));
-  const toggle = (i: number) =>
+  // A scene unrolls upwards, above its line: the page scrolls with it, so the button pressed stays under the pointer.
+  const anchor = useRef<{ el: Element; top: number } | null>(null);
+  const hold = (e: Event) => {
+    const el = e.currentTarget as Element;
+    anchor.current = { el, top: el.getBoundingClientRect().top };
+  };
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    anchor.current = null;
+    if (!a) return;
+    const moved = a.el.getBoundingClientRect().top - a.top;
+    if (moved) (a.el.closest('.player__scroll') ?? document.scrollingElement)?.scrollBy(0, moved);
+  }, [open]);
+  const toggle = (i: number, e: Event) => {
+    hold(e);
     setOpen((s) => {
       const next = new Set(s);
       if (next.has(i)) next.delete(i);
       else next.add(i);
       return next;
     });
+  };
 
   return (
     <div class="receipt">
@@ -117,7 +132,7 @@ function Receipt({
                 class="receipt__toggle"
                 aria-expanded={open.has(i)}
                 aria-controls={`step-${i + 1}`}
-                onClick={() => toggle(i)}
+                onClick={(e) => toggle(i, e)}
               >
                 <span class="receipt__no" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
@@ -151,7 +166,10 @@ function Receipt({
         class="receipt__all"
         aria-expanded={all}
         title={all ? 'Roll up the story so far' : 'Unroll the story so far'}
-        onClick={() => setOpen(all ? new Set() : new Set(past.map((_, i) => i)))}
+        onClick={(e) => {
+          hold(e);
+          setOpen(all ? new Set() : new Set(past.map((_, i) => i)));
+        }}
       >
         {all ? <ChevronsDownUp size={16} aria-hidden="true" /> : <ChevronsUpDown size={16} aria-hidden="true" />}
         <span class="visually-hidden">{all ? 'Roll up the story so far' : 'Unroll the story so far'}</span>
