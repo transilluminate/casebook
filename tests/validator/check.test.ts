@@ -118,6 +118,17 @@ describe('pnpm check', () => {
     expect(u.check().errors[0]!.message).toContain('"keep" means no change');
   });
 
+  it('needs an expert’s dose to be one the learner can give', () => {
+    const s = sandbox();
+    s.edit('content/_examples/case/case.yaml', 'dose: 1 g up to four times a day', 'dose: 1 g four times a day');
+    const [p] = s.check().errors;
+    expect(p).toMatchObject({ code: 'unreachable-dose', file: 'content/_examples/case/case.yaml' });
+    expect(p!.fix).toContain('"1 g up to four times a day"');
+    const t = sandbox();
+    t.edit('content/_examples/case/case.yaml', 'do: start\n    dose:', 'do: stop\n    dose:');
+    expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
+  });
+
   it('keeps every case to the same stage names, shown in their shared order', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# stage: History', '# stage: Assessment');

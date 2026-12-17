@@ -36,4 +36,5 @@ plan:                    # what an expert would do with each medicine; `# compar
     why: With ramipril, an anti-inflammatory strains the kidneys. Paracetamol first.
   - drug: Paracetamol
     do: start
+    dose: 1 g up to four times a day   # optional: as the pad or a # start: tag writes it; "Same" then needs the dose too
     why: Simple pain relief, and safe alongside her other medicines.

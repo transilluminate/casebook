@@ -52,6 +52,7 @@ describe('build gate', () => {
     expect(file.plan[0]).toEqual({
       drug: 'Descaler tablets',
       do: [],
+      dose: null,
       why: 'Estates descale it on their visit. Nobody else needs to.',
     });
     expect(file.medicines.map((m: { drug: string }) => m.drug)).toEqual([

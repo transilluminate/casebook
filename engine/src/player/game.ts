@@ -4,7 +4,7 @@
  */
 import { Story } from 'inkjs';
 import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
-import { doseText, missing, outcomeOf, type Written } from './prescription.ts';
+import { doseText, missing, outcomeOf, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
@@ -351,10 +351,14 @@ export interface Comparison {
   you: MedicineRow['actions'];
   /** What an expert did; empty means no change (or, for a medicine not on the record, not started). */
   expert: MedicineAction[];
+  /** The expert's dose, if the plan gives one. */
+  expertDose: string | null;
   why: string | null;
   onRecord: boolean;
-  /** The same actions, in the same order. Doses are the author's to discuss in `why`. */
+  /** The same actions, in the same order, and the same dose if the plan gives one. */
   same: boolean;
+  /** The same actions, but a different dose from the plan's. */
+  otherDose: boolean;
 }
 
 /** Every medicine on the chart or in the plan, the GP record's first. */
@@ -364,17 +368,25 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[]): Compari
     const p = planned.get(medicineKey(m.drug));
     planned.delete(medicineKey(m.drug));
     const expert = p?.do ?? [];
+    const expertDose = p?.dose ?? null;
+    const actions = sameActions(m.actions, expert);
+    // The dose the learner left it on: the last one the story gave.
+    const yours = m.actions.findLast((a) => a.dose)?.dose;
+    const otherDose = actions && expertDose !== null && !(yours && sameDose(yours, expertDose));
     return {
       drug: m.drug,
       you: m.actions,
       expert,
+      expertDose,
       why: p?.why ?? null,
       onRecord: m.onRecord,
-      same: sameActions(m.actions, expert),
+      same: actions && !otherDose,
+      otherDose,
     };
   });
   for (const p of planned.values()) {
-    rows.push({ drug: p.drug, you: [], expert: p.do, why: p.why, onRecord: false, same: p.do.length === 0 });
+    const same = p.do.length === 0;
+    rows.push({ drug: p.drug, you: [], expert: p.do, expertDose: p.dose, why: p.why, onRecord: false, same, otherDose: false });
   }
   return rows;
 }

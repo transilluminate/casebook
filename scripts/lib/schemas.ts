@@ -70,12 +70,19 @@ export const planItemSchema = z
         .pipe(z.array(z.enum(PLAN_ACTIONS, { error: `write what an expert does as one or more of: ${PLAN_ACTIONS.join(', ')}` })))
         .refine((a) => !a.includes('keep') || a.length === 1, '"keep" means no change, so it goes on its own'),
     ),
+    /** The dose an expert would give, written as the learner would write it, e.g. "1 g up to four times a day". */
+    dose: z.string().min(1).optional(),
     /** Why, in a sentence: shown under the expert's choice. */
     why: z.string().min(1).optional(),
+  })
+  .refine((p) => !p.dose || p.do.some((a) => a === 'start' || a === 'restart' || a === 'change'), {
+    message: 'a dose goes with start, restart or change',
+    path: ['dose'],
   })
   .transform((p) => ({
     drug: p.drug,
     do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep'> => a !== 'keep'),
+    dose: p.dose ?? null,
     why: p.why ?? null,
   }));
 

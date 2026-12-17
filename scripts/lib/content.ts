@@ -37,6 +37,7 @@ import { parseYaml, splitFrontmatter } from './yaml.ts';
 import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription } from './prescriptions.ts';
+import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import type { Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
@@ -624,6 +625,37 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line: line === -1 ? undefined : line + 1,
           message: `the plan says to ${p.do[0] ?? 'keep'} "${p.drug}", which is not on the medicines list`,
           fix: `use one of: ${[...new Set([...onRecord, ...startedWithDose, ...onPads])].join(', ')}; or, for a new medicine, begin with "do: start"`,
+          example: `${EXAMPLES.case}case.yaml`,
+        });
+      }
+      // An expert's dose must be one the learner can reach, from a pad or the story, or "Same" can never be earned.
+      const storyDoses = collectTags(ink.json).flatMap((t) => {
+        const parsed = parseTag(t.text);
+        if (!parsed.ok || (parsed.tag.name !== 'start' && parsed.tag.name !== 'change') || !parsed.tag.arg) return [];
+        const m = parseMedicineArg(parsed.tag.arg);
+        return m.dose ? [{ drug: m.drug, dose: m.dose }] : [];
+      });
+      for (const p of meta.plan) {
+        if (p.dose === null) continue;
+        const reachable = [
+          ...[...c.prescriptions.values()].flatMap(({ prescription }) =>
+            optionsFor(prescription, 'drug', undefined).some((d) => medicineKey(d) === medicineKey(p.drug))
+              ? writableDoses(prescription, p.drug)
+              : [],
+          ),
+          ...storyDoses.filter((s) => medicineKey(s.drug) === medicineKey(p.drug)).map((s) => s.dose),
+        ];
+        if (reachable.some((d) => sameDose(d, p.dose!))) continue;
+        const line = source.findIndex((l, i) => i > planAt && /^\s*dose:/.test(l) && l.includes(p.dose!));
+        const some = [...new Set(reachable)].slice(0, 6);
+        problems.error({
+          code: 'unreachable-dose',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: `the plan's dose for "${p.drug}", "${p.dose}", is not one the learner can give, so they can never match it`,
+          fix: some.length
+            ? `write it as the pad or story writes it, e.g. ${some.map((d) => `"${d}"`).join(', ')}`
+            : `put ${p.drug} on a pad, or give its dose in the story with "# start: ${p.drug}, <dose>"; or leave dose: out and discuss doses in why:`,
           example: `${EXAMPLES.case}case.yaml`,
         });
       }

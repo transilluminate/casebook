@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Prescription } from '../../engine/src/manifest.ts';
 import { Game, deriveRail } from '../../engine/src/player/game.ts';
-import { doseText, missing, optionsFor, outcomeOf } from '../../engine/src/player/prescription.ts';
+import { doseText, missing, optionsFor, outcomeOf, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
 const PAD: Prescription = {
@@ -39,6 +39,12 @@ describe('the prescription pad', () => {
 
   it('writes the dose as it reads', () => {
     expect(doseText(PAD, { drug: 'Apixaban', dose: '2.5 mg', frequency: 'twice a day' })).toBe('2.5 mg twice a day');
+  });
+
+  it('lists every dose it can write for a medicine, so an expert’s dose can be checked against them', () => {
+    expect(writableDoses(PAD, 'Warfarin')).toEqual(['as per INR once a day', 'as per INR twice a day']);
+    expect(writableDoses(PAD, 'Apixaban')).toHaveLength(4);
+    expect(sameDose(' 2.5 MG  twice a day', '2.5 mg twice a day')).toBe(true);
   });
 });
 

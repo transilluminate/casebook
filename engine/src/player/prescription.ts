@@ -30,3 +30,18 @@ export function doseText(p: Prescription, w: Written): string {
     .filter(Boolean)
     .join(' ');
 }
+
+/** Every dose the pad can write for a medicine, as `doseText` writes it: what an expert's dose is checked against. */
+export function writableDoses(p: Prescription, drug: string): string[] {
+  let out: Written[] = [{ drug }];
+  for (const f of p.fields) {
+    if (f.key === 'drug') continue;
+    const options = optionsFor(p, f.key, drug);
+    out = out.flatMap((w) => options.map((o) => ({ ...w, [f.key]: o })));
+  }
+  return out.map((w) => doseText(p, w));
+}
+
+/** Doses match whatever the spacing or capitals: "1 g" is "1 G". */
+export const sameDose = (a: string, b: string) =>
+  a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();

@@ -45,7 +45,7 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
               <span>{r.drug}</span>
               <span class="compare__mark">
                 {r.same && <Check size={14} aria-hidden="true" />}
-                {r.same ? 'Same' : 'Different'}
+                {r.same ? 'Same' : r.otherDose ? 'Different dose' : 'Different'}
               </span>
             </p>
             <dl class="compare__sides">
@@ -53,10 +53,7 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
               <dd>{said(r.you, r.onRecord)}</dd>
               <dt>Expert</dt>
               <dd>
-                {said(
-                  r.expert.map((kind) => ({ kind })),
-                  r.onRecord,
-                )}
+                {said(expertActions(r.expert, r.expertDose), r.onRecord)}
                 {r.why && <span class="compare__why">{r.why}</span>}
               </dd>
             </dl>
@@ -66,6 +63,12 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
       {untouched.length > 0 && <p class="compare__untouched">Left as they were, as an expert would: {list(untouched)}.</p>}
     </section>
   );
+}
+
+/** The expert's dose goes with their last start, restart or change: "Held, then restarted, 5 mg". */
+function expertActions(kinds: MedicineAction[], dose: string | null) {
+  const at = kinds.findLastIndex((k) => k === 'start' || k === 'restart' || k === 'change');
+  return kinds.map((kind, i) => ({ kind, dose: i === at ? dose : null }));
 }
 
 /** ['a', 'b', 'c'] → "a, b and c". */

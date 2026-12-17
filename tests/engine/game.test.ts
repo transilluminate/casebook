@@ -214,8 +214,8 @@ describe('the debrief comparison', () => {
       snapshot: '',
     }));
   const plan = [
-    { drug: 'Ramipril', do: ['hold', 'restart'] as MedicineAction[], why: 'Sick day rules.' },
-    { drug: 'Paracetamol', do: ['start'] as MedicineAction[], why: null },
+    { drug: 'Ramipril', do: ['hold', 'restart'] as MedicineAction[], dose: null, why: 'Sick day rules.' },
+    { drug: 'Paracetamol', do: ['start'] as MedicineAction[], dose: null, why: null },
   ];
 
   it('records what the story did to each medicine, in order, with doses', () => {
@@ -241,6 +241,15 @@ describe('the debrief comparison', () => {
     ]);
     const untouched = deriveRail(passages([]), record).medicines;
     expect(compareWithPlan(untouched, plan).map((r) => r.same)).toEqual([true, false, false]);
+  });
+
+  it('needs the dose too when the plan gives one, whatever its spacing or capitals', () => {
+    const dosed = [{ drug: 'Apixaban', do: ['change'] as MedicineAction[], dose: '2.5 mg twice a day', why: null }];
+    const row = (arg: string) => compareWithPlan(deriveRail(passages([`change: apixaban, ${arg}`]), record).medicines, dosed)[0]!;
+    expect(row('2.5 MG  twice a day')).toMatchObject({ same: true, otherDose: false });
+    expect(row('10 mg twice a day')).toMatchObject({ same: false, otherDose: true, expertDose: '2.5 mg twice a day' });
+    const stopped = compareWithPlan(deriveRail(passages(['stop: apixaban']), record).medicines, dosed)[0]!;
+    expect(stopped).toMatchObject({ same: false, otherDose: false });
   });
 });
 

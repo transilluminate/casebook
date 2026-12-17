@@ -87,6 +87,8 @@ export interface PlanItem {
   drug: string;
   /** In order. Empty: leave it as it is. */
   do: MedicineAction[];
+  /** The dose an expert would give, as the learner would write it; null leaves doses to `why`. */
+  dose: string | null;
   why: string | null;
 }
 
