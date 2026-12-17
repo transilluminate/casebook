@@ -1063,8 +1063,8 @@ button.predict__option:hover {
   min-height: 2.75rem;
   min-width: 2.75rem;
   justify-content: center;
-  margin-left: calc(-1 * var(--space-2));
   color: var(--ink-muted);
+  border-color: var(--rule-strong);
 }
 .rx__waiting-step {
   visibility: hidden;
