@@ -23,14 +23,14 @@ describe('pnpm check', () => {
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 55 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 60 });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 43 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 48 });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -134,11 +134,23 @@ describe('pnpm check', () => {
 
   it('ties a prescription pad’s outcomes to choices tagged # rx, both ways', () => {
     const s = sandbox();
-    s.edit(`${DEMO}/case.ink`, '* [Sign it # rx: foam] -> foam', '* [Sign it # rx: foamy] -> foam');
+    s.edit(`${DEMO}/case.ink`, '* [Issue it # rx: foam] -> foam', '* [Issue it # rx: foamy] -> foam');
     expect(s.check().errors.map((p) => [p.code, p.message])).toEqual([
       ['rx-choice', 'prescription "descale" can lead to "foam", but no choice is tagged # rx: foam'],
       ['rx-choice', '# rx: foamy is not an outcome of any prescription pad this case shows'],
     ]);
+  });
+
+  it('keeps other choices out of a prescription pad’s scene', () => {
+    const s = sandbox();
+    s.edit(
+      `${DEMO}/case.ink`,
+      '* [Issue it # rx: foam] -> foam',
+      '* [Issue it # rx: foam] -> foam\n* [Ask Estates after all] -> estates',
+    );
+    const errors = s.check().errors;
+    expect(errors.map((p) => p.code)).toEqual(['pad-alone']);
+    expect(s.read(`${DEMO}/case.ink`).split('\n')[errors[0]!.line! - 1]).toBe('* [Ask Estates after all] -> estates');
   });
 
   it('checks a prescription pad exists, and that its YAML holds together', () => {

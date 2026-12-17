@@ -1053,7 +1053,7 @@ button.predict__option:hover {
   padding-top: var(--space-3);
   border-top: 1px solid var(--rule);
 }
-/* The button and the signature that replaces it are the same height, so signing moves nothing. */
+/* The buttons and the signature that replaces them are the same height, so signing moves nothing. */
 .rx__sign .button,
 .rx__signed {
   min-height: 2.75rem;
@@ -1075,7 +1075,7 @@ button.predict__option:hover {
 }
 .signature--drawing path {
   stroke-dasharray: 1;
-  animation: sign 550ms ease-out both;
+  animation: sign 700ms ease-out both;
 }
 @keyframes sign {
   from {

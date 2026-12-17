@@ -36,13 +36,19 @@ Her GP record lists her medicines. # medicines
 “His GP is impossible to get hold of. The receptionist has a waiting list for the waiting list.” # quip
 She mentions, in passing, that the nurse dipped her urine this morning. # report: urine-dip
 And the ibuprofen for her knee is not helping much anyway. You agree she should stop it. # stop: ibuprofen
+# stage: Decision
+Her knee still hurts.
+* [Prescribe something else for her knee] -> knee_pad
+* [Nothing for now] -> refer
+
+=== knee_pad ===
 # stage: Prescribing
 What would you offer instead? # prescribe: knee-pain
-// The pad picks one of the # rx choices when the learner signs; untagged choices stay as ordinary buttons.
-* [Sign it # rx: paracetamol] -> knee_paracetamol
-* [Sign it # rx: nsaid] -> knee_nsaid
-* [Sign it # rx: not-quite] -> knee_not_quite
-* [Nothing for now] -> refer
+// A pad's scene offers only its # rx choices: issuing the pad takes the matching one, and they are never buttons.
+// Any other way on (here, "Nothing for now") is a choice in the scene before.
+* [Issue it # rx: paracetamol] -> knee_paracetamol
+* [Issue it # rx: nsaid] -> knee_nsaid
+* [Issue it # rx: not-quite] -> knee_not_quite
 
 === knee_paracetamol ===
 Paracetamol at a full dose first: simple, and safe alongside her ramipril.

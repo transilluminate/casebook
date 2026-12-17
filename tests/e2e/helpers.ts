@@ -31,11 +31,21 @@ export async function open(page: Page, query = '') {
   await expect(page.getByRole('button', { name: /Press the big button/ })).toBeVisible();
 }
 
-/** Fill in the prescription pad in the scene happening now, one option per part, and sign it. */
-export async function prescribe(page: Page, picks: string[]) {
+/** Fill in the prescription pad in the scene happening now, one option per part, then sign and issue it. */
+export async function fillPad(page: Page, picks: string[]) {
   const pad = page.locator('.now form.rx');
   for (const p of picks) await pad.getByRole('radio', { name: p, exact: true }).click();
   await pad.getByRole('button', { name: 'Sign the prescription' }).click();
+  await pad.getByRole('button', { name: 'Issue it' }).click();
+}
+
+/** From the demo's decision (after reading the instructions): write it up yourself, with these options. */
+export async function prescribe(page: Page, picks: string[]) {
+  await page
+    .locator('.now')
+    .getByRole('button', { name: /Write it up yourself/ })
+    .click();
+  await fillPad(page, picks);
 }
 
 /** The demo's vinegar route: descale it yourself, with the vinegar on its allergy list. */

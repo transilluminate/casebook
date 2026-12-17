@@ -9,7 +9,7 @@ interface Shot {
   name: string;
   path: string;
   keys?: string[];
-  /** A prescription to sign after the keys, one option per part. */
+  /** After the keys, at the decision: write it up yourself, with one option per part, signed and issued. */
   rx?: string[];
   /** Done after the keys, e.g. opening a dialog. Dialogs are shot as the viewport, not unrolled. */
   then?: (page: Page) => Promise<unknown>;
@@ -61,10 +61,20 @@ const SHOTS: Shot[] = [
   {
     name: 'prescription',
     path: CASE,
-    keys: ['2'],
+    keys: ['2', '2'],
     then: async (p) => {
       await p.locator('.now form.rx').getByRole('radio', { name: 'Descaler tablets', exact: true }).click();
       await p.locator('.now form.rx').getByRole('radio', { name: '1 tablet', exact: true }).click();
+    },
+  },
+  {
+    name: 'prescription-signed',
+    path: CASE,
+    keys: ['2', '2'],
+    then: async (p) => {
+      const pad = p.locator('.now form.rx');
+      for (const o of ['Descaler tablets', '1 tablet', 'once']) await pad.getByRole('radio', { name: o, exact: true }).click();
+      await pad.getByRole('button', { name: 'Sign the prescription' }).click();
     },
   },
   { name: 'visual-pathway', path: CASE, keys: ['1'] },

@@ -554,7 +554,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             code: 'rx-choice',
             file: inkFile,
             message: `prescription "${name}" can lead to "${o.rx}", but no choice is tagged # rx: ${o.rx}`,
-            fix: `after the pad, add a choice: * [Sign it # rx: ${o.rx}] -> <knot>`,
+            fix: `after the pad, add a choice: * [Issue it # rx: ${o.rx}] -> <knot>`,
             example: EXAMPLES.prescription,
           });
         }
@@ -570,6 +570,35 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         fix: `use one of: ${[...outcomes].join(', ') || '(no pads shown)'}; or add it under outcomes: in the pad's YAML`,
         example: EXAMPLES.prescription,
       });
+    }
+    // A pad's scene offers only its # rx choices: a button beside the pad would race it (sign, or click away?).
+    {
+      let pad = false;
+      let others: number[] = [];
+      const flush = () => {
+        if (pad) {
+          for (const line of others) {
+            problems.error({
+              code: 'pad-alone',
+              file: inkFile,
+              line,
+              message: "this choice is a button beside a prescription pad; a pad's scene offers only its # rx choices",
+              fix: "move it to the scene before, beside a choice that leads to the pad, e.g. * [Write a prescription] -> <the pad's knot>",
+              example: `${EXAMPLES.case}case.ink`,
+            });
+          }
+        }
+        pad = false;
+        others = [];
+      };
+      inkSource.split('\n').forEach((text, i) => {
+        const line = text.trim();
+        if (line.startsWith('//')) return;
+        if (/^=+\s*\w/.test(line)) flush();
+        else if (/#\s*prescribe\s*:/.test(line)) pad = true;
+        else if (/^[*+]/.test(line) && !/#\s*rx\s*:/.test(line)) others.push(i + 1);
+      });
+      flush();
     }
     for (const [name, { file }] of c.prescriptions) {
       if (!usedPads.has(name)) {

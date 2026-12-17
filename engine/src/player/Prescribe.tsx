@@ -1,19 +1,19 @@
 /**
  * The prescription pad: an insert like the others (a tab, and a sheet joined to it). The patient's name sits at the
  * top, then one row of options per part of the prescription. Allergies are not repeated here: as in most e-prescribing
- * systems, checking them takes a look elsewhere (the case notes). Signing it takes the story's
- * matching `# rx` choice. Once signed, it stays as written: the choices made stay marked, the rest fade.
+ * systems, checking them takes a look elsewhere (the case notes).
+ *
+ * Writing it takes two steps, as it does on a ward: sign, then issue. Signing writes a quick signature and locks the
+ * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
+ * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { ChevronDown, PenLine } from 'lucide-preact';
+import { ChevronDown, PenLine, Send } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { missing, optionsFor, type Written } from './prescription.ts';
 import { motionReduced } from '../settings.ts';
 
-/** How long the signature takes to write itself: long enough to see, short enough never to wait for. */
-const SIGN_MS = 550;
-
-/** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once. */
+/** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once, quickly. */
 function Signature({ drawing }: { drawing: boolean }) {
   return (
     <svg class={drawing ? 'signature signature--drawing' : 'signature'} viewBox="0 0 120 36" aria-hidden="true">
@@ -29,7 +29,7 @@ interface Props {
   id: string;
   pad: Prescription;
   file: CaseFile;
-  /** What was signed on this pad, once it has been. */
+  /** What was issued from this pad, once it has been. */
   signed: Written | null;
   /** Present only while the pad is in the scene happening now. */
   onSign?: ((values: Written) => boolean) | undefined;
@@ -39,13 +39,21 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
   const [open, setOpen] = useState(true);
   const [values, setValues] = useState<Written>(signed ?? {});
   const [problem, setProblem] = useState('');
-  /** The moment between pressing Sign and the story moving on, while the signature writes itself. */
-  const [signing, setSigning] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  /** Signed but not yet issued: the moment to look it over. `drawing` while the signature writes itself. */
+  const [held, setHeld] = useState<{ drawing: boolean } | null>(null);
+  const issueButton = useRef<HTMLButtonElement>(null);
+  const signButton = useRef<HTMLButtonElement>(null);
+  const moved = useRef(false);
   const sheet = useId();
   const live = Boolean(onSign) && !signed;
   const shown = signed ?? values;
+
+  // The button pressed goes away, so focus follows to the one that takes its place.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    (held ? issueButton : signButton).current?.focus();
+  }, [held]);
 
   const pick = (key: RxField, value: string) => {
     const next: Written = { ...values, [key]: value };
@@ -58,19 +66,23 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
     setValues(next);
     setProblem('');
   };
-  const sign = (e: Event) => {
+  const submit = (e: Event) => {
     e.preventDefault();
+    if (held) {
+      onSign?.(values);
+      return;
+    }
     const gaps = missing(pad, values);
     if (gaps.length) {
       setProblem(`Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`);
       return;
     }
-    if (motionReduced()) {
-      onSign?.(values);
-      return;
-    }
-    setSigning(true);
-    timer.current = setTimeout(() => onSign?.(values), SIGN_MS);
+    moved.current = true;
+    setHeld({ drawing: !motionReduced() });
+  };
+  const tearUp = () => {
+    moved.current = true;
+    setHeld(null);
   };
 
   const patient = file.patient;
@@ -81,7 +93,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
         <span>Prescription: {pad.title}</span>
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
-      <form id={sheet} class="sheet rx" hidden={!open} onSubmit={sign} aria-label={`Prescription: ${pad.title}`}>
+      <form id={sheet} class="sheet rx" hidden={!open} onSubmit={submit} aria-label={`Prescription: ${pad.title}`}>
         {patient && (
           <p class="rx__patient">
             <strong>{patient.name}</strong>
@@ -91,7 +103,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
         {pad.fields.map((f) => {
           const options = optionsFor(pad, f.key, shown.drug);
           return (
-            <fieldset key={f.key} class="rx__field" disabled={!live || signing}>
+            <fieldset key={f.key} class="rx__field" disabled={!live || held !== null}>
               <legend>{RX_LABEL[f.key]}</legend>
               <div class="rx__options">
                 {options.length === 0 ? (
@@ -119,13 +131,27 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
           );
         })}
         <div class="rx__sign">
-          {signed || signing ? (
+          {signed ? (
             <p class="rx__signed">
-              <Signature drawing={signing} />
-              <span>Signed</span>
+              <Signature drawing={false} />
+              <span>Signed and issued</span>
             </p>
+          ) : held && onSign ? (
+            <>
+              <p class="rx__signed">
+                <Signature drawing={held.drawing} />
+                <span>Signed</span>
+              </p>
+              <button type="submit" class="button" ref={issueButton}>
+                <Send size={16} aria-hidden="true" />
+                Issue it
+              </button>
+              <button type="button" class="link-button" onClick={tearUp}>
+                Tear it up
+              </button>
+            </>
           ) : onSign ? (
-            <button type="submit" class="button">
+            <button type="submit" class="button" ref={signButton}>
               <PenLine size={16} aria-hidden="true" />
               Sign the prescription
             </button>

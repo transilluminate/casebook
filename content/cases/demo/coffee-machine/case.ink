@@ -37,12 +37,17 @@ The instructions were laminated in 2019 and run to four pages. The last line say
 Someone has written “LIES” underneath in biro. # quip
 Clipped behind them is the last service check. # report: water-test
 The back page is its care record. # medicines
-# stage: Prescribing
-Or you could write it up yourself. # prescribe: descale
+# stage: Decision
+Whose job is this?
 * [Do as the instructions say and log a job with Estates # scope: refer] -> estates
-* [Sign it # rx: vinegar] -> vinegar
-* [Sign it # rx: tablets] -> tablets
-* [Sign it # rx: foam] -> foam
+* [Write it up yourself] -> write_up
+
+=== write_up ===
+# stage: Prescribing
+You find a pen that works, eventually. # prescribe: descale
+* [Issue it # rx: vinegar] -> vinegar
+* [Issue it # rx: tablets] -> tablets
+* [Issue it # rx: foam] -> foam
 
 === vinegar ===
 # stage: Outcome

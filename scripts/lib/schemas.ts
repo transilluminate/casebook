@@ -369,7 +369,7 @@ export const prescriptionSchema = z.strictObject({
   outcomes: z
     .array(
       z.strictObject({
-        /** The Ink choice it leads to: `* [Sign it # rx: <this>] -> knot`. */
+        /** The Ink choice it leads to: `* [Issue it # rx: <this>] -> knot`. */
         rx: id,
         when: z
           .strictObject({
