@@ -72,3 +72,19 @@ ansong-2025-doxycycline-warfarin:
   title: "Ansong et al. (2025) Drug-drug interaction of warfarin and doxycycline leading to a large rectus sheath hematoma. Cureus 17(3): e81312"
   url: https://doi.org/10.7759/cureus.81312
   last_checked: null
+mhra-dsu-2019-renal:
+  title: "MHRA Drug Safety Update (Oct 2019): Prescribing medicines in renal impairment: using the appropriate estimate of renal function"
+  url: https://www.gov.uk/drug-safety-update/prescribing-medicines-in-renal-impairment-using-the-appropriate-estimate-of-renal-function-to-avoid-the-risk-of-adverse-drug-reactions
+  last_checked: null
+smpc-rivaroxaban:
+  title: "Xarelto (rivaroxaban) 20 mg: Summary of Product Characteristics (emc)"
+  url: https://www.medicines.org.uk/emc/product/2793/smpc
+  last_checked: null
+bnf-rivaroxaban:
+  title: "BNF: Rivaroxaban"
+  url: https://bnf.nice.org.uk/drugs/rivaroxaban/
+  last_checked: null
+bnf-renal-impairment:
+  title: "BNF: Prescribing in renal impairment"
+  url: https://bnf.nice.org.uk/medicines-guidance/prescribing-in-renal-impairment/
+  last_checked: null

@@ -1,0 +1,18 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Mr Whitlow's bloods for his medication review, beside the ones from when rivaroxaban was started.
+kind: results
+title: Bloods
+taken: Last week
+from: practice
+department: Pathology
+was_taken: Two years ago
+sections:
+  Urea and electrolytes:
+    sodium: 139
+    potassium: { value: 4.6, was: 4.3 }
+    urea: { value: 7.2, was: 6.0 }
+    creatinine: { value: 105, was: 92 }
+    egfr: { value: 56, was: 66 }
+  Full blood count:
+    hb: { value: 134, was: 141 }
+    platelets: 228
