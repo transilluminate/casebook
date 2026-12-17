@@ -125,3 +125,38 @@ describe('resolveVisual: curves', () => {
     ]);
   });
 });
+
+const loopYaml = (extra: Record<string, unknown> = {}) =>
+  resolveVisual(
+    visualSchema.parse({
+      kind: 'loop',
+      title: 'Thermostat',
+      nodes: { water: 'Water', sensor: 'Sensor', heater: 'Heater' },
+      links: { 'water -> sensor': 'same', 'sensor -> heater': 'opposite', 'heater -> water': 'same' },
+      steps: { scaled: { caption: 'One', push: { water: 'down' }, block: { Limescale: 'water -> sensor' } } },
+      ...extra,
+    }),
+  );
+
+describe('resolveVisual: loops', () => {
+  it('orders the nodes round the loop, each with the sign of its link out', () => {
+    const { visual, problems } = loopYaml();
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'loop' && visual.nodes.map((n) => [n.id, n.sign])).toEqual([
+      ['water', 'same'],
+      ['sensor', 'opposite'],
+      ['heater', 'same'],
+    ]);
+  });
+
+  it('says when the links do not go round once, or a step blocks a link that is not there', () => {
+    const { problems } = loopYaml({
+      links: { 'water -> sensor': 'same', 'sensor -> heater': 'opposite', 'heater -> sensor': 'same' },
+      steps: { s: { caption: 'One', block: { Limescale: 'water -> heater' } } },
+    });
+    expect(problems.map((p) => p.message)).toEqual([
+      'the links do not go round every node once and back to the start',
+      'step "s" blocks "water -> heater", which is not a link in the loop',
+    ]);
+  });
+});

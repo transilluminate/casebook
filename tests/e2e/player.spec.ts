@@ -446,6 +446,22 @@ test('a curve puts a dot on it the learner can slide, and says where in the band
   await expect(figure.locator('.visual__status')).toContainText('Too cool');
 });
 
+test('a loop follows a nudge round, and a block stops it pushing back', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('1');
+  await page.keyboard.press('1'); // press it again: SERVICE
+  const figure = passage(page, 3).getByRole('figure');
+  await expect(figure.getByText('How the machine keeps its water hot')).toBeVisible();
+  await expect(figure.locator('.visual__verdict')).toHaveText(
+    'Water temperature goes down, but Limescale cuts the link from water temperature to thermostat reading: nothing pushes it back.',
+  );
+  await expectNoAxeViolations(page);
+  await figure.getByRole('button', { name: 'Limescale: on' }).click();
+  await expect(figure.locator('.visual__verdict')).toHaveText(
+    'Water temperature goes down, and the loop pushes it back up: it steadies itself.',
+  );
+});
+
 test('a pathway shows what a blocker does downstream; switching it off brings the chain back', async ({ page }) => {
   await open(page);
   await page.keyboard.press('1'); // press the button: limescale blocks the heater

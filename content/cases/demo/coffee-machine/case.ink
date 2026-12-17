@@ -26,7 +26,7 @@ It has said this since March. # quip
 {presses == 1:
     The machine hums with real conviction, then dispenses a teaspoon of hot water. # obs: Water 71 °C # visual: brew scaled
 - else:
-    You press it with the full authority of a registered professional. An amber light comes on, labelled SERVICE. Nobody has seen it before. # obs: Display SERVICE
+    You press it with the full authority of a registered professional. An amber light comes on, labelled SERVICE. Nobody has seen it before. # obs: Display SERVICE # visual: thermostat scaled
 }
 + {presses < 2} [Press it again, firmly] -> press
 * [Read the laminated instructions after all] -> instructions

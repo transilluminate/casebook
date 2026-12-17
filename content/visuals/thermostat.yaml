@@ -1,0 +1,20 @@
+# Demo visual: non-clinical. A loop: a thermostat keeps the water hot, until scale stops it feeling the water.
+kind: loop
+title: How the machine keeps its water hot
+nodes:
+  water: Water temperature
+  sensor: Thermostat reading
+  heater: Heater power
+links:
+  water -> sensor: same
+  sensor -> heater: opposite
+  heater -> water: same
+steps:
+  working:
+    caption: Cold milk cools the water. The thermostat reads the drop, turns the heater up, and the water warms again.
+    push: { water: down }
+  scaled:
+    caption: Scale coats the thermostat, so it can no longer feel the water. Whatever the water does, the heater carries on as it was.
+    push: { water: down }
+    block: { Limescale: water -> sensor }
+    focus: [sensor]

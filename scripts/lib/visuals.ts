@@ -25,6 +25,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
   }
 
   if (raw.kind === 'curve') return resolveCurve(raw, problems);
+  if (raw.kind === 'loop') return resolveLoop(raw, problems);
 
   if (raw.kind === 'tank') {
     const steps = Object.entries(raw.steps).map(([id, s]) => ({ id, caption: s.caption, in: s.in, out: s.out }));
@@ -157,4 +158,78 @@ function resolveCurve(
     visual: { kind: 'curve', title: raw.title, x: raw.x, y: raw.y, curve: raw.curve, band: raw.band ?? null, steps },
     problems,
   };
+}
+
+function resolveLoop(
+  raw: Extract<VisualYaml, { kind: 'loop' }>,
+  problems: VisualProblem[],
+): { visual: Visual; problems: VisualProblem[] } {
+  const ids = Object.keys(raw.nodes);
+  if (ids.length < 3 || ids.length > 6) {
+    problems.push({
+      message: `a loop has ${ids.length} nodes`,
+      fix: 'use 3 to 6: more than that is hard to follow round',
+      near: 'nodes:',
+    });
+  }
+  const next = new Map<string, { to: string; sign: 'same' | 'opposite' }>();
+  for (const [text, sign] of Object.entries(raw.links)) {
+    const { from, to } = parseEdge(text);
+    for (const n of [from, to]) {
+      if (!raw.nodes[n])
+        problems.push({
+          message: `the link "${text}" names "${n}", which is not a node`,
+          fix: `use one of: ${ids.join(', ')}`,
+          near: text,
+        });
+    }
+    if (next.has(from))
+      problems.push({
+        message: `"${from}" has two links out of it`,
+        fix: 'a loop goes round once: one link out of each node',
+        near: text,
+      });
+    next.set(from, { to, sign });
+  }
+  // Follow the links from the first node: they must visit every node once and come back.
+  const order: string[] = [];
+  for (let at = ids[0]; at !== undefined && !order.includes(at); at = next.get(at)?.to) order.push(at);
+  if (order.length !== ids.length || next.get(order[order.length - 1]!)?.to !== ids[0]) {
+    problems.push({
+      message: 'the links do not go round every node once and back to the start',
+      fix: `link them in a circle in the order you list them: ${ids.map((n, i) => `${n} -> ${ids[(i + 1) % ids.length]}`).join(', ')}`,
+      near: 'links:',
+    });
+  }
+  const nodes = ids.map((n) => ({ id: n, label: raw.nodes[n]!, sign: next.get(n)?.sign ?? ('same' as const) }));
+  const steps = Object.entries(raw.steps).map(([id, s]) => {
+    const pushes = Object.entries(s.push ?? {});
+    if (pushes.length > 1)
+      problems.push({
+        message: `step "${id}" pushes ${pushes.length} nodes`,
+        fix: 'push one node per step, so the change can be followed round',
+        near: `${id}:`,
+      });
+    const blocks = Object.entries(s.block ?? {}).map(([drug, text]) => {
+      const { from, to } = parseEdge(text);
+      if (next.get(from)?.to !== to)
+        problems.push({
+          message: `step "${id}" blocks "${text}", which is not a link in the loop`,
+          fix: 'block one of the links under links:',
+          near: text,
+        });
+      return { drug, from, to };
+    });
+    for (const n of [...pushes.map(([n]) => n), ...(s.focus ?? [])]) {
+      if (!raw.nodes[n])
+        problems.push({
+          message: `step "${id}" names "${n}", which is not a node`,
+          fix: `use one of: ${ids.join(', ')}`,
+          near: n,
+        });
+    }
+    const [push] = pushes;
+    return { id, caption: s.caption, push: push ? { node: push[0], dir: push[1] } : null, blocks, focus: s.focus ?? [] };
+  });
+  return { visual: { kind: 'loop', title: raw.title, nodes, steps }, problems };
 }

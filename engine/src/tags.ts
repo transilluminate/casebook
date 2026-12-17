@@ -95,7 +95,7 @@ export const TAGS = {
     arg: { kind: 'visual' },
     placement: 'line-end',
     description:
-      'Shows a visual building block from content/visuals/ (a pathway, a tank, a curve…) at one of its steps. Showing it again at a later step moves the story on.',
+      'Shows a visual building block from content/visuals/ (a pathway, a tank, a curve, a loop…) at one of its steps. Showing it again at a later step moves the story on.',
     example: 'Warfarin works upstream. # visual: coag-cascade warfarin',
   },
   medicines: {

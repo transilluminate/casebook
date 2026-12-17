@@ -142,7 +142,22 @@ export interface CurveStep {
   shift: Record<string, number>;
 }
 
+export interface LoopStep {
+  id: string;
+  caption: string;
+  push: { node: string; dir: 'up' | 'down' } | null;
+  blocks: { drug: string; from: string; to: string }[];
+  focus: string[];
+}
+
 export type Visual =
+  | {
+      kind: 'loop';
+      title: string;
+      /** In order round the loop: each links to the next, and the last to the first. */
+      nodes: { id: string; label: string; sign: 'same' | 'opposite' }[];
+      steps: LoopStep[];
+    }
   | {
       kind: 'curve';
       title: string;

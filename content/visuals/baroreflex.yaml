@@ -1,0 +1,23 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A loop: the baroreflex steadies blood pressure, and what blunts it. Copy it for any feedback loop.
+kind: loop
+title: How the body steadies blood pressure
+nodes:
+  bp: Blood pressure
+  sensors: Stretch sensors in the arteries
+  brain: Brainstem signals to slow down
+  heart: Heart rate and squeeze
+links:
+  bp -> sensors: same
+  sensors -> brain: same
+  brain -> heart: opposite
+  heart -> bp: same
+steps:
+  standing:
+    caption: Standing up, blood pools in the legs and pressure dips. The sensors stretch less, the brainstem eases off, the heart speeds up, and pressure comes back.
+    push: { bp: down }
+  beta-blocker:
+    caption: A beta blocker stops the heart speeding up as much, so a dip on standing corrects more slowly. Ask about dizziness on standing.
+    push: { bp: down }
+    block: { Beta blocker: brain -> heart }
+    focus: [heart]

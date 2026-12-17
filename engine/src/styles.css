@@ -761,6 +761,44 @@ span.player__brand {
   fill: var(--accent-line);
   opacity: 0.55;
 }
+/* Loop: boxes round a circle like a clock; each arc says + or −; a nudge travels round, one box at a time. */
+.loop {
+  max-width: 26rem;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.loop__link path {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.loop__link--blocked path {
+  stroke-dasharray: 4 3;
+  opacity: 0.5;
+}
+.loop__sign circle {
+  fill: var(--paper-sunk);
+  stroke: var(--ink-muted);
+}
+.loop__sign text {
+  fill: var(--ink);
+  font-weight: 700;
+  text-anchor: middle;
+}
+.loop__moved {
+  fill: var(--accent);
+  font-weight: 700;
+  text-anchor: middle;
+  animation: vis-in calc(var(--duration) * 4) ease-out both;
+}
+.visual__verdict {
+  margin-top: var(--space-2) !important;
+  font-weight: 700;
+}
+.loop__key {
+  margin-top: var(--space-2) !important;
+  color: var(--ink-muted);
+}
 /* Curve: the line is the one strong mark; the band, grid and guides stay quiet behind it. */
 .curve__axis {
   fill: none;

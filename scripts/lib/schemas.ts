@@ -356,6 +356,26 @@ export const visualSchema = z.discriminatedUnion('kind', [
     ),
   }),
   z.strictObject({
+    /** A feedback loop: things in a circle, each pushing the next the same way or the opposite way. */
+    kind: z.literal('loop'),
+    title: z.string().min(1),
+    /** Node id → the words in its box, in order round the loop. 3 to 6. */
+    nodes: z.record(id, z.string().min(1)),
+    /** Each arrow round the loop: same (more makes more) or opposite (more makes less). */
+    links: z.record(z.string().regex(EDGE, 'write a link as "from -> to", using node ids'), z.enum(['same', 'opposite'])),
+    steps: z.record(
+      id,
+      z.strictObject({
+        caption: z.string().min(1),
+        /** Something nudges one node, e.g. { bp: up }: the change travels round the loop. */
+        push: z.record(id, z.enum(['up', 'down'])).optional(),
+        /** Drug name → the link it blocks, e.g. Beta blocker: "brain -> heart". The change stops there. */
+        block: z.record(z.string().min(1), z.string().regex(EDGE, 'write a link as "from -> to"')).optional(),
+        focus: z.array(id).optional(),
+      }),
+    ),
+  }),
+  z.strictObject({
     /** A curve: one thing against another, a dot on it the learner can slide, and what a step shifts. */
     kind: z.literal('curve'),
     title: z.string().min(1),
