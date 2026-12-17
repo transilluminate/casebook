@@ -2,10 +2,10 @@
 # Outcome when warfarin was started by the protocol: in range, so the heparin can stop.
 kind: results
 title: Clotting
-taken: Day 6, 06:00
+taken: Day 5, 06:00
 from: hospital
 department: Haematology
-was_taken: Day 5
+was_taken: Day 4
 sections:
   Clotting:
     inr-warfarin: { value: 2.4, was: 2.1 }

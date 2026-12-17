@@ -70,16 +70,16 @@ Which antibiotic? One answer is best.
 
 === warfarin_plan ===
 And his warfarin? Again, one answer is best.
-* [Hold his warfarin until the course finishes, to be safe]
+* [Hold his warfarin until the course finishes, then restart his usual dose]
     ~ plan = "hold"
     -> prescribe
 * [Check his INR in 3 to 5 days, and tell his anticoagulation clinic]
     ~ plan = "check"
     -> prescribe
-* [Nothing extra: his INR is stable, and he has a routine check soon]
+* [Carry on as usual: his INR is stable, and his routine check is soon]
     ~ plan = "none"
     -> prescribe
-* [Halve his warfarin until the course finishes, to be safe]
+* [Halve his warfarin until the course finishes, then back to his usual dose]
     ~ plan = "halve"
     -> prescribe
 
@@ -137,8 +137,8 @@ Clarithromycin made his warfarin build up, so his INR climbed. His warfarin is h
 
 === outcome_low ===
 # timeskip: Two weeks later
-His chest cleared. His INR fell to 1.3 while his warfarin was cut, so for that week he had almost no protection against a new clot. Nothing happened, this time.
-Restarting knocked his INR about for a fortnight, and the clinic had to start again on his dose. # outcome: partial
+His chest cleared. His INR fell to 1.3 while his warfarin was {plan == "hold": stopped|halved}, so for that week he had almost no protection against a new clot. Nothing happened, this time.
+Nobody had told the clinic. Restarting knocked his INR about for a fortnight while they worked his dose out again. # outcome: partial
 -> debrief
 
 === outcome_caught ===
@@ -183,7 +183,7 @@ Amoxicillin: first choice for a chest infection like his. The best answer. # ref
 Clarithromycin and doxycycline: for people who can't take penicillin, or when amoxicillin isn't suitable. Clarithromycin is one of the best-known warfarin interactions: it makes warfarin build up, and the INR can climb fast. Doxycycline can raise it too. In fact the BNF lists an interaction with warfarin for all three, which is why the second question mattered. # ref: bnf-interactions-warfarin # pearl: macrolides-and-warfarin
 And his warfarin:
 Check his INR in a few days and tell the clinic: the best answer. An infection, eating less and many antibiotics can push the INR up, so someone needs to be looking. # pearl: tell-the-clinic
-Holding or halving it "to be safe" swaps a bleeding risk you could have monitored for a clotting risk you can't see.
+Holding or halving it swaps a bleeding risk you could have monitored for a clotting risk you can't see, and leaves the clinic guessing.
 Nothing extra: fine if nothing changes, but something always does when someone is ill. His routine check may be too late to catch it.
 His medicines as you left them, beside an expert's. # compare
 -> END

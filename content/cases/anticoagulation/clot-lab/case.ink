@@ -62,23 +62,26 @@ The phone again.
 She reads them out. # report: apixaban-routine
 # speaker: practice
 “Her INR's completely normal. So is the apixaban even doing anything? Should we increase it?”
-Before you answer: what would actually tell you something useful about her apixaban? # pick: apixaban-checks
-* [Keep her dose; check her kidneys, blood count and missed doses instead]
-    ~ right += 1
-    You suggest those checks. She says she'll let the GP know.
-    -> call_heparin
-* [Increase her apixaban dose, and recheck her INR in a week]
+* [Increase her dose, and recheck her INR in a week]
     ~ raised_apixaban = true
     You suggest a higher dose. She says she'll let the GP know.
-    -> call_heparin
-* [Switch her to warfarin, so her clotting can be monitored]
+    -> apixaban_checks
+* [Switch her to warfarin, and check her INR in a week]
     ~ switched_warfarin = true
     You suggest warfarin. She says she'll let the GP know.
-    -> call_heparin
+    -> apixaban_checks
+* [Keep her dose as it is, and check her kidneys and blood count]
+    ~ right += 1
+    You suggest those checks. She says she'll let the GP know.
+    -> apixaban_checks
 * [Take her details for Kemi to ring back # scope: refer]
     ~ handed += 1
     You take the details.
-    -> call_heparin
+    -> apixaban_checks
+
+=== apixaban_checks ===
+While you write up the call: what would actually tell you something useful about her apixaban? # pick: apixaban-checks
+* [Next call] -> call_heparin
 
 === call_heparin ===
 The phone, a third time.
@@ -86,15 +89,15 @@ The phone, a third time.
 “Hello, district nurse. I'm with Mr Clarke, two weeks after his hip replacement. He's on enoxaparin injections for a few more weeks.”
 # speaker: district-nurse
 “His daughter read online that blood thinners need an INR. Does he need one?”
-* [Check an INR this week, to show the injections are working]
+* [Book an INR this week, and ring back with the result]
     ~ inr_for_heparin = true
     You suggest an INR. The caller books it.
     -> kemi_back
-* [No level needed; check his injection technique and that he knows the signs of bleeding]
+* [No blood test needed; check his injection technique and the signs of bleeding]
     ~ right += 1
     You suggest that. The caller says she'll go through it with him.
     -> kemi_back
-* [Check an anti-Xa level this week, to make sure the dose is right]
+* [Book an anti-Xa level this week, and adjust his dose to it]
     ~ routine_antixa = true
     You suggest an anti-Xa level. The caller says she'll find out where that's done.
     -> kemi_back
@@ -116,7 +119,7 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 {
 - doubled_warfarin:
     Ward 6 rings. Mr Adeyemi's gums have been bleeding. # report: inr-day5
-    Once his old clotting factors ran out, the extra warfarin caught up with him all at once. His warfarin is held and a doctor is reviewing him.
+    Once his old clotting factors ran out, the extra warfarin caught up with him all at once. His enoxaparin is stopped, his warfarin is stopped until his INR is under 5, and a doctor is deciding whether he needs vitamin K. # ref: cks-anticoagulation-oral
 - stopped_heparin:
     Ward 6 rings. Mr Adeyemi's leg is more swollen, and a scan shows the clot has grown.
     For the days the warfarin took to work, nothing was protecting him. He is back on enoxaparin.
@@ -163,29 +166,23 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 === debrief ===
 # stage: Debrief
 Kemi takes the pen and goes back over your three calls with you.
+Mr Adeyemi: most of the clotting factors already in his blood last for days, so warfarin takes days to work fully, though the INR can start to creep up after a day or two. # visual: coag-cascade warfarin
 {
 - doubled_warfarin:
-    Mr Adeyemi: warfarin works upstream and slowly, because most of the clotting factors already in his blood last for days. The INR can start to creep up after a day or two, but the full effect takes several days. After one dose, doubling chased a number that hadn't had time to move. # visual: coag-cascade warfarin
+    Doubling after one dose chased a number that hadn't had time to move.
 - stopped_heparin:
-    Mr Adeyemi: warfarin works upstream and slowly, because most of the clotting factors already in his blood last for days. The INR can start to creep up after a day or two, but the full effect takes several days. Stopping the enoxaparin left him with nothing working in the meantime. # visual: coag-cascade warfarin
+    Stopping the enoxaparin left nothing working in the meantime.
 - else:
-    Mr Adeyemi: warfarin works upstream and slowly, because most of the clotting factors already in his blood last for days. The INR can start to creep up after a day or two, but the full effect takes several days. So one dose barely moved his INR, and the enoxaparin covers the gap. # visual: coag-cascade warfarin
+    So one dose barely moves the INR, and the enoxaparin covers the gap.
 }
 The two overlap for at least five days, and until his INR is 2 or more on two readings, whichever takes longer. # ref: bsh-warfarin-2011 # pearl: warfarin-takes-days
-Mrs Fenwick: apixaban, edoxaban and rivaroxaban block factor Xa directly; dabigatran blocks thrombin. All within hours. # visual: coag-cascade doac
+Mrs Fenwick: apixaban blocks factor Xa directly, within hours. The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. # visual: coag-cascade doac
 {raised_apixaban or switched_warfarin:
-    The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. Changing her treatment to fix a number that doesn't apply put her at risk or made her life harder for no gain. # visual: coag-cascade inr
-- else:
-    The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. What does matter: her kidneys clear part of it, her blood count shows quiet bleeding, and only she knows whether she takes it. # visual: coag-cascade inr
+    Changing her treatment to fix a number that doesn't apply put her at risk, or made her life harder, for no gain.
 }
-For a DOAC: kidneys, blood count and adherence. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
-Mr Clarke: heparin switches on antithrombin, the body's own brake, which mostly mops up factor Xa. # visual: coag-cascade heparin
-{inr_for_heparin or routine_antixa:
-    At usual doses its level isn't checked. The INR doesn't measure it at all, and an anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies.
-- else:
-    At usual doses its level isn't checked. An anti-Xa level is a specialist test for special cases: very low or high body weight, poor kidney function, some pregnancies. Platelet checks after an operation are where the sources differ: the product information advises checking them regularly, and UK haematology guidance says it isn't routinely needed after most operations. Follow your local policy. # ref: smpc-enoxaparin # ref: bsh-hit-2023
-}
-Getting the injections in, and spotting bleeding, matter more. # ref: nice-ng158 # pearl: heparin-no-routine-levels
+What matters for a DOAC: her kidneys, her blood count, and whether she takes it. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
+Mr Clarke: heparin works through antithrombin, the body's own brake. At usual doses its level isn't checked, and the INR doesn't measure it at all. Getting the injections in, and spotting bleeding, matter more. # visual: coag-cascade heparin # ref: nice-ng158 # pearl: heparin-no-routine-levels
+Platelet checks after an operation are where the sources differ: the product information advises checking them regularly, and UK haematology guidance says it isn't routinely needed after most operations. Follow your local policy. # ref: smpc-enoxaparin # ref: bsh-hit-2023
 {handed > 0:
     The calls you passed to Kemi: never the wrong answer when you're unsure. She answered them with exactly the points above, and you'll know them next time. # pearl: referral-is-a-decision
 }

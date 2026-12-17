@@ -31,12 +31,12 @@ Her GP record lists her medicines. # medicines
 
 === ask_tried ===
 # speaker: patient
-“Paracetamol. It barely touched it.”
+“Paracetamol, a couple when it's at its worst. It barely touched it.”
 -> ask
 
 === ask_shop ===
 # speaker: patient
-“Only my little aspirin, from the chemist. My sister takes one for her heart, so I thought I would too.”
+“Only my little aspirin, from the supermarket. My sister takes one for her heart, so I thought I would too.”
 ~ found_aspirin = true
 She has taken it every day for about a year. It isn't on her GP record. # found: Aspirin, 75 mg once a day
 -> ask
@@ -75,7 +75,7 @@ What do you offer for her back? One answer is best.
 * [Co-codamol for a short time, and keep moving]
     ~ choice = "cocodamol"
     -> rx_cocodamol
-* [Paracetamol, taken regularly]
+* [Paracetamol, taken regularly rather than now and then]
     ~ choice = "paracetamol"
     -> rx_paracetamol
 * [Naproxen, with omeprazole to protect her stomach]
@@ -105,7 +105,9 @@ You suggest paracetamol, taken regularly rather than now and then. # start: Para
 === rx_cocodamol ===
 # stage: Prescribing
 You prescribe the lowest strength of co-codamol for up to a week: she has never taken codeine, and she is 78. If it isn't enough and she's coping with it, the strength can go up. # start: Co-codamol, 8/500, one or two tablets up to four times a day, for up to a week
-Codeine bungs most people up, so you add a laxative from the start, and tell her to drink plenty and eat some fibre. # start: Senna, 7.5 to 15 mg at night, while she takes the co-codamol
+It already contains paracetamol, so she stops taking her own while she's on it.
+Codeine bungs most people up, so you add a laxative from the start, and tell her to drink plenty and eat some fibre. # ref: cks-palliative-constipation
+# start: Senna, 7.5 to 15 mg at night, while she takes the co-codamol
 It can make her drowsy, so you tell her to take care getting up at night. Keeping moving will help most.
 -> safety
 
@@ -134,7 +136,7 @@ You ask the duty GP to see her this afternoon, and explain why: she's on apixaba
 
 === outcome_bleed ===
 Mrs Fenwick was admitted on Saturday with black, tarry stools. # report: bloods-later
-A camera test found a bleeding stomach ulcer: the blood she digested is why her urea climbed. She needed a blood transfusion.
+A camera test found a bleeding stomach ulcer: the blood she digested is why her urea climbed. She was short of breath and dizzy when she stood, and needed a blood transfusion.
 {not stopped_aspirin:
     She had been taking her shop aspirin all along, too.
 }
@@ -177,12 +179,15 @@ The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {fou
 The four drug answers, as an examiner would explain them:
 Ibuprofen or naproxen, even with omeprazole: an NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too. # ref: nice-ng59 # pearl: nsaid-plus-anticoagulant
 The sources differ on how firm to be: the apixaban product information asks for care, and the BNF rates the interaction as severe. For her, at 78, on ramipril, with kidneys that are slowing, most prescribers would avoid it. Where you work may have its own guidance. # ref: smpc-apixaban
-Paracetamol on its own: NICE advises against offering it alone for back pain, and it had already barely touched hers. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
-Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Start at the lowest strength in someone older who hasn't had codeine, with a laxative. Not risk-free: drowsiness and constipation, and a fall matters more on an anticoagulant. # ref: nice-ng59
+Paracetamol on its own: NICE advises against offering it alone for back pain{ask_tried:, and it had already barely touched hers|. She'd already tried it, which you'd have found out by asking}. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
+Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Start at the lowest strength in someone older who hasn't had codeine, with a laxative. Not risk-free: drowsiness, constipation and falls, and anyone on an anticoagulant who knocks their head should be considered for a scan. # ref: nice-ng59 # ref: nice-ng232
 {found_aspirin:
     And the aspirin you found: on top of apixaban it adds to her bleeding risk, with no reason to take it. # pearl: ask-about-the-shop
 - else:
     And the aspirin nobody found: she'd been buying it for a year. Always ask about the shop. # pearl: ask-about-the-shop
+}
+{not ask_flags:
+    You didn't check for red flags. At 78 and on apixaban, a heavy lift can crack a thinning spine, and rarely there's a bleed. It was a strain this time; ask every time.
 }
 Her medicines as you left them, beside an expert's. # compare
 -> END

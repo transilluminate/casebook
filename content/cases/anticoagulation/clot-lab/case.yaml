@@ -26,7 +26,7 @@ picks:
         why: The INR was built for warfarin. A normal INR on apixaban means nothing either way.
       - text: Her kidney function
         expert: essential
-        why: Her kidneys clear part of her apixaban. If they slow down, it builds up, and her dose may need to change. Dosing uses creatinine clearance, which needs her weight too.
+        why: Her kidneys clear part of her apixaban. If they slow down, it builds up. Whether she needs a lower dose depends on her kidney function, her age and her weight.
       - text: Her full blood count
         expert: essential
         why: A falling haemoglobin can be the first sign of slow, hidden bleeding.

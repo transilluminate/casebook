@@ -53,9 +53,9 @@ picks:
       - text: For a fever or aches, use paracetamol, not ibuprofen or aspirin
         expert: useful
         why: Both add to bleeding risk on warfarin. Paracetamol is the better choice, though taken regularly for days it can nudge the INR too.
-      - text: Finish the whole course, even once he feels better
+      - text: Take the antibiotic for the 5 days prescribed, then stop if he's better
         expert: useful
-        why: Five days is already short. Stopping early risks the infection coming back.
+        why: NICE advises 5 days for a chest infection like his, then stopping if he's stable. Longer adds side effects and resistance, not benefit.
       - text: Mention to the clinic if he goes off his food for more than a day or two
         expert: useful
         why: Eating less, especially fewer greens, means less vitamin K, which can push the INR up.

@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO8]
 competencies: [RPS-2, RPS-3, RPS-4]
-refs: [bnf-interactions-apixaban, nice-ng59, nice-ng196, smpc-apixaban]
+refs: [bnf-interactions-apixaban, nice-ng59, nice-ng196, smpc-apixaban, nice-ng232, cks-palliative-constipation]
 est_minutes: 12
 speakers:
   patient: Mrs Fenwick
@@ -44,7 +44,7 @@ plan:
   - drug: Senna
     do: start
     dose: 7.5 to 15 mg at night, while she takes the co-codamol
-    why: Codeine constipates. A laxative from the start, with plenty to drink and some fibre.
+    why: Codeine constipates. A stimulant laxative from the start, with plenty to drink and some fibre. Co-codamol contains paracetamol, so she stops her own.
 picks:
   safety-net:
     title: Safety-netting
