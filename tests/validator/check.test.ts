@@ -5,7 +5,7 @@
 import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { codes, sandbox } from './helpers.ts';
+import { FORMULARY, codes, sandbox } from './helpers.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
 
@@ -83,7 +83,7 @@ describe('pnpm check', () => {
     s.edit(
       'content/_examples/case/case.ink',
       '# stop: ibuprofen',
-      '# hold: paracetamol # start: ibuprofen # change: ramipril, 10 mg once a day',
+      '# hold: paracetamol 500mg tablets # start: ibuprofen # change: ramipril, 10 mg once a day',
     );
     expect(s.check().errors).toEqual([]);
   });
@@ -122,10 +122,10 @@ describe('pnpm check', () => {
 
   it('needs an expert’s dose to be one the learner can give', () => {
     const s = sandbox();
-    s.edit('content/_examples/case/case.yaml', 'dose: 1 g up to four times a day', 'dose: 1 g four times a day');
+    s.edit('content/_examples/case/case.yaml', 'dose: two tablets up to four times a day', 'dose: two tablets four times a day');
     const [p] = s.check().errors;
     expect(p).toMatchObject({ code: 'unreachable-dose', file: 'content/_examples/case/case.yaml' });
-    expect(p!.fix).toContain('"1 g up to four times a day"');
+    expect(p!.fix).toContain('"two tablets up to four times a day"');
     const t = sandbox();
     t.edit('content/_examples/case/case.yaml', 'do: start\n    dose:', 'do: stop\n    dose:');
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
@@ -307,6 +307,20 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');
     expect(s.check().warnings).toMatchObject([{ code: 'draft-header', file: 'content/asides/whose-job.md' }]);
+  });
+
+  it('warns when a pad outside the demo names a medicine not as dm+d does, and suggests the nearest', () => {
+    const s = sandbox({ formulary: true });
+    s.write(
+      'content/formulary/dmd.tsv',
+      FORMULARY.replace('01010101\tWashing-up liquid\n', '01010101\tWashing-up liquid concentrate\n'),
+    );
+    const padWarning = () => s.check().warnings.find((w) => w.code === 'pad-not-in-dmd' && w.file.includes('/coffee-machine/'));
+    expect(padWarning()).toBeUndefined(); // the demo is exempt
+    renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
+    const warning = padWarning()!;
+    expect(warning).toMatchObject({ file: 'content/cases/kitchen/coffee-machine/prescriptions/descale.yaml', line: 4 });
+    expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
   });
 
   it('rejects a published pathway that lists a case which is not published', () => {

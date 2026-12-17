@@ -10,7 +10,9 @@
 import { BookOpen, ChevronDown, PenLine, Send, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
+import { search as searchNames } from './formulary.ts';
 import { missing, optionsFor, type Written } from './prescription.ts';
+import { getJson } from '../route.ts';
 import { motionReduced } from '../settings.ts';
 
 /** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once, quickly. */
@@ -33,12 +35,16 @@ interface Props {
   signed: Written | null;
   /** Present only while the pad is in the scene happening now. */
   onSign?: ((values: Written) => boolean) | undefined;
+  /** The medicine is found by searching all of them (file.formulary), not picked from the pad's list. */
+  search?: boolean;
 }
 
-export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
+export function PrescriptionPad({ id, pad, file, signed, onSign, search = false }: Props) {
   const [open, setOpen] = useState(true);
   const [values, setValues] = useState<Written>(signed ?? {});
   const [problem, setProblem] = useState('');
+  /** Searched for, but the case has no path for it: said so, and the rest of the pad waits. */
+  const [offPiste, setOffPiste] = useState<string | null>(null);
   /** Signed but not yet issued: the moment to look it over. `drawing` while the signature writes itself. */
   const [held, setHeld] = useState<{ drawing: boolean } | null>(null);
   const issueButton = useRef<HTMLButtonElement>(null);
@@ -105,6 +111,23 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
           </a>
         </p>
         {pad.fields.map((f) => {
+          if (f.key === 'drug' && search && file.formulary) {
+            return (
+              <MedicineSearch
+                key={f.key}
+                path={file.formulary}
+                chosen={shown.drug}
+                offPiste={offPiste}
+                disabled={!live || held !== null}
+                onChoose={(name) => {
+                  const onPad = optionsFor(pad, 'drug', undefined).includes(name);
+                  setOffPiste(onPad ? null : name);
+                  if (onPad) pick('drug', name);
+                  else setValues({});
+                }}
+              />
+            );
+          }
           const options = optionsFor(pad, f.key, shown.drug);
           return (
             <fieldset key={f.key} class="rx__field" disabled={!live || held !== null}>
@@ -178,6 +201,134 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
           </p>
         </div>
       </form>
+    </div>
+  );
+}
+
+const loaded = new Map<string, Promise<string[]>>();
+/** The names to search, fetched from this site the first time a pad needs them. */
+const namesAt = (path: string) => {
+  if (!loaded.has(path)) loaded.set(path, getJson<string[]>(path));
+  return loaded.get(path)!;
+};
+
+/**
+ * The medicine, searched for among all of them, as on an e-prescribing system: type, then pick from what matches.
+ * A combobox: arrows move through the matches, Enter takes one, Escape closes them. The matches overlay what is below,
+ * so nothing on the pad moves while the learner types.
+ */
+function MedicineSearch({
+  path,
+  chosen,
+  offPiste,
+  disabled,
+  onChoose,
+}: {
+  path: string;
+  chosen: string | undefined;
+  offPiste: string | null;
+  disabled: boolean;
+  onChoose: (name: string) => void;
+}) {
+  const [names, setNames] = useState<string[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState(chosen ?? '');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const input = useId();
+  const list = useId();
+  const hint = useId();
+  useEffect(() => {
+    namesAt(path).then(setNames, () => setFailed(true));
+  }, [path]);
+  const matches = names && query.trim().length >= 2 ? searchNames(names, query) : [];
+  const showing = open && matches.length > 0;
+  const take = (name: string) => {
+    setQuery(name);
+    setOpen(false);
+    onChoose(name);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setOpen(true);
+      if (matches.length) setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length);
+    } else if (e.key === 'Enter' && showing) {
+      e.preventDefault(); // takes the match, rather than signing the pad
+      take(matches[active]!);
+    } else if (e.key === 'Escape' && showing) {
+      e.preventDefault();
+      setOpen(false);
+    }
+  };
+  return (
+    <div class="rx__field rx__search">
+      <label class="rx__label" for={input}>
+        Medicine
+      </label>
+      <div class="rx__combo">
+        <input
+          id={input}
+          class="rx__input"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          spellcheck={false}
+          aria-autocomplete="list"
+          aria-expanded={showing}
+          aria-controls={list}
+          aria-activedescendant={showing ? `${list}-${active}` : undefined}
+          aria-describedby={hint}
+          placeholder={failed ? 'Could not load the medicines' : 'Type a name and strength'}
+          value={query}
+          disabled={disabled || failed}
+          onInput={(e) => {
+            setQuery(e.currentTarget.value);
+            setOpen(true);
+            setActive(0);
+          }}
+          onKeyDown={onKey}
+          onBlur={() => setOpen(false)}
+        />
+        <ul id={list} class="rx__matches" role="listbox" aria-label="Matching medicines" hidden={!showing}>
+          {matches.map((m, i) => (
+            <li
+              key={m}
+              id={`${list}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              class={i === active ? 'rx__match rx__match--active' : 'rx__match'}
+              // Before the input's blur closes the list.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => take(m)}
+            >
+              {m}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {/* One slot, so the message never pushes the pad about. */}
+      <p id={hint} class={offPiste ? 'rx__hint rx__hint--off' : 'rx__hint'} role="status">
+        {offPiste ? (
+          <>
+            There’s no path for {offPiste} in this case. It may be right or wrong: talk it over with your tutor. Choose another to
+            carry on.
+          </>
+        ) : (
+          <>
+            All medicines from the NHS Dictionary of Medicines and Devices (dm+d), under the{' '}
+            <a
+              href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Government Licence
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+            .
+          </>
+        )}
+      </p>
     </div>
   );
 }

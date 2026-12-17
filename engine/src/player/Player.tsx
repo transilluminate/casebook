@@ -14,7 +14,7 @@ import { TIERS, type Tier } from '../tags.ts';
 import { BranchMap } from './BranchMap.tsx';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
-import { Game, REWIND_MODES, deriveRail, type RewindMode } from './game.ts';
+import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type MedicineMode, type RewindMode } from './game.ts';
 import { MEDICINES_SEEN, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
@@ -23,7 +23,8 @@ import { Transcript } from './Transcript.tsx';
 function params() {
   const q = new URLSearchParams(location.search);
   const rewind = REWIND_MODES.find((m) => m === q.get('rewind')) ?? 'end';
-  return { caseId: q.get('case'), tier: q.get('tier'), version: q.get('version'), rewind };
+  const medicines = MEDICINE_MODES.find((m) => m === q.get('medicines')) ?? null;
+  return { caseId: q.get('case'), tier: q.get('tier'), version: q.get('version'), rewind, medicines };
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -38,6 +39,11 @@ function useWide() {
   }, []);
   return wide;
 }
+
+const MEDICINES_LABEL: Record<MedicineMode, string> = { list: 'from a list', search: 'searched' };
+
+/** Some pad in the case can be searched, so the medicines setting means something here. */
+const hasSearch = (file: CaseFile) => file.formulary !== null && Object.values(file.prescriptions).some((p) => p.searchable);
 
 const REWIND_LABEL: Record<RewindMode, string> = {
   end: 'after an ending',
@@ -85,7 +91,16 @@ export function Player({ course, topic }: { course: string; topic: string }) {
 
   if (caseFile && selected) {
     const version = caseFile.versions.find((v) => v.id === p.version) ?? caseFile.versions[0];
-    return <CasePlayer key={caseFile.id} file={caseFile} tier={tier} version={version} rewind={p.rewind} />;
+    return (
+      <CasePlayer
+        key={caseFile.id}
+        file={caseFile}
+        tier={tier}
+        version={version}
+        rewind={p.rewind}
+        medicines={p.medicines ?? defaultMedicines(tier)}
+      />
+    );
   }
 
   return (
@@ -194,11 +209,13 @@ function CasePlayer({
   tier,
   version,
   rewind,
+  medicines,
 }: {
   file: CaseFile;
   tier: Tier;
   version?: { id: string; label: string } | undefined;
   rewind: RewindMode;
+  medicines: MedicineMode;
 }) {
   const settings = useSettings();
   const wide = useWide();
@@ -318,6 +335,7 @@ function CasePlayer({
   const ctx: RenderContext = {
     file,
     settings,
+    medicines,
     guesses,
     onGuess: (id, g) => {
       game.current!.guess(id, g);
@@ -454,13 +472,20 @@ function CasePlayer({
       </Dialog>
       <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
         <SettingsPanel
-          link={{ tier, version: version?.label, rewind: REWIND_LABEL[rewind] }}
+          link={{
+            tier,
+            version: version?.label,
+            rewind: REWIND_LABEL[rewind],
+            medicines: hasSearch(file) ? MEDICINES_LABEL[medicines] : undefined,
+          }}
           embed={{
             page: location.origin + location.pathname,
             caseId: file.id,
             tier,
             version: version?.id,
             rewind,
+            medicines,
+            search: hasSearch(file),
             versions: file.versions,
           }}
         />

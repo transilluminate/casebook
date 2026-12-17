@@ -1,4 +1,6 @@
 /** Reader settings. Each choice applies at once and is remembered on this device where the browser allows. */
+import { defaultMedicines, type MedicineMode } from './game.ts';
+import type { Tier } from '../tags.ts';
 import { ChevronDown, Copy } from 'lucide-preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { updateSettings, useSettings, type Settings } from '../settings.ts';
@@ -55,26 +57,33 @@ export interface LinkSettings {
   /** The version's label, if the case has versions. */
   version: string | undefined;
   rewind: string;
+  /** How pads offer medicines, if any pad here can be searched. */
+  medicines?: string | undefined;
 }
 
 /** What the embed code is built from: this case as it is set up now. */
 export interface EmbedSetup {
   page: string;
   caseId: string;
-  tier: string;
+  tier: Tier;
   version?: string | undefined;
   rewind: string;
+  medicines: MedicineMode;
+  /** Some pad in the case can be searched: the tutor can choose list or search for the code. */
+  search: boolean;
   /** The case's versions, default first; the tutor can pick one for the code. */
   versions: { id: string; label: string }[];
 }
 
 /** The iframe for a case, ready to paste into a Canvas page's HTML editor. The default version needs no parameter. */
-export function embedCode({ page, caseId, tier, version, rewind, versions }: EmbedSetup) {
+export function embedCode({ page, caseId, tier, version, rewind, medicines, search, versions }: EmbedSetup) {
   const query = new URLSearchParams({
     case: caseId,
     tier,
     ...(version && version !== versions[0]?.id ? { version } : {}),
     ...(rewind !== 'end' ? { rewind } : {}),
+    // The tier sets it unless the tutor chose otherwise.
+    ...(search && medicines !== defaultMedicines(tier) ? { medicines } : {}),
   });
   return [
     '<iframe',
@@ -90,7 +99,8 @@ export function embedCode({ page, caseId, tier, version, rewind, versions }: Emb
 function Embed({ setup }: { setup: EmbedSetup }) {
   const [open, setOpen] = useState(false);
   const [version, setVersion] = useState(setup.version ?? setup.versions[0]?.id);
-  const code = embedCode({ ...setup, version });
+  const [medicines, setMedicines] = useState(setup.medicines);
+  const code = embedCode({ ...setup, version, medicines });
   const [copied, setCopied] = useState('');
   const sheet = useId();
   const box = useRef<HTMLTextAreaElement>(null);
@@ -119,6 +129,24 @@ function Embed({ setup }: { setup: EmbedSetup }) {
                 <label key={v.id} class="option">
                   <input type="radio" name="embed-version" checked={version === v.id} onChange={() => setVersion(v.id)} />
                   {v.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {setup.search && (
+          <fieldset class="field">
+            <legend>Medicines on the prescription pad</legend>
+            <div class="field__options">
+              {(
+                [
+                  ['list', 'From the pad’s list'],
+                  ['search', 'Searched from all medicines (harder)'],
+                ] as const
+              ).map(([mode, label]) => (
+                <label key={mode} class="option">
+                  <input type="radio" name="embed-medicines" checked={medicines === mode} onChange={() => setMedicines(mode)} />
+                  {label}
                 </label>
               ))}
             </div>
@@ -187,7 +215,8 @@ export function SettingsPanel({ link, embed }: { link?: LinkSettings; embed?: Em
       {link && (
         <p class="settings__link">
           Set by the link: level {link.tier}
-          {link.version && <>, version {link.version}</>}, rewind {link.rewind}.
+          {link.version && <>, version {link.version}</>}
+          {link.medicines && <>, medicines {link.medicines}</>}, rewind {link.rewind}.
         </p>
       )}
       {embed && <Embed setup={embed} />}

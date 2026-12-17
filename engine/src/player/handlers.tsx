@@ -19,7 +19,7 @@ import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
-import type { MedicineRow, Passage } from './game.ts';
+import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
 import type { Written } from './prescription.ts';
 import { ReportSlip, medicinesReport } from './Report.tsx';
@@ -28,6 +28,8 @@ import { VisualFigure } from './Visual.tsx';
 export interface RenderContext {
   file: CaseFile;
   settings: Settings;
+  /** How pads offer medicines: their own list, or a search of all of them (where the pad allows). */
+  medicines?: MedicineMode;
   /** The drug chart as it stood at the passage being drawn. */
   chart?: () => MedicineRow[];
   /** What was signed on this passage's prescription pad, if anything. */
@@ -116,7 +118,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   },
   compare: { after: (_, { file, chart }) => (chart ? <Compare file={file} chart={chart()} /> : null) },
   prescribe: {
-    after: (id, { file, wrote, onPrescribe }) => {
+    after: (id, { file, wrote, onPrescribe, medicines }) => {
       const pad = file.prescriptions[id];
       if (!pad) return null;
       return (
@@ -126,6 +128,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           file={file}
           signed={wrote?.pad === id ? wrote.values : null}
           onSign={onPrescribe && ((values) => onPrescribe(id, values))}
+          search={medicines === 'search' && pad.searchable && file.formulary !== null}
         />
       );
     },

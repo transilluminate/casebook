@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { caseFile } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
 import { play } from './lib/play.ts';
+import { MEDICINE_MODES } from '../engine/src/player/game.ts';
 import { TIERS, type Tier } from '../engine/src/tags.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -25,12 +26,14 @@ Moves, in order:
   3            take the 3rd choice; it starts a new scene
   rx:a/b/c     write the scene's prescription, one option per part; it starts a new scene too
   pick:1,3     tick options 1 and 3 on the scene's pick list
+  find:words   search all medicines, when a pad is searched (e.g. find:codamol 8/500)
   guess:2      guess option 2 for a report that asks first (guess:look to just look)
-  pick: and guess: happen within a scene, so the scene number stays the same.
+  pick:, find: and guess: happen within a scene, so the scene number stays the same.
 
   --last       show only the latest scene
   --tier       play at another tier (default core)
   --version    play one of the case's versions
+  --medicines  list or search: how pads offer medicines (default: list at foundation, search from core)
 
 Cases: ${playable
   .filter((c) => !c.isExample && c.topic !== 'demo')
@@ -61,5 +64,7 @@ console.log(
     tier: tier as Tier | undefined,
     version: flag('version'),
     last: args.includes('--last'),
+    medicines: MEDICINE_MODES.find((m) => m === flag('medicines')),
+    formulary: content.formulary?.names,
   }),
 );

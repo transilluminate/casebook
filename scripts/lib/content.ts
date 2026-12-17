@@ -2,6 +2,7 @@
  * Loads every case, pathway and supporting file, and checks them.
  * This file is the spec: if a rule is not enforced here, it is not a rule.
  */
+import { loadFormulary, nearest, type Formulary } from './formulary.ts';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { TAGS, isTagName, medicineKey, parseMedicineArg, parseTag, parseVisualArg, type ArgKind } from '../../engine/src/tags.ts';
@@ -89,6 +90,8 @@ export interface Content {
   pearls: Map<string, z.infer<typeof pearlSchema>>;
   refs: z.infer<typeof refsSchema>;
   ranges: RangesYaml;
+  /** The medicines learners can search for on a pad; null until `pnpm dmd` has been run. */
+  formulary: Formulary | null;
   /** Visual building blocks from content/visuals/, by id. */
   visuals: Map<string, { file: string; visual: Visual; subject: string }>;
   pathways: LoadedPathway[];
@@ -164,6 +167,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   // ── Shared files ───────────────────────────────────────────────────────────
   const refs = existsSync(join(root, EXAMPLES.refs)) ? (parseYaml(root, EXAMPLES.refs, refsSchema, problems) ?? {}) : {};
   const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
+  const formulary = loadFormulary(root, problems);
+  const inFormulary = new Set(formulary?.names);
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
     cases: [],
     pathways: [],
@@ -371,6 +376,27 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           message: p.message,
           fix: p.fix,
           example: EXAMPLES.prescription,
+        });
+      }
+      // Searchable when every medicine on it is named as in dm+d: then a learner who searches can find it.
+      const drugs = resolved.prescription.fields.find((f) => f.key === 'drug')?.options;
+      const unknown = Array.isArray(drugs) ? drugs.filter((d) => !inFormulary.has(d)) : [];
+      resolved.prescription.searchable = formulary !== null && Array.isArray(drugs) && unknown.length === 0;
+      if (formulary && unknown.length && topic !== 'demo') {
+        const lines = read(file).split('\n');
+        problems.warn({
+          code: 'pad-not-in-dmd',
+          file,
+          line: lines.findIndex((l) => /^\s*drug:/.test(l)) + 1 || undefined,
+          message: `not named as in dm+d, so this pad stays a list even when learners should search: ${unknown.join(', ')}`,
+          fix: unknown
+            .map((d) => {
+              const near = nearest(d, formulary.names);
+              return near.length
+                ? `for "${d}" use one of: ${near.join(' | ')}`
+                : `"${d}" is not in content/formulary (check scope.yaml)`;
+            })
+            .join('; '),
         });
       }
       c.prescriptions.set(basename(name, '.yaml'), { file, prescription: resolved.prescription });
@@ -1120,7 +1146,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, asides, pearls, refs, ranges, visuals, pathways, aliases: ids.aliases },
+    content: { root, today, cases, asides, pearls, refs, ranges, formulary, visuals, pathways, aliases: ids.aliases },
     problems,
   };
 }

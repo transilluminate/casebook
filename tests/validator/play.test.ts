@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { play } from '../../scripts/lib/play.ts';
-import { sandbox } from './helpers.ts';
+import { FORMULARY, sandbox } from './helpers.ts';
 
 const demo = () => {
   const { content } = checkContent(sandbox().root);
@@ -74,6 +74,26 @@ describe('the text player', () => {
     expect(play(file, ['2', '1'])).toContain('there are 0 choices to take now');
     expect(play(file, ['2', 'guess:look'])).toContain('this guess is required');
     expect(play(file, ['2', 'guess:1'])).toContain('Choices:');
+  });
+
+  it('searches all medicines when the pad is searched, and says there is no path for one off the pad', () => {
+    const s = sandbox({ formulary: true });
+    s.write('content/formulary/dmd.tsv', FORMULARY + '01010101\tBleach\n');
+    const { content } = checkContent(s.root);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'coffee-machine')!,
+    );
+    const search = { medicines: 'search' as const, formulary: content.formulary!.names };
+    const pad = play(file, ['2', '2'], search);
+    expect(pad).toContain('Medicine: search all medicines with find:<words>');
+    expect(pad).not.toContain('e.g. rx:White vinegar'); // searching, the example gives nothing away
+    expect(play(file, ['2', '2', 'find:vinegar'], search)).toContain('[Search: vinegar]\n    White vinegar');
+    expect(play(file, ['2', '2', 'rx:Bleach/a squirt/once'], search)).toContain(
+      "there's no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.",
+    );
+    expect(play(file, ['2', '2', 'rx:White vinegar/one cup/once'], search)).toContain('prescribed White vinegar one cup once');
+    expect(play(file, ['2', '2'], { ...search, medicines: 'list' })).toContain('Medicine: White vinegar | Descaler tablets');
   });
 
   it('plays a version', () => {

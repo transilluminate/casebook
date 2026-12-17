@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
-import { sandbox } from './helpers.ts';
+import { FORMULARY, sandbox } from './helpers.ts';
 
 const build = (root: string, today: string, drafts = false) => buildContent(checkContent(root, { today }).content, { drafts });
 
@@ -79,6 +79,17 @@ describe('build gate', () => {
     const file = JSON.parse(build(s.root, '2027-01-01').files.get('cases/coffee-machine.json')!);
     expect(file.asides['whose-job'].html).not.toContain('UNREVIEWED');
     expect(file.asides['whose-job'].html).toMatch(/^<p>/);
+  });
+
+  it('makes a pad searchable when its medicines are named as in dm+d, and ships the names in scope once', () => {
+    const s = sandbox({ formulary: true });
+    s.write('content/formulary/dmd.tsv', FORMULARY);
+    const { files } = build(s.root, '2027-01-01');
+    const file = JSON.parse(files.get('cases/coffee-machine.json')!);
+    expect(file.prescriptions.descale.searchable).toBe(true);
+    expect(file.formulary).toMatch(/^formulary\/[0-9a-f]{10}\.json$/);
+    // Chapter 1 is in scope; chapter 15.1 (general anaesthesia) is not.
+    expect(JSON.parse(files.get(file.formulary)!)).toEqual(['Descaler tablets', 'Washing-up liquid', 'White vinegar']);
   });
 
   it('adds a gallery of every visual to the drafts preview, never to a deploy', () => {

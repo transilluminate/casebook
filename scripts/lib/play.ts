@@ -12,7 +12,15 @@
 import type { CaseFile, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 import { RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
-import { Game, compareWithPlan, deriveRail, type Passage } from '../../engine/src/player/game.ts';
+import { search } from '../../engine/src/player/formulary.ts';
+import {
+  Game,
+  compareWithPlan,
+  defaultMedicines,
+  deriveRail,
+  type MedicineMode,
+  type Passage,
+} from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { doseText, optionsFor } from '../../engine/src/player/prescription.ts';
@@ -23,6 +31,20 @@ export interface PlayOptions {
   version?: string;
   /** Only the scene happening now, not the whole story so far. */
   last?: boolean;
+  /** How pads offer medicines; as in the browser, the tier decides unless this does. */
+  medicines?: MedicineMode;
+  /** The names a searchable pad searches (content.formulary.names). */
+  formulary?: string[];
+}
+
+/** What one run keeps between moves. */
+interface Session {
+  /** Report id → option guessed, or 'look'. */
+  guesses: Map<string, string>;
+  /** In search mode, the names searchable pads search; otherwise null. */
+  names: string[] | null;
+  /** What find: moves turned up, to print at the end. */
+  found: string[];
 }
 
 const ENDING: Record<string, string> = {
@@ -52,12 +74,14 @@ const indent = (text: string, by = '    ') =>
     .join('\n');
 
 export function play(file: CaseFile, moves: string[], options: PlayOptions = {}): string {
-  const game = new Game(file, { tier: options.tier ?? 'core', version: options.version, rewind: 'off' });
-  const guesses = new Map<string, string>(); // report id → option, or 'look'
+  const tier = options.tier ?? 'core';
+  const game = new Game(file, { tier, version: options.version, rewind: 'off' });
+  const searching = (options.medicines ?? defaultMedicines(tier)) === 'search';
+  const s: Session = { guesses: new Map(), names: searching ? (options.formulary ?? null) : null, found: [] };
   let problem = '';
 
   for (const move of moves) {
-    const done = apply(game, guesses, move);
+    const done = apply(game, s, move);
     if (done !== true) {
       problem = `Could not do "${move}": ${done}. Stopped there.`;
       break;
@@ -69,18 +93,20 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
   game.passages.slice(from).forEach((p, k) => {
     const i = from + k;
     out.push(`── Scene ${i + 1} ──`);
-    out.push(...renderPassage(file, game, p, i, guesses));
+    out.push(...renderPassage(file, game, p, i, s));
     if (p.chose) out.push('', `> You chose: ${p.wrote ? `prescribed ${p.wrote.drug} ${p.wrote.dose}` : p.chose.text}`);
     out.push('');
   });
-  out.push(...whatNext(file, game, guesses));
+  if (s.found.length) out.push(...s.found, '');
+  out.push(...whatNext(file, game, s));
   if (problem) out.push('', problem);
   return out.join('\n');
 }
 
 /** One move; true if it was made, or why not. */
-function apply(game: Game, guesses: Map<string, string>, move: string): true | string {
+function apply(game: Game, s: Session, move: string): true | string {
   const file = game.file;
+  const guesses = s.guesses;
   const now = game.passages[game.passages.length - 1]!;
   if (/^\d+$/.test(move)) {
     const shown = game.visibleChoices[Number(move) - 1];
@@ -92,8 +118,20 @@ function apply(game: Game, guesses: Map<string, string>, move: string): true | s
     const padId = tagArg(now, 'prescribe');
     const pad = padId ? file.prescriptions[padId] : undefined;
     if (!padId || !pad) return 'there is no prescription pad in this scene';
-    const values = rxValues(pad, rest);
+    const names = s.names && pad.searchable ? s.names : null;
+    const values = rxValues(pad, rest, names);
+    if (names && values.drug && !optionsFor(pad, 'drug', undefined).includes(values.drug)) {
+      return names.includes(values.drug)
+        ? `there's no path for ${values.drug} in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on`
+        : `"${values.drug}" is not a medicine name: find:<words> searches for one`;
+    }
     return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
+  }
+  if (kind === 'find') {
+    if (!s.names) return 'find: searches medicines only when pads are searched (--medicines=search)';
+    const hits = search(s.names, rest);
+    s.found.push(`[Search: ${rest}]`, ...(hits.length ? hits.map((h) => `    ${h}`) : ['    Nothing matches.']));
+    return true;
   }
   if (kind === 'pick') {
     const id = game.pickShown;
@@ -128,11 +166,12 @@ const refText = (file: CaseFile, id: string) => (file.refs[id] ? `${file.refs[id
  * "Co-codamol 8/500 tablets/two tablets/…" → one value per part. A "/" can be inside an option, so each part takes as
  * many pieces as make one of its options, and one piece if none do.
  */
-function rxValues(pad: Prescription, text: string): Record<string, string> {
+function rxValues(pad: Prescription, text: string, names: string[] | null): Record<string, string> {
   const pieces = text.split('/');
   const values: Record<string, string> = {};
   for (const f of pad.fields) {
-    const options = optionsFor(pad, f.key, values.drug).map((o) => o.toLowerCase());
+    const candidates = f.key === 'drug' && names ? names : optionsFor(pad, f.key, values.drug);
+    const options = candidates.map((o) => o.toLowerCase());
     let take = 1;
     for (let n = pieces.length; n > 1; n--) {
       if (options.includes(pieces.slice(0, n).join('/').trim().toLowerCase())) {
@@ -141,7 +180,7 @@ function rxValues(pad: Prescription, text: string): Record<string, string> {
       }
     }
     const said = pieces.splice(0, take).join('/').trim();
-    values[f.key] = optionsFor(pad, f.key, values.drug).find((o) => o.toLowerCase() === said.toLowerCase()) ?? said;
+    values[f.key] = candidates.find((o) => o.toLowerCase() === said.toLowerCase()) ?? said;
   }
   return values;
 }
@@ -149,7 +188,8 @@ function rxValues(pad: Prescription, text: string): Record<string, string> {
 const tagArg = (p: Passage, name: string) => p.lines.flatMap((l) => l.tags).find((t) => t.name === name)?.arg;
 const reportsIn = (p: Passage) => p.lines.flatMap((l) => l.tags.filter((t) => t.name === 'report' && t.arg).map((t) => t.arg!));
 
-function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, guesses: Map<string, string>): string[] {
+function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Session): string[] {
+  const guesses = s.guesses;
   const out: string[] = [];
   for (const line of p.lines) {
     const before: string[] = [];
@@ -201,7 +241,7 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, guesse
           break;
         }
         case 'prescribe':
-          after.push(...renderPad(file, arg, p));
+          after.push(...renderPad(file, arg, p, s));
           break;
         case 'pick':
           after.push(...renderPick(file, arg, p));
@@ -331,13 +371,17 @@ function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['med
   return out;
 }
 
-function renderPad(file: CaseFile, id: string, p: Passage): string[] {
+function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[] {
   const pad = file.prescriptions[id];
   if (!pad) return [];
   if (p.wrote?.pad === id)
     return [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
   const out = [`[Prescription pad: ${pad.title}]${file.patient ? ` for ${file.patient.name}` : ''}`];
   for (const f of pad.fields) {
+    if (f.key === 'drug' && s.names && pad.searchable) {
+      out.push(`    ${RX_LABEL[f.key]}: search all medicines with find:<words>, e.g. find:amoxicillin 500`);
+      continue;
+    }
     const options = Array.isArray(f.options)
       ? f.options.join(' | ')
       : Object.entries(f.options)
@@ -365,7 +409,8 @@ function renderPick(file: CaseFile, id: string, p: Passage): string[] {
   return out;
 }
 
-function whatNext(file: CaseFile, game: Game, guesses: Map<string, string>): string[] {
+function whatNext(file: CaseFile, game: Game, s: Session): string[] {
+  const guesses = s.guesses;
   const now = game.passages[game.passages.length - 1]!;
   const waiting = reportsIn(now).filter((r) => file.reports[r]?.predict && !guesses.has(r));
   const out: string[] = [];
@@ -376,7 +421,10 @@ function whatNext(file: CaseFile, game: Game, guesses: Map<string, string>): str
   if (pad && !now.wrote && file.prescriptions[pad]) {
     const fields = file.prescriptions[pad].fields;
     const first = Array.isArray(fields[0]!.options) ? fields[0]!.options[0]! : '';
-    const example = fields.map((f) => (Array.isArray(f.options) ? f.options[0] : f.options[first]?.[0])).join('/');
+    const parts = fields.map((f) => (Array.isArray(f.options) ? f.options[0] : f.options[first]?.[0]));
+    // Searching, the pad's own medicine would give the answer away.
+    if (s.names && file.prescriptions[pad].searchable) parts[0] = '<a medicine find: turned up>';
+    const example = parts.join('/');
     out.push(`Write the prescription: rx:${fields.map((f) => RX_LABEL[f.key].toLowerCase()).join('/')}, e.g. rx:${example}`);
   }
   if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');

@@ -103,6 +103,10 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     });
   }
 
+  // The medicines to search, once, if any case here has a searchable pad.
+  if (content.formulary && [...files.values()].some((f) => f.includes(`"formulary":"${content.formulary!.path}"`)))
+    files.set(content.formulary.path, json(content.formulary.names));
+
   files.set('pathways.json', json(index));
 
   const redirects = Object.entries(content.aliases.pathways).map(([from, to]) => ({
@@ -125,6 +129,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     id: c.id,
     title: meta.title,
     status: meta.status,
+    formulary: null,
     ink: c.ink.json,
     speakers: meta.speakers,
     asides: {},
@@ -175,6 +180,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'prescribe') {
       const pad = c.prescriptions.get(arg);
       if (pad) file.prescriptions[arg] = pad.prescription;
+      if (pad?.prescription.searchable && content.formulary) file.formulary = content.formulary.path;
     }
     if (name === 'pick') {
       const pick = meta.picks[arg];
@@ -218,6 +224,7 @@ export function galleryFile(content: Content): CaseFile | null {
     id: GALLERY_ID,
     title: 'Visual gallery',
     status: 'draft',
+    formulary: null,
     ink: ink.json,
     speakers: {},
     asides: {},

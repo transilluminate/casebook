@@ -328,6 +328,72 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await expect(page.locator('.now').getByText('The same as an expert for 6 of 6.')).toBeVisible();
 });
 
+test('searching for the medicine: matches as you type, and no path for one the case does not cover', async ({ page }) => {
+  // The demo's pad, made searchable, with a stand-in list of medicines: no real case needs to be published for this.
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    file.prescriptions.descale.searchable = true;
+    file.formulary = 'formulary/test.json';
+    await route.fulfill({ json: file });
+  });
+  await page.route('**/formulary/test.json', (route) =>
+    route.fulfill({ json: ['Bleach', 'Descaler tablets', 'Washing-up liquid', 'White vinegar', 'White spirit'] }),
+  );
+  await open(page, '?tier=core'); // core searches by default
+  await page.keyboard.press('2');
+  await page
+    .locator('.now')
+    .getByRole('button', { name: /Write it up yourself/ })
+    .click();
+  const pad = page.locator('.now form.rx');
+  const box = pad.getByRole('combobox', { name: 'Medicine' });
+  await expect(pad.getByRole('radio', { name: 'White vinegar' })).toHaveCount(0); // no list to pick from
+  await expect(pad).toContainText('NHS Dictionary of Medicines and Devices');
+
+  await box.fill('white');
+  const matches = pad.getByRole('listbox', { name: 'Matching medicines' });
+  await expect(matches.getByRole('option')).toHaveText(['White spirit', 'White vinegar']);
+  await expectNoAxeViolations(page);
+  await box.press('ArrowDown');
+  await expect(box).toHaveAttribute('aria-activedescendant', /-1$/);
+  await box.press('Enter');
+  await expect(box).toHaveValue('White vinegar');
+  await expect(matches).toBeHidden();
+  await pad.getByRole('radio', { name: 'one bottle', exact: true }).click();
+
+  await box.fill('bleach');
+  await matches.getByRole('option', { name: 'Bleach' }).click();
+  await expect(pad).toContainText(
+    'There’s no path for Bleach in this case. It may be right or wrong: talk it over with your tutor.',
+  );
+  await expect(pad.getByRole('group', { name: 'Dose' })).toContainText('Choose a medicine first');
+
+  await box.fill('vinegar');
+  await box.press('Enter');
+  await pad.getByRole('radio', { name: 'one bottle', exact: true }).click();
+  await pad.getByRole('radio', { name: 'once', exact: true }).click();
+  await pad.getByRole('button', { name: 'Sign the prescription' }).click();
+  await pad.getByRole('button', { name: 'Issue it' }).click();
+  await expect(page.locator('.now')).toContainText(/vinegar/i);
+});
+
+test('at foundation, or with medicines=list, the pad keeps its own list', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    file.prescriptions.descale.searchable = true;
+    file.formulary = 'formulary/test.json';
+    await route.fulfill({ json: file });
+  });
+  await open(page, '?tier=core&medicines=list');
+  await page.keyboard.press('2');
+  await page
+    .locator('.now')
+    .getByRole('button', { name: /Write it up yourself/ })
+    .click();
+  await expect(page.locator('.now form.rx').getByRole('radio', { name: 'White vinegar' })).toBeVisible();
+  await expect(page.locator('.now form.rx').getByRole('combobox')).toHaveCount(0);
+});
+
 test('the prescription pad: its own scene, every option in view, signed then issued to take the matching branch', async ({
   page,
 }) => {

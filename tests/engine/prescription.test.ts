@@ -17,6 +17,7 @@ const PAD: Prescription = {
     { rx: 'once-daily', when: { frequency: ['once a day'] } },
     { rx: 'other', when: {} },
   ],
+  searchable: false,
 };
 
 describe('the prescription pad', () => {
@@ -70,6 +71,7 @@ function file(): CaseFile {
     id: 'test',
     title: 'Test',
     status: 'draft',
+    formulary: null,
     ink: ink.json,
     speakers: {},
     asides: {},

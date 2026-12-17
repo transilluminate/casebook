@@ -3,17 +3,20 @@
 # drug (required), dose (required), then optionally route, frequency and duration. Each is a list, or a list per drug.
 title: Knee pain
 fields:
-  drug: [Paracetamol, Naproxen, Codeine]
-  dose:                   # a list per drug: the dose options change with the medicine chosen
-    Paracetamol: [500 mg, 1 g]
-    Naproxen: [250 mg, 500 mg]
-    Codeine: [30 mg, 60 mg]
+  # Name each medicine as dm+d does ("Paracetamol 500mg tablets": pnpm check suggests the nearest). From core tier up,
+  # learners then search all medicines rather than pick from this list (?medicines=list keeps the list). Anything
+  # they find that is not here gets "no path for that in this case: talk it over with your tutor".
+  # At foundation they pick from this list, so include plausible wrong answers: a list of only right ones gives it away.
+  drug: [Paracetamol 500mg tablets, Naproxen 250mg tablets, Codeine 30mg tablets]
+  dose: [one tablet, two tablets]       # one list for every medicine; or a list per medicine, e.g.
+  #   dose:
+  #     Paracetamol 500mg tablets: [one tablet, two tablets]
   frequency: [once a day, twice a day, up to four times a day]
 # Outcomes, in order: the first whose when: matches wins, and leads to the choice tagged # rx: <rx>.
 # A when: value can be one option or a list. The last outcome has no when: it catches everything else.
 outcomes:
   - rx: paracetamol
-    when: { drug: Paracetamol, dose: 1 g, frequency: up to four times a day }
+    when: { drug: Paracetamol 500mg tablets, dose: two tablets, frequency: up to four times a day }
   - rx: nsaid
-    when: { drug: Naproxen }
+    when: { drug: Naproxen 250mg tablets }
   - rx: not-quite

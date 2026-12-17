@@ -84,5 +84,6 @@ export function resolvePrescription(raw: PrescriptionYaml): { prescription: Pres
     problems.push({ message: `outcome "${dup}" appears twice`, fix: 'give each outcome its own rx: id', near: `rx: ${dup}` });
   }
 
-  return { prescription: { title: raw.title, fields, outcomes }, problems };
+  // Searchable is decided against the formulary when the case is checked (content.ts).
+  return { prescription: { title: raw.title, fields, outcomes, searchable: false }, problems };
 }

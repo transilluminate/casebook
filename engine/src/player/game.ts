@@ -14,6 +14,12 @@ export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanc
 export const REWIND_MODES = ['end', 'anytime', 'off'] as const;
 export type RewindMode = (typeof REWIND_MODES)[number];
 
+/** How a pad offers medicines: its own short list, or a search of all of them. Set by the URL: `?medicines=search`. */
+export const MEDICINE_MODES = ['list', 'search'] as const;
+export type MedicineMode = (typeof MEDICINE_MODES)[number];
+/** Without a link setting: the list at foundation, the search from core up. */
+export const defaultMedicines = (tier: Tier): MedicineMode => (tier === 'foundation' ? 'list' : 'search');
+
 export interface Line {
   text: string;
   tags: ParsedTag[];

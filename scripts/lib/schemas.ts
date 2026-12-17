@@ -247,6 +247,13 @@ export const asideFrontmatter = z.strictObject({
   refs: z.array(id).default([]),
 });
 
+/** content/formulary/scope.yaml: which dm+d products learners can search for, by the start of their BNF code. */
+const bnfPrefix = z.string().regex(/^\d{2,8}$/, "a BNF code, or the start of one, in quotes: '04' or '0407'");
+export const formularyScopeSchema = z.strictObject({
+  include: z.array(bnfPrefix).min(1),
+  exclude: z.array(bnfPrefix).default([]),
+});
+
 export const pearlSchema = z.strictObject({
   title: z.string().min(1),
   /** The clinical fact. Plain, checkable, referenced. */

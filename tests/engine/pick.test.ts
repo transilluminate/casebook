@@ -68,6 +68,7 @@ function file(): CaseFile {
     id: 'test',
     title: 'Test',
     status: 'draft',
+    formulary: null,
     ink: ink.json,
     speakers: {},
     asides: {},

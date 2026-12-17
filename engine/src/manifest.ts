@@ -29,6 +29,8 @@ export interface CaseFile {
   id: string;
   title: string;
   status: CaseStatus;
+  /** Site path of the medicines a learner can search for (a JSON list of names), if any pad here is searchable. */
+  formulary: string | null;
   /** Compiled Ink JSON. */
   ink: unknown;
   /** Speaker id → display name, from case.yaml. */
@@ -93,6 +95,8 @@ export interface Prescription {
   }[];
   /** First match wins; the last has no conditions, so every prescription leads somewhere. */
   outcomes: { rx: string; when: Partial<Record<RxField, string[]>> }[];
+  /** Every medicine on it is named as in dm+d, so in search mode the learner can find it among all of them. */
+  searchable: boolean;
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */
