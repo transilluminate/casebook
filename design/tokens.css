@@ -11,9 +11,10 @@
   --ink-muted: #5a544b;
   --rule: #d6cdbd;
   --rule-strong: #8a8173;
-  --accent: #1d5c57;
+  --accent: #006f66;
+  --accent-line: #2a8a7e; /* highlights that are not text: borders, strokes, fills; 3:1 is enough */
   --accent-ink: #ffffff;
-  --focus: #1d5c57;
+  --focus: #006f66;
 
   /* Clinical meaning only. */
   --caution: #7a4d00;
@@ -60,6 +61,7 @@
     --rule: #3a3630;
     --rule-strong: #7d7567;
     --accent: #84c7bd;
+    --accent-line: #84c7bd;
     --accent-ink: #0d1f1d;
     --focus: #84c7bd;
     --caution: #e9b45a;
@@ -81,6 +83,7 @@
   --rule: #3a3630;
   --rule-strong: #7d7567;
   --accent: #84c7bd;
+  --accent-line: #84c7bd;
   --accent-ink: #0d1f1d;
   --focus: #84c7bd;
   --caution: #e9b45a;

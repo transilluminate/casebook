@@ -52,6 +52,9 @@ const UI: [string, string][] = [
   ['rule-strong', 'paper-sunk'],
   ['focus', 'paper'],
   ['focus', 'paper-raised'],
+  ['accent-line', 'paper'],
+  ['accent-line', 'paper-raised'],
+  ['accent-line', 'paper-sunk'],
 ];
 
 describe.each([

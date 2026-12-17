@@ -250,8 +250,8 @@ h2 {
   border-radius: 1px;
 }
 .stages__step--done {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-line);
+  border-color: var(--accent-line);
 }
 
 .tools {
@@ -570,7 +570,7 @@ h2 {
   text-decoration: none;
 }
 .ref-chip:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
   text-decoration: underline;
 }
 .ref-chip svg {
@@ -671,7 +671,7 @@ h2 {
   text-anchor: middle;
 }
 .pathway__node--focus rect {
-  stroke: var(--accent);
+  stroke: var(--accent-line);
   stroke-width: 3;
 }
 .pathway__node--faded {
@@ -752,14 +752,14 @@ h2 {
   stroke-dasharray: 5 4;
 }
 .tank__water {
-  fill: var(--accent);
+  fill: var(--accent-line);
   opacity: 0.55;
   transform-box: fill-box;
   transform-origin: bottom;
   transition: transform calc(var(--duration) * 8) ease-in-out;
 }
 .tank__stream {
-  fill: var(--accent);
+  fill: var(--accent-line);
   opacity: 0.55;
 }
 .visual__band {
@@ -824,7 +824,7 @@ h2 {
   cursor: pointer;
 }
 .tab:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
 }
 .tab svg {
   flex: none;
@@ -923,10 +923,10 @@ button.predict__option {
   transition: border-color var(--duration);
 }
 button.predict__option:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
 }
 .predict__option--answer {
-  border: 2px solid var(--accent);
+  border: 2px solid var(--accent-line);
   font-weight: 700;
 }
 .predict__option--answer svg {
@@ -1010,7 +1010,7 @@ button.predict__option:hover {
   cursor: inherit;
 }
 .rx__option:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
 }
 .rx__option:has(input:focus-visible) {
   outline: 2px solid var(--focus);
@@ -1029,8 +1029,8 @@ button.predict__option:hover {
   font-weight: 700;
 }
 .rx__option--chosen {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
   font-weight: 700;
 }
 .rx__option--other {
@@ -1068,7 +1068,7 @@ button.predict__option:hover {
   width: 6rem;
   height: 1.8rem;
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--accent-line);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1288,7 +1288,7 @@ button.predict__option:hover {
   text-decoration: line-through;
 }
 .meds__row--fresh {
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--accent-line);
   padding-left: var(--space-2);
   animation: vis-in calc(var(--duration) * 3) ease-out both;
 }
@@ -1418,7 +1418,7 @@ button.predict__option:hover {
     background-color var(--duration);
 }
 .choice:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-line);
   background: var(--paper-sunk);
 }
 .choice__key {
@@ -1514,7 +1514,7 @@ button.predict__option:hover {
   white-space: nowrap;
 }
 .readings__new th[scope='row'] {
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--accent-line);
   padding-left: var(--space-2);
   color: var(--ink);
 }
