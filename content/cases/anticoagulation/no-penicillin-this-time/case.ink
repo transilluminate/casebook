@@ -35,7 +35,7 @@ He is eating and drinking, and his wife is at home. With clinical judgement, you
 ->->
 
 === crb65 ===
-Work out his CRB-65. One point each for: confusion; breathing 30 or more a minute; low blood pressure (systolic under 90, or diastolic 60 or less); age 65 or over. # ref: nice-ng250 # ref: mdcalc-crb65
+Work out his CRB-65. One point each for: confusion (new disorientation, or an abbreviated mental test score of 8 or less); breathing 30 or more a minute; low blood pressure (systolic under 90, or diastolic 60 or less); age 65 or over. # ref: nice-ng250 # ref: mdcalc-crb65
 * [0] -> crb65_answer
 * [1] -> crb65_answer
 * [2] -> crb65_answer
@@ -129,6 +129,7 @@ You ask the duty GP to see him, and explain why: he needs doxycycline, and you'r
 === debrief ===
 # stage: Debrief
 Sometimes the antibiotic someone needs interacts with their warfarin. You can't avoid it, so you watch for it. # ref: bnf-interactions-warfarin
+It can matter a lot: in one published case, a man's INR passed 8 on doxycycline, with a large bleed into his abdominal wall. # ref: ansong-2025-doxycycline-warfarin
 {
 - plan == "hold":
     You held his warfarin. That swapped a bleeding risk you could have monitored for a clotting risk you couldn't see, and left the clinic guessing.
