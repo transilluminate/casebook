@@ -15,6 +15,11 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 - else:
     A ten-minute slot, already running seven minutes late.
 }
+// Observations, decided case by case:
+// - Seen without asking (how someone looks; a BP review's BP): # obs in the scene, as here.
+// - Only if the learner asks, and it matters: make it a decision. Offer "Check her observations" and put the # obs
+//   in the scene it leads to; skip it, and the case notes stay empty.
+// - Not normally taken, and changes nothing: leave them out. Every number on screen is one more thing to read.
 # obs: HR 72 regular; BP 128/76
 // The bloods report's results join the case notes once the learner opens it. For results the story simply tells
 // ("Ten days later, his eGFR is 62"), use # labs: eGFR 62 mL/min/1.73m²

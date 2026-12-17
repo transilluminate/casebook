@@ -13,8 +13,3 @@ sections:
   Water:
     hardness: { name: Hardness, value: 310, was: 290, unit: ppm, high: 150 }
     limescale: { name: Limescale, value: 2.9, was: 1.2, unit: mm, high: 0.5, dp: 1 }
-    chlorine: { name: Free chlorine, value: 0.2, unit: mg/L, low: 0, high: 0.5, dp: 1 }
-  Machine:
-    temperature: { name: Brew temperature, value: 62, was: 92, unit: °C, low: 90, high: 96 }
-    pressure: { name: Pump pressure, value: 4, was: 9, unit: bar, low: 9, high: 10 }
-    display: { name: Display, value: DESCALE, was: READY, normal: [READY] }

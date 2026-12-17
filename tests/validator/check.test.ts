@@ -72,7 +72,7 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit('content/_examples/case/case.ink', '# stop: ibuprofen', '# stop: ibuprofren');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-medicine', file: 'content/_examples/case/case.ink', line: 39 });
+    expect(p).toMatchObject({ code: 'unknown-medicine', file: 'content/_examples/case/case.ink', line: 44 });
     expect(p!.fix).toContain('Ramipril, Atorvastatin, Ibuprofen, Paracetamol');
   });
 
