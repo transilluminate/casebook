@@ -3,7 +3,7 @@ import { Compiler } from 'inkjs/compiler/Compiler';
 import { CompilerOptions } from 'inkjs/compiler/CompilerOptions';
 import { JsonFileHandler } from 'inkjs/compiler/FileHandler/JsonFileHandler';
 import type { StoryMap } from '../../engine/src/manifest.ts';
-import { parseTag, type Outcome } from '../../engine/src/tags.ts';
+import { STAGES, parseTag, type Outcome } from '../../engine/src/tags.ts';
 
 export interface InkMessage {
   line: number | undefined;
@@ -193,7 +193,9 @@ export function stagesOf(source: string): string[] {
   for (const m of source.matchAll(/#\s*stage\s*:\s*([^#\n]*?)\s*(?=#|\/\/|$)/gm)) {
     if (m[1] && !stages.includes(m[1])) stages.push(m[1]);
   }
-  return stages;
+  // In the one order every case shares, wherever the knots happen to sit in the file.
+  const at = (s: string) => (STAGES as readonly string[]).indexOf(s);
+  return stages.sort((a, b) => at(a) - at(b));
 }
 
 /** Text before the first `#` on a source line (ignoring `//` comments), i.e. what the tag is attached to. */

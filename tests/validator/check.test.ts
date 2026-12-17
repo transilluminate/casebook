@@ -118,6 +118,12 @@ describe('pnpm check', () => {
     expect(u.check().errors[0]!.message).toContain('"keep" means no change');
   });
 
+  it('keeps every case to the same stage names, shown in their shared order', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, '# stage: History', '# stage: Assessment');
+    expect(s.check().errors[0]!.message).toContain('is not one of: History, Decision, Prescribing, Safety-netting');
+  });
+
   it('explains a comma that split an allergy in two', () => {
     const s = sandbox();
     s.edit('content/_examples/case/case.yaml', '[Penicillin (rash)]', '[Penicillin (rash, 2019)]');

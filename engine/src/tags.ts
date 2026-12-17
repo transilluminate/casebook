@@ -10,6 +10,15 @@ export const TIERS = ['foundation', 'core', 'advanced'] as const;
 export type Tier = (typeof TIERS)[number];
 
 export const OUTCOMES = ['good', 'partial', 'harm', 'referred'] as const;
+
+/**
+ * Every case's stages, the same words in the same order, so the progress strip teaches the process. The first four
+ * follow the WHO six steps of good prescribing: History (define the problem), Decision (the aim, and the treatment
+ * that suits this patient), Prescribing (writing it) and Safety-netting (information, warnings and monitoring).
+ * A case uses the stages it needs.
+ */
+export const STAGES = ['History', 'Decision', 'Prescribing', 'Safety-netting', 'Outcome', 'Debrief'] as const;
+export type Stage = (typeof STAGES)[number];
 export type Outcome = (typeof OUTCOMES)[number];
 
 /** What a tag's argument looks like. */
@@ -165,9 +174,10 @@ export const TAGS = {
     example: '# tier: advanced',
   },
   stage: {
-    arg: { kind: 'text' },
+    arg: { kind: 'enum', values: STAGES },
     placement: 'any',
-    description: 'Starts a stage of the case: a heading in the story and a step in the progress strip.',
+    description:
+      'Starts a stage of the case, shown in the progress strip. Stages follow the WHO six steps, always in this order: History, Decision, Prescribing, Safety-netting, then Outcome and Debrief. Use the ones the case needs.',
     example: '# stage: Prescribing',
   },
   quip: {

@@ -11,7 +11,7 @@ VAR role = "nurse"
 VAR careful = 0
 -> start
 === start ===
-# stage: Assess
+# stage: History
 # obs: HR 80; BP 120/80
 # labs: creatinine 90
 You meet the patient. {role == "paramedic": In their kitchen.}
@@ -49,7 +49,7 @@ function file(): CaseFile {
     pearls: {},
     refs: {},
     caseRefs: [],
-    stages: ['Assess'],
+    stages: ['History'],
     map: storyMap(ink.json, SOURCE),
     patient: null,
     reports: {},
@@ -120,7 +120,7 @@ describe('the game model', () => {
     const g = game({ rewind: 'anytime' });
     g.choose(0);
     const rail = deriveRail(g.passages);
-    expect(rail.stage).toBe('Assess');
+    expect(rail.stage).toBe('History');
     expect(rail.obs.map((r) => `${r.name} ${r.value}`)).toEqual(['HR 80', 'BP 120/80']);
     const creatinine = rail.labs[0]!;
     expect(creatinine).toMatchObject({ value: '142', history: ['90'], changedIn: 1 });

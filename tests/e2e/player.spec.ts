@@ -4,7 +4,7 @@ import { expectNoAxeViolations, open, passage } from './helpers.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.stages')).toHaveText(/1 of 3.*Finding out/);
+  await expect(page.locator('.stages')).toHaveText(/1 of 3.*History/);
   await expect(page.getByText('07:58')).toBeVisible();
   await expect(page.locator('.speaker', { hasText: 'A colleague' })).toBeVisible();
 
