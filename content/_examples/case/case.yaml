@@ -18,3 +18,15 @@ patient:                 # shown on reports. Fictional; NHS numbers must be 999 
   age: 68
   sex: F
   nhs: 999 000 0018
+  allergies: [Penicillin (rash)]   # [] for none known. Needed whenever the case lists medicines
+medicines:               # her GP record as the case starts. `# medicines` shows it; start/stop/hold/change tags change it
+  - drug: Ramipril
+    dose: 5 mg once a day
+    for: Blood pressure
+  - drug: Atorvastatin
+    dose: 20 mg at night
+    for: Cholesterol
+  - drug: Ibuprofen
+    dose: 400 mg up to three times a day
+    for: Knee pain
+    note: Bought over the counter, she says

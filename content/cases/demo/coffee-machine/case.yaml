@@ -14,3 +14,14 @@ speakers:
   colleague: A colleague
 patient:
   name: Coffee machine, staff room
+  allergies: [Vinegar (perished its seals in 2023)]
+medicines:
+  - drug: Descaler tablets
+    dose: 1 tablet every month
+    for: Limescale
+    note: Last given in March
+  - drug: Water filter
+    dose: Change every 2 months
+    for: Hard water
+  - drug: Milk system cleaner
+    dose: Daily, after the last cup

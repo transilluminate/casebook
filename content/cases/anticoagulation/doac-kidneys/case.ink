@@ -11,6 +11,7 @@ VAR role = "nurse"
 # stage: Assessment
 # obs: HR 92 irregular; BP 102/60; Temp 37.4
 Derek Hollis is 81. He has atrial fibrillation and takes apixaban to prevent a stroke. # visual: coag-cascade doac
+His GP record lists three medicines. # medicines
 # speaker: daughter
 “He’s had diarrhoea and vomiting since Monday. He’s barely eating or drinking, but he hasn’t missed a single tablet.”
 * [Check his kidney function today] -> bloods
@@ -26,10 +27,12 @@ His kidneys are clearing far less than usual, and apixaban is partly cleared by 
 
 === review ===
 # stage: Outcome
+The GP pauses his ramipril and furosemide until he is eating and drinking again. # hold: ramipril # hold: furosemide
 # timeskip: Ten days later
 # obs: HR 78 irregular; BP 128/74
 # labs: Creatinine 98; eGFR 62
 The GP reviews his apixaban while he recovers, and again once his kidneys have. # visual: renal-clearance matched
+His ramipril and furosemide restart now that he is eating and drinking. # start: ramipril # start: furosemide
 # outcome: referred
 -> debrief
 
@@ -42,6 +45,7 @@ He is admitted with a bleed from his gut. The apixaban had been building up all 
 
 === stop ===
 # stage: Outcome
+He stops the apixaban that evening. # stop: apixaban
 # timeskip: Six weeks later
 He recovers from the bug, but nobody restarts the apixaban. Every step of the chain is running freely again. # visual: coag-cascade chain
 # outcome: partial

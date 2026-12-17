@@ -20,6 +20,7 @@ VAR rapport = 0       // shared state: later knots read it, so consequences arri
 Mrs Hale has come for her own blood pressure review. It has gone well: ramipril is doing its job. # visual: raas ace-inhibitor
 Her bloods are back. # report: bloods
 Her ECG is on file too. # report: ecg
+Her GP record lists her medicines. # medicines
 # speaker: patient
 “Before you go, can you change the dose of my brother’s tablets? He’s in the car.”
 * [Ask what has prompted this]
@@ -34,6 +35,7 @@ Her ECG is on file too. # report: ecg
 # speaker: patient
 “His GP is impossible to get hold of. The receptionist has a waiting list for the waiting list.” # quip
 She mentions, in passing, that the nurse dipped her urine this morning. # report: urine-dip
+And the ibuprofen for her knee is not helping much anyway. You suggest paracetamol instead. # stop: ibuprofen # start: Paracetamol, 1 g up to four times a day
 -> refer
 
 === outside ===

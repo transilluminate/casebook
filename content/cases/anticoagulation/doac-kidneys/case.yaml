@@ -18,3 +18,14 @@ patient:
   age: 81
   sex: M
   nhs: 999 000 0026
+  allergies: []
+medicines:
+  - drug: Apixaban
+    dose: 5 mg twice a day
+    for: Stroke prevention (AF)
+  - drug: Ramipril
+    dose: 5 mg once a day
+    for: Blood pressure
+  - drug: Furosemide
+    dose: 40 mg each morning
+    for: Ankle swelling

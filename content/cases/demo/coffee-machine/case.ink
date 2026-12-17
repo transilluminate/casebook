@@ -36,6 +36,7 @@ It has said this since March. # quip
 The instructions were laminated in 2019 and run to four pages. The last line says: “If DESCALE appears, do not use. Contact Estates.” # why: whose-job
 Someone has written “LIES” underneath in biro. # quip
 Clipped behind them is the last service check. # report: water-test
+The back page is its care record. # medicines
 * [Do as the instructions say and log a job with Estates # scope: refer] -> estates
 * [Descale it yourself with the vinegar from the ward kitchen] -> vinegar
 
@@ -44,8 +45,10 @@ Clipped behind them is the last service check. # report: water-test
 # timeskip: 40 minutes later
 # obs: Display SERVICE; Water 20 °C; Pressure 0 bar
 # labs: Limescale 0.4 mm
+# start: White vinegar, one bottle, neat
 The ward smells faintly of chips. The machine works for one cup, then not at all. Estates are now involved anyway, and would like a word about the vinegar. They swab the drip tray while they are here. # report: drip-tray
 The scale is already on its way back. # visual: limescale neglected
+Vinegar was on its allergy list, as it happens.
 # outcome: partial
 -> debrief
 
@@ -54,6 +57,7 @@ The scale is already on its way back. # visual: limescale neglected
 # timeskip: Three days later
 # obs: Display READY; Water 92 °C; Pressure 9 bar
 # labs: Limescale 0.0 mm
+# start: Service visit, every 6 months by Estates
 A new machine arrives with a note: “Thanks for reporting this through the proper channel.” Below it, in different handwriting: “Please do not use vinegar.” # report: engineer # pearl: proper-channel
 # outcome: referred
 -> debrief
