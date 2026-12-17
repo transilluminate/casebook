@@ -110,18 +110,29 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   );
 }
 
-/** One row of chrome: the brand, then whatever the page adds (stage, tools), then the way out of an iframe. */
-function Bar({ children }: { children?: ComponentChildren }) {
+/**
+ * One row of chrome: the brand, then whatever the page adds (stage, tools), then the way out of an iframe. In a frame,
+ * the case's title takes the brand's place, and the page drops its big heading: the frame is short, and the page
+ * around it (e.g. Canvas) has its own title already.
+ */
+function Bar({ title, children }: { title?: string; children?: ComponentChildren }) {
   return (
     <header class="player__bar">
-      <a class="player__brand" href={BASE}>
-        Casebook
-      </a>
+      {framed && title ? (
+        <span class="player__brand" aria-hidden="true">
+          {title}
+        </span>
+      ) : (
+        <a class="player__brand" href={BASE}>
+          Casebook
+        </a>
+      )}
       {children}
       {framed && (
-        <a class="tool" href={location.href} target="_blank" rel="noopener">
+        <a class="tool tool--out" href={location.href} target="_blank" rel="noopener" title="Full screen">
           <ExternalLink size={16} aria-hidden="true" />
-          Full screen<span class="visually-hidden"> (opens in a new tab)</span>
+          <span class="tool__label">Full screen</span>
+          <span class="visually-hidden"> (opens in a new tab)</span>
         </a>
       )}
     </header>
@@ -291,7 +302,7 @@ function CasePlayer({
 
   return (
     <div class="player">
-      <Bar>
+      <Bar title={file.title}>
         {stageIndex >= 0 && (
           <p class="stages">
             <span class="stages__steps" aria-hidden="true">
@@ -347,7 +358,7 @@ function CasePlayer({
       <div class="player__body">
         <div class="player__scroll" id="main" tabindex={-1}>
           <article class="story">
-            <h1 class="story__title">{file.title}</h1>
+            <h1 class={framed ? 'visually-hidden' : 'story__title'}>{file.title}</h1>
             <Transcript
               game={g}
               ctx={ctx}

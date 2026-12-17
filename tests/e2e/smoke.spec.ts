@@ -116,7 +116,9 @@ for (const width of [320, 700, 900]) {
         `<iframe title="Casebook" src="${baseURL}${PATHWAY}" style="width:${width}px;height:600px;border:1px solid #999"></iframe>`,
     );
     const frame = page.frameLocator('iframe');
-    await expect(frame.getByRole('heading', { name: 'The coffee machine' })).toBeVisible();
+    // In a frame, the title moves into the bar; the heading stays for screen readers, out of sight.
+    await expect(frame.locator('.player__brand')).toHaveText('The coffee machine');
+    await expect(frame.getByRole('heading', { name: 'The coffee machine', level: 1 })).toHaveClass('visually-hidden');
     await expect(frame.getByRole('link', { name: /Full screen/ })).toBeVisible();
     const f = page.frames()[1]!;
     const { scrollWidth, clientWidth, scrollHeight, innerHeight } = await f.evaluate(() => ({

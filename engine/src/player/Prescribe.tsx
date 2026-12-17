@@ -147,7 +147,9 @@ export function PrescriptionPad({ id, pad, file, signed, onSign }: Props) {
               </button>
               <p class="rx__signed">
                 <span class="rx__line">{held && <Signature drawing={held.drawing} />}</span>
-                <span>Signed</span>
+                {/* A label on the form until then: heard as what it is. */}
+                <span aria-hidden={!held}>Signed</span>
+                {!held && <span class="visually-hidden">Not signed yet</span>}
               </p>
               <button type="submit" class="button" ref={issueButton} disabled={held === null}>
                 <Send size={16} aria-hidden="true" />

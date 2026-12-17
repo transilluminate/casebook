@@ -174,6 +174,21 @@ h2 {
   color: var(--ink);
   text-decoration: none;
 }
+span.player__brand {
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+}
+/* In a narrow frame, "Full screen" is just its icon (its name stays for screen readers, and as a tooltip). */
+@media (max-width: 40rem) {
+  .tool--out .tool__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .player__bar > .tool:last-child {
   margin-left: auto;
 }
