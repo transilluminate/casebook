@@ -8,3 +8,23 @@ rps-prescribing-framework:
   title: "Royal Pharmaceutical Society: A Competency Framework for All Prescribers"
   url: https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework
   last_checked: null
+nice-ng158:
+  title: "NICE NG158: Venous thromboembolic diseases: diagnosis, management and thrombophilia testing"
+  url: https://www.nice.org.uk/guidance/ng158
+  last_checked: null
+bsh-warfarin-2011:
+  title: "British Society for Haematology: Guidelines on oral anticoagulation with warfarin, 4th edition (2011)"
+  url: https://doi.org/10.1111/j.1365-2141.2011.08753.x
+  last_checked: null
+smpc-apixaban:
+  title: "Eliquis (apixaban) 5 mg: Summary of Product Characteristics (emc)"
+  url: https://www.medicines.org.uk/emc/product/2878/smpc
+  last_checked: null
+cks-anticoagulation-oral:
+  title: "NICE CKS: Anticoagulation - oral"
+  url: https://cks.nice.org.uk/topics/anticoagulation-oral/
+  last_checked: null
+rcog-gtg37a:
+  title: "RCOG Green-top Guideline 37a: Reducing the risk of venous thromboembolism during pregnancy and the puerperium"
+  url: https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/reducing-the-risk-of-thrombosis-and-embolism-during-pregnancy-and-the-puerperium-green-top-guideline-no-37a/
+  last_checked: null

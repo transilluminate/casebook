@@ -1,0 +1,12 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Outcome after a doubled early warfarin dose: the INR overshoots once the old clotting factors run out.
+kind: results
+title: Clotting
+taken: Day 5, 06:00
+from: hospital
+department: Haematology
+was_taken: Day 2
+sections:
+  Clotting:
+    inr: { value: 6.2, was: 1.1 }
+    hb: { value: 118, was: 132 }

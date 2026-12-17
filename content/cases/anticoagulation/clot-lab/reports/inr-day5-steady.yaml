@@ -1,0 +1,11 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Outcome when warfarin was started by the protocol: in range, so the heparin can stop.
+kind: results
+title: Clotting
+taken: Day 6, 06:00
+from: hospital
+department: Haematology
+was_taken: Day 5
+sections:
+  Clotting:
+    inr: { value: 2.4, was: 2.1 }

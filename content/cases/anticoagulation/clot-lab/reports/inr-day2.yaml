@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Call 1: one dose of warfarin in, and the INR has barely moved.
+kind: results
+title: Clotting
+taken: Today 06:10
+from: hospital
+department: Haematology
+predict:
+  question: He had his first dose of warfarin last night. What do you expect his INR to be this morning?
+  options: [Barely changed, Already in range, Too high]
+  answer: Barely changed
+  why: Warfarin stops the liver making new working clotting factors, but the ones already in his blood last for days. One dose barely moves the INR.
+sections:
+  Clotting:
+    inr: { value: 1.1, was: 1.0 }
+    pt: 13
+    aptt: 30

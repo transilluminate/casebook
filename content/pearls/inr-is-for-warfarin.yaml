@@ -1,0 +1,5 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+title: The INR is for warfarin
+fact: The INR measures warfarin's effect. It does not reliably show what apixaban, edoxaban, rivaroxaban or dabigatran are doing. For a DOAC, check kidney function, blood count and adherence.
+flavour: Wrong tool, very precise answer.
+refs: [cks-anticoagulation-oral, smpc-apixaban]

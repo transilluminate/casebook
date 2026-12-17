@@ -37,3 +37,11 @@ steps:
     block:
       Dabigatran: thrombin -> clot
     focus: [thrombin]
+  heparin:
+    caption: Heparin needs a helper. It switches on antithrombin, the body's own brake, which then mops up factor Xa (and, for unfractionated heparin, thrombin too). It works within hours.
+    block:
+      Heparin: xa -> thrombin
+    focus: [xa]
+  inr:
+    caption: The INR measures how quickly blood clots using the factors the liver makes. It was built for warfarin, which cuts exactly those. It does not reliably show what a DOAC or heparin is doing, so a normal INR on apixaban means nothing either way.
+    focus: [factors]
