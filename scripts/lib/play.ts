@@ -68,7 +68,7 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
   const from = options.last ? game.passages.length - 1 : 0;
   game.passages.slice(from).forEach((p, k) => {
     const i = from + k;
-    out.push(`── ${i + 1} ──`);
+    out.push(`── Scene ${i + 1} ──`);
     out.push(...renderPassage(file, game, p, i, guesses));
     if (p.chose) out.push('', `> You chose: ${p.wrote ? `prescribed ${p.wrote.drug} ${p.wrote.dose}` : p.chose.text}`);
     out.push('');
@@ -119,6 +119,9 @@ function apply(game: Game, guesses: Map<string, string>, move: string): true | s
   return 'moves are a choice number, rx:a/b/c, pick:1,3 or guess:2';
 }
 
+/** A reference as its title and where the link goes, so a tester can see where it lands. */
+const refText = (file: CaseFile, id: string) => (file.refs[id] ? `${file.refs[id].title} <${file.refs[id].url}>` : id);
+
 const tagArg = (p: Passage, name: string) => p.lines.flatMap((l) => l.tags).find((t) => t.name === name)?.arg;
 const reportsIn = (p: Passage) => p.lines.flatMap((l) => l.tags.filter((t) => t.name === 'report' && t.arg).map((t) => t.arg!));
 
@@ -153,11 +156,11 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, guesse
         }
         case 'pearl': {
           const pearl = file.pearls[arg];
-          if (pearl) after.push(`[Pearl: ${pearl.title}] ${pearl.fact}${pearl.flavour ? ` ${pearl.flavour}` : ''}`);
+          if (pearl) after.push(`[Pearl: ${pearl.title}] ${pearl.fact}`, ...(pearl.flavour ? [indent(pearl.flavour)] : []));
           break;
         }
         case 'ref':
-          after.push(`[Reference: ${file.refs[arg]?.title ?? arg}]`);
+          after.push(`[Reference: ${refText(file, arg)}]`);
           break;
         case 'report':
           after.push(...renderReport(file.reports[arg], guesses.get(arg)));
@@ -289,11 +292,12 @@ function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['med
   const untouched = all.filter(quiet).map((r) => r.drug);
   const out = [
     '[Your medicines beside an expert’s]',
-    `    The same as an expert for ${rows.filter((r) => r.same).length} of ${rows.length}.`,
+    `    The same as an expert for ${all.filter((r) => r.same).length} of ${all.length}.`,
   ];
   for (const r of rows) {
-    const you =
-      r.you.map((a) => a.kind + (a.dose ? ` ${a.dose}` : '')).join(', then ') || (r.onRecord ? 'no change' : 'not started');
+    const you = r.unfound
+      ? 'not found'
+      : r.you.map((a) => a.kind + (a.dose ? ` ${a.dose}` : '')).join(', then ') || (r.onRecord ? 'no change' : 'not started');
     const expert =
       r.expert.join(', then ') + (r.expertDose ? ` ${r.expertDose}` : '') || (r.onRecord ? 'no change' : 'not started');
     const mark = r.same ? 'same' : r.otherDose ? 'different dose' : 'different';
@@ -341,7 +345,8 @@ function whatNext(file: CaseFile, game: Game, guesses: Map<string, string>): str
   const now = game.passages[game.passages.length - 1]!;
   const waiting = reportsIn(now).filter((r) => file.reports[r]?.predict && !guesses.has(r));
   const out: string[] = [];
-  if (waiting.length) out.push('A report is waiting for your guess: guess:N, or guess:look.');
+  if (waiting.length)
+    out.push('A report asks for a guess before it unrolls: guess:N, or guess:look. Taking a choice instead skips it.');
   const pad = tagArg(now, 'prescribe');
   if (pad && !now.wrote && file.prescriptions[pad]) {
     const fields = file.prescriptions[pad].fields;
@@ -364,6 +369,7 @@ function whatNext(file: CaseFile, game: Game, guesses: Map<string, string>): str
     rail.labs.length && `Results: ${rail.labs.map((l) => `${l.name} ${l.value}`).join('; ')}`,
     rail.medicines.length &&
       `Medicines: ${rail.medicines.map((m) => `${m.drug} ${m.dose}${m.status !== 'record' ? ` (${m.status})` : ''}`).join('; ')}`,
+    file.caseRefs.length && `References: ${file.caseRefs.map((r) => refText(file, r)).join('; ')}`,
   ].filter(Boolean);
   if (notes.length) out.push('', '[Case notes]', ...notes.map((n) => `  ${n}`));
   return out;
