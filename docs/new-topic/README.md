@@ -90,6 +90,8 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 - **Where the sources differ, show both and point to local policy.** Don't pick a winner the evidence hasn't picked.
 - **One decision per case.** A delayed consequence only teaches if the learner can trace it to one choice. Split a case with two decisions into two cases; recurring patients keep them feeling like a set.
 - **Distractors are sourced too.** A wrong option in a tick-list or a single best answer needs a source that says it's wrong, ideally a guideline's "do not" recommendation. If nobody can know for sure, leave it out.
+- **What changes management goes in the story, not only the case notes.** Learners may keep the notes folded. `# obs` updates only the notes, so write the numbers in the line too.
+- **Let them work it out.** Where a score or calculation feeds the decision (CRB-65, CHA₂DS₂-VASc), ask for it with a quick choice, then give the answer and how it adds up.
 - **Every line serves the case's decision.** Sourcing turns up true, interesting things; leave out what this case's decision doesn't need, however well sourced.
 
 ### 4. Build

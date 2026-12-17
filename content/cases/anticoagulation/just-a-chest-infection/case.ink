@@ -29,10 +29,21 @@ His GP record lists his medicines. # medicines
 -> ask
 
 === exam ===
-# obs: Temp 38.1; HR 88; RR 20; BP 132/80; SpO₂ 96%
+Temperature 38.1, pulse 88, breathing 20 a minute, blood pressure 132/80, oxygen 96% on air. # obs: Temp 38.1; HR 88; RR 20; BP 132/80; SpO₂ 96%
 Crackles at his right base. He is alert, and talking in full sentences.
-His CRB-65 (confusion, breathing rate 30 or more, low blood pressure, age 65 or over) is 1, for his age alone. # ref: nice-ng250
+-> crb65 ->
 He is otherwise well, eating and drinking, with his wife at home. With clinical judgement, you treat him at home.
+->->
+
+=== crb65 ===
+Work out his CRB-65. One point each for: confusion; breathing 30 or more a minute; low blood pressure (systolic under 90, or diastolic 60 or less); age 65 or over. # ref: nice-ng250
+* [0] -> crb65_answer
+* [1] -> crb65_answer
+* [2] -> crb65_answer
+* [3] -> crb65_answer
+
+=== crb65_answer ===
+It's 1, for his age alone. He isn't confused, he's breathing 20 a minute, and his blood pressure is 132/80. NICE puts 1 or 2 at intermediate risk: clinical judgement decides home or hospital.
 ->->
 
 === ask_inr ===
