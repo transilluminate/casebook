@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO3, LO5]
 competencies: [RPS-1, RPS-6, RPS-7]
-refs: [mhra-dsu-2019-renal, smpc-rivaroxaban, bnf-rivaroxaban, bnf-renal-impairment]
+refs: [mhra-dsu-2019-renal, smpc-rivaroxaban, bnf-rivaroxaban, bnf-renal-impairment, mdcalc-crcl]
 est_minutes: 6
 speakers:
   patient: Mr Whitlow

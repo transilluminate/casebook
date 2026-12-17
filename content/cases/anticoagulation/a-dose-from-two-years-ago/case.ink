@@ -5,8 +5,9 @@
 VAR tier = "core"         // set by the player from ?tier=
 VAR tier_level = 2        // set by the player: 1, 2 or 3
 
-VAR crcl = 0              // the learner's own creatinine clearance, from the calculator
+VAR crcl = 0              // the learner's answer, entered in the calculator
 VAR crcl_expected = 0     // the case's, from case.yaml
+VAR crcl_right = 0        // 1 if their answer matches
 VAR answer = ""           // keep | reduce | ten | stop | refer
 
 -> opening
@@ -46,7 +47,7 @@ His creatinine has crept up from 92 to 105, still inside the normal range. His e
 === decide ===
 # stage: Decision
 Look up rivaroxaban's dose for AF in the BNF. # ref: bnf-rivaroxaban
-Then work out his creatinine clearance. # widget: crcl
+Then work out his creatinine clearance, by hand or with an online calculator. # ref: mdcalc-crcl # widget: crcl
 What do you do about his rivaroxaban? One answer is best.
 * [Keep 20 mg once a day: his eGFR is 56, so his kidneys are fine for it]
     ~ answer = "keep"
@@ -88,7 +89,7 @@ What do you do about his rivaroxaban? One answer is best.
 
 === debrief ===
 # stage: Debrief
-{crcl != crcl_expected:
+{crcl_right == 0:
     You worked his creatinine clearance out as {crcl} mL/min. With his numbers, it comes to about {crcl_expected}.
 }
 {
