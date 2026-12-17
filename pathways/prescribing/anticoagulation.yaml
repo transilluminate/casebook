@@ -1,7 +1,8 @@
 # UNREVIEWED DRAFT pathway: anticoagulation, for independent prescribers.
 # URL once published: /casebook/v1/prescribing/anticoagulation/
 title: Anticoagulation
-summary: Where anticoagulants act, which test tells you what, then stroke and bleeding risk, kidneys and dosing in new AF.
+summary: Where anticoagulants act and which test tells you what, then the gotchas when you prescribe something else for a patient on one.
 status: draft
 cases:
   - clot-lab
+  - something-for-the-pain

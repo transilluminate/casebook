@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Mrs Fenwick's routine bloods from last month: the same set the practice nurse rang the advice line about.
+kind: results
+title: Bloods
+taken: Last month
+from: practice
+department: Pathology
+sections:
+  Urea and electrolytes:
+    sodium: 140
+    potassium: 4.4
+    creatinine: 96
+    egfr: 58
+  Full blood count:
+    hb: 131
+    platelets: 260

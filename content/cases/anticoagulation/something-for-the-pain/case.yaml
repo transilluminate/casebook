@@ -1,0 +1,65 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Core: a patient on apixaban needs pain relief for something else. Look up the interaction, then choose. Written by Claude for the clinical lead.
+id: something-for-the-pain
+title: Something for the pain
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2, LO4, LO8]
+competencies: [RPS-2, RPS-3, RPS-4]
+refs: [bnf-interactions-apixaban, nice-ng59, nice-ng196, smpc-apixaban]
+est_minutes: 12
+speakers:
+  patient: Mrs Fenwick
+patient:
+  name: Margaret Fenwick
+  age: 78
+  sex: F
+  nhs: 999 000 0034
+  allergies: []
+medicines:
+  - drug: Apixaban
+    dose: 5 mg twice a day
+    for: Stroke prevention (AF)
+  - drug: Ramipril
+    dose: 5 mg once a day
+    for: Blood pressure
+  - drug: Atorvastatin
+    dose: 20 mg at night
+    for: Cholesterol
+plan:
+  - drug: Apixaban
+    do: keep
+    why: Her stroke risk hasn't changed because her back hurts. Keep it going, and build the pain relief around it.
+  - drug: Aspirin
+    do: stop
+    why: Bought from a shop "for her heart". On top of apixaban it adds bleeding risk without adding stroke protection. Tell her GP.
+  - drug: Co-codamol
+    do: start
+    why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback.
+picks:
+  safety-net:
+    title: Safety-netting
+    ask: Before she goes, what do you make sure she knows?
+    choose: 4
+    options:
+      - text: Not to buy ibuprofen, naproxen or aspirin from a shop, and to tell the pharmacist she takes apixaban
+        expert: essential
+        why: Most of the risky painkillers are sold over the counter. The pharmacist can only help if they know.
+      - text: Black or tarry stools, vomiting blood, or bruising she can't explain mean help the same day
+        expert: essential
+        why: Bleeding from the gut can be quiet. These are the signs she can spot.
+      - text: Co-codamol can make her drowsy, so take care getting up at night
+        expert: essential
+        why: A fall is worse on an anticoagulant, especially a knock to the head.
+      - text: To stop her apixaban until the back settles, to be on the safe side
+        expert: harmful
+        why: Her stroke risk doesn't pause for back pain. Stopping it trades a sore back for a stroke risk.
+      - text: To keep moving gently rather than rest in bed
+        expert: useful
+        why: Staying active helps acute back pain settle. Bed rest slows it down.
+      - text: Co-codamol can cause constipation, so drink well and say if it becomes a problem
+        expert: useful
+        why: Common, and the reason many people stop it.

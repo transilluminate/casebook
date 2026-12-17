@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# After an oral NSAID on top of apixaban: a gut bleed.
+kind: results
+title: Bloods
+taken: Three weeks later
+from: hospital
+department: Pathology
+was_taken: Last month
+sections:
+  Urea and electrolytes:
+    urea: { value: 14.2, was: 6.1 }
+    creatinine: { value: 118, was: 96 }
+  Full blood count:
+    hb: { value: 89, was: 131 }
+    platelets: 255
