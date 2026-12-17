@@ -20,8 +20,8 @@ takeaways:
     refs: [cks-anticoagulation-oral]
   - text: Ask what they buy from the shop. Aspirin, ibuprofen and St John's wort all matter.
     refs: [cks-anticoagulation-oral]
-  - text: No NSAIDs on top of an anticoagulant. Paracetamol, or low-strength co-codamol with a laxative.
-    refs: [nice-ng59]
+  - text: An NSAID adds to an anticoagulant's bleeding risk. Weigh it up, and look for another way first.
+    refs: [nice-ng59, smpc-apixaban]
   - text: Many antibiotics push the INR up. Check it, and tell the anticoagulation clinic.
     refs: [bnf-interactions-warfarin]
   - text: Dose a DOAC on creatinine clearance, not eGFR, and check it again as people age.
