@@ -164,6 +164,9 @@ describe('pnpm check', () => {
     const u = sandbox();
     u.edit(`${DEMO}/case.yaml`, 'choose: 3', 'choose: 2');
     expect(u.check().errors[0]!.message).toContain('fewer than the 3 essential options');
+    const v = sandbox();
+    v.edit(`${DEMO}/case.yaml`, 'expert: essential\n', 'expert: essential\n        points: 1\n');
+    expect(v.check().errors[0]!.message).toContain('1 of 7 options have points: give every option points (0 is fine), or none');
   });
 
   it('keeps every case to the same stage names, shown in their shared order', () => {

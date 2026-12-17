@@ -33,3 +33,10 @@ export function summary(p: Pick, chosen: string[]): string {
       : `You included ${got} of the ${essentials.length} essentials`;
   return `${head}, ${harm ? 'but' : 'and'} ${harmful}.`;
 }
+
+/** For a score: the learner's total from what they ticked, and an expert's from the essential options. */
+export function totals(p: Pick, chosen: string[]): { yours: number; expert: number } | null {
+  if (!p.options.some((o) => o.points !== null)) return null;
+  const sum = (keep: (o: Pick['options'][number]) => boolean) => p.options.filter(keep).reduce((n, o) => n + (o.points ?? 0), 0);
+  return { yours: sum((o) => chosen.includes(o.text)), expert: sum((o) => o.expert === 'essential') };
+}

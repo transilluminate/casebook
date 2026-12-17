@@ -14,7 +14,7 @@ import { RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
 import { Game, compareWithPlan, deriveRail, type Passage } from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
-import { markOf, summary } from '../../engine/src/player/pick.ts';
+import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { doseText } from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
@@ -326,12 +326,14 @@ function renderPick(file: CaseFile, id: string, p: Passage): string[] {
   const done = p.picked?.pick === id ? p.picked.chosen : null;
   const out = [`[${pick.title}] ${pick.ask}${pick.choose ? ` (choose up to ${pick.choose})` : ''}`];
   pick.options.forEach((o, k) => {
-    if (!done) return out.push(`      ${k + 1}. ${o.text}`);
+    const pts = o.points !== null ? ` (+${o.points})` : '';
+    if (!done) return out.push(`      ${k + 1}. ${o.text}${pts}`);
     const ticked = done.includes(o.text);
     const mark = markOf(o.expert, ticked).label;
-    out.push(`      ${ticked ? '[x]' : '[ ]'} ${o.text}: ${mark}.${o.why ? ` ${o.why}` : ''}`);
+    out.push(`      ${ticked ? '[x]' : '[ ]'} ${o.text}${pts}: ${mark}.${o.why ? ` ${o.why}` : ''}`);
   });
-  if (done) out.push(`    ${summary(pick, done)}`);
+  const score = done && totals(pick, done);
+  if (done) out.push(`    ${summary(pick, done)}${score ? ` Your total: ${score.yours}. An expert's: ${score.expert}.` : ''}`);
   return out;
 }
 

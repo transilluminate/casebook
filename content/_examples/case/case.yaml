@@ -49,6 +49,7 @@ picks:                   # lists the learner ticks, then sees beside an expert's
     options:               # mix them up: the list is shown in this order
       - text: Not to take other medicines that contain paracetamol, such as some cold remedies
         expert: essential  # essential, useful, unneeded or harmful
+        # points: 1        # optional, for a score (e.g. CHA₂DS₂-VASc): give every option points or none
         why: Doubling up is the commonest way to take too much.
       - text: She can take her ibuprofen as well if the pain is bad
         expert: harmful

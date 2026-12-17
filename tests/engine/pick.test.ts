@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Pick } from '../../engine/src/manifest.ts';
 import { Game } from '../../engine/src/player/game.ts';
-import { markOf, summary } from '../../engine/src/player/pick.ts';
+import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
 const p: Pick = {
@@ -10,11 +10,11 @@ const p: Pick = {
   ask: 'What does she need to know?',
   choose: 3,
   options: [
-    { text: 'A', expert: 'essential', why: null },
-    { text: 'B', expert: 'essential', why: null },
-    { text: 'C', expert: 'useful', why: null },
-    { text: 'D', expert: 'harmful', why: 'No.' },
-    { text: 'E', expert: 'harmful', why: null },
+    { text: 'A', expert: 'essential', why: null, points: null },
+    { text: 'B', expert: 'essential', why: null, points: null },
+    { text: 'C', expert: 'useful', why: null, points: null },
+    { text: 'D', expert: 'harmful', why: 'No.', points: null },
+    { text: 'E', expert: 'harmful', why: null, points: null },
   ],
 };
 
@@ -24,6 +24,15 @@ describe('marks', () => {
     expect(markOf('harmful', true).tone).toBe('danger');
     expect(markOf('harmful', false).tone).toBe('quiet');
     expect(markOf('unneeded', true)).toEqual({ label: 'Not needed', tone: 'caution' });
+  });
+});
+
+describe('totals', () => {
+  it('adds up a score: the learner’s ticks, and an expert’s from the essential options', () => {
+    expect(totals(p, ['A'])).toBeNull(); // not a score
+    const score: Pick = { ...p, options: p.options.map((o, i) => ({ ...o, points: i === 0 ? 2 : 1 })) };
+    expect(totals(score, ['A', 'C'])).toEqual({ yours: 3, expert: 3 });
+    expect(totals(score, ['C', 'D'])).toEqual({ yours: 2, expert: 3 });
   });
 });
 

@@ -71,6 +71,8 @@ export const pickSchema = z
           expert: z.enum(PICK_EXPERT, { error: `say what an expert makes of it: ${PICK_EXPERT.join(', ')}` }),
           /** Why, in a sentence: shown once they are done. */
           why: z.string().min(1).optional(),
+          /** For a score (e.g. CHA₂DS₂-VASc): what ticking it adds. Give every option points, or none. */
+          points: z.int().min(0).max(10).optional(),
         }),
       )
       .min(3, 'give at least 3 options, or there is nothing to weigh up')
@@ -88,6 +90,14 @@ export const pickSchema = z
     if (p.choose !== undefined && p.choose >= p.options.length) {
       ctx.addIssue({ code: 'custom', path: ['choose'], message: 'choose: lets them pick every option; leave it out instead' });
     }
+    const scored = p.options.filter((o) => o.points !== undefined).length;
+    if (scored && scored < p.options.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['options'],
+        message: `${scored} of ${p.options.length} options have points: give every option points (0 is fine), or none`,
+      });
+    }
     const seen = new Set<string>();
     for (const [i, o] of p.options.entries()) {
       if (seen.has(o.text))
@@ -99,7 +109,7 @@ export const pickSchema = z
     title: p.title,
     ask: p.ask,
     choose: p.choose ?? null,
-    options: p.options.map((o) => ({ text: o.text, expert: o.expert, why: o.why ?? null })),
+    options: p.options.map((o) => ({ text: o.text, expert: o.expert, why: o.why ?? null, points: o.points ?? null })),
   }));
 
 const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change'] as const;

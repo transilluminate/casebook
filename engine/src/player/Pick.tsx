@@ -6,7 +6,7 @@
 import { Check, ChevronDown, ListChecks } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { Pick } from '../manifest.ts';
-import { markOf, summary } from './pick.ts';
+import { markOf, summary, totals } from './pick.ts';
 
 interface Props {
   pick: Pick;
@@ -24,6 +24,7 @@ export function PickList({ pick, done, onDone }: Props) {
   const live = Boolean(onDone) && !done;
   const ticked = new Set(done ?? chosen);
   const full = pick.choose !== null && chosen.length >= pick.choose;
+  const score = totals(pick, [...ticked]);
   // Done goes away when pressed, so focus moves to the summary that takes its place.
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const justDone = useRef(false);
@@ -57,9 +58,10 @@ export function PickList({ pick, done, onDone }: Props) {
       <form id={sheet} class="sheet pick" hidden={!open} onSubmit={submit} aria-label={pick.title}>
         <fieldset class="pick__field" disabled={!live}>
           <legend class="pick__ask">{pick.ask}</legend>
-          {pick.choose !== null && (
+          {(pick.choose !== null || score) && (
             <p class="pick__count" aria-live="polite">
-              Choose up to {pick.choose}: {ticked.size} chosen.
+              {pick.choose !== null && `Choose up to ${pick.choose}: ${ticked.size} chosen. `}
+              {score && `Total: ${score.yours}.`}
             </p>
           )}
           <ul class="pick__list">
@@ -71,6 +73,7 @@ export function PickList({ pick, done, onDone }: Props) {
                   <label class="pick__option">
                     <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(o.text)} />
                     <span>{o.text}</span>
+                    {o.points !== null && <span class="pick__points">+{o.points}</span>}
                   </label>
                   {mark && (
                     <p class="pick__verdict">
@@ -90,6 +93,7 @@ export function PickList({ pick, done, onDone }: Props) {
           {done ? (
             <p class="pick__summary" tabindex={-1} ref={summaryRef}>
               {summary(pick, done)}
+              {score && ` Your total: ${score.yours}. An expert's: ${score.expert}.`}
             </p>
           ) : onDone ? (
             <button type="submit" class="button">

@@ -68,7 +68,8 @@ export interface Pick {
   ask: string;
   /** At most this many; null for any number. */
   choose: number | null;
-  options: { text: string; expert: PickExpert; why: string | null }[];
+  /** points: what ticking it adds to a score; null on every option if the list is not a score. */
+  options: { text: string; expert: PickExpert; why: string | null; points: number | null }[];
 }
 
 /** The parts of a prescription, in the order they are written. `drug` comes first and is always there. */
