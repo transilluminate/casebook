@@ -1,8 +1,21 @@
 # Building a new topic
 
 How to go from "I need a topic on X" to playable, sourced draft cases that a clinician can review.
-Any AI assistant (Claude Code, Claude desktop, Codex, ChatGPT with files…) or a person can follow it.
-Nothing here assumes a particular operating system, editor or AI tool.
+
+## For humans
+
+1. Set up the repo once (see the main README). Then open your AI assistant in the repo folder. Claude Code, Claude desktop, Codex or similar all work.
+2. Say: **"I need a topic on X. Follow docs/new-topic/README.md."** (In Claude Code: `/new-topic X`.)
+3. Your part:
+   - **answer its questions about where the topic fits:** the course, the learners, what they already know, how they're assessed;
+   - **approve** the outcomes, the path and the storyboards at each ✋;
+   - **review the claims list**: every clinical statement, with its source and page;
+   - **get colleagues to test-drive** the cases before learners do.
+4. Expect it to take a session or two per topic. Everything it makes is a draft until a clinician reviews it.
+
+## For agents
+
+Any AI assistant (Claude Code, Claude desktop, Codex, ChatGPT with files…) or a person can follow this. Nothing here assumes a particular operating system, editor or AI tool.
 
 The stages are in order. **Stop at every ✋ and wait for the clinical lead.** Every stage leaves a file behind
 (templates in [templates/](templates/)), so another session or person can pick up where you left off.
@@ -18,7 +31,7 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
 | 6. AI playtests | Two blind persona playthroughs, fixes made | [playtest-brief.md](templates/playtest-brief.md) |
 | 7. Clinical review and test drive ✋ | Reviewed claims, human feedback | [feedback-survey.md](templates/feedback-survey.md) |
 
-## 0. Set up
+### 0. Set up
 
 - **Tools:** Git, Node (the version in `package.json` → `engines`) and pnpm (`corepack enable`). Then `pnpm install` and `pnpm check`. Both should pass before you change anything.
 - **Work on a branch** and open a pull request. Don't push to `main`. A PR that touches `content/` needs the clinical review tick.
@@ -33,7 +46,7 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
   - If the text is poor, use a different tool or quote from the PDF by hand. Record the PDF page, not the printed page number, unless the two match.
   - NICE and the BNF often block automated downloads. If so, open the page in a browser and save or copy it. Don't guess what a page says.
 
-## 1. Where it fits ✋ (ask every time)
+### 1. Where it fits ✋ (ask every time)
 
 Course plans change, so **ask the clinical lead these questions every time**, even if an earlier topic answered them. Write the answers in topic-plan.md §1.
 
@@ -46,12 +59,12 @@ Course plans change, so **ask the clinical lead these questions every time**, ev
 7. What's taught elsewhere (lectures, tabletop simulation), so the cases don't repeat it?
 8. Is there a date to work to (a session, a cohort)? That sets how many cases.
 
-## 2. Outcomes and errors ✋
+### 2. Outcomes and errors ✋
 
 - Write 4–8 topic outcomes, mapped to the course's outcome codes. Use **neutral codes** in public files (`LO2`, not a module code).
 - List the **real-world errors** the topic should target. Use safety alerts, litigation and adverse-event data, guideline "do not" recommendations, and audits. Each case is built around one or two of them. This is what makes a case worth playing: a gotcha learners remember, plus the habit of looking it up again.
 
-## 3. Path and storyboards ✋
+### 3. Path and storyboards ✋
 
 Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
 
@@ -73,15 +86,15 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 - **Humour is in the world, never in harm, and never at a patient's expense.** Tag it `# quip`.
 - **Recurring patients** give spaced recall across cases.
 
-## 4. Build
+### 4. Build
 
 `pnpm new:case <topic>/<id>`, then write case.ink, case.yaml and reports/. Run `pnpm check` until it's clean. Its errors say how to fix things. Every clinical file starts with the UNREVIEWED DRAFT header and stays `status: draft`. Add the case to its pathway. Play every route with `pnpm play <case-id> [moves]`, and read at least the best and worst routes from start to finish.
 
-## 5. Claims list
+### 5. Claims list
 
 List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened.
 
-## 6. AI playtests
+### 6. AI playtests
 
 Run **two personas** who differ in confidence and experience (for example, a nervous practitioner who rarely sees these drugs, and a confident one who skims). Use [playtest-brief.md](templates/playtest-brief.md).
 
@@ -90,10 +103,10 @@ Run **two personas** who differ in confidence and experience (for example, a ner
 - Read both reports, fix what they agree on, and list what they disagree on for the clinical lead.
 - Then rerun with fresh personas to check the fixes worked.
 
-## 7. Clinical review and test drive ✋
+### 7. Clinical review and test drive ✋
 
 The clinical lead works through the claims list and decides which items are a matter of clinical judgement. Before real learners, colleagues play it. Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
 
-## When the tools get in the way
+### When the tools get in the way
 
 Add one dated line to `docs/FRICTION.md`. Someone working on the engine reads it and fixes the problem in code.
