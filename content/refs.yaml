@@ -64,3 +64,7 @@ bnf-co-codamol:
   title: "BNF: Co-codamol"
   url: https://bnf.nice.org.uk/drugs/co-codamol/
   last_checked: null
+mdcalc-crb65:
+  title: "MDCalc: CRB-65 score for pneumonia severity"
+  url: https://www.mdcalc.com/calc/10604/crb-65-score-for-pneumonia-severity-crb-65
+  last_checked: null

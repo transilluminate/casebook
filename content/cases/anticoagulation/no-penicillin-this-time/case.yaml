@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO5]
 competencies: [RPS-2, RPS-4, RPS-6]
-refs: [bsh-warfarin-2011, bnf-interactions-warfarin, nice-ng250, cks-anticoagulation-oral]
+refs: [bsh-warfarin-2011, bnf-interactions-warfarin, nice-ng250, cks-anticoagulation-oral, mdcalc-crb65]
 est_minutes: 10
 speakers:
   patient: Mr Adeyemi
