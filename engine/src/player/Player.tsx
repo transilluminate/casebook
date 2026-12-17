@@ -320,6 +320,7 @@ function CasePlayer({
     settings,
     guesses,
     onGuess: (id, g) => {
+      game.current!.guess(id, g);
       setGuesses((all) => ({ ...all, [id]: g }));
       see(id);
     },

@@ -313,6 +313,8 @@ const reportBase = {
       answer: z.string().min(1),
       /** Why, in a sentence: shown with the answer. */
       why: z.string().min(1).optional(),
+      /** The scene's choices wait for the guess, and there is no "Just show me". Only where the guess matters. */
+      required: z.boolean().default(false),
     })
     .refine((p) => p.options.includes(p.answer), {
       path: ['answer'],

@@ -58,6 +58,24 @@ describe('the text player', () => {
     );
   });
 
+  it('waits for a required guess before the story goes on, and will not skip it', () => {
+    const s = sandbox();
+    s.edit(
+      'content/cases/demo/coffee-machine/reports/water-test.yaml',
+      'why: The water is hard',
+      'required: true\n  why: The water is hard',
+    );
+    const { content } = checkContent(s.root);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'coffee-machine')!,
+    );
+    expect(play(file, ['2'])).toContain('A report needs your guess before the story goes on');
+    expect(play(file, ['2', '1'])).toContain('there are 0 choices to take now');
+    expect(play(file, ['2', 'guess:look'])).toContain('this guess is required');
+    expect(play(file, ['2', 'guess:1'])).toContain('Choices:');
+  });
+
   it('plays a version', () => {
     expect(play(demo(), [], { version: 'night' })).toContain('It is three in the morning.');
   });

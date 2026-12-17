@@ -245,6 +245,8 @@ export interface Prediction {
   options: string[];
   answer: string;
   why: string | null;
+  /** The scene's choices wait for the guess, and it cannot be skipped. */
+  required: boolean;
 }
 
 interface ReportBase {

@@ -107,10 +107,13 @@ function apply(game: Game, guesses: Map<string, string>, move: string): true | s
     const waiting = reportsIn(now).find((r) => file.reports[r]?.predict && !guesses.has(r));
     if (!waiting) return 'no report in this scene is waiting for a guess';
     const predict = file.reports[waiting]!.predict!;
-    if (rest === 'look') guesses.set(waiting, 'look');
-    else {
+    if (rest === 'look') {
+      if (!game.guess(waiting, '')) return 'this guess is required: guess by number';
+      guesses.set(waiting, 'look');
+    } else {
       const option = predict.options[Number(rest) - 1];
-      if (!option) return `guess by number, 1 to ${predict.options.length}, or guess:look`;
+      if (!option) return `guess by number, 1 to ${predict.options.length}${predict.required ? '' : ', or guess:look'}`;
+      game.guess(waiting, option);
       guesses.set(waiting, option);
     }
     return true;
@@ -366,7 +369,8 @@ function whatNext(file: CaseFile, game: Game, guesses: Map<string, string>): str
   const now = game.passages[game.passages.length - 1]!;
   const waiting = reportsIn(now).filter((r) => file.reports[r]?.predict && !guesses.has(r));
   const out: string[] = [];
-  if (waiting.length)
+  if (game.guessWaiting) out.push('A report needs your guess before the story goes on: guess:N.');
+  else if (waiting.length)
     out.push('A report asks for a guess before it unrolls: guess:N, or guess:look. Taking a choice instead skips it.');
   const pad = tagArg(now, 'prescribe');
   if (pad && !now.wrote && file.prescriptions[pad]) {

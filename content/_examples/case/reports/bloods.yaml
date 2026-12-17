@@ -12,6 +12,7 @@ predict:                  # optional: the learner guesses before the report unro
   options: [Potassium, Kidney function, HbA1c, None of them]
   answer: HbA1c           # one of the options, word for word
   why: Her HbA1c has crept up since last March. Worth raising, even in a blood pressure review.
+  # required: true        # only where the guess matters: the scene's choices wait for it, and it can't be skipped
 sections:
   Urea and electrolytes:
     sodium: 139

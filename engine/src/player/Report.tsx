@@ -108,9 +108,11 @@ function Predict({
               {o}
             </button>
           ))}
-          <button type="button" class="link-button predict__skip" onClick={() => onChoose('')}>
-            Just show me
-          </button>
+          {!p.required && (
+            <button type="button" class="link-button predict__skip" onClick={() => onChoose('')}>
+              Just show me
+            </button>
+          )}
         </p>
       </div>
     );

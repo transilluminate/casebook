@@ -55,6 +55,8 @@ const parseAll = (raw: string[] | null | undefined): ParsedTag[] =>
 export class Game {
   story!: Story;
   passages: Passage[] = [];
+  /** Guesses at reports, by report id: an option, or '' for "Just show me". */
+  guesses = new Map<string, string>();
   /** Knots visited in any run this session: the branch map's revealed area. */
   readonly explored = new Set<string>();
   /** Endings reached in any run this session. */
@@ -69,6 +71,7 @@ export class Game {
 
   restart() {
     this.story = new Story(this.file.ink as Record<string, unknown>);
+    this.guesses = new Map();
     this.set('tier', this.options.tier);
     this.set('tier_level', TIER_LEVEL[this.options.tier]);
     if (this.options.version) this.set('version', this.options.version);
@@ -83,6 +86,8 @@ export class Game {
   get visibleChoices(): Choice[] {
     // A pick list's choices wait until the learner is done with it, and has seen an expert's view.
     if (this.pickShown && !this.passages[this.passages.length - 1]!.picked) return [];
+    // So do a report's, when its guess is required.
+    if (this.guessWaiting) return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
   }
 
@@ -94,6 +99,25 @@ export class Game {
       if (tag?.arg) return tag.arg;
     }
     return null;
+  }
+
+  /** A report in the scene happening now whose required guess has not been made. */
+  get guessWaiting(): string | null {
+    const last = this.passages[this.passages.length - 1];
+    for (const line of last?.lines ?? []) {
+      for (const t of line.tags) {
+        if (t.name === 'report' && t.arg && this.file.reports[t.arg]?.predict?.required && !this.guesses.has(t.arg)) return t.arg;
+      }
+    }
+    return null;
+  }
+
+  /** The learner's guess at a report (or '' to just look, where that is allowed). Once only. */
+  guess(report: string, value: string): boolean {
+    const p = this.file.reports[report]?.predict;
+    if (!p || this.guesses.has(report) || !(p.options.includes(value) || (value === '' && !p.required))) return false;
+    this.guesses.set(report, value);
+    return true;
   }
 
   get ended(): boolean {
