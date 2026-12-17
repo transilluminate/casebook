@@ -79,7 +79,8 @@ export function resolvePrescription(raw: PrescriptionYaml): { prescription: Pres
     }
     return { rx: o.rx, when: o.when ?? {} };
   });
-  const ids = outcomes.map((o) => o.rx);
+  // Each rx: once, except the catch-all's: an earlier outcome may name medicines that share it on purpose.
+  const ids = outcomes.slice(0, -1).map((o) => o.rx);
   for (const dup of ids.filter((x, i) => ids.indexOf(x) !== i)) {
     problems.push({ message: `outcome "${dup}" appears twice`, fix: 'give each outcome its own rx: id', near: `rx: ${dup}` });
   }

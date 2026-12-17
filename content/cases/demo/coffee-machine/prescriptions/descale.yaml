@@ -13,3 +13,5 @@ outcomes:
   - rx: tablets
     when: { drug: Descaler tablets, dose: 1 tablet, frequency: once }
   - rx: foam
+    when: { drug: Washing-up liquid }
+  - rx: foam

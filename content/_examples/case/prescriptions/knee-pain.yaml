@@ -19,4 +19,6 @@ outcomes:
     when: { drug: Paracetamol 500mg tablets, dose: two tablets, frequency: up to four times a day }
   - rx: nsaid
     when: { drug: Naproxen 250mg tablets }
+  - rx: not-quite              # every medicine on the list is named in an outcome, even one that shares a path
+    when: { drug: Codeine 30mg tablets }
   - rx: not-quite

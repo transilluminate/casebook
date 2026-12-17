@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach } from 'vitest';
@@ -6,6 +6,8 @@ import { checkContent } from '../../scripts/lib/content.ts';
 
 const repo = join(import.meta.dirname, '../..');
 const roots: string[] = [];
+/** The repo's own topics, bar the demo: content in progress, which tests leave to pnpm check. */
+const TOPICS = readdirSync(join(repo, 'content/cases')).filter((t) => t !== 'demo' && !t.startsWith('.'));
 afterEach(() => roots.splice(0).forEach((r) => rmSync(r, { recursive: true, force: true })));
 
 /**
@@ -31,7 +33,13 @@ export function sandbox({ formulary = false } = {}) {
       if (next === text) throw new Error(`edit did not apply to ${file}: ${from}`);
       writeFileSync(join(root, file), next);
     },
-    check: (today = '2027-01-01') => checkContent(root, { today }).problems,
+    check: (today = '2027-01-01') => {
+      // Only what the demo and the examples raise: other topics are content in progress, checked by pnpm check itself.
+      const problems = checkContent(root, { today }).problems;
+      const mine = problems.list.filter((p) => !TOPICS.some((t) => p.file.startsWith(`content/cases/${t}/`)));
+      problems.list.splice(0, problems.list.length, ...mine);
+      return problems;
+    },
   };
 }
 

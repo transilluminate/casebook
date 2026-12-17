@@ -399,6 +399,21 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             .join('; '),
         });
       }
+      // A medicine on the list that no outcome names reaches only the catch-all: say so, in case that is a slip.
+      const outcomes = resolved.prescription.outcomes;
+      const named = new Set(outcomes.slice(0, -1).flatMap((o) => o.when.drug ?? []));
+      const pathless = Array.isArray(drugs) ? drugs.filter((d) => !named.has(d)) : [];
+      if (pathless.length && outcomes.length > 1) {
+        const lines = read(file).split('\n');
+        problems.warn({
+          code: 'pad-catch-all',
+          file,
+          line: lines.findIndex((l) => /^\s*drug:/.test(l)) + 1 || undefined,
+          message: `no outcome names ${pathless.join(', ')}, so ${pathless.length === 1 ? 'it reaches' : 'they reach'} only the last, catch-all one ("${outcomes.at(-1)!.rx}")`,
+          fix: `a shared path is fine if you meant it: say so with an outcome before the last, e.g. "- rx: ${outcomes.at(-1)!.rx}" with "when: { drug: ${pathless[0]} }"; or give ${pathless.length === 1 ? 'it' : 'each'} a path of ${pathless.length === 1 ? 'its' : 'their'} own`,
+          example: EXAMPLES.prescription,
+        });
+      }
       c.prescriptions.set(basename(name, '.yaml'), { file, prescription: resolved.prescription });
     }
 
@@ -659,14 +674,14 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     for (const name of usedPads) {
       const pad = c.prescriptions.get(name);
       if (!pad) continue;
-      for (const o of pad.prescription.outcomes) {
-        outcomes.add(o.rx);
-        if (!rxChoices.has(o.rx)) {
+      for (const rx of new Set(pad.prescription.outcomes.map((o) => o.rx))) {
+        outcomes.add(rx);
+        if (!rxChoices.has(rx)) {
           problems.error({
             code: 'rx-choice',
             file: inkFile,
-            message: `prescription "${name}" can lead to "${o.rx}", but no choice is tagged # rx: ${o.rx}`,
-            fix: `after the pad, add a choice: * [Issue it # rx: ${o.rx}] -> <knot>`,
+            message: `prescription "${name}" can lead to "${rx}", but no choice is tagged # rx: ${rx}`,
+            fix: `after the pad, add a choice: * [Issue it # rx: ${rx}] -> <knot>`,
             example: EXAMPLES.prescription,
           });
         }

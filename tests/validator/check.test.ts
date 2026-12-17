@@ -323,6 +323,16 @@ describe('pnpm check', () => {
     expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
   });
 
+  it('warns when a medicine on a pad reaches only the catch-all outcome, unless an outcome names it', () => {
+    const s = sandbox();
+    const pad = `${DEMO}/prescriptions/descale.yaml`;
+    const warning = () => s.check().warnings.find((w) => w.code === 'pad-catch-all' && w.file === pad);
+    expect(warning()).toBeUndefined(); // the demo names washing-up liquid, sharing the catch-all on purpose
+    s.edit(pad, '  - rx: foam\n    when: { drug: Washing-up liquid }\n', '');
+    expect(warning()).toMatchObject({ line: 4, message: expect.stringContaining('no outcome names Washing-up liquid') });
+    expect(warning()!.fix).toContain('a shared path is fine if you meant it');
+  });
+
   it('rejects a published pathway that lists a case which is not published', () => {
     const s = sandbox();
     s.edit('pathways/demo/hello.yaml', '  - coffee-machine', '  - coffee-machine\n  - decaf');
