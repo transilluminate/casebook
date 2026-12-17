@@ -14,4 +14,6 @@ outcomes:
     when: { duration: for 4 weeks }
   - rx: right
     when: { drug: Co-codamol 8mg/500mg tablets, frequency: up to four times a day }
+  - rx: not-quite          # 15/500 works, but more than she needs to start on
+    when: { drug: Co-codamol 15mg/500mg tablets }
   - rx: not-quite
