@@ -92,7 +92,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 
 ### 5. Claims list
 
-List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened.
+List every clinical statement a learner reads, including in the YAML (medicines, plan, pick lists with expert views, reports, pearls, asides, visual captions). Use [claims.md](templates/claims.md). **Numbers matter most:** doses, durations, thresholds, scores, lab values. Each one either traces to a source with its URL or DOI, its section or recommendation number and its PDF page, or is marked as an invented teaching value. Put the contradicted items, the ones to reword, and every dose in a "read these first" list. Never cite a source you haven't opened, and check it's still current: NICE withdraws and replaces guidelines, and its page then says so (NG138 became NG250 in 2025).
 
 ### 6. AI playtests
 

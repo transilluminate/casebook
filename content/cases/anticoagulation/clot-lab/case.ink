@@ -26,7 +26,7 @@ You're covering for the afternoon.
 “Anything you're not sure about, take a number and I'll ring them back. That's what the line is for.”
 She taps the diagram pinned above the desk. # visual: coag-cascade start
 # speaker: kemi
-“Everyone who rings this line is on something that slows this chain down. Usually because blood is sitting still somewhere it shouldn't: a fibrillating heart, a leg that hasn't moved since the operation, the days after a birth.” # why: virchow
+“Everyone who rings this line is on something that slows this chain down. Usually because blood is sitting still, or clotting too easily: a fibrillating heart, a leg that hasn't moved since the operation, the weeks after a birth.” # why: virchow
 The chain ends in a clot. That is the bit you want less of. # visual: coag-cascade chain
 She goes. The phone rings almost at once.
 * [Pick up] -> call_warfarin
@@ -165,18 +165,18 @@ Kemi comes back with two coffees, from a building you didn't know the hospital h
 Kemi takes the pen and goes back over your three calls with you.
 {
 - doubled_warfarin:
-    Mr Adeyemi: warfarin works upstream and slowly, because the clotting factors already in his blood last for days. His INR couldn't have moved yet, and doubling chased it. # visual: coag-cascade warfarin
+    Mr Adeyemi: warfarin works upstream and slowly, because most of the clotting factors already in his blood last for days. The INR can start to creep up after a day or two, but the full effect takes several days. After one dose, doubling chased a number that hadn't had time to move. # visual: coag-cascade warfarin
 - stopped_heparin:
-    Mr Adeyemi: warfarin works upstream and slowly, because the clotting factors already in his blood last for days. Stopping the enoxaparin left him with nothing working in the meantime. # visual: coag-cascade warfarin
+    Mr Adeyemi: warfarin works upstream and slowly, because most of the clotting factors already in his blood last for days. The INR can start to creep up after a day or two, but the full effect takes several days. Stopping the enoxaparin left him with nothing working in the meantime. # visual: coag-cascade warfarin
 - else:
-    Mr Adeyemi: warfarin works upstream and slowly, because the clotting factors already in his blood last for days. So his INR hadn't moved, and the enoxaparin covers the gap. # visual: coag-cascade warfarin
+    Mr Adeyemi: warfarin works upstream and slowly, because most of the clotting factors already in his blood last for days. The INR can start to creep up after a day or two, but the full effect takes several days. So one dose barely moved his INR, and the enoxaparin covers the gap. # visual: coag-cascade warfarin
 }
-The two overlap for at least five days, and until his INR is in range on two readings. # ref: nice-ng158 # pearl: warfarin-takes-days
+The two overlap for at least five days, and until his INR is 2 or more on two readings, whichever takes longer. # ref: bsh-warfarin-2011 # pearl: warfarin-takes-days
 Mrs Fenwick: apixaban, edoxaban and rivaroxaban block factor Xa directly; dabigatran blocks thrombin. All within hours. # visual: coag-cascade doac
 {raised_apixaban or switched_warfarin:
     The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. Changing her treatment to fix a number that doesn't apply put her at risk or made her life harder for no gain. # visual: coag-cascade inr
 - else:
-    The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. What does matter: her kidneys clear it, her blood count shows quiet bleeding, and only she knows whether she takes it. # visual: coag-cascade inr
+    The INR was built for warfarin, so her normal INR said nothing about her apixaban, either way. What does matter: her kidneys clear part of it, her blood count shows quiet bleeding, and only she knows whether she takes it. # visual: coag-cascade inr
 }
 For a DOAC: kidneys, blood count and adherence. # ref: cks-anticoagulation-oral # pearl: inr-is-for-warfarin
 Mr Clarke: heparin switches on antithrombin, the body's own brake, which mostly mops up factor Xa. # visual: coag-cascade heparin

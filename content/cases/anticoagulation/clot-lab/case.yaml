@@ -26,13 +26,13 @@ picks:
         why: The INR was built for warfarin. A normal INR on apixaban means nothing either way.
       - text: Her kidney function, to work out her creatinine clearance
         expert: essential
-        why: Her kidneys clear apixaban. If they slow down, it builds up, and her dose may need to change.
+        why: Her kidneys clear part of her apixaban. If they slow down, it builds up, and her dose may need to change.
       - text: Her full blood count
         expert: essential
         why: A falling haemoglobin can be the first sign of slow, hidden bleeding.
       - text: Asking her how she takes it, and whether she misses doses
         expert: essential
-        why: There is no blood test for whether a DOAC is being taken. It wears off within a day or so, so missed doses matter.
+        why: There is no routine blood test for whether a DOAC is being taken. It wears off within a day or so, so missed doses matter.
       - text: Her liver function
         expert: useful
         why: Checked at the start and from time to time, because the liver handles some of it too.

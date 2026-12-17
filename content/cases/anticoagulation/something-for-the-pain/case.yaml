@@ -35,7 +35,7 @@ plan:
     why: Her stroke risk hasn't changed because her back hurts. Keep it going, and build the pain relief around it.
   - drug: Aspirin
     do: stop
-    why: Bought from a shop "for her heart". On top of apixaban it adds bleeding risk without adding stroke protection. Tell her GP.
+    why: 'Bought from a shop "for her heart". On top of apixaban it adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Tell her GP.'
   - drug: Co-codamol
     do: start
     why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback.

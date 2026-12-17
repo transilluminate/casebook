@@ -32,7 +32,7 @@ His GP record lists his medicines. # medicines
 === exam ===
 # obs: Temp 38.1; HR 88; RR 20; BP 132/80; SpO₂ 96%
 Crackles at his right base. He is alert, and talking in full sentences.
-His CRB-65 (confusion, breathing rate 30 or more, low blood pressure, age 65 or over) is 1, for his age alone. # ref: nice-ng138
+His CRB-65 (confusion, breathing rate 30 or more, low blood pressure, age 65 or over) is 1, for his age alone. # ref: nice-ng250
 He is otherwise well, eating and drinking, with his wife at home. With clinical judgement, you treat him at home.
 ->->
 
@@ -132,12 +132,12 @@ You ask the duty GP to see him, and explain why: he's on warfarin and you're not
 === outcome_high ===
 # timeskip: One week later
 His chest is better. But his gums have been bleeding, and this morning there was blood in his urine. # report: inr-high
-Clarithromycin slows how the liver clears warfarin, so the warfarin built up. His warfarin is held, and the hospital is reviewing him today. # outcome: harm
+Clarithromycin made his warfarin build up, so his INR climbed. His warfarin is held, and the hospital is reviewing him today. # outcome: harm
 -> debrief
 
 === outcome_low ===
 # timeskip: Two weeks later
-His chest cleared. His INR fell to 1.3 while his warfarin was cut, so for that week his clot had almost no protection. Nothing happened, this time.
+His chest cleared. His INR fell to 1.3 while his warfarin was cut, so for that week he had almost no protection against a new clot. Nothing happened, this time.
 Restarting knocked his INR about for a fortnight, and the clinic had to start again on his dose. # outcome: partial
 -> debrief
 
@@ -179,10 +179,10 @@ The GP chose amoxicillin, booked an INR check, and told the clinic. His chest cl
     You chose {abx}, and nothing extra for his warfarin.
 }
 The antibiotic, as an examiner would explain it:
-Amoxicillin: first choice for a chest infection like his, and the least likely of the three to upset his warfarin. The best answer. # ref: nice-ng138
-Clarithromycin and doxycycline: second choices, for people who can't take penicillin. Clarithromycin is one of the classic warfarin interactions: it slows how the liver clears warfarin, and the INR can climb fast. Doxycycline can raise it too, less dramatically. # ref: bnf-interactions-warfarin # pearl: macrolides-and-warfarin
+Amoxicillin: first choice for a chest infection like his. The best answer. # ref: nice-ng250
+Clarithromycin and doxycycline: for people who can't take penicillin, or when amoxicillin isn't suitable. Clarithromycin is one of the best-known warfarin interactions: it makes warfarin build up, and the INR can climb fast. Doxycycline can raise it too. In fact the BNF lists an interaction with warfarin for all three, which is why the second question mattered. # ref: bnf-interactions-warfarin # pearl: macrolides-and-warfarin
 And his warfarin:
-Check his INR in a few days and tell the clinic: the best answer. An infection, eating less and almost any antibiotic can push the INR up, so someone needs to be looking. # pearl: tell-the-clinic
+Check his INR in a few days and tell the clinic: the best answer. An infection, eating less and many antibiotics can push the INR up, so someone needs to be looking. # pearl: tell-the-clinic
 Holding or halving it "to be safe" swaps a bleeding risk you could have monitored for a clotting risk you can't see.
 Nothing extra: fine if nothing changes, but something always does when someone is ill. His routine check may be too late to catch it.
 His medicines as you left them, beside an expert's. # compare

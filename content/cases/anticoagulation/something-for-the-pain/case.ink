@@ -43,7 +43,8 @@ She has taken it every day for about a year. It isn't on her GP record. # found:
 
 === ask_flags ===
 No numbness between her legs, no trouble with her bladder or bowels, no fever, no weight loss, no history of cancer, no fall. It started the moment she lifted the mattress.
-At 78, and on apixaban, your threshold for worrying is lower: a fracture, or rarely a bleed. But a clear lift, normal legs and no fall make a strain by far the most likely.
+You press along her spine: sore muscles either side, but no tenderness over the bones themselves.
+At 78, and on apixaban, your threshold for worrying is lower: a heavy lift can crack a thinning spine, and rarely there's a bleed. With no bony tenderness, normal legs and no fall, a strain is most likely. If it doesn't settle, think again.
 -> ask
 
 === ask_bloods ===
@@ -60,7 +61,7 @@ Her kidneys are a little below par. That matters for NSAIDs, which can strain th
 }
 * [Advise her to stop the aspirin, and let her GP know]
     ~ stopped_aspirin = true
-    On top of apixaban, aspirin adds bleeding risk without adding stroke protection. She's happy to stop: it was her sister's idea anyway. # stop: aspirin # ref: nice-ng196
+    On top of apixaban, aspirin adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. She's happy to stop: it was her sister's idea anyway. # stop: aspirin # ref: nice-ng196
     -> lookup
 * [Leave it: it's a small dose, and her choice]
     -> lookup
@@ -165,7 +166,7 @@ The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {fou
 - choice == "ibuprofen" or choice == "naproxen":
     You chose {choice}, with omeprazole. It is the usual first choice for a strained back, which is what makes it the trap.
 - choice == "paracetamol":
-    You chose paracetamol on its own: safe with apixaban, but it barely helps back pain.
+    You chose paracetamol on its own: safe with apixaban, but NICE advises against it alone for back pain.
 - choice == "cocodamol":
     You chose co-codamol for a short time: the best answer here.
 - else:
@@ -173,10 +174,10 @@ The GP saw her that afternoon, chose a painkiller to suit her apixaban, and {fou
 }
 The four drug answers, as an examiner would explain them:
 Ibuprofen or naproxen, even with omeprazole: an NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too. # ref: nice-ng59 # pearl: nsaid-plus-anticoagulant
-Paracetamol on its own: NICE advises against it alone for back pain, because it barely helps. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
+Paracetamol on its own: NICE advises against offering it alone for back pain, and it had already barely touched hers. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
 Co-codamol, short term: NICE's fallback when an NSAID isn't suitable. Not risk-free: drowsiness and constipation, and a fall matters more on an anticoagulant. # ref: nice-ng59
 {found_aspirin:
-    And the aspirin you found: on top of apixaban it adds bleeding without adding protection. # pearl: ask-about-the-shop
+    And the aspirin you found: on top of apixaban it adds to her bleeding risk, with no reason to take it. # pearl: ask-about-the-shop
 - else:
     And the aspirin nobody found: she'd been buying it for a year. Always ask about the shop. # pearl: ask-about-the-shop
 }

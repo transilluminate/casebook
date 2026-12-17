@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO5]
 competencies: [RPS-2, RPS-4, RPS-6]
-refs: [bnf-interactions-warfarin, nice-ng138, bsh-warfarin-2011]
+refs: [bnf-interactions-warfarin, nice-ng250, bsh-warfarin-2011]
 est_minutes: 10
 speakers:
   patient: Mr Adeyemi
@@ -34,14 +34,14 @@ plan:
   - drug: Amoxicillin
     do: start
     dose: 500 mg three times a day for 5 days
-    why: First choice for a chest infection like his, and the antibiotic least likely to upset his warfarin. Least likely is not never, so the INR still gets checked.
+    why: First choice for a chest infection like his. All three antibiotics can raise his INR, so whichever he takes, the INR gets checked.
 picks:
   safety-net:
     title: Safety-netting
     ask: Before he goes, what do you make sure he knows?
     choose: 4
     options:
-      - text: Come back the same day if his breathing gets worse, he becomes confused, or he can't keep fluids down
+      - text: Come back if he isn't improving within 3 days, or the same day if his breathing gets worse, he becomes confused, or he can't keep fluids down
         expert: essential
         why: The signs that a chest infection is getting the upper hand.
       - text: Watch for bleeding gums, nosebleeds, blood in his urine or black stools, or bruising he can't explain, and get help the same day
@@ -52,7 +52,7 @@ picks:
         why: Anyone adding a medicine can see at a glance that he's on warfarin.
       - text: For a fever or aches, use paracetamol, not ibuprofen or aspirin
         expert: useful
-        why: Both add to bleeding risk on warfarin.
+        why: Both add to bleeding risk on warfarin. Paracetamol is the better choice, though taken regularly for days it can nudge the INR too.
       - text: Finish the whole course, even once he feels better
         expert: useful
         why: Five days is already short. Stopping early risks the infection coming back.

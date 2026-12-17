@@ -9,6 +9,7 @@ sections:
   Urea and electrolytes:
     sodium: 140
     potassium: 4.4
+    urea: 6.1
     creatinine: 96
     egfr: 58
   Full blood count:
