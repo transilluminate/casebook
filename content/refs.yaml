@@ -100,3 +100,15 @@ mdcalc-crcl:
   title: "MDCalc: Creatinine clearance (Cockcroft-Gault equation)"
   url: https://www.mdcalc.com/calc/43/creatinine-clearance-cockcroft-gault-equation
   last_checked: null
+mhra-dsu-2017-miconazole:
+  title: "MHRA Drug Safety Update (Sep 2017): Miconazole (Daktarin) over-the-counter oral gel: contraindicated in patients taking warfarin"
+  url: https://www.gov.uk/drug-safety-update/miconazole-daktarin-over-the-counter-oral-gel-contraindicated-in-patients-taking-warfarin
+  last_checked: null
+mhra-dsu-2019-rivaroxaban-food:
+  title: "MHRA Drug Safety Update (Jul 2019): Rivaroxaban (Xarelto): reminder that 15 mg and 20 mg tablets should be taken with food"
+  url: https://www.gov.uk/drug-safety-update/rivaroxaban-xarelto-reminder-that-15-mg-and-20-mg-tablets-should-be-taken-with-food
+  last_checked: null
+cks-candida-oral:
+  title: "NICE CKS: Candida - oral"
+  url: https://cks.nice.org.uk/topics/candida-oral/
+  last_checked: null

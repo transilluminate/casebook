@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Core, wrap-up: five quick calls to the advice line, exam-style. Mixed gotchas, new drugs. Written by Claude for the clinical lead.
+id: last-hour-on-the-line
+title: "The advice line: the last hour"
+tier: core
+status: review
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2, LO4, LO5, LO8]
+competencies: [RPS-2, RPS-5, RPS-7]
+refs: [mhra-dsu-2017-miconazole, cks-candida-oral, bnf-interactions-warfarin, bnf-interactions-apixaban, smpc-apixaban, nice-ng196, bnf-rivaroxaban, mhra-dsu-2019-rivaroxaban-food]
+est_minutes: 10
+speakers:
+  kemi: Kemi, anticoagulation nurse specialist
+  pharmacist: Community pharmacist
+  patel: Mrs Patel
+  daughter: Mr Brennan's daughter
+  fenwick: Mrs Fenwick
+  ahmed: Mr Ahmed
