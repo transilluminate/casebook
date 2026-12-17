@@ -307,27 +307,10 @@ function MedicineSearch({
           ))}
         </ul>
       </div>
-      {/* One slot, so the message never pushes the pad about. */}
-      <p id={hint} class={offPiste ? 'rx__hint rx__hint--off' : 'rx__hint'} role="status">
-        {offPiste ? (
-          <>
-            There’s no path for {offPiste} in this case. It may be right or wrong: talk it over with your tutor. Choose another to
-            carry on.
-          </>
-        ) : (
-          <>
-            All medicines from the NHS Dictionary of Medicines and Devices (dm+d), under the{' '}
-            <a
-              href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open Government Licence
-              <span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-            .
-          </>
-        )}
+      {/* A slot kept for the message, so it never pushes the pad about. (dm+d is credited in the page footer.) */}
+      <p id={hint} class="rx__hint" role="status">
+        {offPiste &&
+          `There’s no path for ${offPiste} in this case. It may be right or wrong: talk it over with your tutor. Choose another to carry on.`}
       </p>
     </div>
   );

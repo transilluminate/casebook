@@ -415,7 +415,9 @@ test('searching for the medicine: matches as you type, and no path for one the c
   const pad = page.locator('.now form.rx');
   const box = pad.getByRole('combobox', { name: 'Medicine' });
   await expect(pad.getByRole('radio', { name: 'White vinegar' })).toHaveCount(0); // no list to pick from
-  await expect(pad).toContainText('NHS Dictionary of Medicines and Devices');
+  // dm+d is credited in the page footer, out of the pad's way.
+  await expect(pad).not.toContainText('Dictionary of Medicines');
+  await expect(page.locator('.site-footer')).toContainText('NHS Dictionary of Medicines and Devices (dm+d)');
 
   await box.fill('white');
   const matches = pad.getByRole('listbox', { name: 'Matching medicines' });
@@ -466,6 +468,7 @@ test('at foundation, or with medicines=list, the pad keeps its own list', async 
     .click();
   await expect(page.locator('.now form.rx').getByRole('radio', { name: 'White vinegar' })).toBeVisible();
   await expect(page.locator('.now form.rx').getByRole('combobox')).toHaveCount(0);
+  await expect(page.locator('.site-footer')).not.toContainText('dm+d'); // nothing searched, nothing to credit
 });
 
 test('the prescription pad: its own scene, every option in view, signed then issued to take the matching branch', async ({

@@ -5,7 +5,7 @@
 import { Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
-import { Footer } from '../Footer.tsx';
+import { DMD_CREDIT, Footer } from '../Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest } from '../manifest.ts';
 import { BASE, framed, getJson } from '../route.ts';
 import { updateSettings, useSettings } from '../settings.ts';
@@ -502,7 +502,7 @@ function CasePlayer({
               next={next && { title: next.title, href: caseHref(next.id) }}
             />
           </article>
-          <Footer />
+          <Footer credit={medicines === 'search' && hasSearch(file) ? DMD_CREDIT : undefined} />
           <MoreBelow />
         </div>
         {docked && (
