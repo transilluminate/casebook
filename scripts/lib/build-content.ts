@@ -3,6 +3,7 @@
  * Only published and review pathways are ever emitted, with the published, in-date cases they list; a review pathway
  * also emits its review cases (bannered in the player), and stays off the home page: colleagues get its link.
  */
+import { byNumber, COMPETENCIES } from './competencies.ts';
 import {
   casePath,
   pathwayPath,
@@ -38,6 +39,16 @@ export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
 
 /** A synthetic case in that pathway: every visual, at every step, to browse by eye. */
 export const GALLERY_ID = 'visual-gallery';
+
+/** The RPS competencies a pathway's cases practise, named, in the framework's order, with the cases that do. */
+function competenciesOf(cases: LoadedCase[]): PathwayManifest['competencies'] {
+  const codes = [...new Set(cases.flatMap((c) => c.meta?.competencies ?? []))].filter((k) => COMPETENCIES[k]).sort(byNumber);
+  return codes.map((code) => ({
+    code,
+    name: COMPETENCIES[code]!,
+    cases: cases.filter((c) => c.meta?.competencies.includes(code)).map((c) => c.meta!.title),
+  }));
+}
 
 export function buildContent(content: Content, { drafts }: BuildOptions): BuiltContent {
   const files = new Map<string, string>();
@@ -86,6 +97,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: p.meta.summary,
       status: p.meta.status,
       cases: listed.map(entry),
+      competencies: competenciesOf(listed),
       takeaways: p.meta.takeaways.map((t) => ({
         text: t.text,
         refs: t.refs.flatMap((r) => (content.refs[r] ? [{ title: content.refs[r].title, url: content.refs[r].url }] : [])),
@@ -106,6 +118,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: 'Every case in the repo, whatever its status, and a gallery of every visual. Only with pnpm dev --drafts.',
       status: 'draft',
       takeaways: [],
+      competencies: [],
       cases: [
         ...all.map(entry),
         ...(gallery

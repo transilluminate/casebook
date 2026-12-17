@@ -75,6 +75,8 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       const shell = readFileSync(join(out, 'index.html'), 'utf8');
       for (const [path, data] of built.files) write(path, data);
       for (const page of [...built.pages, ...STATIC_PAGES]) write(`${page}index.html`, shell);
+      // Each pathway's printable summary.
+      for (const page of built.pages) write(`${page}summary/index.html`, shell);
       write('404.html', shell);
       for (const { from, to } of built.redirects) {
         write(

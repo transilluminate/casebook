@@ -260,7 +260,7 @@ export const pathwaySchema = z.strictObject({
   cases: z.array(id).min(1),
   /**
    * The unit's rules to remember, one line each (5–7 is plenty), with their references: shown at the end of the last
-   * case, and in the list of cases.
+   * case, in the list of cases, and on the pathway's printable summary (/v1/<course>/<topic>/summary/).
    */
   takeaways: z.array(z.strictObject({ text: z.string().min(1), refs: z.array(id).default([]) })).default([]),
 });

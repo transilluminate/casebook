@@ -109,3 +109,28 @@
   letter-spacing: 0.02em;
   word-spacing: 0.08em;
 }
+
+/* On paper (a printed summary): the light theme, whatever the screen shows, and white paper. */
+@media print {
+  :root,
+  :root[data-theme],
+  :root:not([data-theme='light']) {
+    color-scheme: light;
+    --paper: #ffffff;
+    --paper-raised: #ffffff;
+    --paper-sunk: #ffffff;
+    --ink: #1d1b18;
+    --ink-muted: #4a453e;
+    --rule: #c9c0b0;
+    --rule-strong: #8a8173;
+    --accent: #006f66;
+    --accent-line: #2a8a7e;
+    --accent-ink: #ffffff;
+    --focus: #006f66;
+    --caution: #a04800;
+    --caution-bg: #fbe9d4;
+    --danger: #9e2a20;
+    --draft: #9e2a20;
+    --draft-bg: #f6dcd6;
+  }
+}

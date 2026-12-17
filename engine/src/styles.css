@@ -2438,3 +2438,123 @@ a.button {
   font-weight: 400;
   color: var(--ink-muted);
 }
+
+/* ── A pathway's printable summary (Summary.tsx) ───────────────────────── */
+.summary h2 {
+  margin-top: var(--space-6);
+}
+.summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+.summary__note {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.summary__takeaways {
+  padding-left: var(--space-5);
+}
+.summary__takeaways > li + li {
+  margin-top: var(--space-3);
+}
+.summary__takeaway {
+  margin: 0;
+  font-weight: 600;
+}
+.summary__refs {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.summary__competencies {
+  padding: 0;
+  list-style: none;
+}
+.summary__competencies li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.summary__cases {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.summary__reflect {
+  margin-top: var(--space-4);
+}
+.summary__prompt {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+.summary__answer {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  line-height: var(--leading);
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+.summary__printed {
+  display: none;
+}
+.summary__made {
+  margin-top: var(--space-6);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.takeaways__print {
+  margin: var(--space-4) 0 0;
+}
+
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  .summary .summary__actions,
+  .summary .screen-only,
+  .summary .site-footer,
+  .summary__answer {
+    display: none;
+  }
+  .summary .page__main {
+    max-width: none;
+    padding: 0;
+  }
+  .summary .wordmark {
+    margin-bottom: var(--space-4);
+  }
+  .summary h2 {
+    margin-top: var(--space-5);
+    break-after: avoid;
+  }
+  .summary__competencies li,
+  .summary__takeaways > li,
+  .summary__reflect {
+    break-inside: avoid;
+  }
+  /* The learner's words, as a paragraph on ruled space: room to write by hand if they left it blank. */
+  .summary__printed {
+    display: block;
+    min-height: 5lh;
+    margin: 0;
+    padding: var(--space-1) 0;
+    white-space: pre-wrap;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .summary a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .draft-banner {
+    border: 1px solid var(--draft);
+  }
+}

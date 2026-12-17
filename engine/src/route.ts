@@ -6,6 +6,7 @@ export type Route =
   | { page: 'accessibility' }
   | { page: 'about' }
   | { page: 'pathway'; course: string; topic: string }
+  | { page: 'summary'; course: string; topic: string }
   | { page: 'not-found' };
 
 export function route(pathname = location.pathname): Route {
@@ -13,6 +14,8 @@ export function route(pathname = location.pathname): Route {
   if (path === '' || path === 'index.html') return { page: 'home' };
   if (/^accessibility\/?$/.test(path)) return { page: 'accessibility' };
   if (/^about\/?$/.test(path)) return { page: 'about' };
+  const s = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/summary\/?(index\.html)?$/.exec(path);
+  if (s) return { page: 'summary', course: s[1]!, topic: s[2]! };
   const m = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/?(index\.html)?$/.exec(path);
   if (m) return { page: 'pathway', course: m[1]!, topic: m[2]! };
   return { page: 'not-found' };

@@ -125,6 +125,46 @@ test('a pathway’s takeaways: in its list of cases, and after the ending of its
   await expectNoAxeViolations(page);
 });
 
+test('a pathway’s summary: takeaways, competencies and a reflection, printed with the learner’s words', async ({ page }) => {
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    await route.fulfill({
+      json: {
+        ...manifest,
+        takeaways: [
+          { text: 'Read the sign first.', refs: [{ title: 'The machine’s manual', url: 'https://example.org/manual' }] },
+        ],
+        competencies: [{ code: 'RPS-10', name: 'Prescribe as part of a team', cases: ['The coffee machine'] }],
+      },
+    });
+  });
+  await open(page);
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  const link = page.getByRole('link', { name: /Print a summary/ });
+  await expect(link).toHaveAttribute('href', /\/v1\/demo\/hello\/summary\/$/);
+  await expect(link).toHaveAttribute('target', '_blank');
+
+  await page.goto((await link.getAttribute('href'))!);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Casebook: summary');
+  await expect(page.getByRole('region', { name: 'Key takeaways' })).toContainText(
+    'Read the sign first.The machine’s manual: https://example.org/manual',
+  );
+  await expect(page.getByRole('region', { name: 'Competencies practised' })).toContainText(
+    '10. Prescribe as part of a teamIn: The coffee machine',
+  );
+  const answer = page.getByRole('textbox', { name: 'What did I learn, or relearn?' });
+  await answer.fill('Whose job it is.');
+  await expectNoAxeViolations(page);
+
+  // On paper: no buttons, and the learner's words as a paragraph, not a box that cuts them off.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: /Print/ })).toBeHidden();
+  await expect(answer).toBeHidden();
+  await expect(page.locator('.summary__printed').first()).toHaveText('Whose job it is.');
+  await expect(page.locator('.summary__printed').first()).toBeVisible();
+});
+
 test('?scope=case keeps to the one case, and an ending offers no next one', async ({ page }) => {
   await page.route('**/v1/demo/hello/manifest.json', async (route) => {
     const manifest = await (await route.fetch()).json();

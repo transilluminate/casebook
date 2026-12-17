@@ -452,6 +452,14 @@ describe('pnpm check', () => {
     expect(p.warnings.find((w) => w.code === 'takeaways-many')).toMatchObject({ line: 6 });
   });
 
+  it('warns on a competency code the RPS framework doesn’t have, since the summary can’t name it', () => {
+    const s = sandbox();
+    s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-11]');
+    const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');
+    expect(w).toEqual([expect.objectContaining({ file: 'content/cases/demo/decaf/case.yaml', line: 11 })]);
+    expect(w[0]!.message).toContain('"RPS-11"');
+  });
+
   it('rejects a review pathway that lists a draft, since a review pathway deploys', () => {
     const s = sandbox();
     s.write('pathways/demo/try.yaml', 'title: Try\nsummary: To try.\nstatus: review\ncases:\n  - decaf\n');

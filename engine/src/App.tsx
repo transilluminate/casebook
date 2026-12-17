@@ -3,11 +3,13 @@ import { useEffect, useState } from 'preact/hooks';
 import type { SiteIndex } from './manifest.ts';
 import { Footer } from './Footer.tsx';
 import { Player } from './player/Player.tsx';
+import { Summary } from './Summary.tsx';
 import { BASE, getJson, route } from './route.ts';
 
 export function App() {
   const r = route();
   if (r.page === 'pathway') return <Player course={r.course} topic={r.topic} />;
+  if (r.page === 'summary') return <Summary course={r.course} topic={r.topic} />;
   if (r.page === 'accessibility') return <Accessibility />;
   if (r.page === 'about') return <About />;
   if (r.page === 'home') return <Home />;

@@ -13,7 +13,9 @@ function theme(block: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
 }
 const light = theme(css.slice(0, css.indexOf('@media (prefers-color-scheme: dark)')));
-const dark = theme(css.slice(css.indexOf(":root[data-theme='dark']")));
+const dark = theme(css.slice(css.indexOf(":root[data-theme='dark']"), css.indexOf('@media print')));
+/** On paper: the light theme, with its own values on top. */
+const print = { ...light, ...theme(css.slice(css.indexOf('@media print'))) };
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -60,6 +62,7 @@ const UI: [string, string][] = [
 describe.each([
   ['light', light],
   ['dark', dark],
+  ['print', print],
 ] as const)('%s theme', (_, t) => {
   it.each(TEXT)('%s on %s is at least 4.5:1', (fg, bg) => expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(4.5));
   it.each(UI)('%s on %s is at least 3:1', (fg, bg) => expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(3));

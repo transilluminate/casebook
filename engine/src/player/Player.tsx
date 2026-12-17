@@ -50,6 +50,8 @@ interface InPathway {
   cases: ManifestCase[];
   at: number;
   takeaways: Takeaway[];
+  /** The pathway's printable summary. */
+  summary: string;
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -119,7 +121,15 @@ export function Player({ course, topic }: { course: string; topic: string }) {
     const at = manifest!.cases.indexOf(selected);
     const takeaways = manifest!.takeaways ?? [];
     const inPathway =
-      manifest!.cases.length > 1 || takeaways.length ? { title: manifest!.title, cases: manifest!.cases, at, takeaways } : null;
+      manifest!.cases.length > 1 || takeaways.length
+        ? {
+            title: manifest!.title,
+            cases: manifest!.cases,
+            at,
+            takeaways,
+            summary: `${BASE}${pathwayPath(course, topic)}summary/`,
+          }
+        : null;
     return (
       <CasePlayer
         key={caseFile.id}
@@ -519,7 +529,7 @@ function CasePlayer({
               takeaways={
                 // At the end of the pathway's last case: the unit's rules to remember.
                 pathway && !next && pathway.takeaways.length ? (
-                  <Takeaways heading={`Key takeaways: ${pathway.title}`} items={pathway.takeaways} />
+                  <Takeaways heading={`Key takeaways: ${pathway.title}`} items={pathway.takeaways} summary={pathway.summary} />
                 ) : null
               }
             />
@@ -621,7 +631,7 @@ function CaseList({ pathway }: { pathway: InPathway }) {
           );
         })}
       </ol>
-      <Takeaways items={pathway.takeaways} />
+      <Takeaways items={pathway.takeaways} summary={pathway.summary} />
     </>
   );
 }

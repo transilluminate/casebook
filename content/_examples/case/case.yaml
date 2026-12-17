@@ -8,7 +8,7 @@ reviewer: null           # GitHub handle of the clinical reviewer, once reviewed
 reviewed_on: null        # YYYY-MM-DD
 review_interval_months: 12
 outcomes: [LO3]          # module learning outcomes this case serves
-competencies: [RPS-9]    # RPS prescribing competencies
+competencies: [RPS-9]    # RPS-1 to RPS-10, named on the pathway's printable summary
 refs: [rps-prescribing-framework]   # ids from content/refs.yaml
 est_minutes: 5
 versions:                # optional: one case, more than one setting or patient; the first is the default

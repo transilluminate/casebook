@@ -22,6 +22,8 @@ export interface PathwayManifest {
   cases: ManifestCase[];
   /** The unit's rules to remember, one line each, with their references: from the pathway's takeaways. */
   takeaways: Takeaway[];
+  /** The RPS competencies its cases practise, in the framework's order, each with the cases (by title) that do. */
+  competencies: { code: string; name: string; cases: string[] }[];
   /** Old case id → current case id, so old links keep working. */
   aliases: Record<string, string>;
 }

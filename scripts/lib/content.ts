@@ -38,6 +38,7 @@ import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription } from './prescriptions.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
+import { COMPETENCIES } from './competencies.ts';
 import type { Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
@@ -486,6 +487,22 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
 
     meta?.refs.forEach((r) => checkRef(r, yamlFile));
+    for (const code of meta?.competencies ?? []) {
+      if (COMPETENCIES[code]) continue;
+      problems.warn({
+        code: 'unknown-competency',
+        file: yamlFile,
+        line:
+          read(yamlFile)
+            .split('\n')
+            .findIndex((l) => /^competencies:/.test(l)) + 1 || undefined,
+        message: `"${code}" is not one of the RPS framework's ten competencies, so the pathway summary can't name it`,
+        fix: `use RPS-1 to RPS-10: ${Object.entries(COMPETENCIES)
+          .map(([k, v]) => `${k} ${v}`)
+          .join('; ')}`,
+        example: EXAMPLES.case,
+      });
+    }
     const cite = (r: string) => {
       if (meta?.status === 'published') citedByPublished.add(r);
     };
