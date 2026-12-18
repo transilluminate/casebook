@@ -1,0 +1,35 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The clotting chain with antithrombin beside it, to show where each family of anticoagulant works.
+# Kept apart from coag-cascade: the side box widens the picture, which would shrink every cascade step on a phone.
+kind: pathway
+title: Where each family of anticoagulant works
+nodes:
+  vit-k: Vitamin K
+  liver: Liver makes clotting factors
+  factors: Clotting factors
+  xa: Factor Xa
+  thrombin: Thrombin
+  clot: Clot
+  antithrombin: Antithrombin
+side: [antithrombin]
+edges:
+  - vit-k -> liver
+  - liver -> factors
+  - factors -> xa
+  - xa -> thrombin
+  - thrombin -> clot
+  - "antithrombin -> xa: mops up"
+steps:
+  names:
+    caption: |
+      From the top of the chain down. Turn each one on:
+      - **Warfarin**: furthest up, on vitamin K.
+      - **-xaban**: blocks Xa directly.
+      - **-parin**: needs a helper. It switches on antithrombin, the body's own brake, which mops up Xa.
+      - **-gatran**: blocks thrombin, the last step.
+    toggle:
+      Warfarin: vit-k -> liver
+      "-xaban": xa -> thrombin
+      "-parin": xa -> thrombin
+      "-gatran": thrombin -> clot
+    focus: [xa]
