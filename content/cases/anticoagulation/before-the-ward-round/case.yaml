@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO5]
 competencies: [RPS-1, RPS-2, RPS-6]
-refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, smpc-apixaban, nice-ng249, bnf-zopiclone, bnf-doxazosin]
+refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, nice-ng249, bnf-zopiclone, bnf-doxazosin]
 est_minutes: 10
 speakers:
   patient: Mrs Lowe
@@ -41,11 +41,7 @@ medicines:
 plan:
   - drug: Warfarin
     do: stop
-    why: Poorly controlled (INR 6.4 this week, time in range 58%). NICE says reassess, and the consultant switches her to a DOAC.
-  - drug: Apixaban
-    do: start
-    dose: 2.5 mg twice a day, from when her INR is under 2
-    why: She meets two of the three criteria for the lower dose (aged 80 or over, 60 kg or less). Start it once the INR is under 2.
+    why: Poorly controlled (3 of her last 7 INRs in range, and 6.4 this week). NICE says reassess, and the consultant switches her to a DOAC, with the choice and dose worked out with the ward pharmacist.
   - drug: Doxazosin
     do: stop
     why: Her blood pressure falls 30 when she stands, and the grey-outs began when it was added. The BNF cautions postural hypotension.
@@ -131,7 +127,7 @@ picks:
         why: STOPP flags Z-drugs in older people for daytime sedation and unsteadiness. Taper it, after years on it.
       - text: Tell her anticoagulation clinic about the change
         expert: essential
-        why: They manage her warfarin, so they need to know it's stopping and what replaces it.
+        why: They manage her warfarin, so they need to know it's stopping.
       - text: Recheck her lying and standing blood pressure after the change
         expert: useful
         why: To see that it worked, and that her lying pressure stays reasonable.

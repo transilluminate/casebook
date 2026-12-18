@@ -65,8 +65,7 @@ Her INR is 6.4. It was 2.5 at the clinic two weeks ago. Her blood count is fine.
     And her bloods.
     -> bloods ->
 }
-Look up what to do when the INR is high and someone is bleeding. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011
-And what NICE says about head injuries in people on an anticoagulant. # ref: nice-ng232
+Look up what to do when the INR is high and someone is bleeding, and when someone on an anticoagulant hits their head. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011 # ref: nice-ng232
 # speaker: nurse
 “The cut's still going. What's the plan for her?”
 One answer is best.
@@ -136,12 +135,12 @@ One answer is best.
 {plan != "vitamin-k":
     The best answer: stop her warfarin, give 1 to 3 mg of vitamin K into a vein, close the cut, and get an urgent CT of her head.
 }
-First, her **head**. A scalp cut on warfarin means a scan. The BSH says anyone on warfarin with a head injury that cut or bruised the scalp or face should have an urgent CT, because they bleed into the head after smaller knocks, and later. # ref: bsh-warfarin-2011 # pearl: cut-head-on-warfarin
-NICE says the same for anyone on an anticoagulant: consider a CT head within 8 hours, even with nothing else to prompt one. # ref: nice-ng232
+First, her **head**. A scalp cut on warfarin means an urgent CT, even with nothing else to prompt one: the BSH and NICE agree. People on anticoagulants bleed into the head after smaller knocks, and later. # ref: bsh-warfarin-2011 # ref: nice-ng232 # pearl: cut-head-on-warfarin
 Then her **INR**. Between 5 and 8, with a minor bleed: stop the warfarin, and give vitamin K. The BSH gives 1 to 3 mg into a vein for a bleed that isn't major. It brings the INR down within 6 to 8 hours. Restart warfarin when the INR is under 5. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011
+Where warfarin works: # visual: reversing-warfarin warfarin
+And how vitamin K gets round it: # visual: reversing-warfarin vitamin-k
 Why not **clotting-factor concentrate**? It replaces the clotting factors at once, so it's for major bleeding, or a strong suspicion of a bleed inside the head. It's a reversal for emergencies. For her, it took away all her protection for a cut that vitamin K would stop.
+How the concentrate is faster: # visual: reversing-warfarin concentrate # ref: bsh-warfarin-2011
 And why was her INR 6.4? **Clarithromycin**, from the week before: it makes warfarin build up. The BSH also says to look for the cause of a high INR. # ref: bnf-interactions-warfarin # pearl: macrolides-and-warfarin
-Where each reversal works: # visual: coag-cascade reverse-warfarin
-For apixaban or rivaroxaban, hospitals follow their own protocol. NICE recommends the antidote, andexanet alfa, only for life-threatening or uncontrolled bleeding from the gut. # ref: nice-ta697
 Her medicines as you left them, beside an expert's. # compare
 -> END
