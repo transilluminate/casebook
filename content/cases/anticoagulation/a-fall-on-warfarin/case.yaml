@@ -1,0 +1,59 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Advanced, part 1 of 2: the emergency department. A fall on warfarin, INR 6.4 after clarithromycin, a scalp cut that oozes. Scan first; vitamin K for a minor bleed; clotting-factor concentrate only for a major one. Written by Claude for the clinical lead.
+id: a-fall-on-warfarin
+title: A fall on warfarin
+tier: advanced
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2, LO5]
+competencies: [RPS-2, RPS-4, RPS-6]
+refs: [cks-anticoagulation-oral, bsh-warfarin-2011, nice-ng232, bnf-interactions-warfarin, nice-ta697]
+est_minutes: 8
+speakers:
+  patient: Mrs Lowe
+  nurse: Sam, the nurse looking after her
+patient:
+  name: Margaret Lowe
+  age: 86
+  sex: F
+  nhs: 999 000 0069
+  allergies: []
+medicines:
+  - drug: Warfarin
+    dose: As directed by the anticoagulation clinic (target INR 2 to 3)
+    for: Stroke prevention (AF)
+  - drug: Amlodipine
+    dose: 5 mg once a day
+    for: Blood pressure
+  - drug: Doxazosin
+    dose: 4 mg once a day
+    for: Blood pressure
+    note: Added in the spring
+  - drug: Zopiclone
+    dose: 7.5 mg at night
+    for: Sleep
+  - drug: Paracetamol
+    dose: 1 g up to four times a day when needed
+    for: Pain
+plan:
+  - drug: Warfarin
+    do: hold
+    why: Her INR is between 5 and 8 and she has a minor bleed, so stop it, and restart when her INR is under 5.
+  - drug: Phytomenadione (vitamin K1)
+    do: start
+    dose: 1 to 3 mg by slow intravenous injection, once
+    why: For a minor bleed with a high INR. It brings the INR down within 6 to 8 hours without wiping out her protection.
+  - drug: Amlodipine
+    do: keep
+    why: Nothing to change tonight. The ward will review her blood pressure tablets as part of her falls assessment.
+  - drug: Doxazosin
+    do: keep
+    why: "Not a decision for tonight, though worth flagging: the ward will look at it as part of her falls assessment."
+  - drug: Zopiclone
+    do: keep
+    why: "As for the doxazosin: flag it for the falls assessment, rather than stopping it abruptly tonight."
+  - drug: Paracetamol
+    do: keep
+    why: Fine for her headache and her scalp.

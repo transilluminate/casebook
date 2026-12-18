@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+kind: results
+title: Bloods
+taken: This morning, 06:00
+department: Pathology
+was_taken: Last night in the emergency department
+sections:
+  Clotting:
+    inr-warfarin: { value: 2.4, was: 6.4 }
+  Full blood count:
+    hb: { value: 124, was: 124 }
+    platelets: 231
+  Urea and electrolytes:
+    creatinine: 70
+    egfr: 64

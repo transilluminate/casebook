@@ -1,0 +1,146 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Advanced, part 2 of 2: the medical ward, the morning after a-fall-on-warfarin. The learner gathers and scores for the consultant's ward round (the decision is the consultant's: a stretch), predicts it, then reviews her medicines for falls. Written by Claude for the clinical lead.
+id: before-the-ward-round
+title: Before the ward round
+tier: advanced
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2, LO4, LO5]
+competencies: [RPS-1, RPS-2, RPS-6]
+refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, smpc-apixaban, nice-ng249, bnf-zopiclone, bnf-doxazosin]
+est_minutes: 10
+speakers:
+  patient: Mrs Lowe
+  consultant: Dr Mensah, the consultant
+patient:
+  name: Margaret Lowe
+  age: 86
+  sex: F
+  nhs: 999 000 0069
+  allergies: []
+medicines:
+  - drug: Warfarin
+    dose: Held since last night (target INR 2 to 3)
+    for: Stroke prevention (AF)
+  - drug: Amlodipine
+    dose: 5 mg once a day
+    for: Blood pressure
+  - drug: Doxazosin
+    dose: 4 mg once a day
+    for: Blood pressure
+    note: Added in the spring
+  - drug: Zopiclone
+    dose: 7.5 mg at night
+    for: Sleep
+    note: For several years
+  - drug: Paracetamol
+    dose: 1 g up to four times a day when needed
+    for: Pain
+plan:
+  - drug: Warfarin
+    do: stop
+    why: Poorly controlled (INR 6.4 this week, time in range 58%). NICE says reassess, and the consultant switches her to a DOAC.
+  - drug: Apixaban
+    do: start
+    dose: 2.5 mg twice a day, from when her INR is under 2
+    why: She meets two of the three criteria for the lower dose (aged 80 or over, 60 kg or less). Start it once the INR is under 2.
+  - drug: Doxazosin
+    do: stop
+    why: Her blood pressure falls 30 when she stands, and the grey-outs began when it was added. The BNF cautions postural hypotension.
+  - drug: Zopiclone
+    do: keep
+    why: For now, with a plan in her discharge letter to reduce it gradually and stop. STOPP flags Z-drugs in older people (daytime sedation, unsteadiness), and after years on it, a taper is kinder than stopping at once.
+  - drug: Amlodipine
+    do: keep
+    why: Her lying blood pressure is 142/80. One change at a time, then recheck.
+  - drug: Paracetamol
+    do: keep
+    why: Nothing to change.
+picks:
+  chadsvasc:
+    title: CHA₂DS₂-VASc
+    ask: Score her stroke risk. Tick everything that applies to her.
+    options:
+      - text: Heart failure
+        expert: unneeded
+        points: 1
+        why: None in her notes.
+      - text: High blood pressure
+        expert: essential
+        points: 1
+        why: On two tablets for it.
+      - text: Aged 75 or over
+        expert: essential
+        points: 2
+        why: She's 86. Two points.
+      - text: Diabetes
+        expert: unneeded
+        points: 1
+        why: None in her notes.
+      - text: Previous stroke, TIA or clot
+        expert: unneeded
+        points: 2
+        why: None.
+      - text: Vascular disease (heart attack, peripheral arterial disease)
+        expert: unneeded
+        points: 1
+        why: None.
+      - text: Aged 65 to 74
+        expert: unneeded
+        points: 1
+        why: She's over 74, which scores 2 instead.
+      - text: Female
+        expert: essential
+        points: 1
+        why: One point in CHA₂DS₂-VASc.
+  orbit:
+    title: ORBIT
+    ask: Score her bleeding risk. Tick everything that applies to her.
+    options:
+      - text: Low haemoglobin (under 120 g/L in a woman)
+        expert: unneeded
+        points: 2
+        why: Hers is 124.
+      - text: Aged over 74
+        expert: essential
+        points: 1
+        why: She's 86.
+      - text: Previous bleed in the gut or the brain
+        expert: unneeded
+        points: 2
+        why: None. Her scalp cut doesn't count.
+      - text: eGFR under 60
+        expert: unneeded
+        points: 1
+        why: Hers is 64.
+      - text: Taking an antiplatelet
+        expert: unneeded
+        points: 1
+        why: No aspirin, no clopidogrel.
+  ward-round:
+    title: For the ward round
+    ask: What will you raise about her medicines? Tick all you would.
+    options:
+      - text: Stop the doxazosin
+        expert: essential
+        why: Her blood pressure drops 30 when she stands, and the grey-outs began when it was added. The BNF cautions postural hypotension.
+      - text: Plan to reduce and stop the zopiclone
+        expert: essential
+        why: STOPP flags Z-drugs in older people for daytime sedation and unsteadiness. Taper it, after years on it.
+      - text: Tell her anticoagulation clinic about the change
+        expert: essential
+        why: They manage her warfarin, so they need to know it's stopping and what replaces it.
+      - text: Recheck her lying and standing blood pressure after the change
+        expert: useful
+        why: To see that it worked, and that her lying pressure stays reasonable.
+      - text: Stop the amlodipine as well
+        expert: unneeded
+        why: Lying, her pressure is 142/80. One change at a time, then recheck.
+      - text: Hold her anticoagulation until the falls clinic has seen her
+        expert: harmful
+        why: Her stroke risk doesn't pause. NICE says don't withhold anticoagulation only because of falls.
+      - text: Add aspirin, to cover her while things settle
+        expert: harmful
+        why: Aspirin doesn't prevent strokes from AF, and adds to bleeding risk.
