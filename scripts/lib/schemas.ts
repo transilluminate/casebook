@@ -455,6 +455,11 @@ export const visualSchema = z.discriminatedUnion('kind', [
     /** Node id → the words in its box. Keep them short. */
     nodes: z.record(id, z.string().min(1)),
     edges: z.array(edge).min(1),
+    /**
+     * Nodes that sit beside the one they act on, not above it: a helper or a brake, e.g. antithrombin beside factor
+     * Xa. Each has one arrow, out to its neighbour, drawn from the side. It acts on the chain; it doesn't feed it.
+     */
+    side: z.array(id).optional(),
     /** In story order. Each step is one state of the picture. */
     steps: z.record(
       id,
@@ -466,6 +471,11 @@ export const visualSchema = z.discriminatedUnion('kind', [
         block: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
         /** As block:, but each starts off: a comparison the learner turns on, e.g. Warfarin beside Apixaban. */
         compare: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
+        /**
+         * As compare:, but labelled plainly ("-gatran: off", not "Compare -gatran: off"), for "turn each one on to
+         * see where it works". The buttons go in the order written: write them down the chain, top to bottom.
+         */
+        toggle: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
         /** Nodes to draw attention to at this step. */
         focus: z.array(id).optional(),
         /**

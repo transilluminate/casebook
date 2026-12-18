@@ -359,7 +359,13 @@ function renderVisual(file: CaseFile, arg: string): string[] {
     const s = v.steps.find((x) => x.id === step?.id);
     if (s?.push) out.push(`    ${verdict(v, s.push, travel(v, s.push, s.blocks))}`);
   }
-  if (step?.caption) out.push(`    ${step.caption}`);
+  if (step?.caption)
+    out.push(
+      ...step.caption
+        .trim()
+        .split('\n')
+        .map((l) => `    ${l.trim()}`),
+    );
   return out;
 }
 

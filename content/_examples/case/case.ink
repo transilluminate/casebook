@@ -29,6 +29,7 @@ Her ECG is on file too. # report: ecg
 Her GP record lists her medicines. # medicines
 // Text can be **bold** or *italic* (_italic_ to start a line: a line starting with * is a choice). Bold works inside
 // a word, to pick out a stem: rami**pril**. Use it sparingly, for what the learner must notice.
+// A list: lines starting \- (a bare - is an Ink gather). In captions and pearl facts, "- " lines, and line breaks.
 # speaker: patient
 “Before you go, can you change the dose of my brother’s tablets? He’s *in the car*.”
 * [Ask what has prompted this]

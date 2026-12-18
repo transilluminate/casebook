@@ -170,8 +170,11 @@ export interface PathwayStep {
   visible: string[];
   /** Nodes added at this step: these animate in. */
   added: string[];
-  /** `compare`: drawn only once the learner turns it on, e.g. warfarin beside apixaban. */
-  blocks: { drug: string; from: string; to: string; compare: boolean }[];
+  /**
+   * `compare`: drawn only once the learner turns it on, e.g. warfarin beside apixaban. `toggle`: the same, labelled
+   * plainly, for turning each on in turn.
+   */
+  blocks: { drug: string; from: string; to: string; compare: boolean; toggle: boolean }[];
   focus: string[];
   /** Tests bracketed beside the nodes they read, e.g. "INR (made for warfarin)" over vitamin K to the factors. */
   measures: { label: string; nodes: string[] }[];
@@ -275,7 +278,8 @@ export type Visual =
   | {
       kind: 'pathway';
       title: string;
-      nodes: { id: string; label: string }[];
+      /** `side`: sits beside the node it acts on (its one arrow), not in the chain. */
+      nodes: { id: string; label: string; side: boolean }[];
       edges: { from: string; to: string; label: string | null }[];
       steps: PathwayStep[];
     }

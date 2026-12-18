@@ -42,7 +42,7 @@ describe('resolveVisual: pathways', () => {
       ],
       [['a', 'b', 'c', 'd'], []],
     ]);
-    expect(steps[2]!.blocks).toEqual([{ drug: 'Warfarin', from: 'a', to: 'b', compare: false }]);
+    expect(steps[2]!.blocks).toEqual([{ drug: 'Warfarin', from: 'a', to: 'b', compare: false, toggle: false }]);
   });
 
   it('says when an arrow, step or block names something that is not there', () => {
@@ -75,11 +75,60 @@ describe('resolveVisual: pathways', () => {
     });
     expect(problems).toEqual([]);
     expect(visual.kind === 'pathway' && visual.steps[0]!.blocks).toEqual([
-      { drug: 'Apixaban', from: 'b', to: 'c', compare: false },
-      { drug: 'Warfarin', from: 'a', to: 'b', compare: true },
+      { drug: 'Apixaban', from: 'b', to: 'c', compare: false, toggle: false },
+      { drug: 'Warfarin', from: 'a', to: 'b', compare: true, toggle: false },
     ]);
     const both = pathway({ steps: { s: { caption: 'S', block: { Warfarin: 'a -> b' }, compare: { Warfarin: 'a -> b' } } } });
-    expect(both.problems.map((p) => p.message)).toEqual(['step "s": Warfarin is under both block: and compare:']);
+    expect(both.problems.map((p) => p.message)).toEqual(['step "s": Warfarin is under block: and compare:']);
+  });
+
+  it('adds toggles that start off, in the order written, and refuses one under toggle: and compare: too', () => {
+    const { visual, problems } = pathway({
+      steps: { s: { caption: 'S', toggle: { '-gatran': 'c -> d', '-xaban': 'b -> c' } } },
+    });
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'pathway' && visual.steps[0]!.blocks.map((b) => [b.drug, b.compare, b.toggle])).toEqual([
+      ['-gatran', false, true],
+      ['-xaban', false, true],
+    ]);
+    const twice = pathway({ steps: { s: { caption: 'S', compare: { X: 'a -> b' }, toggle: { X: 'a -> b' } } } });
+    expect(twice.problems.map((p) => p.message)).toEqual(['step "s": X is under compare: and toggle:']);
+  });
+
+  it('puts a side node beside the one it acts on, and says when it has other arrows', () => {
+    const { visual, problems } = pathway({
+      nodes: { a: 'Vitamin K', b: 'Factors', c: 'Thrombin', d: 'Clot', at: 'Antithrombin' },
+      edges: ['a -> b', 'b -> c', 'c -> d', { 'at -> c': 'mops up' }],
+      side: ['at'],
+    });
+    expect(problems).toEqual([]);
+    const p = visual as Extract<Visual, { kind: 'pathway' }>;
+    expect(p.nodes.find((n) => n.id === 'at')!.side).toBe(true);
+    const { boxes, width } = layoutPathway(p);
+    expect(boxes.get('at')!.y).toBe(boxes.get('c')!.y); // its neighbour's row, not a row of its own at the top
+    expect(boxes.get('at')!.x).toBeGreaterThan(boxes.get('c')!.x);
+    expect(boxes.get('a')!.y).toBe(4);
+    expect(width).toBeGreaterThanOrEqual(boxes.get('at')!.x + 70);
+
+    const bad = pathway({
+      nodes: { a: 'Vitamin K', b: 'Factors', c: 'Thrombin', d: 'Clot', at: 'Antithrombin' },
+      edges: ['a -> b', 'b -> c', 'c -> d', 'at -> c', 'at -> d'],
+      side: ['at', 'zz'],
+    });
+    expect(bad.problems.map((p) => p.message)).toEqual([
+      'side node "at" has 2 arrow(s) out and 0 in',
+      'side: names "zz", which is not a node',
+    ]);
+  });
+
+  it('never lets a side node keep the chain going when the chain is blocked', () => {
+    const p = pathway({
+      nodes: { a: 'Vitamin K', b: 'Factors', c: 'Thrombin', d: 'Clot', at: 'Antithrombin' },
+      edges: ['a -> b', 'b -> c', 'c -> d', 'at -> c'],
+      side: ['at'],
+    }).visual as Extract<Visual, { kind: 'pathway' }>;
+    const all = new Set(['a', 'b', 'c', 'd', 'at']);
+    expect([...reduced(p, all, new Set(['a->b']))].sort()).toEqual(['b', 'c', 'd']);
   });
 
   it('refuses arrows that loop back', () => {

@@ -17,7 +17,7 @@ import { balanceSentence, weigh } from './balance.ts';
 import { describe, figures } from './counts.ts';
 import { inSentence, travel, verdict } from './loop.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
-import { Inline } from './Inline.tsx';
+import { Rich } from './Inline.tsx';
 
 type Pathway = Extract<Visual, { kind: 'pathway' }>;
 type Tank = Extract<Visual, { kind: 'tank' }>;
@@ -80,10 +80,20 @@ interface Box {
   h: number;
 }
 
-/** Rows by longest path from a root, so every arrow points down. Positions don't move between steps. */
+/** Between a side node and its neighbour: room for a short label over the arrow, e.g. "mops up". */
+const SIDE_GAP = 84;
+
+/** Arrows out of a side node: they act on the chain from beside it, and don't feed it. */
+const sideOf = (p: Pathway) => new Set(p.nodes.filter((n) => n.side).map((n) => n.id));
+
+/**
+ * Rows by longest path from a root, so every arrow points down; a side node sits at the right of its neighbour's row.
+ * Positions don't move between steps.
+ */
 export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: number; height: number; left: number } {
+  const side = sideOf(p);
   const incoming = new Map<string, string[]>();
-  for (const e of p.edges) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
+  for (const e of p.edges) if (!side.has(e.from)) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
   const depth = new Map<string, number>();
   const depthOf = (id: string, seen = new Set<string>()): number => {
     if (depth.has(id)) return depth.get(id)!;
@@ -94,7 +104,7 @@ export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: num
     return d;
   };
   const rows: string[][] = [];
-  for (const n of p.nodes) (rows[depthOf(n.id)] ??= []).push(n.id);
+  for (const n of p.nodes) if (!side.has(n.id)) (rows[depthOf(n.id)] ??= []).push(n.id);
   const label = new Map(p.nodes.map((n) => [n.id, wrap(n.label)]));
   const left = p.steps.some((s) => s.measures.length) ? MEASURE_W : 0;
   const width = Math.max(1, ...rows.map((r) => r?.length ?? 0)) * COL;
@@ -107,7 +117,16 @@ export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: num
     row.forEach((id, i) => boxes.set(id, { id, label: label.get(id)!, x: offset + i * COL + COL / 2, y, h }));
     y += h + GAP;
   }
-  return { boxes, width: width + left, height: y - GAP + 4, left };
+  let right = width + left;
+  for (const id of side) {
+    const target = boxes.get(p.edges.find((e) => e.from === id)?.to ?? '');
+    if (!target) continue;
+    const rowEnd = Math.max(...[...boxes.values()].filter((b) => b.y === target.y).map((b) => b.x));
+    const x = rowEnd + BOX_W + SIDE_GAP;
+    boxes.set(id, { id, label: label.get(id)!, x, y: target.y, h: target.h });
+    right = Math.max(right, x + BOX_W / 2 + 4);
+  }
+  return { boxes, width: right, height: y - GAP + 4, left };
 }
 
 /** Where a test's bracket goes: down the left of the picture, from the top of its first node to the bottom of its last. */
@@ -120,12 +139,15 @@ export function measureSpan(boxes: Map<string, Box>, nodes: string[], visible: S
 
 /** Visible nodes that can't be reached from a visible root without crossing a blocked arrow. */
 export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>): Set<string> {
-  const hasIn = new Set(p.edges.filter((e) => visible.has(e.from)).map((e) => e.to));
+  // A side node acts on the chain; it doesn't feed it, so it never keeps a node going.
+  const side = sideOf(p);
+  const edges = p.edges.filter((e) => !side.has(e.from));
+  const hasIn = new Set(edges.filter((e) => visible.has(e.from)).map((e) => e.to));
   const reached = new Set([...visible].filter((n) => !hasIn.has(n)));
   let grew = true;
   while (grew) {
     grew = false;
-    for (const e of p.edges) {
+    for (const e of edges) {
       if (reached.has(e.from) && visible.has(e.to) && !reached.has(e.to) && !blocked.has(`${e.from}->${e.to}`)) {
         reached.add(e.to);
         grew = true;
@@ -137,11 +159,12 @@ export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>):
 
 function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep }) {
   const drugs = [...new Set(step.blocks.map((b) => b.drug))];
-  /** A comparison starts off; the learner turns it on. */
+  /** A comparison, or a toggle, starts off; the learner turns it on. Only a comparison says "Compare". */
   const compared = new Set(step.blocks.filter((b) => b.compare).map((b) => b.drug));
-  const [off, setOff] = useState<Set<string>>(() => new Set(compared));
+  const [off, setOff] = useState<Set<string>>(() => new Set(step.blocks.filter((b) => b.compare || b.toggle).map((b) => b.drug)));
   const arrow = useId();
   const { boxes, width, height } = layoutPathway(pathway);
+  const side = sideOf(pathway);
   const visible = new Set(step.visible);
   const active = step.blocks.filter((b) => !off.has(b.drug));
   const blocked = new Set(active.map((b) => `${b.from}->${b.to}`));
@@ -167,6 +190,20 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           const cls = ['pathway__edge', isBlocked || faded.has(e.from) ? 'pathway__edge--off' : '', isNew ? 'vis-in' : '']
             .filter(Boolean)
             .join(' ');
+          if (side.has(e.from)) {
+            // From the side: straight across, from the helper's left edge to its neighbour's right.
+            const [sx, tx, y] = [a.x - BOX_W / 2, b.x + BOX_W / 2 + 2, a.y + a.h / 2];
+            return (
+              <g key={`${e.from}-${e.to}`} class={cls}>
+                <path d={`M${sx} ${y} H${tx}`} marker-end={`url(#${arrow})`} />
+                {e.label && (
+                  <text x={(sx + tx) / 2} y={y - 8} text-anchor="middle" class="pathway__edge-label">
+                    {e.label}
+                  </text>
+                )}
+              </g>
+            );
+          }
           return (
             <g key={`${e.from}-${e.to}`} class={cls}>
               <path d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`} marker-end={`url(#${arrow})`} />
@@ -221,6 +258,18 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           const a = boxes.get(blk.from);
           const b = boxes.get(blk.to);
           if (!a || !b || !visible.has(blk.from) || !visible.has(blk.to)) return null;
+          if (side.has(blk.from)) {
+            // Across a side arrow: the bar stands upright, the name below it.
+            const [x, y] = [(a.x - BOX_W / 2 + b.x + BOX_W / 2) / 2, a.y + a.h / 2];
+            return (
+              <g key={`${blk.drug}-${blk.from}`} class="pathway__block vis-in">
+                <line x1={x} y1={y - 14} x2={x} y2={y + 14} />
+                <text x={x} y={y + 32} text-anchor="middle">
+                  {blk.drug}
+                </text>
+              </g>
+            );
+          }
           const [x, y] = [(a.x + b.x) / 2, (a.y + a.h + b.y) / 2];
           return (
             <g key={`${blk.drug}-${blk.from}`} class="pathway__block vis-in">
@@ -233,13 +282,19 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
         })}
       </svg>
       <p class="visually-hidden">
-        {edges.map((e) => `${label.get(e.from)} leads to ${label.get(e.to)}. `).join('')}
+        {edges
+          .map((e) =>
+            side.has(e.from)
+              ? `${label.get(e.from)} ${e.label ?? 'acts on'} ${label.get(e.to)}, from beside it. `
+              : `${label.get(e.from)} leads to ${label.get(e.to)}. `,
+          )
+          .join('')}
         {active.map((b) => `${b.drug} blocks ${label.get(b.from)} to ${label.get(b.to)}. `).join('')}
         {step.measures.map((m) => `${m.label} measures: ${m.nodes.map((n) => label.get(n)).join(', ')}. `).join('')}
         {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
       </p>
       <figcaption class="visual__caption">
-        <Inline text={step.caption} />
+        <Rich text={step.caption} />
       </figcaption>
       {drugs.length > 0 && (
         <p class="visual__controls">
@@ -332,7 +387,7 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
         </text>
       </svg>
       <figcaption class="visual__caption">
-        <Inline text={step.caption} />
+        <Rich text={step.caption} />
       </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
@@ -465,7 +520,7 @@ function CurveView({ curve, step }: { curve: Curve; step: CurveStep }) {
         </g>
       </svg>
       <figcaption class="visual__caption">
-        <Inline text={step.caption} />
+        <Rich text={step.caption} />
       </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
@@ -633,7 +688,7 @@ function BalanceView({ balance, step }: { balance: Balance; step: BalanceStep })
         </text>
       </svg>
       <figcaption class="visual__caption">
-        <Inline text={step.caption} />
+        <Rich text={step.caption} />
       </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
@@ -781,7 +836,7 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
         })}
       </svg>
       <figcaption class="visual__caption">
-        <Inline text={step.caption} />
+        <Rich text={step.caption} />
       </figcaption>
       {t && step.push && (
         <p class="visual__verdict" aria-live="polite">
@@ -882,7 +937,7 @@ function CountsView({ counts, step }: { counts: Counts; step: CountsStep }) {
         )}
       </ul>
       <figcaption class="visual__caption">
-        <Inline text={step.caption} />
+        <Rich text={step.caption} />
       </figcaption>
     </>
   );

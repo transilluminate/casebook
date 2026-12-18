@@ -52,6 +52,25 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     known(e.from, `the arrow "${e.from} -> ${e.to}"`);
     known(e.to, `the arrow "${e.from} -> ${e.to}"`);
   }
+  const side = new Set(raw.side ?? []);
+  for (const n of side) {
+    known(n, 'side:');
+    const out = edges.filter((e) => e.from === n);
+    const into = edges.filter((e) => e.to === n);
+    if (nodeIds.has(n) && (out.length !== 1 || into.length > 0)) {
+      problems.push({
+        message: `side node "${n}" has ${out.length} arrow(s) out and ${into.length} in`,
+        fix: `give it exactly one arrow, out to the node it sits beside (e.g. "${n} -> <node>"), and none in`,
+        near: n,
+      });
+    } else if (out[0] && side.has(out[0].to)) {
+      problems.push({
+        message: `side node "${n}" points at "${out[0].to}", another side node`,
+        fix: 'point it at a node in the chain',
+        near: n,
+      });
+    }
+  }
   if (hasCycle(edges)) {
     problems.push({
       message: 'the arrows go round in a loop',
@@ -66,18 +85,24 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     const adding = i === 0 && !s.show ? [...nodeIds] : (s.show ?? []);
     const added = adding.filter((n) => !visible.includes(n));
     visible = [...visible, ...added];
-    for (const drug of Object.keys(s.compare ?? {}).filter((d) => s.block?.[d])) {
+    const lists = { block: s.block ?? {}, compare: s.compare ?? {}, toggle: s.toggle ?? {} };
+    const drugs = Object.values(lists).flatMap((l) => Object.keys(l));
+    for (const drug of new Set(drugs.filter((d, k) => drugs.indexOf(d) !== k))) {
+      const under = Object.entries(lists)
+        .filter(([, l]) => drug in l)
+        .map(([k]) => `${k}:`);
       problems.push({
-        message: `step "${id}": ${drug} is under both block: and compare:`,
-        fix: 'block: starts on, compare: starts off; keep it under one',
+        message: `step "${id}": ${drug} is under ${under.join(' and ')}`,
+        fix: 'block: starts on; compare: and toggle: start off (toggle: without "Compare"). Keep it under one',
         near: drug,
       });
     }
     const entries = [
-      ...Object.entries(s.block ?? {}).map(([drug, which]) => ({ drug, which, compare: false })),
-      ...Object.entries(s.compare ?? {}).map(([drug, which]) => ({ drug, which, compare: true })),
+      ...Object.entries(lists.block).map(([drug, which]) => ({ drug, which, compare: false, toggle: false })),
+      ...Object.entries(lists.compare).map(([drug, which]) => ({ drug, which, compare: true, toggle: false })),
+      ...Object.entries(lists.toggle).map(([drug, which]) => ({ drug, which, compare: false, toggle: true })),
     ];
-    const blocks = entries.flatMap(({ drug, which, compare }) =>
+    const blocks = entries.flatMap(({ drug, which, compare, toggle }) =>
       (Array.isArray(which) ? which : [which]).map((w) => {
         const e = parseEdge(w);
         if (!edgeKeys.has(edgeKey(e))) {
@@ -87,7 +112,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
             near: drug,
           });
         }
-        return { drug, from: e.from, to: e.to, compare };
+        return { drug, from: e.from, to: e.to, compare, toggle };
       }),
     );
     const measures = Object.entries(s.measure ?? {}).map(([label, nodes]) => {
@@ -109,7 +134,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     visual: {
       kind: 'pathway',
       title: raw.title,
-      nodes: Object.entries(raw.nodes).map(([id, label]) => ({ id, label })),
+      nodes: Object.entries(raw.nodes).map(([id, label]) => ({ id, label, side: side.has(id) })),
       edges,
       steps,
     },

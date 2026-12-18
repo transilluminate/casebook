@@ -416,6 +416,28 @@ span.player__brand {
 .receipt__detail p {
   margin: 0 0 var(--space-4);
 }
+/* A list in the story (lines written "\- " in Ink): tighter than paragraphs, so it reads as one thing. */
+.line-list {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+.line-list li + li {
+  margin-top: var(--space-2);
+}
+/* Longer text in a caption or pearl: paragraphs and lists, spaced as one block. */
+.rich > p,
+.rich > ul {
+  margin: 0;
+}
+.rich > :is(p, ul) + :is(p, ul) {
+  margin-top: var(--space-2);
+}
+.rich ul {
+  padding-left: var(--space-5);
+}
+.rich li + li {
+  margin-top: var(--space-1);
+}
 
 /* Now: the one thing on screen that is happening. A card, so the eye always knows where it is. */
 .now {

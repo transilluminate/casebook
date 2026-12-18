@@ -492,6 +492,56 @@ test('story text can be bold, even inside a word, or italic; anything else shows
   await expect(line.locator('b')).toHaveCount(0);
 });
 
+test('lines written "\\- " in Ink show as one list', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const text = JSON.stringify(await (await route.fetch()).json());
+    // Two neighbouring lines, turned into list items as Ink gives them ("\- " comes out as "- ").
+    await route.fulfill({
+      contentType: 'application/json',
+      body: text
+        .replace('^The staff room.', '^- The staff room.')
+        .replace('^It has said this since March.', '^- It has said this since **March**.'),
+    });
+  });
+  await open(page);
+  const list = page.locator('.now ul.line-list');
+  await expect(list.locator('li')).toHaveCount(2);
+  await expect(list.locator('li').nth(0)).toContainText('The staff room.');
+  await expect(list.locator('li').nth(1).locator('strong')).toHaveText('March');
+  await expectNoAxeViolations(page);
+});
+
+test('a pathway step can list in its caption, toggle each blocker on in order, and show a helper beside the chain', async ({
+  page,
+}) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    const brew = file.visuals.brew;
+    brew.nodes.push({ id: 'filter', label: 'Water filter', side: true });
+    brew.edges.push({ from: 'filter', to: 'heater', label: 'softens' });
+    const scaled = brew.steps.find((s: { id: string }) => s.id === 'scaled');
+    scaled.visible.push('filter');
+    scaled.caption = 'Two ways in:\n- the **heater** scales\n- the pump wears';
+    scaled.blocks = [
+      { drug: 'Scale', from: 'heater', to: 'hot', compare: false, toggle: true },
+      { drug: 'Wear', from: 'pump', to: 'coffee', compare: false, toggle: true },
+    ];
+    await route.fulfill({ json: file });
+  });
+  await open(page);
+  await page.keyboard.press('1'); // press the button: the brew pathway, scaled
+  const figure = passage(page, 2).getByRole('figure');
+  await expect(figure.locator('.visual__caption li')).toHaveCount(2);
+  await expect(figure.locator('.visual__caption li strong')).toHaveText('heater');
+  const toggles = figure.locator('.visual__toggle');
+  await expect(toggles).toHaveText(['Scale: off', 'Wear: off']); // as written, no "Compare", starting off
+  await expect(figure.getByText(/Water filter softens Heater, from beside it\./)).toBeAttached();
+  await expect(figure.getByText(/Reduced:/)).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  await figure.getByRole('button', { name: 'Scale: off' }).click();
+  await expect(figure.getByText(/Reduced: Hot water, Pump, Coffee\./)).toBeAttached(); // the filter doesn't keep it going
+});
+
 test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
   // The demo's map with six more scenes off the start: wider than the usual dialog.
   await page.route('**/cases/coffee-machine.json', async (route) => {

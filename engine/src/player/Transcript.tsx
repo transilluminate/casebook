@@ -10,7 +10,7 @@ import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
-import { plain } from './markup.ts';
+import { groupItems, itemText, plain } from './markup.ts';
 
 interface Props {
   game: Game;
@@ -65,9 +65,7 @@ export function Transcript({
 
       {/* Keyed by step, so each new moment is a fresh card (and animates in, unless motion is reduced). */}
       <div key={passages.length} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
-        {current.lines.map((line, j) => (
-          <LineView key={j} line={line} ctx={ctx} />
-        ))}
+        <Lines lines={current.lines} ctx={ctx} />
 
         {!ended && choices.length > 0 && (
           <nav class="choices" aria-label="Your choices">
@@ -193,9 +191,7 @@ function Receipt({
               )}
             </div>
             <div id={`step-${i + 1}`} class="receipt__detail" hidden={!open.has(i)}>
-              {p.lines.map((line, j) => (
-                <LineView key={j} line={line} ctx={ctxAt(i)} />
-              ))}
+              <Lines lines={p.lines} ctx={ctxAt(i)} />
             </div>
           </li>
         ))}
@@ -204,7 +200,26 @@ function Receipt({
   );
 }
 
-function LineView({ line, ctx }: { line: Line; ctx: RenderContext }) {
+/** A scene's lines; a run of lines starting "- " (written "\\- " in Ink) shows as one list. */
+function Lines({ lines, ctx }: { lines: Line[]; ctx: RenderContext }) {
+  return (
+    <>
+      {groupItems(lines, (l) => l.text).map((g, j) =>
+        g.item ? (
+          <ul key={j} class="line-list">
+            {g.lines.map((line, k) => (
+              <LineView key={k} line={{ ...line, text: itemText(line.text) }} ctx={ctx} item />
+            ))}
+          </ul>
+        ) : (
+          <LineView key={j} line={g.line} ctx={ctx} />
+        ),
+      )}
+    </>
+  );
+}
+
+function LineView({ line, ctx, item = false }: { line: Line; ctx: RenderContext; item?: boolean }) {
   if (line.tags.some((t) => HANDLERS[t.name].hides?.(ctx))) return null;
   const run = (key: 'before' | 'prefix' | 'after') =>
     line.tags.map((t, k) => {
@@ -213,6 +228,15 @@ function LineView({ line, ctx }: { line: Line; ctx: RenderContext }) {
     });
   const classes = ['line', ...line.tags.map((t) => HANDLERS[t.name].lineClass).filter(Boolean)].join(' ');
   const after = run('after').filter(Boolean);
+  if (item)
+    return (
+      <li class={classes}>
+        {run('before')}
+        {run('prefix')}
+        <Inline text={line.text} />
+        {after.length > 0 && <div class="line__after">{after}</div>}
+      </li>
+    );
   return (
     <>
       {run('before')}

@@ -32,3 +32,46 @@ export const plain = (text: string) =>
 
 /** True if ** is left over once the pairs are read: one not closed, or with a space inside its edge. */
 export const strayMarks = (text: string) => plain(text).includes('**');
+
+/** A list item: a line starting with "- " (in Ink, written "\- ", since a bare "-" there is a gather) or "• ". */
+const ITEM = /^\s*(?:-|•)\s+/;
+export const isItem = (line: string) => ITEM.test(line);
+export const itemText = (line: string) => line.replace(ITEM, '');
+
+export type Block = { kind: 'para'; lines: string[] } | { kind: 'list'; items: string[] };
+
+/**
+ * Longer text (a caption, a pearl's fact) in blocks: lines starting "- " make a list; other lines make paragraphs,
+ * a blank line between two; a single line break stays a line break. Text on one line is one paragraph.
+ */
+export function blocks(text: string): Block[] {
+  const out: Block[] = [];
+  let open = null as Block | null;
+  for (const raw of text.trim().split('\n')) {
+    const line = raw.trim();
+    if (!line) {
+      open = null;
+      continue;
+    }
+    const kind = isItem(line) ? 'list' : 'para';
+    if (open?.kind !== kind) {
+      open = kind === 'list' ? { kind, items: [] } : { kind, lines: [] };
+      out.push(open);
+    }
+    if (open.kind === 'list') open.items.push(itemText(line));
+    else open.lines.push(line);
+  }
+  return out;
+}
+
+/** Group a run of list-item lines, so they show as one list. */
+export function groupItems<T>(lines: T[], text: (l: T) => string): ({ item: false; line: T } | { item: true; lines: T[] })[] {
+  const out: ({ item: false; line: T } | { item: true; lines: T[] })[] = [];
+  for (const line of lines) {
+    const last = out[out.length - 1];
+    if (!isItem(text(line))) out.push({ item: false, line });
+    else if (last?.item) last.lines.push(line);
+    else out.push({ item: true, lines: [line] });
+  }
+  return out;
+}
