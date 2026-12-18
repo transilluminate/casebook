@@ -24,12 +24,12 @@ The chain ends in a clot. That is the bit you want less of. # visual: coag-casca
 # speaker: kemi
 “You'll hear the same few names all afternoon. Listen to the endings.”
 Warfarin is the odd one out. It works furthest up the chain, on vitamin K.
-Names ending in -xaban block factor Xa directly: apixaban, edoxaban, rivaroxaban.
-Names ending in -parin are heparins, given by injection. They need a helper: they switch on antithrombin, the body's own brake, which mops up Xa. Enoxaparin, dalteparin, tinzaparin.
-Names ending in -gatran block thrombin, the last step: dabigatran.
+Names ending in **-xaban** block factor Xa directly: api**xa**ban, edo**xa**ban, rivaro**xa**ban.
+Names ending in **-parin** are heparins, given by injection. They need a helper: they switch on antithrombin, the body's own brake, which mops up Xa. Enoxa**parin**, dalte**parin**, tinza**parin**.
+Names ending in **-gatran** block thrombin, the last step: dabi**gatran**.
 She points to each one on the chart. # visual: coag-cascade names
 # speaker: kemi
-“Mind enoxaparin. It's got 'xa' in the middle, but it ends in -parin: it's a heparin, and it's an injection.” # pearl: read-the-ending
+“Mind eno**xa**parin. It's got 'xa' in the middle, but it ends in **-parin**: it's a heparin, and it's an injection.” # pearl: read-the-ending
 She goes. The phone rings almost at once.
 * [Pick up] -> call
 
