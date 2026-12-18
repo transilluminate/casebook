@@ -22,13 +22,6 @@ steps:
   chain:
     caption: Those factors drive a chain that ends in a clot. Each step needs the one before it.
     show: [xa, thrombin, clot]
-  names:
-    caption: "Where each one works, from the top of the chain down. Turn each one on."
-    compare:
-      Warfarin: vit-k -> liver
-      "-xaban": xa -> thrombin
-      "-parin": xa -> thrombin
-      "-gatran": thrombin -> clot
   warfarin:
     caption: Warfarin works upstream. It stops vitamin K being recycled, so the liver makes fewer working factors. That takes days, and every later step slows. The INR was made to measure exactly this.
     block:
