@@ -9,6 +9,7 @@ import { Footer } from './Footer.tsx';
 import { Logo } from './Logo.tsx';
 import { pathwayPath, type PathwayManifest } from './manifest.ts';
 import { BASE, getJson } from './route.ts';
+import { Inline } from './player/Inline.tsx';
 
 /** Reflection prompts: what happened, what it means, what now. Not clinical, so they live here, not in content. */
 const PROMPTS = [
@@ -78,7 +79,9 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                 <ol class="summary__takeaways">
                   {takeaways.map((t) => (
                     <li key={t.text}>
-                      <p class="summary__takeaway">{t.text}</p>
+                      <p class="summary__takeaway">
+                        <Inline text={t.text} />
+                      </p>
                       {t.refs.length > 0 && (
                         <ul class="summary__refs">
                           {t.refs.map((r) => (

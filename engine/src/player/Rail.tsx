@@ -8,6 +8,7 @@ import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './handlers.tsx';
 import { Allergies, ReportView, reportIcon } from './Report.tsx';
+import { Inline } from './Inline.tsx';
 
 interface Props {
   rail: RailData;
@@ -98,8 +99,14 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
             {pearls.map((pearl) => (
               <li key={pearl.id}>
                 <strong>{pearl.title}</strong>
-                <span>{pearl.fact}</span>
-                {pearl.flavour && !settings.straight && <em>{pearl.flavour}</em>}
+                <span>
+                  <Inline text={pearl.fact} />
+                </span>
+                {pearl.flavour && !settings.straight && (
+                  <em>
+                    <Inline text={pearl.flavour} />
+                  </em>
+                )}
               </li>
             ))}
           </ul>,

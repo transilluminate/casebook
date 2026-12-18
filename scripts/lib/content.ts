@@ -39,6 +39,7 @@ import { resolveVisual } from './visuals.ts';
 import { resolvePrescription } from './prescriptions.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import { COMPETENCIES } from './competencies.ts';
+import { strayMarks } from '../../engine/src/player/markup.ts';
 import type { Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
@@ -1298,6 +1299,43 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         message: `alias ${from} → ${to}: "${to}" does not exist`,
         fix: 'point the alias at an existing pathway',
       });
+    }
+  }
+
+  // ── Inline markup: **bold** and *italic* in story lines, captions, pearls and takeaways ─────────────────────────
+  {
+    const walk = (dir: string, ext: string): string[] =>
+      !existsSync(join(root, dir))
+        ? []
+        : readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
+            e.isDirectory()
+              ? e.name === 'reports' || e.name === 'prescriptions'
+                ? []
+                : walk(`${dir}/${e.name}`, ext)
+              : e.name.endsWith(ext)
+                ? [`${dir}/${e.name}`]
+                : [],
+          );
+    const files = [
+      ...walk('content/cases', '.ink'),
+      ...walk('content/pearls', '.yaml'),
+      ...walk('content/visuals', '.yaml'),
+      ...walk('pathways', '.yaml'),
+    ];
+    for (const file of files) {
+      read(file)
+        .split('\n')
+        .forEach((text, i) => {
+          const line = text.trim();
+          if (line.startsWith('//') || line.startsWith('#') || !strayMarks(line)) return;
+          problems.warn({
+            code: 'stray-markup',
+            file,
+            line: i + 1,
+            message: 'a ** here is not closed, so it will show as typed',
+            fix: 'close it with no space inside: api**Xa**ban for bold, *word* or _word_ for italic',
+          });
+        });
     }
   }
 

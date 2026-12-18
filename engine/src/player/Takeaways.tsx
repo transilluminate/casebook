@@ -4,6 +4,7 @@
  */
 import { BookOpen, Printer } from 'lucide-preact';
 import type { Takeaway } from '../manifest.ts';
+import { Inline } from './Inline.tsx';
 
 export function RefLinks({ refs }: { refs: { title: string; url: string }[] }) {
   if (!refs.length) return null;
@@ -39,7 +40,9 @@ export function Takeaways({
       <ol class="takeaways__list">
         {items.map((t) => (
           <li key={t.text}>
-            <span class="takeaways__text">{t.text}</span>
+            <span class="takeaways__text">
+              <Inline text={t.text} />
+            </span>
             <RefLinks refs={t.refs} />
           </li>
         ))}

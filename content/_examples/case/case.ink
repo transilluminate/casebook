@@ -27,8 +27,10 @@ Mrs Hale has come for her own blood pressure review. Her BP is 128/76, pulse 72 
 Her bloods are back. # report: bloods
 Her ECG is on file too. # report: ecg
 Her GP record lists her medicines. # medicines
+// Text can be **bold** or *italic* (_italic_ to start a line: a line starting with * is a choice). Bold works inside
+// a word, to pick out a stem: rami**pril**. Use it sparingly, for what the learner must notice.
 # speaker: patient
-“Before you go, can you change the dose of my brother’s tablets? He’s in the car.”
+“Before you go, can you change the dose of my brother’s tablets? He’s *in the car*.”
 * [Ask what has prompted this]
     ~ rapport += 1
     -> ask

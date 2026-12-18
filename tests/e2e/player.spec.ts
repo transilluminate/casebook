@@ -476,6 +476,22 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await expect(page.locator('.now').getByText('The same as an expert for 6 of 6.')).toBeVisible();
 });
 
+test('story text can be bold, even inside a word, or italic; anything else shows as typed', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const text = JSON.stringify(await (await route.fetch()).json());
+    await route.fulfill({
+      contentType: 'application/json',
+      body: text.replace('It has said this since March.', 'It has said this since Mar**ch**, *loudly*. <b>No</b>.'),
+    });
+  });
+  await open(page);
+  const line = page.locator('.line').filter({ hasText: 'It has said this' });
+  await expect(line).toContainText('since March, loudly. <b>No</b>.');
+  await expect(line.locator('strong')).toHaveText('ch');
+  await expect(line.locator('em')).toHaveText('loudly');
+  await expect(line.locator('b')).toHaveCount(0);
+});
+
 test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
   // The demo's map with six more scenes off the start: wider than the usual dialog.
   await page.route('**/cases/coffee-machine.json', async (route) => {

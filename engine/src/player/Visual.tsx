@@ -17,6 +17,7 @@ import { balanceSentence, weigh } from './balance.ts';
 import { describe, figures } from './counts.ts';
 import { inSentence, travel, verdict } from './loop.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
+import { Inline } from './Inline.tsx';
 
 type Pathway = Extract<Visual, { kind: 'pathway' }>;
 type Tank = Extract<Visual, { kind: 'tank' }>;
@@ -237,7 +238,9 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
         {step.measures.map((m) => `${m.label} measures: ${m.nodes.map((n) => label.get(n)).join(', ')}. `).join('')}
         {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
       </p>
-      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <figcaption class="visual__caption">
+        <Inline text={step.caption} />
+      </figcaption>
       {drugs.length > 0 && (
         <p class="visual__controls">
           {drugs.map((d) => (
@@ -328,7 +331,9 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
           {tank.out}
         </text>
       </svg>
-      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <figcaption class="visual__caption">
+        <Inline text={step.caption} />
+      </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
           <span class={`visual__band visual__band--${band}`}>{tank.bands[band]}</span>
@@ -459,7 +464,9 @@ function CurveView({ curve, step }: { curve: Curve; step: CurveStep }) {
           </text>
         </g>
       </svg>
-      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <figcaption class="visual__caption">
+        <Inline text={step.caption} />
+      </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
           {zone !== null && band && <span class={`visual__band visual__band--${zone}`}>{band.names[zone]}</span>}
@@ -625,7 +632,9 @@ function BalanceView({ balance, step }: { balance: Balance; step: BalanceStep })
           {balance.right}
         </text>
       </svg>
-      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <figcaption class="visual__caption">
+        <Inline text={step.caption} />
+      </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
           <span class={`visual__band visual__band--${tip === 1 ? 1 : 2}`}>{balance.tips[tip]}</span>
@@ -771,7 +780,9 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
           );
         })}
       </svg>
-      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <figcaption class="visual__caption">
+        <Inline text={step.caption} />
+      </figcaption>
       {t && step.push && (
         <p class="visual__verdict" aria-live="polite">
           {verdict(loop, step.push, t)}
@@ -870,7 +881,9 @@ function CountsView({ counts, step }: { counts: Counts; step: CountsStep }) {
           </li>
         )}
       </ul>
-      <figcaption class="visual__caption">{step.caption}</figcaption>
+      <figcaption class="visual__caption">
+        <Inline text={step.caption} />
+      </figcaption>
     </>
   );
 }

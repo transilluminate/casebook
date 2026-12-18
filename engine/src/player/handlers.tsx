@@ -25,6 +25,7 @@ import { PrescriptionPad } from './Prescribe.tsx';
 import type { Written } from './prescription.ts';
 import { ReportSlip, medicinesReport } from './Report.tsx';
 import { VisualFigure } from './Visual.tsx';
+import { Inline } from './Inline.tsx';
 
 export interface RenderContext {
   file: CaseFile;
@@ -251,8 +252,14 @@ function PearlCard({ id, ctx }: { id: string; ctx: RenderContext }) {
         <span class="visually-hidden">Pearl: </span>
         {pearl.title}
       </p>
-      <p class="pearl__fact">{pearl.fact}</p>
-      {pearl.flavour && !ctx.settings.straight && <p class="pearl__flavour">{pearl.flavour}</p>}
+      <p class="pearl__fact">
+        <Inline text={pearl.fact} />
+      </p>
+      {pearl.flavour && !ctx.settings.straight && (
+        <p class="pearl__flavour">
+          <Inline text={pearl.flavour} />
+        </p>
+      )}
       {pearl.refs.length > 0 && (
         <p class="chips">
           {pearl.refs.map((r) => (

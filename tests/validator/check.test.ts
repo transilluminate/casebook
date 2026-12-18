@@ -11,13 +11,14 @@ import { caseFile } from '../../scripts/lib/build-content.ts';
 import { play } from '../../scripts/lib/play.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
-/** The line of the demo's case.ink holding `text` (plus `after` lines), so editing the demo doesn't break these. */
-const demoLine = (text: string, after = 0) =>
-  readFileSync(join(repo, DEMO, 'case.ink'), 'utf8')
+/** The line of a file holding `text` (plus `after` lines), so editing the demo or example doesn't break these. */
+const lineIn = (file: string, text: string, after = 0) =>
+  readFileSync(join(repo, file), 'utf8')
     .split('\n')
     .findIndex((l) => l.includes(text)) +
   1 +
   after;
+const demoLine = (text: string, after = 0) => lineIn(`${DEMO}/case.ink`, text, after);
 
 describe('pnpm check', () => {
   it('passes on the repo as it stands', () => {
@@ -30,6 +31,14 @@ describe('pnpm check', () => {
     const [p] = s.check().errors;
     expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: demoLine('It has said this since March.') });
     expect(p!.fix).toContain('pnpm tags');
+  });
+
+  it('warns when ** is not closed, so it would show as typed', () => {
+    const s = sandbox();
+    s.edit(`${DEMO}/case.ink`, 'It has said this since March.', 'It has said this **since March.');
+    const w = s.check().warnings.find((p) => p.code === 'stray-markup');
+    expect(w).toMatchObject({ file: `${DEMO}/case.ink`, line: demoLine('It has said this since March.') });
+    expect(w!.fix).toContain('api**Xa**ban');
   });
 
   it('rejects a known tag with the wrong argument', () => {
@@ -89,7 +98,11 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit('content/_examples/case/case.ink', '# stop: ibuprofen', '# stop: ibuprofren');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-medicine', file: 'content/_examples/case/case.ink', line: 44 });
+    expect(p).toMatchObject({
+      code: 'unknown-medicine',
+      file: 'content/_examples/case/case.ink',
+      line: lineIn('content/_examples/case/case.ink', '# stop: ibuprofen'),
+    });
     expect(p!.fix).toContain('Ramipril, Atorvastatin, Ibuprofen, Paracetamol');
   });
 

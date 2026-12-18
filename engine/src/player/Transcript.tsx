@@ -9,6 +9,8 @@ import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import type { Written } from './prescription.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
+import { Inline } from './Inline.tsx';
+import { plain } from './markup.ts';
 
 interface Props {
   game: Game;
@@ -78,7 +80,9 @@ export function Transcript({
                         {k + 1}
                       </span>
                     )}
-                    <span>{c.text}</span>
+                    <span>
+                      <Inline text={c.text} />
+                    </span>
                   </button>
                 </li>
               ))}
@@ -169,7 +173,7 @@ function Receipt({
               >
                 <span class="receipt__text">
                   <span class="receipt__label">You chose: </span>
-                  {p.chose?.text}
+                  {p.chose && <Inline text={p.chose.text} />}
                   {p.chose?.tags.map((t) => (
                     <Fragment key={t.name}>{HANDLERS[t.name].chosen?.(t.arg ?? '')}</Fragment>
                   ))}
@@ -180,7 +184,7 @@ function Receipt({
                 <button
                   type="button"
                   class="icon-button receipt__rewind"
-                  aria-label={`Choose again from here, instead of: ${p.chose.text}`}
+                  aria-label={`Choose again from here, instead of: ${plain(p.chose.text)}`}
                   title="Choose again from here"
                   onClick={() => onRewind(i)}
                 >
@@ -215,7 +219,7 @@ function LineView({ line, ctx }: { line: Line; ctx: RenderContext }) {
       {line.text && (
         <p class={classes}>
           {run('prefix')}
-          {line.text}
+          <Inline text={line.text} />
         </p>
       )}
       {after.length > 0 && <div class="line__after">{after}</div>}
