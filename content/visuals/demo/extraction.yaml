@@ -1,0 +1,18 @@
+# Demo visual: non-clinical. A balance: what makes coffee sour against what makes it bitter.
+kind: balance
+title: Sour or bitter
+left: Sour
+right: Bitter
+tips: [Sour, Balanced, Bitter]
+weights:
+  cool: { label: Water at 88 °C, side: left, weight: 2 }
+  finer: { label: Finer grind, side: right }
+  longer: { label: Longer brew, side: right }
+steps:
+  cool:
+    caption: The water only gets to 88 °C, so too little of the flavour comes out, and the cup is sour. Two small changes on the other side could make up for it.
+    add: [cool]
+    offer: [finer, longer]
+  fixed:
+    caption: 'Hot water again: nothing pulls the cup either way.'
+    remove: [cool]

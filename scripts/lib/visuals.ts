@@ -2,7 +2,8 @@
  * Visual building blocks: turns content/visuals/*.yaml into what the player draws, and says what's wrong
  * in words an author can act on. Pure, so it is tested directly (tests/validator/visuals.test.ts).
  */
-import type { PathwayStep, Visual } from '../../engine/src/manifest.ts';
+import type { BalanceStep, PathwayStep, Visual } from '../../engine/src/manifest.ts';
+import { CURVE_PARAMS, POSITIVE } from '../../engine/src/player/curve.ts';
 import { EDGE, type VisualYaml } from './schemas.ts';
 
 export interface VisualProblem {
@@ -25,6 +26,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
   }
 
   if (raw.kind === 'curve') return resolveCurve(raw, problems);
+  if (raw.kind === 'balance') return resolveBalance(raw, problems);
   if (raw.kind === 'loop') return resolveLoop(raw, problems);
   if (raw.kind === 'counts') return resolveCounts(raw, problems);
 
@@ -152,7 +154,23 @@ function resolveCurve(
       near: 'band:',
     });
   }
-  const params = new Set(Object.keys(raw.curve).filter((k) => k !== 'shape'));
+  const params = new Set<string>(CURVE_PARAMS[raw.curve.shape]);
+  const sliders = Object.entries(raw.sliders ?? {}).map(([key, a]) => ({ key, ...a }));
+  for (const sl of sliders) {
+    if (!params.has(sl.key)) {
+      problems.push({
+        message: `a slider changes "${sl.key}", which a ${raw.curve.shape} curve does not have`,
+        fix: `slide one of: ${[...params].join(', ')}`,
+        near: `${sl.key}:`,
+      });
+    } else if (sl.min >= sl.max || (POSITIVE.has(sl.key) && sl.min <= 0)) {
+      problems.push({
+        message: `the "${sl.key}" slider runs from ${sl.min} to ${sl.max}`,
+        fix: `make its min smaller than its max${POSITIVE.has(sl.key) ? ', and above 0' : ''}`,
+        near: `${sl.key}:`,
+      });
+    }
+  }
   const inX = (n: number) => raw.x.min <= n && n <= raw.x.max;
   const steps = Object.entries(raw.steps).map(([id, s]) => {
     for (const [what, n] of [
@@ -179,7 +197,7 @@ function resolveCurve(
     return { id, caption: s.caption, at: s.at, was: s.was ?? null, shift: s.shift ?? {} };
   });
   return {
-    visual: { kind: 'curve', title: raw.title, x: raw.x, y: raw.y, curve: raw.curve, band: raw.band ?? null, steps },
+    visual: { kind: 'curve', title: raw.title, x: raw.x, y: raw.y, curve: raw.curve, band: raw.band ?? null, sliders, steps },
     problems,
   };
 }
@@ -291,4 +309,61 @@ function resolveCounts(
     return { id, caption: s.caption, label: s.label, counts: s.counts, vs: s.vs ?? null };
   });
   return { visual: { kind: 'counts', title: raw.title, of: raw.of, groups, steps }, problems };
+}
+
+/** Most weights a side can hold and still fit the drawing. */
+export const BALANCE_MAX_PER_SIDE = 5;
+
+function resolveBalance(
+  raw: Extract<VisualYaml, { kind: 'balance' }>,
+  problems: VisualProblem[],
+): { visual: Visual; problems: VisualProblem[] } {
+  const weights = Object.entries(raw.weights).map(([id, w]) => ({ id, ...w }));
+  for (const side of ['left', 'right'] as const) {
+    const n = weights.filter((w) => w.side === side).length;
+    if (n > BALANCE_MAX_PER_SIDE)
+      problems.push({
+        message: `the ${side} side has ${n} weights; it holds ${BALANCE_MAX_PER_SIDE}`,
+        fix: 'merge some into one heavier weight (weight: 2 or 3), or make a second balance',
+        near: 'weights:',
+      });
+  }
+  const on = new Set<string>();
+  const known = new Set<string>();
+  const steps: BalanceStep[] = Object.entries(raw.steps).map(([id, s]) => {
+    const check = (list: string[] | undefined, what: string) =>
+      (list ?? []).filter((w) => {
+        if (raw.weights[w]) return true;
+        problems.push({
+          message: `step "${id}" ${what} "${w}", which is not a weight`,
+          fix: `add "${w}" under weights:, or use one of: ${Object.keys(raw.weights).join(', ')}`,
+          near: w,
+        });
+        return false;
+      });
+    const added = check(s.add, 'puts on');
+    for (const w of added) {
+      if (on.has(w))
+        problems.push({ message: `step "${id}" puts on "${w}", which is already on`, fix: 'leave it out of add:', near: w });
+      on.add(w);
+      known.add(w);
+    }
+    for (const w of check(s.remove, 'takes off')) {
+      if (!on.has(w))
+        problems.push({ message: `step "${id}" takes off "${w}", which is not on`, fix: 'leave it out of remove:', near: w });
+      on.delete(w);
+    }
+    for (const w of check(s.offer, 'offers')) {
+      if (on.has(w))
+        problems.push({ message: `step "${id}" offers "${w}", which is already on`, fix: 'leave it out of offer:', near: w });
+      known.add(w);
+    }
+    // In the order the weights are listed, so the toggles never shuffle.
+    const order = (set: Set<string>) => weights.map((w) => w.id).filter((w) => set.has(w));
+    return { id, caption: s.caption, on: order(on), known: order(known), added: order(new Set(added)) };
+  });
+  return {
+    visual: { kind: 'balance', title: raw.title, left: raw.left, right: raw.right, tips: raw.tips, weights, steps },
+    problems,
+  };
 }

@@ -2,15 +2,22 @@
  * Worked examples of every rule `pnpm check` enforces. Each test breaks one thing on purpose.
  * If you add a rule to scripts/lib/content.ts, add its example here.
  */
-import { renameSync } from 'node:fs';
+import { readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
-import { FORMULARY, codes, sandbox } from './helpers.ts';
+import { FORMULARY, codes, repo, sandbox } from './helpers.ts';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { play } from '../../scripts/lib/play.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
+/** The line of the demo's case.ink holding `text` (plus `after` lines), so editing the demo doesn't break these. */
+const demoLine = (text: string, after = 0) =>
+  readFileSync(join(repo, DEMO, 'case.ink'), 'utf8')
+    .split('\n')
+    .findIndex((l) => l.includes(text)) +
+  1 +
+  after;
 
 describe('pnpm check', () => {
   it('passes on the repo as it stands', () => {
@@ -21,21 +28,24 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, 'It has said this since March. # quip', 'It has said this since March. # sparkle: yes');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: 17 });
+    expect(p).toMatchObject({ code: 'unknown-tag', file: `${DEMO}/case.ink`, line: demoLine('It has said this since March.') });
     expect(p!.fix).toContain('pnpm tags');
   });
 
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');
-    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: 72 });
+    expect(s.check().errors[0]).toMatchObject({ code: 'tag-argument', line: demoLine('# outcome: partial') });
     expect(s.check().errors[0]!.fix).toContain('# outcome: referred');
   });
 
   it('rejects a divert to a knot that does not exist', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '-> vinegar', '-> vineger');
-    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({ file: `${DEMO}/case.ink`, line: 49 });
+    expect(s.check().errors.find((p) => p.code === 'dead-divert')).toMatchObject({
+      file: `${DEMO}/case.ink`,
+      line: demoLine('-> vinegar'),
+    });
   });
 
   it('rejects a knot nothing leads to', () => {
@@ -61,7 +71,9 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# report: water-test', '# report: water-tset');
     const problems = s.check();
-    expect(problems.errors).toMatchObject([{ code: 'missing-report', file: `${DEMO}/case.ink`, line: 39 }]);
+    expect(problems.errors).toMatchObject([
+      { code: 'missing-report', file: `${DEMO}/case.ink`, line: demoLine('# report: water-test') },
+    ]);
     expect(problems.warnings).toMatchObject([{ code: 'unused-report', file: `${DEMO}/reports/water-test.yaml` }]);
   });
 
@@ -267,7 +279,7 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# speaker: colleague', '# speaker: colleage');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-speaker', file: `${DEMO}/case.ink`, line: 19 });
+    expect(p).toMatchObject({ code: 'unknown-speaker', file: `${DEMO}/case.ink`, line: demoLine('# speaker: colleague') });
     expect(p!.fix).toContain('speakers:');
   });
 
@@ -279,7 +291,7 @@ describe('pnpm check', () => {
       '* [Log a job with Estates] # scope: refer\n    -> estates',
     );
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'tag-placement', line: 23 });
+    expect(p).toMatchObject({ code: 'tag-placement', line: demoLine('[Log a job with Estates # scope: refer]') });
     expect(p!.fix).toContain('[Refer to the GP # scope: refer]');
   });
 
@@ -290,7 +302,7 @@ describe('pnpm check', () => {
       '“If DESCALE appears, do not use. Contact Estates.” # why: whose-job',
       '“If DESCALE appears, do not use. Contact Estates.”\n# why: whose-job',
     );
-    expect(s.check().errors).toMatchObject([{ code: 'tag-placement', line: 38 }]);
+    expect(s.check().errors).toMatchObject([{ code: 'tag-placement', line: demoLine('# why: whose-job', 1) }]);
   });
 
   it('requires a refer route in every case that is beyond draft', () => {

@@ -13,6 +13,7 @@
 import type { CaseFile, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 import { RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
+import { balanceSentence } from '../../engine/src/player/balance.ts';
 import { FACTOR, caseValues, judge, readNumber, working } from '../../engine/src/player/calc.ts';
 import { search } from '../../engine/src/player/formulary.ts';
 import {
@@ -353,6 +354,7 @@ function renderVisual(file: CaseFile, arg: string): string[] {
     for (const l of countsSay(v, step.counts, against && { label: against.label, counts: against.counts }))
       out.push(`      ${l}`);
   }
+  if (v.kind === 'balance' && step && 'on' in step) out.push(`    ${balanceSentence(v, step.on)}`);
   if (v.kind === 'loop') {
     const s = v.steps.find((x) => x.id === step?.id);
     if (s?.push) out.push(`    ${verdict(v, s.push, travel(v, s.push, s.blocks))}`);

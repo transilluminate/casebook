@@ -539,6 +539,41 @@ export const visualSchema = z.discriminatedUnion('kind', [
     ),
   }),
   z.strictObject({
+    /**
+     * A balance: weights on two sides of a beam, which tips towards the heavier, e.g. what pushes the blood to clot
+     * against what pushes it to bleed. The learner can take weights off and put them back.
+     */
+    kind: z.literal('balance'),
+    title: z.string().min(1),
+    /** What each side stands for, e.g. Clotting and Bleeding. */
+    left: z.string().min(1),
+    right: z.string().min(1),
+    /** What the beam says, tipped left, level, tipped right, e.g. [Clots, Balanced, Bleeds]. */
+    tips: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+    /** Weight id → its words (short: they sit inside a block), its side, and how heavy: 1 to 3. */
+    weights: z.record(
+      id,
+      z.strictObject({
+        label: z.string().min(1).max(20, 'keep a weight to 20 characters: it sits inside a block'),
+        side: z.enum(['left', 'right']),
+        weight: z.number().int().min(1).max(3).default(1),
+      }),
+    ),
+    /** In story order. Each step starts from the one before. */
+    steps: z.record(
+      id,
+      z.strictObject({
+        caption: z.string().min(1),
+        /** Weights to put on at this step. */
+        add: z.array(id).optional(),
+        /** Weights to take off at this step. The learner can put them back. */
+        remove: z.array(id).optional(),
+        /** Weights the learner can try, off to start with, e.g. a fix the story has not made yet. */
+        offer: z.array(id).optional(),
+      }),
+    ),
+  }),
+  z.strictObject({
     /** A curve: one thing against another, a dot on it the learner can slide, and what a step shifts. */
     kind: z.literal('curve'),
     title: z.string().min(1),
@@ -555,7 +590,27 @@ export const visualSchema = z.discriminatedUnion('kind', [
         mid: z.number(),
         slope: z.number().positive(),
       }),
+      z.strictObject({
+        /**
+         * The level over time as doses go in and each one clears by half every half_life: it builds up to a steady
+         * rise and fall. x is time; doses at 0, every, 2 × every…, until stop if given.
+         */
+        shape: z.literal('doses'),
+        /** How much each dose adds, in y's units. */
+        dose: z.number().positive(),
+        every: z.number().positive(),
+        half_life: z.number().positive(),
+        /** A different first dose (a loading dose). */
+        first: z.number().min(0).optional(),
+        /** No doses after this time, so it washes out. */
+        stop: z.number().optional(),
+      }),
     ]),
+    /**
+     * Numbers of the curve the learner can change with a slider, e.g. half_life: { label: Half-life, unit: h,
+     * min: 1, max: 10 }. In the order shown. The story's step sets where each starts.
+     */
+    sliders: z.record(z.string(), axis).optional(),
     /** A range of y that matters, e.g. the therapeutic window, and what to call below, inside and above it. */
     band: z
       .strictObject({

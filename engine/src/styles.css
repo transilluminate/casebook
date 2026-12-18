@@ -1015,6 +1015,75 @@ span.player__brand {
   justify-content: space-between;
 }
 
+/* A slider's current value, beside its name, so the number is readable without hovering. */
+.visual__slider-value {
+  margin-left: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-weight: 700;
+}
+/* Balance: a beam on a post, two pans hanging from it; the beam turns and the pans follow, together. */
+.balance {
+  font-family: var(--font-ui);
+}
+.balance__post,
+.balance__string {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.balance__post {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.balance__bar,
+.balance__plate {
+  stroke: var(--ink-muted);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.balance__pointer {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.balance__pivot {
+  fill: var(--paper-sunk);
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.balance__beam,
+.balance__pan {
+  transition: transform calc(var(--duration) * 4) ease-in-out;
+}
+.balance__block {
+  fill: var(--paper-raised);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.balance__label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.balance__name {
+  fill: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.balance__side {
+  align-items: center;
+}
+/* On the beam, a weight is neither good nor bad: pressed is plain ink, not a drug's red. */
+.balance__side .visual__toggle[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+.balance__side-name {
+  min-width: 6rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
 /* Reports: a slip of paper in the story that unrolls into a results printout. */
 .slip {
   flex-basis: auto;

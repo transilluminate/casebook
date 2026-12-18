@@ -238,3 +238,92 @@ describe('resolveVisual: counts', () => {
     ]);
   });
 });
+
+describe('resolveVisual: doses curves and sliders', () => {
+  const doses = (sliders: Record<string, unknown>, shift: Record<string, number> = {}) =>
+    resolveVisual(
+      visualSchema.parse({
+        kind: 'curve',
+        title: 'Caffeine',
+        x: { label: 'Hours', unit: 'h', min: 0, max: 24 },
+        y: { label: 'Caffeine', unit: 'cups', min: 0, max: 8 },
+        curve: { shape: 'doses', dose: 1, every: 1, half_life: 5 },
+        sliders,
+        steps: { hourly: { caption: 'One', at: 12, shift } },
+      }),
+    );
+
+  it('keeps the sliders in order, and lets a step shift a number the curve left out (a stop, a loading dose)', () => {
+    const { visual, problems } = doses(
+      { every: { label: 'A cup every', unit: 'h', min: 1, max: 6 }, half_life: { label: 'Half gone in', min: 2, max: 10 } },
+      { stop: 11, first: 3 },
+    );
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'curve' && visual.sliders.map((s) => [s.key, s.label, s.unit, s.dp])).toEqual([
+      ['every', 'A cup every', 'h', 0],
+      ['half_life', 'Half gone in', '', 0],
+    ]);
+  });
+
+  it('says when a slider names a number the curve lacks, or would reach 0 where that breaks the maths', () => {
+    const { problems } = doses({ mid: { label: 'Mid', min: 0, max: 4 }, half_life: { label: 'Half-life', min: 0, max: 10 } });
+    expect(problems.map((p) => p.message)).toEqual([
+      'a slider changes "mid", which a doses curve does not have',
+      'the "half_life" slider runs from 0 to 10',
+    ]);
+  });
+});
+
+const balanceYaml = (steps: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+  resolveVisual(
+    visualSchema.parse({
+      kind: 'balance',
+      title: 'Clot or bleed',
+      left: 'Clotting',
+      right: 'Bleeding',
+      tips: ['Clots', 'Balanced', 'Bleeds'],
+      weights: {
+        af: { label: 'AF', side: 'left', weight: 3 },
+        doac: { label: 'Apixaban', side: 'right', weight: 3 },
+        nsaid: { label: 'Ibuprofen', side: 'right' },
+      },
+      steps,
+      ...extra,
+    }),
+  );
+
+describe('resolveVisual: balances', () => {
+  it('carries each step on from the one before; offered weights can be toggled but start off', () => {
+    const { visual, problems } = balanceYaml({
+      af: { caption: 'One', add: ['af'], offer: ['doac'] },
+      treated: { caption: 'Two', add: ['doac', 'nsaid'] },
+      stopped: { caption: 'Three', remove: ['nsaid'] },
+    });
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'balance' && visual.steps.map((s) => [s.id, s.on, s.known, s.added])).toEqual([
+      ['af', ['af'], ['af', 'doac'], ['af']],
+      ['treated', ['af', 'doac', 'nsaid'], ['af', 'doac', 'nsaid'], ['doac', 'nsaid']],
+      ['stopped', ['af', 'doac'], ['af', 'doac', 'nsaid'], []],
+    ]);
+    expect(visual.kind === 'balance' && visual.weights.find((w) => w.id === 'nsaid')?.weight).toBe(1);
+  });
+
+  it('says when a step names a weight that is not there, puts one on twice, or takes off one that is not on', () => {
+    const { problems } = balanceYaml({
+      a: { caption: 'One', add: ['af', 'aspirin'], remove: ['doac'] },
+      b: { caption: 'Two', add: ['af'], offer: ['af'] },
+    });
+    expect(problems.map((p) => p.message)).toEqual([
+      'step "a" puts on "aspirin", which is not a weight',
+      'step "a" takes off "doac", which is not on',
+      'step "b" puts on "af", which is already on',
+      'step "b" offers "af", which is already on',
+    ]);
+  });
+
+  it('says when a side has more weights than fit', () => {
+    const weights = Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map((k) => [k, { label: k, side: 'left' }]));
+    const { problems } = balanceYaml({ s: { caption: 'One' } }, { weights });
+    expect(problems.map((p) => p.message)).toEqual(['the left side has 6 weights; it holds 5']);
+  });
+});

@@ -695,7 +695,7 @@ test('a curve puts a dot on it the learner can slide, and says where in the band
   await open(page);
   await page.keyboard.press('2');
   await prescribe(page, ['Descaler tablets', '1 tablet', 'once']);
-  const figure = passage(page, 4).getByRole('figure');
+  const figure = passage(page, 4).locator('.visual--curve');
   await expect(figure.getByText('How limescale holds the heat back')).toBeVisible();
   await expect(figure.locator('.visual__status')).toContainText('Too cool');
   await expect(figure.getByText('Limescale 1.1 mm: Water 79 °C.')).toBeAttached();
@@ -887,4 +887,44 @@ test('the case notes’ references start folded: long, and in places they give t
   await expect(rail.getByRole('link', { name: /manual/ })).toBeHidden();
   await refs.click();
   await expect(rail.getByRole('link', { name: /manual/ })).toBeVisible();
+});
+
+test('a doses curve builds up cup by cup, and the learner can slide the numbers behind it', async ({ page }) => {
+  await open(page);
+  const figure = page.locator('.visual--curve').first();
+  await expect(figure.getByText('Caffeine over a twelve-hour shift')).toBeVisible();
+  await expect(figure.locator('.visual__status')).toContainText('Jittery');
+  await expectNoAxeViolations(page);
+  const height = (await figure.boundingBox())!.height;
+  await expect(figure.locator('.curve__ghost')).toHaveCount(0);
+
+  await figure.getByRole('slider', { name: /A cup every/ }).fill('4');
+  await expect(figure.locator('.visual__status')).toContainText('Alert');
+  await expect(figure.locator('.curve__ghost')).toHaveCount(1); // the story's curve, faint, to compare
+  await expect(figure.getByText('4.0 h')).toBeVisible();
+  expect((await figure.boundingBox())!.height).toBe(height);
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await expect(figure.locator('.visual__status')).toContainText('Jittery');
+  await expect(figure.getByRole('slider', { name: /A cup every/ })).toHaveValue('1');
+});
+
+test('a balance tips to the heavier side, and the learner can put weights on and take them off', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('2');
+  await prescribe(page, ['Descaler tablets', '1 tablet', 'once']);
+  const figure = page.locator('.visual--balance');
+  await expect(figure.getByText('Sour or bitter')).toBeVisible();
+  await expect(figure.locator('.visual__status')).toContainText('Sour');
+  await expect(figure.getByText('Sour: Water at 88 °C. Bitter: nothing. Overall: Sour.')).toBeAttached();
+  await expectNoAxeViolations(page);
+  const height = (await figure.boundingBox())!.height;
+
+  await figure.getByRole('button', { name: 'Finer grind: off' }).click();
+  await expect(figure.locator('.visual__status')).toContainText('Sour'); // one small change is not enough
+  await figure.getByRole('button', { name: 'Longer brew: off' }).click();
+  await expect(figure.locator('.visual__status')).toContainText('Balanced');
+  await expect(figure.getByRole('button', { name: 'Longer brew: on' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await figure.boundingBox())!.height).toBe(height); // the drawing has room for every weight from the start
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await expect(figure.locator('.visual__status')).toContainText('Sour');
 });

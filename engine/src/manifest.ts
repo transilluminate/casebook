@@ -186,7 +186,8 @@ export interface TankStep {
 
 export type CurveShape =
   | { shape: 'exponential'; from: number; to: number; rate: number }
-  | { shape: 'sigmoid'; low: number; high: number; mid: number; slope: number };
+  | { shape: 'sigmoid'; low: number; high: number; mid: number; slope: number }
+  | { shape: 'doses'; dose: number; every: number; half_life: number; first?: number; stop?: number };
 
 export interface CurveAxis {
   label: string;
@@ -203,6 +204,22 @@ export interface CurveStep {
   was: number | null;
   /** Numbers of the curve changed at this step; empty if none. */
   shift: Record<string, number>;
+}
+
+/** A number of the curve the learner can change, e.g. its half-life. */
+export interface CurveSlider extends CurveAxis {
+  key: string;
+}
+
+export interface BalanceStep {
+  id: string;
+  caption: string;
+  /** The weights on the beam at this step. */
+  on: string[];
+  /** Every weight the learner can toggle at this step: those met so far, and those offered. */
+  known: string[];
+  /** Put on at this step: these drop in. */
+  added: string[];
 }
 
 export interface CountsStep {
@@ -243,7 +260,17 @@ export type Visual =
       y: CurveAxis;
       curve: CurveShape;
       band: { from: number; to: number; names: [string, string, string] } | null;
+      sliders: CurveSlider[];
       steps: CurveStep[];
+    }
+  | {
+      kind: 'balance';
+      title: string;
+      left: string;
+      right: string;
+      tips: [string, string, string];
+      weights: { id: string; label: string; side: 'left' | 'right'; weight: number }[];
+      steps: BalanceStep[];
     }
   | {
       kind: 'pathway';

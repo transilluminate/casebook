@@ -1,0 +1,19 @@
+# Demo visual: non-clinical. A curve of doses over time: coffee by the cup, each cup halving every five hours.
+kind: curve
+title: Caffeine over a twelve-hour shift
+x: { label: Hours since the shift began, unit: h, min: 0, max: 24 }
+y: { label: Caffeine in you, unit: cups, min: 0, max: 8, dp: 1 }
+curve: { shape: doses, dose: 1, every: 1, half_life: 5, stop: 11 }
+band: { from: 1, to: 3, names: [Sleepy, Alert, Jittery] }
+sliders:
+  every: { label: A cup every, unit: h, min: 1, max: 6, dp: 1 }
+  half_life: { label: Half gone in, unit: h, min: 2, max: 10 }
+  stop: { label: Last cup at, unit: h, min: 0, max: 24 }
+steps:
+  hourly:
+    caption: A cup every hour. Each is still half there five hours later, so they pile up, past Jittery by the fourth cup. Eight hours after the last, there are still two cups' worth on board.
+    at: 12
+  spaced:
+    caption: 'A cup every four hours. Less piles up: it never reaches Jittery, and an hour after the shift it is down to Sleepy.'
+    at: 12
+    shift: { every: 4 }

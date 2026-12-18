@@ -16,6 +16,7 @@ VAR note_harmful = 0
 The staff room. Your shift starts in two minutes, and the coffee machine is showing a single word: DESCALE.
 It has said this since March. # quip
 {version == "night": It is three in the morning. Estates will not answer until eight.}
+Your colleague is just finishing a twelve-hour shift, fuelled by a coffee from the kettle every hour of it. It shows. # visual: caffeine hourly
 # speaker: colleague
 “It just needs a firm hand.”
 * [Press the big button again] -> press
@@ -67,6 +68,7 @@ Vinegar was on its allergy list, as it happens.
 # obs: Display SERVICE; Water 88 °C; Pressure 7 bar
 # labs: Limescale 1.1 mm
 Right product, right dose, and the machine coughs back to life. # visual: heater tablets
+The first cup is drinkable, just. A little sour. # visual: extraction cool
 The SERVICE light stays on, though: the pump is worn, and only Estates can see to that.
 Being able to do something is not the same as it being yours to do.
 # outcome: partial
@@ -93,6 +95,7 @@ You log the job. Estates can come on Thursday. Until then, the machine needs a n
 # start: Service visit, every 6 months by Estates
 A new machine arrives with a note: “Thanks for reporting this through the proper channel.” Below it, in different handwriting: “Please do not use vinegar.” # report: engineer # pearl: proper-channel
 {note_harmful > 0: On the old machine, a line of your note has been crossed out, with “NO!” beside it.}
+Your colleague has switched to a cup every four hours, and slept last night for the first time since March. # visual: caffeine spaced
 Monthly descaling would probably have saved the old one. # visual: machines descaled
 # outcome: referred
 -> debrief
