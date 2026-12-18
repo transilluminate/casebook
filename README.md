@@ -89,7 +89,7 @@ A topic follows [docs/new-topic/README.md](docs/new-topic/README.md): start with
 | Command                       | What it does                                                                                                                |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm topic [name]`           | where a topic is up to, and its next stage of the guide                                                                     |
-| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`                                                                          |
+| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`; `--primer` copies `content/_examples/primer/`, the basics taught first  |
 | `pnpm check`                  | the validator; each error says how to fix it                                                                                |
 | `pnpm source <url>`           | a source page as text in `.sources/` (not committed), to check a citation; BLOCKED and the link if the site refuses scripts |
 | `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`, `guess:2`, `calc:30`)                                   |

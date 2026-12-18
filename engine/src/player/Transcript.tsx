@@ -22,7 +22,10 @@ interface Props {
   onWork: (widget: string, answer: number) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
-  onOpenMap: () => void;
+  /** Left out for a primer, which has no map. */
+  onOpenMap?: (() => void) | undefined;
+  /** The basics before the cases: "Start again", and "On to the cases" in place of "Next case". */
+  primer?: boolean;
   /** The pathway's cases either side of this one, when the learner can move between them. */
   previous?: { title: string; href: string } | undefined;
   next?: { title: string; href: string } | undefined;
@@ -41,6 +44,7 @@ export function Transcript({
   onRewind,
   onRestart,
   onOpenMap,
+  primer = false,
   previous,
   next,
   takeaways,
@@ -110,18 +114,25 @@ export function Transcript({
             <span class="actions">
               <button type="button" class={next ? 'button button--quiet' : 'button'} onClick={onRestart}>
                 <RotateCcw size={16} aria-hidden="true" />
-                <span class="story__words">Play again</span>
+                <span class="story__words">{primer ? 'Start again' : 'Play again'}</span>
               </button>
-              <button type="button" class="button button--quiet" onClick={onOpenMap} aria-label="Open the map">
-                <MapIcon size={16} aria-hidden="true" />
-                <span class="story__words">Map</span>
-              </button>
+              {onOpenMap && (
+                <button type="button" class="button button--quiet" onClick={onOpenMap} aria-label="Open the map">
+                  <MapIcon size={16} aria-hidden="true" />
+                  <span class="story__words">Map</span>
+                </button>
+              )}
             </span>
             {(previous || next) && (
               <span class="story__side story__side--end">
                 {next && (
-                  <a class="button" href={next.href} title={next.title} aria-label={`Next case: ${next.title}`}>
-                    Next case
+                  <a
+                    class="button"
+                    href={next.href}
+                    title={next.title}
+                    aria-label={`${primer ? 'On to the cases' : 'Next case'}: ${next.title}`}
+                  >
+                    {primer ? 'On to the cases' : 'Next case'}
                     <ArrowRight size={16} aria-hidden="true" />
                   </a>
                 )}

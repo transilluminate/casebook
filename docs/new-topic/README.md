@@ -23,16 +23,16 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
 
 **Start with `pnpm topic <name>`** (folder name, e.g. `heart-failure`). It reads the repo (the pathway, each case's status, what `pnpm check` finds, references nobody has dated) and prints the stage to do next, from this guide. Run it again after each stage; `pnpm topic --stage <n>` prints any one stage. It can't see what stays out of the repo (the topic plan, claims list, playtest reports), so ask the clinical lead about those.
 
-| Stage | You produce | Template |
-| --- | --- | --- |
-| 0. Set up | A working checkout and readable sources | none |
-| 1. Where it fits ✋ | The answers to the fit questions | [topic-plan.md](templates/topic-plan.md) §1 |
-| 2. Outcomes and errors ✋ | Outcomes, and the real-world mistakes to target | topic-plan.md §2–3 |
-| 3. Path and storyboards ✋ | Which cases, at which tier; one storyboard per case | topic-plan.md §4, [storyboard.md](templates/storyboard.md) |
-| 4. Build | Draft cases that pass `pnpm check` | `pnpm new:case` |
-| 5. Claims list | Every clinical statement, with a located source | [claims.md](templates/claims.md) |
-| 6. AI playtests | Two blind persona playthroughs, fixes made | [playtest-brief.md](templates/playtest-brief.md) |
-| 7. Clinical review and test drive ✋ | Reviewed claims, human feedback | [feedback-survey.md](templates/feedback-survey.md) |
+| Stage                                | You produce                                         | Template                                                   |
+| ------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------- |
+| 0. Set up                            | A working checkout and readable sources             | none                                                       |
+| 1. Where it fits ✋                  | The answers to the fit questions                    | [topic-plan.md](templates/topic-plan.md) §1                |
+| 2. Outcomes and errors ✋            | Outcomes, and the real-world mistakes to target     | topic-plan.md §2–3                                         |
+| 3. Path and storyboards ✋           | Which cases, at which tier; one storyboard per case | topic-plan.md §4, [storyboard.md](templates/storyboard.md) |
+| 4. Build                             | Draft cases that pass `pnpm check`                  | `pnpm new:case`                                            |
+| 5. Claims list                       | Every clinical statement, with a located source     | [claims.md](templates/claims.md)                           |
+| 6. AI playtests                      | Two blind persona playthroughs, fixes made          | [playtest-brief.md](templates/playtest-brief.md)           |
+| 7. Clinical review and test drive ✋ | Reviewed claims, human feedback                     | [feedback-survey.md](templates/feedback-survey.md)         |
 
 ### 0. Set up
 
@@ -70,7 +70,7 @@ Course plans change, so **ask the clinical lead these questions every time**, ev
 
 ### 3. Path and storyboards ✋
 
-Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`; [writing.md](writing.md) covers text markup and building a diagram step by step). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
+Tiers: **Foundation** (mechanism and principles; usually one case, or a **primer**: the basics taught first for a cohort new to the topic, `pnpm new:case <topic>/<id> --primer`, first in the pathway), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`; [writing.md](writing.md) covers text markup and building a diagram step by step). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
 
 **Patterns that worked:**
 
@@ -80,7 +80,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
   3. a **single best answer** from four plausible options;
   4. **delayed consequences** after a `# timeskip`;
   5. a debrief that explains **the learner's own answer**, then names the best one and why. The other paths are left to explore: the ↶ beside each choice goes back to it once the case has ended, and their pearls reward exploring.
-- **Feedback comes later, not at the moment of choice.** Respond to every option the same neutral way when it's chosen. If only the right answer gets an explanation straight away, it gives itself away.
+- **Feedback comes later, not at the moment of choice.** Respond to every option the same neutral way when it's chosen. If only the right answer gets an explanation straight away, it gives itself away. (A primer is the exception: it teaches, so its check-yourself questions are answered on the spot. See `content/_examples/primer/`.)
 - **Avoid answer-shape tells.** Make wrong options as specific and as long as the right one, vary where the best answer sits, and don't make "to be safe" options always wrong (or always right).
 - **Referral (`# scope: refer`) is always on offer and never punished.** The debrief says what the referral weighed.
 - **The debrief responds to what the learner chose**, and gives the clinical reason first, never a verdict.

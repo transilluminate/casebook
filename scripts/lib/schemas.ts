@@ -1,6 +1,6 @@
 /** zod schemas for every YAML file. Each field comment is the documentation. */
 import { z } from 'zod';
-import { TIERS } from '../../engine/src/tags.ts';
+import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
@@ -183,6 +183,8 @@ export const caseSchema = z
     id,
     title: z.string().min(1),
     tier: z.enum(TIERS),
+    /** case (the default), or primer: the basics before the cases, taught first. See CASE_KINDS in engine/src/tags.ts. */
+    kind: z.enum(CASE_KINDS).default('case'),
     /**
      * draft → review → published. Drafts stay local. Review deploys, bannered for peer review, in a review pathway
      * only. Published deploys in published pathways, and only the clinical lead publishes.

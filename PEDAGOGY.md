@@ -77,6 +77,8 @@ The brief was a starting point. These choices came from writing and playing real
 
 **Harder cases are a stretch, not a level.** The brief had learners choose a tier by confidence. Instead, a pathway gets progressively harder. Its key takeaways come after the last main case, then harder cases are offered quietly ("Going further"). The word "Advanced" stays internal.
 
+**Primers teach first.** Struggling before being told only helps learners who have something to struggle with. A cohort meeting a topic for the first time needs it taught first: explicit guidance helps novices most and only gets in the way once they know the material (Kalyuga et al., 2003). So a pathway can open with a primer: a short click-through of the basics, built up on diagrams, with check-yourself questions answered on the spot. It's the online half of a flipped classroom, which Omer recommends for pharmacology and drug knowledge (2022, pp. 218–219), so class time goes on discussion and cases. Anyone who knows the basics can skip straight to the cases.
+
 **Teaching values, not lab values.** Results use simplified, round reference ranges, so out of range is obvious. Prescribers learn to decide, not to read one lab's printout.
 
 **Diagrams explain; they don't measure.** Curves and balances are illustrative. They show shape and direction, such as a level building over days or a balance tipping, never a number to dose from.
@@ -95,7 +97,7 @@ Not built. Each would need to earn its place:
 
 - **"How sure are you?"** A confidence rating before the reveal would show learners where they're sure and wrong, the most dangerous place for a prescriber.
 - **Spacing across topics.** A short recall case from an earlier topic, revisited weeks later.
-- **Worked examples first.** In Foundation cases, an expert thinking aloud before the learner tries one alone.
+- **Worked examples.** In a primer, an expert thinking aloud through one decision before the learner tries the cases.
 
 ## References
 

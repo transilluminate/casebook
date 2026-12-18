@@ -85,6 +85,35 @@ test('in a pathway of several: which case of how many, a list of them ticked off
   );
 });
 
+test('a primer: the basics before the cases, with a way past it, no map, and “On to the cases” at its end', async ({ page }) => {
+  // The demo pathway with a stand-in primer in front: the coffee machine, played as one.
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.unshift({ ...manifest.cases[0], id: 'basics', title: 'The basics', kind: 'primer', tier: 'foundation' });
+    await route.fulfill({ json: manifest });
+  });
+  await page.route('**/cases/basics.json', async (route) => {
+    const file = await (await route.fetch({ url: route.request().url().replace('basics', 'coffee-machine') })).json();
+    await route.fulfill({ json: { ...file, id: 'basics', title: 'The basics', kind: 'primer' } });
+  });
+  await page.goto(`${PATHWAY}?case=basics`);
+  await expect(page.locator('.story__title')).toHaveText('The basics');
+  await expect(page.getByRole('link', { name: 'Already know this? Skip to the cases' })).toHaveAttribute(
+    'href',
+    /case=coffee-machine/,
+  );
+  await expect(page.getByRole('button', { name: 'Map' })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await expect(page.getByRole('button', { name: 'Open the map' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Start again/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'On to the cases: The coffee machine' })).toBeVisible();
+  await page.getByRole('button', { name: /Case 1 of 2/ }).click();
+  await expect(page.getByRole('dialog').getByRole('listitem').first()).toContainText('The basics, before the cases · Done');
+});
+
 test('a pathway’s takeaways: in its list of cases, and after the ending of its last case', async ({ page }) => {
   const takeaways = [
     {

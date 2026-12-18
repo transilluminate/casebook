@@ -64,6 +64,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     id: c.id,
     title: c.meta!.title,
     tier: c.meta!.tier,
+    kind: c.meta!.kind,
     est_minutes: c.meta!.est_minutes,
     status: c.meta!.status === 'published' && c.review?.lapsed && !drafts ? 'under-review' : c.meta!.status,
   });
@@ -122,7 +123,16 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       cases: [
         ...all.map(entry),
         ...(gallery
-          ? [{ id: GALLERY_ID, title: gallery.title, tier: 'foundation' as const, est_minutes: 1, status: 'draft' as const }]
+          ? [
+              {
+                id: GALLERY_ID,
+                title: gallery.title,
+                tier: 'foundation' as const,
+                kind: 'case' as const,
+                est_minutes: 1,
+                status: 'draft' as const,
+              },
+            ]
           : []),
       ],
     });
@@ -154,6 +164,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     id: c.id,
     title: meta.title,
     status: meta.status,
+    kind: meta.kind,
     formulary: null,
     ink: c.ink.json,
     speakers: meta.speakers,
@@ -270,6 +281,7 @@ export function galleryFile(content: Content): CaseFile | null {
     id: GALLERY_ID,
     title: 'Visual gallery',
     status: 'draft',
+    kind: 'case',
     formulary: null,
     ink: ink.json,
     speakers: {},

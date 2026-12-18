@@ -326,6 +326,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   if (existsSync(join(root, EXAMPLES.case))) {
     caseDirs.push({ dir: 'content/_examples/case', topic: '_examples', id: 'example-case', isExample: true });
   }
+  if (existsSync(join(root, EXAMPLES.primer))) {
+    caseDirs.push({ dir: 'content/_examples/primer', topic: '_examples', id: 'example-primer', isExample: true });
+  }
 
   for (const { dir, topic, id, isExample } of caseDirs) {
     const yamlFile = `${dir}/case.yaml`;
@@ -1059,9 +1062,34 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
     }
 
-    // Every case has a route where the right answer is "outside my scope, refer".
+    // A primer teaches first: the basics, before the cases. It has no outcome and no referral route, and it's foundation.
+    if (meta?.kind === 'primer') {
+      if (meta.tier !== 'foundation') {
+        problems.error({
+          code: 'primer-tier',
+          file: yamlFile,
+          line:
+            read(yamlFile)
+              .split('\n')
+              .findIndex((l) => /^tier:/.test(l)) + 1 || undefined,
+          message: `a primer is the basics before the cases, so it's foundation, not ${meta.tier}`,
+          fix: 'set tier: foundation, or kind: case if it plays out a decision',
+        });
+      }
+      const caseOnly = collectTags(ink.json).filter((t) => /^(outcome|scope)\s*:/.test(t.text));
+      if (caseOnly.length) {
+        problems.error({
+          code: 'primer-outcome',
+          file: inkFile,
+          message: `a primer has no outcome and no referral route, but this one has # ${caseOnly[0]!.text}`,
+          fix: 'take the tag out, and answer its check-yourself questions on the spot; or set kind: case in case.yaml if it plays out a decision',
+        });
+      }
+    }
+
+    // Every case has a route where the right answer is "outside my scope, refer". A primer teaches; it doesn't decide.
     const referChoices = collectTags(ink.json).filter((t) => /^scope\s*:\s*refer$/.test(t.text)).length;
-    if (meta && meta.status !== 'draft' && referChoices === 0) {
+    if (meta && meta.kind === 'case' && meta.status !== 'draft' && referChoices === 0) {
       problems.error({
         code: 'no-refer-route',
         file: inkFile,
@@ -1202,6 +1230,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       return i === -1 ? undefined : i + 1;
     };
     const listed = new Set<string>();
+    let caseBefore: string | null = null; // the first case listed, as against a primer
     for (const caseId of meta.cases) {
       const line = lineOf(caseId);
       if (listed.has(caseId)) {
@@ -1220,6 +1249,16 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         });
         continue;
       }
+      if (target.meta?.kind === 'primer' && caseBefore) {
+        problems.error({
+          code: 'primer-not-first',
+          file,
+          line,
+          message: `"${caseId}" is a primer, the basics before the cases, but it comes after "${caseBefore}"`,
+          fix: `move "${caseId}" to the top of the list`,
+        });
+      }
+      if (target.meta?.kind === 'case') caseBefore ??= caseId;
       if (meta.status === 'review' && target.meta?.status === 'draft') {
         problems.error({
           code: 'pathway-draft-case',

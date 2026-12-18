@@ -335,6 +335,17 @@ describe('pnpm check', () => {
     expect(codes(s.check())).toEqual(['no-refer-route']);
   });
 
+  it('lets a primer go without a refer route, but keeps it foundation, free of outcomes, and first in its pathway', () => {
+    const s = sandbox();
+    const primer = 'content/_examples/primer';
+    s.edit(`${primer}/case.yaml`, /^status: draft/m, 'status: review');
+    expect(codes(s.check())).toEqual([]); // no # scope: refer, and none needed
+    s.edit(`${primer}/case.yaml`, /^tier: foundation/m, 'tier: core');
+    s.edit(`${primer}/case.ink`, '-> END', 'Done. # outcome: good\n-> END');
+    s.edit('content/_examples/pathway.yaml', /  - example-primer\n  - example-case/, '  - example-case\n  - example-primer');
+    expect(codes(s.check()).sort()).toEqual(['primer-not-first', 'primer-outcome', 'primer-tier']);
+  });
+
   it('requires a reference in every clinical case beyond draft; the demo is exempt', () => {
     const s = sandbox();
     expect(codes(s.check())).toEqual([]); // the demo cites nothing

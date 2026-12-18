@@ -9,6 +9,14 @@
 export const TIERS = ['foundation', 'core', 'advanced'] as const;
 export type Tier = (typeof TIERS)[number];
 
+/**
+ * A case plays out a decision; a primer teaches first. A primer is a short click-through of the basics before the
+ * cases, with check-yourself questions answered on the spot. It has no outcome and no referral route, and it comes
+ * first in its pathway.
+ */
+export const CASE_KINDS = ['case', 'primer'] as const;
+export type CaseKind = (typeof CASE_KINDS)[number];
+
 export const OUTCOMES = ['good', 'partial', 'harm', 'referred'] as const;
 
 /**

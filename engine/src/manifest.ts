@@ -1,5 +1,5 @@
 /** The JSON contract between the build (scripts/lib/build-content.ts) and the player. */
-import type { Outcome, Tier } from './tags.ts';
+import type { CaseKind, Outcome, Tier } from './tags.ts';
 
 export type CaseStatus = 'draft' | 'review' | 'published';
 
@@ -7,6 +7,8 @@ export interface ManifestCase {
   id: string;
   title: string;
   tier: Tier;
+  /** A primer teaches the basics before the cases: no map, no endings, and a way to skip it. */
+  kind: CaseKind;
   est_minutes: number;
   /** `under-review` means the clinical review lapsed: the case is withheld until it is re-reviewed. */
   status: CaseStatus | 'under-review';
@@ -38,6 +40,7 @@ export interface CaseFile {
   id: string;
   title: string;
   status: CaseStatus;
+  kind: CaseKind;
   /** Site path of the medicines a learner can search for (a JSON list of names), if any pad here is searchable. */
   formulary: string | null;
   /** Compiled Ink JSON. */

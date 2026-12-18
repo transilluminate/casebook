@@ -287,6 +287,8 @@ function CasePlayer({
   game.current ??= new Game(file, { tier, version: version?.id, rewind });
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const g = game.current;
+  /** The basics before the cases: no map, no endings, and a way to skip it. */
+  const primer = file.kind === 'primer';
   const rail = deriveRail(g.passages, file.medicines, {
     record: seen.has(MEDICINES_SEEN),
     reports: seen,
@@ -357,12 +359,19 @@ function CasePlayer({
     const reached = [...new Set([...had, ...g.endings])];
     if (reached.length > had.length) save(DONE, { ...done, [file.id]: reached });
   }, [g.endings.size]);
+  // A primer has no endings: reaching its end is what counts as done.
+  useEffect(() => {
+    if (!primer || !g.ended) return;
+    const done = loadDone();
+    if (!(file.id in done)) save(DONE, { ...done, [file.id]: [] });
+  }, [g.ended]);
   const open = (c: ManifestCase) => c.status !== 'under-review';
   const previous = pathway?.cases.slice(0, pathway.at).findLast(open);
   // The main cases lead on to each other; the last of them ends with the takeaways and a quiet offer of the stretch.
   const inStretch = !!pathway && pathway.at >= pathway.stretch;
   const next = pathway?.cases.slice(pathway.at + 1, inStretch ? undefined : pathway.stretch).find(open);
   const further = pathway && !inStretch ? pathway.cases.slice(pathway.stretch).filter(open) : [];
+  const skipTo = pathway?.cases.slice(pathway.at + 1).find((c) => open(c) && c.kind === 'case');
 
   // While the notes are visible, the learner has seen every reading in them.
   useEffect(() => {
@@ -392,7 +401,7 @@ function CasePlayer({
           e.preventDefault();
           after(true);
         }
-      } else if (e.key === 'm' || e.key === 'M') {
+      } else if ((e.key === 'm' || e.key === 'M') && file.kind !== 'primer') {
         e.preventDefault();
         setPanel('map');
       }
@@ -481,16 +490,18 @@ function CasePlayer({
               </>
             )}
           </button>
-          <button
-            type="button"
-            class="tool tool--map"
-            onClick={() => setPanel('map')}
-            aria-keyshortcuts={settings.shortcuts ? 'M' : undefined}
-            title="Map"
-          >
-            <MapIcon size={16} aria-hidden="true" />
-            <span class="tool__label">Map</span>
-          </button>
+          {!primer && (
+            <button
+              type="button"
+              class="tool tool--map"
+              onClick={() => setPanel('map')}
+              aria-keyshortcuts={settings.shortcuts ? 'M' : undefined}
+              title="Map"
+            >
+              <MapIcon size={16} aria-hidden="true" />
+              <span class="tool__label">Map</span>
+            </button>
+          )}
           <button type="button" class="tool tool--settings" onClick={() => setPanel('settings')} title="Settings">
             <SlidersHorizontal size={16} aria-hidden="true" />
             <span class="tool__label">Settings</span>
@@ -511,7 +522,17 @@ function CasePlayer({
         <div class="player__scroll" id="main" tabindex={-1}>
           <article class="story">
             <h1 class={framed ? 'visually-hidden' : 'story__title'}>{file.title}</h1>
+            {primer && skipTo && (
+              // For anyone who knows the basics already: expertise reversal, so the primer is never forced.
+              <p class="story__skip">
+                <a href={caseHref(skipTo.id)}>
+                  Already know this? Skip to the cases
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </p>
+            )}
             <Transcript
+              primer={primer}
               game={g}
               ctx={ctx}
               now={now}
@@ -535,7 +556,7 @@ function CasePlayer({
               }}
               onRewind={rewindTo}
               onRestart={restart}
-              onOpenMap={() => setPanel('map')}
+              onOpenMap={primer ? undefined : () => setPanel('map')}
               previous={previous && { title: previous.title, href: caseHref(previous.id) }}
               next={next && { title: next.title, href: caseHref(next.id) }}
               takeaways={
@@ -636,10 +657,11 @@ function CaseList({ pathway }: { pathway: InPathway }) {
   const stretch = pathway.cases.slice(pathway.stretch);
   const item = (c: ManifestCase, i: number) => {
     const endings = done[c.id] ?? [];
+    const finished = c.id in done; // a primer is done with no endings
     return (
-      <li key={c.id} class={endings.length ? 'case-list__item case-list__item--done' : 'case-list__item'}>
+      <li key={c.id} class={finished ? 'case-list__item case-list__item--done' : 'case-list__item'}>
         <span class="case-list__mark" aria-hidden="true">
-          {endings.length ? <Check size={16} /> : i + 1}
+          {finished ? <Check size={16} /> : i + 1}
         </span>
         <span class="case-list__body">
           {c.status === 'under-review' ? (
@@ -653,8 +675,9 @@ function CaseList({ pathway }: { pathway: InPathway }) {
             <a href={caseHref(c.id)}>{c.title}</a>
           )}
           <span class="case-list__meta">
-            {endings.length ? `Done. ${endings.map((e) => OUTCOME_LABEL[e]).join(', ')}` : 'Not done yet'} · about {c.est_minutes}{' '}
-            min
+            {c.kind === 'primer' ? 'The basics, before the cases · ' : ''}
+            {endings.length ? `Done. ${endings.map((e) => OUTCOME_LABEL[e]).join(', ')}` : finished ? 'Done' : 'Not done yet'} ·
+            about {c.est_minutes} min
           </span>
         </span>
       </li>
