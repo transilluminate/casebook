@@ -70,7 +70,7 @@ In the BNF, vitamin K is under its drug name, **phytomenadione**: a search for "
 # speaker: nurse
 “The cut's still going. What's the plan for her?”
 One answer is best.
-* [Give clotting-factor concentrate and IV vitamin K now, then scan her head]
+* [Give clotting-factor concentrate and IV vitamin K, close the cut, and get an urgent CT of her head]
     ~ plan = "pcc"
     You ask for prothrombin complex concentrate and intravenous vitamin K, then a CT. # hold: warfarin
     -> outcome
@@ -78,12 +78,12 @@ One answer is best.
     ~ plan = "home"
     You close the cut, and send her home with her daughter and a head-injury leaflet. # hold: warfarin
     -> outcome
-* [Stop her warfarin, give 1 to 3 mg of IV vitamin K, close the cut, and get an urgent CT of her head]
+* [Stop her warfarin, give IV vitamin K, close the cut, and get an urgent CT of her head]
     ~ plan = "vitamin-k"
     You stop her warfarin, give vitamin K, close the cut and ask for an urgent CT. # hold: warfarin
     # start: Phytomenadione (vitamin K1), 1 to 3 mg by slow intravenous injection, once
     -> outcome
-* [Stop her warfarin for good: she's falling, and it's too dangerous]
+* [Stop her warfarin for good as she keeps falling, close the cut, and get an urgent CT of her head]
     ~ plan = "stop"
     You stop her warfarin, close the cut and ask for a CT. # stop: warfarin
     -> outcome

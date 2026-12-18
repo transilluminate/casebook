@@ -13,6 +13,8 @@ cases:
   - no-penicillin-this-time
   - a-dose-from-two-years-ago
   - last-hour-on-the-line
+  - a-fall-on-warfarin
+  - before-the-ward-round
 takeaways:
   - text: Look it up every time, even when you're sure. The BNF lists the interactions.
     refs: [bnf-interactions-warfarin, bnf-interactions-apixaban]

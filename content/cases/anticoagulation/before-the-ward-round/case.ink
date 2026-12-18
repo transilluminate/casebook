@@ -5,7 +5,7 @@
 VAR tier = "advanced"     // set by the player from ?tier=
 VAR tier_level = 3        // set by the player: 1, 2 or 3
 
-VAR predict = ""          // warfarin | stop | aspirin | switch
+VAR predict = ""          // warfarin | stop | aspirin | switch | refer
 VAR chadsvasc_points = 0  // set by the pick
 VAR orbit_points = 0      // set by the pick
 VAR ward_round_harmful = 0
@@ -102,13 +102,23 @@ The decision about her anticoagulation is Dr Mensah's. But what do you think she
 * [Keep her anticoagulated, but switch her from warfarin to a DOAC]
     ~ predict = "switch"
     -> round
+* [Make no guess: it's Dr Mensah's decision, and you'll bring her the facts # scope: refer]
+    ~ predict = "refer"
+    -> round
 
 === round ===
 # stage: Prescribing
 Ten o'clock. Dr Mensah listens to your summary, and looks at the clinic record.
 # speaker: consultant
 “Falls aren't a reason to stop. Her stroke risk is high and her bleeding risk is low. But her warfarin is all over the place: 4 of 10 in range, and 6.4 this week. Let's switch her to a DOAC. Can you work out the choice and dose with the ward pharmacist?”
-{predict == "switch": You called it.|You predicted something else.}
+{
+- predict == "switch":
+    You called it.
+- predict == "refer":
+    Her call, as you said. A guess is still worth making: it is how you learn to see what she sees.
+- else:
+    You predicted something else.
+}
 You stop the warfarin. # stop: warfarin
 # speaker: consultant
 “And the falls? What else is on her chart?” # pick: ward-round
