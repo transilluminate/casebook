@@ -41,11 +41,22 @@ Lying, 142/80. After three minutes standing, 112/70, and she grips the rail: “
 -> ask
 
 === clinic ===
-Her time in the therapeutic range over the last six months is 58%, and her INRs have swung from 1.6 to 4.4, before last night's 6.4. # report: clinic-record
+Her yellow book, with the INRs written in by hand. # report: clinic-record
+-> ttr ->
+->->
+
+=== ttr ===
+How well controlled is her warfarin? With hand-written results, the time in range is simply the share of INRs that were between 2 and 3. # ref: nice-ng196
+* [About three quarters] -> ttr_answer
+* [About half] -> ttr_answer
+* [Under half] -> ttr_answer
+
+=== ttr_answer ===
+3 of her 7: 2.4, 2.2 and 2.5. That's 43%. NICE counts under 65% as poor control.
 ->->
 
 === ask_bloods ===
-Her INR is 2.4 this morning. Haemoglobin 124, eGFR 64. She weighs 58 kg. # report: bloods
+Her INR is 2.4 this morning. Haemoglobin 124, eGFR 64. # report: bloods
 -> ask
 
 === ask_meds ===
@@ -65,10 +76,12 @@ Her medicines. # medicines
     -> clinic ->
 }
 Dr Mensah likes the scores worked out before she arrives. NICE uses CHA₂DS₂-VASc for stroke risk, and ORBIT for bleeding risk. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
+What you know: she's 86, a woman, and on two tablets for her blood pressure. Her notes mention no heart failure, diabetes, stroke or vascular disease.
 Her stroke risk first. # pick: chadsvasc
 * [Now her bleeding risk] -> score_orbit
 
 === score_orbit ===
+Her haemoglobin is 124 and her eGFR 64. No bleed in her gut or brain, ever, and no antiplatelet.
 Her bleeding risk. # pick: orbit
 * [Then predict the decision] -> predict_it
 
@@ -92,13 +105,9 @@ The decision about her anticoagulation is Dr Mensah's. But what do you think she
 # stage: Prescribing
 Ten o'clock. Dr Mensah listens to your summary, and looks at the clinic record.
 # speaker: consultant
-“Falls aren't a reason to stop. Her stroke risk is high and her bleeding risk is low. But her warfarin is all over the place: an INR of 6.4 this week, and 58% in range. Let's switch her to apixaban.”
+“Falls aren't a reason to stop. Her stroke risk is high and her bleeding risk is low. But her warfarin is all over the place: 3 of 7 in range, and 6.4 this week. Let's switch her to a DOAC. Can you work out the choice and dose with the ward pharmacist?”
 {predict == "switch": You called it.|You predicted something else.}
-# speaker: consultant
-“Which dose? She's 86, and 58 kg.”
-She meets two of the three criteria for the lower dose: aged 80 or over, and 60 kg or less. So 2.5 mg twice a day, started once her INR is under 2. # ref: smpc-apixaban
-You stop the warfarin, and write up apixaban. # stop: warfarin
-# start: Apixaban, 2.5 mg twice a day, from when her INR is under 2
+You stop the warfarin. # stop: warfarin
 # speaker: consultant
 “And the falls? What else is on her chart?” # pick: ward-round
 * [Finish the ward round] -> outcome
@@ -115,7 +124,7 @@ You stop the warfarin, and write up apixaban. # stop: warfarin
 }
 The doxazosin stops today, a plan to taper the zopiclone goes in her discharge letter, and the anticoagulation clinic hears about the switch. # stop: doxazosin
 # timeskip: Three months later
-At the falls clinic, Mrs Lowe's standing blood pressure barely drops. She's down to half a zopiclone, and no falls since she went home. No bleeds on apixaban.
+At the falls clinic, Mrs Lowe's standing blood pressure barely drops. She's down to half a zopiclone, and no falls since she went home. No bleeds on her new anticoagulant.
 {
 - ward_round_harmful == 0 and ward_round_missed == 0:
     Everything you raised made it onto her plan. # outcome: good
@@ -129,7 +138,7 @@ At the falls clinic, Mrs Lowe's standing blood pressure barely drops. She's down
 This was a **stretch**: deciding about anticoagulation was Dr Mensah's call. Gathering the facts, scoring them and having a view is where you help most.
 Her scores: CHA₂DS₂-VASc 4 (aged 75 or over 2, female 1, high blood pressure 1); ORBIT 1 (aged over 74). # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 NICE says don't withhold anticoagulation only because of someone's age or falls. Bleeding scores are mainly a prompt to fix what can be fixed. # ref: nice-ng196
-NICE also says to reassess warfarin when control is poor: two INRs over 5, or one over 8, in six months, or a time in range under 65%. Hers was 58%, with a 6.4. # ref: nice-ng196
+NICE also says to reassess warfarin when control is poor: two INRs over 5, or one over 8, in six months, or a time in range under 65%. Hers was 43%, with a 6.4. # ref: nice-ng196
 {
 - predict == "warfarin":
     You predicted restarting warfarin as before. Safe for a while, but it would have left her with the swings that put her here.
@@ -138,7 +147,6 @@ NICE also says to reassess warfarin when control is poor: two INRs over 5, or on
 - predict == "aspirin":
     You predicted aspirin. It doesn't prevent strokes from AF, and it still adds to bleeding.
 }
-The apixaban dose is a callback: two of the three criteria (aged 80 or over, 60 kg or less, creatinine 133 or more) mean 2.5 mg twice a day. One alone doesn't. # ref: smpc-apixaban
 Her falls: NICE's falls guideline includes a medication review, and adjusting medicines that raise the risk. # ref: nice-ng249
 The doxazosin: the BNF cautions postural hypotension, and her grey-outs began when it was added. # ref: bnf-doxazosin
 The zopiclone: STOPP flags Z-drugs in older people, for daytime sedation and unsteadiness. After years on it, reduce it gradually. # ref: bnf-zopiclone # pearl: falls-are-a-medicines-question

@@ -1,0 +1,50 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Two ways to undo warfarin, at two speeds. Shown in a-fall-on-warfarin's debrief, one step at a time.
+kind: pathway
+title: Reversing warfarin
+nodes:
+  vit-k: Vitamin K
+  liver: Liver makes clotting factors
+  factors: Clotting factors
+  xa: Factor Xa
+  thrombin: Thrombin
+  clot: Clot
+  given-k: Vitamin K, given into a vein
+  concentrate: Clotting-factor concentrate
+side: [given-k, concentrate]
+edges:
+  - vit-k -> liver
+  - liver -> factors
+  - factors -> xa
+  - xa -> thrombin
+  - thrombin -> clot
+  - "given-k -> liver: gets round warfarin"
+  - "concentrate -> factors: replaces them"
+steps:
+  warfarin:
+    caption: Warfarin stops the liver using vitamin K, so it makes fewer working clotting factors. Her INR of 6.4 says too few.
+    show: [vit-k, liver, factors, xa, thrombin, clot]
+    block:
+      Warfarin: vit-k -> liver
+    focus: [liver]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
+  vitamin-k:
+    caption: |
+      **Vitamin K**, given into a vein, gets the liver making working factors again.
+      - It's slow: the INR falls within 6 to 8 hours.
+      - It's enough for a bleed that isn't major, like her cut.
+    show: [given-k]
+    block:
+      Warfarin: vit-k -> liver
+    focus: [given-k, liver]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
+  concentrate:
+    caption: |
+      **Clotting-factor concentrate** skips the liver and replaces the factors directly.
+      - It's fast: within 10 minutes.
+      - Vitamin K goes in with it, because the concentrate wears off within hours.
+    show: [concentrate]
+    block:
+      Warfarin: vit-k -> liver
+    focus: [concentrate, factors]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
