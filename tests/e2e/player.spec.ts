@@ -125,6 +125,45 @@ test('a pathway’s takeaways: in its list of cases, and after the ending of its
   await expectNoAxeViolations(page);
 });
 
+test('Advanced cases at a pathway’s end: the takeaways first, then a quiet offer of them, never “Next case”', async ({
+  page,
+}) => {
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.push({ ...manifest.cases[0], id: 'decaf', title: 'Decaf', tier: 'advanced' });
+    await route.fulfill({ json: { ...manifest, takeaways: [{ text: 'Read the sign first.', refs: [] }] } });
+  });
+  await page.route('**/cases/decaf.json', async (route) => {
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
+  });
+  await open(page);
+  // The main run is one case long; the stretch sits apart in the list, after the takeaways.
+  await page.getByRole('button', { name: 'Case 1 of 1' }).click();
+  const list = page.getByRole('dialog', { name: 'Hello, Casebook' });
+  await expect(list.getByRole('heading')).toContainText(['Key takeaways', 'Going further']);
+  await expect(list.getByRole('list').last().getByRole('listitem')).toHaveText([/Decaf.*Not done yet/]);
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await expect(page.getByRole('link', { name: /Next case/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Key takeaways: Hello, Casebook' })).toBeVisible();
+  const further = page.getByRole('region', { name: 'Going further' });
+  await expect(further).toContainText('One harder case, if you would like more.');
+  await expectNoAxeViolations(page);
+  await further.getByRole('link', { name: 'Decaf' }).click();
+  await expect(page).toHaveURL(/\?case=decaf$/);
+  await expect(page.getByRole('button', { name: 'Going further 1 of 1' })).toBeVisible();
+
+  // The stretch's last case ends quietly: no takeaways again, no offer.
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await expect(page.getByRole('link', { name: 'Previous case: The coffee machine' })).toBeVisible();
+  await expect(page.locator('.now .takeaways, .now .further')).toHaveCount(0);
+});
+
 test('a pathway’s summary: takeaways, competencies and a reflection, printed with the learner’s words', async ({ page }) => {
   await page.route('**/v1/demo/hello/manifest.json', async (route) => {
     const manifest = await (await route.fetch()).json();

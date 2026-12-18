@@ -2,7 +2,7 @@
  * The player. Loads a pathway's manifest, picks a case from the URL, and plays it:
  * the story in the middle, the case notes (side rail) beside it or in a drawer, and the map and settings in dialogs.
  */
-import { Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
+import { ArrowRight, Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { DMD_CREDIT, Footer } from '../Footer.tsx';
@@ -19,6 +19,7 @@ import { Dialog } from './Dialog.tsx';
 import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type MedicineMode, type RewindMode } from './game.ts';
 import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
+import { stretchStart } from './stretch.ts';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { Transcript } from './Transcript.tsx';
 
@@ -53,6 +54,8 @@ interface InPathway {
   takeaways: Takeaway[];
   /** The pathway's printable summary. */
   summary: string;
+  /** Where its stretch begins: the Advanced cases at the end, offered after the takeaways. cases.length if none. */
+  stretch: number;
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -129,6 +132,7 @@ export function Player({ course, topic }: { course: string; topic: string }) {
             at,
             takeaways,
             summary: `${BASE}${pathwayPath(course, topic)}summary/`,
+            stretch: stretchStart(manifest!.cases),
           }
         : null;
     return (
@@ -353,8 +357,12 @@ function CasePlayer({
     const reached = [...new Set([...had, ...g.endings])];
     if (reached.length > had.length) save(DONE, { ...done, [file.id]: reached });
   }, [g.endings.size]);
-  const previous = pathway?.cases.slice(0, pathway.at).findLast((c) => c.status !== 'under-review');
-  const next = pathway?.cases.slice(pathway.at + 1).find((c) => c.status !== 'under-review');
+  const open = (c: ManifestCase) => c.status !== 'under-review';
+  const previous = pathway?.cases.slice(0, pathway.at).findLast(open);
+  // The main cases lead on to each other; the last of them ends with the takeaways and a quiet offer of the stretch.
+  const inStretch = !!pathway && pathway.at >= pathway.stretch;
+  const next = pathway?.cases.slice(pathway.at + 1, inStretch ? undefined : pathway.stretch).find(open);
+  const further = pathway && !inStretch ? pathway.cases.slice(pathway.stretch).filter(open) : [];
 
   // While the notes are visible, the learner has seen every reading in them.
   useEffect(() => {
@@ -445,10 +453,12 @@ function CasePlayer({
               onClick={() => setPanel('cases')}
             >
               <ListOrdered size={16} aria-hidden="true" />
-              <span class="tool__label">Case</span>
+              <span class="tool__label">{inStretch ? 'Going further' : 'Case'}</span>
               <span class="visually-hidden"> </span>
               <span>
-                {pathway.at + 1} of {pathway.cases.length}
+                {inStretch
+                  ? `${pathway.at - pathway.stretch + 1} of ${pathway.cases.length - pathway.stretch}`
+                  : `${pathway.at + 1} of ${pathway.stretch}`}
               </span>
             </button>
           )}
@@ -529,9 +539,31 @@ function CasePlayer({
               previous={previous && { title: previous.title, href: caseHref(previous.id) }}
               next={next && { title: next.title, href: caseHref(next.id) }}
               takeaways={
-                // At the end of the pathway's last case: the unit's rules to remember.
-                pathway && !next && pathway.takeaways.length ? (
-                  <Takeaways heading={`Key takeaways: ${pathway.title}`} items={pathway.takeaways} summary={pathway.summary} />
+                // At the end of the pathway's last main case: the unit's rules to remember, then the stretch, if any.
+                pathway && !next && !inStretch ? (
+                  <>
+                    {pathway.takeaways.length > 0 && (
+                      <Takeaways
+                        heading={`Key takeaways: ${pathway.title}`}
+                        items={pathway.takeaways}
+                        summary={pathway.summary}
+                      />
+                    )}
+                    {further[0] && (
+                      <section class="further" aria-labelledby="further-heading">
+                        <h2 id="further-heading" class="further__heading">
+                          Going further
+                        </h2>
+                        <p>
+                          {further.length === 1 ? 'One harder case' : `${further.length} harder cases`}, if you would like more.
+                        </p>
+                        <a class="button button--quiet" href={caseHref(further[0].id)}>
+                          {further[0].title}
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </a>
+                      </section>
+                    )}
+                  </>
                 ) : null
               }
             />
@@ -597,43 +629,55 @@ function CasePlayer({
   );
 }
 
-/** The pathway's cases in order, each ticked once an ending has been reached in it on this device. */
+/** The pathway's cases in order, each ticked once an ending has been reached in it on this device; the stretch apart. */
 function CaseList({ pathway }: { pathway: InPathway }) {
   const done = loadDone();
+  const main = pathway.cases.slice(0, pathway.stretch);
+  const stretch = pathway.cases.slice(pathway.stretch);
+  const item = (c: ManifestCase, i: number) => {
+    const endings = done[c.id] ?? [];
+    return (
+      <li key={c.id} class={endings.length ? 'case-list__item case-list__item--done' : 'case-list__item'}>
+        <span class="case-list__mark" aria-hidden="true">
+          {endings.length ? <Check size={16} /> : i + 1}
+        </span>
+        <span class="case-list__body">
+          {c.status === 'under-review' ? (
+            <span>{c.title} (being re-reviewed)</span>
+          ) : i === pathway.at ? (
+            <a href={caseHref(c.id)} aria-current="page">
+              {c.title}
+              <span class="case-list__here"> (this case)</span>
+            </a>
+          ) : (
+            <a href={caseHref(c.id)}>{c.title}</a>
+          )}
+          <span class="case-list__meta">
+            {endings.length ? `Done. ${endings.map((e) => OUTCOME_LABEL[e]).join(', ')}` : 'Not done yet'} · about {c.est_minutes}{' '}
+            min
+          </span>
+        </span>
+      </li>
+    );
+  };
   return (
     <>
       <p class="field__hint">
-        {pathway.cases.length} cases, in order. A tick shows one you have finished on this device, and the endings you reached.
+        {main.length === 1 ? 'One case' : `${main.length} cases`}, in order
+        {stretch.length ? `, then ${stretch.length} more to go further` : ''}. A tick shows one you have finished on this device,
+        and the endings you reached.
       </p>
-      <ol class="case-list">
-        {pathway.cases.map((c, i) => {
-          const endings = done[c.id] ?? [];
-          return (
-            <li key={c.id} class={endings.length ? 'case-list__item case-list__item--done' : 'case-list__item'}>
-              <span class="case-list__mark" aria-hidden="true">
-                {endings.length ? <Check size={16} /> : i + 1}
-              </span>
-              <span class="case-list__body">
-                {c.status === 'under-review' ? (
-                  <span>{c.title} (being re-reviewed)</span>
-                ) : i === pathway.at ? (
-                  <a href={caseHref(c.id)} aria-current="page">
-                    {c.title}
-                    <span class="case-list__here"> (this case)</span>
-                  </a>
-                ) : (
-                  <a href={caseHref(c.id)}>{c.title}</a>
-                )}
-                <span class="case-list__meta">
-                  {endings.length ? `Done. ${endings.map((e) => OUTCOME_LABEL[e]).join(', ')}` : 'Not done yet'} · about{' '}
-                  {c.est_minutes} min
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <ol class="case-list">{main.map((c, i) => item(c, i))}</ol>
       <Takeaways items={pathway.takeaways} summary={pathway.summary} />
+      {stretch.length > 0 && (
+        <>
+          <h3 class="case-list__further">Going further</h3>
+          <p class="field__hint">Harder cases, if you would like more.</p>
+          <ol class="case-list" start={pathway.stretch + 1}>
+            {stretch.map((c, k) => item(c, pathway.stretch + k))}
+          </ol>
+        </>
+      )}
     </>
   );
 }
