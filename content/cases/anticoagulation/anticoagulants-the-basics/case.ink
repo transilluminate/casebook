@@ -33,8 +33,8 @@ Each step needs the one before, and the chain ends in a clot. Block any step, an
 * [Next] -> families
 
 === families ===
-Anticoagulants block the chain at different steps. # visual: coag-cascade doac # ref: cks-anticoagulation-oral
-Switch between warfarin and apixaban to see where each one works.
+Anticoagulants block the chain at different steps. Warfarin first. # visual: coag-cascade families # ref: cks-anticoagulation-oral
+Now switch to apixaban to see where it works instead.
 * [Next] -> names
 
 === names ===

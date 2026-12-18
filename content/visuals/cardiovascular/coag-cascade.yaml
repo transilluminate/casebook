@@ -37,6 +37,14 @@ steps:
       Warfarin: vit-k -> liver
     focus: [xa]
     measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
+  families:
+    caption: Warfarin works upstream. The liver makes fewer working factors, which takes days, and every later step slows. Apixaban, edoxaban and rivaroxaban work downstream, blocking factor Xa directly, within hours. Switch to apixaban to see the difference.
+    toggles: one
+    block:
+      Warfarin: vit-k -> liver
+    toggle:
+      Apixaban: xa -> thrombin
+    focus: [vit-k, xa]
   dabigatran:
     caption: Dabigatran blocks the last step, thrombin, directly.
     block:
