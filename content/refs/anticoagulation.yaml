@@ -1,13 +1,10 @@
-# Every reference, once. Cases, asides and pearls cite these by id. Link, never copy.
+# References for the anticoagulation topic.
+# Every reference, once, across all these files: cases, asides, pearls and pathways cite them by id. Link, never copy.
 # last_checked: when a person last opened the link and confirmed it still says what we cite it for.
 nice-ng196:
   title: "NICE NG196: Atrial fibrillation: diagnosis and management"
   url: https://www.nice.org.uk/guidance/ng196
   last_checked: 2026-12-18
-rps-prescribing-framework:
-  title: "Royal Pharmaceutical Society: A Competency Framework for All Prescribers"
-  url: https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework
-  last_checked: null
 nice-ng158:
   title: "NICE NG158: Venous thromboembolic diseases: diagnosis, management and thrombophilia testing"
   url: https://www.nice.org.uk/guidance/ng158
@@ -64,18 +61,6 @@ bnf-co-codamol:
   title: "BNF: Co-codamol"
   url: https://bnf.nice.org.uk/drugs/co-codamol/
   last_checked: 2026-12-18
-mdcalc-crb65:
-  title: "MDCalc: CRB-65 score for pneumonia severity"
-  url: https://www.mdcalc.com/calc/10604/crb-65-score-for-pneumonia-severity-crb-65
-  last_checked: 2026-12-18
-mdcalc-cha2ds2-vasc:
-  title: "MDCalc: CHA2DS2-VASc score for atrial fibrillation stroke risk"
-  url: https://www.mdcalc.com/calc/801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk
-  last_checked: null
-mdcalc-orbit:
-  title: "MDCalc: ORBIT bleeding risk score for atrial fibrillation"
-  url: https://www.mdcalc.com/calc/10227/orbit-bleeding-risk-score-atrial-fibrillation
-  last_checked: null
 ansong-2025-doxycycline-warfarin:
   title: "Ansong et al. (2025) Drug-drug interaction of warfarin and doxycycline leading to a large rectus sheath hematoma. Cureus 17(3): e81312"
   url: https://doi.org/10.7759/cureus.81312
@@ -96,10 +81,6 @@ bnf-renal-impairment:
   title: "BNF: Prescribing in renal impairment"
   url: https://bnf.nice.org.uk/medicines-guidance/prescribing-in-renal-impairment/
   last_checked: 2026-12-18
-mdcalc-crcl:
-  title: "MDCalc: Creatinine clearance (Cockcroft-Gault equation)"
-  url: https://www.mdcalc.com/calc/43/creatinine-clearance-cockcroft-gault-equation
-  last_checked: 2026-12-18
 mhra-dsu-2017-miconazole:
   title: "MHRA Drug Safety Update (Sep 2017): Miconazole (Daktarin) over-the-counter oral gel: contraindicated in patients taking warfarin"
   url: https://www.gov.uk/drug-safety-update/miconazole-daktarin-over-the-counter-oral-gel-contraindicated-in-patients-taking-warfarin
@@ -111,8 +92,4 @@ mhra-dsu-2019-rivaroxaban-food:
 cks-candida-oral:
   title: "NICE CKS: Candida - oral"
   url: https://cks.nice.org.uk/topics/candida-oral/
-  last_checked: 2026-12-18
-who-inn-stems-2024:
-  title: "WHO: Use of stems in the selection of International Nonproprietary Names (INN) for pharmaceutical substances, 2024"
-  url: https://www.who.int/publications/i/item/9789240099388
   last_checked: 2026-12-18

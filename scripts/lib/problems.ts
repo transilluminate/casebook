@@ -15,7 +15,7 @@ export const EXAMPLES = {
   pathway: 'content/_examples/pathway.yaml',
   aside: 'content/_examples/aside.md',
   pearl: 'content/_examples/pearl.yaml',
-  refs: 'content/refs.yaml',
+  refs: 'content/refs/',
   ranges: 'content/ranges.yaml',
   report: 'content/_examples/case/reports/',
   prescription: 'content/_examples/case/prescriptions/',

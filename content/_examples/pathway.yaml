@@ -9,4 +9,4 @@ peer_review: []          # e.g. - { by: AB, on: 2027-01-10, note: tried all seve
 takeaways:               # the unit's rules to remember, one line each (5–7): shown at the end of the last case,
                          # in the list of cases, and on the printable summary (/v1/<course>/<topic>/summary/)
   - text: Check what the patient takes already before you add anything.
-    refs: [rps-prescribing-framework]   # optional, ids from content/refs.yaml
+    refs: [rps-prescribing-framework]   # optional, ids from content/refs/

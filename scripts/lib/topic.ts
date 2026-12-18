@@ -141,7 +141,7 @@ export function topicReport(content: Content, problems: Problem[], name: string,
     const refs = uncheckedRefs(content, t.cases);
     if (refs.unchecked.length)
       out.push(
-        `  References not yet opened and dated (last_checked in content/refs.yaml): ${refs.unchecked.length} of ${refs.cited}: ${refs.unchecked.join(', ')}`,
+        `  References not yet opened and dated (last_checked in content/refs/): ${refs.unchecked.length} of ${refs.cited}: ${refs.unchecked.join(', ')}`,
       );
     out.push('');
   }

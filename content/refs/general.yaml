@@ -1,0 +1,27 @@
+# References any topic might cite: frameworks, naming, and calculators.
+# Every reference, once, across all these files: cases, asides, pearls and pathways cite them by id. Link, never copy.
+# last_checked: when a person last opened the link and confirmed it still says what we cite it for.
+rps-prescribing-framework:
+  title: "Royal Pharmaceutical Society: A Competency Framework for All Prescribers"
+  url: https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework
+  last_checked: null
+mdcalc-crb65:
+  title: "MDCalc: CRB-65 score for pneumonia severity"
+  url: https://www.mdcalc.com/calc/10604/crb-65-score-for-pneumonia-severity-crb-65
+  last_checked: 2026-12-18
+mdcalc-cha2ds2-vasc:
+  title: "MDCalc: CHA2DS2-VASc score for atrial fibrillation stroke risk"
+  url: https://www.mdcalc.com/calc/801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk
+  last_checked: null
+mdcalc-orbit:
+  title: "MDCalc: ORBIT bleeding risk score for atrial fibrillation"
+  url: https://www.mdcalc.com/calc/10227/orbit-bleeding-risk-score-atrial-fibrillation
+  last_checked: null
+mdcalc-crcl:
+  title: "MDCalc: Creatinine clearance (Cockcroft-Gault equation)"
+  url: https://www.mdcalc.com/calc/43/creatinine-clearance-cockcroft-gault-equation
+  last_checked: 2026-12-18
+who-inn-stems-2024:
+  title: "WHO: Use of stems in the selection of International Nonproprietary Names (INN) for pharmaceutical substances, 2024"
+  url: https://www.who.int/publications/i/item/9789240099388
+  last_checked: 2026-12-18

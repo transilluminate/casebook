@@ -197,7 +197,7 @@ export const caseSchema = z
     outcomes: z.array(z.string()).default([]),
     /** RPS competency framework ids, e.g. RPS-1. */
     competencies: z.array(z.string()).default([]),
-    /** Ids from content/refs.yaml. */
+    /** Ids from content/refs/. */
     refs: z.array(id).default([]),
     est_minutes: z.int().min(1).max(60),
     /**

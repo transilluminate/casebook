@@ -194,7 +194,7 @@ export const TAGS = {
   ref: {
     arg: { kind: 'id', resolves: 'ref' },
     placement: 'line-end',
-    description: 'Adds a citation chip, after this line, from content/refs.yaml.',
+    description: 'Adds a citation chip, after this line, from content/refs/.',
     example: 'Age alone is not a reason to withhold anticoagulation. # ref: nice-ng196',
   },
   tier: {

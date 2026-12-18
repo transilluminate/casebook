@@ -7,7 +7,7 @@
  * open the page in a browser and quote it, or ask the clinical lead to paste the passage.
  *
  * The text goes in .sources/, which git ignores. Never copy it into content/ or anything committed: the repo is public
- * and the text belongs to its publisher. Cite the page in content/refs.yaml instead.
+ * and the text belongs to its publisher. Cite the page in content/refs/<topic>.yaml instead.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

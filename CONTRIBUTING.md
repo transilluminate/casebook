@@ -19,7 +19,7 @@ Found a problem with the tools (a confusing error, a missing tag)? Add it to [do
 ## What stays out of the repo
 
 - Module documents, learning outcome wording, staff or student names, internal links, student feedback or survey data.
-- Copyrighted material you can't share: cite guidelines in `content/refs.yaml` instead of copying them.
+- Copyrighted material you can't share: cite guidelines in `content/refs/` instead of copying them.
 - Real patient details. All patients are fictional.
 
 ## Licences

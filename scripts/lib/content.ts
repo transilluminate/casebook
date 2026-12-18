@@ -167,7 +167,35 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   const read = (file: string) => readFileSync(join(root, file), 'utf8');
 
   // ── Shared files ───────────────────────────────────────────────────────────
-  const refs = existsSync(join(root, EXAMPLES.refs)) ? (parseYaml(root, EXAMPLES.refs, refsSchema, problems) ?? {}) : {};
+  // References: one file per topic in content/refs/, plus general.yaml for what any topic might cite. Ids are unique
+  // across them all, so a reference can move between files without any case changing.
+  const refs: z.infer<typeof refsSchema> = {};
+  const refFile = new Map<string, string>();
+  if (existsSync(join(root, 'content/refs.yaml'))) {
+    problems.error({
+      code: 'refs-moved',
+      file: 'content/refs.yaml',
+      message: 'references now live in content/refs/, one file per topic',
+      fix: 'move each entry into content/refs/<topic>.yaml (or general.yaml if any topic might cite it), then delete this file',
+      example: EXAMPLES.refs,
+    });
+  }
+  for (const name of listFiles(join(root, EXAMPLES.refs), '.yaml')) {
+    const file = `${EXAMPLES.refs}${name}`;
+    for (const [id, ref] of Object.entries(parseYaml(root, file, refsSchema, problems) ?? {})) {
+      if (refFile.has(id)) {
+        problems.error({
+          code: 'duplicate-ref',
+          file,
+          message: `reference "${id}" is also in ${refFile.get(id)}`,
+          fix: 'keep it in one file: ids are shared across all of content/refs/',
+        });
+        continue;
+      }
+      refs[id] = ref;
+      refFile.set(id, file);
+    }
+  }
   const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
@@ -280,8 +308,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         code: 'missing-ref',
         file,
         line,
-        message: `reference "${refId}" is not in content/refs.yaml`,
-        fix: `add "${refId}" to content/refs.yaml with its title, url and last_checked date, or fix the spelling`,
+        message: `reference "${refId}" is not in content/refs/`,
+        fix: `add "${refId}" to content/refs/<topic>.yaml with its title, url and last_checked date, or fix the spelling`,
         example: EXAMPLES.refs,
       });
     }
@@ -1050,7 +1078,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         code: 'no-refs',
         file: `${dir}/case.yaml`,
         message: 'this case cites no references',
-        fix: 'list the guidance it follows under refs: in case.yaml, or tag the line it supports with # ref: <id> (ids from content/refs.yaml)',
+        fix: 'list the guidance it follows under refs: in case.yaml, or tag the line it supports with # ref: <id> (ids from content/refs/)',
         example: `${EXAMPLES.case}case.yaml`,
       });
     }
@@ -1144,8 +1172,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             code: 'missing-ref',
             file,
             line,
-            message: `takeaway ${i + 1} cites "${r}", which is not in content/refs.yaml`,
-            fix: `add "${r}" to content/refs.yaml with its title, url and last_checked date, or fix the spelling`,
+            message: `takeaway ${i + 1} cites "${r}", which is not in content/refs/`,
+            fix: `add "${r}" to content/refs/<topic>.yaml with its title, url and last_checked date, or fix the spelling`,
             example: EXAMPLES.refs,
           });
         } else if (meta.status === 'published') citedByPublished.add(r);
@@ -1217,7 +1245,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     if (refs[refId] && !refs[refId].last_checked) {
       problems.warn({
         code: 'ref-unchecked',
-        file: EXAMPLES.refs,
+        file: refFile.get(refId) ?? EXAMPLES.refs,
         message: `reference "${refId}" is cited by a published case but has never been checked`,
         fix: 'open the link, confirm it still says what cases cite it for, then set last_checked to today',
       });

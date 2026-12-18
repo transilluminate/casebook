@@ -63,17 +63,28 @@ describe('pnpm check', () => {
     expect(s.check().errors).toMatchObject([{ code: 'unreferenced-knot', message: expect.stringContaining('cupboard') }]);
   });
 
-  it('rejects a reference that is not in refs.yaml', () => {
+  it('rejects a reference that is not in content/refs/', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [bnf-everything]');
     expect(codes(s.check())).toEqual(['missing-ref']);
+  });
+
+  it('keeps reference ids unique across content/refs/, and turns away the old single file', () => {
+    const s = sandbox();
+    s.write('content/refs/kitchen.yaml', s.read('content/refs/general.yaml'));
+    const dup = s.check().errors.filter((p) => p.code === 'duplicate-ref');
+    expect(dup[0]).toMatchObject({ file: 'content/refs/kitchen.yaml', message: expect.stringContaining('general.yaml') });
+
+    const t = sandbox();
+    t.write('content/refs.yaml', 'old-ref:\n  title: Old\n  url: https://example.org\n  last_checked: null\n');
+    expect(codes(t.check())).toEqual(['refs-moved']);
   });
 
   it('warns about an unchecked reference only once a published case cites it', () => {
     const s = sandbox();
     expect(s.check().warnings).toEqual([]);
     s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [rps-prescribing-framework]');
-    expect(s.check().warnings).toMatchObject([{ code: 'ref-unchecked', file: 'content/refs.yaml' }]);
+    expect(s.check().warnings).toMatchObject([{ code: 'ref-unchecked', file: 'content/refs/general.yaml' }]);
   });
 
   it('rejects a report tag whose file does not exist', () => {
