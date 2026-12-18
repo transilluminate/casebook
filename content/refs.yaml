@@ -3,7 +3,7 @@
 nice-ng196:
   title: "NICE NG196: Atrial fibrillation: diagnosis and management"
   url: https://www.nice.org.uk/guidance/ng196
-  last_checked: null
+  last_checked: 2026-12-18
 rps-prescribing-framework:
   title: "Royal Pharmaceutical Society: A Competency Framework for All Prescribers"
   url: https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework
@@ -11,19 +11,19 @@ rps-prescribing-framework:
 nice-ng158:
   title: "NICE NG158: Venous thromboembolic diseases: diagnosis, management and thrombophilia testing"
   url: https://www.nice.org.uk/guidance/ng158
-  last_checked: null
+  last_checked: 2026-12-18
 bsh-warfarin-2011:
   title: "British Society for Haematology: Guidelines on oral anticoagulation with warfarin, 4th edition (2011)"
   url: https://doi.org/10.1111/j.1365-2141.2011.08753.x
-  last_checked: null
+  last_checked: 2026-12-18
 smpc-apixaban:
   title: "Eliquis (apixaban) 5 mg: Summary of Product Characteristics (emc)"
   url: https://www.medicines.org.uk/emc/product/2878/smpc
-  last_checked: null
+  last_checked: 2026-12-18
 cks-anticoagulation-oral:
   title: "NICE CKS: Anticoagulation - oral"
   url: https://cks.nice.org.uk/topics/anticoagulation-oral/
-  last_checked: null
+  last_checked: 2026-12-18
 rcog-gtg37a:
   title: "RCOG Green-top Guideline 37a: Reducing the risk of venous thromboembolism during pregnancy and the puerperium"
   url: https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/reducing-the-risk-of-thrombosis-and-embolism-during-pregnancy-and-the-puerperium-green-top-guideline-no-37a/
@@ -31,7 +31,7 @@ rcog-gtg37a:
 nice-ng59:
   title: "NICE NG59: Low back pain and sciatica in over 16s: assessment and management"
   url: https://www.nice.org.uk/guidance/ng59
-  last_checked: null
+  last_checked: 2026-12-18
 bnf-interactions-apixaban:
   title: "BNF: Apixaban interactions"
   url: https://bnf.nice.org.uk/interactions/apixaban/
@@ -39,7 +39,7 @@ bnf-interactions-apixaban:
 nice-ng250:
   title: "NICE NG250: Pneumonia in adults: diagnosis and management (replaces NG138 and CG191)"
   url: https://www.nice.org.uk/guidance/ng250
-  last_checked: null
+  last_checked: 2026-12-18
 bnf-interactions-warfarin:
   title: "BNF: Warfarin interactions"
   url: https://bnf.nice.org.uk/interactions/warfarin/
@@ -47,7 +47,7 @@ bnf-interactions-warfarin:
 smpc-enoxaparin:
   title: "Clexane (enoxaparin): Summary of Product Characteristics (emc)"
   url: https://www.medicines.org.uk/emc/product/4499/smpc
-  last_checked: null
+  last_checked: 2026-12-18
 bsh-hit-2023:
   title: "British Society for Haematology: Guideline on the diagnosis and management of heparin-induced thrombocytopenia (2023)"
   url: https://doi.org/10.1111/bjh.19180
@@ -55,19 +55,19 @@ bsh-hit-2023:
 cks-palliative-constipation:
   title: "NICE CKS: Palliative care - constipation"
   url: https://cks.nice.org.uk/topics/palliative-care-constipation/
-  last_checked: null
+  last_checked: 2026-12-18
 nice-ng232:
   title: "NICE NG232: Head injury: assessment and early management"
   url: https://www.nice.org.uk/guidance/ng232
-  last_checked: null
+  last_checked: 2026-12-18
 bnf-co-codamol:
   title: "BNF: Co-codamol"
   url: https://bnf.nice.org.uk/drugs/co-codamol/
-  last_checked: null
+  last_checked: 2026-12-18
 mdcalc-crb65:
   title: "MDCalc: CRB-65 score for pneumonia severity"
   url: https://www.mdcalc.com/calc/10604/crb-65-score-for-pneumonia-severity-crb-65
-  last_checked: null
+  last_checked: 2026-12-18
 mdcalc-cha2ds2-vasc:
   title: "MDCalc: CHA2DS2-VASc score for atrial fibrillation stroke risk"
   url: https://www.mdcalc.com/calc/801/cha2ds2-vasc-score-atrial-fibrillation-stroke-risk
@@ -79,35 +79,35 @@ mdcalc-orbit:
 ansong-2025-doxycycline-warfarin:
   title: "Ansong et al. (2025) Drug-drug interaction of warfarin and doxycycline leading to a large rectus sheath hematoma. Cureus 17(3): e81312"
   url: https://doi.org/10.7759/cureus.81312
-  last_checked: null
+  last_checked: 2026-12-18
 mhra-dsu-2019-renal:
   title: "MHRA Drug Safety Update (Oct 2019): Prescribing medicines in renal impairment: using the appropriate estimate of renal function"
   url: https://www.gov.uk/drug-safety-update/prescribing-medicines-in-renal-impairment-using-the-appropriate-estimate-of-renal-function-to-avoid-the-risk-of-adverse-drug-reactions
-  last_checked: null
+  last_checked: 2026-12-18
 smpc-rivaroxaban:
   title: "Xarelto (rivaroxaban) 20 mg: Summary of Product Characteristics (emc)"
   url: https://www.medicines.org.uk/emc/product/2793/smpc
-  last_checked: null
+  last_checked: 2026-12-18
 bnf-rivaroxaban:
   title: "BNF: Rivaroxaban"
   url: https://bnf.nice.org.uk/drugs/rivaroxaban/
-  last_checked: null
+  last_checked: 2026-12-18
 bnf-renal-impairment:
   title: "BNF: Prescribing in renal impairment"
   url: https://bnf.nice.org.uk/medicines-guidance/prescribing-in-renal-impairment/
-  last_checked: null
+  last_checked: 2026-12-18
 mdcalc-crcl:
   title: "MDCalc: Creatinine clearance (Cockcroft-Gault equation)"
   url: https://www.mdcalc.com/calc/43/creatinine-clearance-cockcroft-gault-equation
-  last_checked: null
+  last_checked: 2026-12-18
 mhra-dsu-2017-miconazole:
   title: "MHRA Drug Safety Update (Sep 2017): Miconazole (Daktarin) over-the-counter oral gel: contraindicated in patients taking warfarin"
   url: https://www.gov.uk/drug-safety-update/miconazole-daktarin-over-the-counter-oral-gel-contraindicated-in-patients-taking-warfarin
-  last_checked: null
+  last_checked: 2026-12-18
 mhra-dsu-2019-rivaroxaban-food:
   title: "MHRA Drug Safety Update (Jul 2019): Rivaroxaban (Xarelto): reminder that 15 mg and 20 mg tablets should be taken with food"
   url: https://www.gov.uk/drug-safety-update/rivaroxaban-xarelto-reminder-that-15-mg-and-20-mg-tablets-should-be-taken-with-food
-  last_checked: null
+  last_checked: 2026-12-18
 cks-candida-oral:
   title: "NICE CKS: Candida - oral"
   url: https://cks.nice.org.uk/topics/candida-oral/

@@ -64,7 +64,7 @@ Where heparin works, and what the INR measures: # visual: coag-cascade heparin
 - answer == "inr":
     You suggested an INR. It measures the part of the chain warfarin slows, not heparin. A normal result said nothing, and made his daughter think the injections weren't working.
 - answer == "antixa":
-    You suggested an anti-Xa level: a specialist test for special cases, such as very low or high body weight, poor kidney function and some pregnancies. Not for a routine check after a hip replacement.
+    You suggested an anti-Xa level: a specialist test for special cases, such as very low or high body weight, or poor kidney function. Not for a routine check after a hip replacement.
 - answer == "none":
     You suggested no blood test, and a check of his technique and the signs of bleeding: the best answer.
 - else:

@@ -90,5 +90,5 @@ Most of the clotting factors already in his blood last for days. So the INR can 
 {answer != "as-planned":
     The best answer: give tonight's warfarin as planned, and keep the enoxaparin going.
 }
-The enoxaparin covers the gap while the warfarin builds up. The two overlap for at least five days, and until his INR is 2 or more on two readings, whichever takes longer. # ref: bsh-warfarin-2011 # pearl: warfarin-takes-days
+The enoxaparin covers the gap while the warfarin builds up. The two overlap for at least five days, and until his INR is 2 or more on two readings, whichever takes longer. # ref: bsh-warfarin-2011 # ref: nice-ng158 # pearl: warfarin-takes-days
 -> END
