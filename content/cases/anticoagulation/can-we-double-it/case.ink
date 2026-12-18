@@ -17,10 +17,9 @@ You're covering for the afternoon.
 “I'm going for a coffee. The machine on this floor is broken, so I may be some time.” # quip
 # speaker: kemi
 “Anything you're not sure about, take a number and I'll ring them back. That's what the line is for.”
-She taps the diagram pinned above the desk. # visual: coag-cascade start
+She taps the diagram pinned above the desk. # visual: coag-cascade chain
 # speaker: kemi
 “Everyone who rings this line is on something that slows this chain down. Usually because blood is sitting still, or clotting too easily: a fibrillating heart, a leg that hasn't moved since the operation, the weeks after a birth.” # why: virchow
-The chain ends in a clot. That is the bit you want less of. # visual: coag-cascade chain
 # speaker: kemi
 “You'll hear the same few names all afternoon. Remember the endings?”
 She points to where each family works. # visual: anticoagulant-names names
