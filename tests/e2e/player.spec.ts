@@ -560,22 +560,29 @@ test('story text can be bold, even inside a word, or italic; anything else shows
   await expect(line.locator('b')).toHaveCount(0);
 });
 
-test('lines written "\\- " in Ink show as one list', async ({ page }) => {
+test('lines written "\\- " in Ink show as one list, a ref chip below its own item', async ({ page }) => {
   await page.route('**/cases/coffee-machine.json', async (route) => {
-    const text = JSON.stringify(await (await route.fetch()).json());
-    // Two neighbouring lines, turned into list items as Ink gives them ("\- " comes out as "- ").
-    await route.fulfill({
-      contentType: 'application/json',
-      body: text
-        .replace('^The staff room.', '^- The staff room.')
-        .replace('^It has said this since March.', '^- It has said this since **March**.'),
-    });
+    const file = await (await route.fetch()).json();
+    file.refs.manual = { title: 'The manual', url: 'https://example.org/manual' };
+    // Two neighbouring lines, turned into list items as Ink gives them ("\- " comes out as "- "); the second cites a ref.
+    const text = JSON.stringify(file)
+      .replace('^The staff room.', '^- The staff room.')
+      .replace('"^It has said this since March. ","#","^quip"', '"^- It has said this since **March**. ","#","^ref: manual"');
+    await route.fulfill({ contentType: 'application/json', body: text });
   });
   await open(page);
   const list = page.locator('.now ul.line-list');
   await expect(list.locator('li')).toHaveCount(2);
   await expect(list.locator('li').nth(0)).toContainText('The staff room.');
   await expect(list.locator('li').nth(1).locator('strong')).toHaveText('March');
+  // The chip sits under its item's text, not over the item above.
+  const chip = list.locator('li').nth(1).locator('.ref-chip');
+  await expect(chip).toHaveText('The manual (opens in a new tab)');
+  const above = (await list.locator('li').nth(0).boundingBox())!;
+  const text = (await list.locator('li').nth(1).locator('strong').boundingBox())!;
+  const box = (await chip.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(above.y + above.height);
+  expect(box.y).toBeGreaterThanOrEqual(text.y + text.height - 1);
   await expectNoAxeViolations(page);
 });
 

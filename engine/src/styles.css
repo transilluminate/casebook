@@ -608,6 +608,10 @@ span.player__brand {
 .line__after > * {
   margin: 0 !important;
 }
+/* In a list item there is no paragraph margin to tuck under: the chip sits just below its item's text. */
+.line-list .line__after {
+  margin: var(--space-1) 0 0;
+}
 
 .note {
   display: flex;
