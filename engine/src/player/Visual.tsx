@@ -296,7 +296,38 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
       <figcaption class="visual__caption">
         <Rich text={step.caption} />
       </figcaption>
-      {drugs.length > 0 && (
+      {drugs.length > 0 && step.toggles === 'one' && (
+        <p
+          class="visual__controls"
+          role="radiogroup"
+          aria-label="Show one at a time"
+          onKeyDown={(e) => {
+            // As a radio group: arrows move the choice, and Tab comes in once, at the one chosen.
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            const now = drugs.findIndex((d) => !off.has(d));
+            const next = drugs[(Math.max(0, now) + step + drugs.length) % drugs.length]!;
+            setOff(new Set(drugs.filter((x) => x !== next)));
+            (e.currentTarget.querySelectorAll('[role="radio"]')[drugs.indexOf(next)] as HTMLElement | undefined)?.focus();
+          }}
+        >
+          {drugs.map((d, k) => (
+            <button
+              key={d}
+              type="button"
+              role="radio"
+              class="visual__toggle"
+              aria-checked={!off.has(d)}
+              tabIndex={!off.has(d) || (k === 0 && drugs.every((x) => off.has(x))) ? 0 : -1}
+              onClick={() => setOff(new Set(drugs.filter((x) => x !== d)))}
+            >
+              {compared.has(d) ? `Compare ${d}` : d}
+            </button>
+          ))}
+        </p>
+      )}
+      {drugs.length > 0 && step.toggles === 'many' && (
         <p class="visual__controls">
           {drugs.map((d) => (
             <button

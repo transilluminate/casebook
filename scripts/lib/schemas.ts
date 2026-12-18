@@ -483,6 +483,11 @@ export const visualSchema = z.discriminatedUnion('kind', [
          * "INR (made for warfarin)": [vit-k, liver, factors]. Only for this step. Room is kept for it at every step.
          */
         measure: z.record(z.string().min(1), z.array(id).min(1)).optional(),
+        /**
+         * How the drug buttons behave. many (the default): each on or off, and they add up, e.g. warfarin beside
+         * apixaban. one: a choice of one at a time, "where does this one work"; at most one starts on (under block:).
+         */
+        toggles: z.enum(['one', 'many']).default('many'),
       }),
     ),
   }),

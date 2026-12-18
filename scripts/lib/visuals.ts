@@ -127,7 +127,24 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
       }
       return { label, nodes };
     });
-    return { id, caption: s.caption, visible: [...visible], added, blocks, focus: s.focus ?? [], measures };
+    const startOn = Object.keys(lists.block);
+    if (s.toggles === 'one' && startOn.length > 1) {
+      problems.push({
+        message: `step "${id}" shows one drug at a time, but ${startOn.length} start on: ${startOn.join(', ')}`,
+        fix: 'keep one under block: (the one shown first) and move the others to toggle:',
+        near: startOn[1],
+      });
+    }
+    return {
+      id,
+      caption: s.caption,
+      visible: [...visible],
+      added,
+      blocks,
+      focus: s.focus ?? [],
+      measures,
+      toggles: s.toggles,
+    };
   });
 
   return {

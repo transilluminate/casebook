@@ -95,6 +95,21 @@ describe('resolveVisual: pathways', () => {
     expect(twice.problems.map((p) => p.message)).toEqual(['step "s": X is under compare: and toggle:']);
   });
 
+  it('can show one drug at a time, with at most one starting on', () => {
+    const { visual, problems } = pathway({
+      steps: { s: { caption: 'S', toggles: 'one', block: { '-xaban': 'b -> c' }, toggle: { '-gatran': 'c -> d' } } },
+    });
+    expect(problems).toEqual([]);
+    expect(visual.kind === 'pathway' && visual.steps[0]!.toggles).toBe('one');
+    expect(pathway().visual.kind === 'pathway' && (pathway().visual as { steps: { toggles: string }[] }).steps[0]!.toggles).toBe(
+      'many',
+    );
+    const two = pathway({
+      steps: { s: { caption: 'S', toggles: 'one', block: { '-xaban': 'b -> c', '-gatran': 'c -> d' } } },
+    });
+    expect(two.problems.map((p) => p.message)).toEqual(['step "s" shows one drug at a time, but 2 start on: -xaban, -gatran']);
+  });
+
   it('puts a side node beside the one it acts on, and says when it has other arrows', () => {
     const { visual, problems } = pathway({
       nodes: { a: 'Vitamin K', b: 'Factors', c: 'Thrombin', d: 'Clot', at: 'Antithrombin' },

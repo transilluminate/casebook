@@ -542,6 +542,35 @@ test('a pathway step can list in its caption, toggle each blocker on in order, a
   await expect(figure.getByText(/Reduced: Hot water, Pump, Coffee\./)).toBeAttached(); // the filter doesn't keep it going
 });
 
+test('a pathway step can show one drug at a time, as a radio group the arrow keys move through', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    const scaled = file.visuals.brew.steps.find((s: { id: string }) => s.id === 'scaled');
+    scaled.toggles = 'one';
+    scaled.blocks = [
+      { drug: 'Scale', from: 'heater', to: 'hot', compare: false, toggle: false },
+      { drug: 'Wear', from: 'pump', to: 'coffee', compare: false, toggle: true },
+    ];
+    await route.fulfill({ json: file });
+  });
+  await open(page);
+  await page.keyboard.press('1'); // press the button: the brew pathway, scaled
+  const figure = passage(page, 2).getByRole('figure');
+  const group = figure.getByRole('radiogroup', { name: 'Show one at a time' });
+  await expect(group.getByRole('radio', { name: 'Scale' })).toHaveAttribute('aria-checked', 'true');
+  await expect(group.getByRole('radio', { name: 'Wear' })).toHaveAttribute('aria-checked', 'false');
+  await expect(figure.locator('.pathway__block')).toHaveCount(1);
+  await expectNoAxeViolations(page);
+
+  await group.getByRole('radio', { name: 'Wear' }).click();
+  await expect(group.getByRole('radio', { name: 'Scale' })).toHaveAttribute('aria-checked', 'false');
+  await expect(figure.locator('.pathway__block')).toHaveText('Wear');
+  await page.keyboard.press('ArrowLeft');
+  await expect(group.getByRole('radio', { name: 'Scale' })).toBeFocused();
+  await expect(group.getByRole('radio', { name: 'Scale' })).toHaveAttribute('aria-checked', 'true');
+  await expect(figure.locator('.pathway__block')).toHaveText('Scale');
+});
+
 test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
   // The demo's map with six more scenes off the start: wider than the usual dialog.
   await page.route('**/cases/coffee-machine.json', async (route) => {

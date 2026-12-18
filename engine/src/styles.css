@@ -702,7 +702,8 @@ span.player__brand {
   border-radius: 999px;
   cursor: pointer;
 }
-.visual__toggle[aria-pressed='true'] {
+.visual__toggle[aria-pressed='true'],
+.visual__toggle[aria-checked='true'] {
   color: var(--danger);
   border: 1px solid var(--danger);
   font-weight: 700;
