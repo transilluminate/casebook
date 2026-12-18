@@ -1,5 +1,6 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A clot has two halves: a platelet plug, and the fibrin mesh the clotting chain makes. Anticoagulants work on one, antiplatelets on the other.
+# halves: the primer, drug-free. aspirin: only-my-little-aspirin's debrief.
 kind: pathway
 title: Two halves of a clot
 nodes:
@@ -18,6 +19,12 @@ edges:
   - stick -> plug
   - plug -> clot
 steps:
+  halves:
+    caption: |
+      Two things happen at once:
+      - **Platelets** stick together into a plug, like a cork.
+      - The clotting chain makes **fibrin**, a mesh that holds the plug firm.
+    focus: [clot]
   aspirin:
     caption: |
       A clot has two halves:

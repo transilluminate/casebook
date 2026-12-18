@@ -1,0 +1,14 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The anticoagulation primer: the basics, taught, before the cases. Storyboard agreed with the clinical lead 2026-12-18.
+id: anticoagulants-the-basics
+title: Anticoagulants, the basics
+kind: primer
+tier: foundation
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2]
+competencies: [RPS-2]
+refs: [statpearls-clotting-mechanism, statpearls-antiplatelets, nice-ng196, nice-ng158, who-inn-stems-2024, cks-anticoagulation-oral, bsh-warfarin-2011, smpc-apixaban, smpc-enoxaparin, bnf-interactions-warfarin]
+est_minutes: 12
