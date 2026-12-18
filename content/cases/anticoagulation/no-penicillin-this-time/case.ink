@@ -130,6 +130,7 @@ You ask the duty GP to see him, and explain why: he needs doxycycline, and you'r
 # stage: Debrief
 Sometimes the antibiotic someone needs interacts with their warfarin. You can't avoid it, so you watch for it. # ref: bnf-interactions-warfarin
 It can matter a lot: in one published case, a man's INR passed 8 on doxycycline, with a large bleed into his abdominal wall. # ref: ansong-2025-doxycycline-warfarin
+Which way he could tip: # visual: balance-no-penicillin doxycycline
 {
 - plan == "hold":
     You held his warfarin. That swapped a bleeding risk you could have monitored for a clotting risk you couldn't see, and left the clinic guessing.

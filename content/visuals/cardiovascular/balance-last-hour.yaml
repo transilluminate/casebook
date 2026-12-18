@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A balance for last-hour-on-the-line: not everything tips towards bleeding. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  af: { label: AF, side: left, weight: 2 }
+  apixaban: { label: Apixaban, side: right, weight: 2 }
+  sjw: { label: St John's wort, side: left }
+steps:
+  sjw:
+    caption: Not everything tips towards bleeding. St John's wort weakens apixaban, so it adds to the clotting side. Stopping the apixaban after a fall tips it further.
+    add: [af, apixaban, sjw]

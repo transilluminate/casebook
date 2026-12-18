@@ -224,6 +224,7 @@ The GP saw her that afternoon, and chose a short course of co-codamol at the low
     The best answer: co-codamol for a short time, at the lowest strength, with a laxative.
 }
 Co-codamol is NICE's fallback for back pain when an NSAID isn't suitable, and for her, on apixaban, it isn't. Not risk-free: drowsiness, constipation and falls, and anyone on an anticoagulant who knocks their head should be considered for a scan. # ref: nice-ng59 # ref: nice-ng232 # pearl: nsaid-plus-anticoagulant
+What would tip her balance: # visual: balance-pain pain
 {not ask_flags:
     You didn't check for red flags. At 78 and on apixaban, a heavy lift can crack a thinning spine, and rarely there's a bleed. It was a strain this time; ask every time.
 }

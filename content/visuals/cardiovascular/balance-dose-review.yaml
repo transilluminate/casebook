@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A balance for a-dose-from-two-years-ago: the same dose sits heavier once the kidneys slow. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  af: { label: AF, side: left, weight: 2 }
+  riva20: { label: Rivaroxaban 20 mg, side: right, weight: 2 }
+  kidneys: { label: Slower kidneys, side: right }
+  riva15: { label: Rivaroxaban 15 mg, side: right }
+steps:
+  now:
+    caption: Two years ago, AF and 20 mg balanced. His kidneys clear it more slowly now, so the same dose sits heavier. Swap 20 mg for 15 mg.
+    add: [af, riva20, kidneys]
+    offer: [riva15]

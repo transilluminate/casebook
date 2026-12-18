@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A balance for just-a-chest-infection: his old DVT against warfarin, with clarithromycin to try. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  dvt: { label: Unprovoked DVT, side: left, weight: 2 }
+  warfarin: { label: Warfarin, side: right, weight: 2 }
+  clarithromycin: { label: Clarithromycin, side: right }
+steps:
+  antibiotic:
+    caption: His unprovoked DVT pulls towards a clot, and warfarin pulls back. Clarithromycin makes his warfarin build up, so it adds to the bleeding side. Try it.
+    add: [dvt, warfarin]
+    offer: [clarithromycin]

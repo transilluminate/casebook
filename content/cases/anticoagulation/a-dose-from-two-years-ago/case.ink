@@ -108,6 +108,7 @@ What do you do about his rivaroxaban? One answer is best.
     The best answer: reduce it to 15 mg once a day, still with his evening meal.
 }
 His eGFR of 56 looks fine beside a cut-off of 50. His creatinine clearance, about 45, doesn't. The MHRA says to dose every DOAC on creatinine clearance (Cockcroft–Gault): eGFR overestimates kidney function in many older people, so they get too much. # ref: mhra-dsu-2019-renal # pearl: crcl-for-doacs
+Why the same dose now tips him: # visual: balance-dose-review now
 Two years ago, 20 mg was right: his creatinine clearance was about 59. Nobody changed his dose. He changed: older, lighter, and his creatinine higher.
 His medicines as you left them, beside an expert's. # compare
 -> END

@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A balance for no-penicillin-this-time: doxycycline can't be avoided; the INR check shows which way he's going. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  dvt: { label: Unprovoked DVT, side: left, weight: 2 }
+  warfarin: { label: Warfarin, side: right, weight: 2 }
+  doxycycline: { label: Doxycycline, side: right }
+steps:
+  doxycycline:
+    caption: Doxycycline can tip him towards bleeding. Take the warfarin off and he tips the other way, towards a clot. Neither guess is safe. The INR check shows which way he is going, so the clinic can adjust.
+    add: [dvt, warfarin, doxycycline]
