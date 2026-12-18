@@ -80,8 +80,10 @@ interface Box {
   h: number;
 }
 
-/** Between a side node and its neighbour: room for a short label over the arrow, e.g. "mops up". */
+/** Between a side node and its neighbour: at least this, and wider for a longer label over the arrow. */
 const SIDE_GAP = 84;
+/** About how wide a character of an arrow's label is, at its 12px. */
+const LABEL_CHAR = 7;
 
 /** Arrows out of a side node: they act on the chain from beside it, and don't feed it. */
 const sideOf = (p: Pathway) => new Set(p.nodes.filter((n) => n.side).map((n) => n.id));
@@ -123,7 +125,8 @@ export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: num
     const target = boxes.get(p.edges.find((e) => e.from === id)?.to ?? '');
     if (!target) continue;
     const rowEnd = Math.max(...[...boxes.values()].filter((b) => b.y === target.y).map((b) => b.x));
-    const x = rowEnd + BOX_W + SIDE_GAP;
+    const words = p.edges.find((e) => e.from === id)?.label ?? '';
+    const x = rowEnd + BOX_W + Math.max(SIDE_GAP, words.length * LABEL_CHAR + 28);
     boxes.set(id, { id, label: label.get(id)!, x, y: target.y, h: target.h });
     right = Math.max(right, x + BOX_W / 2 + 4);
   }
@@ -140,9 +143,9 @@ export function measureSpan(boxes: Map<string, Box>, nodes: string[], visible: S
 
 /** Visible nodes that can't be reached from a visible root without crossing a blocked arrow. */
 export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>): Set<string> {
-  // A side node, or a brake (-|), acts on the chain; it doesn't feed it, so it never keeps a node going.
-  const side = sideOf(p);
-  const edges = p.edges.filter((e) => !side.has(e.from) && !e.inhibits);
+  // A brake (-|) holds its target back; it never keeps a node going. A side node's -> arrow feeds the chain like any
+  // other: IV vitamin K beside the liver lights it back up past warfarin's block.
+  const edges = p.edges.filter((e) => !e.inhibits);
   const hasIn = new Set(edges.filter((e) => visible.has(e.from)).map((e) => e.to));
   const reached = new Set([...visible].filter((n) => !hasIn.has(n)));
   let grew = true;

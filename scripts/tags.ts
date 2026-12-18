@@ -38,3 +38,7 @@ for (const [name, spec] of Object.entries(TAGS) as [string, TagSpec][]) {
   console.log(`    argument: ${describe(spec.arg)}`);
   console.log(`    where:    ${WHERE[spec.placement]}\n`);
 }
+console.log(
+  'Text: **bold** (also inside a word: api**xa**ban), *italic* or _italic_ (start a line with _), and lists as "\\- item"\n' +
+    'lines in Ink. How to mark up text and build a diagram: docs/new-topic/writing.md',
+);

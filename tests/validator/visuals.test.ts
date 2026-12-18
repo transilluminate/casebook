@@ -169,14 +169,28 @@ describe('resolveVisual: pathways', () => {
     expect([...reduced(p, new Set(['a', 'b', 'c', 'd']), new Set(['a->b']))].sort()).toEqual(['b', 'c', 'd']);
   });
 
-  it('never lets a side node keep the chain going when the chain is blocked', () => {
+  it('lets a side node feed the chain past a block (given vitamin K), but never a brake', () => {
     const p = pathway({
-      nodes: { a: 'Vitamin K', b: 'Factors', c: 'Thrombin', d: 'Clot', at: 'Antithrombin' },
-      edges: ['a -> b', 'b -> c', 'c -> d', 'at -> c'],
-      side: ['at'],
+      nodes: { a: 'Vitamin K', b: 'Liver', c: 'Factors', d: 'Clot', k: 'IV vitamin K', at: 'Antithrombin' },
+      edges: ['a -> b', 'b -> c', 'c -> d', 'k -> b', 'at -| c'],
+      side: ['k', 'at'],
     }).visual as Extract<Visual, { kind: 'pathway' }>;
-    const all = new Set(['a', 'b', 'c', 'd', 'at']);
-    expect([...reduced(p, all, new Set(['a->b']))].sort()).toEqual(['b', 'c', 'd']);
+    const blocked = new Set(['a->b']);
+    expect([...reduced(p, new Set(['a', 'b', 'c', 'd', 'at']), blocked)].sort()).toEqual(['b', 'c', 'd']);
+    expect([...reduced(p, new Set(['a', 'b', 'c', 'd', 'at', 'k']), blocked)]).toEqual([]); // given: lit again
+  });
+
+  it('makes room between a side node and its neighbour for the arrow’s label', () => {
+    const side = (label: string) => {
+      const p = pathway({
+        nodes: { a: 'Vitamin K', b: 'Factors', at: 'Antithrombin' },
+        edges: ['a -> b', { 'at -| b': label }],
+        side: ['at'],
+      }).visual as Extract<Visual, { kind: 'pathway' }>;
+      const { boxes } = layoutPathway(p);
+      return boxes.get('at')!.x - boxes.get('b')!.x;
+    };
+    expect(side('inactivates, slowly, at rest')).toBeGreaterThan(side('stops'));
   });
 
   it('refuses arrows that loop back', () => {

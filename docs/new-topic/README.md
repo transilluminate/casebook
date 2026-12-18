@@ -70,7 +70,7 @@ Course plans change, so **ask the clinical lead these questions every time**, ev
 
 ### 3. Path and storyboards ✋
 
-Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
+Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`; [writing.md](writing.md) covers text markup and building a diagram step by step). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
 
 **Patterns that worked:**
 
@@ -101,7 +101,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case), **Core** (th
 
 ### 4. Build
 
-`pnpm new:case <topic>/<id>`, then write case.ink, case.yaml and reports/. Run `pnpm check` until it's clean. Its errors say how to fix things. Every clinical file starts with the UNREVIEWED DRAFT header and stays `status: draft`. Add the case to its pathway. Play every route with `pnpm play <case-id> [moves]`, and read at least the best and worst routes from start to finish.
+`pnpm new:case <topic>/<id>`, then write case.ink, case.yaml and reports/. Run `pnpm check` until it's clean. Its errors say how to fix things. Every case needs a route marked `# scope: refer`, or it can't go to review. Text markup (bold, lists) and diagrams: [writing.md](writing.md). Cite sources by id from `content/refs/<topic>.yaml`. Every clinical file starts with the UNREVIEWED DRAFT header and stays `status: draft`. Add the case to its pathway. Play every route with `pnpm play <case-id> [moves]`, and read at least the best and worst routes from start to finish.
 
 Then start the drafts preview (`pnpm dev --drafts`, left running) and give the clinical lead the links it prints: the pathway at `/casebook/v1/<course>/<topic>/`, and each case at `/casebook/v1/drafts/all-cases/?case=<id>`. Tell them the order to play the cases in. Say that drafts are watermarked, and that they reach the live site only once published (stage 7).
 

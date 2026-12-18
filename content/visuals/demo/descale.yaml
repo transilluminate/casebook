@@ -1,0 +1,46 @@
+# Demo visual: non-clinical. The worked example in docs/new-topic/writing.md: a chain, a block, a side node that
+# feeds the chain past the block, and a brake a toggle can boost. Kept valid by pnpm check.
+kind: pathway
+title: Coffee, despite the limescale
+nodes:
+  water: Tap water
+  heater: Heater
+  hot: Hot water
+  pump: Pump
+  coffee: Coffee
+  kettle: The kettle
+  timer: Auto-off timer
+side: [kettle, timer]
+edges:
+  - water -> heater
+  - heater -> hot
+  - hot -> pump
+  - pump -> coffee
+  - "kettle -> hot: tops up"
+  - "timer -| heater: switches off"
+steps:
+  working:
+    caption: Water is heated, then pumped through the grounds.
+    show: [water, heater, hot, pump, coffee]
+  scaled:
+    caption: Limescale coats the heater. Everything after it suffers.
+    block:
+      Limescale: heater -> hot
+    focus: [heater]
+  choose:
+    caption: |
+      Two things stop the coffee. Pick each in turn:
+      - **Limescale** blocks the heater's water.
+      - **Eco mode** turns up the auto-off timer, which switches the heater off.
+    show: [timer]
+    toggles: one
+    block:
+      Limescale: heater -> hot
+    toggle:
+      Eco mode: timer -| heater
+  kettle:
+    caption: The kettle tops up the hot water past the scaled heater, so the rest of the chain works again.
+    show: [kettle]
+    block:
+      Limescale: heater -> hot
+    focus: [kettle, hot]

@@ -9,7 +9,7 @@ Where the topic is up to, from the repo (`pnpm topic $ARGUMENTS`), with the stag
 
 !`pnpm -s topic $ARGUMENTS`
 
-The stages are in `docs/new-topic/README.md`, with templates in `docs/new-topic/templates/`. Read the guide's "For agents" introduction, then work from the stage above. Run `pnpm topic <name>` again after each stage, or `pnpm topic --stage <n>` for any one stage. If no topic name was given, ask which topic, as a folder name.
+The stages are in `docs/new-topic/README.md`, with templates in `docs/new-topic/templates/`. How to mark up text and build diagrams: `docs/new-topic/writing.md`. Read the guide's "For agents" introduction, then work from the stage above. Run `pnpm topic <name>` again after each stage, or `pnpm topic --stage <n>` for any one stage. If no topic name was given, ask which topic, as a folder name.
 
 - **A new topic starts at stage 1: ask the "where it fits" questions every time**, even if an earlier topic or your memory has answers. Course plans change. Stop at every ✋ and wait for the clinical lead.
 - The topic plan, claims list and playtest reports aren't in the repo, so `pnpm topic` can't see them. Ask the clinical lead where they're kept before you assume a stage is done.

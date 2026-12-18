@@ -22,6 +22,6 @@ for (const e of entries) {
 }
 console.log(
   entries.length
-    ? `\n${entries.length} visual(s). Show one with "# visual: <id> <step>". Preview them all: pnpm dev --drafts, then the gallery.`
+    ? `\n${entries.length} visual(s). Show one with "# visual: <id> <step>". Preview them all: pnpm dev --drafts, then the gallery.\nHow to build one step by step: docs/new-topic/writing.md`
     : `\nNo visuals match "${search}".`,
 );
