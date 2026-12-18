@@ -10,7 +10,7 @@ Safe, repeatable, consequence-driven practice, alone and at each learner's own p
 
 ## What the evidence asks for
 
-Prescribing students come from many professions and backgrounds, and their pharmacology and pathophysiology vary widely. Competency frameworks say what a prescriber must do ([RPS, 2021](https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework)), not which mechanisms they need to understand to do it safely.
+Prescribing students are all-comers: many professions, many backgrounds, and for some, a long time since formal education. Their first degree is distant and covered different ground. We find that many don't have the pathophysiology that prescribing builds on, and a mechanism they can't picture is a rule they can't adapt when the patient doesn't fit. Competency frameworks say what a prescriber must do ([RPS, 2021](https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework)), not which mechanisms they need to understand to do it safely.
 
 Usmaan Omer's work on prescribing education maps the problem:
 
