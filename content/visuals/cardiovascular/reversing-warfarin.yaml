@@ -9,7 +9,7 @@ nodes:
   xa: Factor Xa
   thrombin: Thrombin
   clot: Clot
-  given-k: Vitamin K, given into a vein
+  given-k: IV vitamin K
   concentrate: Clotting-factor concentrate
 side: [given-k, concentrate]
 edges:
@@ -18,8 +18,8 @@ edges:
   - factors -> xa
   - xa -> thrombin
   - thrombin -> clot
-  - "given-k -> liver: gets round warfarin"
-  - "concentrate -> factors: replaces them"
+  - given-k -> liver
+  - concentrate -> factors
 steps:
   warfarin:
     caption: Warfarin stops the liver using vitamin K, so it makes fewer working clotting factors. Her INR of 6.4 says too few.
@@ -30,7 +30,7 @@ steps:
     measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
   vitamin-k:
     caption: |
-      **Vitamin K**, given into a vein, gets the liver making working factors again.
+      A big enough dose of **IV vitamin K** overrides the warfarin, and the liver makes working factors again.
       - It's slow: the INR falls within 6 to 8 hours.
       - It's enough for a bleed that isn't major, like her cut.
     show: [given-k]

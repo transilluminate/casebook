@@ -46,13 +46,13 @@ Her yellow book, with the INRs written in by hand. # report: clinic-record
 ->->
 
 === ttr ===
-How well controlled is her warfarin? With hand-written results, the time in range is simply the share of INRs that were between 2 and 3. # ref: nice-ng196
-* [About three quarters] -> ttr_answer
-* [About half] -> ttr_answer
-* [Under half] -> ttr_answer
+How well controlled is her warfarin? How many of her ten INRs are between 2 and 3? # ref: nice-ng196
+* [Eight] -> ttr_answer
+* [Six] -> ttr_answer
+* [Four] -> ttr_answer
 
 === ttr_answer ===
-3 of her 7: 2.4, 2.2 and 2.5. That's 43%. NICE counts under 65% as poor control.
+Four of ten: her time in range is 40%. NICE calls under 65% poor control.
 ->->
 
 === ask_bloods ===
@@ -86,7 +86,9 @@ Her bleeding risk. # pick: orbit
 * [Then predict the decision] -> predict_it
 
 === predict_it ===
-Her CHA₂DS₂-VASc is 4, and her ORBIT is 1: a high stroke risk, and a low bleeding risk. {chadsvasc_points != 4 or orbit_points != 1: You scored {chadsvasc_points} and {orbit_points}.}
+Her CHA₂DS₂-VASc is 4: a high stroke risk.
+Her ORBIT is 1: a low bleeding risk.
+{chadsvasc_points != 4 or orbit_points != 1: You scored {chadsvasc_points} and {orbit_points}.}
 The decision about her anticoagulation is Dr Mensah's. But what do you think she'll decide? Look up what NICE says about falls, and about poor control on warfarin. # ref: nice-ng196
 * [Restart her warfarin as before, once her INR is under 5]
     ~ predict = "warfarin"
@@ -105,7 +107,7 @@ The decision about her anticoagulation is Dr Mensah's. But what do you think she
 # stage: Prescribing
 Ten o'clock. Dr Mensah listens to your summary, and looks at the clinic record.
 # speaker: consultant
-“Falls aren't a reason to stop. Her stroke risk is high and her bleeding risk is low. But her warfarin is all over the place: 3 of 7 in range, and 6.4 this week. Let's switch her to a DOAC. Can you work out the choice and dose with the ward pharmacist?”
+“Falls aren't a reason to stop. Her stroke risk is high and her bleeding risk is low. But her warfarin is all over the place: 4 of 10 in range, and 6.4 this week. Let's switch her to a DOAC. Can you work out the choice and dose with the ward pharmacist?”
 {predict == "switch": You called it.|You predicted something else.}
 You stop the warfarin. # stop: warfarin
 # speaker: consultant
@@ -135,10 +137,10 @@ At the falls clinic, Mrs Lowe's standing blood pressure barely drops. She's down
 
 === debrief ===
 # stage: Debrief
-This was a **stretch**: deciding about anticoagulation was Dr Mensah's call. Gathering the facts, scoring them and having a view is where you help most.
+This was a **stretch**: today, the anticoagulation decision was Dr Mensah's. The facts you gathered, the scores and your view are what made it quick and safe.
 Her scores: CHA₂DS₂-VASc 4 (aged 75 or over 2, female 1, high blood pressure 1); ORBIT 1 (aged over 74). # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 NICE says don't withhold anticoagulation only because of someone's age or falls. Bleeding scores are mainly a prompt to fix what can be fixed. # ref: nice-ng196
-NICE also says to reassess warfarin when control is poor: two INRs over 5, or one over 8, in six months, or a time in range under 65%. Hers was 43%, with a 6.4. # ref: nice-ng196
+NICE also says to reassess warfarin when control is poor: two INRs over 5, or one over 8, in six months, or a time in range under 65%. Hers was 40%, with a 6.4. # ref: nice-ng196
 {
 - predict == "warfarin":
     You predicted restarting warfarin as before. Safe for a while, but it would have left her with the swings that put her here.

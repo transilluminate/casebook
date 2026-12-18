@@ -93,6 +93,10 @@ cks-candida-oral:
   title: "NICE CKS: Candida - oral"
   url: https://cks.nice.org.uk/topics/candida-oral/
   last_checked: 2026-12-18
+bnf-phytomenadione:
+  title: "BNF: Phytomenadione"
+  url: https://bnf.nice.org.uk/drugs/phytomenadione/
+  last_checked: null
 nice-ng249:
   title: "NICE NG249: Falls: assessment and prevention in older people and in people 50 and over at higher risk"
   url: https://www.nice.org.uk/guidance/ng249
