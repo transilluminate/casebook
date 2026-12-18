@@ -47,7 +47,7 @@ Where each family works. # visual: anticoagulant-names names
 * [Next] -> test
 
 === test ===
-The **INR** is a blood test for how quickly blood clots. # visual: coag-cascade inr # ref: cks-anticoagulation-oral
+The **INR** is a blood test for how quickly blood clots. # visual: coag-cascade inr # ref: cks-anticoagulation-oral # why: inr-and-the-liver
 * [Next] -> timing
 
 === timing ===
