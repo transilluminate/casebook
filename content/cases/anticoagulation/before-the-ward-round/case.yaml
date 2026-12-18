@@ -41,7 +41,7 @@ medicines:
 plan:
   - drug: Warfarin
     do: stop
-    why: Poorly controlled (3 of her last 7 INRs in range, and 6.4 this week). NICE says reassess, and the consultant switches her to a DOAC, with the choice and dose worked out with the ward pharmacist.
+    why: Poorly controlled (4 of her last 10 INRs in range, and 6.4 this week). NICE says reassess, and the consultant switches her to a DOAC, with the choice and dose worked out with the ward pharmacist.
   - drug: Doxazosin
     do: stop
     why: Her blood pressure falls 30 when she stands, and the grey-outs began when it was added. The BNF cautions postural hypotension.

@@ -66,10 +66,11 @@ Her INR is 6.4. It was 2.5 at the clinic two weeks ago. Her blood count is fine.
     -> bloods ->
 }
 Look up what to do when the INR is high and someone is bleeding, and when someone on an anticoagulant hits their head. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011 # ref: nice-ng232
+In the BNF, vitamin K is under its drug name, **phytomenadione**: a search for "vitamin K" won't find it. # ref: bnf-phytomenadione
 # speaker: nurse
 “The cut's still going. What's the plan for her?”
 One answer is best.
-* [Give clotting-factor concentrate and vitamin K into a vein now, then scan her head]
+* [Give clotting-factor concentrate and IV vitamin K now, then scan her head]
     ~ plan = "pcc"
     You ask for prothrombin complex concentrate and intravenous vitamin K, then a CT. # hold: warfarin
     -> outcome
@@ -77,7 +78,7 @@ One answer is best.
     ~ plan = "home"
     You close the cut, and send her home with her daughter and a head-injury leaflet. # hold: warfarin
     -> outcome
-* [Stop her warfarin, give 1 to 3 mg of vitamin K into a vein, close the cut, and get an urgent CT of her head]
+* [Stop her warfarin, give 1 to 3 mg of IV vitamin K, close the cut, and get an urgent CT of her head]
     ~ plan = "vitamin-k"
     You stop her warfarin, give vitamin K, close the cut and ask for an urgent CT. # hold: warfarin
     # start: Phytomenadione (vitamin K1), 1 to 3 mg by slow intravenous injection, once
@@ -94,7 +95,7 @@ One answer is best.
 # stage: Outcome
 {
 - plan == "refer":
-    The consultant stops her warfarin, gives vitamin K into a vein, and asks for an urgent CT. You close the cut.
+    The consultant stops her warfarin, gives IV vitamin K, and asks for an urgent CT. You close the cut.
     # timeskip: Later that evening
     The scan is clear: no bleed inside her head. # report: ct-head
     By the morning her INR is 2.4 and the cut is dry. She's admitted under the medical team for a falls assessment. # outcome: referred
@@ -122,7 +123,7 @@ One answer is best.
 # stage: Debrief
 {
 - plan == "vitamin-k":
-    You stopped her warfarin, gave vitamin K into a vein, closed the cut and scanned her head: the best answer.
+    You stopped her warfarin, gave IV vitamin K, closed the cut and scanned her head: the best answer.
 - plan == "refer":
     You asked the consultant: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
 - plan == "pcc":
@@ -133,12 +134,12 @@ One answer is best.
     You stopped her warfarin for good.
 }
 {plan != "vitamin-k":
-    The best answer: stop her warfarin, give 1 to 3 mg of vitamin K into a vein, close the cut, and get an urgent CT of her head.
+    The best answer: stop her warfarin, give 1 to 3 mg of IV vitamin K, close the cut, and get an urgent CT of her head.
 }
 First, her **head**. A scalp cut on warfarin means an urgent CT, even with nothing else to prompt one: the BSH and NICE agree. People on anticoagulants bleed into the head after smaller knocks, and later. # ref: bsh-warfarin-2011 # ref: nice-ng232 # pearl: cut-head-on-warfarin
-Then her **INR**. Between 5 and 8, with a minor bleed: stop the warfarin, and give vitamin K. The BSH gives 1 to 3 mg into a vein for a bleed that isn't major. It brings the INR down within 6 to 8 hours. Restart warfarin when the INR is under 5. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011
+Then her **INR**. Between 5 and 8, with a minor bleed: stop the warfarin, and give vitamin K. The BSH gives 1 to 3 mg IV for a bleed that isn't major. It brings the INR down within 6 to 8 hours. Restart warfarin when the INR is under 5. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011
 Where warfarin works: # visual: reversing-warfarin warfarin
-And how vitamin K gets round it: # visual: reversing-warfarin vitamin-k
+And how a dose of vitamin K overrides it: # visual: reversing-warfarin vitamin-k
 Why not **clotting-factor concentrate**? It replaces the clotting factors at once, so it's for major bleeding, or a strong suspicion of a bleed inside the head. It's a reversal for emergencies. For her, it took away all her protection for a cut that vitamin K would stop.
 How the concentrate is faster: # visual: reversing-warfarin concentrate # ref: bsh-warfarin-2011
 And why was her INR 6.4? **Clarithromycin**, from the week before: it makes warfarin build up. The BSH also says to look for the cause of a high INR. # ref: bnf-interactions-warfarin # pearl: macrolides-and-warfarin

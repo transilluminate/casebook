@@ -2,15 +2,18 @@
 # Her yellow book: the INRs as written in, with no time in range worked out. The learner counts it.
 kind: text
 title: Yellow book (INR record)
-taken: Last 6 months
+taken: Last 10 months
 department: Anticoagulation clinic
 body: |
   Warfarin for AF since 2019. Target INR 2 to 3.
 
-  - June: 2.4
-  - July: 1.6
-  - August: 3.8
-  - September: 2.2
-  - October: 4.4
+  - February: 2.4
+  - March: 1.6
+  - April: 3.8
+  - May: 2.2
+  - June: 4.4
+  - July: 2.7
+  - August: 1.8
+  - September: 3.4
   - Two weeks ago: 2.5
   - Last night (emergency department): 6.4
