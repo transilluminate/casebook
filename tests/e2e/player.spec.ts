@@ -772,7 +772,7 @@ test('a tall diagram scales down to fit the screen, its buttons right under it, 
   expect(buttons.y).toBeLessThan((await figure.locator('figcaption').boundingBox())!.y); // buttons before the caption
 
   await figure.getByRole('radio', { name: 'Wear' }).click();
-  expect((await svg.boundingBox())!.height).toBe(before.height);
+  expect((await svg.boundingBox())!.height).toBeCloseTo(before.height, 0); // to the pixel: layout rounds sub-pixels differently on each run
 });
 
 test('a brake sits faint at rest; a drug that boosts it holds its target back, and everything after fades', async ({ page }) => {
