@@ -35,7 +35,7 @@ nice-ng59:
 bnf-interactions-apixaban:
   title: "BNF: Apixaban interactions"
   url: https://bnf.nice.org.uk/interactions/apixaban/
-  last_checked: null
+  last_checked: 2026-12-18
 nice-ng250:
   title: "NICE NG250: Pneumonia in adults: diagnosis and management (replaces NG138 and CG191)"
   url: https://www.nice.org.uk/guidance/ng250
@@ -43,7 +43,7 @@ nice-ng250:
 bnf-interactions-warfarin:
   title: "BNF: Warfarin interactions"
   url: https://bnf.nice.org.uk/interactions/warfarin/
-  last_checked: null
+  last_checked: 2026-12-18
 smpc-enoxaparin:
   title: "Clexane (enoxaparin): Summary of Product Characteristics (emc)"
   url: https://www.medicines.org.uk/emc/product/4499/smpc
@@ -111,4 +111,4 @@ mhra-dsu-2019-rivaroxaban-food:
 cks-candida-oral:
   title: "NICE CKS: Candida - oral"
   url: https://cks.nice.org.uk/topics/candida-oral/
-  last_checked: null
+  last_checked: 2026-12-18
