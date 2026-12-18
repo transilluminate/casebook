@@ -135,5 +135,6 @@ You ask the duty GP to see him, and explain why: he's on warfarin and you're not
 }
 Amoxicillin is first choice for a chest infection like his, and he can take penicillin. # ref: nice-ng250
 Even so, the BNF lists an interaction with warfarin for many antibiotics, and an infection can push the INR up on its own. That's why the practice checks the INR whichever antibiotic he takes. # ref: bnf-interactions-warfarin
+What tips his balance: # visual: balance-chest-infection antibiotic
 His medicines as you left them, beside an expert's. # compare
 -> END

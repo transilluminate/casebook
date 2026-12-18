@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A balance for only-my-little-aspirin: AF against apixaban, then shop aspirin on the bleeding side. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  af: { label: AF, side: left, weight: 2 }
+  apixaban: { label: Apixaban, side: right, weight: 2 }
+  aspirin: { label: Aspirin, side: right }
+steps:
+  aspirin:
+    caption: AF pulls towards a clot, and apixaban pulls back. Aspirin adds to the bleeding side, and nothing on the clotting side needs it. Take it off, or take the apixaban off instead, and watch the beam.
+    add: [af, apixaban, aspirin]

@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A balance for something-for-the-pain: AF against apixaban, with an NSAID to try. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  af: { label: AF, side: left, weight: 2 }
+  apixaban: { label: Apixaban, side: right, weight: 2 }
+  nsaid: { label: An NSAID, side: right }
+steps:
+  pain:
+    caption: AF pulls towards a clot, and apixaban pulls back. Co-codamol and paracetamol touch neither side. An NSAID would add to the bleeding side. Try it.
+    add: [af, apixaban]
+    offer: [nsaid]

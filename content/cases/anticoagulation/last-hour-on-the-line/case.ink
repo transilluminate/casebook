@@ -175,6 +175,7 @@ Call 2, Mrs Patel's St John's wort.
     The best answer: avoid it, and see her GP about her mood.
 }
 St John's wort lowers apixaban's level, and with it her protection from a stroke. The BNF rates it severe: use with caution, or avoid. # ref: bnf-interactions-apixaban # ref: smpc-apixaban
+Which way St John's wort tips her: # visual: balance-last-hour sjw
 -> d3
 
 = d3
