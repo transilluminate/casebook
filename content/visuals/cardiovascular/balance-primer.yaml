@@ -11,9 +11,10 @@ weights:
   extra: { label: Interacting medicine, side: right }
 steps:
   risk:
-    caption: A heart in AF doesn't empty properly, so blood sits still and can clot. Left alone, the beam tips towards a clot.
+    caption: A heart in AF doesn't empty properly, so blood sits still and can clot. Left alone, the beam tips towards a clot. Add the anticoagulant, and watch the beam.
     add: [risk]
+    offer: [anticoagulant]
   treated:
-    caption: An anticoagulant pulls the other way. Level is the aim. Now add a medicine that boosts the anticoagulant, and watch where the beam goes.
+    caption: The anticoagulant pulls the other way. Level is the aim. Now add a medicine that boosts the anticoagulant, and watch where the beam goes.
     add: [anticoagulant]
     offer: [extra]

@@ -19,7 +19,10 @@ A clot in a leg vein can travel to the lungs: a pulmonary embolism. # ref: nice-
 * [Next] -> balance
 
 === balance ===
-Every anticoagulant is a balance. # visual: balance-primer risk
+Every anticoagulant is a balance. You can tap the diagrams: try it below. # visual: balance-primer risk
+* [Next] -> balance_tips
+
+=== balance_tips ===
 Too little, and a clot. Too much, and a bleed. # visual: balance-primer treated
 Most of the cases turn on something that tips this balance: often another prescriber's medicine.
 * [Next] -> chain
