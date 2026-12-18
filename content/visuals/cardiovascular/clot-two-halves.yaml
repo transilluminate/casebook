@@ -1,0 +1,32 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A clot has two halves: a platelet plug, and the fibrin mesh the clotting chain makes. Anticoagulants work on one, antiplatelets on the other.
+kind: pathway
+title: Two halves of a clot
+nodes:
+  xa: Factor Xa
+  platelets: Platelets
+  thrombin: Thrombin
+  stick: Platelets stick together
+  fibrin: Fibrin mesh
+  plug: Platelet plug
+  clot: Clot
+edges:
+  - xa -> thrombin
+  - thrombin -> fibrin
+  - fibrin -> clot
+  - platelets -> stick
+  - stick -> plug
+  - plug -> clot
+steps:
+  aspirin:
+    caption: |
+      A clot has two halves:
+      - **Platelets** stick together into a plug. Aspirin, clopidogrel and ticagrelor work here.
+      - **Fibrin** knits the plug into a firm mesh. Apixaban and warfarin work on this chain.
+
+      Turn on aspirin: now both halves are weaker.
+    block:
+      Apixaban: xa -> thrombin
+    toggle:
+      Aspirin: platelets -> stick
+    focus: [clot]
