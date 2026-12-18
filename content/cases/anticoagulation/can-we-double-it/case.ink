@@ -21,6 +21,11 @@ She taps the diagram pinned above the desk. # visual: coag-cascade start
 # speaker: kemi
 “Everyone who rings this line is on something that slows this chain down. Usually because blood is sitting still, or clotting too easily: a fibrillating heart, a leg that hasn't moved since the operation, the weeks after a birth.” # why: virchow
 The chain ends in a clot. That is the bit you want less of. # visual: coag-cascade chain
+# speaker: kemi
+“You'll hear the same few names all afternoon. The endings give most of them away.”
+The endings, and where each kind works: # visual: coag-cascade names
+# speaker: kemi
+“Mind enoxaparin. It's got 'xa' in the middle, but it ends in -parin: it's a heparin, and it's an injection.” # pearl: read-the-ending
 She goes. The phone rings almost at once.
 * [Pick up] -> call
 
