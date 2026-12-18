@@ -33,7 +33,6 @@ steps:
       "-xaban": xa -> thrombin
       "-parin": antithrombin -| xa
       "-gatran": thrombin -> clot
-    focus: [xa]
   heparin:
     caption: |
       Heparin needs a helper. It switches on **antithrombin**, the body's own brake, which then mops up factor Xa. It works within hours.
@@ -44,5 +43,5 @@ steps:
       Heparin: antithrombin -| xa
     toggle:
       Warfarin: vit-k -> liver
-    focus: [antithrombin, xa]
+    focus: [antithrombin]
     measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
