@@ -18,7 +18,7 @@ edges:
   - factors -> xa
   - xa -> thrombin
   - thrombin -> clot
-  - "antithrombin -> xa: inactivates"
+  - "antithrombin -| xa: inactivates"
 steps:
   names:
     caption: |
@@ -31,6 +31,6 @@ steps:
     toggle:
       Warfarin: vit-k -> liver
       "-xaban": xa -> thrombin
-      "-parin": xa -> thrombin
+      "-parin": antithrombin -| xa
       "-gatran": thrombin -> clot
     focus: [xa]
