@@ -1,6 +1,7 @@
 /** zod schemas for every YAML file. Each field comment is the documentation. */
 import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
+import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
@@ -647,7 +648,13 @@ export const visualSchema = z.discriminatedUnion('kind', [
     weights: z.record(
       id,
       z.strictObject({
-        label: z.string().min(1).max(20, 'keep a weight to 20 characters: it sits inside a block'),
+        label: z
+          .string()
+          .min(1)
+          .refine(
+            (l) => weightLines(l).length <= 2 && weightLines(l).every((line) => line.length <= WEIGHT_LINE),
+            `a weight sits inside a block: up to ${WEIGHT_LINE} characters a line, two lines at most, and no word over ${WEIGHT_LINE}`,
+          ),
         side: z.enum(['left', 'right']),
         weight: z.number().int().min(1).max(3).default(1),
       }),

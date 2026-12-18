@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
 import { layoutPathway, measureSpan, reduced, tankBand, tankLevel, wrap } from '../../engine/src/player/Visual.tsx';
+import { weightLines } from '../../engine/src/player/wrap.ts';
 import { visualSchema } from '../../scripts/lib/schemas.ts';
 import { resolveVisual } from '../../scripts/lib/visuals.ts';
 
@@ -430,6 +431,17 @@ describe('resolveVisual: balances', () => {
       'step "b" puts on "af", which is already on',
       'step "b" offers "af", which is already on',
     ]);
+  });
+
+  it('fits a weight’s label in its block: one line, or two a little smaller, a number kept with its unit', () => {
+    expect(weightLines('Clot risk (AF)')).toEqual(['Clot risk (AF)']);
+    expect(weightLines('Interacting medicine')).toEqual(['Interacting', 'medicine']);
+    expect(weightLines('Rivaroxaban 20 mg')).toEqual(['Rivaroxaban', '20 mg']);
+    const label = (l: string) => () =>
+      balanceYaml({ s: { caption: 'One' } }, { weights: { a: { label: l, side: 'left' }, b: { label: 'B', side: 'right' } } });
+    expect(label('Interacting medicine')).not.toThrow();
+    expect(label('Phenoxymethylpenicillin')).toThrow(/no word over 14/);
+    expect(label('One two three four five six seven')).toThrow(/two lines at most/);
   });
 
   it('says when a side has more weights than fit', () => {

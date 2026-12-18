@@ -14,6 +14,7 @@ import { Fragment } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import type { BalanceStep, CountsStep, CurveShape, CurveStep, LoopStep, PathwayStep, TankStep, Visual } from '../manifest.ts';
 import { balanceSentence, weigh } from './balance.ts';
+import { weightLines, wrap as wrapAt } from './wrap.ts';
 import { describe, figures } from './counts.ts';
 import { inSentence, travel, verdict } from './loop.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
@@ -62,15 +63,7 @@ const MEASURE_W = 116;
 const MEASURE_WRAP = 13;
 
 /** Split a label into lines of at most WRAP characters, at spaces. */
-export function wrap(label: string, width = WRAP): string[] {
-  const lines: string[] = [];
-  for (const word of label.split(' ')) {
-    const last = lines[lines.length - 1];
-    if (last !== undefined && (last + ' ' + word).length <= width) lines[lines.length - 1] = last + ' ' + word;
-    else lines.push(word);
-  }
-  return lines;
-}
+export const wrap = (label: string, width = WRAP): string[] => wrapAt(label, width);
 
 interface Box {
   id: string;
@@ -747,9 +740,20 @@ function BalanceView({ balance, step }: { balance: Balance; step: BalanceStep })
                   height={h}
                   rx="3"
                 />
-                <text x={cx} y={top + h / 2 + 4.5} text-anchor="middle" class="balance__label">
-                  {w.label}
-                </text>
+                {weightLines(w.label).length === 1 ? (
+                  <text x={cx} y={top + h / 2 + 4.5} text-anchor="middle" class="balance__label">
+                    {w.label}
+                  </text>
+                ) : (
+                  // Two lines, a little smaller, so a longer label stays inside its block.
+                  <text x={cx} y={top + h / 2 - 1.5} text-anchor="middle" class="balance__label balance__label--two">
+                    {weightLines(w.label).map((line, k) => (
+                      <tspan key={k} x={cx} dy={k ? 11 : 0}>
+                        {line}
+                      </tspan>
+                    ))}
+                  </text>
+                )}
               </g>
             );
           })}

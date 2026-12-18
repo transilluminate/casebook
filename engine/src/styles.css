@@ -785,7 +785,8 @@ span.player__brand {
 .pathway__edge--off path {
   stroke-dasharray: 4 3;
 }
-/* A brake (-|): a flat head. At rest, faint, as the body's own brake is: there, but slow. Boosted, it stands out. */
+/* A brake (-|): a flat head. At rest, faint, as the body's own brake is: there, but slow. Boosted, it stands out,
+   in the block's colour: a drug that boosts a brake holds its target back, as a block does. */
 .pathway__bar-head {
   stroke: var(--ink-muted);
   stroke-width: 3;
@@ -795,19 +796,19 @@ span.player__brand {
   opacity: 0.6;
 }
 .pathway__edge--boosted path {
-  stroke: var(--accent-line);
+  stroke: var(--danger);
   stroke-width: 2.5;
   stroke-dasharray: none;
   opacity: 1;
 }
 .pathway__bar-head--on {
-  stroke: var(--accent-line);
+  stroke: var(--danger);
 }
 .pathway__node--resting {
   opacity: 0.6;
 }
 .pathway__boost {
-  fill: var(--accent);
+  fill: var(--danger);
   font-size: 13px;
   font-weight: 700;
 }
@@ -1137,6 +1138,9 @@ span.player__brand {
   fill: var(--ink);
   font-size: 12px;
   font-weight: 700;
+}
+.balance__label--two {
+  font-size: 10.5px;
 }
 .balance__name {
   fill: var(--ink-muted);
