@@ -22,6 +22,15 @@ steps:
   chain:
     caption: Those factors drive a chain that ends in a clot. Each step needs the one before it.
     show: [xa, thrombin, clot]
+  names:
+    caption: "Most anticoagulants carry their family in their name. -xaban blocks factor Xa: apixaban, edoxaban, rivaroxaban. -gatran blocks thrombin: dabigatran. -parin is a heparin, an injection that works through antithrombin, mostly on Xa: enoxaparin, dalteparin, tinzaparin. Warfarin is the odd one out, further up. Turn each on to see where it works."
+    block:
+      "-xaban": xa -> thrombin
+    compare:
+      Warfarin: vit-k -> liver
+      "-gatran": thrombin -> clot
+      "-parin": xa -> thrombin
+    focus: [xa]
   warfarin:
     caption: Warfarin works upstream. It stops vitamin K being recycled, so the liver makes fewer working factors. That takes days, and every later step slows. The INR was made to measure exactly this.
     block:
