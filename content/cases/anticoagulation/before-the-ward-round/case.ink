@@ -161,6 +161,7 @@ NICE also says to reassess warfarin when control is poor: two INRs over 5, or on
 }
 Her falls: NICE's falls guideline includes a medication review, and adjusting medicines that raise the risk. # ref: nice-ng249
 The doxazosin: the BNF cautions postural hypotension, and her grey-outs began when it was added. # ref: bnf-doxazosin
-The zopiclone: STOPP flags Z-drugs in older people, for daytime sedation and unsteadiness. After years on it, reduce it gradually. # ref: bnf-zopiclone # pearl: falls-are-a-medicines-question
+The zopiclone: STOPP flags Z-drugs in older people, for daytime sedation and unsteadiness. # ref: bnf-zopiclone
+And it isn't only STOPP. NICE's falls guideline says to review sleeping tablets and other medicines that act on the mind, talk through the falls risk with her, and plan to stop them where that is right. After years on it, reduce it gradually. # ref: nice-ng249 # pearl: falls-are-a-medicines-question
 Her medicines as you left them, beside an expert's. # compare
 -> END
