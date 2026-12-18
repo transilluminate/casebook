@@ -7,6 +7,7 @@
  *   3              take the 3rd choice shown
  *   rx:a/b/c       fill in the prescription pad shown, one option per part in order, then sign and issue it
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
+ *   quiz:2,1,4     answer the quiz shown: option 2 to question 1, option 1 to question 2, and so on, then Submit
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
@@ -26,6 +27,7 @@ import {
 } from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
+import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
 import { doseText, equivalentsIn, listedAs, offPisteHint, optionsFor } from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
@@ -145,6 +147,16 @@ function apply(game: Game, s: Session, move: string): true | string {
     if (ticked.some((t) => !t)) return `tick options by number, 1 to ${pick.options.length}`;
     return game.pick(id, ticked as string[]) || (pick.choose ? `tick 1 to ${pick.choose}, once` : 'tick at least one, once');
   }
+  if (kind === 'quiz') {
+    const id = game.quizShown;
+    const quiz = id ? file.quizzes[id] : undefined;
+    if (!id || !quiz) return 'there is no quiz in this scene';
+    const answers = rest.split(',').map((s) => Number(s.trim()) - 1);
+    const n = quiz.questions.length;
+    if (answers.length !== n || answers.some((a, i) => !(a >= 0 && a < quiz.questions[i]!.options.length)))
+      return `answer ${n === 2 ? 'both' : `all ${n}`} questions, an option number each, e.g. quiz:${quiz.questions.map(() => 1).join(',')}`;
+    return game.quiz(id, answers) || 'submitted once only';
+  }
   if (kind === 'calc') {
     const id = game.calcShown;
     if (!id) return 'there is no calculator in this scene';
@@ -167,7 +179,7 @@ function apply(game: Game, s: Session, move: string): true | string {
     }
     return true;
   }
-  return 'moves are a choice number, rx:a/b/c, pick:1,3, guess:2 or calc:30';
+  return 'moves are a choice number, rx:a/b/c, pick:1,3, quiz:2,1,4, guess:2 or calc:30';
 }
 
 /** A reference as its title and where the link goes, so a tester can see where it lands. */
@@ -256,6 +268,9 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'pick':
           after.push(...renderPick(file, arg, p));
+          break;
+        case 'quiz':
+          after.push(...renderQuiz(file, arg, p));
           break;
         case 'widget':
           after.push(...renderCalc(file, arg, p));
@@ -430,6 +445,25 @@ function renderPick(file: CaseFile, id: string, p: Passage): string[] {
   return out;
 }
 
+function renderQuiz(file: CaseFile, id: string, p: Passage): string[] {
+  const quiz = file.quizzes[id];
+  if (!quiz) return [];
+  const done = p.quizzed?.quiz === id ? p.quizzed.answers : null;
+  const out = [`[${quiz.title}]${quiz.ask ? ` ${quiz.ask}` : ''}`];
+  quiz.questions.forEach((q, i) => {
+    out.push(`  ${i + 1}. ${q.ask}`);
+    if (q.bnf) out.push(`     Look it up in the BNF: ${q.bnf}`);
+    q.options.forEach((o, k) => {
+      if (!done) return out.push(`      ${k + 1}. ${o.text}`);
+      const mark = optionMark(o, done[i] === k);
+      out.push(`      ${done[i] === k ? '(x)' : '( )'} ${o.text}: ${mark ? `${mark.label}. ` : ''}${o.why}`);
+    });
+    if (done && q.refs.length) out.push(`     References: ${q.refs.map((r) => refText(file, r)).join('; ')}`);
+  });
+  if (done) out.push(`    ${quizSummary(quiz, done)}`);
+  return out;
+}
+
 function renderCalc(file: CaseFile, id: string, p: Passage): string[] {
   const calc = file.calculators[id];
   if (!calc) return [];
@@ -464,6 +498,13 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
     out.push(`Write the prescription: rx:${fields.map((f) => RX_LABEL[f.key].toLowerCase()).join('/')}, e.g. rx:${example}`);
   }
   if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');
+  const quizId = game.quizShown;
+  if (quizId && !now.quizzed) {
+    const n = file.quizzes[quizId]!.questions.length;
+    out.push(
+      `Answer ${n === 2 ? 'both' : `all ${n}`} questions, an option number for each in order (e.g. quiz:${Array(n).fill(1).join(',')}), then the story goes on.`,
+    );
+  }
   if (game.calcShown && !now.worked)
     out.push('Work it out from the case, your own way, and answer: calc:<mL/min> (e.g. calc:30), then the story goes on.');
   const choices = game.visibleChoices;

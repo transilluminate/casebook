@@ -1911,6 +1911,66 @@ button.predict__option:hover {
 .pick__summary {
   font-weight: 700;
 }
+/* ── Quiz (# quiz): single-best-answer questions, one page; the pick list's options and marks ── */
+.quiz {
+  display: grid;
+  gap: var(--space-4);
+  font-family: var(--font-ui);
+}
+.quiz p {
+  margin: 0;
+}
+.quiz__questions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+.quiz__legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+.quiz__number {
+  font-variant-numeric: tabular-nums;
+}
+.quiz__result {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--caution);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.quiz__result--right {
+  color: var(--accent);
+}
+.quiz__lookup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2) !important;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+/* Why is the teaching here, so it reads at full strength, unlike a pick list's asides. */
+.quiz__why {
+  color: var(--ink);
+}
+.quiz__refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.quiz__count {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
 /* ── Calculator (# widget) ── */
 .calc {
   display: grid;

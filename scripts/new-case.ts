@@ -1,12 +1,14 @@
-/** `pnpm new:case <topic>/<id> [--primer]`: copies the example case (or primer), ready to edit. */
+/** `pnpm new:case <topic>/<id> [--primer|--practice]`: copies the example case (or primer, or practice), ready to edit. */
 import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export function newCase(root: string, spec: string | undefined, { primer = false } = {}): string {
+export function newCase(root: string, spec: string | undefined, { primer = false, practice = false } = {}): string {
   const m = /^([a-z0-9]+(?:-[a-z0-9]+)*)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(spec ?? '');
   if (!m)
-    throw new Error('usage: pnpm new:case <topic>/<case-id> [--primer]   e.g. pnpm new:case anticoagulation/inr-out-of-range');
+    throw new Error(
+      'usage: pnpm new:case <topic>/<case-id> [--primer|--practice]   e.g. pnpm new:case anticoagulation/inr-out-of-range',
+    );
   const [, topic, id] = m as unknown as [string, string, string];
 
   const casesDir = join(root, 'content/cases');
@@ -14,7 +16,8 @@ export function newCase(root: string, spec: string | undefined, { primer = false
   if (taken) throw new Error(`a case called "${id}" already exists; case ids are unique across topics`);
 
   const dir = join(casesDir, topic, id);
-  cpSync(join(root, primer ? 'content/_examples/primer' : 'content/_examples/case'), dir, { recursive: true });
+  const example = primer ? 'primer' : practice ? 'practice' : 'case';
+  cpSync(join(root, `content/_examples/${example}`), dir, { recursive: true });
   const yamlFile = join(dir, 'case.yaml');
   writeFileSync(
     yamlFile,
@@ -30,11 +33,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url));
   try {
     const args = process.argv.slice(2);
-    const primer = args.includes('--primer');
     const dir = newCase(
       root,
       args.find((a) => !a.startsWith('--')),
-      { primer },
+      { primer: args.includes('--primer'), practice: args.includes('--practice') },
     );
     const id = dir.split('/').pop();
     console.log(`Created ${dir}/

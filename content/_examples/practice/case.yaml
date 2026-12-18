@@ -1,0 +1,47 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Copy me with `pnpm new:case <topic>/<id> --practice`. Field rules live in scripts/lib/schemas.ts.
+id: example-practice
+title: Ramipril, exam practice
+kind: practice           # exam practice: single-best-answer questions, last in its pathway, offered after the takeaways
+tier: core
+status: draft            # draft (local) | review (deployed for peer review) | published
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [LO2]
+competencies: [RPS-2]
+refs: [rps-prescribing-framework]
+est_minutes: 5
+
+# For # quiz: practice. Single best answer: one option best: true; every option says why; harmful: true where acting
+# on it would do harm. bnf: is what to look up; refs: show under the question once it's marked.
+quizzes:
+  practice:
+    title: Exam practice
+    ask: Choose the single best answer to each, then submit.
+    questions:
+      - ask: >-
+          Mr Shah, 58, has had a dry cough since starting ramipril six weeks ago. His blood pressure is now at target.
+          What is the best next step?
+        bnf: "ramipril: side-effects"
+        options:
+          - text: Stop ramipril and offer an angiotensin receptor blocker, such as losartan
+            best: true
+            why: A dry cough is a known effect of ACE inhibitors. An angiotensin receptor blocker works on the same system, and rarely causes it.
+          - text: Carry on, and add a cough linctus
+            why: The cough comes from the ramipril, so it won't settle while he takes it. A linctus treats the symptom, not the cause.
+          - text: Switch to another ACE inhibitor, such as lisinopril
+            why: The cough comes from the whole class, so it's likely to come back with any ACE inhibitor.
+          - text: Stop ramipril, and recheck his blood pressure in a year
+            harmful: true
+            why: His blood pressure is at target only because it's treated. A year untreated raises his risk of stroke and heart attack.
+      - ask: Losartan ends in **-sartan**. What does that tell you?
+        refs: [who-inn-stems-2024]
+        options:
+          - text: It blocks the angiotensin II receptor
+            best: true
+            why: "-sartan is the stem for angiotensin II receptor antagonists. Ramipril, ending -pril, is an ACE inhibitor: the step before."
+          - text: It's an ACE inhibitor, like ramipril
+            why: ACE inhibitors end in -pril. The sartans block the next step, where angiotensin II acts.
+          - text: It's a diuretic
+            why: Diuretics don't share one ending. -sartan means an angiotensin II receptor antagonist.

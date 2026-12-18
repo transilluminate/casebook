@@ -70,7 +70,7 @@ Course plans change, so **ask the clinical lead these questions every time**, ev
 
 ### 3. Path and storyboards ✋
 
-Tiers: **Foundation** (mechanism and principles; usually one case, or a **primer**: the basics taught first for a cohort new to the topic, `pnpm new:case <topic>/<id> --primer`, first in the pathway), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`; [writing.md](writing.md) covers text markup and building a diagram step by step). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
+Tiers: **Foundation** (mechanism and principles; usually one case, or a **primer**: the basics taught first for a cohort new to the topic, `pnpm new:case <topic>/<id> --primer`, first in the pathway), **Core** (the situations most learners will meet), **Advanced** (specialist, or for those whose scope covers it). For practice in the exam's format, a pathway can end with **exam practice**: single-best-answer questions in a quiz, offered after the takeaways (`pnpm new:case <topic>/<id> --practice`; [writing.md](writing.md#quizzes)). Then storyboard each case, beat by beat. If a design choice turns on clinical judgement (which drug, which patient), ask the clinical lead now, the stage 7 way: one question, with context and sources. Match every beat to a building block that already exists (`pnpm tags`, `pnpm visuals`, `content/_examples/`; [writing.md](writing.md) covers text markup and building a diagram step by step). Anything missing becomes a request in `docs/FRICTION.md`. Don't build engine code from a content session.
 
 **Patterns that worked:**
 
@@ -80,7 +80,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case, or a **primer
   3. a **single best answer** from four plausible options;
   4. **delayed consequences** after a `# timeskip`;
   5. a debrief that explains **the learner's own answer**, then names the best one and why. The other paths are left to explore: the ↶ beside each choice goes back to it once the case has ended, and their pearls reward exploring.
-- **Feedback comes later, not at the moment of choice.** Respond to every option the same neutral way when it's chosen. If only the right answer gets an explanation straight away, it gives itself away. (A primer is the exception: it teaches, so its check-yourself questions are answered on the spot. See `content/_examples/primer/`.)
+- **Feedback comes later, not at the moment of choice.** Respond to every option the same neutral way when it's chosen. If only the right answer gets an explanation straight away, it gives itself away. (A primer is the exception: it teaches, so its check-yourself questions are answered on the spot, or together in a quiz at its end. See `content/_examples/primer/`.)
 - **Avoid answer-shape tells.** Make wrong options as specific and as long as the right one, vary where the best answer sits, and don't make "to be safe" options always wrong (or always right).
 - **Referral (`# scope: refer`) is always on offer and never punished.** The debrief says what the referral weighed.
 - **The debrief responds to what the learner chose**, and gives the clinical reason first, never a verdict.

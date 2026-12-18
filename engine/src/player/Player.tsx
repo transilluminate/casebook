@@ -19,7 +19,7 @@ import { Dialog } from './Dialog.tsx';
 import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type MedicineMode, type RewindMode } from './game.ts';
 import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
-import { stretchStart } from './stretch.ts';
+import { practiceStart, stretchStart } from './stretch.ts';
 import { SettingsPanel } from './SettingsPanel.tsx';
 import { Transcript } from './Transcript.tsx';
 
@@ -54,8 +54,10 @@ interface InPathway {
   takeaways: Takeaway[];
   /** The pathway's printable summary. */
   summary: string;
-  /** Where its stretch begins: the Advanced cases at the end, offered after the takeaways. cases.length if none. */
+  /** Where its stretch begins: the Advanced cases at the end, offered after the takeaways. `practice` if none. */
   stretch: number;
+  /** Where exam practice begins, after the stretch. cases.length if none. */
+  practice: number;
 }
 
 /** True when the screen is wide enough for the case notes to sit beside the story. */
@@ -132,7 +134,8 @@ export function Player({ course, topic }: { course: string; topic: string }) {
             at,
             takeaways,
             summary: `${BASE}${pathwayPath(course, topic)}summary/`,
-            stretch: stretchStart(manifest!.cases),
+            stretch: stretchStart(manifest!.cases.slice(0, practiceStart(manifest!.cases))),
+            practice: practiceStart(manifest!.cases),
           }
         : null;
     return (
@@ -289,6 +292,8 @@ function CasePlayer({
   const g = game.current;
   /** The basics before the cases: no map, no endings, and a way to skip it. */
   const primer = file.kind === 'primer';
+  /** A primer or exam practice: a page to read through, not a decision to play out, so no map and no endings. */
+  const page = file.kind !== 'case';
   const rail = deriveRail(g.passages, file.medicines, {
     record: seen.has(MEDICINES_SEEN),
     reports: seen,
@@ -359,18 +364,22 @@ function CasePlayer({
     const reached = [...new Set([...had, ...g.endings])];
     if (reached.length > had.length) save(DONE, { ...done, [file.id]: reached });
   }, [g.endings.size]);
-  // A primer has no endings: reaching its end is what counts as done.
+  // A primer or practice has no endings: reaching its end is what counts as done.
   useEffect(() => {
-    if (!primer || !g.ended) return;
+    if (!page || !g.ended) return;
     const done = loadDone();
     if (!(file.id in done)) save(DONE, { ...done, [file.id]: [] });
   }, [g.ended]);
   const open = (c: ManifestCase) => c.status !== 'under-review';
   const previous = pathway?.cases.slice(0, pathway.at).findLast(open);
-  // The main cases lead on to each other; the last of them ends with the takeaways and a quiet offer of the stretch.
-  const inStretch = !!pathway && pathway.at >= pathway.stretch;
-  const next = pathway?.cases.slice(pathway.at + 1, inStretch ? undefined : pathway.stretch).find(open);
-  const further = pathway && !inStretch ? pathway.cases.slice(pathway.stretch).filter(open) : [];
+  // The main cases lead on to each other; the last of them ends with the takeaways and quiet offers of the stretch
+  // and exam practice. The stretch leads on to exam practice.
+  const inPractice = !!pathway && pathway.at >= pathway.practice;
+  const inStretch = !!pathway && !inPractice && pathway.at >= pathway.stretch;
+  const end = !pathway ? 0 : inPractice ? pathway.cases.length : inStretch ? pathway.practice : pathway.stretch;
+  const practice = pathway ? pathway.cases.slice(pathway.practice).filter(open) : [];
+  const next = pathway?.cases.slice(pathway.at + 1, end).find(open) ?? (inStretch ? practice[0] : undefined);
+  const further = pathway && !inStretch && !inPractice ? pathway.cases.slice(pathway.stretch, pathway.practice).filter(open) : [];
   const skipTo = pathway?.cases.slice(pathway.at + 1).find((c) => open(c) && c.kind === 'case');
 
   // While the notes are visible, the learner has seen every reading in them.
@@ -401,7 +410,7 @@ function CasePlayer({
           e.preventDefault();
           after(true);
         }
-      } else if ((e.key === 'm' || e.key === 'M') && file.kind !== 'primer') {
+      } else if ((e.key === 'm' || e.key === 'M') && !page) {
         e.preventDefault();
         setPanel('map');
       }
@@ -462,12 +471,14 @@ function CasePlayer({
               onClick={() => setPanel('cases')}
             >
               <ListOrdered size={16} aria-hidden="true" />
-              <span class="tool__label">{inStretch ? 'Going further' : 'Case'}</span>
+              <span class="tool__label">{inPractice ? 'Exam practice' : inStretch ? 'Going further' : 'Case'}</span>
               <span class="visually-hidden"> </span>
               <span>
-                {inStretch
-                  ? `${pathway.at - pathway.stretch + 1} of ${pathway.cases.length - pathway.stretch}`
-                  : `${pathway.at + 1} of ${pathway.stretch}`}
+                {inPractice
+                  ? `${pathway.at - pathway.practice + 1} of ${pathway.cases.length - pathway.practice}`
+                  : inStretch
+                    ? `${pathway.at - pathway.stretch + 1} of ${pathway.practice - pathway.stretch}`
+                    : `${pathway.at + 1} of ${pathway.stretch}`}
               </span>
             </button>
           )}
@@ -490,7 +501,7 @@ function CasePlayer({
               </>
             )}
           </button>
-          {!primer && (
+          {!page && (
             <button
               type="button"
               class="tool tool--map"
@@ -532,7 +543,6 @@ function CasePlayer({
               </p>
             )}
             <Transcript
-              primer={primer}
               game={g}
               ctx={ctx}
               now={now}
@@ -548,6 +558,12 @@ function CasePlayer({
                 if (done) rerender(0);
                 return done;
               }}
+              onQuiz={(quiz, answers) => {
+                // As with a pick list: the marks show, the score takes focus; the choices follow it.
+                const done = game.current!.quiz(quiz, answers);
+                if (done) rerender(0);
+                return done;
+              }}
               onWork={(widget, answer) => {
                 // As with a pick list: the working shows and takes focus; the choices follow it.
                 const done = game.current!.work(widget, answer);
@@ -556,12 +572,20 @@ function CasePlayer({
               }}
               onRewind={rewindTo}
               onRestart={restart}
-              onOpenMap={primer ? undefined : () => setPanel('map')}
+              onOpenMap={page ? undefined : () => setPanel('map')}
+              page={page}
               previous={previous && { title: previous.title, href: caseHref(previous.id) }}
-              next={next && { title: next.title, href: caseHref(next.id) }}
+              next={
+                next && {
+                  title: next.title,
+                  href: caseHref(next.id),
+                  label: primer ? 'On to the cases' : next.kind === 'practice' ? 'Exam practice' : 'Next case',
+                }
+              }
               takeaways={
-                // At the end of the pathway's last main case: the unit's rules to remember, then the stretch, if any.
-                pathway && !next && !inStretch ? (
+                // At the end of the pathway's last main case: the unit's rules to remember, then the stretch and exam
+                // practice, if any.
+                pathway && !next && !inStretch && !inPractice ? (
                   <>
                     {pathway.takeaways.length > 0 && (
                       <Takeaways
@@ -580,6 +604,18 @@ function CasePlayer({
                         </p>
                         <a class="button button--quiet" href={caseHref(further[0].id)}>
                           {further[0].title}
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </a>
+                      </section>
+                    )}
+                    {practice[0] && (
+                      <section class="further" aria-labelledby="practice-heading">
+                        <h2 id="practice-heading" class="further__heading">
+                          Exam practice
+                        </h2>
+                        <p>Single-best-answer questions on what the cases covered.</p>
+                        <a class="button button--quiet" href={caseHref(practice[0].id)}>
+                          {practice[0].title}
                           <ArrowRight size={16} aria-hidden="true" />
                         </a>
                       </section>
@@ -650,11 +686,15 @@ function CasePlayer({
   );
 }
 
-/** The pathway's cases in order, each ticked once an ending has been reached in it on this device; the stretch apart. */
+/**
+ * The pathway's cases in order, each ticked once an ending has been reached in it on this device; the stretch and exam
+ * practice apart.
+ */
 function CaseList({ pathway }: { pathway: InPathway }) {
   const done = loadDone();
   const main = pathway.cases.slice(0, pathway.stretch);
-  const stretch = pathway.cases.slice(pathway.stretch);
+  const stretch = pathway.cases.slice(pathway.stretch, pathway.practice);
+  const practice = pathway.cases.slice(pathway.practice);
   const item = (c: ManifestCase, i: number) => {
     const endings = done[c.id] ?? [];
     const finished = c.id in done; // a primer is done with no endings
@@ -687,8 +727,9 @@ function CaseList({ pathway }: { pathway: InPathway }) {
     <>
       <p class="field__hint">
         {main.length === 1 ? 'One case' : `${main.length} cases`}, in order
-        {stretch.length ? `, then ${stretch.length} more to go further` : ''}. A tick shows one you have finished on this device,
-        and the endings you reached.
+        {stretch.length ? `, then ${stretch.length} more to go further` : ''}
+        {practice.length ? `${stretch.length ? ',' : ''} then exam practice` : ''}. A tick shows one you have finished on this
+        device, and the endings you reached.
       </p>
       <ol class="case-list">{main.map((c, i) => item(c, i))}</ol>
       <Takeaways items={pathway.takeaways} summary={pathway.summary} />
@@ -698,6 +739,15 @@ function CaseList({ pathway }: { pathway: InPathway }) {
           <p class="field__hint">Harder cases, if you would like more.</p>
           <ol class="case-list" start={pathway.stretch + 1}>
             {stretch.map((c, k) => item(c, pathway.stretch + k))}
+          </ol>
+        </>
+      )}
+      {practice.length > 0 && (
+        <>
+          <h3 class="case-list__further">Exam practice</h3>
+          <p class="field__hint">Single-best-answer questions on what the cases covered.</p>
+          <ol class="case-list" start={pathway.practice + 1}>
+            {practice.map((c, k) => item(c, pathway.practice + k))}
           </ol>
         </>
       )}

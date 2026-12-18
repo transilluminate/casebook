@@ -346,6 +346,42 @@ describe('pnpm check', () => {
     expect(codes(s.check()).sort()).toEqual(['primer-not-first', 'primer-outcome', 'primer-tier']);
   });
 
+  it('ties # quiz: to quizzes: in case.yaml, keeps quizzes out of cases, and needs a choice after one', () => {
+    const primer = 'content/_examples/primer';
+    const s = sandbox();
+    s.edit(`${primer}/case.ink`, '# quiz: check', '# quiz: checks');
+    expect(s.check().errors).toMatchObject([{ code: 'missing-quiz', file: `${primer}/case.ink` }]);
+    expect(s.check().warnings).toMatchObject([{ code: 'unused-quiz', file: `${primer}/case.yaml` }]);
+    const t = sandbox();
+    t.edit(`${primer}/case.ink`, '* [On to the summary] -> done', '-> done');
+    expect(t.check().errors).toMatchObject([{ code: 'pick-choice', file: `${primer}/case.ink` }]);
+    expect(t.check().errors[0]!.message).toContain("a quiz's scene has no choices");
+    const u = sandbox();
+    u.edit(`${primer}/case.yaml`, /^kind: primer/m, 'kind: case');
+    expect(codes(u.check())).toEqual(['quiz-in-case']);
+    const v = sandbox();
+    v.edit(
+      `${primer}/case.yaml`,
+      'text: Angiotensin II acting on its receptor\n',
+      'text: Angiotensin II acting on its receptor\n            best: true\n',
+    );
+    expect(v.check().errors[0]!.message).toContain('mark exactly one option best: true (this question has 2)');
+    const w = sandbox();
+    w.edit(`${primer}/case.yaml`, '        refs: [who-inn-stems-2024]', '        refs: [no-such-ref]');
+    expect(codes(w.check())).toEqual(['missing-ref']);
+  });
+
+  it('keeps exam practice built round a quiz, free of outcomes, and last in its pathway', () => {
+    const s = sandbox();
+    const practice = 'content/_examples/practice';
+    s.edit(`${practice}/case.yaml`, /^status: draft/m, 'status: review');
+    expect(codes(s.check())).toEqual([]); // no # scope: refer, and none needed
+    s.edit(`${practice}/case.ink`, ' # quiz: practice', '');
+    s.edit(`${practice}/case.ink`, '-> END', 'Done. # outcome: good\n-> END');
+    s.edit('content/_examples/pathway.yaml', /  - example-case\n  - example-practice/, '  - example-practice\n  - example-case');
+    expect(codes(s.check()).sort()).toEqual(['practice-not-last', 'practice-outcome', 'practice-quiz']);
+  });
+
   it('requires a reference in every clinical case beyond draft; the demo is exempt', () => {
     const s = sandbox();
     expect(codes(s.check())).toEqual([]); // the demo cites nothing

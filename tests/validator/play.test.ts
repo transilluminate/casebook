@@ -30,6 +30,25 @@ describe('the text player', () => {
     expect(after).toMatch(/Limescale: 2\.9 mm H/);
   });
 
+  it('answers a quiz, then marks every option and scores it', () => {
+    const { content } = checkContent(sandbox().root);
+    const practice = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'example-practice')!,
+    );
+    expect(play(practice, [])).toContain('Answer both questions');
+    const out = play(practice, ['quiz:1,3'], { last: true });
+    expect(out).toContain(
+      '(x) Stop ramipril and offer an angiotensin receptor blocker, such as losartan: Your answer: the best.',
+    );
+    expect(out).toContain('( ) Stop ramipril, and recheck his blood pressure in a year: Harmful.');
+    expect(out).toContain('Look it up in the BNF: ramipril: side-effects');
+    expect(out).toContain('References: WHO: Use of stems');
+    expect(out).toContain('1 of 2. You chose the best answer to one of the two questions.');
+    expect(play(practice, ['quiz:1'])).toContain('answer both questions');
+    expect(play(practice, ['quiz:1,1', '1'])).toContain('THE END.');
+  });
+
   it('writes a prescription, ticks a pick list, and plays to an ending', () => {
     expect(play(demo(), ['2', '2', 'rx:Descaler tablets/1 tablet/once'])).toContain('ENDING: Partly right');
     const picked = play(demo(), ['3', 'pick:1,2'], { last: true });

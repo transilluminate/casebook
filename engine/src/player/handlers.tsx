@@ -20,6 +20,7 @@ import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
+import { QuizCard } from './Quiz.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
 import type { Written } from './prescription.ts';
@@ -43,6 +44,11 @@ export interface RenderContext {
   /** The order this attempt shows the pick list's options in. */
   pickOrder?: Passage['order'];
   onPick?: (pick: string, chosen: string[]) => boolean;
+  /** The answers to this passage's quiz, once submitted. */
+  quizzed?: Passage['quizzed'];
+  /** The order this attempt shows each quiz question's options in. */
+  quizOrder?: Passage['quizOrder'];
+  onQuiz?: (quiz: string, answers: number[]) => boolean;
   /** What was entered in this passage's calculator, once worked out. */
   worked?: Passage['worked'];
   onWork?: (widget: string, answer: number) => boolean;
@@ -164,6 +170,23 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           order={pickOrder}
           done={picked?.pick === id ? picked.chosen : null}
           onDone={onPick && ((c) => onPick(id, c))}
+        />
+      );
+    },
+  },
+  quiz: {
+    after: (id, { file, quizzed, quizOrder, onQuiz }) => {
+      const quiz = file.quizzes[id];
+      if (!quiz) return null;
+      return (
+        <QuizCard
+          // A new attempt, in a new order, starts with nothing answered.
+          key={quizOrder?.map((o) => o.join(',')).join(';')}
+          quiz={quiz}
+          order={quizOrder}
+          done={quizzed?.quiz === id ? quizzed.answers : null}
+          onDone={onQuiz && ((a) => onQuiz(id, a))}
+          cite={(r) => <RefChip key={r} id={r} file={file} />}
         />
       );
     },

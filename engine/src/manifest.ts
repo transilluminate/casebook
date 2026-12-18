@@ -72,6 +72,8 @@ export interface CaseFile {
   versions: { id: string; label: string }[];
   /** Only the pick lists this case shows. */
   picks: Record<string, Pick>;
+  /** Only the quizzes this case shows. */
+  quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
 }
 
@@ -109,6 +111,24 @@ export interface Pick {
   choose: number | null;
   /** points: what ticking it adds to a score; null on every option if the list is not a score. */
   options: { text: string; expert: PickExpert; why: string | null; points: number | null }[];
+}
+
+/** Single-best-answer questions on one page, answered together, then marked (`# quiz:`). */
+export interface Quiz {
+  title: string;
+  /** A line above the questions, e.g. "Choose the best answer to each." Null for none. */
+  ask: string | null;
+  questions: QuizQuestion[];
+}
+
+export interface QuizQuestion {
+  ask: string;
+  /** What to look up in the BNF to answer it, e.g. "warfarin: interactions". Null for none. */
+  bnf: string | null;
+  /** Ref ids, shown under the question once it is marked. */
+  refs: string[];
+  /** Exactly one is best. Every option says why. */
+  options: { text: string; best: boolean; harmful: boolean; why: string }[];
 }
 
 /** The parts of a prescription, in the order they are written. `drug` comes first and is always there. */

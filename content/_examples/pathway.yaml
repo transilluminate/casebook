@@ -3,9 +3,11 @@
 title: Example pathway
 summary: One line that tells a tutor what this pathway covers.
 status: draft            # draft (local only) | review (deployed by link, for peer review) | published
-cases:                   # in play order; tiers come from each case.yaml. A primer (kind: primer) comes first
+cases:                   # in play order; tiers come from each case.yaml. A primer (kind: primer) comes first;
+                         # exam practice (kind: practice) comes last, offered after the takeaways
   - example-primer
   - example-case
+  - example-practice
 peer_review: []          # e.g. - { by: AB, on: 2027-01-10, note: tried all seven } (initials or a role, never a name)
 takeaways:               # the unit's rules to remember, one line each (5–7): shown at the end of the last case,
                          # in the list of cases, and on the printable summary (/v1/<course>/<topic>/summary/)

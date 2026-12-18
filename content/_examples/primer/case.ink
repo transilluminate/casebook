@@ -3,8 +3,10 @@
 //
 // A primer is the basics, taught, before the cases: for a learner who has never met the topic. The cases' rules flip:
 // - Teach first. One idea per screen, built up step by step on a diagram (`pnpm visuals`; look before making one).
-// - Check yourself, answered on the spot. Unlike a case, feedback comes straight away: every option gets the reason,
+// - Check as you go, answered on the spot. Unlike a case, feedback comes straight away: every option gets the reason,
 //   the right answer first, in the same plain way, never "Wrong!".
+// - Check yourself at the end with a # quiz (quizzes: in case.yaml): every question on one page, marked together,
+//   with why for every option. Its scene needs a choice after it, which appears once they submit.
 // - Only what the cases need. Anything deeper goes in a "Why?" aside (# why:) for those who want it, or nowhere.
 // - No outcome, no referral route, no stages: those belong to the cases. 15 minutes at most.
 // The player adds a "Skip to the cases" link for anyone who knows this already, and ends with "On to the cases".
@@ -26,7 +28,11 @@ _Check yourself._ With less angiotensin II about, what happens to blood pressure
     It falls, in fact. Angiotensin II raises blood pressure, so with less of it, the vessels relax and the kidneys let go of some salt and water.
 * [Nothing changes]
     It falls. Angiotensin II was raising it two ways at once, and both ease off without it.
-- -> done
+- -> check
+
+=== check ===
+Two questions to check yourself, then on to the cases. # quiz: check
+* [On to the summary] -> done
 
 === done ===
 That's the basics: one system, one step blocked, two effects eased. The cases build on it.

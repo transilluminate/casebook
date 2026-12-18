@@ -181,6 +181,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     plan: meta.plan,
     prescriptions: {},
     picks: {},
+    quizzes: {},
     calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
   };
@@ -222,6 +223,13 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'pick') {
       const pick = meta.picks[arg];
       if (pick) file.picks[arg] = pick;
+    }
+    if (name === 'quiz') {
+      const quiz = meta.quizzes[arg];
+      if (quiz) {
+        file.quizzes[arg] = quiz;
+        quiz.questions.forEach((q) => q.refs.forEach(addRef));
+      }
     }
     if (name === 'widget') {
       const calc = meta.calculators[arg];
@@ -298,6 +306,7 @@ export function galleryFile(content: Content): CaseFile | null {
     plan: [],
     prescriptions: {},
     picks: {},
+    quizzes: {},
     calculators: {},
     versions: [],
   };

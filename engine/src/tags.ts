@@ -10,11 +10,12 @@ export const TIERS = ['foundation', 'core', 'advanced'] as const;
 export type Tier = (typeof TIERS)[number];
 
 /**
- * A case plays out a decision; a primer teaches first. A primer is a short click-through of the basics before the
- * cases, with check-yourself questions answered on the spot. It has no outcome and no referral route, and it comes
- * first in its pathway.
+ * A case plays out a decision; a primer teaches first; practice is a set of exam-style questions. A primer is a short
+ * click-through of the basics before the cases, with check-yourself questions. It has no outcome and no referral
+ * route, and it comes first in its pathway. Practice is a page built round a # quiz, offered after the takeaways; it
+ * comes last in its pathway, and has no outcome or referral route either.
  */
-export const CASE_KINDS = ['case', 'primer'] as const;
+export const CASE_KINDS = ['case', 'primer', 'practice'] as const;
 export type CaseKind = (typeof CASE_KINDS)[number];
 
 export const OUTCOMES = ['good', 'partial', 'harm', 'referred'] as const;
@@ -33,7 +34,7 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type ArgKind =
   | { kind: 'none' }
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' }
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -127,6 +128,13 @@ export const TAGS = {
     description:
       "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_harmful, <id>_missed (essentials left out), <id>_unneeded or <id>_points (- in the id becomes _), then e.g. {safety_net_missed > 0: …}.",
     example: 'Before she goes, you make sure she knows a few things. # pick: safety-net',
+  },
+  quiz: {
+    arg: { kind: 'id', resolves: 'quiz' },
+    placement: 'line-end',
+    description:
+      "Shows a quiz from quizzes: in case.yaml: single-best-answer questions, all on one page. Submit opens once every question is answered; then, in place, a score, the learner's answer beside the best, and why for every option, harmful ones marked. For a primer's check-yourself, or an exam-practice page (kind: practice); never in a case, where one decision per moment stays. The scene's choices appear after Submit, so put at least one after it. The story can respond after the choice: declare VAR <id>_score (best answers) or <id>_harmful (- in the id becomes _).",
+    example: 'Four quick questions, then on to the cases. # quiz: check',
   },
   rx: {
     arg: { kind: 'id' },

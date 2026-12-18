@@ -19,16 +19,18 @@ interface Props {
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
   onPick: (pick: string, chosen: string[]) => boolean;
+  onQuiz: (quiz: string, answers: number[]) => boolean;
   onWork: (widget: string, answer: number) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
   /** Left out for a primer, which has no map. */
   onOpenMap?: (() => void) | undefined;
-  /** The basics before the cases: "Start again", and "On to the cases" in place of "Next case". */
-  primer?: boolean;
+  /** A primer or exam practice, read through rather than played: "Start again" in place of "Play again". */
+  page?: boolean;
   /** The pathway's cases either side of this one, when the learner can move between them. */
   previous?: { title: string; href: string } | undefined;
-  next?: { title: string; href: string } | undefined;
+  /** label: e.g. "Next case", or "On to the cases" from a primer. */
+  next?: { title: string; href: string; label: string } | undefined;
   /** After the ending row, at the end of a pathway's last case. */
   takeaways?: ComponentChildren;
 }
@@ -40,11 +42,12 @@ export function Transcript({
   onChoose,
   onPrescribe,
   onPick,
+  onQuiz,
   onWork,
   onRewind,
   onRestart,
   onOpenMap,
-  primer = false,
+  page = false,
   previous,
   next,
   takeaways,
@@ -57,9 +60,11 @@ export function Transcript({
     wrote: passages[i]?.wrote,
     picked: passages[i]?.picked,
     pickOrder: passages[i]?.order,
+    quizzed: passages[i]?.quizzed,
+    quizOrder: passages[i]?.quizOrder,
     worked: passages[i]?.worked,
   });
-  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick, onWork };
+  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick, onQuiz, onWork };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 
@@ -114,7 +119,7 @@ export function Transcript({
             <span class="actions">
               <button type="button" class={next ? 'button button--quiet' : 'button'} onClick={onRestart}>
                 <RotateCcw size={16} aria-hidden="true" />
-                <span class="story__words">{primer ? 'Start again' : 'Play again'}</span>
+                <span class="story__words">{page ? 'Start again' : 'Play again'}</span>
               </button>
               {onOpenMap && (
                 <button type="button" class="button button--quiet" onClick={onOpenMap} aria-label="Open the map">
@@ -126,13 +131,8 @@ export function Transcript({
             {(previous || next) && (
               <span class="story__side story__side--end">
                 {next && (
-                  <a
-                    class="button"
-                    href={next.href}
-                    title={next.title}
-                    aria-label={`${primer ? 'On to the cases' : 'Next case'}: ${next.title}`}
-                  >
-                    {primer ? 'On to the cases' : 'Next case'}
+                  <a class="button" href={next.href} title={next.title} aria-label={`${next.label}: ${next.title}`}>
+                    {next.label}
                     <ArrowRight size={16} aria-hidden="true" />
                   </a>
                 )}

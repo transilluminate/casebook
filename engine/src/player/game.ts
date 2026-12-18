@@ -5,6 +5,7 @@
 import { Story } from 'inkjs';
 import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
 import { totals } from './pick.ts';
+import { score } from './quiz.ts';
 import { caseValues, crcl, judge } from './calc.ts';
 import { doseText, missing, outcomeOf, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
@@ -44,6 +45,10 @@ export interface Passage {
   picked?: { pick: string; chosen: string[] };
   /** The pick list's options as this attempt shows them (indices into its options): shuffled each time. */
   order?: number[];
+  /** Their answers to this passage's quiz, once submitted: an option index per question, in the author's order. */
+  quizzed?: { quiz: string; answers: number[] };
+  /** Each quiz question's options as this attempt shows them (indices into them): shuffled each time. */
+  quizOrder?: number[][];
   /** The learner's answer to this passage's calculator, once given. */
   worked?: { widget: string; answer: number };
   /** Ink state as the choices were offered, so the learner can rewind to here. */
@@ -104,6 +109,7 @@ export class Game {
     // So do a report's, when its guess is required, and a calculator's, until it is worked out.
     if (this.guessWaiting) return [];
     if (this.calcShown && !this.passages[this.passages.length - 1]!.worked) return [];
+    if (this.quizShown && !this.passages[this.passages.length - 1]!.quizzed) return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
   }
 
@@ -139,6 +145,31 @@ export class Game {
       if (tag?.arg) return tag.arg;
     }
     return null;
+  }
+
+  /** The quiz in the scene happening now, if there is one. */
+  get quizShown(): string | null {
+    const last = this.passages[this.passages.length - 1];
+    for (const line of last?.lines ?? []) {
+      const tag = line.tags.find((t) => t.name === 'quiz');
+      if (tag?.arg && this.file.quizzes[tag.arg]) return tag.arg;
+    }
+    return null;
+  }
+
+  /** Submit the quiz: an answer to every question, once. The scene's choices then appear, under the marks. */
+  quiz(id: string, answers: number[]): boolean {
+    const q = this.file.quizzes[id];
+    const last = this.passages[this.passages.length - 1]!;
+    if (!q || this.quizShown !== id || last.quizzed || answers.length !== q.questions.length) return false;
+    if (!answers.every((a, i) => Number.isInteger(a) && a >= 0 && a < q.questions[i]!.options.length)) return false;
+    this.passages = [...this.passages.slice(0, -1), { ...last, quizzed: { quiz: id, answers } }];
+    // For the story to respond to, if it declares them: VAR <id>_score and <id>_harmful (- becomes _).
+    const name = id.replace(/-/g, '_');
+    const s = score(q, answers);
+    this.set(`${name}_score`, s.best);
+    this.set(`${name}_harmful`, s.harmful);
+    return true;
   }
 
   /** A report in the scene happening now whose required guess has not been made. */
@@ -227,9 +258,19 @@ export class Game {
     this.story.state.LoadJson(target.snapshot);
     // A pick list comes back in a new order: a retry should test what the options mean, not where they were.
     const order = target.order && this.shuffled(target.order.length, target.order);
+    const quizOrder = target.quizOrder?.map((o) => this.shuffled(o.length, o));
     this.passages = [
       ...this.passages.slice(0, i),
-      { ...target, chose: undefined, wrote: undefined, picked: undefined, worked: undefined, order },
+      {
+        ...target,
+        chose: undefined,
+        wrote: undefined,
+        picked: undefined,
+        worked: undefined,
+        quizzed: undefined,
+        order,
+        quizOrder,
+      },
     ];
     return true;
   }
@@ -257,11 +298,14 @@ export class Game {
     const choices = this.story.currentChoices.map((c, index) => ({ index, text: c.text, tags: parseAll(c.tags) }));
     const pickId = lines.flatMap((l) => l.tags).find((t) => t.name === 'pick')?.arg;
     const pick = pickId ? this.file.picks[pickId] : undefined;
+    const quizId = lines.flatMap((l) => l.tags).find((t) => t.name === 'quiz')?.arg;
+    const quiz = quizId ? this.file.quizzes[quizId] : undefined;
     return {
       lines,
       choices,
       snapshot: this.story.state.ToJson(),
       ...(pick ? { order: this.shuffled(pick.options.length) } : {}),
+      ...(quiz ? { quizOrder: quiz.questions.map((q) => this.shuffled(q.options.length)) } : {}),
     };
   }
 

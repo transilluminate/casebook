@@ -1,8 +1,8 @@
-# Writing text and diagrams
+# Writing text, quizzes and diagrams
 
 What the player can do with words and pictures, for whoever writes a topic's cases. `pnpm tags` lists every Ink tag
-and `pnpm visuals` every diagram; this page covers what they don't: how text is marked up, and how to build a
-diagram step by step. `pnpm check` checks all of it and says how to fix what's wrong.
+and `pnpm visuals` every diagram; this page covers what they don't: how text is marked up, how a quiz is written,
+and how to build a diagram step by step. `pnpm check` checks all of it and says how to fix what's wrong.
 
 ## Text
 
@@ -17,6 +17,25 @@ Story lines and choices (Ink), visual captions, pearls and pathway takeaways all
 
 Nothing else is markup: HTML, and stars with spaces (`2 * 3`), show as typed. `pnpm check` warns about a `**` left
 open. Use bold sparingly, for what the learner must notice.
+
+## Quizzes
+
+A quiz is single-best-answer questions, all on one page. The learner answers every one, then Submit marks them in
+place: a score, their answer beside the best, and why for every option, with harmful ones marked. It's for teaching
+and practice, never inside a case, where one decision per moment stays:
+
+- **A primer's check-yourself**, at its end: see [content/_examples/primer/](../../content/_examples/primer/).
+- **Exam practice**, a page of its own (`kind: practice`, `pnpm new:case <topic>/<id> --practice`). It's last in
+  the pathway, and the player offers it after the takeaways: see
+  [content/_examples/practice/](../../content/_examples/practice/).
+
+Write the questions under `quizzes:` in case.yaml, and show them with `# quiz: <id>` at the end of a line. Each
+question has 3 to 5 options; exactly one is `best: true`, any that would do harm if acted on are `harmful: true`,
+and **every option has a `why:`**, sourced like the cases. Wrong options need a source too. `bnf:` says what to look
+up, e.g. `"warfarin: interactions"`, so they practise finding it; `refs:` show under the question once it's marked.
+The quiz's scene needs a choice after it, which appears once they submit (`* [On to the summary] -> done`). The story
+can read the score: declare `VAR <id>_score` (best answers) or `VAR <id>_harmful`. Play it with
+`pnpm play <id> quiz:2,1,4` (an option number per question, in order).
 
 ## Diagrams
 

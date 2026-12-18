@@ -112,6 +112,72 @@ export const pickSchema = z
     options: p.options.map((o) => ({ text: o.text, expert: o.expert, why: o.why ?? null, points: o.points ?? null })),
   }));
 
+/** Single-best-answer questions on one page, for `# quiz:`: answered together, then each option marked, with why. */
+export const quizSchema = z
+  .strictObject({
+    /** On the tab, e.g. "Check yourself" or "Exam practice". */
+    title: z.string().min(1),
+    /** A line above the questions, e.g. "Choose the best answer to each." */
+    ask: z.string().min(1).optional(),
+    questions: z
+      .array(
+        z
+          .strictObject({
+            ask: z.string().min(1),
+            /** What to look up in the BNF to answer it, e.g. "warfarin: interactions". Shown above the options. */
+            bnf: z.string().min(1).optional(),
+            /** Sources, by id from content/refs/: shown under the question once it is marked. */
+            refs: z.array(id).default([]),
+            options: z
+              .array(
+                z.strictObject({
+                  text: z.string().min(1),
+                  /** The single best answer: exactly one option per question. */
+                  best: z.literal(true).optional(),
+                  /** Would do harm if acted on: marked so once the quiz is marked. */
+                  harmful: z.literal(true).optional(),
+                  /** Why it is, or isn't, the best answer, in a sentence or two: every option has one. */
+                  why: z.string().min(1, 'say why, in a sentence: every option gets one'),
+                }),
+              )
+              .min(3, 'give 3 to 5 options: fewer is a guess')
+              .max(5, 'give 3 to 5 options: more is a reading test'),
+          })
+          .superRefine((q, ctx) => {
+            const best = q.options.filter((o) => o.best).length;
+            if (best !== 1) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['options'],
+                message: `mark exactly one option best: true (this question has ${best})`,
+              });
+            }
+            q.options.forEach((o, i) => {
+              if (o.best && o.harmful)
+                ctx.addIssue({ code: 'custom', path: ['options', i], message: 'the best answer cannot be harmful' });
+            });
+            const seen = new Set<string>();
+            q.options.forEach((o, i) => {
+              if (seen.has(o.text))
+                ctx.addIssue({ code: 'custom', path: ['options', i, 'text'], message: `"${o.text}" is listed twice` });
+              seen.add(o.text);
+            });
+          }),
+      )
+      .min(2, 'give at least 2 questions; for one, use an Ink choice')
+      .max(12, 'give at most 12 questions: split a longer set'),
+  })
+  .transform((q) => ({
+    title: q.title,
+    ask: q.ask ?? null,
+    questions: q.questions.map((x) => ({
+      ask: x.ask,
+      bnf: x.bnf ?? null,
+      refs: x.refs,
+      options: x.options.map((o) => ({ text: o.text, best: o.best === true, harmful: o.harmful === true, why: o.why })),
+    })),
+  }));
+
 const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change'] as const;
 
 /** What an expert would do with one medicine, for `# compare`. */
@@ -220,6 +286,8 @@ export const caseSchema = z
     plan: z.array(planItemSchema).default([]),
     /** Lists the learner picks from, by id, for `# pick: <id>`. */
     picks: z.record(id, pickSchema).default({}),
+    /** Single-best-answer quizzes, by id, for `# quiz: <id>`: a primer's check-yourself, or exam practice. */
+    quizzes: z.record(id, quizSchema).default({}),
     /** Calculators the learner works through, by id, for `# widget: <id>`. */
     calculators: z.record(id, calculatorSchema).default({}),
   })

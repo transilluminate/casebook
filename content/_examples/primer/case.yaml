@@ -12,3 +12,29 @@ outcomes: [LO2]
 competencies: [RPS-2]
 refs: [rps-prescribing-framework]
 est_minutes: 5           # 15 at most: it's the way in, not a lecture
+
+# Check yourself, for # quiz: check. Single best answer: one option best: true; every option says why.
+quizzes:
+  check:
+    title: Check yourself
+    ask: Choose the best answer to each, then submit.
+    questions:
+      - ask: Ramipril blocks which step?
+        options:
+          - text: ACE, making angiotensin II
+            best: true
+            why: That's what "ACE inhibitor" means. Less angiotensin II gets made, so blood pressure falls.
+          - text: Angiotensin II acting on its receptor
+            why: That's the step after, blocked by the sartans, such as losartan.
+          - text: The kidneys releasing renin
+            why: Renin comes before ACE in the chain. Ramipril doesn't block it.
+      - ask: What does the ending **-pril** tell you?
+        refs: [who-inn-stems-2024]
+        options:
+          - text: An ACE inhibitor, like ramipril
+            best: true
+            why: "-pril is the stem for ACE inhibitors: lisinopril and perindopril too."
+          - text: An angiotensin receptor blocker
+            why: Those end in -sartan, such as losartan.
+          - text: A beta-blocker
+            why: Beta-blockers end in -olol, such as bisoprolol.

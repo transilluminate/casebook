@@ -193,6 +193,106 @@ test('Advanced cases at a pathway’s end: the takeaways first, then a quiet off
   await expect(page.locator('.now .takeaways, .now .further')).toHaveCount(0);
 });
 
+test('exam practice comes after the takeaways and the stretch, and the stretch leads on to it', async ({ page }) => {
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.push({ ...manifest.cases[0], id: 'decaf', title: 'Decaf', tier: 'advanced' });
+    manifest.cases.push({ ...manifest.cases[0], id: 'drill', title: 'Drill', kind: 'practice' });
+    await route.fulfill({ json: { ...manifest, takeaways: [{ text: 'Read the sign first.', refs: [] }] } });
+  });
+  for (const [id, title, kind] of [
+    ['decaf', 'Decaf', 'case'],
+    ['drill', 'Drill', 'practice'],
+  ]) {
+    await page.route(`**/cases/${id}.json`, async (route) => {
+      const file = await (await route.fetch({ url: route.request().url().replace(id!, 'coffee-machine') })).json();
+      await route.fulfill({ json: { ...file, id, title, kind } });
+    });
+  }
+  await open(page);
+  await page.getByRole('button', { name: 'Case 1 of 1' }).click();
+  const list = page.getByRole('dialog', { name: 'Hello, Casebook' });
+  await expect(list.getByRole('heading')).toContainText(['Key takeaways', 'Going further', 'Exam practice']);
+  await expect(list.getByRole('list').last().getByRole('listitem')).toHaveText([/Drill.*Not done yet/]);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  const offers = page.locator('.now .further');
+  await expect(offers.locator('h2')).toHaveText(['Going further', 'Exam practice']);
+  await expect(page.getByRole('region', { name: 'Exam practice' }).getByRole('link', { name: 'Drill' })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // The stretch's last case leads on to exam practice, which is a page: no map, and "Start again".
+  await page.goto(`${PATHWAY}?case=decaf`);
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await page.getByRole('link', { name: 'Exam practice: Drill' }).click();
+  await expect(page).toHaveURL(/\?case=drill$/);
+  await expect(page.getByRole('button', { name: 'Exam practice 1 of 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Map/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  await expect(page.getByRole('button', { name: /Start again/ })).toBeVisible();
+});
+
+test('a quiz: every question on one page, Submit once all are answered, then marks in place without a jump', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    file.refs.manual = { title: 'The manual', url: 'https://example.org/manual' };
+    const options = (best: string, other: string, harm: string) => [
+      { text: best, best: true, harmful: false, why: `${best} is best.` },
+      { text: other, best: false, harmful: false, why: `${other} is not the best.` },
+      { text: harm, best: false, harmful: true, why: `${harm} would do harm.` },
+    ];
+    file.quizzes = {
+      check: {
+        title: 'Check yourself',
+        ask: 'Choose the best answer to each.',
+        questions: [
+          { ask: 'What does DESCALE mean?', bnf: null, refs: ['manual'], options: options('Limescale', 'Coffee', 'Kick it') },
+          { ask: 'Who fixes it?', bnf: 'machines: who to call', refs: [], options: options('Estates', 'You', 'A hammer') },
+        ],
+      },
+    };
+    // The opening scene's quip becomes the quiz.
+    const text = JSON.stringify(file).replace('"#","^quip"', '"#","^quiz: check"');
+    await route.fulfill({ contentType: 'application/json', body: text });
+  });
+  await page.goto(PATHWAY);
+  const quiz = page.locator('.now').getByRole('form', { name: 'Check yourself' });
+  await expect(quiz.getByRole('group')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /Press the big button/ })).toHaveCount(0); // the choices wait
+  await expect(quiz.getByRole('link', { name: /BNF/ })).toHaveAttribute('href', 'https://bnf.nice.org.uk/');
+  const submit = quiz.getByRole('button', { name: 'Submit' });
+  await expect(submit).toBeDisabled();
+  await quiz.getByRole('radio', { name: 'Kick it' }).check();
+  await expect(quiz).toContainText('1 of 2 answered.');
+  await expect(submit).toBeDisabled();
+  await quiz.getByRole('radio', { name: 'Estates' }).check();
+  await expect(submit).toBeEnabled();
+  await expectNoAxeViolations(page);
+
+  const row = quiz.locator('.pick__done');
+  await submit.scrollIntoViewIfNeeded();
+  const before = (await row.boundingBox())!.y;
+  await submit.click();
+  const score = quiz.getByText(
+    '1 of 2. You chose the best answer to one of the two questions, and one answer that would do harm.',
+  );
+  await expect(score).toBeFocused();
+  expect(Math.abs((await row.boundingBox())!.y - before)).toBeLessThan(2); // where Submit was: nothing jumped
+  await expect(quiz.getByRole('group', { name: /What does DESCALE mean/ })).toContainText('Not the best answer');
+  await expect(quiz).toContainText('Your answer: harmful');
+  await expect(quiz).toContainText('The best answer');
+  await expect(quiz).toContainText('Your answer: the best');
+  await expect(quiz).toContainText('Coffee is not the best.');
+  await expect(quiz.getByRole('link', { name: /The manual/ })).toBeVisible();
+  await expect(quiz.getByRole('radio', { name: 'Kick it' })).toBeChecked();
+  await expect(page.getByRole('button', { name: /Press the big button/ })).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
 test('a pathway’s summary: takeaways, competencies and a reflection, printed with the learner’s words', async ({ page }) => {
   await page.route('**/v1/demo/hello/manifest.json', async (route) => {
     const manifest = await (await route.fetch()).json();

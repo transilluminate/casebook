@@ -13,6 +13,7 @@ export interface Problem {
 export const EXAMPLES = {
   case: 'content/_examples/case/',
   primer: 'content/_examples/primer/',
+  practice: 'content/_examples/practice/',
   pathway: 'content/_examples/pathway.yaml',
   aside: 'content/_examples/aside.md',
   pearl: 'content/_examples/pearl.yaml',

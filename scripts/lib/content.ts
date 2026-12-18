@@ -326,6 +326,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   if (existsSync(join(root, EXAMPLES.case))) {
     caseDirs.push({ dir: 'content/_examples/case', topic: '_examples', id: 'example-case', isExample: true });
   }
+  if (existsSync(join(root, EXAMPLES.practice))) {
+    caseDirs.push({ dir: 'content/_examples/practice', topic: '_examples', id: 'example-practice', isExample: true });
+  }
   if (existsSync(join(root, EXAMPLES.primer))) {
     caseDirs.push({ dir: 'content/_examples/primer', topic: '_examples', id: 'example-primer', isExample: true });
   }
@@ -519,6 +522,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
 
     meta?.refs.forEach((r) => checkRef(r, yamlFile));
+    const quizRefs = Object.values(meta?.quizzes ?? {}).flatMap((q) => q.questions.flatMap((x) => x.refs));
+    quizRefs.forEach((r) => checkRef(r, yamlFile));
     for (const code of meta?.competencies ?? []) {
       if (COMPETENCIES[code]) continue;
       problems.warn({
@@ -539,6 +544,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       if (meta?.status === 'published') citedByPublished.add(r);
     };
     meta?.refs.forEach(cite);
+    quizRefs.forEach(cite);
 
     // Ink compile errors, including dead diverts.
     for (const e of ink.errors) {
@@ -578,6 +584,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     let compared = false;
     const usedPads = new Set<string>();
     const usedPicks = new Set<string>();
+    const usedQuizzes = new Set<string>();
     const usedCalcs = new Set<string>();
     const rxChoices = new Map<string, number | undefined>(); // rx id → a line it is on
     for (const tag of collectTags(ink.json)) {
@@ -668,6 +675,28 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             message: `pick list "${arg}" is not in case.yaml`,
             fix: `add it under picks: in ${yamlFile}, copying the example case's, or fix the spelling`,
             example: `${EXAMPLES.case}case.yaml`,
+          });
+        }
+      }
+      if (name === 'quiz' && arg && meta) {
+        usedQuizzes.add(arg);
+        if (!Object.hasOwn(meta.quizzes, arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-quiz',
+            message: `quiz "${arg}" is not in case.yaml`,
+            fix: `add it under quizzes: in ${yamlFile}, copying the example primer's, or fix the spelling`,
+            example: `${EXAMPLES.primer}case.yaml`,
+          });
+        }
+        // One decision per moment, in a case: a quiz is for teaching (a primer) or exam practice.
+        if (meta.kind === 'case') {
+          problems.error({
+            ...at,
+            code: 'quiz-in-case',
+            message: 'a quiz asks several questions at once, and a case asks one decision at a time',
+            fix: 'use an Ink choice or a # pick here; or, if this teaches first, set kind: primer (or kind: practice for exam practice) in case.yaml',
+            example: `${EXAMPLES.primer}case.ink`,
           });
         }
       }
@@ -892,7 +921,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             file: inkFile,
             line: pick,
             message: `a ${what}'s scene has no choices, so the story would run on before the learner is done with it`,
-            fix: 'end the scene with a choice that appears once they are done, e.g. * [Send her home] -> <next knot>',
+            fix: `end the scene with a choice that appears once they are done, e.g. ${what === 'quiz' ? '* [On to the summary]' : '* [Send her home]'} -> <next knot>`,
             example: `${EXAMPLES.case}case.ink`,
           });
         }
@@ -903,9 +932,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         const line = text.trim();
         if (line.startsWith('//')) return;
         if (/^=+\s*\w/.test(line)) flush();
-        else if (/#\s*(pick|widget)\s*:/.test(line)) {
+        else if (/#\s*(pick|widget|quiz)\s*:/.test(line)) {
           pick = i + 1;
-          what = /#\s*widget\s*:/.test(line) ? 'calculator' : 'pick list';
+          what = /#\s*widget\s*:/.test(line) ? 'calculator' : /#\s*quiz\s*:/.test(line) ? 'quiz' : 'pick list';
         } else if (/^[*+]/.test(line)) choices.push(i + 1);
       });
       flush();
@@ -921,6 +950,20 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line: line === -1 ? undefined : line + 1,
           message: `calculator "${name}" is never shown`,
           fix: `show it with "# widget: ${name}" at the end of a line in case.ink, or delete it`,
+        });
+      }
+    }
+    for (const name of Object.keys(meta?.quizzes ?? {})) {
+      if (!usedQuizzes.has(name)) {
+        const line = read(yamlFile)
+          .split('\n')
+          .findIndex((l) => new RegExp(`^\\s+${name}:`).test(l));
+        problems.warn({
+          code: 'unused-quiz',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: `quiz "${name}" is never shown`,
+          fix: `show it with "# quiz: ${name}" at the end of a line in case.ink, or delete it`,
         });
       }
     }
@@ -1076,15 +1119,28 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           fix: 'set tier: foundation, or kind: case if it plays out a decision',
         });
       }
+    }
+    // Neither a primer nor exam practice plays out a decision, so neither has an outcome or a referral route.
+    if (meta && meta.kind !== 'case') {
       const caseOnly = collectTags(ink.json).filter((t) => /^(outcome|scope)\s*:/.test(t.text));
       if (caseOnly.length) {
         problems.error({
-          code: 'primer-outcome',
+          code: `${meta.kind}-outcome`,
           file: inkFile,
-          message: `a primer has no outcome and no referral route, but this one has # ${caseOnly[0]!.text}`,
-          fix: 'take the tag out, and answer its check-yourself questions on the spot; or set kind: case in case.yaml if it plays out a decision',
+          message: `${meta.kind === 'primer' ? 'a primer' : 'exam practice'} has no outcome and no referral route, but this one has # ${caseOnly[0]!.text}`,
+          fix: `take the tag out${meta.kind === 'primer' ? ', and answer its check-yourself questions in a # quiz' : ''}; or set kind: case in case.yaml if it plays out a decision`,
         });
       }
+    }
+    // Exam practice is a page built round a quiz.
+    if (meta?.kind === 'practice' && !collectTags(ink.json).some((t) => /^quiz\s*:/.test(t.text))) {
+      problems.error({
+        code: 'practice-quiz',
+        file: inkFile,
+        message: 'exam practice shows its questions in a quiz, but this one has no # quiz',
+        fix: 'add the questions under quizzes: in case.yaml and show them with # quiz: <id>, copying the example practice',
+        example: `${EXAMPLES.practice}case.ink`,
+      });
     }
 
     // Every case has a route where the right answer is "outside my scope, refer". A primer teaches; it doesn't decide.
@@ -1100,7 +1156,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
 
     // Every clinical case beyond draft cites a source, so a learner can check what it teaches. The demo is not clinical.
-    const citations = (meta?.refs.length ?? 0) + collectTags(ink.json).filter((t) => /^ref\s*:/.test(t.text)).length;
+    const citations =
+      (meta?.refs.length ?? 0) + quizRefs.length + collectTags(ink.json).filter((t) => /^ref\s*:/.test(t.text)).length;
     if (meta && meta.status !== 'draft' && topic !== 'demo' && citations === 0) {
       problems.error({
         code: 'no-refs',
@@ -1231,6 +1288,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     };
     const listed = new Set<string>();
     let caseBefore: string | null = null; // the first case listed, as against a primer
+    let practiceBefore: string | null = null; // the first exam practice listed: only more practice may follow it
     for (const caseId of meta.cases) {
       const line = lineOf(caseId);
       if (listed.has(caseId)) {
@@ -1259,6 +1317,16 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         });
       }
       if (target.meta?.kind === 'case') caseBefore ??= caseId;
+      if (target.meta?.kind !== 'practice' && practiceBefore) {
+        problems.error({
+          code: 'practice-not-last',
+          file,
+          line,
+          message: `"${caseId}" comes after "${practiceBefore}", which is exam practice, offered once the cases are done`,
+          fix: `move "${practiceBefore}" to the end of the list`,
+        });
+      }
+      if (target.meta?.kind === 'practice') practiceBefore ??= caseId;
       if (meta.status === 'review' && target.meta?.status === 'draft') {
         problems.error({
           code: 'pathway-draft-case',

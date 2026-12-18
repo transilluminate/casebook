@@ -21,6 +21,15 @@ it('creates a primer from the example primer with --primer, and it passes the ch
   expect(codes(s.check())).toEqual([]);
 });
 
+it('creates exam practice from the example with --practice, and it passes the check too', () => {
+  const s = sandbox();
+  newCase(s.root, 'anticoagulation/anticoag-practice', { practice: true });
+  const yaml = s.read('content/cases/anticoagulation/anticoag-practice/case.yaml');
+  expect(yaml).toMatch(/^kind: practice/m);
+  expect(yaml).toMatch(/^quizzes:/m);
+  expect(codes(s.check())).toEqual([]);
+});
+
 it('refuses a duplicate id or a malformed name', () => {
   const s = sandbox();
   expect(() => newCase(s.root, 'other-topic/coffee-machine')).toThrow(/already exists/);

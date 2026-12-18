@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stretchStart } from '../../engine/src/player/stretch.ts';
+import { practiceStart, stretchStart } from '../../engine/src/player/stretch.ts';
 
 const t = (...tiers: ('core' | 'advanced')[]) => tiers.map((tier) => ({ tier }));
 
@@ -15,5 +15,16 @@ describe('stretchStart', () => {
   });
   it('has no stretch for an empty pathway', () => {
     expect(stretchStart([])).toBe(0);
+  });
+});
+
+describe('practiceStart', () => {
+  const k = (...kinds: ('case' | 'primer' | 'practice')[]) => kinds.map((kind) => ({ kind }));
+  it('starts exam practice at the trailing run of practice', () => {
+    expect(practiceStart(k('primer', 'case', 'case', 'practice'))).toBe(3);
+    expect(practiceStart(k('case', 'practice', 'practice'))).toBe(1);
+  });
+  it('has none when the pathway does not end in practice', () => {
+    expect(practiceStart(k('case', 'case'))).toBe(2);
   });
 });
