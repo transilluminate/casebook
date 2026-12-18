@@ -7,6 +7,8 @@ One line each, newest at the bottom: `- YYYY-MM-DD <what you were doing>: <what 
 
 ## Open
 
+- 2026-12-18 Writing the anticoagulation primer: a `# ref:` on an Ink list line (`\- **Warfarin** takes days. # ref: …`) draws its chip inside the bullet, overlapping the line above, and it looks unlike a ref on an ordinary line. I moved the refs to the line before each list. Could the chip render below the list item cleanly, or could the check warn about it? (Transcript, # ref on `\- ` lines)
+
 ## Fixed
 
 - 2026-12-17 Writing something-for-the-pain: a medicine the patient was already taking but that isn't on her GP record (shop aspirin, found by asking) can only be added with `# start`, which marks it New, as if the learner started it. Want a way to reveal an existing medicine (e.g. `# found: Aspirin, 75 mg once a day`, shown as "Not on record"). (engine/src/tags.ts) **Fixed:** `# found: <drug>, <dose>` (pnpm tags), shown as "Not on record"; the debrief counts it as already taken.
