@@ -9,6 +9,8 @@ Static, embeddable in Canvas, no accounts or tracking.
 
 ## For humans
 
+Why it works the way it does, and the evidence behind each choice: [PEDAGOGY.md](PEDAGOGY.md).
+
 ### Set up once
 
 The easy way, with an AI assistant doing the typing:
