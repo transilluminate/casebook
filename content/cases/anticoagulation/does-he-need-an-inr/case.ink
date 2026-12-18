@@ -59,7 +59,7 @@ Last call of the afternoon on the advice line. Kemi has given up on coffee and i
 
 === debrief ===
 # stage: Debrief
-Where heparin works, and what the INR measures: # visual: coag-cascade heparin
+Where heparin works, and what the INR measures: # visual: anticoagulant-names heparin
 {
 - answer == "inr":
     You suggested an INR. It measures the part of the chain warfarin slows, not heparin. A normal result said nothing, and made his daughter think the injections weren't working.
