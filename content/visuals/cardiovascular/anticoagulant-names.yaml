@@ -18,14 +18,14 @@ edges:
   - factors -> xa
   - xa -> thrombin
   - thrombin -> clot
-  - "antithrombin -> xa: mops up"
+  - "antithrombin -> xa: inactivates"
 steps:
   names:
     caption: |
       From the top of the chain down. Turn each one on:
       - **Warfarin**: furthest up, on vitamin K.
       - **-xaban**: blocks Xa directly.
-      - **-parin**: needs a helper. It switches on antithrombin, the body's own brake, which mops up Xa.
+      - **-parin**: needs a helper. It switches on antithrombin, the body's own brake, which inactivates Xa.
       - **-gatran**: blocks thrombin, the last step.
     toggle:
       Warfarin: vit-k -> liver
