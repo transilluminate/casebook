@@ -18,8 +18,8 @@ edges:
   - factors -> xa
   - xa -> thrombin
   - thrombin -> clot
-  - given-k -> liver
-  - concentrate -> factors
+  - "given-k -> liver: overrides warfarin"
+  - "concentrate -> factors: replaces them"
 steps:
   warfarin:
     caption: Warfarin stops the liver using vitamin K, so it makes fewer working clotting factors. Her INR of 6.4 says too few.
