@@ -1,22 +1,17 @@
 // UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 // The anticoagulation primer. Teaches only what the cases need: the two halves of a clot, the balance, the chain,
 // the families and their name endings, the INR, and timing. No reversal, nothing from the stretch cases.
+// Teaching first, then the checks together at the end, so the answer isn't a line above (retrieval, not recall).
 // The checks are near the cases' decisions but never the same question: the cases still have something to decide.
+// References sit on the line before a list, not on list lines.
 
 -> start
 
 === start ===
 Whatever you prescribe, you'll meet people on anticoagulants. Twelve minutes on how they work, so the cases make sense.
 A clot has two halves. # visual: clot-two-halves halves # ref: statpearls-clotting-mechanism
-Aspirin, clopidogrel and ticagrelor are **antiplatelets**. Apixaban, warfarin and the heparins are **anticoagulants**. # ref: statpearls-antiplatelets
-_Check yourself._ Aspirin works on which half?
-* [The platelet plug]
-    The platelet plug. Aspirin stops platelets sticking together. That's why it adds to an anticoagulant's bleeding risk: together, both halves are weaker.
-* [The fibrin mesh]
-    The platelet plug, in fact. The fibrin mesh is where the anticoagulants work. Aspirin stops platelets sticking together, so with an anticoagulant, both halves are weaker.
-* [Both]
-    Just the platelet plug. Aspirin stops platelets sticking together. The fibrin mesh is where the anticoagulants work.
-- * [Next] -> why
+Aspirin, clopidogrel and ticagrelor are **antiplatelets**: they stop platelets sticking. Apixaban, warfarin and the heparins are **anticoagulants**: they slow the chain that makes fibrin. # ref: statpearls-antiplatelets
+* [Next] -> why
 
 === why ===
 Why slow clotting down at all? Clots form where blood sits still, where a vessel wall is damaged, or where blood clots too easily. # why: virchow
@@ -47,31 +42,50 @@ The names tell you the family. Listen to the endings. # ref: who-inn-stems-2024
 \- **-parin**, the heparins, given by injection: enoxa**parin**, dalte**parin**, tinza**parin**.
 \- **-gatran**: dabi**gatran**.
 Where each family works. # visual: anticoagulant-names names
-_Check yourself._ Enoxaparin: which family?
+* [Next] -> test
+
+=== test ===
+The **INR** is a blood test for how quickly blood clots. # visual: coag-cascade inr # ref: cks-anticoagulation-oral
+* [Next] -> timing
+
+=== timing ===
+They differ in how fast they work, too. # ref: bsh-warfarin-2011 # ref: smpc-apixaban # ref: smpc-enoxaparin
+\- **Warfarin** takes days. The clotting factors already in the blood last for days, and they have to run down first.
+\- **Apixaban**, **rivaroxaban** and the **heparins** work within hours.
+* [Check yourself] -> q_aspirin
+
+=== q_aspirin ===
+_Check yourself, 1 of 4._ Aspirin works on which half of a clot?
+* [The platelet plug]
+    The platelet plug. Aspirin stops platelets sticking together. That's why it adds to an anticoagulant's bleeding risk: together, both halves are weaker.
+* [The fibrin mesh]
+    The platelet plug, in fact. The fibrin mesh is where the anticoagulants work. Aspirin stops platelets sticking together, so with an anticoagulant, both halves are weaker.
+* [Both]
+    Just the platelet plug. Aspirin stops platelets sticking together. The fibrin mesh is where the anticoagulants work.
+- * [Next] -> q_enoxaparin
+
+=== q_enoxaparin ===
+_Check yourself, 2 of 4._ Enoxaparin: which family?
 * [A heparin]
     A heparin. It ends in **-parin**, so it's an injection. The "xa" in the middle is a trap: the ending is what counts.
 * [Blocks Xa directly, like apixaban]
     A heparin, in fact. It has "xa" in the middle, but it ends in **-parin**, and the ending is what counts. It's an injection.
 * [No family]
     A heparin. It ends in **-parin**, so it's an injection. Warfarin is the one with no family ending.
-- * [Next] -> test
+- * [Next] -> q_inr
 
-=== test ===
-The **INR** is a blood test for how quickly blood clots. # visual: coag-cascade inr # ref: cks-anticoagulation-oral
-_Check yourself._ Which of these does the INR measure?
+=== q_inr ===
+_Check yourself, 3 of 4._ Which of these does the INR measure?
 * [Warfarin]
     Warfarin. The INR was made for it, and it measures the part of the chain warfarin slows. It can't reliably tell you what apixaban or enoxaparin is doing.
 * [Apixaban]
     Warfarin, in fact. The INR measures the part of the chain warfarin slows. Apixaban works further down, so a normal INR on apixaban tells you nothing either way.
 * [Enoxaparin]
     Warfarin, in fact. The INR measures the part of the chain warfarin slows. Heparins work through a different step, so the INR doesn't reliably measure them.
-- * [Next] -> timing
+- * [Next] -> q_timing
 
-=== timing ===
-They differ in how fast they work, too.
-\- **Warfarin** takes days. The clotting factors already in the blood last for days, and they have to run down first. # ref: bsh-warfarin-2011
-\- **Apixaban**, **rivaroxaban** and the **heparins** work within hours. # ref: smpc-apixaban # ref: smpc-enoxaparin
-_Check yourself._ Mrs Ali took her first warfarin last night. Is she protected from clots yet?
+=== q_timing ===
+_Check yourself, 4 of 4._ Mrs Ali took her first warfarin last night. Is she protected from clots yet?
 * [Not yet: it takes days]
     Not yet. The factors already in her blood last for days. Her team will have a plan for the gap, and the first case is about exactly that.
 * [Yes: it works within hours]
@@ -81,8 +95,8 @@ _Check yourself._ Mrs Ali took her first warfarin last night. Is she protected f
 - * [Next] -> done
 
 === done ===
-Three things to carry into the cases:
+Three things to carry into the cases. # ref: bnf-interactions-warfarin
 \- Know the family from the ending.
 \- Know which test measures it: the INR is for warfarin.
-\- Look up the interactions every time you add a medicine. The BNF lists them. # ref: bnf-interactions-warfarin
+\- Look up the interactions every time you add a medicine. The BNF lists them.
 -> END
