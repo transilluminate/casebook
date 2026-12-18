@@ -3,7 +3,6 @@
 // the families and their name endings, the INR, and timing. No reversal, nothing from the stretch cases.
 // Teaching first, then the checks together at the end, so the answer isn't a line above (retrieval, not recall).
 // The checks are near the cases' decisions but never the same question: the cases still have something to decide.
-// References sit on the line before a list, not on list lines.
 
 -> start
 
@@ -49,9 +48,9 @@ The **INR** is a blood test for how quickly blood clots. # visual: coag-cascade 
 * [Next] -> timing
 
 === timing ===
-They differ in how fast they work, too. # ref: bsh-warfarin-2011 # ref: smpc-apixaban # ref: smpc-enoxaparin
-\- **Warfarin** takes days. The clotting factors already in the blood last for days, and they have to run down first.
-\- **Apixaban**, **rivaroxaban** and the **heparins** work within hours.
+They differ in how fast they work, too.
+\- **Warfarin** takes days. The clotting factors already in the blood last for days, and they have to run down first. # ref: bsh-warfarin-2011
+\- **Apixaban**, **rivaroxaban** and the **heparins** work within hours. # ref: smpc-apixaban # ref: smpc-enoxaparin
 * [Check yourself] -> q_aspirin
 
 === q_aspirin ===
