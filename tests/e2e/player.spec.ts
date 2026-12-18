@@ -571,6 +571,37 @@ test('a pathway step can show one drug at a time, as a radio group the arrow key
   await expect(figure.locator('.pathway__block')).toHaveText('Scale');
 });
 
+test('a brake sits faint at rest; a drug that boosts it holds its target back, and everything after fades', async ({ page }) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    const brew = file.visuals.brew;
+    brew.nodes.push({ id: 'filter', label: 'Water filter', side: true });
+    brew.edges.push({ from: 'filter', to: 'heater', label: 'holds back', inhibits: true });
+    const scaled = brew.steps.find((s: { id: string }) => s.id === 'scaled');
+    scaled.visible.push('filter');
+    scaled.toggles = 'one';
+    scaled.blocks = [
+      { drug: 'Scale', from: 'heater', to: 'hot', compare: false, toggle: false, boost: false },
+      { drug: 'Timer', from: 'filter', to: 'heater', compare: false, toggle: true, boost: true },
+    ];
+    await route.fulfill({ json: file });
+  });
+  await open(page);
+  await page.keyboard.press('1'); // press the button: the brew pathway, scaled
+  const figure = passage(page, 2).getByRole('figure');
+  await expect(figure.locator('.pathway__node--resting')).toHaveCount(1);
+  await expect(figure.getByText(/Water filter holds back Heater, slowly, at rest\./)).toBeAttached();
+  await expect(figure.locator('.pathway__boost')).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  await figure.getByRole('radio', { name: 'Timer' }).click();
+  await expect(figure.locator('.pathway__boost')).toHaveText('+ Timer');
+  await expect(figure.locator('.pathway__block')).toHaveCount(0); // a boost, not a block
+  await expect(figure.locator('.pathway__node--resting')).toHaveCount(0);
+  await expect(figure.getByText(/Timer boosts Water filter, which holds back Heater\./)).toBeAttached();
+  await expect(figure.getByText(/Reduced: Hot water, Pump, Coffee\./)).toBeAttached();
+});
+
 test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
   // The demo's map with six more scenes off the start: wider than the usual dialog.
   await page.route('**/cases/coffee-machine.json', async (route) => {

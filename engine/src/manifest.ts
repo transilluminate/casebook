@@ -174,7 +174,7 @@ export interface PathwayStep {
    * `compare`: drawn only once the learner turns it on, e.g. warfarin beside apixaban. `toggle`: the same, labelled
    * plainly, for turning each on in turn.
    */
-  blocks: { drug: string; from: string; to: string; compare: boolean; toggle: boolean }[];
+  blocks: { drug: string; from: string; to: string; compare: boolean; toggle: boolean; boost: boolean }[];
   focus: string[];
   /** Tests bracketed beside the nodes they read, e.g. "INR (made for warfarin)" over vitamin K to the factors. */
   measures: { label: string; nodes: string[] }[];
@@ -282,7 +282,8 @@ export type Visual =
       title: string;
       /** `side`: sits beside the node it acts on (its one arrow), not in the chain. */
       nodes: { id: string; label: string; side: boolean }[];
-      edges: { from: string; to: string; label: string | null }[];
+      /** `inhibits`: written -|, a brake on its target. At rest it changes nothing; a drug can boost it. */
+      edges: { from: string; to: string; label: string | null; inhibits: boolean }[];
       steps: PathwayStep[];
     }
   | {

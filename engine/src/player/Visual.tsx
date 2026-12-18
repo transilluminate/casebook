@@ -93,7 +93,8 @@ const sideOf = (p: Pathway) => new Set(p.nodes.filter((n) => n.side).map((n) => 
 export function layoutPathway(p: Pathway): { boxes: Map<string, Box>; width: number; height: number; left: number } {
   const side = sideOf(p);
   const incoming = new Map<string, string[]>();
-  for (const e of p.edges) if (!side.has(e.from)) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
+  // Rows follow what leads to what; brakes (-|) and side arrows don't set a row.
+  for (const e of p.edges) if (!side.has(e.from) && !e.inhibits) incoming.set(e.to, [...(incoming.get(e.to) ?? []), e.from]);
   const depth = new Map<string, number>();
   const depthOf = (id: string, seen = new Set<string>()): number => {
     if (depth.has(id)) return depth.get(id)!;
@@ -139,9 +140,9 @@ export function measureSpan(boxes: Map<string, Box>, nodes: string[], visible: S
 
 /** Visible nodes that can't be reached from a visible root without crossing a blocked arrow. */
 export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>): Set<string> {
-  // A side node acts on the chain; it doesn't feed it, so it never keeps a node going.
+  // A side node, or a brake (-|), acts on the chain; it doesn't feed it, so it never keeps a node going.
   const side = sideOf(p);
-  const edges = p.edges.filter((e) => !side.has(e.from));
+  const edges = p.edges.filter((e) => !side.has(e.from) && !e.inhibits);
   const hasIn = new Set(edges.filter((e) => visible.has(e.from)).map((e) => e.to));
   const reached = new Set([...visible].filter((n) => !hasIn.has(n)));
   let grew = true;
@@ -163,11 +164,28 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
   const compared = new Set(step.blocks.filter((b) => b.compare).map((b) => b.drug));
   const [off, setOff] = useState<Set<string>>(() => new Set(step.blocks.filter((b) => b.compare || b.toggle).map((b) => b.drug)));
   const arrow = useId();
+  const bar = useId();
+  const barOn = useId();
   const { boxes, width, height } = layoutPathway(pathway);
   const side = sideOf(pathway);
   const visible = new Set(step.visible);
   const active = step.blocks.filter((b) => !off.has(b.drug));
-  const blocked = new Set(active.map((b) => `${b.from}->${b.to}`));
+  // A boosted brake holds its target back: everything that leads on from it fades, as if blocked.
+  const boosts = active.filter((b) => b.boost);
+  const boosted = new Set(boosts.map((b) => `${b.from}-|${b.to}`));
+  const blocked = new Set([
+    ...active.filter((b) => !b.boost).map((b) => `${b.from}->${b.to}`),
+    ...pathway.edges
+      .filter((e) => !e.inhibits && !side.has(e.from) && boosts.some((b) => b.to === e.from))
+      .map((e) => `${e.from}->${e.to}`),
+  ]);
+  /** A side node whose every arrow is a brake, none boosted: the body's own, always there, just slow. */
+  const resting = new Set(
+    [...side].filter((n) => {
+      const out = pathway.edges.filter((e) => e.from === n);
+      return out.every((e) => e.inhibits) && !out.some((e) => boosted.has(`${e.from}-|${e.to}`));
+    }),
+  );
   const faded = reduced(pathway, visible, blocked);
   const label = new Map(pathway.nodes.map((n) => [n.id, n.label]));
   const edges = pathway.edges.filter((e) => visible.has(e.from) && visible.has(e.to));
@@ -179,6 +197,31 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" class="pathway__head" />
           </marker>
+          {/* A brake's head: the flat bar pharmacology uses for "inhibits". */}
+          <marker
+            id={bar}
+            viewBox="0 0 4 16"
+            refX="3"
+            refY="8"
+            markerWidth="4"
+            markerHeight="16"
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M2 0 V16" class="pathway__bar-head" />
+          </marker>
+          <marker
+            id={barOn}
+            viewBox="0 0 4 16"
+            refX="3"
+            refY="8"
+            markerWidth="4"
+            markerHeight="16"
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M2 0 V16" class="pathway__bar-head pathway__bar-head--on" />
+          </marker>
         </defs>
         {edges.map((e) => {
           const a = boxes.get(e.from)!;
@@ -187,15 +230,22 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           const mid = (y1 + y2) / 2;
           const isBlocked = blocked.has(`${e.from}->${e.to}`);
           const isNew = step.added.includes(e.to) || step.added.includes(e.from);
-          const cls = ['pathway__edge', isBlocked || faded.has(e.from) ? 'pathway__edge--off' : '', isNew ? 'vis-in' : '']
+          const isBoosted = e.inhibits && boosted.has(`${e.from}-|${e.to}`);
+          const cls = [
+            'pathway__edge',
+            isBlocked || faded.has(e.from) ? 'pathway__edge--off' : '',
+            e.inhibits ? (isBoosted ? 'pathway__edge--brake pathway__edge--boosted' : 'pathway__edge--brake') : '',
+            isNew ? 'vis-in' : '',
+          ]
             .filter(Boolean)
             .join(' ');
+          const head = `url(#${e.inhibits ? (isBoosted ? barOn : bar) : arrow})`;
           if (side.has(e.from)) {
             // From the side: straight across, from the helper's left edge to its neighbour's right.
             const [sx, tx, y] = [a.x - BOX_W / 2, b.x + BOX_W / 2 + 2, a.y + a.h / 2];
             return (
               <g key={`${e.from}-${e.to}`} class={cls}>
-                <path d={`M${sx} ${y} H${tx}`} marker-end={`url(#${arrow})`} />
+                <path d={`M${sx} ${y} H${tx}`} marker-end={head} />
                 {e.label && (
                   <text x={(sx + tx) / 2} y={y - 8} text-anchor="middle" class="pathway__edge-label">
                     {e.label}
@@ -206,7 +256,7 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           }
           return (
             <g key={`${e.from}-${e.to}`} class={cls}>
-              <path d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`} marker-end={`url(#${arrow})`} />
+              <path d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`} marker-end={head} />
               {e.label && (
                 <text x={(x1 + x2) / 2 + 8} y={mid + 4} class="pathway__edge-label">
                   {e.label}
@@ -222,6 +272,7 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
             const cls = [
               'pathway__node',
               faded.has(n.id) ? 'pathway__node--faded' : '',
+              resting.has(n.id) ? 'pathway__node--resting' : '',
               step.focus.includes(n.id) ? 'pathway__node--focus' : '',
               step.added.includes(n.id) ? 'vis-in' : '',
             ]
@@ -258,6 +309,23 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           const a = boxes.get(blk.from);
           const b = boxes.get(blk.to);
           if (!a || !b || !visible.has(blk.from) || !visible.has(blk.to)) return null;
+          if (blk.boost) {
+            // A boost: "+ drug" on the brake it turns up, below a side arrow or beside a downward one.
+            const [x, y] = side.has(blk.from)
+              ? [(a.x - BOX_W / 2 + b.x + BOX_W / 2) / 2, a.y + a.h / 2 + 22]
+              : [(a.x + b.x) / 2 + 20, (a.y + a.h + b.y) / 2 + 5];
+            return (
+              <text
+                key={`${blk.drug}-${blk.from}`}
+                x={x}
+                y={y}
+                text-anchor={side.has(blk.from) ? 'middle' : 'start'}
+                class="pathway__boost vis-in"
+              >
+                + {blk.drug}
+              </text>
+            );
+          }
           if (side.has(blk.from)) {
             // Across a side arrow: the bar stands upright, the name below it.
             const [x, y] = [(a.x - BOX_W / 2 + b.x + BOX_W / 2) / 2, a.y + a.h / 2];
@@ -284,12 +352,20 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
       <p class="visually-hidden">
         {edges
           .map((e) =>
-            side.has(e.from)
-              ? `${label.get(e.from)} ${e.label ?? 'acts on'} ${label.get(e.to)}, from beside it. `
-              : `${label.get(e.from)} leads to ${label.get(e.to)}. `,
+            e.inhibits
+              ? `${label.get(e.from)} ${e.label ?? 'holds back'} ${label.get(e.to)}${boosted.has(`${e.from}-|${e.to}`) ? '' : ', slowly, at rest'}. `
+              : side.has(e.from)
+                ? `${label.get(e.from)} ${e.label ?? 'acts on'} ${label.get(e.to)}, from beside it. `
+                : `${label.get(e.from)} leads to ${label.get(e.to)}. `,
           )
           .join('')}
-        {active.map((b) => `${b.drug} blocks ${label.get(b.from)} to ${label.get(b.to)}. `).join('')}
+        {active
+          .map((b) =>
+            b.boost
+              ? `${b.drug} boosts ${label.get(b.from)}, which holds back ${label.get(b.to)}. `
+              : `${b.drug} blocks ${label.get(b.from)} to ${label.get(b.to)}. `,
+          )
+          .join('')}
         {step.measures.map((m) => `${m.label} measures: ${m.nodes.map((n) => label.get(n)).join(', ')}. `).join('')}
         {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
       </p>

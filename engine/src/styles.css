@@ -761,6 +761,32 @@ span.player__brand {
 .pathway__edge--off path {
   stroke-dasharray: 4 3;
 }
+/* A brake (-|): a flat head. At rest, faint, as the body's own brake is: there, but slow. Boosted, it stands out. */
+.pathway__bar-head {
+  stroke: var(--ink-muted);
+  stroke-width: 3;
+}
+.pathway__edge--brake path {
+  stroke-dasharray: 5 4;
+  opacity: 0.6;
+}
+.pathway__edge--boosted path {
+  stroke: var(--accent-line);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.pathway__bar-head--on {
+  stroke: var(--accent-line);
+}
+.pathway__node--resting {
+  opacity: 0.6;
+}
+.pathway__boost {
+  fill: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
 .pathway__edge-label {
   fill: var(--ink-muted);
   font-size: 12px;

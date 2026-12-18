@@ -4,7 +4,7 @@
  */
 import type { BalanceStep, PathwayStep, Visual } from '../../engine/src/manifest.ts';
 import { CURVE_PARAMS, POSITIVE } from '../../engine/src/player/curve.ts';
-import { EDGE, type VisualYaml } from './schemas.ts';
+import { ARROW, EDGE, type VisualYaml } from './schemas.ts';
 
 export interface VisualProblem {
   message: string;
@@ -12,6 +12,12 @@ export interface VisualProblem {
   /** Text to find the line by, e.g. the edge or node id. */
   near?: string;
 }
+
+/** A pathway's arrow, which may be a brake (-|). */
+const parseArrow = (s: string) => {
+  const m = ARROW.exec(s)!;
+  return { from: m[1]!, to: m[3]!, label: m[4] ?? null, inhibits: m[2] === '-|' };
+};
 
 const parseEdge = (s: string) => {
   const m = EDGE.exec(s)!;
@@ -45,8 +51,8 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
       });
     }
   };
-  const edges = raw.edges.map(parseEdge);
-  const edgeKey = (e: { from: string; to: string }) => `${e.from}->${e.to}`;
+  const edges = raw.edges.map(parseArrow);
+  const edgeKey = (e: { from: string; to: string; inhibits: boolean }) => `${e.from}${e.inhibits ? '-|' : '->'}${e.to}`;
   const edgeKeys = new Set(edges.map(edgeKey));
   for (const e of edges) {
     known(e.from, `the arrow "${e.from} -> ${e.to}"`);
@@ -71,7 +77,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
       });
     }
   }
-  if (hasCycle(edges)) {
+  if (hasCycle(edges.filter((e) => !e.inhibits))) {
     problems.push({
       message: 'the arrows go round in a loop',
       fix: 'pathways run one way for now: remove the arrow that leads back',
@@ -104,15 +110,21 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     ];
     const blocks = entries.flatMap(({ drug, which, compare, toggle }) =>
       (Array.isArray(which) ? which : [which]).map((w) => {
-        const e = parseEdge(w);
-        if (!edgeKeys.has(edgeKey(e))) {
+        const e = parseArrow(w);
+        if (!edgeKeys.has(edgeKey(e)) && edgeKeys.has(edgeKey({ ...e, inhibits: !e.inhibits }))) {
+          problems.push({
+            message: `step "${id}": ${drug} names "${e.from} ${e.inhibits ? '-|' : '->'} ${e.to}", but that arrow is written ${e.inhibits ? '->' : '-|'} under edges:`,
+            fix: `write it as under edges:, "${e.from} ${e.inhibits ? '->' : '-|'} ${e.to}"`,
+            near: drug,
+          });
+        } else if (!edgeKeys.has(edgeKey(e))) {
           problems.push({
             message: `step "${id}": ${drug} blocks "${e.from} -> ${e.to}", which is not one of the arrows`,
             fix: `block an arrow listed under edges:, written the same way`,
             near: drug,
           });
         }
-        return { drug, from: e.from, to: e.to, compare, toggle };
+        return { drug, from: e.from, to: e.to, compare, toggle, boost: e.inhibits };
       }),
     );
     const measures = Object.entries(s.measure ?? {}).map(([label, nodes]) => {

@@ -422,17 +422,25 @@ export const reportSchema = z.discriminatedUnion('kind', [
 ]);
 export type ReportYaml = z.infer<typeof reportSchema>;
 
-/** `from -> to`, or `from -> to: label`. */
+/** A loop's link: `from -> to`. */
 export const EDGE = /^\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*->\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*(?::\s*(.+?))?\s*$/;
-const edgeText = z.string().regex(EDGE, 'write an arrow as "from -> to" or "from -> to: label", using node ids');
 /** YAML reads `- a -> b: label` as a one-key map, so accept that too. */
-const edge = z.preprocess((v) => {
+const oneKeyMap = (v: unknown) => {
   if (v && typeof v === 'object' && !Array.isArray(v)) {
     const entries = Object.entries(v);
     if (entries.length === 1) return `${entries[0]![0]}: ${String(entries[0]![1])}`;
   }
   return v;
-}, edgeText);
+};
+/**
+ * A pathway's arrow: `from -> to` (leads to), or `from -| to` (holds it back: a brake, drawn with a flat head),
+ * either with an optional `: label`.
+ */
+export const ARROW = /^\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*(->|-\|)\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*(?::\s*(.+?))?\s*$/;
+const arrow = z.preprocess(
+  oneKeyMap,
+  z.string().regex(ARROW, 'write an arrow as "from -> to" (leads to) or "from -| to" (holds it back), optionally ": label"'),
+);
 
 const axis = z.strictObject({
   label: z.string().min(1),
@@ -454,7 +462,7 @@ export const visualSchema = z.discriminatedUnion('kind', [
     title: z.string().min(1),
     /** Node id → the words in its box. Keep them short. */
     nodes: z.record(id, z.string().min(1)),
-    edges: z.array(edge).min(1),
+    edges: z.array(arrow).min(1),
     /**
      * Nodes that sit beside the one they act on, not above it: a helper or a brake, e.g. antithrombin beside factor
      * Xa. Each has one arrow, out to its neighbour, drawn from the side. It acts on the chain; it doesn't feed it.
@@ -468,14 +476,14 @@ export const visualSchema = z.discriminatedUnion('kind', [
         /** Nodes to add at this step. The first step shows every node if it lists none. Later steps keep what came before. */
         show: z.array(id).optional(),
         /** Drug name → the arrow(s) it blocks, e.g. Warfarin: "vit-k -> factors". Only for this step. */
-        block: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
+        block: z.record(z.string().min(1), z.union([arrow, z.array(arrow).min(1)])).optional(),
         /** As block:, but each starts off: a comparison the learner turns on, e.g. Warfarin beside Apixaban. */
-        compare: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
+        compare: z.record(z.string().min(1), z.union([arrow, z.array(arrow).min(1)])).optional(),
         /**
          * As compare:, but labelled plainly ("-gatran: off", not "Compare -gatran: off"), for "turn each one on to
          * see where it works". The buttons go in the order written: write them down the chain, top to bottom.
          */
-        toggle: z.record(z.string().min(1), z.union([edge, z.array(edge).min(1)])).optional(),
+        toggle: z.record(z.string().min(1), z.union([arrow, z.array(arrow).min(1)])).optional(),
         /** Nodes to draw attention to at this step. */
         focus: z.array(id).optional(),
         /**
