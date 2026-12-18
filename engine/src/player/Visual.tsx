@@ -372,9 +372,6 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
         {step.measures.map((m) => `${m.label} measures: ${m.nodes.map((n) => label.get(n)).join(', ')}. `).join('')}
         {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
       </p>
-      <figcaption class="visual__caption">
-        <Rich text={step.caption} />
-      </figcaption>
       {drugs.length > 0 && step.toggles === 'one' && (
         <p
           class="visual__controls"
@@ -426,6 +423,10 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           ))}
         </p>
       )}
+      {/* The caption after the buttons, so they sit right under the diagram they change. */}
+      <figcaption class="visual__caption">
+        <Rich text={step.caption} />
+      </figcaption>
     </>
   );
 }
@@ -945,9 +946,6 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
           );
         })}
       </svg>
-      <figcaption class="visual__caption">
-        <Rich text={step.caption} />
-      </figcaption>
       {t && step.push && (
         <p class="visual__verdict" aria-live="polite">
           {verdict(loop, step.push, t)}
@@ -981,6 +979,9 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
           ))}
         </p>
       )}
+      <figcaption class="visual__caption">
+        <Rich text={step.caption} />
+      </figcaption>
     </>
   );
 }

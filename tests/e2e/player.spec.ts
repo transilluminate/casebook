@@ -610,6 +610,35 @@ test('a pathway step can show one drug at a time, as a radio group the arrow key
   await expect(figure.locator('.pathway__block')).toHaveText('Scale');
 });
 
+test('a tall diagram scales down to fit the screen, its buttons right under it, and holds its size when they are pressed', async ({
+  page,
+}) => {
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    const scaled = file.visuals.brew.steps.find((s: { id: string }) => s.id === 'scaled');
+    scaled.toggles = 'one';
+    scaled.blocks = [
+      { drug: 'Scale', from: 'heater', to: 'hot', compare: false, toggle: false },
+      { drug: 'Wear', from: 'pump', to: 'coffee', compare: false, toggle: true },
+    ];
+    await route.fulfill({ json: file });
+  });
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await open(page);
+  await page.keyboard.press('1'); // press the button: the brew pathway, scaled
+  const figure = passage(page, 2).getByRole('figure');
+  const svg = figure.locator('svg');
+  await figure.evaluate((f) => f.scrollIntoView({ block: 'start' }));
+  const before = (await svg.boundingBox())!;
+  expect(before.height).toBeLessThan(377); // the brew pathway's own height, scaled down
+  const buttons = (await figure.getByRole('radiogroup').boundingBox())!;
+  expect(buttons.y + buttons.height).toBeLessThanOrEqual(560);
+  expect(buttons.y).toBeLessThan((await figure.locator('figcaption').boundingBox())!.y); // buttons before the caption
+
+  await figure.getByRole('radio', { name: 'Wear' }).click();
+  expect((await svg.boundingBox())!.height).toBe(before.height);
+});
+
 test('a brake sits faint at rest; a drug that boosts it holds its target back, and everything after fades', async ({ page }) => {
   await page.route('**/cases/coffee-machine.json', async (route) => {
     const file = await (await route.fetch()).json();

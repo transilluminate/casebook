@@ -659,6 +659,8 @@ span.player__brand {
 
 /* Visual building blocks: same shapes, same colours, same motion every time, so they become familiar. */
 .visual {
+  /* Room kept on screen beside a diagram: the top bar, its title, a caption of a few lines, and its buttons. */
+  --visual-room: 15rem;
   flex-basis: 100%;
   min-width: 0;
   margin: var(--space-2) 0 var(--space-3);
@@ -677,6 +679,10 @@ span.player__brand {
   display: block;
   width: 100%;
   height: auto;
+  /* The whole diagram on screen at once, with room for its caption and buttons: a tall one scales down to fit.
+     Small viewport units (svh) don't change as a phone's browser bars come and go, so nothing jumps. */
+  max-height: max(16rem, calc(100vh - var(--visual-room)));
+  max-height: max(16rem, calc(100svh - var(--visual-room)));
   margin: 0 auto;
   overflow: visible;
 }
