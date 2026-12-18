@@ -11,6 +11,16 @@ Static, embeddable in Canvas, no accounts or tracking.
 
 ### Set up once
 
+The easy way, with an AI assistant doing the typing:
+
+1. Install [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex/). Either needs an account, usually a paid plan.
+2. Open it in an empty folder, such as one called `Casebook` in your Documents.
+3. Say: **"Set me up with https://github.com/transilluminate/casebook please."**
+
+It installs what is missing, asking you first, then opens every case on your computer, drafts included.
+
+Or by hand:
+
 1. Install [Git](https://git-scm.com/downloads) and [Node](https://nodejs.org/) (the version in `.node-version`).
 2. Turn on pnpm, which comes with Node: `corepack enable`.
 3. Get the code and check it works:
@@ -66,6 +76,7 @@ Code: MIT ([LICENSE](LICENSE)). Content: CC BY 4.0 ([content/LICENSE.md](content
 ## For agents
 
 Read [CLAUDE.md](CLAUDE.md) first (Codex and others: [AGENTS.md](AGENTS.md) points there). It says where things live and the rules.
+Asked to set someone up with this repo: they may not be technical, so explain each step plainly and ask before installing anything. Do "Set up once" above: Git, Node (the version in `.node-version`), `corepack enable`, clone, `pnpm install`, `pnpm check`. Then run `pnpm dev --drafts`, open the address it prints, and point them to "Build a topic".
 A topic follows [docs/new-topic/README.md](docs/new-topic/README.md): start with `pnpm topic <name>`, which prints the stage to do next. Log problems with the tools in [docs/FRICTION.md](docs/FRICTION.md).
 
 | Command                       | What it does                                                                                                                |
