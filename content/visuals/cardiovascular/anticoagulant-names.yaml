@@ -1,5 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# The clotting chain with antithrombin beside it, to show where each family of anticoagulant works.
+# The clotting chain with antithrombin beside it, to show where each family of anticoagulant works (and where heparin works, against the INR).
 # Kept apart from coag-cascade: the side box widens the picture, which would shrink every cascade step on a phone.
 kind: pathway
 title: Where each family of anticoagulant works
@@ -34,3 +34,15 @@ steps:
       "-parin": antithrombin -| xa
       "-gatran": thrombin -> clot
     focus: [xa]
+  heparin:
+    caption: |
+      Heparin needs a helper. It switches on **antithrombin**, the body's own brake, which then mops up factor Xa. It works within hours.
+      - The INR was made for warfarin, further up, so it doesn't reliably measure heparin.
+      - Switch to warfarin to see the difference.
+    toggles: one
+    block:
+      Heparin: antithrombin -| xa
+    toggle:
+      Warfarin: vit-k -> liver
+    focus: [antithrombin, xa]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
