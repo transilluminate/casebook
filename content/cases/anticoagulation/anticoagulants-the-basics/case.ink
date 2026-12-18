@@ -51,47 +51,11 @@ The **INR** is a blood test for how quickly blood clots. # visual: coag-cascade 
 They differ in how fast they work, too.
 \- **Warfarin** takes days. The clotting factors already in the blood last for days, and they have to run down first. # ref: bsh-warfarin-2011
 \- **Apixaban**, **rivaroxaban** and the **heparins** work within hours. # ref: smpc-apixaban # ref: smpc-enoxaparin
-* [Check yourself] -> q_aspirin
+* [Check yourself] -> check
 
-=== q_aspirin ===
-_Check yourself, 1 of 4._ Aspirin works on which half of a clot?
-* [The platelet plug]
-    The platelet plug. Aspirin stops platelets sticking together. That's why it adds to an anticoagulant's bleeding risk: together, both halves are weaker.
-* [The fibrin mesh]
-    The platelet plug, in fact. The fibrin mesh is where the anticoagulants work. Aspirin stops platelets sticking together, so with an anticoagulant, both halves are weaker.
-* [Both]
-    Just the platelet plug. Aspirin stops platelets sticking together. The fibrin mesh is where the anticoagulants work.
-- * [Next] -> q_enoxaparin
-
-=== q_enoxaparin ===
-_Check yourself, 2 of 4._ Enoxaparin: which family?
-* [A heparin]
-    A heparin. It ends in **-parin**, so it's an injection. The "xa" in the middle is a trap: the ending is what counts.
-* [Blocks Xa directly, like apixaban]
-    A heparin, in fact. It has "xa" in the middle, but it ends in **-parin**, and the ending is what counts. It's an injection.
-* [No family]
-    A heparin. It ends in **-parin**, so it's an injection. Warfarin is the one with no family ending.
-- * [Next] -> q_inr
-
-=== q_inr ===
-_Check yourself, 3 of 4._ Which of these does the INR measure?
-* [Warfarin]
-    Warfarin. The INR was made for it, and it measures the part of the chain warfarin slows. It can't reliably tell you what apixaban or enoxaparin is doing.
-* [Apixaban]
-    Warfarin, in fact. The INR measures the part of the chain warfarin slows. Apixaban works further down, so a normal INR on apixaban tells you nothing either way.
-* [Enoxaparin]
-    Warfarin, in fact. The INR measures the part of the chain warfarin slows. Heparins work through a different step, so the INR doesn't reliably measure them.
-- * [Next] -> q_timing
-
-=== q_timing ===
-_Check yourself, 4 of 4._ Mrs Ali took her first warfarin last night. Is she protected from clots yet?
-* [Not yet: it takes days]
-    Not yet. The factors already in her blood last for days. Her team will have a plan for the gap, and the first case is about exactly that.
-* [Yes: it works within hours]
-    Not yet, in fact. Apixaban works within hours, but warfarin takes days: the factors already in her blood have to run down first. The first case is about that gap.
-* [Only once her INR is normal]
-    Not yet, and a normal INR is the wrong target. On warfarin, the aim is an INR above normal, usually 2 to 3, and that takes days. The first case is about that gap.
-- * [Next] -> done
+=== check ===
+Four questions to check yourself, then on to the cases. # quiz: check
+* [On to the summary] -> done
 
 === done ===
 Three things to carry into the cases. # ref: bnf-interactions-warfarin
