@@ -22,8 +22,12 @@ She taps the diagram pinned above the desk. # visual: coag-cascade start
 “Everyone who rings this line is on something that slows this chain down. Usually because blood is sitting still, or clotting too easily: a fibrillating heart, a leg that hasn't moved since the operation, the weeks after a birth.” # why: virchow
 The chain ends in a clot. That is the bit you want less of. # visual: coag-cascade chain
 # speaker: kemi
-“You'll hear the same few names all afternoon. The endings give most of them away.”
-The endings, and where each kind works: # visual: coag-cascade names
+“You'll hear the same few names all afternoon. Listen to the endings.”
+Warfarin is the odd one out. It works furthest up the chain, on vitamin K.
+Names ending in -xaban block factor Xa directly: apixaban, edoxaban, rivaroxaban.
+Names ending in -parin are heparins, given by injection. They need a helper: they switch on antithrombin, the body's own brake, which mops up Xa. Enoxaparin, dalteparin, tinzaparin.
+Names ending in -gatran block thrombin, the last step: dabigatran.
+She points to each one on the chart. # visual: coag-cascade names
 # speaker: kemi
 “Mind enoxaparin. It's got 'xa' in the middle, but it ends in -parin: it's a heparin, and it's an injection.” # pearl: read-the-ending
 She goes. The phone rings almost at once.
