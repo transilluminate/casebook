@@ -9,10 +9,15 @@ interface Props {
   title: string;
   /** `drawer` slides in from the side, for the case notes on narrow screens. */
   variant?: 'centre' | 'drawer';
+  /**
+   * The width in px the content would like, e.g. a wide map. The dialog grows to fit it where the screen has room,
+   * and never shrinks below its usual width. Fixed for the content, so it doesn't change size while open.
+   */
+  fit?: number;
   children: ComponentChildren;
 }
 
-export function Dialog({ open, onClose, title, variant = 'centre', children }: Props) {
+export function Dialog({ open, onClose, title, variant = 'centre', fit, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const heading = useId();
@@ -33,6 +38,11 @@ export function Dialog({ open, onClose, title, variant = 'centre', children }: P
       ref={ref}
       class={`dialog dialog--${variant}`}
       aria-labelledby={heading}
+      style={
+        fit
+          ? { width: `min(max(40rem, calc(${Math.ceil(fit)}px + 2 * var(--space-4) + 2px)), calc(100% - 2 * var(--space-4)))` }
+          : undefined
+      }
       onClose={() => {
         onClose();
         opener.current?.focus();

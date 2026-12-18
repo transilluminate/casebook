@@ -476,6 +476,33 @@ test('the debrief lines up what the learner did with each medicine against an ex
   await expect(page.locator('.now').getByText('The same as an expert for 6 of 6.')).toBeVisible();
 });
 
+test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
+  // The demo's map with six more scenes off the start: wider than the usual dialog.
+  await page.route('**/cases/coffee-machine.json', async (route) => {
+    const file = await (await route.fetch()).json();
+    for (let i = 1; i <= 6; i++) {
+      file.map.nodes.push({ id: `extra-${i}`, label: `Extra ${i}`, outcomes: [] });
+      file.map.edges.push([file.map.start, `extra-${i}`]);
+    }
+    await route.fulfill({ json: file });
+  });
+  const sideways = async () => {
+    await page.keyboard.press('m');
+    const map = page.getByRole('dialog', { name: 'Map', exact: true });
+    await expect(map).toBeVisible();
+    const scroll = map.locator('.map__scroll');
+    const over = await scroll.evaluate((el) => el.scrollWidth - el.clientWidth);
+    await page.keyboard.press('Escape');
+    return over;
+  };
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await open(page);
+  expect(await sideways()).toBe(0);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page);
+  expect(await sideways()).toBeGreaterThan(0); // a phone can't fit it: it scrolls, and the list says the same
+});
+
 test('searching for the medicine: matches as you type, and no path for one the case does not cover', async ({ page }) => {
   // The demo's pad, made searchable, with a stand-in list of medicines: no real case needs to be published for this.
   await page.route('**/cases/coffee-machine.json', async (route) => {

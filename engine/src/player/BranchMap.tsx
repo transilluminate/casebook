@@ -64,6 +64,9 @@ interface Props {
   endings: Set<Outcome>;
 }
 
+/** How wide the whole map is drawn, explored or not: the dialog makes room for it where it can. */
+export const mapWidth = (map: StoryMap) => layout(map).width;
+
 export function BranchMap({ map, explored, endings }: Props) {
   const { placed, width, height } = layout(map);
   const visited = map.nodes.filter((n) => explored.has(n.id));

@@ -13,7 +13,7 @@ import { BASE, framed, getJson } from '../route.ts';
 import { updateSettings, useSettings } from '../settings.ts';
 import { load, loadList, save } from '../storage.ts';
 import { TIERS, type Outcome, type Tier } from '../tags.ts';
-import { BranchMap } from './BranchMap.tsx';
+import { BranchMap, mapWidth } from './BranchMap.tsx';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
 import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type MedicineMode, type RewindMode } from './game.ts';
@@ -563,7 +563,7 @@ function CasePlayer({
       <Dialog open={panel === 'notes' && !wide} onClose={() => setPanel(null)} title="Case notes" variant="drawer">
         {railView}
       </Dialog>
-      <Dialog open={panel === 'map'} onClose={() => setPanel(null)} title="Map">
+      <Dialog open={panel === 'map'} onClose={() => setPanel(null)} title="Map" fit={mapWidth(file.map)}>
         <BranchMap map={file.map} explored={g.explored} endings={g.endings} />
       </Dialog>
       {pathway && (
