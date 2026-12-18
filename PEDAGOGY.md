@@ -6,13 +6,36 @@ The test for any feature: **if it maps to no idea about how people learn, cut it
 
 ## In one line
 
-Safe, repeatable, consequence-driven practice at the right level, which a lecture alone cannot give a mixed group of prescribers.
+Safe, repeatable, consequence-driven practice, alone and at each learner's own pace, for a mixed group of prescribers. It adds to the classroom; it doesn't replace it.
 
-## The gap it fills
+## What the evidence asks for
 
-Prescribing students come from many professions and backgrounds, and their pharmacology and pathophysiology vary widely. Competency frameworks say what a prescriber must do ([RPS, 2021](https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework)), not which mechanisms they need to understand to do it safely. Lectures cover what a prescriber _knows_. Casebook targets the next two levels of Miller's pyramid (1990): _knows how_ and _shows how_, before anyone tries it on a patient.
+Prescribing students come from many professions and backgrounds, and their pharmacology and pathophysiology vary widely. Competency frameworks say what a prescriber must do ([RPS, 2021](https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework)), not which mechanisms they need to understand to do it safely.
+
+Usmaan Omer's work on prescribing education maps the problem:
+
+- **What a model prescriber is.** An analysis of 13 prescribing guidelines, across professions, found four core qualities: knowledgeable, safe, a good communicator, and contemporary (Omer et al., 2020).
+- **What has been tried.** A rapid review of 22 prescribing education interventions found that the WHO Guide to Good Prescribing still leads curriculum design, and that case scenarios and small-group teaching work. But innovation was low: most interventions were paper cases and lectures, and only two of the 22 involved non-medical prescribing programmes. It ends by asking prescribing curricula to "explore areas where students can commit errors in a safe environment and learn from these" (Omer et al., 2021, p. 286).
+- **How non-medical prescribers are taught.** Interviews with 16 UK programme leads and 18 graduates found that lectures have traditionally been the main way prescribing knowledge is taught, and graduates wanted that teaching reformed (Omer, 2022, p. 206). The recommendations include more simulation, which "can be low-fidelity" (p. 208), and say programmes "should consider developing a learning tool which heavily features elements of gamification", one that lets learners "fail in a safe environment and learn from their mistakes" (p. 221).
+
+## Where it fits in our teaching
+
+Our independent prescribing module was rebuilt on that evidence. The WHO six-step approach is its backbone. Low-fidelity simulation runs through it, with tabletop exercises and prescriptions written on paper. Applied pharmacology sessions with a GP work through discussion and real cases. The classroom already works at the top of Miller's pyramid (1990): _knows how_ and _shows how_.
+
+Casebook adds what a classroom can't. Each learner makes the decision alone, lives with the consequence, and goes back to try another route, as often as they like, between sessions and after the course. It follows the same six steps, so the language carries over.
 
 It is deliberately low-fidelity: text, simple diagrams and a paper-like prescription pad, not a virtual ward. Transfer depends on whether a task makes people do the thinking that matters, much more than on how real it looks (Norman, Dore and Grierson, 2012). It shares most of the features a systematic review found in simulation that works: feedback, repetition, a range of difficulty, clinical variation, a safe setting, and clear outcomes (Issenberg et al., 2005).
+
+## The four qualities of a model prescriber
+
+How a case practises each of Omer's four qualities:
+
+| Quality             | In a case                                                                                                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Knowledgeable       | Foundation cases build the mechanism with diagrams. "Why?" asides explain it on request. Debriefs give the clinical reason behind every answer.                                                                                  |
+| Safe                | Calculations with the classic traps (eGFR for CrCl, the wrong weight), a prescription pad to fill in and sign, what to monitor, and harm that arrives later.                                                                     |
+| A good communicator | Choosing what to explain and how to safety-net, then seeing an expert's choices beside your own. Referral to a colleague is always on offer.                                                                                     |
+| Contemporary        | Look it up before deciding: decisions point to the current BNF or guideline page. Every published case is reviewed by a clinician and re-reviewed on a schedule; one that's overdue comes off the site until it's checked again. |
 
 ## What each feature is for
 
@@ -89,6 +112,9 @@ Not built. Each would need to earn its place:
 - Mayer RE (2009) _Multimedia learning_, 2nd edn. Cambridge University Press.
 - Miller GE (1990) The assessment of clinical skills/competence/performance. _Academic Medicine_ 65: S63–S67. [doi:10.1097/00001888-199009000-00045](https://doi.org/10.1097/00001888-199009000-00045)
 - Norman G, Dore K, Grierson L (2012) The minimal relationship between simulation fidelity and transfer of learning. _Medical Education_ 46: 636–647. [doi:10.1111/j.1365-2923.2012.04243.x](https://doi.org/10.1111/j.1365-2923.2012.04243.x)
+- Omer U, Veysey M, Crampton P, Finn G (2020) What makes a model prescriber? A documentary analysis. _Medical Teacher_, published online. [doi:10.1080/0142159X.2020.1839031](https://doi.org/10.1080/0142159X.2020.1839031)
+- Omer U, Danopoulos E, Veysey M, Crampton P, Finn G (2021) A rapid review of prescribing education interventions. _Medical Science Educator_ 31: 273–289. [doi:10.1007/s40670-020-01131-8](https://doi.org/10.1007/s40670-020-01131-8)
+- Omer UN (2022) _Appraising the curricula of UK non-medical prescribing programmes and its role in producing high-level independent prescribers_. PhD thesis, Hull York Medical School, University of York.
 - Paivio A (1971) _Imagery and verbal processes_. Holt, Rinehart and Winston.
 - Richland LE, Kornell N, Kao LS (2009) The pretesting effect: do unsuccessful retrieval attempts enhance learning? _Journal of Experimental Psychology: Applied_ 15: 243–257. [doi:10.1037/a0016496](https://doi.org/10.1037/a0016496)
 - Roediger HL, Karpicke JD (2006) Test-enhanced learning: taking memory tests improves long-term retention. _Psychological Science_ 17: 249–255. [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
