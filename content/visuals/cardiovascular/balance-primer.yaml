@@ -1,0 +1,19 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The primer's balance: a clot risk, the anticoagulant against it, and a medicine that tips it. Weights teach; they aren't a risk score.
+kind: balance
+title: Clotting against bleeding
+left: Clotting
+right: Bleeding
+tips: [Clots, Balanced, Bleeds]
+weights:
+  risk: { label: Clot risk (AF), side: left, weight: 2 }
+  anticoagulant: { label: Anticoagulant, side: right, weight: 2 }
+  extra: { label: Interacting medicine, side: right }
+steps:
+  risk:
+    caption: A heart in AF doesn't empty properly, so blood sits still and can clot. Left alone, the beam tips towards a clot.
+    add: [risk]
+  treated:
+    caption: An anticoagulant pulls the other way. Level is the aim. Now add a medicine that boosts the anticoagulant, and watch where the beam goes.
+    add: [anticoagulant]
+    offer: [extra]
