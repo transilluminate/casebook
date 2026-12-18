@@ -5,7 +5,7 @@ refs: [nice-ng158]
 
 <!-- UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use. -->
 
-Three things make a clot more likely. Doctors call them Virchow's triad.
+Three things make a clot more likely, known together as Virchow's triad.
 
 - **Blood sitting still:** a fibrillating heart that doesn't empty properly, or a leg that hasn't moved since an operation.
 - **Damage to the vessel wall:** surgery, injury, a line or a catheter.
