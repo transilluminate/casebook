@@ -53,3 +53,12 @@ steps:
     caption: The INR measures how quickly blood clots using the factors the liver makes. It was built for warfarin, which cuts exactly those. It does not reliably show what a DOAC or heparin is doing, so a normal INR on apixaban means nothing either way.
     focus: [factors]
     measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
+  reverse-warfarin:
+    caption: |
+      Two ways to undo warfarin, at two speeds:
+      - **Vitamin K** gets the liver making working clotting factors again. The INR falls within 6 to 8 hours.
+      - **Clotting-factor concentrate** replaces the factors directly, within minutes. For major bleeding only.
+    block:
+      Warfarin: vit-k -> liver
+    focus: [vit-k, factors]
+    measure: { "INR (made for warfarin)": [vit-k, liver, factors] }
