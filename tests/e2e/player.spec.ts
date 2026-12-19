@@ -134,9 +134,17 @@ test('a pathway’s takeaways: in its list of cases, and after the ending of its
   await open(page);
   await page.getByRole('button', { name: 'Case 1 of 2' }).click();
   const list = page.getByRole('dialog', { name: 'Hello, Casebook' });
+  // Folded to one row, so whatever follows the takeaways stays in view; they open beneath it, and nothing above moves.
   await expect(list.getByRole('heading', { name: 'Key takeaways' })).toBeVisible();
+  await expect(list.locator('.takeaways__text').first()).toBeHidden();
+  await expect(list.getByRole('link', { name: /Print a summary/ })).toBeVisible();
+  const tab = list.getByRole('button', { name: 'The 2 to remember' });
+  const before = await tab.boundingBox();
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-expanded', 'true');
   await expect(list.locator('.takeaways__text')).toHaveText(takeaways.map((t) => t.text));
   await expect(list.getByRole('link', { name: /The machine’s manual/ })).toHaveAttribute('href', 'https://example.org/');
+  expect((await tab.boundingBox())?.y).toBeCloseTo(before!.y, 0);
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
 

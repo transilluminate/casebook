@@ -2440,6 +2440,17 @@ a.button {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Hung from a fixed point near the top, not centred: a sheet opening inside it grows down, and nothing above moves. */
+.dialog--centre {
+  margin: var(--space-7) auto auto;
+  max-height: calc(100% - var(--space-7) - var(--space-4));
+}
+@media (max-height: 40rem) {
+  .dialog--centre {
+    margin-top: var(--space-4);
+    max-height: calc(100% - 2 * var(--space-4));
+  }
+}
 .dialog--centre .dialog__body {
   padding: var(--space-4);
 }
@@ -2617,6 +2628,18 @@ a.button {
 .takeaways__text {
   display: block;
   font-weight: 600;
+}
+/* In the list of cases: a heading, one tab that opens the takeaways beneath it, and the printable summary. */
+.takeaways--folded {
+  margin-top: 0;
+}
+.takeaways__row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.takeaways--folded .takeaways__print {
+  margin-top: var(--space-3);
 }
 .takeaways__refs {
   display: flex;

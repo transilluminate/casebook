@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } fro
 import { DMD_CREDIT, Footer } from '../Footer.tsx';
 import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest, type Takeaway } from '../manifest.ts';
 import { Logo } from '../Logo.tsx';
-import { Takeaways } from './Takeaways.tsx';
+import { FoldedTakeaways, Takeaways } from './Takeaways.tsx';
 import { BASE, framed, getJson } from '../route.ts';
 import { updateSettings, useSettings } from '../settings.ts';
 import { load, loadList, save } from '../storage.ts';
@@ -732,7 +732,7 @@ function CaseList({ pathway }: { pathway: InPathway }) {
         device, and the endings you reached.
       </p>
       <ol class="case-list">{main.map((c, i) => item(c, i))}</ol>
-      <Takeaways items={pathway.takeaways} summary={pathway.summary} />
+      <FoldedTakeaways items={pathway.takeaways} summary={pathway.summary} />
       {stretch.length > 0 && (
         <>
           <h3 class="case-list__further">Going further</h3>
