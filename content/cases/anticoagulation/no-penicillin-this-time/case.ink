@@ -149,5 +149,7 @@ Which way he could tip: # visual: balance-no-penicillin doxycycline
     The best answer: check his INR in 3 to 5 days, and tell the clinic.
 }
 An infection, eating less and the antibiotic can all push the INR up. Someone needs to be looking, and the clinic adjusts the dose. # ref: bsh-warfarin-2011 # pearl: tell-the-clinic
+How to take doxycycline: the BNF says only that counselling is advised. The SmPC on the emc says what: plenty of water, sitting or standing, not just before bed, and indigestion remedies or iron kept apart. # ref: bnf-doxycycline # ref: smpc-doxycycline
+When the BNF is brief, the SmPC often has the detail, doses included. # pearl: the-smpc-has-the-detail
 His medicines as you left them, beside an expert's. # compare
 -> END
