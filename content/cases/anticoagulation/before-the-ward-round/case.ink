@@ -164,4 +164,9 @@ The doxazosin: the BNF cautions postural hypotension, and her grey-outs began wh
 The zopiclone: STOPP flags Z-drugs in older people, for daytime sedation and unsteadiness. # ref: bnf-zopiclone
 And it isn't only STOPP. NICE's falls guideline says to review sleeping tablets and other medicines that act on the mind, talk through the falls risk with her, and plan to stop them where that is right. After years on it, reduce it gradually. # ref: nice-ng249 # pearl: falls-are-a-medicines-question
 Her medicines as you left them, beside an expert's. # compare
+One more message, from Kemi at the anticoagulation clinic.
+# speaker: kemi
+“Mrs Lowe's off our warfarin list and onto a DOAC, and the falls clinic says she's steady on her feet.{ask_clinic: Whoever spotted that clinic record did her a favour.}”
+# speaker: kemi
+“From a heparin overlap to a ward round. Same rule as day one, though: look it up every time.”
 -> END
