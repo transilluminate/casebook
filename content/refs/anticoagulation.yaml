@@ -21,10 +21,6 @@ cks-anticoagulation-oral:
   title: "NICE CKS: Anticoagulation - oral"
   url: https://cks.nice.org.uk/topics/anticoagulation-oral/
   last_checked: 2026-12-18
-rcog-gtg37a:
-  title: "RCOG Green-top Guideline 37a: Reducing the risk of venous thromboembolism during pregnancy and the puerperium"
-  url: https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/reducing-the-risk-of-thrombosis-and-embolism-during-pregnancy-and-the-puerperium-green-top-guideline-no-37a/
-  last_checked: null
 nice-ng59:
   title: "NICE NG59: Low back pain and sciatica in over 16s: assessment and management"
   url: https://www.nice.org.uk/guidance/ng59
@@ -45,10 +41,6 @@ smpc-enoxaparin:
   title: "Clexane (enoxaparin): Summary of Product Characteristics (emc)"
   url: https://www.medicines.org.uk/emc/product/4499/smpc
   last_checked: 2026-12-18
-bsh-hit-2023:
-  title: "British Society for Haematology: Guideline on the diagnosis and management of heparin-induced thrombocytopenia (2023)"
-  url: https://doi.org/10.1111/bjh.19180
-  last_checked: null
 cks-palliative-constipation:
   title: "NICE CKS: Palliative care - constipation"
   url: https://cks.nice.org.uk/topics/palliative-care-constipation/
