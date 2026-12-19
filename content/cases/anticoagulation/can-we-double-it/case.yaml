@@ -7,7 +7,7 @@ status: review
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [LO2, LO5]
+outcomes: [T1, T6]
 competencies: [RPS-2.4, RPS-4.1, RPS-10.4]
 refs: [bsh-warfarin-2011, nice-ng158, cks-anticoagulation-oral]
 est_minutes: 4

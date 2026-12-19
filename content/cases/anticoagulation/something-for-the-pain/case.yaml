@@ -7,7 +7,7 @@ status: review
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [LO2, LO4, LO8]
+outcomes: [T3, T4, T8]
 competencies: [RPS-2.5, RPS-4.1, RPS-4.9]
 refs: [bnf-co-codamol, bnf-interactions-apixaban, nice-ng59, smpc-apixaban, nice-ng232, cks-palliative-constipation]
 est_minutes: 10

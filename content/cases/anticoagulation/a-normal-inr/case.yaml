@@ -7,7 +7,7 @@ status: review
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [LO2, LO5]
+outcomes: [T2]
 competencies: [RPS-1.10, RPS-6.2, RPS-10.4]
 refs: [smpc-apixaban, cks-anticoagulation-oral]
 est_minutes: 4

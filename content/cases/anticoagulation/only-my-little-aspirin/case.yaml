@@ -7,7 +7,7 @@ status: review
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [LO2, LO4]
+outcomes: [T3, T4, T7]
 competencies: [RPS-1.6, RPS-2.2, RPS-2.3, RPS-3.3]
 refs: [cks-anticoagulation-oral, nice-ng196, bnf-interactions-apixaban]
 est_minutes: 6
