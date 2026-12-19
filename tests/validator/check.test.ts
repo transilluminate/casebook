@@ -81,10 +81,15 @@ describe('pnpm check', () => {
   });
 
   it('warns about an unchecked reference only once a published case cites it', () => {
+    // A ref of its own, so a real one being checked doesn't break this.
     const s = sandbox();
+    s.write(
+      'content/refs/sandbox.yaml',
+      'never-checked:\n  title: Never checked\n  url: https://example.org\n  last_checked: null\n',
+    );
     expect(s.check().warnings).toEqual([]);
-    s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [rps-prescribing-framework]');
-    expect(s.check().warnings).toMatchObject([{ code: 'ref-unchecked', file: 'content/refs/general.yaml' }]);
+    s.edit(`${DEMO}/case.yaml`, 'refs: []', 'refs: [never-checked]');
+    expect(s.check().warnings).toMatchObject([{ code: 'ref-unchecked', file: 'content/refs/sandbox.yaml' }]);
   });
 
   it('rejects a report tag whose file does not exist', () => {
