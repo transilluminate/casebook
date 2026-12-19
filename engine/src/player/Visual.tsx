@@ -57,6 +57,8 @@ const COL = 176;
 const LINE = 17;
 const PAD = 10;
 const GAP = 46;
+/** The straight run at the end of a slanted arrow: the head's length and a little shared line before it. */
+const STEM = 20;
 const WRAP = 18;
 /** Room on the left for a test's bracket and label, kept at every step if any step has one, so nothing moves. */
 const MEASURE_W = 116;
@@ -223,7 +225,9 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           const a = boxes.get(e.from)!;
           const b = boxes.get(e.to)!;
           const [x1, y1, x2, y2] = [a.x, a.y + a.h, b.x, b.y - 2];
-          const mid = (y1 + y2) / 2;
+          // A slanted arrow ends in a short straight run, so arrows that meet merge into one line before the head.
+          const bend = x1 === x2 ? y2 : y2 - STEM;
+          const mid = (y1 + bend) / 2;
           const isBlocked = blocked.has(`${e.from}->${e.to}`);
           const isNew = step.added.includes(e.to) || step.added.includes(e.from);
           const isBoosted = e.inhibits && boosted.has(`${e.from}-|${e.to}`);
@@ -252,7 +256,10 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           }
           return (
             <g key={`${e.from}-${e.to}`} class={cls}>
-              <path d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`} marker-end={head} />
+              <path
+                d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${bend}${bend === y2 ? '' : ` V${y2}`}`}
+                marker-end={head}
+              />
               {e.label && (
                 <text x={(x1 + x2) / 2 + 8} y={mid + 4} class="pathway__edge-label">
                   {e.label}
