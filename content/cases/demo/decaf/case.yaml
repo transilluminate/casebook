@@ -7,7 +7,7 @@ status: draft            # draft | review | published
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: []
+outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1

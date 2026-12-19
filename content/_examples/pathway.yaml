@@ -13,3 +13,15 @@ takeaways:               # the unit's rules to remember, one line each (5–7): 
                          # in the list of cases, and on the printable summary (/v1/<course>/<topic>/summary/)
   - text: Check what the patient takes already before you add anything.
     refs: [rps-prescribing-framework]   # optional, ids from content/refs/
+outcomes:                # for authors and reviewers, never shown to learners: what a learner can do after the
+                         # topic, 4–8, each starting with a verb you could assess (identify, interpret, calculate,
+                         # select, explain, counsel, weigh up). Each case cites the ones it serves in its case.yaml.
+  - id: T1
+    text: Explain how ramipril lowers blood pressure, and why it can cause a dry cough.
+    serves: [LO2]        # the course's outcome codes, neutral in public files (LO2, not a module code)
+  - id: T2
+    text: Identify a medicine's class from the stem of its name.
+    serves: [LO2]
+  - id: T3
+    text: Select a safer painkiller for someone on an ACE inhibitor, and explain why.
+    serves: [LO3]

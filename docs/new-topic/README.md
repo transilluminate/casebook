@@ -65,7 +65,8 @@ Course plans change, so **ask the clinical lead these questions every time**, ev
 
 ### 2. Outcomes and errors ✋
 
-- Write 4–8 topic outcomes, mapped to the course's outcome codes. Use **neutral codes** in public files (`LO2`, not a module code).
+- Write 4–8 topic outcomes in the pathway yaml, under `outcomes:` (copy `content/_examples/pathway.yaml`). Learners never see them; authors and reviewers do. Start each with a verb you could assess in a case or an exam: identify, interpret, calculate, select, explain, counsel, weigh up. Not understand, know, or be aware of, which name nothing anyone could see. Map each to the course's outcome codes under `serves:`, as **neutral codes** in public files (`LO2`, not a module code). The wording of your own topic outcomes can be public; the course's outcome wording can't.
+- Each case cites the outcomes it serves in its case.yaml (`outcomes: [T2, T4]`). `pnpm check` then says if an outcome has no case, or a case serves no outcome. `pnpm topic` lists each outcome with the cases that serve it.
 - List the **real-world errors** the topic should target. Use safety alerts, litigation and adverse-event data, guideline "do not" recommendations, and audits. Each case is built around one or two of them. This is what makes a case worth playing: a gotcha learners remember, plus the habit of looking it up again.
 
 ### 3. Path and storyboards ✋
@@ -129,7 +130,9 @@ The clinical lead works through the claims list. Then ask: **"Ready to answer th
 - If a source blocked you, say so in the question. The clinical lead can often paste the passage in their answer.
 - Write each answer into the claims list with the date, apply it, and say what you changed.
 
-Answers that set a general rule ("show both and point to local policy") go into this guide, so the next topic starts with them. Before real learners, colleagues play it. For colleagues without git, the clinical lead can set the cases and their pathway to `status: review`: CI then deploys the pathway, bannered "Unreviewed: not for teaching use yet" and left off the home page, so only its link reaches it. Record each peer reviewer under `peer_review:` (initials or a role, never a name: the repo is public). Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
+Answers that set a general rule ("show both and point to local policy") go into this guide, so the next topic starts with them.
+
+**Check the outcomes against the cases**, especially if the topic has grown since stage 2. Run `pnpm topic <name>` and read each outcome beside the cases that serve it. Does it still say what those cases teach? Does a case teach something no outcome names? Reword, add or drop outcomes, and show the clinical lead the changes. Before real learners, colleagues play it. For colleagues without git, the clinical lead can set the cases and their pathway to `status: review`: CI then deploys the pathway, bannered "Unreviewed: not for teaching use yet" and left off the home page, so only its link reaches it. Record each peer reviewer under `peer_review:` (initials or a role, never a name: the repo is public). Use [feedback-survey.md](templates/feedback-survey.md) for a short, anonymous form about friction. Only the clinical lead marks anything `published`.
 
 **Publishing** is the clinical lead's step, never an agent's on its own. For each case, `case.yaml` gets `status: published`, `reviewer:` and `reviewed_on:`; then the pathway gets `status: published` too. You can prepare this as a PR for them to tick. CI deploys published, in-date cases in published pathways (and review pathways by link, bannered), so publishing is when the topic appears on the live site's home page.
 

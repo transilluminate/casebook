@@ -4,3 +4,6 @@ summary: A two-minute, non-clinical demo that proves the player, the build and t
 status: published
 cases:
   - coffee-machine
+outcomes:
+  - id: T1
+    text: Report a fault through the proper channel, rather than fix it yourself.

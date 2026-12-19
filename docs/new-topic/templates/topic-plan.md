@@ -19,9 +19,11 @@ If this plan mentions anything internal (module documents, outcome wording, staf
 
 ## 2. Topic outcomes ✋
 
-| # | By the end, the learner can… | Course outcome (neutral code) |
+The outcomes themselves go in the pathway yaml, under `outcomes:` (see content/_examples/pathway.yaml), where `pnpm check` keeps them in step with the cases. Note here only what stays private: the course's own outcome wording behind each neutral code, and why each outcome was chosen.
+
+| Neutral code | The course's wording (private) | Why these outcomes |
 | --- | --- | --- |
-| T1 | | |
+| LO2 | | |
 
 ## 3. Errors to target ✋
 

@@ -262,7 +262,10 @@ export const caseSchema = z
     reviewer: z.string().min(1).nullable(),
     reviewed_on: isoDate.nullable(),
     review_interval_months: z.int().min(1).max(36).default(12),
-    /** Module learning outcomes, e.g. LO3. Free text: module codes change when courses are renamed. */
+    /**
+     * The topic outcomes this case serves, by id from its pathway's `outcomes:` (T1, T3). A pathway with none yet may
+     * still list module codes here (LO3); once it has topic outcomes, the module codes go on those, under `serves:`.
+     */
     outcomes: z.array(z.string()).default([]),
     /** RPS competency framework ids: a competency, RPS-7, or one of its numbered statements, RPS-7.2. */
     competencies: z.array(z.string()).default([]),
@@ -334,6 +337,20 @@ export const pathwaySchema = z.strictObject({
    * case, in the list of cases, and on the pathway's printable summary (/v1/<course>/<topic>/summary/).
    */
   takeaways: z.array(z.strictObject({ text: z.string().min(1), refs: z.array(id).default([]) })).default([]),
+  /**
+   * What a learner should be able to do after the topic, 4–8 of them, for authors and reviewers: never shown to
+   * learners. Each case cites the ones it serves in its case.yaml `outcomes:`, and the check keeps the two in step.
+   * `serves:` names the course's outcome codes, neutral in public files (LO2, not a module code).
+   */
+  outcomes: z
+    .array(
+      z.strictObject({
+        id: z.string().regex(/^[A-Z][A-Za-z0-9]*$/, 'a short id, e.g. T1'),
+        text: z.string().min(1),
+        serves: z.array(z.string().min(1)).default([]),
+      }),
+    )
+    .default([]),
 });
 export type PathwayYaml = z.infer<typeof pathwaySchema>;
 

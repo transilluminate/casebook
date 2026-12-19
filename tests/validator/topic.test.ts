@@ -37,6 +37,15 @@ describe('pnpm topic', () => {
     expect(out).toContain('── Stage 4. Build');
   });
 
+  it('lists each topic outcome with the cases that serve it, or asks for outcomes if there are none', () => {
+    const s = sandbox();
+    expect(report(s.root, 'demo')).toContain(
+      '    T1  Report a fault through the proper channel, rather than fix it yourself.\n        coffee-machine',
+    );
+    s.edit('pathways/demo/hello.yaml', /\noutcomes:[\s\S]*$/, '\n');
+    expect(report(s.root, 'demo')).toContain('Topic outcomes: none yet. Add 4–8 to pathways/demo/hello.yaml');
+  });
+
   it('sends clean drafts on to the claims list, then review, then says when it is published', () => {
     const s = sandbox();
     s.write('pathways/demo/try.yaml', 'title: Try\nsummary: To try.\nstatus: draft\ncases:\n  - decaf\n');

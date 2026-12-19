@@ -7,7 +7,7 @@ status: draft            # draft (local) | review (deployed for peer review) | p
 reviewer: null           # GitHub handle of the clinical reviewer, once reviewed
 reviewed_on: null        # YYYY-MM-DD
 review_interval_months: 12
-outcomes: [LO3]          # module learning outcomes this case serves
+outcomes: [T3]           # the topic outcomes it serves, by id from its pathway's outcomes:
 competencies: [RPS-9]    # RPS-1 to RPS-10, or a numbered statement (RPS-9.2), named on the pathway's printable summary
 refs: [rps-prescribing-framework]   # ids from content/refs/
 est_minutes: 5

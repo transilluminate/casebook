@@ -103,6 +103,24 @@ function uncheckedRefs(content: Content, cases: LoadedCase[]): { cited: number; 
   return { cited: cited.size, unchecked };
 }
 
+/** A pathway's topic outcomes, each with the cases that serve it: for an author or reviewer to see the coverage. */
+function outcomesOf(content: Content, p: LoadedPathway): string[] {
+  const outcomes = p.meta?.outcomes ?? [];
+  if (!outcomes.length)
+    return [
+      `  Topic outcomes: none yet. Add 4–8 to ${p.file} (stage 2; see content/_examples/pathway.yaml), and cite their ids in each case.yaml outcomes:, so pnpm check can keep cases and outcomes in step.`,
+    ];
+  const cases = (p.meta?.cases ?? []).map((id) => content.cases.find((c) => c.id === id && !c.isExample));
+  return [
+    '  Topic outcomes (for authors and reviewers; learners never see them), and the cases that serve each:',
+    ...outcomes.map((o) => {
+      const by = cases.filter((c) => c?.meta?.outcomes.includes(o.id)).map((c) => c!.id);
+      return `    ${o.id}  ${o.text}${o.serves.length ? ` [${o.serves.join(', ')}]` : ''}\n        ${by.length ? by.join(', ') : 'NO CASE YET'}`;
+    }),
+    '  When the topic grows, check these still say what the cases teach.',
+  ];
+}
+
 export function topicReport(content: Content, problems: Problem[], name: string, guide: string): string {
   const t = topicOf(content, problems, name);
   const out: string[] = [`Topic: ${name}`, ''];
@@ -116,6 +134,7 @@ export function topicReport(content: Content, problems: Problem[], name: string,
     const peers = p.meta?.peer_review ?? [];
     if (status !== 'draft')
       out.push(`  Peer reviews recorded: ${peers.length ? peers.map((r) => `${r.by} (${r.on})`).join(', ') : 'none yet'}`);
+    out.push(...outcomesOf(content, p));
     out.push('');
   }
 
