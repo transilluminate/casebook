@@ -75,6 +75,9 @@ Her medicines. # medicines
     And her clinic record.
     -> clinic ->
 }
+// To recheck at each review: the 2024 ESC AF guideline (doi:10.1093/eurheartj/ehae176) drops female sex from the
+// score (CHA₂DS₂-VA); NICE NG196 still uses CHA₂DS₂-VASc. If NICE follows, Mrs Lowe scores 3, not 4: update here,
+// the chadsvasc pick in case.yaml, and the debrief.
 Dr Mensah likes the scores worked out before she arrives. NICE uses CHA₂DS₂-VASc for stroke risk, and ORBIT for bleeding risk. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 What you know: she's 86, a woman, and on two tablets for her blood pressure. Her notes mention no heart failure, diabetes, stroke or vascular disease.
 Her stroke risk first. # pick: chadsvasc
