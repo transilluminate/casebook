@@ -264,7 +264,7 @@ export const caseSchema = z
     review_interval_months: z.int().min(1).max(36).default(12),
     /** Module learning outcomes, e.g. LO3. Free text: module codes change when courses are renamed. */
     outcomes: z.array(z.string()).default([]),
-    /** RPS competency framework ids, e.g. RPS-1. */
+    /** RPS competency framework ids: a competency, RPS-7, or one of its numbered statements, RPS-7.2. */
     competencies: z.array(z.string()).default([]),
     /** Ids from content/refs/. */
     refs: z.array(id).default([]),

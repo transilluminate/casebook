@@ -38,7 +38,7 @@ import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription } from './prescriptions.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
-import { COMPETENCIES } from './competencies.ts';
+import { COMPETENCIES, parseCompetency, STATEMENTS } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
 import type { Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 
@@ -525,7 +525,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const quizRefs = Object.values(meta?.quizzes ?? {}).flatMap((q) => q.questions.flatMap((x) => x.refs));
     quizRefs.forEach((r) => checkRef(r, yamlFile));
     for (const code of meta?.competencies ?? []) {
-      if (COMPETENCIES[code]) continue;
+      if (parseCompetency(code)) continue;
       problems.warn({
         code: 'unknown-competency',
         file: yamlFile,
@@ -533,9 +533,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           read(yamlFile)
             .split('\n')
             .findIndex((l) => /^competencies:/.test(l)) + 1 || undefined,
-        message: `"${code}" is not one of the RPS framework's ten competencies, so the pathway summary can't name it`,
-        fix: `use RPS-1 to RPS-10: ${Object.entries(COMPETENCIES)
-          .map(([k, v]) => `${k} ${v}`)
+        message: `"${code}" is not one of the RPS framework's competencies or statements, so the pathway summary can't name it`,
+        fix: `use a competency, RPS-1 to RPS-10, or one of its numbered statements, e.g. RPS-7.2: ${Object.entries(COMPETENCIES)
+          .map(([k, v]) => `${k} ${v} (${k.replace('RPS-', '')}.1 to ${k.replace('RPS-', '')}.${STATEMENTS[k]})`)
           .join('; ')}`,
         example: EXAMPLES.case,
       });

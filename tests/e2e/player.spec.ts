@@ -310,7 +310,15 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
         takeaways: [
           { text: 'Read the sign first.', refs: [{ title: 'The machine’s manual', url: 'https://example.org/manual' }] },
         ],
-        competencies: [{ code: 'RPS-10', name: 'Prescribe as part of a team', cases: ['The coffee machine'] }],
+        competencies: [
+          {
+            code: 'RPS-7',
+            name: 'Prescribe safely',
+            cases: [],
+            statements: [{ code: '7.2', cases: ['The coffee machine'] }],
+          },
+          { code: 'RPS-10', name: 'Prescribe as part of a team', cases: ['The coffee machine'], statements: [] },
+        ],
       },
     });
   });
@@ -326,9 +334,13 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   await expect(page.getByRole('region', { name: 'Key takeaways' })).toContainText(
     'Read the sign first.The machine’s manual: https://example.org/manual',
   );
-  await expect(page.getByRole('region', { name: 'Competencies practised' })).toContainText(
-    '10. Prescribe as part of a teamIn: The coffee machine',
-  );
+  const competencies = page.getByRole('region', { name: 'Competencies practised' });
+  await expect(competencies).toContainText('7. Prescribe safelyStatement 7.2In: The coffee machine');
+  await expect(competencies).toContainText('10. Prescribe as part of a teamIn: The coffee machine');
+  // The way to print comes at the end, after the reflection, where the learner finishes.
+  const reflection = await page.getByRole('region', { name: 'My reflection' }).boundingBox();
+  const printButton = await page.getByRole('button', { name: 'Print, or save as a PDF' }).boundingBox();
+  expect(printButton!.y).toBeGreaterThan(reflection!.y + reflection!.height);
   await page.getByRole('textbox', { name: 'Name' }).fill('A. Learner');
   const answer = page.getByRole('textbox', { name: 'What did I learn, or relearn?' });
   await answer.fill('Whose job it is.');

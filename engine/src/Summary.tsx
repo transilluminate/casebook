@@ -1,6 +1,6 @@
 /**
  * A pathway's summary, to print or save as a PDF for a portfolio: its takeaways with their references written out (so
- * they survive on paper), the RPS competencies its cases practise, and a few lines of the learner's own reflection.
+ * they survive on paper), the RPS competencies and statements its cases practise, and a few lines of the learner's own reflection.
  * Nothing is tracked, stored or sent: what the learner types lives in the page until they print it or close it.
  */
 import { Printer } from 'lucide-preact';
@@ -17,6 +17,9 @@ const PROMPTS = [
   'What will I do differently when I prescribe?',
   'What will I look up next time, and where?',
 ];
+
+/** The framework's page, where each statement (7.2) is written out. The RPS published it; it is now the RCPharm. */
+const FRAMEWORK_URL = 'https://www.rcpharm.org/professional-standards/a-competency-framework-for-all-prescribers/';
 
 const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -63,15 +66,6 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
             <h1>{manifest.title}: summary</h1>
             <p class="lede">{manifest.summary}</p>
             <Who />
-            <div class="summary__actions">
-              <button type="button" class="button" onClick={() => print()}>
-                <Printer size={16} aria-hidden="true" />
-                Print, or save as a PDF
-              </button>
-              <a class="button button--quiet" href={`${BASE}${path}`}>
-                Back to the cases
-              </a>
-            </div>
 
             {takeaways.length > 0 && (
               <section aria-labelledby="summary-takeaways">
@@ -101,7 +95,8 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
               <section aria-labelledby="summary-competencies">
                 <h2 id="summary-competencies">Competencies practised</h2>
                 <p class="summary__note">
-                  From the Royal Pharmaceutical Society&rsquo;s Competency Framework for All Prescribers.
+                  From the Competency Framework for All Prescribers (Royal Pharmaceutical Society, 2021; now the Royal College of
+                  Pharmacy), which sets out each numbered statement: <a href={FRAMEWORK_URL}>{FRAMEWORK_URL}</a>
                 </p>
                 <ul class="summary__competencies">
                   {competencies.map((c) => (
@@ -109,7 +104,17 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                       <strong>
                         {c.code.replace('RPS-', '')}. {c.name}
                       </strong>
-                      <span class="summary__cases">In: {c.cases.join('; ')}</span>
+                      {c.cases.length > 0 && <span class="summary__cases">In: {c.cases.join('; ')}</span>}
+                      {c.statements.length > 0 && (
+                        <ul class="summary__statements">
+                          {c.statements.map((st) => (
+                            <li key={st.code}>
+                              <span class="summary__statement">Statement {st.code}</span>
+                              <span class="summary__cases">In: {st.cases.join('; ')}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -125,6 +130,17 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                 <Reflection key={prompt} prompt={prompt} />
               ))}
             </section>
+
+            {/* At the end, where the learner finishes writing: then print it, or save it. */}
+            <div class="summary__actions">
+              <button type="button" class="button" onClick={() => print()}>
+                <Printer size={16} aria-hidden="true" />
+                Print, or save as a PDF
+              </button>
+              <a class="button button--quiet" href={`${BASE}${path}`}>
+                Back to the cases
+              </a>
+            </div>
 
             <p class="summary__made">
               From Casebook ({`${location.origin}${BASE}${path}`}). An educational simulation, not clinical guidance: check the

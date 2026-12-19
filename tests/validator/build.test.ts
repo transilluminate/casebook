@@ -36,11 +36,19 @@ describe('build gate', () => {
 
   it('names the RPS competencies a pathway’s cases practise, in the framework’s order, with the cases that do', () => {
     const s = sandbox();
-    s.edit('content/cases/demo/coffee-machine/case.yaml', 'competencies: []', 'competencies: [RPS-10, RPS-7]');
+    s.edit('content/cases/demo/coffee-machine/case.yaml', 'competencies: []', 'competencies: [RPS-10, RPS-7.6, RPS-7.2]');
     const manifest = JSON.parse(build(s.root, '2027-01-01').files.get('v1/demo/hello/manifest.json')!);
     expect(manifest.competencies).toEqual([
-      { code: 'RPS-7', name: 'Prescribe safely', cases: ['The coffee machine'] },
-      { code: 'RPS-10', name: 'Prescribe as part of a team', cases: ['The coffee machine'] },
+      {
+        code: 'RPS-7',
+        name: 'Prescribe safely',
+        cases: [],
+        statements: [
+          { code: '7.2', cases: ['The coffee machine'] },
+          { code: '7.6', cases: ['The coffee machine'] },
+        ],
+      },
+      { code: 'RPS-10', name: 'Prescribe as part of a team', cases: ['The coffee machine'], statements: [] },
     ]);
   });
 

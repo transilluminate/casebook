@@ -3,7 +3,7 @@
  * Only published and review pathways are ever emitted, with the published, in-date cases they list; a review pathway
  * also emits its review cases (bannered in the player), and stays off the home page: colleagues get its link.
  */
-import { byNumber, COMPETENCIES } from './competencies.ts';
+import { byNumber, COMPETENCIES, parseCompetency } from './competencies.ts';
 import {
   casePath,
   pathwayPath,
@@ -40,13 +40,25 @@ export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
 /** A synthetic case in that pathway: every visual, at every step, to browse by eye. */
 export const GALLERY_ID = 'visual-gallery';
 
-/** The RPS competencies a pathway's cases practise, named, in the framework's order, with the cases that do. */
+/**
+ * The RPS competencies a pathway's cases practise, named, in the framework's order: the cases that cite each one whole,
+ * and the cases that cite each of its statements.
+ */
 function competenciesOf(cases: LoadedCase[]): PathwayManifest['competencies'] {
-  const codes = [...new Set(cases.flatMap((c) => c.meta?.competencies ?? []))].filter((k) => COMPETENCIES[k]).sort(byNumber);
-  return codes.map((code) => ({
+  const cited = cases.flatMap((c) =>
+    (c.meta?.competencies ?? []).flatMap((code) => {
+      const p = parseCompetency(code);
+      return p ? [{ ...p, title: c.meta!.title }] : [];
+    }),
+  );
+  const titles = (keep: (x: (typeof cited)[number]) => boolean) => [...new Set(cited.filter(keep).map((x) => x.title))];
+  return [...new Set(cited.map((x) => x.competency))].sort(byNumber).map((code) => ({
     code,
     name: COMPETENCIES[code]!,
-    cases: cases.filter((c) => c.meta?.competencies.includes(code)).map((c) => c.meta!.title),
+    cases: titles((x) => x.competency === code && !x.statement),
+    statements: [...new Set(cited.filter((x) => x.competency === code && x.statement).map((x) => x.statement!))]
+      .sort((a, b) => Number(a.split('.')[1]) - Number(b.split('.')[1]))
+      .map((statement) => ({ code: statement, cases: titles((x) => x.statement === statement) })),
   }));
 }
 

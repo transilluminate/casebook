@@ -542,10 +542,12 @@ describe('pnpm check', () => {
 
   it('warns on a competency code the RPS framework doesn’t have, since the summary can’t name it', () => {
     const s = sandbox();
-    s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-11]');
+    s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
     const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');
-    expect(w).toEqual([expect.objectContaining({ file: 'content/cases/demo/decaf/case.yaml', line: 11 })]);
-    expect(w[0]!.message).toContain('"RPS-11"');
+    // Competency 7 has six statements, 7.1 to 7.6.
+    expect(w.map((p) => p.message)).toEqual([expect.stringContaining('"RPS-11"'), expect.stringContaining('"RPS-7.7"')]);
+    expect(w[0]).toMatchObject({ file: 'content/cases/demo/decaf/case.yaml', line: 11 });
+    expect(w[0]!.fix).toContain('RPS-7 Prescribe safely (7.1 to 7.6)');
   });
 
   it('rejects a review pathway that lists a draft, since a review pathway deploys', () => {
