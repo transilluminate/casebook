@@ -8,7 +8,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO5]
-competencies: [RPS-2, RPS-4, RPS-6]
+competencies: [RPS-1.10, RPS-1.14, RPS-4.2]
 refs: [cks-anticoagulation-oral, bsh-warfarin-2011, nice-ng232, bnf-interactions-warfarin, bnf-phytomenadione]
 est_minutes: 8
 speakers:

@@ -8,7 +8,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO5]
-competencies: [RPS-1, RPS-2, RPS-6]
+competencies: [RPS-1.9, RPS-2.2, RPS-2.3, RPS-10.1]
 refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, nice-ng249, bnf-zopiclone, bnf-doxazosin]
 est_minutes: 10
 speakers:
