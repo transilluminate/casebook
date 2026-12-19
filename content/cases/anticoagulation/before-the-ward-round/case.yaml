@@ -14,6 +14,7 @@ est_minutes: 10
 speakers:
   patient: Mrs Lowe
   consultant: Dr Mensah, the consultant
+  kemi: Kemi, anticoagulation nurse specialist
 patient:
   name: Margaret Lowe
   age: 86
