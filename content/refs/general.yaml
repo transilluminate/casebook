@@ -2,8 +2,8 @@
 # Every reference, once, across all these files: cases, asides, pearls and pathways cite them by id. Link, never copy.
 # last_checked: when a person last opened the link and confirmed it still says what we cite it for.
 rps-prescribing-framework:
-  title: "Royal Pharmaceutical Society: A Competency Framework for All Prescribers"
-  url: https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework
+  title: "Royal College of Pharmacy (formerly the RPS): A Competency Framework for All Prescribers"
+  url: https://www.rcpharm.org/professional-standards/a-competency-framework-for-all-prescribers/
   last_checked: 2026-12-19
 mdcalc-crb65:
   title: "MDCalc: CRB-65 score for pneumonia severity"
