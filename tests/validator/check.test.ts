@@ -120,6 +120,19 @@ describe('pnpm check', () => {
       { file: 'content/_examples/pathway.yaml', message: expect.stringContaining('T2') },
     ]);
 
+    // An outcome whose verb the cases never have anyone do: calculate, with no calculator in any case that serves it.
+    const v = sandbox();
+    v.edit(
+      P,
+      'text: Report a fault through the proper channel, rather than fix it yourself.',
+      'text: Calculate the descaler dose.',
+    );
+    expect(v.check().warnings.filter((w) => w.code === 'outcome-not-practised')).toMatchObject([
+      { file: P, message: 'T1 says learners calculate, but none of the cases that serve it has them calculate' },
+    ]);
+    v.edit(P, 'text: Calculate the descaler dose.', 'text: Prescribe the descaler.'); // the demo has a pad: in line
+    expect(v.check().warnings.filter((w) => w.code === 'outcome-not-practised')).toEqual([]);
+
     // No outcomes yet: left alone (pnpm topic asks for them), and the cases may keep their module codes meanwhile.
     const u = sandbox();
     u.edit(P, /\noutcomes:[\s\S]*$/, '\n');

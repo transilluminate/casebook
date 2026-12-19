@@ -43,7 +43,7 @@ describe('pnpm topic', () => {
       '    T1  Report a fault through the proper channel, rather than fix it yourself.\n        coffee-machine',
     );
     s.edit('pathways/demo/hello.yaml', /\noutcomes:[\s\S]*$/, '\n');
-    expect(report(s.root, 'demo')).toContain('Topic outcomes: none yet. Add 4–8 to pathways/demo/hello.yaml');
+    expect(report(s.root, 'demo')).toContain('Topic outcomes: none yet, which is fine early on.');
   });
 
   it('sends clean drafts on to the claims list, then review, then says when it is published', () => {

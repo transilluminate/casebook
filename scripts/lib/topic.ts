@@ -108,7 +108,7 @@ function outcomesOf(content: Content, p: LoadedPathway): string[] {
   const outcomes = p.meta?.outcomes ?? [];
   if (!outcomes.length)
     return [
-      `  Topic outcomes: none yet. Add 4–8 to ${p.file} (stage 2; see content/_examples/pathway.yaml), and cite their ids in each case.yaml outcomes:, so pnpm check can keep cases and outcomes in step.`,
+      `  Topic outcomes: none yet, which is fine early on. What should learners be able to do by the end? Rough ones are enough: add them to ${p.file} (see content/_examples/pathway.yaml), cite their ids in each case.yaml outcomes:, and redraft them from the storyboards.`,
     ];
   const cases = (p.meta?.cases ?? []).map((id) => content.cases.find((c) => c.id === id && !c.isExample));
   return [

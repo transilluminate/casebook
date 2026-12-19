@@ -1488,6 +1488,15 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
 const VAGUE_VERBS = ['understand', 'know', 'be aware', 'appreciate', 'have knowledge', 'learn about', 'be familiar'];
 
 /**
+ * Verbs whose activity the engine can see in a case: an outcome starting with one, served by no case that has the
+ * learner do it, is out of line with its cases (constructive alignment). Other verbs are left to the reviewer.
+ */
+const VERB_ACTIVITY: { verb: RegExp; tag: RegExp; doing: string; building: string }[] = [
+  { verb: /^calculat/i, tag: /#\s*widget:/, doing: 'calculate', building: 'a calculator (# widget:)' },
+  { verb: /^prescrib/i, tag: /#\s*prescribe:/, doing: 'prescribe', building: 'a prescription pad (# prescribe:)' },
+];
+
+/**
  * A pathway's topic outcomes against its cases: each outcome served by a case, each case serving an outcome, and each
  * worded as something a learner does. A pathway without any yet is left alone (pnpm topic asks for them), and its
  * cases may keep module codes.
@@ -1527,7 +1536,7 @@ function checkTopicOutcomes(
         file,
         line: outcomeLine(o.id),
         message: `${o.id} starts with "${o.text.split(' ').slice(0, vague.split(' ').length).join(' ')}", which names nothing a learner does that anyone could see`,
-        fix: 'start with a verb you could assess in a case or an exam: identify, interpret, calculate, select, explain, counsel, weigh up',
+        fix: 'a nudge, not a rule: what would a learner do to show it? Try identify, interpret, calculate, select, explain, counsel or weigh up',
       });
     }
   }
@@ -1577,6 +1586,18 @@ function checkTopicOutcomes(
       });
     }
   });
+  for (const o of meta.outcomes) {
+    const served = servedBy.get(o.id)!;
+    const activity = VERB_ACTIVITY.find((a) => a.verb.test(o.text));
+    if (!activity || !served.length || served.some((i) => activity.tag.test(targets[i]!.inkSource))) continue;
+    problems.warn({
+      code: 'outcome-not-practised',
+      file,
+      line: outcomeLine(o.id),
+      message: `${o.id} says learners ${activity.doing}, but none of the cases that serve it has them ${activity.doing}`,
+      fix: `add ${activity.building} to a case that serves ${o.id}, or reword the outcome to say what the cases have learners do`,
+    });
+  }
   for (const [id, served] of servedBy) {
     if (!served.length) {
       problems.error({
