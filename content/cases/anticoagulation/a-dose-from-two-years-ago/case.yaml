@@ -8,7 +8,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [LO3, LO5]
-competencies: [RPS-1, RPS-6, RPS-7]
+competencies: [RPS-1.13, RPS-2.4, RPS-4.5, RPS-6.3]
 refs: [mhra-dsu-2019-renal, smpc-rivaroxaban, bnf-rivaroxaban, bnf-renal-impairment, mdcalc-crcl]
 est_minutes: 6
 speakers:
