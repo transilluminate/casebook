@@ -31,3 +31,28 @@ takeaways:
     refs: [mhra-dsu-2019-renal]
   - text: Don't stop an anticoagulant for a fall or a missed dose. Get advice first.
     refs: [nice-ng196, smpc-apixaban]
+outcomes:
+  - id: T1
+    text: Explain where warfarin, the DOACs and heparins act, and how quickly each starts and stops working.
+    serves: [LO2]
+  - id: T2
+    text: Interpret an INR result, and say which anticoagulant it monitors and what it can't tell you.
+    serves: [LO2, LO5]
+  - id: T3
+    text: Identify everything a patient takes, including medicines bought from a shop, before prescribing alongside an anticoagulant.
+    serves: [LO1, LO4]
+  - id: T4
+    text: "Check an interaction in the BNF, then select the safest plan: avoid, use an alternative, adjust and monitor, or seek advice."
+    serves: [LO2, LO4, LO6]
+  - id: T5
+    text: Calculate creatinine clearance, and use it to verify a DOAC dose at review.
+    serves: [LO3, LO5]
+  - id: T6
+    text: Respond to a missed dose, a switch or a fall by following the SmPC and seeking advice, rather than stopping or doubling.
+    serves: [LO5, LO7]
+  - id: T7
+    text: Weigh up stroke and bleeding risk with the patient to decide whether each blood-thinning medicine is worth taking.
+    serves: [LO4]
+  - id: T8
+    text: Counsel a patient on bleeding warning signs, painkillers bought from a shop, the alert card, and when to come back.
+    serves: [LO8]

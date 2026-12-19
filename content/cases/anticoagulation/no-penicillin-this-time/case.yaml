@@ -7,7 +7,7 @@ status: review
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [LO2, LO4, LO5]
+outcomes: [T4, T8]
 competencies: [RPS-2.5, RPS-2.7, RPS-4.14, RPS-5.4, RPS-6.2]
 refs: [bsh-warfarin-2011, bnf-interactions-warfarin, nice-ng250, cks-anticoagulation-oral, mdcalc-crb65, ansong-2025-doxycycline-warfarin, smpc-doxycycline, bnf-doxycycline]
 est_minutes: 10
