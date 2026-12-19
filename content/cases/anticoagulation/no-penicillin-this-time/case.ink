@@ -98,7 +98,9 @@ You prescribe doxycycline. # start: Doxycycline, 200 mg on the first day, then 1
 
 === safety ===
 # stage: Safety-netting
-One last thing. # pick: safety-net
+# speaker: patient
+“I know the drill from last winter: watch for bleeding, show the yellow book, paracetamol not ibuprofen. What's different this time?”
+This antibiotic is new to him. # pick: safety-net # ref: smpc-doxycycline # ref: bnf-doxycycline
 * [Let him go] -> outcome
 
 === refer ===

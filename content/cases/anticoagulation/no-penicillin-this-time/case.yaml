@@ -9,7 +9,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [LO2, LO4, LO5]
 competencies: [RPS-2, RPS-4, RPS-6]
-refs: [bsh-warfarin-2011, bnf-interactions-warfarin, nice-ng250, cks-anticoagulation-oral, mdcalc-crb65, ansong-2025-doxycycline-warfarin]
+refs: [bsh-warfarin-2011, bnf-interactions-warfarin, nice-ng250, cks-anticoagulation-oral, mdcalc-crb65, ansong-2025-doxycycline-warfarin, smpc-doxycycline, bnf-doxycycline]
 est_minutes: 10
 speakers:
   patient: Mr Adeyemi
@@ -38,29 +38,26 @@ plan:
 picks:
   safety-net:
     title: Safety-netting
-    ask: Before he goes, what do you make sure he knows?
+    ask: What's different this time? Tick what you'd tell him.
     options:
+      - text: Swallow each dose with a full glass of water, sitting or standing, and not just before bed
+        expert: essential
+        why: Doxycycline can stick in the gullet and cause ulcers, mostly in people who take it lying down or with too little to drink.
+      - text: Leave a few hours between the doxycycline and his warfarin
+        expert: unneeded
+        why: The interaction isn't in the gut. Doxycycline adds to warfarin's effect in the blood, so spacing them changes nothing. Only the INR check shows it.
+      - text: Keep indigestion remedies, and any iron or calcium tablets, a few hours apart from it
+        expert: essential
+        why: They bind doxycycline in the gut, so less of it is absorbed. Easy to buy at the shop without thinking.
+      - text: Skip his warfarin on the days he takes the antibiotic
+        expert: harmful
+        why: Missed doses leave him open to a clot. The INR check, and the clinic, decide any change.
       - text: Come back if he isn't improving within 3 days, or the same day if his breathing gets worse, he becomes confused, or he can't keep fluids down
         expert: essential
-        why: The signs that a chest infection is getting the upper hand.
-      - text: His cough may take a few weeks to clear, even once the fever has gone
+        why: The signs that a chest infection is getting the upper hand. It's this illness, not the warfarin, and he didn't mention it.
+      - text: Avoid milk and dairy while he takes it
+        expert: unneeded
+        why: That's the advice for older tetracyclines. Food and milk don't notably affect how much doxycycline is absorbed, and taking it with food or milk can help if it upsets his stomach.
+      - text: Avoid strong sun and sun lamps while he takes it
         expert: useful
-        why: NICE says the fever usually goes within a week, but the cough can take up to 6 weeks to settle. Knowing that saves a worried return.
-      - text: Watch for bleeding gums, nosebleeds, blood in his urine or black stools, or bruising he can't explain, and get help the same day
-        expert: essential
-        why: The signs his INR has climbed too high.
-      - text: Take his yellow book to every appointment, including the pharmacy
-        expert: useful
-        why: Anyone adding a medicine can see at a glance that he's on warfarin.
-      - text: Cut out green vegetables until the course is finished
-        expert: harmful
-        why: Changing his diet changes his INR. Less vitamin K pushes it up, on top of the antibiotic. Keep eating as usual.
-      - text: For a fever or aches, use paracetamol, not ibuprofen or aspirin
-        expert: useful
-        why: Both add to bleeding risk on warfarin. Paracetamol is the better choice, though taken regularly for days it can nudge the INR too.
-      - text: Take the antibiotic for the 5 days prescribed, then stop if he's better
-        expert: useful
-        why: NICE advises 5 days for a chest infection like his, then stopping if he's stable. Longer adds side effects and resistance, not benefit.
-      - text: Mention to the clinic if he goes off his food for more than a day or two
-        expert: useful
-        why: Eating less, especially fewer greens, means less vitamin K, which can push the INR up.
+        why: It can cause an exaggerated sunburn. The BNF advises avoiding both.
