@@ -131,7 +131,7 @@ picks:
       - text: Recheck her lying and standing blood pressure after the change
         expert: useful
         why: To see that it worked, and that her lying pressure stays reasonable.
-      - text: Stop the amlodipine as well
+      - text: Stop the amlodipine
         expert: unneeded
         why: Lying, her pressure is 142/80. One change at a time, then recheck.
       - text: Hold her anticoagulation until the falls clinic has seen her
