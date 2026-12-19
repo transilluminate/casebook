@@ -1,6 +1,6 @@
 /**
  * A pathway's summary, to print or save as a PDF for a portfolio: its takeaways with their references written out (so
- * they survive on paper), the RPS competencies and statements its cases practise, and a few lines of the learner's own reflection.
+ * they survive on paper), the RPS competencies its cases practise (and their statements), and a few lines of the learner's own reflection.
  * Nothing is tracked, stored or sent: what the learner types lives in the page until they print it or close it.
  */
 import { Printer } from 'lucide-preact';
@@ -96,7 +96,7 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                 <h2 id="summary-competencies">Competencies practised</h2>
                 <p class="summary__note">
                   From the Competency Framework for All Prescribers (Royal Pharmaceutical Society, 2021; now the Royal College of
-                  Pharmacy), which sets out each numbered statement: <a href={FRAMEWORK_URL}>{FRAMEWORK_URL}</a>
+                  Pharmacy): <a href={FRAMEWORK_URL}>{FRAMEWORK_URL}</a>
                 </p>
                 <ul class="summary__competencies">
                   {competencies.map((c) => (
@@ -104,17 +104,12 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                       <strong>
                         {c.code.replace('RPS-', '')}. {c.name}
                       </strong>
-                      {c.cases.length > 0 && <span class="summary__cases">In: {c.cases.join('; ')}</span>}
-                      {c.statements.length > 0 && (
-                        <ul class="summary__statements">
-                          {c.statements.map((st) => (
-                            <li key={st.code}>
-                              <span class="summary__statement">Statement {st.code}</span>
-                              <span class="summary__cases">In: {st.cases.join('; ')}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <span class="summary__cases">
+                        In:{' '}
+                        {c.cases
+                          .map((x) => (x.statements.length ? `${x.title} (RPS ${x.statements.join(', ')})` : x.title))
+                          .join('; ')}
+                      </span>
                     </li>
                   ))}
                 </ul>

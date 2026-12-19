@@ -41,24 +41,26 @@ export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
 export const GALLERY_ID = 'visual-gallery';
 
 /**
- * The RPS competencies a pathway's cases practise, named, in the framework's order: the cases that cite each one whole,
- * and the cases that cite each of its statements.
+ * The RPS competencies a pathway's cases practise, named, in the framework's order, each with the cases that cite it
+ * (in the pathway's order) and the statements each case cites. A case that cites the competency whole has none.
  */
 function competenciesOf(cases: LoadedCase[]): PathwayManifest['competencies'] {
-  const cited = cases.flatMap((c) =>
-    (c.meta?.competencies ?? []).flatMap((code) => {
-      const p = parseCompetency(code);
-      return p ? [{ ...p, title: c.meta!.title }] : [];
-    }),
-  );
-  const titles = (keep: (x: (typeof cited)[number]) => boolean) => [...new Set(cited.filter(keep).map((x) => x.title))];
-  return [...new Set(cited.map((x) => x.competency))].sort(byNumber).map((code) => ({
+  const cited = cases.map((c) => ({
+    title: c.meta?.title ?? '',
+    codes: (c.meta?.competencies ?? []).flatMap((code) => parseCompetency(code) ?? []),
+  }));
+  const byStatement = (a: string, b: string) => Number(a.split('.')[1]) - Number(b.split('.')[1]);
+  return [...new Set(cited.flatMap((c) => c.codes.map((p) => p.competency)))].sort(byNumber).map((code) => ({
     code,
     name: COMPETENCIES[code]!,
-    cases: titles((x) => x.competency === code && !x.statement),
-    statements: [...new Set(cited.filter((x) => x.competency === code && x.statement).map((x) => x.statement!))]
-      .sort((a, b) => Number(a.split('.')[1]) - Number(b.split('.')[1]))
-      .map((statement) => ({ code: statement, cases: titles((x) => x.statement === statement) })),
+    cases: cited
+      .filter((c) => c.codes.some((p) => p.competency === code))
+      .map((c) => ({
+        title: c.title,
+        statements: [...new Set(c.codes.filter((p) => p.competency === code && p.statement).map((p) => p.statement!))].sort(
+          byStatement,
+        ),
+      })),
   }));
 }
 

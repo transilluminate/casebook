@@ -25,10 +25,10 @@ export interface PathwayManifest {
   /** The unit's rules to remember, one line each, with their references: from the pathway's takeaways. */
   takeaways: Takeaway[];
   /**
-   * The RPS competencies its cases practise, in the framework's order: the cases (by title) that cite the competency
-   * whole, and those that cite each of its numbered statements (7.2), in order.
+   * The RPS competencies its cases practise, in the framework's order, each with the cases (by title, in the pathway's
+   * order) that cite it and the numbered statements (7.2) each cites: none if it cites the competency whole.
    */
-  competencies: { code: string; name: string; cases: string[]; statements: { code: string; cases: string[] }[] }[];
+  competencies: { code: string; name: string; cases: { title: string; statements: string[] }[] }[];
   /** Old case id → current case id, so old links keep working. */
   aliases: Record<string, string>;
 }

@@ -314,10 +314,12 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
           {
             code: 'RPS-7',
             name: 'Prescribe safely',
-            cases: [],
-            statements: [{ code: '7.2', cases: ['The coffee machine'] }],
+            cases: [
+              { title: 'The coffee machine', statements: ['7.2', '7.6'] },
+              { title: 'Decaf', statements: ['7.1'] },
+            ],
           },
-          { code: 'RPS-10', name: 'Prescribe as part of a team', cases: ['The coffee machine'], statements: [] },
+          { code: 'RPS-10', name: 'Prescribe as part of a team', cases: [{ title: 'The coffee machine', statements: [] }] },
         ],
       },
     });
@@ -335,7 +337,8 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
     'Read the sign first.The machine’s manual: https://example.org/manual',
   );
   const competencies = page.getByRole('region', { name: 'Competencies practised' });
-  await expect(competencies).toContainText('7. Prescribe safelyStatement 7.2In: The coffee machine');
+  // One line per competency: each case once, with the statements it cites.
+  await expect(competencies).toContainText('7. Prescribe safelyIn: The coffee machine (RPS 7.2, 7.6); Decaf (RPS 7.1)');
   await expect(competencies).toContainText('10. Prescribe as part of a teamIn: The coffee machine');
   // The way to print comes at the end, after the reflection, where the learner finishes.
   const reflection = await page.getByRole('region', { name: 'My reflection' }).boundingBox();
