@@ -45,6 +45,9 @@ export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
 /** A synthetic case in that pathway: every visual, at every step, to browse by eye. */
 export const GALLERY_ID = 'visual-gallery';
 
+/** Where a showcase case's files can be read and copied from. */
+const REPO = 'https://github.com/transilluminate/casebook';
+
 /**
  * The frameworks a pathway's cases cite, and in each the competencies they practise, named, in the framework's order,
  * each with the cases that cite it (in the pathway's order) and the statements each case cites. A case that cites the
@@ -235,6 +238,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     quizzes: {},
     calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
+    ...(meta.make && { make: { ask: `${meta.make} Follow how ${c.dir}/ does it.`, files: `${REPO}/tree/main/${c.dir}` } }),
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];

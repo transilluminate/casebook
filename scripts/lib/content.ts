@@ -1297,6 +1297,16 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       });
     }
 
+    // "Make one like this" is for authors, so it stays out of the cases learners play.
+    if (meta?.make && !NON_CLINICAL.has(topic)) {
+      problems.error({
+        code: 'make-not-showcase',
+        file: `${dir}/case.yaml`,
+        message: 'make: is only for showcase cases; learners would see it at the end of this one',
+        fix: 'take make: out of case.yaml',
+      });
+    }
+
     // Every clinical case beyond draft cites a source, so a learner can check what it teaches. The demo is not clinical.
     const citations =
       (meta?.refs.length ?? 0) + quizRefs.length + collectTags(ink.json).filter((t) => /^ref\s*:/.test(t.text)).length;

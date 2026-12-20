@@ -284,6 +284,11 @@ export const caseSchema = z
     refs: z.array(id).default([]),
     est_minutes: z.int().min(1).max(60),
     /**
+     * Showcase cases only: what an author asks Claude for to make one like it. Shown at the end of the case, with a link
+     * to this case's files on GitHub to copy.
+     */
+    make: z.string().min(1).optional(),
+    /**
      * Versions of the case, by setting or patient, e.g. { community: In the community, postnatal: Postnatal }. The
      * first is the default; a link's ?version= picks another. Ink reads it as VAR version. Not by profession.
      */

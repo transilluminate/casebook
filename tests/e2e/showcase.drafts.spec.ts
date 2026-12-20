@@ -28,6 +28,23 @@ for (const [id, shows] of CASES) {
   });
 }
 
+test('showcase: the end says what to ask Claude for, with a copy button and the case’s files', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=show-tiers');
+  await page.getByRole('button', { name: /Log a job with Estates/ }).click();
+  const make = page.getByRole('region', { name: 'Make one like this' });
+  await expect(make).toContainText('Mark the lines in my case that are for Advanced only');
+  await expect(make).toContainText('Follow how content/cases/showcase/show-tiers/ does it.');
+  await expect(make.getByRole('link', { name: /See this case’s files/ })).toHaveAttribute(
+    'href',
+    'https://github.com/transilluminate/casebook/tree/main/content/cases/showcase/show-tiers',
+  );
+  const box = await make.boundingBox();
+  await make.getByRole('button', { name: 'Copy the request' }).click();
+  await expect(make.getByRole('status')).not.toBeEmpty();
+  expect((await make.boundingBox())?.height).toBe(box?.height); // the note has its line already: nothing moves
+  await expectNoAxeViolations(page);
+});
+
 test('showcase: the pathway lists every case, in order', async ({ request }) => {
   const manifest = await (await request.get('v1/demo/showcase/manifest.json')).json();
   expect(manifest.cases.map((c: { id: string }) => c.id)).toEqual(CASES.map(([id]) => id));

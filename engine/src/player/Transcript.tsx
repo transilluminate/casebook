@@ -11,6 +11,7 @@ import { findingsWritten, type Written } from './prescription.ts';
 import type { At, CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
+import { MakeOne } from './MakeOne.tsx';
 import { ListNote, listsShown } from './PatientList.tsx';
 import { groupItems, itemText, plain } from './markup.ts';
 
@@ -154,6 +155,7 @@ export function Transcript({
             )}
           </p>
         )}
+        {ended && base.file.make && <MakeOne make={base.file.make} />}
         {ended && takeaways}
       </div>
     </>

@@ -100,6 +100,8 @@ export interface CaseFile {
   /** Only the quizzes this case shows. */
   quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
+  /** A showcase case's "make one like this": what to ask Claude for, and the case's files on GitHub. */
+  make?: { ask: string; files: string };
 }
 
 export type PickExpert = 'essential' | 'useful' | 'unneeded' | 'harmful';

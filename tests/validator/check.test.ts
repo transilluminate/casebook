@@ -714,6 +714,16 @@ describe('pnpm check', () => {
     expect(s.check().errors).toMatchObject([{ code: 'no-refs', file: 'content/cases/kitchen/coffee-machine/case.yaml' }]);
   });
 
+  it('keeps make: to the showcase and the demo, so learners never see it', () => {
+    const s = sandbox();
+    s.edit('content/cases/demo/coffee-machine/case.yaml', /^est_minutes:.*$/m, '$&\nmake: Start a case like this one.');
+    expect(codes(s.check())).toEqual([]);
+    renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
+    expect(s.check().errors).toContainEqual(
+      expect.objectContaining({ code: 'make-not-showcase', file: 'content/cases/kitchen/coffee-machine/case.yaml' }),
+    );
+  });
+
   it('warns when a published case shows an aside that still says it is unreviewed', () => {
     const s = sandbox();
     s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');
