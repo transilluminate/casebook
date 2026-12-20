@@ -182,7 +182,8 @@ export interface Prescription {
     /** Each medicine's ready-made prescriptions, with the regimen each was written for. */
     readyMade: { medicine: string; for: string; text: string }[];
     /** The first that fits wins: by medicine and by verdict, an empty list meaning any. The last fits everything. */
-    outcomes: { rx: string; medicines: string[]; verdicts: Verdict[] }[];
+    /** Each holds when the medicine, the product (its dm+d name, as listed) and the verdict are among those given; empty lists mean any. */
+    outcomes: { rx: string; medicines: string[]; products: string[]; verdicts: Verdict[] }[];
   };
 }
 

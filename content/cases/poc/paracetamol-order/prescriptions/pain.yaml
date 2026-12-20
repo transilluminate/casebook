@@ -4,6 +4,8 @@ order:
   medicine: paracetamol
   indication: pain
 outcomes:
+  - rx: tablets
+    when: { product: Paracetamol 500mg tablets, verdict: right }
   - rx: right
     when: right
   - rx: too-much

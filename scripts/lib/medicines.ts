@@ -162,7 +162,7 @@ export function resolveOrderPad(
     for (const c of closeCalls(regimen, patient)) {
       problems.push({
         message: `the patient's ${c.factor} (${c.value}${unit[c.factor]}) is within ${CLEAR_MARGIN * 100}% of the ${c.line}${unit[c.factor]} line ${med.medicine.name}'s ${regimen.id} rules draw: learners shouldn't have to guess which side it falls`,
-        fix: `move it clearly to one side (at least ${c.line + clearOf(c.line)} or at most ${c.line - clearOf(c.line)}): judgement at the line is learned on the job`,
+        fix: `move it clearly to one side (at least ${Math.ceil(c.line + clearOf(c.line))} or at most ${Math.floor(c.line - clearOf(c.line))}): judgement at the line is learned on the job`,
         near: 'indication:',
       });
     }
@@ -198,14 +198,21 @@ export function resolveOrderPad(
     const when = o.when;
     const split =
       when === undefined
-        ? { medicines: [], verdicts: [] }
+        ? { medicines: [], products: [], verdicts: [] }
         : typeof when === 'string' || Array.isArray(when)
-          ? { medicines: [], verdicts: asList(when) }
-          : { medicines: asList(when.medicine), verdicts: asList(when.verdict) };
+          ? { medicines: [], products: [], verdicts: asList(when) }
+          : { medicines: asList(when.medicine), products: asList(when.product), verdicts: asList(when.verdict) };
     for (const m of split.medicines.filter((m) => !ids.includes(m))) {
       problems.push({
         message: `outcome "${o.rx}" names ${m}, which is not on this pad`,
         fix: `use one of: ${ids.join(', ')}`,
+        near: `rx: ${o.rx}`,
+      });
+    }
+    for (const p of split.products.filter((p) => products[p] === undefined)) {
+      problems.push({
+        message: `outcome "${o.rx}" names "${p}", which is not a product on this pad`,
+        fix: `use one of: ${Object.keys(products).join(', ')}`,
         near: `rx: ${o.rx}`,
       });
     }

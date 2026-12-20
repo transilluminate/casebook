@@ -18,6 +18,7 @@ regimens:
         where: indications and dose, mild to moderate pain, by mouth, adult
         checked: null
     rules:
+      # Every 4 to 6 hours, as paracetamol, held to 8 tablets a day (the clinical lead, 2026-12-20).
       - dose: { max: 2, unit: tablet }
         daily_max: { amount: 8, unit: tablet }
         times_a_day: { max: 6 }

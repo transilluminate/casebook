@@ -829,7 +829,8 @@ const doseRuleSchema = z.strictObject({
 /** Where a regimen's numbers come from: a page, and the place on it (a section, a recommendation, a PDF page). */
 const doseSourceSchema = z.strictObject({
   title: z.string().min(1),
-  url: z.url(),
+  /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
+  url: z.url().optional(),
   /** Exactly where: "section 4.2", "rec 1.3.12", "p. 104". */
   where: z.string().min(1),
   /** When someone last checked these numbers against it; null until then. */
@@ -902,7 +903,9 @@ export const orderPadSchema = z.strictObject({
     .refine((o) => (o.medicine === undefined) !== (o.medicines === undefined), 'give medicine: or medicines:, not both'),
   /**
    * In order: the first whose when: fits wins; the last has no when:. A when: is a verdict (or a list of them), or
-   * { medicine: <id or ids>, verdict: <verdict or verdicts> }, either part optional.
+   * { medicine: <id or ids>, product: <dm+d name or names>, verdict: <verdict or verdicts> }, each part optional.
+   * product: is for when the strength or form is the point (co-codamol 8/500 or 30/500; a liquid for someone who
+   * can't swallow tablets).
    */
   outcomes: z
     .array(
@@ -914,6 +917,7 @@ export const orderPadSchema = z.strictObject({
             z.array(z.enum(VERDICTS)).min(1),
             z.strictObject({
               medicine: z.union([id, z.array(id).min(1)]).optional(),
+              product: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional(),
               verdict: z.union([z.enum(VERDICTS), z.array(z.enum(VERDICTS)).min(1)]).optional(),
             }),
           ])

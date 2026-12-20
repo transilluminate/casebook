@@ -138,10 +138,10 @@ describe('an order pad, judged when signed', () => {
       patient: { weight_kg: 70 },
       readyMade: [{ medicine: 'paracetamol', for: 'fever', text: '1 g oral once a day for 5 days' }],
       outcomes: [
-        { rx: 'codeine', medicines: ['co-codamol'], verdicts: [] },
-        { rx: 'right', medicines: [], verdicts: ['right' as const] },
-        { rx: 'elsewhere', medicines: [], verdicts: ['other-indication' as const] },
-        { rx: 'other', medicines: [], verdicts: [] },
+        { rx: 'codeine', medicines: ['co-codamol'], products: [], verdicts: [] },
+        { rx: 'right', medicines: [], products: [], verdicts: ['right' as const] },
+        { rx: 'elsewhere', medicines: [], products: [], verdicts: ['other-indication' as const] },
+        { rx: 'other', medicines: [], products: [], verdicts: [] },
       ],
     },
   };
@@ -169,11 +169,22 @@ describe('an order pad, judged when signed', () => {
     expect(judgeWritten(pad, { drug: cocodamol, dose: '1 g oral four times a day' })?.verdict).toBe('wrong-unit');
     expect(outcomeOf(pad, { drug: cocodamol, dose: '2 tablets oral four times a day' })).toBe('codeine');
   });
-  it('reads strengths from dm+d names', () => {
-    expect(strengthOf('Paracetamol 500mg tablets')).toBe(500);
-    expect(strengthOf('Paracetamol 500mg soluble tablets')).toBe(500);
+  it('reads strengths from dm+d names: a tablet’s, or an ml’s', () => {
+    expect(strengthOf('Paracetamol 500mg tablets')).toEqual({ mg: 500, per: 'tablet' });
+    expect(strengthOf('Paracetamol 500mg soluble tablets')).toEqual({ mg: 500, per: 'tablet' });
+    expect(strengthOf('Paracetamol 120mg/5ml oral suspension paediatric sugar free')).toEqual({ mg: 24, per: 'ml' });
     expect(strengthOf('Co-codamol 30mg/500mg tablets')).toBeUndefined();
-    expect(strengthOf('Paracetamol 500mg/5ml oral suspension sugar free')).toBeUndefined();
+    expect(strengthOf('Co-codamol 30mg/500mg/5ml oral solution')).toBeUndefined();
+  });
+  it('turns ml of a liquid into mg, as a drug calculation does', () => {
+    const syrup = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
+    const at = (dose: string) => judge(pain, parseOrder(dose) as Order, { weight_kg: 70 }, undefined, strengthOf(syrup));
+    // 25 ml of 120mg/5ml is 600 mg; 15 ml is 360 mg; 50 ml is 1.2 g.
+    expect(at('25 ml oral three times a day for 5 days').verdict).toBe('right');
+    expect(at('15 ml oral three times a day for 5 days').verdict).toBe('under');
+    expect(at('50 ml oral three times a day for 5 days').why).toBe('1.2 g a dose is more than the 1 g allowed');
+    expect(at('2 tablets oral three times a day for 5 days').verdict).toBe('wrong-unit');
+    expect(orderText(parseOrder('15 ml oral four times a day') as Order)).toBe('15 ml oral four times a day');
   });
 });
 

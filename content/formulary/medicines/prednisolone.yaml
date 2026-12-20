@@ -13,10 +13,10 @@ regimens:
   - id: asthma-attack
     indication: Acute asthma attack in an adult
     sources:
-      - title: BTS/SIGN British guideline on the management of asthma (SIGN 158)
-        url: https://www.sign.ac.uk/our-guidelines/british-guideline-on-the-management-of-asthma/
-        where: acute asthma in adults, steroid therapy (section and page to confirm)
-        checked: null
+      - title: BNF, Prednisolone
+        url: https://bnf.nice.org.uk/drugs/prednisolone/
+        where: indications and dose, mild to moderate or severe acute asthma, by mouth, adult
+        checked: 2026-12-20
     rules:                 # the first whose when: fits the patient applies; the last has no when:
       - dose: { min: 40, max: 50, unit: mg }
         times_a_day: { max: 1 }
@@ -25,10 +25,10 @@ regimens:
   - id: copd-exacerbation
     indication: Exacerbation of COPD in an adult
     sources:
-      - title: NICE NG115, Chronic obstructive pulmonary disease in over 16s
-        url: https://www.nice.org.uk/guidance/ng115
-        where: managing exacerbations, oral corticosteroids (recommendation number to confirm)
-        checked: null
+      - title: BNF, Prednisolone
+        url: https://bnf.nice.org.uk/drugs/prednisolone/
+        where: indications and dose, acute exacerbation of COPD, by mouth, adult
+        checked: 2026-12-20
     rules:
       - dose: { min: 30, max: 30, unit: mg }
         times_a_day: { max: 1 }

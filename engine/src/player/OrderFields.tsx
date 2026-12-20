@@ -17,7 +17,14 @@ const HOW_OFTEN: [number, string][] = [
   [4, 'Four times a day'],
   [6, 'Every 4 hours'],
 ];
-const UNIT_LABEL: Record<Unit, string> = { mg: 'mg', g: 'g', microgram: 'micrograms', tablet: 'tablets', capsule: 'capsules' };
+const UNIT_LABEL: Record<Unit, string> = {
+  mg: 'mg',
+  g: 'g',
+  microgram: 'micrograms',
+  ml: 'ml',
+  tablet: 'tablets',
+  capsule: 'capsules',
+};
 
 interface Parts {
   amount: string;

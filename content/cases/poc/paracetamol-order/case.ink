@@ -9,7 +9,7 @@ VAR tier_level = 2
 === arrival ===
 # stage: History
 # obs: Weight 44 kg
-Iris, 88, fell at home and broke her wrist. It is in plaster now, and it aches. The drug chart says she weighs 44 kg.
+Iris, 88, fell at home and broke her wrist. It is in plaster now, and it aches. The drug chart says she weighs 44 kg, and that she finds tablets hard to swallow.
 # stage: Decision
 She would like something regular for the pain.
 * [Prescribe it] -> pad
@@ -19,6 +19,7 @@ She would like something regular for the pain.
 Choose from the ready-made prescriptions, as on the ward system. # prescribe: pain
 * [Issue it # rx: right] -> right
 * [Issue it # rx: too-much] -> too_much
+* [Issue it # rx: tablets] -> tablets
 * [Issue it # rx: other] -> other
 
 === right ===
@@ -29,8 +30,14 @@ A dose for her weight. Her pain settles, and she sleeps.
 
 === too_much ===
 # stage: Outcome
-More than her weight allows. She weighs 44 kg, and under 50 kg the dose goes by weight, not the usual adult dose.
+More than her weight allows. She weighs 44 kg: in a frail or small adult, the dose goes by weight, not the usual adult dose.
 # outcome: harm
+-> debrief
+
+=== tablets ===
+# stage: Outcome
+The right dose, but as tablets. She can't get them down, and the nurse rings to ask for something she can swallow.
+# outcome: partial
 -> debrief
 
 === other ===
@@ -41,5 +48,5 @@ Not the order her weight calls for.
 
 === debrief ===
 # stage: Debrief
-The usual adult dose assumes an adult of usual weight. Under 50 kg, the dose goes by weight.
+The usual adult dose assumes an adult of usual weight. At 50 kg or under, reduce it: often to 500 mg a dose, or by weight (15 mg/kg, as the BNF gives for IV paracetamol under 51 kg). And check she can swallow what you prescribe.
 -> END

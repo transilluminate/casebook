@@ -13,6 +13,7 @@ import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../man
 import { search as searchNames } from './formulary.ts';
 import { listedAs, missing, offPisteHint, optionsFor, queriesFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
+import { load, save } from '../storage.ts';
 import { OrderFields } from './OrderFields.tsx';
 import { motionReduced } from '../settings.ts';
 
@@ -52,7 +53,13 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
    * The dispensing pharmacist's call, once per pad, about something unusual in an order (not wrong: what is wrong is
    * the case's to teach). Comes when it is issued; the learner changes it, or keeps it.
    */
-  const [call, setCall] = useState<{ order: string; asks: string[]; answer: 'change' | 'keep' | null } | null>(null);
+  const [call, setCall] = useState<{
+    order: string;
+    asks: string[];
+    answer: 'change' | 'keep' | null;
+    /** The call that tips it: a near-miss report. */
+    reported: boolean;
+  } | null>(null);
   const changeButton = useRef<HTMLButtonElement>(null);
   /** On the phone: answer the pharmacist before anything else. */
   const ringing = call !== null && call.answer === null;
@@ -87,7 +94,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
     if (held) {
       const asks = call ? [] : queriesFor(pad, values);
       if (asks.length) {
-        setCall({ order: `${values.drug}, ${values.dose}`, asks, answer: null });
+        setCall({ order: `${values.drug}, ${values.dose}`, asks, answer: null, reported: countCall() === REPORT_AT });
         requestAnimationFrame(() => changeButton.current?.focus());
         return;
       }
@@ -257,6 +264,12 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
             <p class="rx__call-says">
               “{call.order}? {call.asks.join(' ')} Is that what you meant?”
             </p>
+            {call.reported && (
+              <p class="rx__call-report">
+                That’s the third call. The pharmacist has filed a near-miss report, and your supervisor would like to go through
+                it with you.
+              </p>
+            )}
             {call.answer === null ? (
               <p class="rx__call-answers">
                 <button
@@ -289,6 +302,20 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
       </form>
     </div>
   );
+}
+
+/**
+ * On which call in a pathway the pharmacist files a near-miss report: rare for anyone prescribing in earnest, soon
+ * for anyone seeing what breaks. Framed for learning, as incident reporting is meant to be.
+ */
+const REPORT_AT = 3;
+const CALLS = 'pharmacist-calls';
+/** One more call in this pathway (its page), remembered on this device; how many there have been. */
+function countCall(): number {
+  const calls = load<Record<string, number>>(CALLS, {});
+  const n = (calls[location.pathname] ?? 0) + 1;
+  save(CALLS, { ...calls, [location.pathname]: n });
+  return n;
 }
 
 const loaded = new Map<string, Promise<string[]>>();

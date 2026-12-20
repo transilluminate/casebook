@@ -245,8 +245,13 @@ describe('pnpm check', () => {
     expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/700 mg oral four times a day'])).toContain(
       'More than her weight allows',
     );
-    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/600 mg oral four times a day when required'])).toContain(
-      'A dose for her weight',
+    const liquid = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
+    expect(play(file, ['1', `rx:${liquid}/600 mg oral four times a day when required`])).toContain('A dose for her weight');
+    // Or in ml, worked out from the strength: 25 ml of 120mg/5ml is 600 mg.
+    expect(play(file, ['1', `rx:${liquid}/25 ml oral four times a day when required`])).toContain('A dose for her weight');
+    // The right dose, as tablets she can't swallow: the outcome turns on the product.
+    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/500 mg oral four times a day when required'])).toContain(
+      "She can't get them down",
     );
     expect(play(file, ['1'])).toContain('Or write your own:');
     // The rules turn on weight, so the patient needs one.
@@ -260,8 +265,8 @@ describe('pnpm check', () => {
     const close = checkContent(s.root, { today: '2027-01-01' }).problems.list.find(
       (p) => p.file === `${POC}/prescriptions/pain.yaml`,
     );
-    expect(close?.message).toContain('weight_kg (48 kg) is within 10% of the 50 kg line');
-    expect(close?.fix).toContain('at least 55 or at most 45');
+    expect(close?.message).toContain('weight_kg (48 kg) is within 10% of the 51 kg line');
+    expect(close?.fix).toContain('at least 57 or at most 45');
     s.edit(`${POC}/case.yaml`, '  weight_kg: 48\n', '');
     // A heavier patient: the usual adult order is right, and nothing on the pad is too much.
     s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 70\n');
@@ -313,7 +318,7 @@ describe('pnpm check', () => {
         .check()
         .warnings.filter((w) => w.code === 'dose-source-unchecked')
         .map((w) => w.file),
-    ).toContain(M);
+    ).toEqual(['content/formulary/medicines/co-codamol.yaml']);
     s.edit(
       M,
       '  - { for: pain, order: 500 mg oral four times a day when required }',

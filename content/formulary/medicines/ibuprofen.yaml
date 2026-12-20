@@ -14,15 +14,15 @@ regimens:
     sources:
       - title: BNF, Ibuprofen
         url: https://bnf.nice.org.uk/drugs/ibuprofen/
-        where: indications and dose, pain and inflammation, by mouth, adult
-        checked: null
+        where: indications and dose, mild to moderate pain, by mouth using immediate-release medicines, adult (up to 600 mg four times a day)
+        checked: 2026-12-20
     rules:
       - dose: { min: 200, max: 600, unit: mg }
         daily_max: { amount: 2.4, unit: g }
         times_a_day: { max: 4 }
         routes: [oral]
     # What a dispensing pharmacist would expect, roughly; past it, a call asks "is that what you meant?"
-    # PLACEHOLDER, invented for the proof of concept: the clinical lead to set it.
+    # The clinical lead's number (2026-12-20), not the BNF's.
     usual: { days: { max: 14 } }
 ready_made:
   - { for: pain, order: 400 mg oral three times a day }

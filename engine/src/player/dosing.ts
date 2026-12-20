@@ -9,20 +9,32 @@
  * Pure, so it is tested directly (tests/engine/dosing.test.ts).
  */
 
-/** Masses, and dose units counted out (a combination such as co-codamol is prescribed in tablets). */
-export const UNITS = ['mg', 'g', 'microgram', 'tablet', 'capsule'] as const;
+/** Masses, and dose units measured or counted out (a combination such as co-codamol is prescribed in tablets). */
+export const UNITS = ['mg', 'g', 'microgram', 'ml', 'tablet', 'capsule'] as const;
 export type Unit = (typeof UNITS)[number];
 const IN_MG: Partial<Record<Unit, number>> = { mg: 1, g: 1000, microgram: 0.001 };
 const isMass = (u: Unit) => IN_MG[u] !== undefined;
 
+/** How much a product holds: mg in each tablet or capsule, or in each ml of a liquid. */
+export interface Strength {
+  mg: number;
+  per: 'tablet' | 'capsule' | 'ml';
+}
+
 /**
- * How much one tablet or capsule holds, in mg, from a single-ingredient product's dm+d name ("Paracetamol 500mg
- * tablets" → 500). Undefined for a combination ("Co-codamol 30mg/500mg tablets") or anything else.
+ * A single-ingredient product's strength, from its dm+d name: "Paracetamol 500mg tablets" → 500 mg a tablet;
+ * "Paracetamol 120mg/5ml oral suspension" → 24 mg an ml. Undefined for a combination ("Co-codamol 30mg/500mg
+ * tablets") or anything else.
  */
-export function strengthOf(product: string | undefined): number | undefined {
-  if (!product || product.includes('/')) return undefined;
-  const m = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\b.*\b(tablets|capsules)\b/.exec(product);
-  return m ? Number(m[1]) * IN_MG[m[2] as Unit]! : undefined;
+export function strengthOf(product: string | undefined): Strength | undefined {
+  if (!product) return undefined;
+  const liquid = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\/(\d+(?:\.\d+)?)ml\b/.exec(product);
+  if (liquid && product.split('/').length === 2) {
+    return { mg: (Number(liquid[1]) * IN_MG[liquid[2] as Unit]!) / Number(liquid[3]), per: 'ml' };
+  }
+  if (product.includes('/')) return undefined;
+  const solid = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\b.*\b(tablet|capsule)s\b/.exec(product);
+  return solid ? { mg: Number(solid[1]) * IN_MG[solid[2] as Unit]!, per: solid[3] as 'tablet' | 'capsule' } : undefined;
 }
 
 export const ROUTES = ['oral', 'IV', 'IM', 'SC', 'inhaled', 'rectal', 'topical'] as const;
@@ -183,18 +195,22 @@ export function closeCalls(
 export const ruleFor = (r: Regimen, p: PatientFactors): DoseRule | undefined => r.rules.find((rule) => fits(rule.when, p));
 
 /**
- * An amount for this patient (a per-kg amount at their weight), in mg where it can be (tablets of a known strength
- * count too), otherwise as a count of tablets or capsules.
+ * An amount for this patient (a per-kg amount at their weight), in mg where it can be (tablets, or ml, of the
+ * product's strength count too), otherwise as a count of tablets, capsules or ml.
  */
 interface Measure {
   value: number;
   /** Null: mg. Otherwise the dose unit counted. */
   count: Unit | null;
 }
-function measure(q: { amount: number; unit: Unit; per_kg?: boolean | undefined }, p: PatientFactors, strength?: number): Measure {
+function measure(
+  q: { amount: number; unit: Unit; per_kg?: boolean | undefined },
+  p: PatientFactors,
+  strength?: Strength,
+): Measure {
   const n = q.amount * (q.per_kg ? (p.weight_kg ?? NaN) : 1);
   if (isMass(q.unit)) return { value: n * IN_MG[q.unit]!, count: null };
-  return strength ? { value: n * strength, count: null } : { value: n, count: q.unit };
+  return strength?.per === q.unit ? { value: n * strength.mg, count: null } : { value: n, count: q.unit };
 }
 const show = (m: Measure) => (m.count ? `${Math.round(m.value * 100) / 100} ${unitText(m.value, m.count)}` : mass(m.value));
 
@@ -213,7 +229,8 @@ const FREQUENCIES: [number, string][] = [
   [4, 'four times a day'],
 ];
 const timesText = (n: number) => FREQUENCIES.find(([t]) => t === n)?.[1] ?? `${n} times a day`;
-const unitText = (amount: number, unit: Unit) => ((isMass(unit) && unit !== 'microgram') || amount === 1 ? unit : `${unit}s`);
+const unitText = (amount: number, unit: Unit) =>
+  (isMass(unit) && unit !== 'microgram') || unit === 'ml' || amount === 1 ? unit : `${unit}s`;
 
 /** An order in words, the way it is written on a chart: "40 mg oral once a day for 5 days". */
 export function orderText(o: Order): string {
@@ -231,14 +248,14 @@ export function orderText(o: Order): string {
 }
 
 const ORDER =
-  /^(?<amount>\d+(?:\.\d+)?) ?(?<unit>mg|g|micrograms?|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
+  /^(?<amount>\d+(?:\.\d+)?) ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
 const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
 
 /** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
 export function parseOrder(text: string): Order | string {
   const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
   if (!m?.groups) {
-    return 'write it as: <amount> <mg|g|micrograms|tablets|capsules> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
+    return 'write it as: <amount> <mg|g|micrograms|ml|tablets|capsules> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
   }
   const g = m.groups;
   const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
@@ -279,7 +296,7 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
  * Judges an order for this patient. `regimen` is the indication the case is about; `meant` is the regimen the order
  * was written for (a ready-made prescription's), if known. Harm first: too much is said before anything else.
  */
-export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: number): Judgement {
+export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: Strength): Judgement {
   const rule = ruleFor(regimen, p);
   if (!rule) return { verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` };
   const who = whenText(rule.when, p);

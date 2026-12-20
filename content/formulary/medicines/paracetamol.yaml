@@ -7,24 +7,32 @@ reviewer: null
 reviewed_on: null
 products:
   - Paracetamol 500mg tablets
+  - Paracetamol 250mg/5ml oral suspension sugar free
+  - Paracetamol 120mg/5ml oral suspension paediatric sugar free
 regimens:
   - id: pain
     indication: Mild to moderate pain, or fever, in an adult
     sources:
       - title: BNF, Paracetamol
         url: https://bnf.nice.org.uk/drugs/paracetamol/
-        where: indications and dose, pain and pyrexia, by mouth, adult (including body weight up to 50 kg)
-        checked: null
+        where: indications and dose, mild to moderate pain and pyrexia, by mouth, adult; and by intravenous infusion, adult up to 51 kg
+        checked: 2026-12-20
+      - title: Clinical lead's practice
+        where: adults of 50 kg or under, by mouth; often 500 mg a dose, and by weight (as the BNF's IV dose under 51 kg), as a liquid, in special cases
+        checked: 2026-12-20
     rules:
       # A rule for liver impairment would go first, e.g. when: { hepatic: [severe] }, once a source gives its numbers.
-      - when: { weight_kg: { under: 50 } }
+      # By mouth, the BNF doses every adult alike. At 50 kg or under, practice reduces it: often to 500 mg, or by weight
+      # as the BNF's IV dose, as a liquid, in special cases. The weight-based dose is the upper limit here.
+      - when: { weight_kg: { under: 51 } }
         dose: { max: 15, unit: mg, per_kg: true }
         daily_max: { amount: 60, unit: mg, per_kg: true }
-        times_a_day: { max: 4 }
+        times_a_day: { max: 6 }
         routes: [oral]
+      # Every 4 to 6 hours: up to 6 times a day, held to the daily maximum.
       - dose: { min: 500, max: 1000, unit: mg }
         daily_max: { amount: 4, unit: g }
-        times_a_day: { max: 4 }
+        times_a_day: { max: 6 }
         routes: [oral]
 ready_made:
   - { for: pain, order: 1 g oral four times a day when required }

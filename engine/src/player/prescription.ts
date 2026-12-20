@@ -89,9 +89,11 @@ export function outcomeOf(p: Prescription, written: Written): string {
   if (p.order) {
     const medicine = orderMedicine(p, written);
     const verdict = judgeWritten(p, written)?.verdict;
+    const product = listedAs(p, written.drug);
     const hit = p.order.outcomes.find(
       (o) =>
         (o.medicines.length === 0 || (medicine !== undefined && o.medicines.includes(medicine))) &&
+        (o.products.length === 0 || (product !== undefined && o.products.includes(product))) &&
         (o.verdicts.length === 0 || (verdict !== undefined && o.verdicts.includes(verdict))),
     );
     return (hit ?? p.order.outcomes[p.order.outcomes.length - 1]!).rx;
