@@ -11,6 +11,7 @@ import { findingsWritten, type Written } from './prescription.ts';
 import type { CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
+import { ListNote, listsShown } from './PatientList.tsx';
 import { groupItems, itemText, plain } from './markup.ts';
 
 interface Props {
@@ -77,6 +78,14 @@ export function Transcript({
       <div key={passages.length} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
         <Lines lines={current.lines} ctx={ctx} />
         <OrderNote file={base.file} wrote={passages[passages.length - 2]?.wrote} />
+        {ended && (
+          <ListNote
+            lists={listsShown(
+              base.file,
+              passages.flatMap((p) => p.lines.flatMap((l) => l.tags.filter((t) => t.name === 'list').map((t) => t.arg ?? ''))),
+            )}
+          />
+        )}
 
         {!ended && choices.length > 0 && (
           <nav class="choices" aria-label="Your choices">

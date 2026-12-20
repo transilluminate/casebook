@@ -60,6 +60,7 @@ function file(): CaseFile {
     plan: [],
     prescriptions: {},
     picks: {},
+    lists: {},
     quizzes: {},
     calculators: {},
     versions: [],

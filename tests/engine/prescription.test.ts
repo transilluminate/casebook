@@ -143,6 +143,7 @@ function file(): CaseFile {
     plan: [],
     prescriptions: { anticoag: PAD },
     picks: {},
+    lists: {},
     quizzes: {},
     calculators: {},
     versions: [],

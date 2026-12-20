@@ -43,13 +43,15 @@ export function PickList({ pick, order, done, onDone }: Props) {
   }, [done]);
 
   const toggle = (text: string) => {
-    setChosen(chosen.includes(text) ? chosen.filter((c) => c !== text) : [...chosen, text]);
+    // Who to see first is one patient: choosing another moves the choice.
+    if (pick.first) setChosen([text]);
+    else setChosen(chosen.includes(text) ? chosen.filter((c) => c !== text) : [...chosen, text]);
     setProblem('');
   };
   const submit = (e: Event) => {
     e.preventDefault();
     if (!chosen.length) {
-      setProblem('Tick at least one first.');
+      setProblem(pick.first ? 'Choose one first.' : 'Tick at least one first.');
       return;
     }
     restore.current = holdPlace(slip.current);
@@ -67,7 +69,7 @@ export function PickList({ pick, order, done, onDone }: Props) {
       <form id={sheet} class="sheet pick" hidden={!open} onSubmit={submit} aria-label={pick.title}>
         <fieldset class="pick__field" disabled={!live}>
           <legend class="pick__ask">{pick.ask}</legend>
-          {(pick.choose !== null || score) && (
+          {!pick.first && (pick.choose !== null || score) && (
             <p class="pick__count" aria-live="polite">
               {pick.choose !== null && `Choose up to ${pick.choose}: ${ticked.size} chosen. `}
               {score && `Total: ${score.yours}.`}
@@ -76,11 +78,15 @@ export function PickList({ pick, order, done, onDone }: Props) {
           <ul class="pick__list">
             {options.map((o) => {
               const on = ticked.has(o.text);
-              const mark = done ? markOf(o.expert, on) : null;
+              const mark = done ? markOf(o.expert, on, pick.first) : null;
               return (
                 <li key={o.text} class={done && !on ? 'pick__item pick__item--other' : 'pick__item'}>
                   <label class="pick__option">
-                    <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(o.text)} />
+                    {pick.first ? (
+                      <input type="radio" name={sheet} checked={on} onChange={() => toggle(o.text)} />
+                    ) : (
+                      <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(o.text)} />
+                    )}
                     <span>{o.text}</span>
                     {o.points !== null && <span class="pick__points">+{o.points}</span>}
                   </label>

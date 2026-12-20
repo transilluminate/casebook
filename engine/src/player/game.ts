@@ -308,7 +308,8 @@ export class Game {
       lines,
       choices,
       snapshot: this.story.state.ToJson(),
-      ...(pick ? { order: this.shuffled(pick.options.length) } : {}),
+      // Shuffled, so where an option sits gives nothing away; but who to see first follows the list, as it would.
+      ...(pick && !pick.first ? { order: this.shuffled(pick.options.length) } : {}),
       ...(quiz ? { quizOrder: quiz.questions.map((q) => this.shuffled(q.options.length)) } : {}),
     };
   }

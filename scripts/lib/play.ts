@@ -12,7 +12,7 @@
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
 import type { CaseFile, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
-import { RX_LABEL } from '../../engine/src/manifest.ts';
+import { LIST_LABEL, RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
 import { balanceSentence } from '../../engine/src/player/balance.ts';
 import { FACTOR, caseValues, judge, readNumber, working } from '../../engine/src/player/calc.ts';
@@ -27,6 +27,7 @@ import {
 } from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
+import { listsShown, staleLines } from '../../engine/src/player/PatientList.tsx';
 import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
 import {
   doseText,
@@ -294,6 +295,9 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
         case 'pick':
           after.push(...renderPick(file, arg, p));
           break;
+        case 'list':
+          after.push(...renderList(file, arg));
+          break;
         case 'quiz':
           after.push(...renderQuiz(file, arg, p));
           break;
@@ -492,12 +496,14 @@ function renderPick(file: CaseFile, id: string, p: Passage): string[] {
   const pick = file.picks[id];
   if (!pick) return [];
   const done = p.picked?.pick === id ? p.picked.chosen : null;
-  const out = [`[${pick.title}] ${pick.ask}${pick.choose ? ` (choose up to ${pick.choose})` : ''}`];
+  const out = [
+    `[${pick.title}] ${pick.ask}${pick.first ? ' (choose one)' : pick.choose ? ` (choose up to ${pick.choose})` : ''}`,
+  ];
   pick.options.forEach((o, k) => {
     const pts = o.points !== null ? ` (+${o.points})` : '';
     if (!done) return out.push(`      ${k + 1}. ${o.text}${pts}`);
     const ticked = done.includes(o.text);
-    const mark = markOf(o.expert, ticked).label;
+    const mark = markOf(o.expert, ticked, pick.first).label;
     out.push(`      ${ticked ? '[x]' : '[ ]'} ${o.text}${pts}: ${mark}.${o.why ? ` ${o.why}` : ''}`);
   });
   const score = done && totals(pick, done);
@@ -559,7 +565,12 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
       `Write the prescription: rx:${fields.map((f) => (f.label ?? RX_LABEL[f.key]).toLowerCase()).join('/')}, e.g. rx:${example}`,
     );
   }
-  if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');
+  if (game.pickShown && !now.picked)
+    out.push(
+      file.picks[game.pickShown]?.first
+        ? 'Choose who to see first: pick:2 (its number), then the story goes on.'
+        : 'Tick what you would choose: pick:1,3 (option numbers), then the story goes on.',
+    );
   const quizId = game.quizShown;
   if (quizId && !now.quizzed) {
     const n = file.quizzes[quizId]!.questions.length;
@@ -574,6 +585,12 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
     out.push('Choices:');
     choices.forEach((c, k) => out.push(`  ${k + 1}. ${c.text}${c.tags.some((t) => t.name === 'scope') ? ' (referral)' : ''}`));
   } else if (game.ended) {
+    // What the web player's note lists at the end: what the lists the case showed had out of date.
+    const tagged = game.passages.flatMap((p) =>
+      p.lines.flatMap((l) => l.tags.filter((t) => t.name === 'list').map((t) => t.arg ?? '')),
+    );
+    const stale = listsShown(file, tagged).flatMap(staleLines);
+    if (stale.length) out.push(`[Out of date on the list: ${stale.join(' ')}]`);
     out.push('THE END.');
   }
   const rail = deriveRail(game.passages, file.medicines);
@@ -587,4 +604,20 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   ].filter(Boolean);
   if (notes.length) out.push('', '[Case notes]', ...notes.map((n) => `  ${n}`));
   return out;
+}
+
+/** A patient list as text: who wrote it and when, then a line per patient. Nothing says what is out of date. */
+function renderList(file: CaseFile, id: string): string[] {
+  const list = file.lists[id];
+  if (!list) return [];
+  return [
+    `[${list.title}] written by ${list.written.by} at ${list.written.at}`,
+    ...list.rows.map(
+      (r) =>
+        `    ${list.columns
+          .filter((c) => r.cells[c] !== undefined)
+          .map((c) => (c === 'where' ? r.cells[c] : `${LIST_LABEL[c]}: ${r.cells[c]}`))
+          .join(' | ')}`,
+    ),
+  ];
 }

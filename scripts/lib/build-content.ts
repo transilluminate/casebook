@@ -201,6 +201,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     plan: meta.plan,
     prescriptions: {},
     picks: {},
+    lists: {},
     quizzes: {},
     calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
@@ -242,8 +243,13 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
         file.formulary = pad.prescription.order ? learnerSearch(content.medicines).path : content.formulary.path;
     }
     if (name === 'pick') {
-      const pick = meta.picks[arg];
+      // case.yaml's, or a patient list's "who do you see first?", by the list's name.
+      const pick = meta.picks[arg] ?? c.lists.get(arg)?.pick;
       if (pick) file.picks[arg] = pick;
+    }
+    if (name === 'list') {
+      const list = c.lists.get(arg);
+      if (list) file.lists[arg] = list.list;
     }
     if (name === 'quiz') {
       const quiz = meta.quizzes[arg];
@@ -327,6 +333,7 @@ export function galleryFile(content: Content): CaseFile | null {
     plan: [],
     prescriptions: {},
     picks: {},
+    lists: {},
     quizzes: {},
     calculators: {},
     versions: [],

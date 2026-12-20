@@ -76,8 +76,10 @@ export interface CaseFile {
   prescriptions: Record<string, Prescription>;
   /** Versions by setting or patient, the default first; empty if the case has one version. */
   versions: { id: string; label: string }[];
-  /** Only the pick lists this case shows. */
+  /** Only the pick lists this case shows: case.yaml's, and a patient list's "who first?" under the list's own name. */
   picks: Record<string, Pick>;
+  /** Only the patient lists this case shows, from its sources/ folder. */
+  lists: Record<string, PatientList>;
   /** Only the quizzes this case shows. */
   quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
@@ -109,8 +111,42 @@ export interface Calculator {
   why: string | null;
 }
 
+/** The parts of a row on a patient list, in the order they are shown. */
+export const LIST_FIELDS = ['where', 'patient', 'problem', 'plan', 'meds', 'notes'] as const;
+export type ListField = (typeof LIST_FIELDS)[number];
+export const LIST_LABEL: Record<ListField, string> = {
+  where: 'Where',
+  patient: 'Patient',
+  problem: 'Problem',
+  plan: 'Plan',
+  meds: 'Medicines',
+  notes: 'Notes',
+};
+
+/**
+ * A list of patients (`# list:`): a handover note, a community visit list or a ward's e-bedboard. Who wrote it and when
+ * is what to trust it by: any entry may be out of date, which the case shows later and the ending names.
+ */
+export interface PatientList {
+  /** How it looks: a typed handover note, a day's visits, a ward system. The data is the same. */
+  look: 'handover' | 'community' | 'bedboard';
+  title: string;
+  written: { by: string; at: string };
+  /** The fields any row has, in LIST_FIELDS order. */
+  columns: ListField[];
+  rows: {
+    /** The case's own patient. */
+    case: boolean;
+    cells: Partial<Record<ListField, string>>;
+    /** Fields that were out of date when it was read: field → what was true. */
+    stale: Partial<Record<ListField, string>>;
+  }[];
+}
+
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */
 export interface Pick {
+  /** "Who do you see first?" on a patient list: one patient, marked see first, reasonable, or can wait. */
+  first?: boolean;
   title: string;
   ask: string;
   /** At most this many; null for any number. */

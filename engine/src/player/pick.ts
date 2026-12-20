@@ -3,8 +3,16 @@ import type { Pick, PickExpert } from '../manifest.ts';
 
 export type MarkTone = 'good' | 'caution' | 'danger' | 'quiet';
 
-/** One option's mark, from what an expert makes of it and whether the learner ticked it. Never a score. */
-export function markOf(expert: PickExpert, ticked: boolean): { label: string; tone: MarkTone } {
+/**
+ * One option's mark, from what an expert makes of it and whether the learner ticked it. Never a score. On "who do you
+ * see first?" (first), the marks say so: see first, reasonable, can wait.
+ */
+export function markOf(expert: PickExpert, ticked: boolean, first = false): { label: string; tone: MarkTone } {
+  if (first) {
+    if (expert === 'essential') return ticked ? { label: 'See first', tone: 'good' } : { label: 'See first', tone: 'caution' };
+    if (expert === 'useful') return { label: 'Reasonable', tone: ticked ? 'good' : 'quiet' };
+    return { label: 'Can wait', tone: ticked ? 'caution' : 'quiet' };
+  }
   switch (expert) {
     case 'essential':
       return ticked ? { label: 'Essential', tone: 'good' } : { label: 'Essential: missed', tone: 'caution' };
@@ -20,6 +28,14 @@ export function markOf(expert: PickExpert, ticked: boolean): { label: string; to
 /** The one line that sums it up, in words: "You included both essentials, and nothing harmful." */
 export function summary(p: Pick, chosen: string[]): string {
   const ticked = new Set(chosen);
+  if (p.first) {
+    const best = p.options.find((o) => o.expert === 'essential');
+    const yours = p.options.find((o) => ticked.has(o.text));
+    if (!best || yours === best) return 'You chose who an expert would see first.';
+    return yours?.expert === 'useful'
+      ? `A reasonable choice, but an expert would see ${best.text} first.`
+      : `An expert would see ${best.text} first.`;
+  }
   const essentials = p.options.filter((o) => o.expert === 'essential');
   const got = essentials.filter((o) => ticked.has(o.text)).length;
   const harm = p.options.filter((o) => o.expert === 'harmful' && ticked.has(o.text)).length;

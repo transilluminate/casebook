@@ -20,6 +20,7 @@ import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
+import { ListSlip } from './PatientList.tsx';
 import { QuizCard } from './Quiz.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
@@ -156,6 +157,12 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           search={medicines === 'search' && pad.searchable && file.formulary !== null}
         />
       );
+    },
+  },
+  list: {
+    after: (id, { file }) => {
+      const list = file.lists[id];
+      return list ? <ListSlip list={list} /> : null;
     },
   },
   pick: {

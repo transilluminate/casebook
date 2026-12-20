@@ -34,7 +34,7 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type ArgKind =
   | { kind: 'none' }
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' }
+  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' | 'list' }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -122,11 +122,18 @@ export const TAGS = {
       "Shows a prescription pad from the case's prescriptions/ folder. The learner picks the medicine, dose and so on, signs, then issues it; the pad then takes the choice tagged with the matching # rx. What they wrote goes on the drug chart. Its scene offers only # rx choices: put any other way on (e.g. refer) in the scene before.",
     example: 'Write his prescription. # prescribe: anticoagulant',
   },
+  list: {
+    arg: { kind: 'id', resolves: 'list' },
+    placement: 'line-end',
+    description:
+      "Shows a patient list from the case's sources/ folder (a handover note, a day's visits, a ward's e-bedboard), as a slip the learner unrolls. It says who wrote it and when: any entry can be out of date (stale: in the file), which the case should show later; the ending names it. Ask who to see first with # pick: and the list's name.",
+    example: 'The night FY1 hands over before going home. # list: handover',
+  },
   pick: {
     arg: { kind: 'id', resolves: 'pick' },
     placement: 'line-end',
     description:
-      "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_harmful, <id>_missed (essentials left out), <id>_unneeded or <id>_points (- in the id becomes _), then e.g. {safety_net_missed > 0: …}.",
+      "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain), or a patient list's who-to-see-first (its first:, by the list's name). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_harmful, <id>_missed (essentials left out), <id>_unneeded or <id>_points (- in the id becomes _), then e.g. {safety_net_missed > 0: …}.",
     example: 'Before she goes, you make sure she knows a few things. # pick: safety-net',
   },
   quiz: {

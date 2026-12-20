@@ -27,6 +27,7 @@ import {
   refsSchema,
   prescriptionSchema,
   orderPadSchema,
+  patientListSchema,
   reportSchema,
   visualSchema,
   type RangesYaml,
@@ -38,12 +39,13 @@ import { parseYaml, splitFrontmatter } from './yaml.ts';
 import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription, type RxProblem } from './prescriptions.ts';
+import { resolveList } from './lists.ts';
 import { loadMedicines, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import { COMPETENCIES, parseCompetency, STATEMENTS } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
 import { practiceStart, stretchStart } from '../../engine/src/player/stretch.ts';
-import type { Prescription, Report, Visual } from '../../engine/src/manifest.ts';
+import type { PatientList, Pick, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
 const REVIEW_WARNING_DAYS = 30;
@@ -62,6 +64,8 @@ export interface LoadedCase {
   reports: Map<string, { file: string; report: Report }>;
   /** File name (without .yaml) → the prescription pad, from the case's prescriptions/ folder. */
   prescriptions: Map<string, { file: string; prescription: Prescription }>;
+  /** File name (without .yaml) → the patient list and its "who first?", from the case's sources/ folder. */
+  lists: Map<string, { file: string; list: PatientList; pick: Pick | null }>;
 }
 
 export interface ReviewState {
@@ -366,6 +370,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       review: null,
       reports: new Map(),
       prescriptions: new Map(),
+      lists: new Map(),
     };
     cases.push(c);
 
@@ -511,6 +516,42 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       c.prescriptions.set(basename(name, '.yaml'), { file, prescription: pad });
     }
 
+    // Sources: patient lists for now, shown with `# list: <name>`; their "who first?" with `# pick: <name>`.
+    const brokenLists = new Set<string>();
+    for (const name of listFiles(join(root, dir, 'sources'), '.yaml')) {
+      const file = `${dir}/sources/${name}`;
+      const raw = parseYaml(root, file, patientListSchema, problems, EXAMPLES.list);
+      if (!raw) {
+        brokenLists.add(basename(name, '.yaml'));
+        continue;
+      }
+      const resolved = resolveList(raw, meta?.patient ?? null);
+      const lines = read(file).split('\n');
+      for (const p of resolved.problems) {
+        const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;
+        problems.error({
+          code: 'patient-list',
+          file,
+          line: at < 0 ? undefined : at + 1,
+          message: p.message,
+          fix: p.fix,
+          example: EXAMPLES.list,
+        });
+      }
+      for (const p of resolved.order) {
+        const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;
+        problems.warn({
+          code: 'patient-list-order',
+          file,
+          line: at < 0 ? undefined : at + 1,
+          message: p.message,
+          fix: p.fix,
+          example: EXAMPLES.list,
+        });
+      }
+      c.lists.set(basename(name, '.yaml'), { file, list: resolved.list, pick: resolved.pick });
+    }
+
     if (meta && meta.id !== id) {
       problems.error({
         code: 'id-folder',
@@ -613,6 +654,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const knownMedicines = new Set([...onRecord, ...startedWithDose, ...onPads].map(medicineKey));
     let compared = false;
     const usedPads = new Set<string>();
+    const usedLists = new Set<string>();
+    const usedListPicks = new Set<string>();
     const usedPicks = new Set<string>();
     const usedQuizzes = new Set<string>();
     const usedCalcs = new Set<string>();
@@ -696,7 +739,30 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           });
         }
       }
-      if (name === 'pick' && arg && meta) {
+      if (name === 'list' && arg) {
+        usedLists.add(arg);
+        if (!c.lists.has(arg) && !brokenLists.has(arg)) {
+          problems.error({
+            ...at,
+            code: 'missing-list',
+            message: `patient list "${arg}" does not exist`,
+            fix: `create ${dir}/sources/${arg}.yaml by copying ${EXAMPLES.list}, or fix the spelling`,
+            example: EXAMPLES.list,
+          });
+        }
+      }
+      if (name === 'pick' && arg && c.lists.has(arg)) {
+        usedListPicks.add(arg);
+        if (!c.lists.get(arg)!.pick) {
+          problems.error({
+            ...at,
+            code: 'missing-pick',
+            message: `patient list "${arg}" has no first: to ask who to see first`,
+            fix: `add first: to ${c.lists.get(arg)!.file}, or show the list alone with "# list: ${arg}"`,
+            example: EXAMPLES.list,
+          });
+        }
+      } else if (name === 'pick' && arg && meta) {
         usedPicks.add(arg);
         if (!Object.hasOwn(meta.picks, arg)) {
           problems.error({
@@ -1007,6 +1073,23 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line: line === -1 ? undefined : line + 1,
           message: `pick list "${name}" is never shown`,
           fix: `show it with "# pick: ${name}" at the end of a line in case.ink, or delete it`,
+        });
+      }
+    }
+    for (const [name, { file, pick }] of c.lists) {
+      if (!usedLists.has(name)) {
+        problems.warn({
+          code: 'unused-list',
+          file,
+          message: `patient list "${name}" is never shown`,
+          fix: `show it with "# list: ${name}" at the end of a line in case.ink, or delete the file`,
+        });
+      } else if (pick && !usedListPicks.has(name)) {
+        problems.warn({
+          code: 'unused-pick',
+          file,
+          message: `patient list "${name}" asks who to see first, but its first: is never shown`,
+          fix: `ask it with "# pick: ${name}" at the end of a line in case.ink, or delete first:`,
         });
       }
     }
