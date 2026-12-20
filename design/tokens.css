@@ -26,7 +26,8 @@
 
   /* Marks drawn over images (X-rays, scans): bright on grey and black, the same in every theme, since the images are. */
   --overlay: #ffd23f;
-  --overlay-tap: #4fd8ff;
+  --overlay-tap: #fff;
+  --overlay-tap-ink: #1a1a1a;
   --overlay-missed: #ff7a5c;
   --overlay-halo: rgb(0 0 0 / 0.75);
   /* Behind a scan: black in every theme, as the scan is. */

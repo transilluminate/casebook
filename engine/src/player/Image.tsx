@@ -294,6 +294,17 @@ export function SpotImage({
       </button>
       <form id={sheet} class="sheet slip__sheet spot" hidden={!open} onSubmit={submit} aria-label={image.title}>
         <p class="spot__ask">{spot.ask}</p>
+        {/* How to mark, then, once done, how to read what is drawn: both always laid out, one seen, so the image
+            below never moves. */}
+        <p id={help} class="spot__help">
+          <span class={live ? undefined : 'spot__unseen'} aria-hidden={!live}>
+            Tap where you see it (up to {spot.most} marks); drag a mark to move it. Keyboard: the arrow keys move a crosshair and
+            Enter marks; Tab to a mark to move it or Delete it. Nothing you would act on? Press Done without marking.
+          </span>
+          <span class={done ? undefined : 'spot__unseen'} aria-hidden={!done}>
+            Your marks are numbered. What mattered is outlined: solid where you found it, dashed where you missed it.
+          </span>
+        </p>
         <figure class="image">
           <Picture image={image}>
             <div
@@ -351,11 +362,6 @@ export function SpotImage({
           </Picture>
           <Credit image={image} />
         </figure>
-        <p id={help} class="spot__help">
-          {live
-            ? `Tap where you see it (up to ${spot.most} marks); drag a mark to move it. Keyboard: the arrow keys move a crosshair and Enter marks; Tab to a mark to move it or Delete it. Nothing you would act on? Press Done without marking.`
-            : ' '}
-        </p>
         {/* Each mark, removable: a slip of the finger is not a decision. */}
         {live && (
           <ol class="spot__taps" aria-label="Your marks">

@@ -3305,9 +3305,9 @@ a.button {
   height: 1.75rem;
   padding: 0;
   font: 700 0.875rem/1 var(--font-ui);
-  color: var(--overlay-halo);
+  color: var(--overlay-tap-ink);
   background: var(--overlay-tap);
-  border: 2px solid var(--overlay-halo);
+  border: 2px solid var(--overlay-tap-ink);
   border-radius: 999px;
 }
 .spot__pin {
@@ -3327,11 +3327,16 @@ a.button {
 span.spot__pin {
   cursor: default;
 }
-/* A line kept for it, so the help never pushes the image about. */
+/* Above the image, apart from its credit below; both texts share one space, so swapping them moves nothing. */
 .spot__help {
-  min-height: 2lh;
-  margin: var(--space-2) 0 0;
-  color: var(--ink-muted);
+  display: grid;
+  margin: 0 0 var(--space-3);
+}
+.spot__help > span {
+  grid-area: 1 / 1;
+}
+.spot__unseen {
+  visibility: hidden;
 }
 .spot__taps {
   display: flex;
