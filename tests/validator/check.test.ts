@@ -308,10 +308,15 @@ describe('pnpm check', () => {
     expect(moves('Ibuprofen 400mg tablets/200 mg oral three times a day for 1000 days')).toContain(
       '1000 days is a lot longer than I’d usually see. Is that what you meant?" Kept.',
     );
-    expect(readyMadeFor(pad, 'Co-codamol 8mg/500mg tablets').map((r) => r.text)).toEqual([
-      '1 to 2 tablets oral four times a day when required',
-      '2 tablets oral four times a day when required',
-    ]);
+    // Co-codamol's own (every regimen's: the formulary may add more), and no other medicine's.
+    const coCodamol = readyMadeFor(pad, 'Co-codamol 8mg/500mg tablets');
+    expect(coCodamol.map((r) => r.text)).toEqual(
+      expect.arrayContaining([
+        '1 to 2 tablets oral four times a day when required',
+        '2 tablets oral four times a day when required',
+      ]),
+    );
+    expect(new Set(coCodamol.map((r) => r.medicine))).toEqual(new Set([coCodamol[0]!.medicine]));
   });
 
   it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
