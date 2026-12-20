@@ -311,16 +311,31 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
         takeaways: [
           { text: 'Read the sign first.', refs: [{ title: 'The machine’s manual', url: 'https://example.org/manual' }] },
         ],
-        competencies: [
+        frameworks: [
           {
-            code: 'RPS-7',
-            name: 'Prescribe safely',
-            cases: [
-              { title: 'The coffee machine', statements: ['7.2', '7.6'] },
-              { title: 'Decaf', statements: ['7.1'] },
+            id: 'rps',
+            prefix: 'RPS',
+            name: 'Competency Framework for All Prescribers',
+            citation: 'Royal Pharmaceutical Society, 2021',
+            url: 'https://example.org/framework',
+            competencies: [
+              {
+                code: 'RPS-7',
+                number: 7,
+                name: 'Prescribe safely',
+                cases: [
+                  { title: 'The coffee machine', statements: ['7.2', '7.6'] },
+                  { title: 'Decaf', statements: ['7.1'] },
+                ],
+              },
+              {
+                code: 'RPS-10',
+                number: 10,
+                name: 'Prescribe as part of a team',
+                cases: [{ title: 'The coffee machine', statements: [] }],
+              },
             ],
           },
-          { code: 'RPS-10', name: 'Prescribe as part of a team', cases: [{ title: 'The coffee machine', statements: [] }] },
         ],
       },
     });
@@ -343,6 +358,9 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   // One line per competency: each case once, with the statements it cites.
   await expect(competencies).toContainText('7. Prescribe safelyIn: The coffee machine (RPS 7.2, 7.6); Decaf (RPS 7.1)');
   await expect(competencies).toContainText('10. Prescribe as part of a teamIn: The coffee machine');
+  await expect(competencies).toContainText(
+    'From the Competency Framework for All Prescribers (Royal Pharmaceutical Society, 2021)',
+  );
   // The way to print comes at the end, after the reflection, where the learner finishes.
   const reflection = await page.getByRole('region', { name: 'My reflection' }).boundingBox();
   const printButton = await page.getByRole('button', { name: 'Print, or save as a PDF' }).boundingBox();

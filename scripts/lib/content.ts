@@ -43,7 +43,7 @@ import { resolveList } from './lists.ts';
 import { loadMedia, type LoadedMedia } from './media.ts';
 import { loadMedicines, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
-import { COMPETENCIES, parseCompetency, STATEMENTS } from './competencies.ts';
+import { allCodes, parseCompetency } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
 import { practiceStart, stretchStart } from '../../engine/src/player/stretch.ts';
 import type { PatientList, Pick, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
@@ -609,10 +609,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           read(yamlFile)
             .split('\n')
             .findIndex((l) => /^competencies:/.test(l)) + 1 || undefined,
-        message: `"${code}" is not one of the RPS framework's competencies or statements, so the pathway summary can't name it`,
-        fix: `use a competency, RPS-1 to RPS-10, or one of its numbered statements, e.g. RPS-7.2: ${Object.entries(COMPETENCIES)
-          .map(([k, v]) => `${k} ${v} (${k.replace('RPS-', '')}.1 to ${k.replace('RPS-', '')}.${STATEMENTS[k]})`)
-          .join('; ')}`,
+        message: `"${code}" is not a competency or statement in any framework here, so the pathway summary can't name it`,
+        fix: `use a competency, e.g. RPS-7, or one of its numbered statements, e.g. RPS-7.2: ${allCodes().join('; ')}`,
         example: EXAMPLES.case,
       });
     }

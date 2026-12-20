@@ -275,7 +275,10 @@ export const caseSchema = z
      * still list module codes here (LO3); once it has topic outcomes, the module codes go on those, under `serves:`.
      */
     outcomes: z.array(z.string()).default([]),
-    /** RPS competency framework ids: a competency, RPS-7, or one of its numbered statements, RPS-7.2. */
+    /**
+     * Competency codes, from a framework in scripts/lib/competencies.ts (for now the RPS one): a competency, RPS-7, or
+     * one of its numbered statements, RPS-7.2.
+     */
     competencies: z.array(z.string()).default([]),
     /** Ids from content/refs/. */
     refs: z.array(id).default([]),

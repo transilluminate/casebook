@@ -1,9 +1,10 @@
 /**
  * A pathway's summary, to print or save as a PDF for a portfolio: its takeaways with their references written out (so
- * they survive on paper), the RPS competencies its cases practise (and their statements), and a few lines of the learner's own reflection.
+ * they survive on paper), the competencies its cases practise, by framework (and their statements), and a few lines of the learner's own reflection.
  * Nothing is tracked, stored or sent: what the learner types lives in the page until they print it or close it.
  */
 import { Printer } from 'lucide-preact';
+import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { Footer } from './Footer.tsx';
 import { Logo } from './Logo.tsx';
@@ -19,9 +20,6 @@ const PROMPTS = [
   'What will I look up next time, and where?',
 ];
 
-/** The framework's page, where each statement (7.2) is written out. The RPS published it; it is now the RCPharm. */
-const FRAMEWORK_URL = 'https://www.rcpharm.org/professional-standards/a-competency-framework-for-all-prescribers/';
-
 const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function Summary({ course, topic }: { course: string; topic: string }) {
@@ -36,7 +34,7 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
   }, [manifest]);
 
   const takeaways = manifest?.takeaways ?? [];
-  const competencies = manifest?.competencies ?? [];
+  const frameworks = manifest?.frameworks ?? [];
   return (
     <div class="page summary">
       {manifest?.status === 'review' && (
@@ -92,28 +90,31 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
               </section>
             )}
 
-            {competencies.length > 0 && (
+            {frameworks.length > 0 && (
               <section aria-labelledby="summary-competencies">
                 <h2 id="summary-competencies">Competencies practised</h2>
-                <p class="summary__note">
-                  From the Competency Framework for All Prescribers (Royal Pharmaceutical Society, 2021; now the Royal College of
-                  Pharmacy): <a href={FRAMEWORK_URL}>{FRAMEWORK_URL}</a>
-                </p>
-                <ul class="summary__competencies">
-                  {competencies.map((c) => (
-                    <li key={c.code}>
-                      <strong>
-                        {c.code.replace('RPS-', '')}. {c.name}
-                      </strong>
-                      <span class="summary__cases">
-                        In:{' '}
-                        {c.cases
-                          .map((x) => (x.statements.length ? `${x.title} (RPS ${x.statements.join(', ')})` : x.title))
-                          .join('; ')}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                {frameworks.map((f) => (
+                  <Fragment key={f.id}>
+                    <p class="summary__note">
+                      From the {f.name} ({f.citation}): <a href={f.url}>{f.url}</a>
+                    </p>
+                    <ul class="summary__competencies">
+                      {f.competencies.map((c) => (
+                        <li key={c.code}>
+                          <strong>
+                            {c.number}. {c.name}
+                          </strong>
+                          <span class="summary__cases">
+                            In:{' '}
+                            {c.cases
+                              .map((x) => (x.statements.length ? `${x.title} (${f.prefix} ${x.statements.join(', ')})` : x.title))
+                              .join('; ')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Fragment>
+                ))}
               </section>
             )}
 

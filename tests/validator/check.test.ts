@@ -860,7 +860,7 @@ describe('pnpm check', () => {
     expect(p.warnings.find((w) => w.code === 'takeaways-many')).toMatchObject({ line: 6 });
   });
 
-  it('warns on a competency code the RPS framework doesn’t have, since the summary can’t name it', () => {
+  it('warns on a competency code no framework has, since the summary can’t name it', () => {
     const s = sandbox();
     s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
     const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');

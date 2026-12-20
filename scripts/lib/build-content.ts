@@ -3,9 +3,10 @@
  * Only published and review pathways are ever emitted, with the published, in-date cases they list; a review pathway
  * also emits its review cases (bannered in the player), and stays off the home page: colleagues get its link.
  */
-import { byNumber, COMPETENCIES, parseCompetency } from './competencies.ts';
+import { FRAMEWORKS, parseCompetency } from './competencies.ts';
 import {
   casePath,
+  FRAMEWORK_IDS,
   pathwayPath,
   type CaseFile,
   type ManifestCase,
@@ -45,27 +46,45 @@ export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
 export const GALLERY_ID = 'visual-gallery';
 
 /**
- * The RPS competencies a pathway's cases practise, named, in the framework's order, each with the cases that cite it
- * (in the pathway's order) and the statements each case cites. A case that cites the competency whole has none.
+ * The frameworks a pathway's cases cite, and in each the competencies they practise, named, in the framework's order,
+ * each with the cases that cite it (in the pathway's order) and the statements each case cites. A case that cites the
+ * competency whole has none.
  */
-function competenciesOf(cases: LoadedCase[]): PathwayManifest['competencies'] {
+function frameworksOf(cases: LoadedCase[]): PathwayManifest['frameworks'] {
   const cited = cases.map((c) => ({
     title: c.meta?.title ?? '',
     codes: (c.meta?.competencies ?? []).flatMap((code) => parseCompetency(code) ?? []),
   }));
   const byStatement = (a: string, b: string) => Number(a.split('.')[1]) - Number(b.split('.')[1]);
-  return [...new Set(cited.flatMap((c) => c.codes.map((p) => p.competency)))].sort(byNumber).map((code) => ({
-    code,
-    name: COMPETENCIES[code]!,
-    cases: cited
-      .filter((c) => c.codes.some((p) => p.competency === code))
-      .map((c) => ({
-        title: c.title,
-        statements: [...new Set(c.codes.filter((p) => p.competency === code && p.statement).map((p) => p.statement!))].sort(
-          byStatement,
-        ),
-      })),
-  }));
+  const used = FRAMEWORK_IDS.filter((id) => cited.some((c) => c.codes.some((p) => p.framework === id)));
+  return used.map((id) => {
+    const f = FRAMEWORKS[id];
+    const numbers = [...new Set(cited.flatMap((c) => c.codes.filter((p) => p.framework === id).map((p) => p.number)))];
+    return {
+      id,
+      prefix: f.prefix,
+      name: f.name,
+      citation: f.citation,
+      url: f.url,
+      competencies: numbers
+        .sort((a, b) => a - b)
+        .map((number) => {
+          const code = `${f.prefix}-${number}`;
+          const mine = (c: (typeof cited)[number]) => c.codes.filter((p) => p.competency === code);
+          return {
+            code,
+            number,
+            name: f.competencies[number]!.name,
+            cases: cited
+              .filter((c) => mine(c).length > 0)
+              .map((c) => ({
+                title: c.title,
+                statements: [...new Set(mine(c).flatMap((p) => p.statement ?? []))].sort(byStatement),
+              })),
+          };
+        }),
+    };
+  });
 }
 
 export function buildContent(content: Content, { drafts }: BuildOptions): BuiltContent {
@@ -117,7 +136,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: p.meta.summary,
       status: p.meta.status,
       cases: listed.map(entry),
-      competencies: competenciesOf(listed),
+      frameworks: frameworksOf(listed),
       takeaways: p.meta.takeaways.map((t) => ({
         text: t.text,
         refs: t.refs.flatMap((r) => (content.refs[r] ? [{ title: content.refs[r].title, url: content.refs[r].url }] : [])),
@@ -138,7 +157,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: 'Every case in the repo, whatever its status, and a gallery of every visual. Only with pnpm dev --drafts.',
       status: 'draft',
       takeaways: [],
-      competencies: [],
+      frameworks: [],
       cases: [
         ...all.map(entry),
         ...(gallery

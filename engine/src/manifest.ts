@@ -28,12 +28,27 @@ export interface PathwayManifest {
   /** The unit's rules to remember, one line each, with their references: from the pathway's takeaways. */
   takeaways: Takeaway[];
   /**
-   * The RPS competencies its cases practise, in the framework's order, each with the cases (by title, in the pathway's
-   * order) that cite it and the numbered statements (7.2) each cites: none if it cites the competency whole.
+   * The frameworks its cases cite, and in each the competencies they practise, in the framework's order, each with the
+   * cases (by title, in the pathway's order) that cite it and the numbered statements (7.2) each cites: none if it
+   * cites the competency whole.
    */
-  competencies: { code: string; name: string; cases: { title: string; statements: string[] }[] }[];
+  frameworks: PathwayFramework[];
   /** Old case id → current case id, so old links keep working. */
   aliases: Record<string, string>;
+}
+
+/** The competency frameworks cases can cite: their names, codes and statements are in scripts/lib/competencies.ts. */
+export const FRAMEWORK_IDS = ['rps'] as const;
+export type FrameworkId = (typeof FRAMEWORK_IDS)[number];
+
+export interface PathwayFramework {
+  id: FrameworkId;
+  /** What its codes start with, and how its statements are named: `RPS 7.2`. */
+  prefix: string;
+  name: string;
+  citation: string;
+  url: string;
+  competencies: { code: string; number: number; name: string; cases: { title: string; statements: string[] }[] }[];
 }
 
 export interface Takeaway {
