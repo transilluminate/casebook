@@ -363,12 +363,12 @@ describe('pnpm check', () => {
       '    plan: Repeat obs, chase bloods\n    stale: { meds: Started on warfarin }',
     );
     s.edit(L, '      mark: reasonable', '      mark: first');
-    s.edit(L, '    Bay 2, bed 1:\n', '    Bay 2, bed 9:\n');
+    s.edit(L, '    Bed 1:\n', '    Bed 9:\n');
     expect(found().map((p) => p.message)).toEqual([
-      '"Bay 3, bed 6" has meds marked out of date, but no meds',
-      'the patient at "Bay 2, bed 1" has no name',
-      'first: has no mark for "Bay 2, bed 1"',
-      'first: marks "Bay 2, bed 9", which is not on the list',
+      '"Bed 6" has meds marked out of date, but no meds',
+      'the patient at "Bed 1" has no name',
+      'first: has no mark for "Bed 1"',
+      'first: marks "Bed 9", which is not on the list',
       'first: marks 2 patients to see first',
     ]);
   });
