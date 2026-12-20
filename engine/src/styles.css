@@ -1233,6 +1233,7 @@ input[type='range']:focus-visible {
 .tab {
   display: inline-flex;
   max-width: 100%;
+  min-height: var(--control-height);
   text-align: left;
   align-items: center;
   gap: var(--space-2);
@@ -2395,9 +2396,10 @@ button.predict__option:hover {
 }
 .button {
   display: inline-flex;
+  min-height: var(--control-height);
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-4);
   font: inherit;
   font-weight: 700;
   color: var(--accent-ink);
@@ -2861,9 +2863,6 @@ a.button {
   flex-wrap: wrap;
   margin-top: var(--space-3);
 }
-.takeaways--folded .takeaways__print {
-  margin-top: var(--space-3);
-}
 .takeaways__refs {
   display: flex;
   flex-wrap: wrap;
@@ -3059,8 +3058,13 @@ a.button {
   color: var(--ink-muted);
   font-size: var(--step--1);
 }
-.takeaways__print {
+/* p. as well, to outrank .now p, which takes the top margin off story paragraphs and left the button against the last
+   reference. */
+.takeaways p.takeaways__print {
   margin: var(--space-4) 0 0;
+}
+.takeaways--folded p.takeaways__print {
+  margin-top: var(--space-3);
 }
 
 /* Remind me to come back to this: after the takeaways, and at the end of the summary. */

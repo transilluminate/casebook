@@ -52,6 +52,8 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
+  /* Every button and tab is at least this tall, so controls side by side line up, and each is a comfortable target. */
+  --control-height: 2.75rem;
 
   --measure: 65ch;
   --radius: 3px;

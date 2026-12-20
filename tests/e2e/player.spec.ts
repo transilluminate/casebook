@@ -160,6 +160,10 @@ test('a pathway’s takeaways: in its list of cases, and after the ending of its
   const end = page.getByRole('region', { name: 'Key takeaways: Hello, Casebook' });
   await expect(end.getByRole('heading', { level: 2 })).toHaveText('Key takeaways: Hello, Casebook');
   await expect(end.locator('.takeaways__text')).toHaveText(takeaways.map((t) => t.text));
+  // A gap between the last takeaway and the print button, not a reference chip touching it.
+  const last = (await end.locator('.takeaways__list > li').last().boundingBox())!;
+  const print = (await end.getByRole('link', { name: /Print a summary/ }).boundingBox())!;
+  expect(print.y - (last.y + last.height)).toBeGreaterThanOrEqual(12);
   await expectNoAxeViolations(page);
 });
 
