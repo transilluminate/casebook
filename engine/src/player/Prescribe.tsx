@@ -343,7 +343,7 @@ function MedicineSearch({
           ))}
         </ul>
       </div>
-      {/* A slot kept for the message, so it never pushes the pad about. (dm+d is credited in the page footer.) */}
+      {/* Lies over the fields below, which wait for a medicine. (dm+d is credited in the page footer.) */}
       <div id={hint} class="rx__hint" role="status">
         {offPiste && (
           <p class="rx__off-piste">

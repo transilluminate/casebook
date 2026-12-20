@@ -1533,9 +1533,18 @@ button.predict__option:hover {
   background: var(--paper-sunk);
   box-shadow: inset 3px 0 0 var(--accent-line);
 }
+/* The off-path note lies over the fields below, as the matches do: they wait for a medicine, so nothing usable is
+   hidden, no gap is kept for it, and the pad never moves. */
+.rx__search {
+  position: relative;
+}
 .rx__hint {
-  min-height: calc(2lh + 2 * var(--space-2));
-  margin: var(--space-3) 0 0;
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: var(--space-2);
   font-size: var(--step--1);
 }
 .rx__off-piste {
