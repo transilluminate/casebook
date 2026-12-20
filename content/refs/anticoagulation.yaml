@@ -13,6 +13,10 @@ bsh-warfarin-2011:
   title: "British Society for Haematology: Guidelines on oral anticoagulation with warfarin, 4th edition (2011)"
   url: https://doi.org/10.1111/j.1365-2141.2011.08753.x
   last_checked: 2026-12-18
+averroes-2011:
+  title: "AVERROES: Apixaban in patients with atrial fibrillation (Connolly et al., NEJM 2011)"
+  url: https://doi.org/10.1056/NEJMoa1007432
+  last_checked: 2026-12-20
 smpc-apixaban:
   title: "Eliquis (apixaban) 5 mg: Summary of Product Characteristics (emc)"
   url: https://www.medicines.org.uk/emc/product/2878/smpc

@@ -121,6 +121,6 @@ What do you advise about the aspirin? One answer is best.
 }
 On top of apixaban, aspirin adds to her bleeding risk, and she has no reason to take it: the apixaban is what protects her from a stroke. Her GP needs to know, so the record is right. # ref: cks-anticoagulation-oral
 Why aspirin adds to her apixaban: # visual: clot-two-halves aspirin # ref: statpearls-clotting-mechanism # ref: statpearls-antiplatelets
-What tips her balance: # visual: balance-little-aspirin aspirin
+What tips her balance: # visual: balance-little-aspirin aspirin # ref: averroes-2011
 Her medicines as you left them, beside an expert's. # compare
 -> END
