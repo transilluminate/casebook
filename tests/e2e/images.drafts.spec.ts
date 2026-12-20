@@ -28,18 +28,33 @@ test('at Advanced, marking what you would act on, then what you found and missed
   await expect(page.getByRole('button', { name: 'Read the report' })).toHaveCount(0);
   await expectNoAxeViolations(page);
 
-  // A click on the crescent, and a slip of the finger, removed.
+  // A click on the crescent; a second somewhere wrong, then dragged onto the septum.
   const target = spot.locator('.spot__target');
   const box = (await target.boundingBox())!;
   await target.click({ position: { x: box.width * 0.243, y: box.height * 0.394 } });
-  await target.click({ position: { x: box.width * 0.9, y: box.height * 0.1 } });
-  await page.getByRole('button', { name: 'Remove mark 2' }).click();
-  await expect(spot.locator('.spot__taps li')).toHaveCount(1);
-  // By keyboard: the crosshair starts in the middle; Enter marks there.
+  await target.click({ position: { x: box.width * 0.75, y: box.height * 0.6 } });
+  const second = spot.getByRole('button', { name: /^Mark 2/ });
+  // Measured again: the clicks may have scrolled the page.
+  await second.scrollIntoViewIfNeeded();
+  const now = (await target.boundingBox())!;
+  const from = (await second.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(now.x + now.width * 0.6, now.y + now.height * 0.5, { steps: 4 });
+  await page.mouse.move(now.x + now.width * 0.552, now.y + now.height * 0.45, { steps: 4 });
+  await page.mouse.up();
+  await expect(spot.locator('.spot__taps li')).toHaveCount(2);
+  // By keyboard: the crosshair starts in the middle and Enter marks there; a mark's own keys move or remove it.
   await target.focus();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
+  const third = spot.getByRole('button', { name: /^Mark 3/ });
+  await third.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Delete');
+  await expect(spot.locator('.spot__taps li')).toHaveCount(2);
+  // A slip of the finger, removed from the list.
+  await target.click({ position: { x: now.width * 0.9, y: now.height * 0.1 } });
+  await spot.getByRole('button', { name: 'Remove mark 3' }).click();
   await expect(spot.locator('.spot__taps li')).toHaveCount(2);
   await spot.getByRole('button', { name: 'Done' }).click();
 

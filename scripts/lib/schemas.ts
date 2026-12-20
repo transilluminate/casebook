@@ -1059,8 +1059,12 @@ export const mediaSchema = z.strictObject({
   spot: z
     .strictObject({
       ask: z.string().min(1).default('Anything here you would act on now?'),
-      find: z.array(id).min(1),
-      /** How many taps the learner has: a few more than there are things to find. */
+      /** Empty for an image with nothing to act on: then "nothing" is the right answer. */
+      find: z.array(id),
+      /**
+       * How many marks the learner may place: 5 unless set. The same on every image, so it never hints at how many
+       * there are to find; more than 5 things to find needs it set higher.
+       */
       most: z.int().min(1).max(9).optional(),
     })
     .optional(),

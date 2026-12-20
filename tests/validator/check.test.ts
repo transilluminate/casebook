@@ -407,7 +407,7 @@ describe('pnpm check', () => {
     s.edit(M, 'url: https://radiopaedia.org/', 'url: https://example.org/');
     s.edit(M, '  rid: 180386\n', '');
     s.edit(M, '      - id: ventricle', '      - id: shift');
-    s.edit(M, 'find: [bleed, shift]', 'find: [bleed, blood]');
+    s.edit(M, 'find: [bleed, shift]', 'find: [bleed, blood]\n  most: 1');
     expect(found().map((p) => `${p.code}: ${p.message}`)).toEqual([
       'media: image.png has changed since its marks were placed (its sha256 no longer matches)',
       'media: radiopaedia images may carry CC BY-NC-SA 3.0, not "CC BY 4.0"',
@@ -415,6 +415,7 @@ describe('pnpm check', () => {
       'media: a Radiopaedia image needs its rID, which its licence asks to be credited',
       'media: two marks are called "shift"',
       'media: spot: finds "blood", which is not a mark here',
+      'media: spot: has 2 things to find, but allows only 1 mark',
     ]);
   });
 

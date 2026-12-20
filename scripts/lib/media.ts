@@ -95,6 +95,9 @@ const shapeOf = (m: MediaYaml['layers'][number]['marks'][number]): Shape =>
         ? { kind: 'line', points: m.line }
         : { kind: 'polygon', points: m.polygon! };
 
+/** How many marks a spot allows unless media.yaml says: the same everywhere, so it gives nothing away. */
+export const SPOT_MARKS = 5;
+
 /** Every image in content/media/, by its folder's name (unique across subjects), checked. */
 export function loadMedia(root: string, problems: Problems): Map<string, LoadedMedia> {
   const out = new Map<string, LoadedMedia>();
@@ -162,6 +165,12 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
       for (const want of m.spot?.find ?? []) {
         if (!ids.has(want)) error(`spot: finds "${want}", which is not a mark here`, `use one of: ${[...ids].join(', ')}`);
       }
+      if (m.spot && m.spot.find.length > (m.spot.most ?? SPOT_MARKS)) {
+        error(
+          `spot: has ${m.spot.find.length} things to find, but allows only ${m.spot.most} mark${m.spot.most === 1 ? '' : 's'}`,
+          `set most: to at least ${m.spot.find.length}`,
+        );
+      }
       out.set(id, {
         file,
         path,
@@ -181,7 +190,7 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
             label: l.label,
             marks: l.marks.map((mk) => ({ id: mk.id, label: mk.label, describe: mk.describe, shape: shapeOf(mk) })),
           })),
-          spot: m.spot ? { ask: m.spot.ask, find: m.spot.find, most: m.spot.most ?? Math.min(9, m.spot.find.length + 2) } : null,
+          spot: m.spot ? { ask: m.spot.ask, find: m.spot.find, most: m.spot.most ?? SPOT_MARKS } : null,
         },
       });
     }
