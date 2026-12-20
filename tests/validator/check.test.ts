@@ -9,6 +9,7 @@ import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
 import { FORMULARY, codes, repo, sandbox } from './helpers.ts';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { play } from '../../scripts/lib/play.ts';
+import { readyMadeFor } from '../../engine/src/player/prescription.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
 /** The line of a file holding `text` (plus `after` lines), so editing the demo or example doesn't break these. */
@@ -221,6 +222,161 @@ describe('pnpm check', () => {
     const t = sandbox();
     t.edit('content/_examples/case/case.yaml', 'do: start\n    dose:', 'do: stop\n    dose:');
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
+  });
+
+  it('order pads: orders from the learner formulary, judged for the case’s patient', () => {
+    const POC = 'content/cases/poc/paracetamol-order';
+    const s = sandbox({ formulary: true });
+    const { content, problems } = checkContent(s.root, { today: '2027-01-01' });
+    expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'paracetamol-order')!,
+    );
+    // The same ready-made prescriptions, judged for a 44 kg patient: the usual adult order is too much for her.
+    expect(file.prescriptions.pain!.orders!.map((o) => [o.text, o.verdict])).toEqual([
+      ['1 g oral four times a day when required', 'over'],
+      ['500 mg oral four times a day when required', 'right'],
+    ]);
+    expect(file.prescriptions.pain!.fields.map((f) => f.label ?? f.key)).toEqual(['drug', 'Dose and directions']);
+    const tooMuch = play(file, ['1', 'rx:Paracetamol 500mg tablets/1 g oral four times a day when required']);
+    expect(tooMuch).toContain('More than her weight allows');
+    // Or written by hand, in parts, and judged when signed: 700 mg is over her 660 mg; 600 mg is within it.
+    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/700 mg oral four times a day'])).toContain(
+      'More than her weight allows',
+    );
+    const liquid = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
+    expect(play(file, ['1', `rx:${liquid}/600 mg oral four times a day when required`])).toContain('A dose for her weight');
+    // Or in ml, worked out from the strength: 25 ml of 120mg/5ml is 600 mg.
+    expect(play(file, ['1', `rx:${liquid}/25 ml oral four times a day when required`])).toContain('A dose for her weight');
+    // The right dose, as tablets she can't swallow: the outcome turns on the product.
+    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/500 mg oral four times a day when required'])).toContain(
+      "She can't get them down",
+    );
+    expect(play(file, ['1'])).toContain('Or write your own:');
+    // The rules turn on weight, so the patient needs one.
+    s.edit(`${POC}/case.yaml`, '  weight_kg: 44\n', '');
+    const again = checkContent(s.root, { today: '2027-01-01' }).problems.list;
+    expect(again.find((p) => p.file === `${POC}/prescriptions/pain.yaml`)?.message).toContain(
+      "turn on weight_kg, which the case's patient doesn't give",
+    );
+    // Never equivocal: a patient by a rule's line would leave learners guessing which side they fall.
+    s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 48\n');
+    const close = checkContent(s.root, { today: '2027-01-01' }).problems.list.find(
+      (p) => p.file === `${POC}/prescriptions/pain.yaml`,
+    );
+    expect(close?.message).toContain('weight_kg (48 kg) is within 10% of the 51 kg line');
+    expect(close?.fix).toContain('at least 57 or at most 45');
+    s.edit(`${POC}/case.yaml`, '  weight_kg: 48\n', '');
+    // A heavier patient: the usual adult order is right, and nothing on the pad is too much.
+    s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 70\n');
+    const { content: heavier } = checkContent(s.root, { today: '2027-01-01' });
+    const pad = caseFile(
+      heavier,
+      heavier.cases.find((c) => c.id === 'paracetamol-order')!,
+    ).prescriptions.pain!;
+    expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
+  });
+
+  it('order pads: several medicines on one pad, each with its own ready-mades and outcomes', () => {
+    const { content, problems } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
+    expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'analgesia-order')!,
+    );
+    const pad = file.prescriptions.pain!;
+    // The search looks through the learner formulary only: "co" finds co-codamol, not coal tar.
+    expect(file.formulary).toMatch(/^formulary\/learner-[0-9a-f]{10}\.json$/);
+    expect(pad.searchable).toBe(true);
+    const moves = (rx: string) => play(file, ['1', `rx:${rx}`], { medicines: 'list' });
+    // An NSAID on a DOAC is the harm, at any dose; paracetamol is right; co-codamol works, but skips a step.
+    expect(moves('Ibuprofen 400mg tablets/400 mg oral three times a day')).toContain('black stools');
+    expect(moves('Naproxen 250mg tablets/250 mg oral twice a day')).toContain('black stools');
+    expect(moves('Paracetamol 500mg tablets/2 tablets oral four times a day when required')).toContain('walk to the shops');
+    expect(moves('Paracetamol 500mg tablets/3 tablets oral four times a day')).toContain('More than the most');
+    // The note the web player shows after the outcome, in play too.
+    expect(moves('Paracetamol 500mg tablets/3 tablets oral four times a day')).toContain(
+      '[On the order as written: 1.5 g a dose is more than the 1 g allowed; 6 g in 24 hours is more than the 4 g allowed]',
+    );
+    expect(moves('Co-codamol 30mg/500mg tablets/2 tablets oral four times a day when required')).toContain('constipated');
+    // Each medicine's ready-mades, named for authors, and only its own offered once it is chosen.
+    expect(play(file, ['1'], { medicines: 'list' })).toContain(
+      '(author) Co-codamol: 2 tablets oral four times a day when required: right',
+    );
+    // An odd duration gets the pharmacist's call; play keeps the order as written.
+    expect(moves('Ibuprofen 400mg tablets/200 mg oral three times a day for 1000 days')).toContain(
+      '1000 days is a lot longer than I’d usually see. Is that what you meant?" Kept.',
+    );
+    // Co-codamol's own (every regimen's: the formulary may add more), and no other medicine's.
+    const coCodamol = readyMadeFor(pad, 'Co-codamol 8mg/500mg tablets');
+    expect(coCodamol.map((r) => r.text)).toEqual(
+      expect.arrayContaining([
+        '1 to 2 tablets oral four times a day when required',
+        '2 tablets oral four times a day when required',
+      ]),
+    );
+    expect(new Set(coCodamol.map((r) => r.medicine))).toEqual(new Set([coCodamol[0]!.medicine]));
+  });
+
+  it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
+    const M = 'content/formulary/medicines/paracetamol.yaml';
+    const s = sandbox({ formulary: true });
+    // Numbers not yet checked against their source: a warning until someone has.
+    s.edit(M, 'checked: 2026-12-20', 'checked: null');
+    expect(
+      s
+        .check()
+        .warnings.filter((w) => w.code === 'dose-source-unchecked')
+        .map((w) => w.file),
+    ).toEqual([M]);
+    s.edit(
+      M,
+      '  - { for: pain, order: 500 mg oral four times a day when required }',
+      '  - { for: pain, order: 500 mg by mouth four times a day }\n  - { for: fever, order: 1 g oral once a day }',
+    );
+    s.edit(
+      M,
+      '      - dose: { min: 500, max: 1000, unit: mg }',
+      '      - when: { age: { at_least: 18 } }\n        dose: { min: 1000, max: 500, unit: mg }',
+    );
+    s.edit(M, '  - Paracetamol 500mg tablets', '  - Paracetamol 500 mg tablets');
+    const errors = s.check().errors.filter((p) => p.file === M);
+    expect(errors.map((p) => p.message)).toEqual([
+      'pain: its last dose rule has a when:, so some patients would have no rule',
+      "pain: rule 2's dose min is more than its max",
+      'product "Paracetamol 500 mg tablets" is not named as in dm+d',
+      'order "500 mg by mouth four times a day" can\'t be read',
+      'order "1 g oral once a day" is for "fever", which is not a regimen here',
+    ]);
+  });
+
+  it('keeps draft doses out of cases further along than they are', () => {
+    const s = sandbox({ formulary: true });
+    s.edit('content/cases/poc/analgesia-order/case.yaml', 'status: draft', 'status: review');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.code === 'medicine-status');
+    expect(found.map((p) => p.message)).toEqual([
+      'this review case uses Paracetamol, whose doses are still draft',
+      'this review case uses Ibuprofen, whose doses are still draft',
+      'this review case uses Naproxen, whose doses are still draft',
+    ]);
+    expect(found[0]?.fix).toBe('have content/formulary/medicines/paracetamol.yaml reviewed, and set its status: to review');
+  });
+
+  it('checks usual ranges could bring a call', () => {
+    const M = 'content/formulary/medicines/ibuprofen.yaml';
+    const s = sandbox({ formulary: true });
+    s.edit(M, 'usual: { days: { max: 14 } }', 'usual: { days: { min: 20, max: 14 } }');
+    s.edit(M, '        routes: [oral]\n', '        days: { max: 10 }\n        routes: [oral]\n');
+    expect(
+      s
+        .check()
+        .errors.filter((p) => p.file === M)
+        .map((p) => p.message),
+    ).toEqual([
+      'pain: its usual days min is more than its max',
+      "pain: its usual days max (14) is past every rule's days max, so the pharmacist would never call",
+    ]);
   });
 
   it('keeps visuals in subject folders, with ids unique across them', () => {

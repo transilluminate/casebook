@@ -7,7 +7,7 @@ import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.t
 import { totals } from './pick.ts';
 import { score } from './quiz.ts';
 import { caseValues, crcl, judge } from './calc.ts';
-import { doseText, missing, outcomeOf, sameDose, type Written } from './prescription.ts';
+import { doseText, missing, outcomeOf, queriesFor, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
@@ -217,7 +217,9 @@ export class Game {
     if (!choice) return false;
     const drug = values.drug!;
     const dose = doseText(p, values);
-    return this.take({ ...choice, text: `Prescribed ${drug} ${dose}` }, { pad, values, drug, dose });
+    // Issued with something the dispensing pharmacist rang about: kept, then, after the call.
+    const kept = queriesFor(p, values).length > 0 ? ', kept after the pharmacist’s call' : '';
+    return this.take({ ...choice, text: `Prescribed ${drug} ${dose}${kept}` }, { pad, values, drug, dose });
   }
 
   /** Done with the pick list: remember what was ticked. The scene's choices then appear, under an expert's view. */
@@ -578,7 +580,13 @@ export interface Comparison {
 }
 
 /** Every medicine on the chart or in the plan, the GP record's first. */
-export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[], equivalents: Record<string, string> = {}): Comparison[] {
+export function compareWithPlan(
+  chart: MedicineRow[],
+  plan: PlanItem[],
+  equivalents: Record<string, string> = {},
+  /** A dose an order pad judges right for this patient counts as the plan's, however it is worded. */
+  right: (drug: string, dose: string) => boolean = () => false,
+): Comparison[] {
   const planned = new Map(plan.map((p) => [medicineKey(p.drug), p]));
   const charted = new Set(chart.map((m) => medicineKey(m.drug)));
   const rows: Comparison[] = chart.map((m) => {
@@ -597,7 +605,7 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[], equivale
     const actions = sameActions(m.actions, expert);
     // The dose the learner left it on: the last one the story gave.
     const yours = m.actions.findLast((a) => a.dose)?.dose;
-    const otherDose = actions && expertDose !== null && !(yours && sameDose(yours, expertDose));
+    const otherDose = actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));
     return {
       drug: p?.drug ?? m.drug,
       you: m.actions,

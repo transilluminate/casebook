@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: one order pad, judged against the patient's weight (content/formulary/medicines/paracetamol.yaml).
+id: paracetamol-order
+title: "Order pad: a small, frail patient"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: []
+competencies: [RPS-7.2]
+refs: []
+est_minutes: 2
+patient:
+  name: Iris Vane
+  age: 88
+  sex: F
+  nhs: 999 000 0018
+  allergies: []
+  weight_kg: 44

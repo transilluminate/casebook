@@ -1,0 +1,29 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776871008
+name: Naproxen
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Naproxen 250mg tablets
+  - Naproxen 500mg tablets
+regimens:
+  - id: pain
+    indication: Pain and inflammation in rheumatic disease, such as osteoarthritis, in an adult
+    sources:
+      - title: BNF, Naproxen
+        url: https://bnf.nice.org.uk/drugs/naproxen/
+        where: indications and dose, pain and inflammation in rheumatic disease, by mouth, adult (0.5 to 1 g a day in 1 or 2 doses)
+        checked: 2026-12-20
+    rules:
+      - dose: { min: 250, max: 1000, unit: mg }
+        daily_max: { amount: 1, unit: g }
+        times_a_day: { max: 2 }
+        routes: [oral]
+    # What a dispensing pharmacist would expect, roughly; past it, a call asks "is that what you meant?"
+    # The clinical lead's number (2026-12-20), not the BNF's.
+    usual: { days: { max: 14 } }
+ready_made:
+  - { for: pain, order: 500 mg oral twice a day }
+  - { for: pain, order: 250 mg oral twice a day }

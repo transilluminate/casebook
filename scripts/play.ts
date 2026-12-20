@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { caseFile } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
 import { play } from './lib/play.ts';
+import { learnerSearch } from './lib/medicines.ts';
 import { MEDICINE_MODES } from '../engine/src/player/game.ts';
 import { TIERS, type Tier } from '../engine/src/tags.ts';
 
@@ -68,5 +69,6 @@ console.log(
     last: args.includes('--last'),
     medicines: MEDICINE_MODES.find((m) => m === flag('medicines')),
     formulary: content.formulary?.names,
+    learner: learnerSearch(content.medicines).names,
   }),
 );

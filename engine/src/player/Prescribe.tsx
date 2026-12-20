@@ -7,12 +7,14 @@
  * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
  * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { BookOpen, ChevronDown, PenLine, Send, Signpost, Trash2 } from 'lucide-preact';
+import { BookOpen, ChevronDown, PenLine, PhoneIncoming, Send, Signpost, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { search as searchNames } from './formulary.ts';
-import { listedAs, missing, offPisteHint, optionsFor, type Written } from './prescription.ts';
+import { listedAs, missing, offPisteHint, optionsFor, queriesFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
+import { load, save } from '../storage.ts';
+import { OrderFields } from './OrderFields.tsx';
 import { motionReduced } from '../settings.ts';
 
 /** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once, quickly. */
@@ -47,6 +49,20 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const [offPiste, setOffPiste] = useState<string | null>(null);
   /** Signed but not yet issued: the moment to look it over. `drawing` while the signature writes itself. */
   const [held, setHeld] = useState<{ drawing: boolean } | null>(null);
+  /**
+   * The dispensing pharmacist's call, once per pad, about something unusual in an order (not wrong: what is wrong is
+   * the case's to teach). Comes when it is issued; the learner changes it, or keeps it.
+   */
+  const [call, setCall] = useState<{
+    order: string;
+    asks: string[];
+    answer: 'change' | 'keep' | null;
+    /** The call that tips it: a near-miss report. */
+    reported: boolean;
+  } | null>(null);
+  const changeButton = useRef<HTMLButtonElement>(null);
+  /** On the phone: answer the pharmacist before anything else. */
+  const ringing = call !== null && call.answer === null;
   const issueButton = useRef<HTMLButtonElement>(null);
   const signButton = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
@@ -64,7 +80,8 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const pick = (key: RxField, value: string) => {
     const next: Written = { ...values, [key]: value };
     // A new medicine can change what the other parts offer: clear any that no longer fit.
-    if (key === 'drug') {
+    // (An order pad's dose and directions fit any of its medicines, so they stay.)
+    if (key === 'drug' && !pad.order) {
       for (const f of pad.fields) {
         if (f.key !== 'drug' && next[f.key] && !optionsFor(pad, f.key, value).includes(next[f.key]!)) delete next[f.key];
       }
@@ -75,12 +92,22 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const submit = (e: Event) => {
     e.preventDefault();
     if (held) {
+      const asks = call ? [] : queriesFor(pad, values);
+      if (asks.length) {
+        setCall({ order: `${values.drug}, ${values.dose}`, asks, answer: null, reported: countCall() === REPORT_AT });
+        requestAnimationFrame(() => changeButton.current?.focus());
+        return;
+      }
       onSign?.(values);
       return;
     }
     const gaps = missing(pad, values);
     if (gaps.length) {
-      setProblem(`Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`);
+      setProblem(
+        pad.order && gaps.includes('dose')
+          ? `${gaps.includes('drug') ? 'Choose the medicine, then fill in' : 'Fill in'} the dose, route and how often first.`
+          : `Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`,
+      );
       return;
     }
     moved.current = true;
@@ -103,6 +130,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
         <p class="rx__patient">
           {patient && <strong>{patient.name}</strong>}
           {patient?.age !== undefined && <span>{patient.age} years</span>}
+          {patient?.weight_kg !== undefined && <span>{patient.weight_kg} kg</span>}
           {/* As on NHS e-prescribing systems: the BNF a click away. Its home page, not a deep link, so it never breaks. */}
           <a class="ref-chip rx__bnf" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
             <BookOpen size={14} aria-hidden="true" />
@@ -124,21 +152,40 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                   const onPad = listedAs(pad, name) !== undefined;
                   setOffPiste(onPad ? null : name);
                   if (onPad) pick('drug', name);
-                  else setValues({});
+                  else setValues(pad.order && values.dose ? { dose: values.dose } : {});
+                }}
+              />
+            );
+          }
+          // Searching all medicines: the rest of the pad waits, greyed but in place, until one the case knows is chosen.
+          const waiting = search && Boolean(file.formulary) && live && !shown.drug;
+          if (f.key === 'dose' && pad.order) {
+            return (
+              <OrderFields
+                key={f.key}
+                pad={pad}
+                drug={shown.drug}
+                value={shown.dose}
+                disabled={!live || held !== null}
+                waiting={waiting}
+                onChange={(text) => {
+                  const next: Written = { ...values };
+                  if (text) next.dose = text;
+                  else delete next.dose;
+                  setValues(next);
+                  setProblem('');
                 }}
               />
             );
           }
           const options = optionsFor(pad, f.key, shown.drug);
-          // Searching all medicines: the rest of the pad waits, greyed but in place, until one the case knows is chosen.
-          const waiting = search && Boolean(file.formulary) && live && !shown.drug;
           return (
             <fieldset
               key={f.key}
               class={waiting ? 'rx__field rx__field--waiting' : 'rx__field'}
               disabled={!live || held !== null || waiting}
             >
-              <legend>{RX_LABEL[f.key]}</legend>
+              <legend>{f.label ?? RX_LABEL[f.key]}</legend>
               <div class="rx__options">
                 {options.length === 0 ? (
                   <span class="rx__waiting">Choose a medicine first</span>
@@ -185,7 +232,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 <span aria-hidden={!held}>Signed</span>
                 {!held && <span class="visually-hidden">Not signed yet</span>}
               </p>
-              <button type="submit" class="button" ref={issueButton} disabled={held === null}>
+              <button type="submit" class="button" ref={issueButton} disabled={held === null || ringing}>
                 <Send size={16} aria-hidden="true" />
                 Issue it
               </button>
@@ -194,6 +241,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 class={held ? 'icon-button rx__tear' : 'icon-button rx__tear rx__waiting-step'}
                 aria-label="Tear it up"
                 title="Tear it up"
+                disabled={ringing}
                 onClick={tearUp}
               >
                 <Trash2 size={18} aria-hidden="true" />
@@ -207,9 +255,67 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
             {problem}
           </p>
         </div>
+        {call && (
+          <div class="rx__call">
+            <p class="rx__call-who">
+              <PhoneIncoming size={18} aria-hidden="true" />
+              <span>The dispensing pharmacist rings about {patient ? `${patient.name}’s` : 'this'} prescription:</span>
+            </p>
+            <p class="rx__call-says">
+              “{call.order}? {call.asks.join(' ')} Is that what you meant?”
+            </p>
+            {call.reported && (
+              <p class="rx__call-report">
+                That’s the third call. The pharmacist has filed a near-miss report, and your supervisor would like to go through
+                it with you.
+              </p>
+            )}
+            {call.answer === null ? (
+              <p class="rx__call-answers">
+                <button
+                  type="button"
+                  class="button"
+                  ref={changeButton}
+                  onClick={() => {
+                    setCall({ ...call, answer: 'change' });
+                    tearUp();
+                  }}
+                >
+                  Change it
+                </button>
+                <button
+                  type="button"
+                  class="button button--quiet"
+                  onClick={() => {
+                    setCall({ ...call, answer: 'keep' });
+                    onSign?.(values);
+                  }}
+                >
+                  Yes, keep it
+                </button>
+              </p>
+            ) : (
+              <p class="rx__call-answered">{call.answer === 'change' ? 'You said you’d change it.' : 'You kept it.'}</p>
+            )}
+          </div>
+        )}
       </form>
     </div>
   );
+}
+
+/**
+ * On which call in a pathway the pharmacist files a near-miss report: rare for anyone prescribing in earnest, soon
+ * for anyone seeing what breaks. Framed for learning, as incident reporting is meant to be.
+ */
+const REPORT_AT = 3;
+const CALLS = 'pharmacist-calls';
+/** One more call in this pathway (its page), remembered on this device; how many there have been. */
+function countCall(): number {
+  const calls = load<Record<string, number>>(CALLS, {});
+  const n = (calls[location.pathname] ?? 0) + 1;
+  save(CALLS, { ...calls, [location.pathname]: n });
+  return n;
 }
 
 const loaded = new Map<string, Promise<string[]>>();
@@ -317,7 +423,7 @@ function MedicineSearch({
           ))}
         </ul>
       </div>
-      {/* A slot kept for the message, so it never pushes the pad about. (dm+d is credited in the page footer.) */}
+      {/* Lies over the fields below, which wait for a medicine. (dm+d is credited in the page footer.) */}
       <div id={hint} class="rx__hint" role="status">
         {offPiste && (
           <p class="rx__off-piste">

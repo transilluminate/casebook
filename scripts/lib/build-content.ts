@@ -17,6 +17,7 @@ import { idealWeight } from '../../engine/src/player/calc.ts';
 import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
+import { learnerSearch } from './medicines.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
@@ -155,8 +156,11 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   }
 
   // The medicines to search, once, if any case here has a searchable pad.
-  if (content.formulary && [...files.values()].some((f) => f.includes(`"formulary":"${content.formulary!.path}"`)))
-    files.set(content.formulary.path, json(content.formulary.names));
+  const uses = (path: string) => [...files.values()].some((f) => f.includes(`"formulary":"${path}"`));
+  if (content.formulary && uses(content.formulary.path)) files.set(content.formulary.path, json(content.formulary.names));
+  // An order pad searches the learner formulary only: the medicines the course has written up.
+  const learner = learnerSearch(content.medicines);
+  if (uses(learner.path)) files.set(learner.path, json(learner.names));
 
   files.set('pathways.json', json(index));
 
@@ -234,7 +238,8 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'prescribe') {
       const pad = c.prescriptions.get(arg);
       if (pad) file.prescriptions[arg] = pad.prescription;
-      if (pad?.prescription.searchable && content.formulary) file.formulary = content.formulary.path;
+      if (pad?.prescription.searchable && content.formulary)
+        file.formulary = pad.prescription.order ? learnerSearch(content.medicines).path : content.formulary.path;
     }
     if (name === 'pick') {
       const pick = meta.picks[arg];

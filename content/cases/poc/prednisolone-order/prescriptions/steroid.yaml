@@ -1,0 +1,12 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# An order pad: the orders come from the learner formulary, and each is judged for this case's patient.
+title: Steroid for his asthma attack
+order:
+  medicine: prednisolone         # content/formulary/medicines/prednisolone.yaml
+  indication: asthma-attack      # the regimen this case is about: its rules decide what is right for him
+outcomes:                        # by verdict: right, over, other-indication, wrong-route, under, too-short, too-long
+  - rx: right
+    when: right
+  - rx: other-indication
+    when: other-indication
+  - rx: other

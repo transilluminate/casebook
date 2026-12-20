@@ -1,0 +1,107 @@
+/**
+ * Order pads, played in a browser: the learner formulary's search, the dose and directions in parts, the dispensing
+ * pharmacist's call, and the note on the order as written. On the drafts server, since only proof-of-concept cases
+ * (content/cases/poc/) use them so far.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoAxeViolations } from './helpers.ts';
+
+const open = async (page: Page, id: string) => {
+  await page.goto(`v1/drafts/all-cases/?case=${id}`);
+  await page.getByRole('button', { name: 'Prescribe it' }).click();
+};
+const choose = async (page: Page, words: string, name: RegExp) => {
+  await page.getByRole('combobox', { name: 'Medicine' }).fill(words);
+  await page.getByRole('option', { name }).click();
+};
+const sign = async (page: Page) => {
+  await page.getByRole('button', { name: 'Sign the prescription' }).click();
+  await page.getByRole('button', { name: 'Issue it' }).click();
+};
+
+test('searches the learner formulary only: "co" finds co-codamol, not coal tar', async ({ page }) => {
+  await open(page, 'analgesia-order');
+  await page.getByRole('combobox', { name: 'Medicine' }).fill('co');
+  await expect(page.getByRole('listbox', { name: 'Matching medicines' }).getByRole('option')).toHaveText([
+    'Co-codamol 8mg/500mg tablets',
+    'Co-codamol 15mg/500mg tablets',
+    'Co-codamol 30mg/500mg tablets',
+  ]);
+});
+
+test('a ready-made fills in the parts; an odd duration gets the pharmacist’s call, and the learner can change it', async ({
+  page,
+}) => {
+  await open(page, 'analgesia-order');
+  await choose(page, 'para', /Paracetamol 500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('500 mg oral four times a day when required');
+  await expect(page.getByLabel('Dose', { exact: true })).toHaveValue('500');
+  await expect(page.getByLabel('How often')).toHaveValue('4');
+  await page.getByLabel('How long').fill('1000');
+  await sign(page);
+  const call = page.locator('.rx__call');
+  await expect(call).toContainText('1000 days is a lot longer than I’d usually see. Is that what you meant?');
+  await expect(page.getByRole('button', { name: 'Change it' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Issue it' })).toBeDisabled();
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Change it' }).click();
+  await page.getByLabel('How long').fill('5');
+  await sign(page);
+  await expect(page.getByText('The pain eases enough for him to walk to the shops')).toBeVisible();
+  await expect(page.locator('.order-note')).toHaveCount(0);
+});
+
+test('a kept call says so; the note names everything wrong with the order', async ({ page }) => {
+  await open(page, 'analgesia-order');
+  await choose(page, 'para', /Paracetamol 500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('1 g oral four times a day when required');
+  await page.getByLabel('Dose', { exact: true }).fill('1.5');
+  await page.getByLabel('How often').selectOption('6');
+  await page.getByLabel('How long').fill('400');
+  await sign(page);
+  await page.getByRole('button', { name: 'Yes, keep it' }).click();
+  await expect(page.getByText('kept after the pharmacist’s call')).toBeVisible();
+  await expect(page.locator('.order-note li')).toHaveText([
+    '1.5 g a dose is more than the 1 g allowed.',
+    '9 g in 24 hours is more than the 4 g allowed.',
+  ]);
+});
+
+test('a dose in ml is worked out from the liquid’s strength', async ({ page }) => {
+  await open(page, 'paracetamol-order');
+  // 25 ml of 250mg/5ml is 1.25 g: more than her 660 mg.
+  await choose(page, '250mg/5ml', /Paracetamol 250mg\/5ml oral suspension sugar free/);
+  await page.getByLabel('Dose', { exact: true }).fill('25');
+  await page.getByLabel('Dose unit').selectOption('ml');
+  await page.getByLabel('Route').selectOption('oral');
+  await page.getByLabel('How often').selectOption('4');
+  await sign(page);
+  await expect(page.getByText('More than her weight allows')).toBeVisible();
+  await expect(page.locator('.order-note li').first()).toHaveText(
+    '1.25 g a dose is more than the 660 mg (15 mg/kg) allowed for this patient (44 kg, under 51 kg).',
+  );
+});
+
+test('says what the dose and how long take, and what it can’t read, without moving anything', async ({ page }) => {
+  await open(page, 'analgesia-order');
+  await choose(page, 'co 8', /Co-codamol 8mg\/500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('1 to 2 tablets oral four times a day when required');
+  const format = page.locator('.rx__format');
+  const sign = page.getByRole('button', { name: 'Sign the prescription' });
+  const before = (await sign.boundingBox())?.y;
+  await expect(format).toHaveText('Dose: a number, or a range such as 1-2. How long: days, or leave it empty.');
+  const dose = page.getByLabel('Dose', { exact: true });
+  await dose.fill('1 to 2x');
+  await expect(dose).toHaveAttribute('aria-invalid', 'true');
+  await expect(format).toHaveText('Can’t read “1 to 2x” as a dose: write a number, or a range such as 1-2.');
+  expect((await sign.boundingBox())?.y).toBe(before);
+  await dose.fill('1 - 2');
+  await page.getByLabel('How long').fill('1 week');
+  await expect(format).toHaveText('Can’t read “1 week”: how long is a number of days, such as 5.');
+  await page.getByLabel('How long').fill('7');
+  await sign.click();
+  await page.getByRole('button', { name: 'Issue it' }).click();
+  await expect(
+    page.getByText('Prescribed Co-codamol 8mg/500mg tablets 1 to 2 tablets oral four times a day when required for 7 days'),
+  ).toBeVisible();
+});

@@ -1,0 +1,29 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# A combination: written in tablets, since a dose in mg would not say how much of each.
+id: dmd:44102411000001107
+name: Co-codamol
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Co-codamol 30mg/500mg tablets
+  - Co-codamol 8mg/500mg tablets
+  - Co-codamol 15mg/500mg tablets
+regimens:
+  - id: pain
+    indication: Moderate pain in an adult (moderate to severe for 30/500)
+    sources:
+      - title: BNF, Co-codamol
+        url: https://bnf.nice.org.uk/drugs/co-codamol/
+        where: indications and dose, moderate pain (8/500, 15/500) and moderate to severe pain (30/500), by mouth using tablets, adult
+        checked: 2026-12-20
+    rules:
+      # 1 or 2 tablets every 4 to 6 hours as required, held to 8 tablets a day: the same for each strength.
+      - dose: { min: 1, max: 2, unit: tablet }
+        daily_max: { amount: 8, unit: tablet }
+        times_a_day: { max: 6 }
+        routes: [oral]
+ready_made:
+  - { for: pain, order: 1 to 2 tablets oral four times a day when required }
+  - { for: pain, order: 2 tablets oral four times a day when required }

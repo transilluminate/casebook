@@ -26,6 +26,7 @@ import {
   rangesSchema,
   refsSchema,
   prescriptionSchema,
+  orderPadSchema,
   reportSchema,
   visualSchema,
   type RangesYaml,
@@ -36,7 +37,8 @@ import type { z } from 'zod';
 import { parseYaml, splitFrontmatter } from './yaml.ts';
 import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
-import { resolvePrescription } from './prescriptions.ts';
+import { resolvePrescription, type RxProblem } from './prescriptions.ts';
+import { loadMedicines, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import { COMPETENCIES, parseCompetency, STATEMENTS } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
@@ -95,6 +97,8 @@ export interface Content {
   ranges: RangesYaml;
   /** The medicines learners can search for on a pad; null until `pnpm dmd` has been run. */
   formulary: Formulary | null;
+  /** The learner formulary (content/formulary/medicines/), by file name: what order pads draw on. */
+  medicines: Map<string, LearnerMedicine>;
   /** Visual building blocks from content/visuals/, by id. */
   visuals: Map<string, { file: string; visual: Visual; subject: string }>;
   pathways: LoadedPathway[];
@@ -200,6 +204,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
+  const medicines = loadMedicines(root, problems, formulary ? inFormulary : null);
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
     cases: [],
     pathways: [],
@@ -397,12 +402,31 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const brokenPads = new Set<string>();
     for (const name of listFiles(join(root, dir, 'prescriptions'), '.yaml')) {
       const file = `${dir}/prescriptions/${name}`;
-      const raw = parseYaml(root, file, prescriptionSchema, problems, EXAMPLES.prescription);
-      if (!raw) {
-        brokenPads.add(basename(name, '.yaml'));
-        continue;
+      // An order pad (order:) takes its orders from the learner formulary, judged for this case's patient.
+      const orderPad = /^order:/m.test(read(file));
+      let resolved: { prescription: Prescription | null; problems: RxProblem[] };
+      if (orderPad) {
+        const raw = parseYaml(root, file, orderPadSchema, problems, EXAMPLES.orderPad);
+        resolved = raw ? resolveOrderPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
+        // Doses go out no further than their own review: a published case needs published medicines, a review case
+        // medicines at least in review.
+        const rank = { draft: 0, review: 1, published: 2 } as const;
+        for (const id of raw ? (raw.order.medicines ?? [raw.order.medicine!]) : []) {
+          const med = medicines.get(id)?.medicine;
+          if (meta && med && rank[med.status] < rank[meta.status]) {
+            problems.error({
+              code: 'medicine-status',
+              file,
+              message: `this ${meta.status} case uses ${med.name}, whose doses are still ${med.status}`,
+              fix: `have ${EXAMPLES.medicine.replace('paracetamol', id)} reviewed, and set its status: to ${meta.status}`,
+              example: EXAMPLES.medicine,
+            });
+          }
+        }
+      } else {
+        const raw = parseYaml(root, file, prescriptionSchema, problems, EXAMPLES.prescription);
+        resolved = raw ? resolvePrescription(raw) : { prescription: null, problems: [] };
       }
-      const resolved = resolvePrescription(raw);
       const lines = read(file).split('\n');
       for (const p of resolved.problems) {
         const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;
@@ -412,13 +436,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line: at < 0 ? undefined : at + 1,
           message: p.message,
           fix: p.fix,
-          example: EXAMPLES.prescription,
+          example: orderPad ? EXAMPLES.orderPad : EXAMPLES.prescription,
         });
       }
+      if (!resolved.prescription) {
+        brokenPads.add(basename(name, '.yaml'));
+        continue;
+      }
+      const pad = resolved.prescription;
       // Searchable when every medicine on it is named as in dm+d: then a learner who searches can find it.
-      const drugs = resolved.prescription.fields.find((f) => f.key === 'drug')?.options;
+      const drugs = pad.fields.find((f) => f.key === 'drug')?.options;
       const unknown = Array.isArray(drugs) ? drugs.filter((d) => !inFormulary.has(d)) : [];
-      resolved.prescription.searchable = formulary !== null && Array.isArray(drugs) && unknown.length === 0;
+      pad.searchable = formulary !== null && Array.isArray(drugs) && unknown.length === 0;
       // Capsules for tablets, fizzy for plain: the same medicine to take, so the same path through the case.
       if (formulary && Array.isArray(drugs)) {
         const listed = new Map<string, string>();
@@ -445,7 +474,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           const to = listed.get(g);
           if (to && !drugs.includes(name)) equivalents[name] = to;
         }
-        if (resolved.prescription.searchable) resolved.prescription.equivalents = equivalents;
+        if (pad.searchable) pad.equivalents = equivalents;
       }
       if (formulary && unknown.length && topic !== 'demo') {
         const lines = read(file).split('\n');
@@ -465,10 +494,10 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         });
       }
       // A medicine on the list that no outcome names reaches only the catch-all: say so, in case that is a slip.
-      const outcomes = resolved.prescription.outcomes;
+      const outcomes = pad.outcomes;
       const named = new Set(outcomes.slice(0, -1).flatMap((o) => o.when.drug ?? []));
       const pathless = Array.isArray(drugs) ? drugs.filter((d) => !named.has(d)) : [];
-      if (pathless.length && outcomes.length > 1) {
+      if (!orderPad && pathless.length && outcomes.length > 1) {
         const lines = read(file).split('\n');
         problems.warn({
           code: 'pad-catch-all',
@@ -479,7 +508,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           example: EXAMPLES.prescription,
         });
       }
-      c.prescriptions.set(basename(name, '.yaml'), { file, prescription: resolved.prescription });
+      c.prescriptions.set(basename(name, '.yaml'), { file, prescription: pad });
     }
 
     if (meta && meta.id !== id) {
@@ -1479,7 +1508,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, asides, pearls, refs, ranges, formulary, visuals, pathways, aliases: ids.aliases },
+    content: { root, today, cases, asides, pearls, refs, ranges, formulary, medicines, visuals, pathways, aliases: ids.aliases },
     problems,
   };
 }

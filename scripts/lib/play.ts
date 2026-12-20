@@ -28,7 +28,16 @@ import {
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
-import { doseText, equivalentsIn, listedAs, offPisteHint, optionsFor } from '../../engine/src/player/prescription.ts';
+import {
+  doseText,
+  equivalentsIn,
+  listedAs,
+  offPisteHint,
+  optionsFor,
+  queriesFor,
+  findingsWritten,
+  rightOnPads,
+} from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
 export interface PlayOptions {
@@ -40,6 +49,8 @@ export interface PlayOptions {
   medicines?: MedicineMode;
   /** The names a searchable pad searches (content.formulary.names). */
   formulary?: string[];
+  /** The names an order pad searches instead: the learner formulary's products (learnerSearch). */
+  learner?: string[];
 }
 
 /** What one run keeps between moves. */
@@ -48,6 +59,8 @@ interface Session {
   guesses: Map<string, string>;
   /** In search mode, the names searchable pads search; otherwise null. */
   names: string[] | null;
+  /** In search mode, the names order pads search; otherwise null. */
+  learner: string[] | null;
   /** What find: moves turned up, to print at the end. */
   found: string[];
 }
@@ -83,7 +96,12 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
   // In the author's order, so pick:1,3 means the same options on every run.
   const game = new Game(file, { tier, version: options.version, rewind: 'off', shuffle: false });
   const searching = (options.medicines ?? defaultMedicines(tier)) === 'search';
-  const s: Session = { guesses: new Map(), names: searching ? (options.formulary ?? null) : null, found: [] };
+  const s: Session = {
+    guesses: new Map(),
+    names: searching ? (options.formulary ?? null) : null,
+    learner: searching ? (options.learner ?? null) : null,
+    found: [],
+  };
   let problem = '';
 
   for (const move of moves) {
@@ -124,7 +142,7 @@ function apply(game: Game, s: Session, move: string): true | string {
     const padId = tagArg(now, 'prescribe');
     const pad = padId ? file.prescriptions[padId] : undefined;
     if (!padId || !pad) return 'there is no prescription pad in this scene';
-    const names = s.names && pad.searchable ? s.names : null;
+    const names = pad.searchable ? searched(s, pad) : null;
     const values = rxValues(pad, rest, names);
     if (names && values.drug && listedAs(pad, values.drug) === undefined) {
       return names.includes(values.drug)
@@ -134,8 +152,11 @@ function apply(game: Game, s: Session, move: string): true | string {
     return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
   }
   if (kind === 'find') {
-    if (!s.names) return 'find: searches medicines only when pads are searched (--medicines=search)';
-    const hits = search(s.names, rest);
+    const padId = tagArg(now, 'prescribe');
+    const pad = padId ? file.prescriptions[padId] : undefined;
+    const names = pad ? searched(s, pad) : s.names;
+    if (!names) return 'find: searches medicines only when pads are searched (--medicines=search)';
+    const hits = search(names, rest);
     s.found.push(`[Search: ${rest}]`, ...(hits.length ? hits.map((h) => `    ${h}`) : ['    Nothing matches.']));
     return true;
   }
@@ -386,7 +407,7 @@ function renderVisual(file: CaseFile, arg: string): string[] {
 
 function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['medicines']): string[] {
   // As in the browser (Compare.tsx): medicines nobody touched and nobody explains go in one line at the end.
-  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions));
+  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions), rightOnPads(file.prescriptions));
   const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
   const rows = all.filter((r) => !quiet(r));
   const untouched = all.filter(quiet).map((r) => r.drug);
@@ -407,15 +428,33 @@ function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['med
   return out;
 }
 
+/** What a pad's medicine search looks through: an order pad, the learner formulary; any other, all of dm+d. */
+const searched = (s: Session, pad: Prescription): string[] | null => (pad.order ? s.learner : s.names);
+
 function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[] {
   const pad = file.prescriptions[id];
   if (!pad) return [];
-  if (p.wrote?.pad === id)
-    return [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
+  if (p.wrote?.pad === id) {
+    const out = [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
+    // What the web player's note lists after the outcome: everything wrong with the order as written.
+    const found = pad.order ? findingsWritten(pad, p.wrote.values) : [];
+    if (found.length) out.push(`[On the order as written: ${found.map((f) => f.why).join('; ')}]`);
+    // In the browser the learner can change it after the call; here it is kept, as written.
+    const asks = queriesFor(pad, p.wrote.values);
+    if (asks.length)
+      out.push(
+        `[The dispensing pharmacist rings: "${p.wrote.values.drug}, ${p.wrote.values.dose}? ${asks.join(' ')} Is that what you meant?" Kept.]`,
+      );
+    return out;
+  }
   const out = [`[Prescription pad: ${pad.title}]${file.patient ? ` for ${file.patient.name}` : ''}`];
   for (const f of pad.fields) {
-    if (f.key === 'drug' && s.names && pad.searchable) {
-      out.push(`    ${RX_LABEL[f.key]}: search all medicines with find:<words>, e.g. find:amoxicillin 500`);
+    if (f.key === 'drug' && searched(s, pad) && pad.searchable) {
+      out.push(
+        pad.order
+          ? `    ${RX_LABEL[f.key]}: search the learner formulary with find:<words>, e.g. find:${Object.values(pad.order.products)[0] ?? 'paracetamol'}`
+          : `    ${RX_LABEL[f.key]}: search all medicines with find:<words>, e.g. find:amoxicillin 500`,
+      );
       continue;
     }
     const options = Array.isArray(f.options)
@@ -423,8 +462,16 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
       : Object.entries(f.options)
           .map(([drug, opts]) => `for ${drug}: ${opts.join(' | ')}`)
           .join('; ');
-    out.push(`    ${RX_LABEL[f.key]}: ${options}`);
+    out.push(`    ${f.label ?? RX_LABEL[f.key]}: ${options}`);
   }
+  // An order pad's ready-made prescriptions, as the engine judges them for this patient: for authors, never shown to learners.
+  if (pad.order)
+    out.push(
+      '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules> <route> <how often> [when required] [for N days]',
+    );
+  const several = new Set(pad.orders?.map((o) => o.medicine)).size > 1;
+  for (const o of pad.orders ?? [])
+    out.push(`      (author) ${several ? `${o.medicine}: ` : ''}${o.text}: ${o.verdict}, ${o.why}`);
   return out;
 }
 
@@ -493,9 +540,11 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
     const first = Array.isArray(fields[0]!.options) ? fields[0]!.options[0]! : '';
     const parts = fields.map((f) => (Array.isArray(f.options) ? f.options[0] : f.options[first]?.[0]));
     // Searching, the pad's own medicine would give the answer away.
-    if (s.names && file.prescriptions[pad].searchable) parts[0] = '<a medicine find: turned up>';
+    if (searched(s, file.prescriptions[pad]) && file.prescriptions[pad].searchable) parts[0] = '<a medicine find: turned up>';
     const example = parts.join('/');
-    out.push(`Write the prescription: rx:${fields.map((f) => RX_LABEL[f.key].toLowerCase()).join('/')}, e.g. rx:${example}`);
+    out.push(
+      `Write the prescription: rx:${fields.map((f) => (f.label ?? RX_LABEL[f.key]).toLowerCase()).join('/')}, e.g. rx:${example}`,
+    );
   }
   if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');
   const quizId = game.quizShown;

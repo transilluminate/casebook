@@ -1,5 +1,6 @@
 /** The JSON contract between the build (scripts/lib/build-content.ts) and the player. */
 import type { CaseKind, Outcome, Tier } from './tags.ts';
+import type { PatientFactors, Regimen, Verdict } from './player/dosing.ts';
 
 export type CaseStatus = 'draft' | 'review' | 'published';
 
@@ -154,6 +155,8 @@ export interface Prescription {
     key: RxField;
     /** The same for every medicine, or per medicine. */
     options: string[] | Record<string, string[]>;
+    /** Its heading, if not the usual one: an order pad's ready-made prescriptions are headed "Dose and directions". */
+    label?: string;
   }[];
   /** First match wins; the last has no conditions, so every prescription leads somewhere. */
   outcomes: { rx: string; when: Partial<Record<RxField, string[]>> }[];
@@ -164,6 +167,24 @@ export interface Prescription {
    * effervescent tablets for tablets: each maps to the one listed, whose outcomes it shares.
    */
   equivalents: Record<string, string>;
+  /** An order pad's ready-made prescriptions (from the learner formulary), each judged for the case's patient: for authors and debriefs. */
+  orders?: { medicine: string; text: string; verdict: string; why: string }[];
+  /**
+   * An order pad: the learner writes the dose and directions in parts (dose, route, how often, when required, how
+   * long), or starts from a ready-made prescription and edits it. Judged when signed, for this patient.
+   */
+  order?: {
+    /** Each product on the pad (its dm+d name) → the learner-formulary medicine it is. */
+    products: Record<string, string>;
+    /** Each medicine → its regimen for the indication the case is about. */
+    regimens: Record<string, Regimen>;
+    patient: PatientFactors;
+    /** Each medicine's ready-made prescriptions, with the regimen each was written for. */
+    readyMade: { medicine: string; for: string; text: string }[];
+    /** The first that fits wins: by medicine and by verdict, an empty list meaning any. The last fits everything. */
+    /** Each holds when the medicine, the product (its dm+d name, as listed) and the verdict are among those given; empty lists mean any. */
+    outcomes: { rx: string; medicines: string[]; products: string[]; verdicts: Verdict[] }[];
+  };
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */
@@ -330,6 +351,10 @@ export interface Patient {
   nhs?: string | undefined;
   /** An empty list means none known; absent means not recorded. */
   allergies?: string[] | undefined;
+  /** As on the drug chart, for weight-based doses. */
+  weight_kg?: number | undefined;
+  crcl?: number | undefined;
+  hepatic?: 'none' | 'mild' | 'moderate' | 'severe' | undefined;
 }
 
 /** H high, L low, A abnormal (a text result that isn't the expected one). */

@@ -29,4 +29,33 @@ warns when two listed are equivalent.
 dm+d is © NHS Business Services Authority, released through NHS TRUD.
 Contains public sector information licensed under the
 [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-This folder is not covered by the CC BY licence in `content/LICENSE.md`.
+`dmd.tsv` and `scope.yaml`'s BNF codes are not covered by the CC BY licence in `content/LICENSE.md`; the learner formulary
+(`medicines/`) is our own content, and is.
+
+## The learner formulary (proof of concept)
+
+`medicines/*.yaml`: a few medicines, each with selected indications, not a monograph: the ones our cases use, and
+their neighbours. Each file is keyed by its dm+d VTM code (`dmd:777067000`, as in the prescribing scope builder) and
+holds, per indication (regimen), dose rules: the first whose `when:` fits the patient (weight, creatinine clearance,
+liver, age) applies, as a dose-range check picks its row. Then its ready-made prescriptions (what Cerner calls order
+sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
+
+An order pad (a case's `prescriptions/*.yaml` with `order: { medicines, indication }`; the annotated one is
+`content/cases/poc/analgesia-order/prescriptions/pain.yaml`) offers its medicines' products, searched among the learner
+formulary only, then the dose and directions in parts, as on a ward system: dose and unit, route, how often, when
+required, how long. A ready-made prescription fills them in, and any part can be changed. Doses can be written in mg,
+g or micrograms, or in tablets, capsules or ml, worked out from the product's strength (25 ml of 120mg/5ml is
+600 mg); a combination such as co-codamol is written in tablets. What is issued is judged for the case's patient:
+right, over, under, wrong-unit, wrong-route, other-indication, too-short or too-long. Outcomes turn on the verdict, the
+medicine, the product, or all three, so no dose is typed into a case. After the outcome, a note lists everything wrong
+with the order as written, with the patient's numbers. `pnpm play` shows authors each ready-made's verdict and why.
+
+A regimen can also say what is `usual:` (`usual: { days: { max: 14 } }`): past it, the order isn't wrong, but on issuing
+it the dispensing pharmacist rings to ask "is that what you meant?", and the learner can change it or keep it. Anything
+over a year rings for every medicine. The pharmacist never rings about what the rules judge (that is the case's to
+teach), and the third call in a pathway files a near-miss report, for learning. There are no dose-range alerts while
+writing: deciding when to follow or override an alert is learned in practice.
+
+Doses are clinical text: our own words, every regimen sourced to a place (`where:`), `checked:` once someone has
+checked the numbers there, and reviewed like a case. Never copied from the BNF or an SmPC. Until a review, every file
+here is `status: draft`.

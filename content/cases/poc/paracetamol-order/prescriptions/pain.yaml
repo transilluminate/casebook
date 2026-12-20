@@ -1,0 +1,13 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+title: Pain relief for her wrist
+order:
+  medicine: paracetamol
+  indication: pain
+outcomes:
+  - rx: tablets
+    when: { product: Paracetamol 500mg tablets, verdict: right }
+  - rx: right
+    when: right
+  - rx: too-much
+    when: over
+  - rx: other
