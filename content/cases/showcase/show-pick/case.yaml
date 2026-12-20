@@ -1,0 +1,38 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: ticking what matters, then each option beside an expert’s view. Copy it for your own.
+id: show-pick
+title: "Showcase: a pick list"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [T1]
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Add a pick list to my case: the learner ticks what matters, then sees each option beside an expert’s view and a reason.'
+picks:
+  note:
+    title: A note for the machine
+    ask: What goes on the note? Choose the three that matter most.
+    choose: 3
+    options:
+      - text: 'Out of order: please do not use'
+        expert: essential
+        why: The one thing everyone must see, before they press anything.
+      - text: Press the big button firmly
+        expert: harmful
+        why: That is how the SERVICE light came on.
+      - text: Reported to Estates, job 4471, due Thursday
+        expert: essential
+        why: It stops five more people logging the same job, or giving up on it.
+      - text: The kettle in the seminar room works
+        expert: useful
+        why: Kind, and it stops people trying the machine anyway.
+      - text: Your name and the date
+        expert: essential
+        why: Anyone with a question knows who to ask, and how old the note is.
+      - text: Coffee is bad for you anyway
+        expert: unneeded
+        why: True or not, it is not what the note is for.

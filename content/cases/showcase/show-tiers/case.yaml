@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: one case read at three levels, from the basics up to the detail. Copy it for your own.
+id: show-tiers
+title: "Showcase: tiers"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [T1]
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Mark the lines in my case that are for Advanced only, so Core learners get the basics and Advanced learners get the detail.'
+patient:
+  name: Coffee machine, staff room
+  allergies: [Vinegar (perished its seals in 2023)]

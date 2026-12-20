@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: who says what, a "Why?" aside, a reference and a pearl card. Copy it for your own.
+id: show-voices
+title: "Showcase: voices, asides, references and pearls"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [T1]
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Give my case named speakers, a “Why?” explainer, a reference and a pearl card at the end.'
+speakers:
+  colleague: A colleague
+  estates: Estates, on the phone

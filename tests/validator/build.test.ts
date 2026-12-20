@@ -22,6 +22,17 @@ describe('build gate', () => {
     expect([...files.values()].join()).not.toContain('DRAFT-CANARY');
   });
 
+  it('gives a showcase case its "make one like this": the request, naming the case to follow, and its files', () => {
+    const s = sandbox();
+    const caseJson = () => JSON.parse(build(s.root, '2027-01-01').files.get('cases/coffee-machine.json')!);
+    expect(caseJson()).not.toHaveProperty('make');
+    s.edit('content/cases/demo/coffee-machine/case.yaml', /^est_minutes:.*$/m, '$&\nmake: Start a case like this one.');
+    expect(caseJson().make).toEqual({
+      ask: 'Start a case like this one. Follow how content/cases/demo/coffee-machine/ does it.',
+      files: 'https://github.com/transilluminate/casebook/tree/main/content/cases/demo/coffee-machine',
+    });
+  });
+
   it('gives the pathway manifest its takeaways, with their references written out', () => {
     const s = sandbox();
     s.write(

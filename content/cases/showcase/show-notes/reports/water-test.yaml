@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase report: non-clinical. Its tests aren't in content/ranges.yaml, so each row sets its own unit and range.
+kind: results
+title: Last service check
+taken: Mon 07:30
+department: Estates
+was_taken: March
+predict:
+  question: Before you look, has the limescale got better or worse since March?
+  options: [Worse, About the same, Better]
+  answer: Worse
+  why: The water is hard, and nobody has descaled it since March.
+sections:
+  Water:
+    hardness: { name: Hardness, value: 310, was: 290, unit: ppm, high: 150 }
+    limescale: { name: Limescale, value: 2.9, was: 1.2, unit: mm, high: 0.5, dp: 1 }
