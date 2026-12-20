@@ -25,5 +25,5 @@ regimens:
         times_a_day: { max: 6 }
         routes: [oral]
 ready_made:
+  - { for: pain, order: 1 to 2 tablets oral four times a day when required }
   - { for: pain, order: 2 tablets oral four times a day when required }
-  - { for: pain, order: 1 tablet oral four times a day when required }

@@ -225,3 +225,37 @@ describe('findings: everything wrong with an order, for the debrief', () => {
     expect(findings(pain, order('2 tablets oral every 4 hours for 10 days'), {}).map((f) => f.verdict)).toEqual(['wrong-unit']);
   });
 });
+
+describe('a dose as a range: "1 to 2 tablets"', () => {
+  const tablets: Regimen = {
+    id: 'pain',
+    indication: 'Pain',
+    rules: [
+      {
+        dose: { min: 1, max: 2, unit: 'tablet' },
+        daily_max: { amount: 8, unit: 'tablet' },
+        times_a_day: { max: 6 },
+        routes: ['oral'],
+      },
+    ],
+  };
+  it('reads and writes one, in words or with a dash', () => {
+    expect(orderText(order('1 to 2 tablets oral four times a day when required'))).toBe(
+      '1 to 2 tablets oral four times a day when required',
+    );
+    expect(order('1-2 tablets oral four times a day').dose).toEqual({ amount: 1, up_to: 2, unit: 'tablet' });
+    expect(parseOrder('2 to 1 tablets oral four times a day')).toBe("a range goes up: 2 to 1 doesn't");
+  });
+  it('holds its top to the maximums, and its bottom to the minimum', () => {
+    expect(judge(tablets, order('1 to 2 tablets oral four times a day when required'), {}).verdict).toBe('right');
+    expect(judge(tablets, order('1 to 3 tablets oral four times a day'), {}).why).toBe(
+      '3 tablets a dose is more than the 2 tablets allowed',
+    );
+    expect(judge(tablets, order('1 to 2 tablets oral every 4 hours'), {}).why).toBe(
+      '12 tablets in 24 hours is more than the 8 tablets allowed',
+    );
+    expect(judge(tablets, order('0.5 to 2 tablets oral four times a day'), {}).why).toBe(
+      '0.5 tablets a dose is less than the 1 tablet needed',
+    );
+  });
+});

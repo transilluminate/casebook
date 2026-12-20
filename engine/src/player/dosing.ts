@@ -122,7 +122,8 @@ export function queries(regimen: Regimen, order: Order, p: PatientFactors): stri
 
 /** A concrete order: a ready-made prescription, or what the learner wrote. */
 export interface Order {
-  dose: { amount: number; unit: Unit };
+  /** A dose, or a range for one ("1 to 2 tablets", up_to 2): its top is held to the maximums, its bottom to the minimum. */
+  dose: { amount: number; up_to?: number | undefined; unit: Unit };
   route: Route;
   times_a_day: number;
   /** "When required": the most it may be given. */
@@ -237,7 +238,9 @@ export function orderText(o: Order): string {
   const every = 24 / o.times_a_day;
   const how = o.times_a_day > 4 && Number.isInteger(every) ? `every ${every} hours` : timesText(o.times_a_day);
   return [
-    `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`,
+    o.dose.up_to === undefined
+      ? `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`
+      : `${o.dose.amount} to ${o.dose.up_to} ${unitText(o.dose.up_to, o.dose.unit)}`,
     o.route,
     how,
     o.prn ? 'when required' : '',
@@ -248,22 +251,24 @@ export function orderText(o: Order): string {
 }
 
 const ORDER =
-  /^(?<amount>\d+(?:\.\d+)?) ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
+  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
 const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
 
 /** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
 export function parseOrder(text: string): Order | string {
   const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
   if (!m?.groups) {
-    return 'write it as: <amount> <mg|g|micrograms|ml|tablets|capsules> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
+    return 'write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
   }
   const g = m.groups;
   const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
   if (!route) return `"${g.route}" is not a route: use one of ${ROUTES.join(', ')}`;
   const hours = g.hours ? Number(g.hours) : undefined;
   if (hours !== undefined && (hours <= 0 || 24 % hours !== 0)) return `every ${hours} hours doesn't divide a day evenly`;
+  const upTo = g.upTo === undefined ? undefined : Number(g.upTo);
+  if (upTo !== undefined && upTo <= Number(g.amount)) return `a range goes up: ${g.amount} to ${g.upTo} doesn't`;
   return {
-    dose: { amount: Number(g.amount), unit: g.unit!.replace(/s$/, '') as Unit },
+    dose: { amount: Number(g.amount), up_to: upTo, unit: g.unit!.replace(/s$/, '') as Unit },
     route,
     times_a_day: hours ? 24 / hours : TIMES[g.times!]!,
     prn: Boolean(g.prn),
@@ -306,7 +311,9 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   const who = whenText(rule.when, p);
   const forThem = who ? ` for this patient (${who})` : '';
   const at = (amount: number, unit: Unit, per_kg?: boolean) => measure({ amount, unit, per_kg }, p, strength);
-  const doseM = measure(order.dose, p, strength);
+  // A range is judged at both ends: its top against the maximums, its bottom against the minimum.
+  const doseM = measure({ ...order.dose, amount: order.dose.up_to ?? order.dose.amount }, p, strength);
+  const lowM = measure(order.dose, p, strength);
   const maxM = at(rule.dose.max, rule.dose.unit, rule.dose.per_kg);
   if (doseM.count !== maxM.count) {
     const want = maxM.count ? `${maxM.count}s` : 'mg, g or micrograms';
@@ -341,10 +348,10 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
     out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
   }
   const minM = rule.dose.min === undefined ? undefined : at(rule.dose.min, rule.dose.unit, rule.dose.per_kg);
-  if (minM && dose < minM.value) {
+  if (minM && lowM.value < minM.value) {
     out.push({
       verdict: 'under',
-      why: `${show(doseM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
+      why: `${show(lowM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
     });
   }
   if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {

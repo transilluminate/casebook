@@ -40,7 +40,7 @@ function partsOf(text: string | undefined): Parts {
   const o = text ? parseOrder(text) : null;
   if (!o || typeof o === 'string') return EMPTY;
   return {
-    amount: String(o.dose.amount),
+    amount: o.dose.up_to === undefined ? String(o.dose.amount) : `${o.dose.amount}-${o.dose.up_to}`,
     unit: o.dose.unit,
     route: o.route,
     times: o.times_a_day,
@@ -51,11 +51,14 @@ function partsOf(text: string | undefined): Parts {
 
 /** The order the parts make, in words; undefined until dose, route and how often are all there. */
 function textOf(p: Parts): string | undefined {
-  const amount = Number(p.amount);
-  if (!(amount > 0) || !p.route || !p.times) return undefined;
+  // One amount, or a range written "1-2".
+  const m = /^(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?$/.exec(p.amount);
+  const amount = Number(m?.[1]);
+  const upTo = m?.[2] === undefined ? undefined : Number(m[2]);
+  if (!(amount > 0) || (upTo !== undefined && upTo <= amount) || !p.route || !p.times) return undefined;
   const days = Number(p.days);
   const order: Order = {
-    dose: { amount, unit: p.unit },
+    dose: { amount, up_to: upTo, unit: p.unit },
     route: p.route,
     times_a_day: p.times,
     prn: p.prn,
@@ -139,10 +142,10 @@ export function OrderFields({
               id={`${id}-dose`}
               class="rx__input rx__number"
               type="text"
-              inputmode="decimal"
               autocomplete="off"
+              title="A number, or a range such as 1-2"
               value={parts.amount}
-              onInput={(e) => set({ amount: e.currentTarget.value.replace(/[^\d.]/g, '') })}
+              onInput={(e) => set({ amount: e.currentTarget.value.replace(/[^\d.-]/g, '') })}
             />
             <Select aria-label="Dose unit" value={parts.unit} onChange={(e) => set({ unit: e.currentTarget.value as Unit })}>
               {UNITS.map((u) => (

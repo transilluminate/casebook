@@ -455,7 +455,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   // An order pad's ready-made prescriptions, as the engine judges them for this patient: for authors, never shown to learners.
   if (pad.order)
     out.push(
-      '    Or write your own: <amount> <mg|g|micrograms|ml|tablets|capsules> <route> <how often> [when required] [for N days]',
+      '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules> <route> <how often> [when required] [for N days]',
     );
   const several = new Set(pad.orders?.map((o) => o.medicine)).size > 1;
   for (const o of pad.orders ?? [])
