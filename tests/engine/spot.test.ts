@@ -126,38 +126,42 @@ describe('what the taps found', () => {
     expect(spotSummary(one, [[0.85, 0.5]])).toBe('You found it: the box.');
   });
 
-  it('names marks on nothing at all, so marking everywhere is not finding', () => {
-    // On the blob counts as on something: it's marked, just not asked for.
+  it('names marks on nothing that needed acting on, so marking everywhere is not finding', () => {
+    // On the blob is not on a finding: other marks (anatomy, lines) don't excuse a tap.
     expect(
       stray(image, [
         [0.1, 0.5],
         [0.5, 0.5],
         [0.3, 0.9],
       ]),
-    ).toBe(1);
+    ).toBe(2);
     expect(
       spotSummary(image, [
         [0.1, 0.5],
         [0.85, 0.5],
         [0.3, 0.9],
       ]),
-    ).toBe('You found them all: the dot and the box, but one of your marks wasn’t on anything marked here.');
+    ).toBe('You found them all: the dot and the box, but one of your marks wasn’t on anything that needed acting on.');
     expect(
       spotSummary(image, [
         [0.1, 0.5],
         [0.85, 0.5],
         [0.3, 0.9],
-        [0.7, 0.9],
+        [0.5, 0.5],
       ]),
-    ).toBe('You found them all: the dot and the box, but 2 of your marks weren’t on anything marked here.');
+    ).toBe('You found them all: the dot and the box, but 2 of your marks weren’t on anything that needed acting on.');
   });
 
   it('can ask of an image with nothing to act on, where marking nothing is right', () => {
     const normal = { ...image, spot: { ...image.spot!, find: [] } };
     expect(spotSummary(normal, [])).toBe('Nothing here needed acting on now, and you marked nothing.');
-    expect(spotSummary(normal, [[0.3, 0.9]])).toBe(
-      'Nothing here needed acting on now: one of your marks wasn’t on anything marked here.',
-    );
+    expect(spotSummary(normal, [[0.3, 0.9]])).toBe('Nothing here needed acting on now, but you marked one place.');
+    expect(
+      spotSummary(normal, [
+        [0.3, 0.9],
+        [0.5, 0.5],
+      ]),
+    ).toBe('Nothing here needed acting on now, but you marked 2 places.');
   });
 });
 

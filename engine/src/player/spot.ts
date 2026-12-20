@@ -102,10 +102,14 @@ export function found(image: CaseImage, taps: At[]): string[] {
   });
 }
 
-/** How many taps are near no mark on the image at all, in any layer: marking everywhere is not seeing. */
+/**
+ * How many taps are on nothing that needs acting on: near none of the marks to find. Anatomy and other layers don't
+ * count, since a line down the middle would excuse half the image; marking everywhere is not seeing.
+ */
 export function stray(image: CaseImage, taps: At[]): number {
-  const marks = [...marksOf(image).values()];
-  return taps.filter((t) => !marks.some((m) => distance(m.shape, t, image) <= TOLERANCE)).length;
+  const marks = marksOf(image);
+  const want = (image.spot?.find ?? []).flatMap((id) => marks.get(id) ?? []);
+  return taps.filter((t) => !want.some((m) => distance(m.shape, t, image) <= TOLERANCE)).length;
 }
 
 /** The one line that sums it up: "You found the bleed, but not the midline shift." */
@@ -123,12 +127,12 @@ export function spotSummary(image: CaseImage, taps: At[]): string {
     off === 0
       ? ''
       : off === 1
-        ? ', but one of your marks wasn’t on anything marked here'
-        : `, but ${off} of your marks weren’t on anything marked here`;
+        ? ', but one of your marks wasn’t on anything that needed acting on'
+        : `, but ${off} of your marks weren’t on anything that needed acting on`;
   if (want.length === 0)
     return taps.length === 0
       ? 'Nothing here needed acting on now, and you marked nothing.'
-      : `Nothing here needed acting on now${also.replace(', but', ':')}.`;
+      : `Nothing here needed acting on now, but you marked ${taps.length === 1 ? 'one place' : `${taps.length} places`}.`;
   if (no.length === 0) return want.length === 1 ? `You found it: ${yes[0]}${also}.` : `You found them all: ${list(yes)}${also}.`;
   if (yes.length === 0) return `You found none of what matters here: ${list(no)}.`;
   return `You found ${list(yes)}, but not ${list(no)}.`;
