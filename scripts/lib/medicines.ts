@@ -11,7 +11,6 @@ import {
   clearOf,
   closeCalls,
   judge,
-  strengthOf,
   orderText,
   parseOrder,
   unknownFactors,
@@ -29,7 +28,7 @@ export interface LearnerMedicine {
   file: string;
   medicine: LearnerMedicineYaml;
   /** Each ready-made prescription, read: the regimen it was written for, and the order in standard words. */
-  readyMade: { for: string; text: string; order: Order }[];
+  readyMade: { for: string; text: string; order: Order; product?: string | undefined }[];
 }
 
 /** Where the learner formulary's medicines live, one file each. */
@@ -49,22 +48,38 @@ export function loadMedicines(root: string, problems: Problems, dmd: Set<string>
     for (const r of m.regimens) {
       if (regimens.has(r.id)) error(`regimen "${r.id}" appears twice`, 'give each regimen its own id');
       regimens.add(r.id);
+      // Rules may be for some products only (an oral solution every 4 hours, modified-release twice a day): each product
+      // needs its own rules to end with one for everyone, and none for everyone before then.
+      const perProduct = r.rules.some((rule) => rule.products);
+      for (const product of perProduct ? m.products : [undefined]) {
+        const rules = r.rules.filter((rule) => product === undefined || !rule.products || rule.products.includes(product));
+        const whose = product === undefined ? r.id : `${r.id}, for ${product}`;
+        if (rules.length === 0) {
+          error(`${whose}: no dose rule applies`, 'add a rule for it, or one without products:');
+          continue;
+        }
+        rules.forEach((rule, i) => {
+          const last = i === rules.length - 1;
+          if (last && rule.when) {
+            error(
+              `${whose}: its last dose rule has a when:, so some patients would have no rule`,
+              'end with a rule without when:, for everyone else',
+            );
+          }
+          if (!last && !rule.when) {
+            error(
+              `${whose}: rule ${r.rules.indexOf(rule) + 1} has no when:, so the rules after it never apply`,
+              'give it a when:, or move it to the end',
+            );
+          }
+        });
+      }
       r.rules.forEach((rule, i) => {
-        const last = i === r.rules.length - 1;
-        if (last && rule.when) {
-          error(
-            `${r.id}: its last dose rule has a when:, so some patients would have no rule`,
-            'end with a rule without when:, for everyone else',
-          );
-        }
-        if (!last && !rule.when) {
-          error(
-            `${r.id}: rule ${i + 1} has no when:, so the rules after it never apply`,
-            'give it a when:, or move it to the end',
-          );
-        }
         if (rule.dose.min !== undefined && rule.dose.min > rule.dose.max) {
           error(`${r.id}: rule ${i + 1}'s dose min is more than its max`, 'swap them, or fix the numbers');
+        }
+        for (const p of (rule.products ?? []).filter((p) => !m.products.includes(p))) {
+          error(`${r.id}: rule ${i + 1} is for "${p}", which is not a product here`, `use one of: ${m.products.join(', ')}`);
         }
       });
       const usual = r.usual?.days;
@@ -92,13 +107,18 @@ export function loadMedicines(root: string, problems: Problems, dmd: Set<string>
         error(`product "${p}" is not named as in dm+d`, 'use the dm+d name, e.g. "Prednisolone 5mg tablets"');
       }
     }
+    for (const p of Object.keys(m.controlled?.products ?? {}).filter((p) => !m.products.includes(p))) {
+      error(`controlled: "${p}" is not a product here`, `use one of: ${m.products.join(', ')}`);
+    }
     const readyMade: LearnerMedicine['readyMade'] = [];
     for (const s of m.ready_made) {
       if (!regimens.has(s.for))
         error(`order "${s.order}" is for "${s.for}", which is not a regimen here`, `use one of: ${[...regimens].join(', ')}`);
       const order = parseOrder(s.order);
       if (typeof order === 'string') error(`order "${s.order}" can't be read`, order);
-      else readyMade.push({ for: s.for, text: orderText(order), order });
+      else readyMade.push({ for: s.for, text: orderText(order), order, product: s.product });
+      if (s.product !== undefined && !m.products.includes(s.product))
+        error(`order "${s.order}" is for "${s.product}", which is not a product here`, `use one of: ${m.products.join(', ')}`);
     }
     out.set(basename(name, '.yaml'), { file, medicine: m, readyMade });
   }
@@ -130,7 +150,8 @@ export function resolveOrderPad(
   const ids = raw.order.medicines ?? [raw.order.medicine!];
   const products: Record<string, string> = {};
   const regimens: Record<string, Regimen> = {};
-  const readyMade: { medicine: string; for: string; text: string }[] = [];
+  const readyMade: { medicine: string; for: string; text: string; product?: string | undefined }[] = [];
+  const schedules: Record<string, 2 | 3 | 4 | 5> = {};
   const orders: NonNullable<Prescription['orders']> = [];
   const dose: Record<string, string[]> = {};
   for (const id of ids) {
@@ -170,14 +191,17 @@ export function resolveOrderPad(
       });
     }
     regimens[id] = { id: regimen.id, indication: regimen.indication, rules: regimen.rules, usual: regimen.usual };
+    const cd = med.medicine.controlled;
     for (const p of med.medicine.products) {
       products[p] = id;
-      dose[p] = med.readyMade.map((r) => r.text);
+      dose[p] = med.readyMade.filter((r) => r.product === undefined || r.product === p).map((r) => r.text);
+      const schedule = cd?.products?.[p] ?? cd?.schedule;
+      if (schedule !== undefined) schedules[p] = schedule;
     }
     for (const r of med.readyMade) {
-      readyMade.push({ medicine: id, for: r.for, text: r.text });
-      const strength = strengthOf(med.medicine.products[0]);
-      orders.push({ medicine: med.medicine.name, text: r.text, ...judge(regimen, r.order, patient, r.for, strength) });
+      readyMade.push({ medicine: id, for: r.for, text: r.text, product: r.product });
+      const product = r.product ?? med.medicine.products[0];
+      orders.push({ medicine: med.medicine.name, text: r.text, ...judge(regimen, r.order, patient, r.for, product) });
     }
   }
   if (problems.length) return { prescription: null, problems };
@@ -244,6 +268,8 @@ export function resolveOrderPad(
         regimens,
         patient: { age: patient.age, weight_kg: patient.weight_kg, crcl: patient.crcl, hepatic: patient.hepatic },
         readyMade,
+        supply: raw.order.supply ?? false,
+        schedules,
         outcomes,
       },
     },

@@ -179,10 +179,16 @@ export interface Prescription {
     /** Each medicine → its regimen for the indication the case is about. */
     regimens: Record<string, Regimen>;
     patient: PatientFactors;
-    /** Each medicine's ready-made prescriptions, with the regimen each was written for. */
-    readyMade: { medicine: string; for: string; text: string }[];
-    /** The first that fits wins: by medicine and by verdict, an empty list meaning any. The last fits everything. */
-    /** Each holds when the medicine, the product (its dm+d name, as listed) and the verdict are among those given; empty lists mean any. */
+    /** Each medicine's ready-made prescriptions, with the regimen each was written for, and the product if just one. */
+    readyMade: { medicine: string; for: string; text: string; product?: string | undefined }[];
+    /** A prescription a pharmacy dispenses, not a ward chart: it says how much to supply. */
+    supply: boolean;
+    /** Each controlled product on the pad → its Misuse of Drugs Regulations schedule. */
+    schedules: Record<string, 2 | 3 | 4 | 5>;
+    /**
+     * The first that fits wins: each holds when the medicine, the product (its dm+d name, as listed) and the verdict
+     * are among those given; empty lists mean any. The last fits everything.
+     */
     outcomes: { rx: string; medicines: string[]; products: string[]; verdicts: Verdict[] }[];
   };
 }

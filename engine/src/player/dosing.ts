@@ -75,6 +75,8 @@ export interface Quantity {
 /** One row of a dose-range check. */
 export interface DoseRule {
   when?: Condition | undefined;
+  /** Only for these products (dm+d names), when the form changes the dose: modified-release against immediate. */
+  products?: string[] | undefined;
   /** A single dose: at most `max`, and at least `min` if given (both in `unit`, per kg if `per_kg`). */
   dose: { min?: number | undefined; max: number; unit: Unit; per_kg?: boolean | undefined };
   /** The most in 24 hours. */
@@ -106,8 +108,8 @@ export const LONGEST_DAYS = 365;
  * What a dispensing pharmacist would ring to ask about: unusual, not wrong. Never what the rules judge (that is the
  * case's to teach), so a call gives nothing away.
  */
-export function queries(regimen: Regimen, order: Order, p: PatientFactors): string[] {
-  const rule = ruleFor(regimen, p);
+export function queries(regimen: Regimen, order: Order, p: PatientFactors, product?: string): string[] {
+  const rule = ruleFor(regimen, p, product);
   const days = order.days;
   if (days === undefined) return [];
   const hard = rule?.days;
@@ -129,6 +131,11 @@ export interface Order {
   /** "When required": the most it may be given. */
   prn: boolean;
   days?: number | undefined;
+  /**
+   * How much to supply, on a prescription a pharmacy dispenses: in figures, words, or both ("supply 28 (twenty-eight)
+   * tablets"). Schedule 2 and 3 controlled drugs need both.
+   */
+  supply?: { amount?: number | undefined; words?: string | undefined; unit: Unit } | undefined;
 }
 
 export type Verdict = 'right' | 'over' | 'other-indication' | 'wrong-route' | 'wrong-unit' | 'under' | 'too-short' | 'too-long';
@@ -193,7 +200,8 @@ export function closeCalls(
 }
 
 /** The rule that applies to this patient: the first that fits. The check makes the last one fit everyone. */
-export const ruleFor = (r: Regimen, p: PatientFactors): DoseRule | undefined => r.rules.find((rule) => fits(rule.when, p));
+export const ruleFor = (r: Regimen, p: PatientFactors, product?: string): DoseRule | undefined =>
+  r.rules.find((rule) => fits(rule.when, p) && (!rule.products || (product !== undefined && rule.products.includes(product))));
 
 /**
  * An amount for this patient (a per-kg amount at their weight), in mg where it can be (tablets, or ml, of the
@@ -247,11 +255,50 @@ export function orderText(o: Order): string {
     o.days ? `for ${o.days} ${o.days === 1 ? 'day' : 'days'}` : '',
   ]
     .filter(Boolean)
+    .join(' ')
+    .concat(o.supply ? `, ${supplyText(o.supply)}` : '');
+}
+
+/** "supply 28 (twenty-eight) tablets", or with just the figures or just the words. */
+function supplyText(s: NonNullable<Order['supply']>): string {
+  const n = s.amount ?? 2;
+  return ['supply', s.amount, s.words === undefined ? undefined : `(${s.words})`, unitText(n, s.unit)]
+    .filter((x) => x !== undefined)
     .join(' ');
 }
 
+const ONES =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+    ' ',
+  );
+const TENS = ' ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+/** A whole number in words, as a prescription writes it: 28 → "twenty-eight", 112 → "one hundred and twelve". */
+export function inWords(n: number): string {
+  if (n < 20) return ONES[n]!;
+  if (n < 100) return TENS[Math.floor(n / 10)]! + (n % 10 ? `-${ONES[n % 10]}` : '');
+  if (n < 1000) {
+    const rest = n % 100;
+    return `${ONES[Math.floor(n / 100)]} hundred${rest ? ` and ${inWords(rest)}` : ''}`;
+  }
+  const rest = n % 1000;
+  return `${inWords(Math.floor(n / 1000))} thousand${rest ? (rest < 100 ? ` and ${inWords(rest)}` : ` ${inWords(rest)}`) : ''}`;
+}
+const plainWords = (w: string) =>
+  w
+    .toLowerCase()
+    .replace(/-/g, ' ')
+    .replace(/\band\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+/** The number some words say ("twenty eight", "Twenty-Eight"), up to 9999; undefined if they don't say one. */
+export function fromWords(words: string): number | undefined {
+  const want = plainWords(words);
+  for (let n = 1; n < 10000; n++) if (plainWords(inWords(n)) === want) return n;
+  return undefined;
+}
+
 const ORDER =
-  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
+  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?(?:,? supply(?: (?<qty>\d+))?(?: \((?<qwords>[a-zA-Z][a-zA-Z -]*)\))? (?<qunit>tablets?|capsules?|ml))?$/;
 const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
 
 /** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
@@ -273,7 +320,13 @@ export function parseOrder(text: string): Order | string {
     times_a_day: hours ? 24 / hours : TIMES[g.times!]!,
     prn: Boolean(g.prn),
     days: g.days ? Number(g.days) : undefined,
+    supply: supplyOf(g.qty, g.qwords, g.qunit),
   };
+}
+
+function supplyOf(qty: string | undefined, words: string | undefined, unit: string | undefined): Order['supply'] {
+  if (unit === undefined || (qty === undefined && words === undefined)) return undefined;
+  return { amount: qty === undefined ? undefined : Number(qty), words: words?.trim(), unit: unit.replace(/s$/, '') as Unit };
 }
 
 export interface Judgement {
@@ -305,9 +358,10 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
  * Everything wrong with an order, in the order an e-prescribing system checks it; empty when it is right. An order in
  * the wrong kind of unit, or with no rule for the patient, gets that one finding alone: its numbers can't be compared.
  */
-export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: Strength): Judgement[] {
-  const rule = ruleFor(regimen, p);
+export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, product?: string): Judgement[] {
+  const rule = ruleFor(regimen, p, product);
   if (!rule) return [{ verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` }];
+  const strength = strengthOf(product);
   const who = whenText(rule.when, p);
   const forThem = who ? ` for this patient (${who})` : '';
   const at = (amount: number, unit: Unit, per_kg?: boolean) => measure({ amount, unit, per_kg }, p, strength);
@@ -371,12 +425,82 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
 }
 
 /** The verdict on an order: its first finding, or right. */
-export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: Strength): Judgement {
-  const who = whenText(ruleFor(regimen, p)?.when, p);
+export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, product?: string): Judgement {
+  const who = whenText(ruleFor(regimen, p, product)?.when, p);
   return (
-    findings(regimen, order, p, meant, strength)[0] ?? {
+    findings(regimen, order, p, meant, product)[0] ?? {
       verdict: 'right',
       why: `within the dose${who ? ` for this patient (${who})` : ''}`,
     }
   );
+}
+
+/** A Misuse of Drugs Regulations 2001 schedule: 2 and 3 carry the controlled drug prescription requirements. */
+export type Schedule = 2 | 3 | 4 | 5;
+
+/**
+ * The most days' supply of a Schedule 2, 3 or 4 controlled drug, as the Department of Health strongly recommends (BNF,
+ * Controlled drugs and drug dependence). A recommendation, not the law: past it, the pharmacist rings.
+ */
+export const MOST_CD_DAYS = 30;
+
+/** What a product is counted out in: its tablets or capsules, or ml of a liquid. */
+export function dosageUnit(product: string | undefined): Unit | undefined {
+  if (!product) return undefined;
+  const s = strengthOf(product);
+  if (s) return s.per;
+  if (/\btablets?\b/i.test(product)) return 'tablet';
+  if (/\bcapsules?\b/i.test(product)) return 'capsule';
+  if (/\b(oral solution|oral suspension|liquid|syrup|linctus)\b/i.test(product)) return 'ml';
+  return undefined;
+}
+
+/** How many tablets, capsules or ml a dose is, at most, if that can be worked out. */
+function unitsPerDose(order: Order, product: string): number | undefined {
+  const top = order.dose.up_to ?? order.dose.amount;
+  if (order.dose.unit === dosageUnit(product)) return top;
+  const s = strengthOf(product);
+  const mg = IN_MG[order.dose.unit];
+  return s && mg !== undefined ? (top * mg) / s.mg : undefined;
+}
+
+/**
+ * On a prescription a pharmacy dispenses: what stops the pharmacist dispensing it (blocks: it can't go until it is
+ * changed), and what they would ring to check (asks). The law for Schedule 2 and 3 controlled drugs: the total to
+ * supply in words and figures; a pharmacist may add one if only the other is given (BNF, Controlled drugs and drug
+ * dependence, Prescription requirements).
+ */
+export function dispensing(order: Order, product: string, schedule: Schedule | undefined): { blocks: string[]; asks: string[] } {
+  const blocks: string[] = [];
+  const asks: string[] = [];
+  const cd = schedule === 2 || schedule === 3;
+  const s = order.supply;
+  const unit = dosageUnit(product);
+  if (!s) {
+    if (cd) blocks.push(`a Schedule ${schedule} controlled drug needs the total to supply, in words and figures`);
+    return { blocks, asks };
+  }
+  if (unit && s.unit !== unit) blocks.push(`the total to supply is a number of ${unitText(2, unit)}, not ${unitText(2, s.unit)}`);
+  const said = s.words === undefined ? undefined : fromWords(s.words);
+  if (s.words !== undefined && said === undefined) blocks.push(`I can’t read “${s.words}” as a number`);
+  else if (s.amount !== undefined && said !== undefined && said !== s.amount) {
+    blocks.push(`the total in words (${s.words}) and in figures (${s.amount}) don’t agree`);
+  } else if (cd && (s.amount === undefined || s.words === undefined)) {
+    asks.push(
+      s.amount === undefined
+        ? `The total is only in words. The law lets me add the figures: ${said}.`
+        : `The total is only in figures. The law lets me add the words: ${inWords(s.amount)}.`,
+    );
+  }
+  const total = s.amount ?? said;
+  const perDose = unitsPerDose(order, product);
+  if (!blocks.length && schedule !== undefined && schedule <= 4 && total && perDose) {
+    const days = Math.floor(total / (perDose * order.times_a_day));
+    if (days > MOST_CD_DAYS) {
+      asks.push(
+        `${total} ${unitText(total, s.unit)} is ${days} days’ supply of a Schedule ${schedule} controlled drug, more than the ${MOST_CD_DAYS} days recommended.`,
+      );
+    }
+  }
+  return { blocks, asks };
 }

@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { judgeWritten, missing, outcomeOf, rightOnPads } from '../../engine/src/player/prescription.ts';
-import { amountOf, daysOf } from '../../engine/src/player/OrderFields.tsx';
 import {
+  directionsOf,
+  judgeWritten,
+  missing,
+  outcomeOf,
+  pharmacistFor,
+  readyMadeFor,
+  rightOnPads,
+} from '../../engine/src/player/prescription.ts';
+import { amountOf, daysOf, qtyOf, wordsOf } from '../../engine/src/player/OrderFields.tsx';
+import {
+  dispensing,
+  dosageUnit,
   findings,
+  fromWords,
+  inWords,
   judge,
   queries,
   mass,
@@ -12,6 +24,7 @@ import {
   ruleFor,
   type Order,
   type Regimen,
+  type Schedule,
 } from '../../engine/src/player/dosing.ts';
 
 // Made-up numbers: the shapes are what is tested, not any medicine's dose.
@@ -139,6 +152,8 @@ describe('an order pad, judged when signed', () => {
       },
       patient: { weight_kg: 70 },
       readyMade: [{ medicine: 'paracetamol', for: 'fever', text: '1 g oral once a day for 5 days' }],
+      supply: false,
+      schedules: {},
       outcomes: [
         { rx: 'codeine', medicines: ['co-codamol'], products: [], verdicts: [] },
         { rx: 'right', medicines: [], products: [], verdicts: ['right' as const] },
@@ -180,7 +195,7 @@ describe('an order pad, judged when signed', () => {
   });
   it('turns ml of a liquid into mg, as a drug calculation does', () => {
     const syrup = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
-    const at = (dose: string) => judge(pain, parseOrder(dose) as Order, { weight_kg: 70 }, undefined, strengthOf(syrup));
+    const at = (dose: string) => judge(pain, parseOrder(dose) as Order, { weight_kg: 70 }, undefined, syrup);
     // 25 ml of 120mg/5ml is 600 mg; 15 ml is 360 mg; 50 ml is 1.2 g.
     expect(at('25 ml oral three times a day for 5 days').verdict).toBe('right');
     expect(at('15 ml oral three times a day for 5 days').verdict).toBe('under');
@@ -320,5 +335,137 @@ describe('fixes from playtesting an order pad', () => {
     expect(outcomeOf(pad, { drug, dose: '1 to 2 tablets oral four times a day when required for 5 days' })).toBe('right');
     expect(rightOnPads({ pain: pad })(drug, '1 to 2 tablets oral four times a day when required for 5 days')).toBe(true);
     expect(rightOnPads({ pain: pad })(drug, '1 to 2 tablets oral four times a day when required')).toBe(false);
+  });
+});
+
+describe('controlled drugs on a pad a pharmacy dispenses', () => {
+  const MR = 'Morphine 10mg modified-release tablets';
+  const LIQUID = 'Morphine sulfate 10mg/5ml oral solution';
+  // Made-up numbers: one rule for each form, as when the form changes the dose.
+  const opioid: Regimen = {
+    id: 'pain',
+    indication: 'Pain',
+    rules: [
+      { products: [LIQUID], dose: { max: 10, unit: 'mg' }, times_a_day: { max: 6 }, routes: ['oral'] },
+      { products: [MR], dose: { max: 10, unit: 'mg' }, times_a_day: { max: 2 }, routes: ['oral'] },
+    ],
+  };
+  const pad = (supply: boolean) => ({
+    title: 'Home',
+    fields: [
+      { key: 'drug' as const, options: [MR, LIQUID] },
+      { key: 'dose' as const, options: {} },
+    ],
+    outcomes: [],
+    searchable: false,
+    equivalents: {},
+    order: {
+      products: { [MR]: 'morphine', [LIQUID]: 'morphine' },
+      regimens: { morphine: opioid },
+      patient: {},
+      readyMade: [
+        { medicine: 'morphine', for: 'pain', text: '5 mg oral every 4 hours when required', product: LIQUID },
+        { medicine: 'morphine', for: 'pain', text: '10 mg oral twice a day', product: MR },
+      ],
+      supply,
+      schedules: { [MR]: 2 as const, [LIQUID]: 5 as const },
+      outcomes: [
+        { rx: 'right', medicines: [], products: [], verdicts: ['right' as const] },
+        { rx: 'other', medicines: [], products: [], verdicts: [] },
+      ],
+    },
+  });
+
+  it('writes a number in words, and reads it back however it is spelt', () => {
+    expect([1, 14, 28, 56, 100, 112, 1000, 1005, 2340].map(inWords)).toEqual([
+      'one',
+      'fourteen',
+      'twenty-eight',
+      'fifty-six',
+      'one hundred',
+      'one hundred and twelve',
+      'one thousand',
+      'one thousand and five',
+      'two thousand three hundred and forty',
+    ]);
+    expect(fromWords('Twenty Eight')).toBe(28);
+    expect(fromWords('one hundred twelve')).toBe(112);
+    expect(fromWords('a lot')).toBeUndefined();
+  });
+  it('reads the total to supply, in figures, words or both, and writes it back the same', () => {
+    for (const text of [
+      '10 mg oral twice a day, supply 14 (fourteen) tablets',
+      '10 mg oral twice a day, supply 14 tablets',
+      '5 mg oral every 4 hours when required, supply (one hundred) ml',
+    ])
+      expect(orderText(order(text))).toBe(text);
+    expect(order('10 mg oral twice a day, supply 14 (fourteen) tablets').supply).toEqual({
+      amount: 14,
+      words: 'fourteen',
+      unit: 'tablet',
+    });
+  });
+  it('knows what a product is counted out in', () => {
+    expect([MR, LIQUID, 'Co-codamol 30mg/500mg capsules', 'Naloxone 400micrograms/1ml injection'].map(dosageUnit)).toEqual([
+      'tablet',
+      'ml',
+      'capsule',
+      'ml',
+    ]);
+  });
+  it('takes each product’s own rules', () => {
+    expect(ruleFor(opioid, {}, MR)?.times_a_day?.max).toBe(2);
+    expect(ruleFor(opioid, {}, LIQUID)?.times_a_day?.max).toBe(6);
+    expect(judge(opioid, order('10 mg oral every 4 hours'), {}, undefined, MR).verdict).toBe('over');
+    expect(judge(opioid, order('10 mg oral every 4 hours'), {}, undefined, LIQUID).verdict).toBe('right');
+  });
+  it('can’t dispense Schedule 2 without the total, or with words and figures that disagree, or in the wrong unit', () => {
+    const blocks = (text: string, product = MR, schedule: Schedule | undefined = 2) =>
+      dispensing(order(text), product, schedule).blocks;
+    expect(blocks('10 mg oral twice a day')).toEqual([
+      'a Schedule 2 controlled drug needs the total to supply, in words and figures',
+    ]);
+    expect(blocks('10 mg oral twice a day, supply 14 (twelve) tablets')).toEqual([
+      'the total in words (twelve) and in figures (14) don’t agree',
+    ]);
+    expect(blocks('10 mg oral twice a day, supply 14 (fourteen) ml')).toEqual([
+      'the total to supply is a number of tablets, not ml',
+    ]);
+    expect(blocks('10 mg oral twice a day, supply 14 (fourteen) tablets')).toEqual([]);
+    // Schedule 5, and medicines that aren't controlled: no total is needed by law.
+    expect(blocks('5 mg oral every 4 hours when required', LIQUID, 5)).toEqual([]);
+    expect(dispensing(order('10 mg oral twice a day'), MR, undefined).blocks).toEqual([]);
+  });
+  it('rings, keepably, about a total in only words or only figures, and more than 30 days', () => {
+    const asks = (text: string) => dispensing(order(text), MR, 2).asks;
+    expect(asks('10 mg oral twice a day, supply 14 tablets')).toEqual([
+      'The total is only in figures. The law lets me add the words: fourteen.',
+    ]);
+    expect(asks('10 mg oral twice a day, supply (fourteen) tablets')).toEqual([
+      'The total is only in words. The law lets me add the figures: 14.',
+    ]);
+    expect(asks('10 mg oral twice a day, supply 60 (sixty) tablets')).toEqual([]);
+    expect(asks('10 mg oral twice a day, supply 62 (sixty-two) tablets')).toEqual([
+      '62 tablets is 31 days’ supply of a Schedule 2 controlled drug, more than the 30 days recommended.',
+    ]);
+    // Liquids count in ml by the strength: 5 mg of 10mg/5ml is 2.5 ml, six times a day is 15 ml a day.
+    expect(dispensing(order('5 mg oral every 4 hours, supply 500 (five hundred) ml'), LIQUID, 4).asks).toEqual([
+      '500 ml is 33 days’ supply of a Schedule 4 controlled drug, more than the 30 days recommended.',
+    ]);
+  });
+  it('blocks and asks only on a pad a pharmacy dispenses; a ward chart directs giving, not supply', () => {
+    const w = { drug: MR, dose: '10 mg oral twice a day' };
+    expect(pharmacistFor(pad(true), w).blocks).toHaveLength(1);
+    expect(pharmacistFor(pad(false), w)).toEqual({ blocks: [], asks: [] });
+  });
+  it('offers ready-mades for the form chosen, and counts one as left unchanged whatever total is added', () => {
+    expect(readyMadeFor(pad(true), MR).map((r) => r.text)).toEqual(['10 mg oral twice a day']);
+    expect(readyMadeFor(pad(true), LIQUID).map((r) => r.text)).toEqual(['5 mg oral every 4 hours when required']);
+    expect(directionsOf('10 mg oral twice a day, supply 14 (fourteen) tablets')).toBe('10 mg oral twice a day');
+    expect(outcomeOf(pad(true), { drug: MR, dose: '10 mg oral twice a day, supply 14 (fourteen) tablets' })).toBe('right');
+  });
+  it('the total fields accept whole numbers and words, and say what they can’t read', () => {
+    expect([qtyOf(''), qtyOf('14'), qtyOf('14.5'), qtyOf('fourteen')]).toEqual([undefined, 14, null, null]);
+    expect([wordsOf(''), wordsOf(' fifty  six '), wordsOf('56')]).toEqual([undefined, 'fifty six', null]);
   });
 });

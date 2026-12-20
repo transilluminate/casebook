@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
-import { findings, judge, parseOrder, queries, strengthOf, type Judgement } from './dosing.ts';
+import { dispensing, findings, judge, orderText, parseOrder, queries, type Judgement } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -161,17 +161,53 @@ export function orderMedicine(p: Prescription, w: Written): string | undefined {
   return listed === undefined ? undefined : p.order?.products[listed];
 }
 
-/** An order pad's ready-made prescriptions for the medicine chosen. */
+/** An order pad's ready-made prescriptions for the medicine chosen (and its form, for those only for one). */
 export const readyMadeFor = (p: Prescription, drug: string | undefined) =>
-  (p.order?.readyMade ?? []).filter((r) => r.medicine === orderMedicine(p, { drug }));
+  (p.order?.readyMade ?? []).filter(
+    (r) => r.medicine === orderMedicine(p, { drug }) && (r.product === undefined || r.product === listedAs(p, drug)),
+  );
+
+/**
+ * The directions alone, without the total to supply: what a ready-made prescription is (the total is the learner's to
+ * add, on a pad a pharmacy dispenses). Unreadable text is left as it is.
+ */
+export function directionsOf(dose: string): string {
+  const order = parseOrder(dose);
+  return typeof order === 'string' ? dose : orderText({ ...order, supply: undefined });
+}
+
+/** The ready-made prescription an order was left as, if it was: its directions unchanged. */
+const readyMadeAs = (p: Prescription, w: Written) =>
+  w.dose === undefined ? undefined : readyMadeFor(p, w.drug).find((r) => r.text === directionsOf(w.dose!));
+
+/** A controlled drug's schedule, for the product chosen; undefined if it isn't one. */
+export const scheduleOf = (p: Prescription, drug: string | undefined) => {
+  const listed = listedAs(p, drug);
+  return listed === undefined ? undefined : p.order?.schedules[listed];
+};
 
 /** What the dispensing pharmacist would ring about, for what was written: nothing, for most orders. */
 export function queriesFor(p: Prescription, w: Written): string[] {
+  return pharmacistFor(p, w).asks;
+}
+
+/**
+ * The dispensing pharmacist on what was written. `blocks`: why they can't dispense it as it is (a controlled drug's
+ * total missing, say), which only a change mends. `asks`: what they would check (more than usual, or more than a
+ * controlled drug's 30 days), which the learner may keep. Only a pad a pharmacy dispenses has a total to supply.
+ */
+export function pharmacistFor(p: Prescription, w: Written): { blocks: string[]; asks: string[] } {
+  const none = { blocks: [], asks: [] };
   const medicine = orderMedicine(p, w);
   const regimen = medicine === undefined ? undefined : p.order?.regimens[medicine];
-  if (!p.order || !regimen || !w.dose) return [];
+  if (!p.order || !regimen || !w.dose) return none;
   const order = parseOrder(w.dose);
-  return typeof order === 'string' ? [] : queries(regimen, order, p.order.patient);
+  if (typeof order === 'string') return none;
+  const product = listedAs(p, w.drug) ?? w.drug;
+  const asks = queries(regimen, order, p.order.patient, product);
+  if (!p.order.supply || product === undefined) return { blocks: [], asks };
+  const law = dispensing(order, product, p.order.schedules[product]);
+  return { blocks: law.blocks, asks: [...law.asks, ...asks] };
 }
 
 /** Everything wrong with what was written on an order pad, for the debrief; empty when it is right. */
@@ -181,8 +217,8 @@ export function findingsWritten(p: Prescription, w: Written): Judgement[] {
   if (!p.order || !regimen || !w.dose) return [];
   const order = parseOrder(w.dose);
   if (typeof order === 'string') return [];
-  const meant = readyMadeFor(p, w.drug).find((r) => r.text === w.dose)?.for;
-  return findings(regimen, order, p.order.patient, meant, strengthOf(w.drug));
+  const meant = readyMadeAs(p, w)?.for;
+  return findings(regimen, order, p.order.patient, meant, listedAs(p, w.drug) ?? w.drug);
 }
 
 /**
@@ -195,6 +231,6 @@ export function judgeWritten(p: Prescription, w: Written): Judgement | null {
   if (!p.order || !regimen || !w.dose) return null;
   const order = parseOrder(w.dose);
   if (typeof order === 'string') return null;
-  const meant = readyMadeFor(p, w.drug).find((r) => r.text === w.dose)?.for;
-  return judge(regimen, order, p.order.patient, meant, strengthOf(w.drug));
+  const meant = readyMadeAs(p, w)?.for;
+  return judge(regimen, order, p.order.patient, meant, listedAs(p, w.drug) ?? w.drug);
 }

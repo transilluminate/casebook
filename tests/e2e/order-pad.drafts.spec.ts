@@ -105,3 +105,30 @@ test('says what the dose and how long take, and what it can’t read, without mo
     page.getByText('Prescribed Co-codamol 8mg/500mg tablets 1 to 2 tablets oral four times a day when required for 7 days'),
   ).toBeVisible();
 });
+
+test('a Schedule 2 controlled drug with no total can’t be dispensed: change it is the only answer', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=morphine-supply');
+  await page.getByRole('button', { name: 'Write her prescription to take home' }).click();
+  await choose(page, 'morphine 10mg mod', /Morphine 10mg modified-release tablets/);
+  // Only the tablets' own ready-made; the total is counted in tablets, and the law is named.
+  await expect(page.getByLabel('Ready-made').getByRole('option')).toHaveText([
+    'Choose one, or fill in below',
+    '10 mg oral twice a day',
+  ]);
+  await page.getByLabel('Ready-made').selectOption('10 mg oral twice a day');
+  await expect(page.locator('.rx__supply .rx__unit')).toHaveText('tablets');
+  await expect(page.getByText('A Schedule 2 controlled drug: the law needs the total in words and figures.')).toBeVisible();
+  await sign(page);
+  const call = page.locator('.rx__call');
+  await expect(call).toContainText('I can’t dispense this as it is: a Schedule 2 controlled drug needs the total to supply');
+  await expect(page.getByRole('button', { name: 'Yes, keep it' })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Change it' }).click();
+  await page.getByLabel('Total to supply').fill('14');
+  await page.getByLabel('In words').fill('fourteen');
+  // Still the ready-made, with a total added.
+  await expect(page.getByLabel('Ready-made')).toHaveValue('10 mg oral twice a day');
+  await sign(page);
+  await expect(page.getByText('She goes home that afternoon')).toBeVisible();
+  await expect(page.getByText('supply 14 (fourteen) tablets').first()).toBeVisible();
+});

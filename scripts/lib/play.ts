@@ -34,6 +34,7 @@ import {
   listedAs,
   offPisteHint,
   optionsFor,
+  pharmacistFor,
   queriesFor,
   findingsWritten,
   rightOnPads,
@@ -149,6 +150,9 @@ function apply(game: Game, s: Session, move: string): true | string {
         ? `no path for ${values.drug} in this case. It may be right or wrong: talk it over with your tutor. ${offPisteHint(pad)}`
         : `"${values.drug}" is not a medicine name: find:<words> searches for one`;
     }
+    const blocks = pharmacistFor(pad, values).blocks;
+    if (blocks.length)
+      return `the dispensing pharmacist rings: "${values.drug}, ${values.dose}? I can’t dispense this as it is: ${blocks.join('; ')}." Change it`;
     return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
   }
   if (kind === 'find') {
@@ -469,6 +473,15 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
     out.push(
       '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules> <route> <how often> [when required] [for N days]',
     );
+  if (pad.order?.supply) {
+    out.push(
+      '    Total to supply (a pharmacy dispenses this): end with ", supply <figures> (<words>) <tablets|capsules|ml>", e.g. ", supply 14 (fourteen) tablets"',
+    );
+    for (const [product, schedule] of Object.entries(pad.order.schedules))
+      out.push(
+        `      ${product}: Schedule ${schedule} controlled drug${schedule <= 3 ? ', the total in words and figures' : ''}`,
+      );
+  }
   const several = new Set(pad.orders?.map((o) => o.medicine)).size > 1;
   for (const o of pad.orders ?? [])
     out.push(`      (author) ${several ? `${o.medicine}: ` : ''}${o.text}: ${o.verdict}, ${o.why}`);

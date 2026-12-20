@@ -1,0 +1,45 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# A controlled drug: Schedule 2, except the 10mg/5ml oral solution, which is Schedule 5. On a pad a pharmacy
+# dispenses, Schedule 2 needs the total to supply in words and figures.
+id: dmd:773372004
+name: Morphine
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Morphine sulfate 10mg/5ml oral solution
+  - Morphine 10mg modified-release tablets
+controlled:
+  schedule: 2
+  products:
+    Morphine sulfate 10mg/5ml oral solution: 5
+regimens:
+  - id: palliative-pain
+    indication: Starting oral morphine for pain in palliative care, in an adult who has not had opioids before
+    sources:
+      - title: BNF, Morphine
+        url: https://bnf.nice.org.uk/drugs/morphine/
+        where: indications and dose, pain in palliative care (starting dose for opioid-naive patients), by mouth, adult; and chronic pain, by mouth using immediate-release medicines, adult
+        checked: 2026-12-20
+      - title: NICE CG140, Palliative care for adults, strong opioids for pain relief
+        url: https://www.nice.org.uk/guidance/cg140/chapter/Recommendations
+        where: rec 1.1.5, starting strong opioids (no renal or hepatic comorbidities)
+        checked: 2026-12-20
+    rules:
+      # Immediate-release, every 4 hours: to start, 20 to 30 mg a day in all (BNF palliative care; NICE CG140), and no
+      # more than 10 mg a dose (BNF chronic pain, 5 to 10 mg every 4 hours). Then adjusted to response.
+      - products: [Morphine sulfate 10mg/5ml oral solution]
+        dose: { max: 10, unit: mg }
+        daily_max: { amount: 30, unit: mg }
+        times_a_day: { max: 6 }
+        routes: [oral]
+      # Modified-release, every 12 hours: the same 20 to 30 mg a day, so 10 to 15 mg a dose (NICE CG140's example).
+      - products: [Morphine 10mg modified-release tablets]
+        dose: { min: 10, max: 15, unit: mg }
+        daily_max: { amount: 30, unit: mg }
+        times_a_day: { max: 2 }
+        routes: [oral]
+ready_made:
+  - { for: palliative-pain, product: Morphine sulfate 10mg/5ml oral solution, order: 5 mg oral every 4 hours when required }
+  - { for: palliative-pain, product: Morphine 10mg modified-release tablets, order: 10 mg oral twice a day }
