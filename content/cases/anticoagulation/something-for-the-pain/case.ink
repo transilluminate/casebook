@@ -6,7 +6,7 @@ VAR tier = "core"         // set by the player from ?tier=
 VAR tier_level = 2        // set by the player: 1, 2 or 3
 
 VAR choice = ""           // ibuprofen | naproxen | paracetamol | cocodamol | refer
-VAR cc = ""               // the co-codamol pad: right | strong | long | not-quite
+VAR cc = ""               // the co-codamol pad: right | strong | over | long | not-quite
 VAR lax = ""              // senna | if-needed | none
 VAR safety_net_harmful = 0 // set by the player after the safety-net pick
 
@@ -98,6 +98,9 @@ Write her prescription. # prescribe: cocodamol
 * [Issue it # rx: strong]
     ~ cc = "strong"
     -> laxative
+* [Issue it # rx: over]
+    ~ cc = "over"
+    -> laxative
 * [Issue it # rx: long]
     ~ cc = "long"
     -> laxative
@@ -159,7 +162,7 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
 
 === outcome_settled ===
 {
-- cc == "strong":
+- cc == "strong" or cc == "over":
     -> outcome_fell
 - cc == "long":
     Her back settled within a fortnight. She kept taking the co-codamol "just in case" until the box ran out, and asked for more.
@@ -183,7 +186,7 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
 -> debrief
 
 === outcome_fell ===
-The 30/500 left her drowsy and muddled. On the second night she got up for the toilet and fell, knocking her head on the bedside table.
+{cc == "over":The extra tablets|The 30/500} left her drowsy and muddled. On the second night she got up for the toilet and fell, knocking her head on the bedside table.
 Because she's on apixaban, A&E scanned her head. It was clear, and she went home the next day, with a bruise and a fright. # ref: nice-ng232 # outcome: harm
 -> debrief
 
@@ -206,8 +209,10 @@ The GP saw her that afternoon, and chose a short course of co-codamol at the low
         And you wrote it well: the lowest strength, as needed up to four times a day, for no more than a week.
     - cc == "strong":
         But 30/500 is the strongest, and too much to start with for a 78-year-old who has never had codeine. Start at 8/500 and go up only if she needs it and copes.
+    - cc == "over":
+        But that's more than 8 tablets a day, the most the BNF allows: too much codeine for a 78-year-old who has never had it, and more paracetamol than is safe. One or two tablets, up to four times a day.
     - cc == "long":
-        But four weeks is too long: a strain usually settles in a fortnight, and codeine for weeks risks her relying on it. A week, then review.
+        But that's longer than she needs: a strain usually settles in a fortnight, and codeine for weeks risks her relying on it. A week, then review.
     - else:
         The expert would have written 8/500, one or two tablets up to four times a day, for up to a week: the lowest strength, often enough to work.
     }

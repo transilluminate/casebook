@@ -1,19 +1,19 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Mrs Fenwick's co-codamol: 78, never taken codeine, eGFR 58. Shown with `# prescribe: cocodamol`.
+# Mrs Fenwick's co-codamol: 78, never taken codeine, a back strain. Shown with `# prescribe: cocodamol`.
+# An order pad: no doses here. What she is written is judged against co-codamol's acute-pain regimen in
+# content/formulary/medicines/co-codamol.yaml (1 to 2 tablets, 8 a day at most, 7 days at most).
 title: Co-codamol
-fields:
-  drug: [Co-codamol 8mg/500mg tablets, Co-codamol 15mg/500mg tablets, Co-codamol 30mg/500mg tablets]
-  dose: [one tablet, one or two tablets, two tablets]
-  frequency: [at night, twice a day, up to four times a day]
-  duration: [for 3 days, for up to a week, for 4 weeks]
-# The first outcome whose when: matches wins. The last catches everything else.
+order:
+  medicine: co-codamol
+  indication: acute-pain
+# The first outcome whose when: fits wins. The last catches everything else.
 outcomes:
-  - rx: strong
-    when: { drug: Co-codamol 30mg/500mg tablets }
-  - rx: long
-    when: { duration: for 4 weeks }
+  - rx: strong             # 30/500: too strong to start on at 78, never had codeine, whatever the dose
+    when: { product: Co-codamol 30mg/500mg tablets }
+  - rx: over               # more than 8 tablets a day: codeine and paracetamol both
+    when: over
+  - rx: long               # past 7 days: the case's teaching point
+    when: too-long
   - rx: right
-    when: { drug: Co-codamol 8mg/500mg tablets, frequency: up to four times a day }
-  - rx: not-quite          # 15/500 works, but more than she needs to start on
-    when: { drug: Co-codamol 15mg/500mg tablets }
-  - rx: not-quite
+    when: { product: Co-codamol 8mg/500mg tablets, verdict: right }
+  - rx: not-quite          # 15/500 works, but more than she needs to start on; or a dose outside the rules
