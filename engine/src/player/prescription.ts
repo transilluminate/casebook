@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
-import { judge, parseOrder, strengthOf, type Judgement } from './dosing.ts';
+import { judge, parseOrder, queries, strengthOf, type Judgement } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -151,6 +151,15 @@ export const readyMadeFor = (p: Prescription, drug: string | undefined) =>
  * An order pad's order, judged for the case's patient. Left exactly as a ready-made prescription, it counts as that
  * one, indication and all; edited, it is judged on its numbers alone. Tablets count by the chosen product's strength.
  */
+/** What the dispensing pharmacist would ring about, for what was written: nothing, for most orders. */
+export function queriesFor(p: Prescription, w: Written): string[] {
+  const medicine = orderMedicine(p, w);
+  const regimen = medicine === undefined ? undefined : p.order?.regimens[medicine];
+  if (!p.order || !regimen || !w.dose) return [];
+  const order = parseOrder(w.dose);
+  return typeof order === 'string' ? [] : queries(regimen, order, p.order.patient);
+}
+
 export function judgeWritten(p: Prescription, w: Written): Judgement | null {
   const medicine = orderMedicine(p, w);
   const regimen = medicine === undefined ? undefined : p.order?.regimens[medicine];

@@ -7,11 +7,11 @@
  * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
  * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { BookOpen, ChevronDown, PenLine, Send, Signpost, Trash2 } from 'lucide-preact';
+import { BookOpen, ChevronDown, PenLine, PhoneIncoming, Send, Signpost, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { search as searchNames } from './formulary.ts';
-import { listedAs, missing, offPisteHint, optionsFor, type Written } from './prescription.ts';
+import { listedAs, missing, offPisteHint, optionsFor, queriesFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
 import { OrderFields } from './OrderFields.tsx';
 import { motionReduced } from '../settings.ts';
@@ -48,6 +48,14 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const [offPiste, setOffPiste] = useState<string | null>(null);
   /** Signed but not yet issued: the moment to look it over. `drawing` while the signature writes itself. */
   const [held, setHeld] = useState<{ drawing: boolean } | null>(null);
+  /**
+   * The dispensing pharmacist's call, once per pad, about something unusual in an order (not wrong: what is wrong is
+   * the case's to teach). Comes when it is issued; the learner changes it, or keeps it.
+   */
+  const [call, setCall] = useState<{ order: string; asks: string[]; answer: 'change' | 'keep' | null } | null>(null);
+  const changeButton = useRef<HTMLButtonElement>(null);
+  /** On the phone: answer the pharmacist before anything else. */
+  const ringing = call !== null && call.answer === null;
   const issueButton = useRef<HTMLButtonElement>(null);
   const signButton = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
@@ -77,6 +85,12 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const submit = (e: Event) => {
     e.preventDefault();
     if (held) {
+      const asks = call ? [] : queriesFor(pad, values);
+      if (asks.length) {
+        setCall({ order: `${values.drug}, ${values.dose}`, asks, answer: null });
+        requestAnimationFrame(() => changeButton.current?.focus());
+        return;
+      }
       onSign?.(values);
       return;
     }
@@ -211,7 +225,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 <span aria-hidden={!held}>Signed</span>
                 {!held && <span class="visually-hidden">Not signed yet</span>}
               </p>
-              <button type="submit" class="button" ref={issueButton} disabled={held === null}>
+              <button type="submit" class="button" ref={issueButton} disabled={held === null || ringing}>
                 <Send size={16} aria-hidden="true" />
                 Issue it
               </button>
@@ -220,6 +234,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 class={held ? 'icon-button rx__tear' : 'icon-button rx__tear rx__waiting-step'}
                 aria-label="Tear it up"
                 title="Tear it up"
+                disabled={ringing}
                 onClick={tearUp}
               >
                 <Trash2 size={18} aria-hidden="true" />
@@ -233,6 +248,44 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
             {problem}
           </p>
         </div>
+        {call && (
+          <div class="rx__call">
+            <p class="rx__call-who">
+              <PhoneIncoming size={18} aria-hidden="true" />
+              <span>The dispensing pharmacist rings about {patient ? `${patient.name}’s` : 'this'} prescription:</span>
+            </p>
+            <p class="rx__call-says">
+              “{call.order}? {call.asks.join(' ')} Is that what you meant?”
+            </p>
+            {call.answer === null ? (
+              <p class="rx__call-answers">
+                <button
+                  type="button"
+                  class="button"
+                  ref={changeButton}
+                  onClick={() => {
+                    setCall({ ...call, answer: 'change' });
+                    tearUp();
+                  }}
+                >
+                  Change it
+                </button>
+                <button
+                  type="button"
+                  class="button button--quiet"
+                  onClick={() => {
+                    setCall({ ...call, answer: 'keep' });
+                    onSign?.(values);
+                  }}
+                >
+                  Yes, keep it
+                </button>
+              </p>
+            ) : (
+              <p class="rx__call-answered">{call.answer === 'change' ? 'You said you’d change it.' : 'You kept it.'}</p>
+            )}
+          </div>
+        )}
       </form>
     </div>
   );

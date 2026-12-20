@@ -858,6 +858,17 @@ export const learnerMedicineSchema = z.strictObject({
         indication: z.string().min(1),
         sources: z.array(doseSourceSchema).min(1, 'every regimen needs a source for its numbers'),
         rules: z.array(doseRuleSchema).min(1),
+        /**
+         * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
+         * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
+         */
+        usual: z
+          .strictObject({
+            days: z
+              .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
+              .optional(),
+          })
+          .optional(),
       }),
     )
     .min(1),

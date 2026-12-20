@@ -77,6 +77,35 @@ export interface Regimen {
   /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
   indication: string;
   rules: DoseRule[];
+  /**
+   * What a dispensing pharmacist would expect: past this, not wrong, but odd enough for a call ("Is that what you
+   * meant?"). Rough numbers, unlike the rules.
+   */
+  usual?: { days?: { min?: number | undefined; max?: number | undefined } | undefined } | undefined;
+}
+
+/**
+ * Past this many days, any order gets a call, whatever its medicine says: a typo, or someone seeing what breaks. Not a
+ * dose; a year is longer than anything a single prescription runs for.
+ */
+export const LONGEST_DAYS = 365;
+
+/**
+ * What a dispensing pharmacist would ring to ask about: unusual, not wrong. Never what the rules judge (that is the
+ * case's to teach), so a call gives nothing away.
+ */
+export function queries(regimen: Regimen, order: Order, p: PatientFactors): string[] {
+  const rule = ruleFor(regimen, p);
+  const days = order.days;
+  if (days === undefined) return [];
+  const hard = rule?.days;
+  if ((hard?.max !== undefined && days > hard.max) || (hard?.min !== undefined && days < hard.min)) return [];
+  const usual = regimen.usual?.days;
+  if (days > LONGEST_DAYS || (usual?.max !== undefined && days > usual.max))
+    return [`${days} days is a lot longer than I’d usually see.`];
+  if (usual?.min !== undefined && days < usual.min)
+    return [`${days} ${days === 1 ? 'day' : 'days'} is shorter than I’d usually see.`];
+  return [];
 }
 
 /** A concrete order: a ready-made prescription, or what the learner wrote. */

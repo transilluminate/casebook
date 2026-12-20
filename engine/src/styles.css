@@ -1633,6 +1633,41 @@ button.predict__option:hover {
     stroke-dashoffset: 0;
   }
 }
+/* The dispensing pharmacist's call: after Issue, below the pad, so nothing above it moves. */
+.rx__call {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--accent-line);
+  border-radius: var(--radius);
+}
+.rx__call-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 700;
+}
+.rx__call-who svg {
+  flex: none;
+  color: var(--accent);
+}
+.rx__call-says {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-story);
+}
+.rx__call-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+.rx__call-answered {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-style: italic;
+}
 .rx__problem {
   flex-basis: 100%;
   min-height: 1.5em;

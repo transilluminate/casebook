@@ -28,7 +28,7 @@ import {
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
-import { doseText, equivalentsIn, listedAs, offPisteHint, optionsFor } from '../../engine/src/player/prescription.ts';
+import { doseText, equivalentsIn, listedAs, offPisteHint, optionsFor, queriesFor } from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
 export interface PlayOptions {
@@ -425,8 +425,16 @@ const searched = (s: Session, pad: Prescription): string[] | null => (pad.order 
 function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[] {
   const pad = file.prescriptions[id];
   if (!pad) return [];
-  if (p.wrote?.pad === id)
-    return [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
+  if (p.wrote?.pad === id) {
+    const out = [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
+    // In the browser the learner can change it after the call; here it is kept, as written.
+    const asks = queriesFor(pad, p.wrote.values);
+    if (asks.length)
+      out.push(
+        `[The dispensing pharmacist rings: "${p.wrote.values.drug}, ${p.wrote.values.dose}? ${asks.join(' ')} Is that what you meant?" Kept.]`,
+      );
+    return out;
+  }
   const out = [`[Prescription pad: ${pad.title}]${file.patient ? ` for ${file.patient.name}` : ''}`];
   for (const f of pad.fields) {
     if (f.key === 'drug' && searched(s, pad) && pad.searchable) {

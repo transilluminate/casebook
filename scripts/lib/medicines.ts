@@ -64,6 +64,17 @@ export function loadMedicines(root: string, problems: Problems, dmd: Set<string>
           error(`${r.id}: rule ${i + 1}'s dose min is more than its max`, 'swap them, or fix the numbers');
         }
       });
+      const usual = r.usual?.days;
+      if (usual?.min !== undefined && usual.max !== undefined && usual.min > usual.max) {
+        error(`${r.id}: its usual days min is more than its max`, 'swap them, or fix the numbers');
+      }
+      const longest = Math.max(...r.rules.map((rule) => rule.days?.max ?? Infinity));
+      if (usual?.max !== undefined && usual.max >= longest) {
+        error(
+          `${r.id}: its usual days max (${usual.max}) is past every rule's days max, so the pharmacist would never call`,
+          'make it shorter than the rules allow, or leave usual: out',
+        );
+      }
       for (const s of r.sources.filter((s) => !s.checked)) {
         problems.warn({
           code: 'dose-source-unchecked',
@@ -155,7 +166,7 @@ export function resolveOrderPad(
         near: 'indication:',
       });
     }
-    regimens[id] = { id: regimen.id, indication: regimen.indication, rules: regimen.rules };
+    regimens[id] = { id: regimen.id, indication: regimen.indication, rules: regimen.rules, usual: regimen.usual };
     for (const p of med.medicine.products) {
       products[p] = id;
       dose[p] = med.readyMade.map((r) => r.text);

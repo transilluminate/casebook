@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { judgeWritten, missing, outcomeOf } from '../../engine/src/player/prescription.ts';
 import {
   judge,
+  queries,
   mass,
   strengthOf,
   orderText,
@@ -173,5 +174,30 @@ describe('an order pad, judged when signed', () => {
     expect(strengthOf('Paracetamol 500mg soluble tablets')).toBe(500);
     expect(strengthOf('Co-codamol 30mg/500mg tablets')).toBeUndefined();
     expect(strengthOf('Paracetamol 500mg/5ml oral suspension sugar free')).toBeUndefined();
+  });
+});
+
+describe('the dispensing pharmacist’s call', () => {
+  const order = (days?: number) => parseOrder(`400 mg oral three times a day${days ? ` for ${days} days` : ''}`) as Order;
+  const nsaid: Regimen = {
+    id: 'pain',
+    indication: 'Pain',
+    rules: [{ dose: { max: 600, unit: 'mg' }, times_a_day: { max: 4 }, days: { max: 30 }, routes: ['oral'] }],
+    usual: { days: { min: 3, max: 14 } },
+  };
+  it('rings about what is unusual, not wrong', () => {
+    expect(queries(nsaid, order(5), {})).toEqual([]);
+    expect(queries(nsaid, order(), {})).toEqual([]);
+    expect(queries(nsaid, order(21), {})).toEqual(['21 days is a lot longer than I’d usually see.']);
+    expect(queries(nsaid, order(2), {})).toEqual(['2 days is shorter than I’d usually see.']);
+  });
+  it('never rings about what the rules judge: that is the case’s to teach', () => {
+    expect(judge(nsaid, order(40), {}).verdict).toBe('too-long');
+    expect(queries(nsaid, order(40), {})).toEqual([]);
+  });
+  it('rings about a year or more whatever the medicine says: a typo, or someone seeing what breaks', () => {
+    const plain: Regimen = { ...nsaid, rules: [{ ...nsaid.rules[0]!, days: undefined }], usual: undefined };
+    expect(queries(plain, order(365), {})).toEqual([]);
+    expect(queries(plain, order(1000), {})).toEqual(['1000 days is a lot longer than I’d usually see.']);
   });
 });

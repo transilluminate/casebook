@@ -295,6 +295,10 @@ describe('pnpm check', () => {
     expect(play(file, ['1'], { medicines: 'list' })).toContain(
       '(author) Co-codamol: 2 tablets oral four times a day when required: right',
     );
+    // An odd duration gets the pharmacist's call; play keeps the order as written.
+    expect(moves('Ibuprofen 400mg tablets/200 mg oral three times a day for 1000 days')).toContain(
+      '1000 days is a lot longer than I’d usually see. Is that what you meant?" Kept.',
+    );
     expect(readyMadeFor(pad, 'Co-codamol 8mg/500mg tablets').map((r) => r.text)).toEqual([
       '2 tablets oral four times a day when required',
       '1 tablet oral four times a day when required',
@@ -328,6 +332,22 @@ describe('pnpm check', () => {
       'product "Paracetamol 500 mg tablets" is not named as in dm+d',
       'order "500 mg by mouth four times a day" can\'t be read',
       'order "1 g oral once a day" is for "fever", which is not a regimen here',
+    ]);
+  });
+
+  it('checks usual ranges could bring a call', () => {
+    const M = 'content/formulary/medicines/ibuprofen.yaml';
+    const s = sandbox({ formulary: true });
+    s.edit(M, 'usual: { days: { max: 14 } }', 'usual: { days: { min: 20, max: 14 } }');
+    s.edit(M, '        routes: [oral]\n', '        days: { max: 10 }\n        routes: [oral]\n');
+    expect(
+      s
+        .check()
+        .errors.filter((p) => p.file === M)
+        .map((p) => p.message),
+    ).toEqual([
+      'pain: its usual days min is more than its max',
+      "pain: its usual days max (14) is past every rule's days max, so the pharmacist would never call",
     ]);
   });
 

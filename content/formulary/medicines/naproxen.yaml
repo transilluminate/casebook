@@ -21,6 +21,9 @@ regimens:
         daily_max: { amount: 1, unit: g }
         times_a_day: { max: 2 }
         routes: [oral]
+    # What a dispensing pharmacist would expect, roughly; past it, a call asks "is that what you meant?"
+    # PLACEHOLDER, invented for the proof of concept: the clinical lead to set it.
+    usual: { days: { max: 14 } }
 ready_made:
   - { for: pain, order: 500 mg oral twice a day }
   - { for: pain, order: 250 mg oral twice a day }
