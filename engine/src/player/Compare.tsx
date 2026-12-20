@@ -5,7 +5,7 @@
 import { Check } from 'lucide-preact';
 import type { CaseFile, MedicineAction } from '../manifest.ts';
 import { compareWithPlan, type MedicineRow } from './game.ts';
-import { equivalentsIn } from './prescription.ts';
+import { equivalentsIn, rightOnPads } from './prescription.ts';
 
 const DID: Record<MedicineAction, string> = {
   start: 'started',
@@ -27,7 +27,7 @@ function said(actions: { kind: MedicineAction; dose?: string | null }[], onRecor
 }
 
 export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] }) {
-  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions));
+  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions), rightOnPads(file.prescriptions));
   // Medicines nobody touched and nobody explains go in one line at the end, not an entry each.
   const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
   const rows = all.filter((r) => !quiet(r));

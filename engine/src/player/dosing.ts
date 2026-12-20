@@ -361,6 +361,9 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (days?.min !== undefined && (order.days === undefined || order.days < days.min)) {
     out.push({ verdict: 'too-short', why: `${order.days ?? 'no'} days is shorter than the ${days.min} days needed` });
   }
+  if (days?.max !== undefined && order.days === undefined) {
+    out.push({ verdict: 'too-long', why: `no end date: this runs ${days.max} ${days.max === 1 ? 'day' : 'days'} at most` });
+  }
   if (days?.max !== undefined && order.days !== undefined && order.days > days.max) {
     out.push({ verdict: 'too-long', why: `${order.days} days is longer than the ${days.max} days at most` });
   }

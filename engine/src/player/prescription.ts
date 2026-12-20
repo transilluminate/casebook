@@ -84,17 +84,22 @@ export function missing(p: Prescription, w: Written): RxField[] {
   return p.fields.filter((f) => !w[f.key] || !fits(f.key, w[f.key]!)).map((f) => f.key);
 }
 
-/** The first outcome whose conditions all hold. The last outcome has none, so there is always one. */
+/**
+ * The first outcome whose conditions all hold. The last outcome has none, so there is always one. On an order pad, a
+ * verdict holds if anything wrong with the order is that verdict (right, if nothing is): an order for another
+ * indication with no end date is both, and the outcomes' order says which the case cares about first.
+ */
 export function outcomeOf(p: Prescription, written: Written): string {
   if (p.order) {
     const medicine = orderMedicine(p, written);
-    const verdict = judgeWritten(p, written)?.verdict;
+    const found = findingsWritten(p, written);
+    const verdicts = new Set(judgeWritten(p, written) ? (found.length ? found.map((f) => f.verdict) : ['right']) : []);
     const product = listedAs(p, written.drug);
     const hit = p.order.outcomes.find(
       (o) =>
         (o.medicines.length === 0 || (medicine !== undefined && o.medicines.includes(medicine))) &&
         (o.products.length === 0 || (product !== undefined && o.products.includes(product))) &&
-        (o.verdicts.length === 0 || (verdict !== undefined && o.verdicts.includes(verdict))),
+        (o.verdicts.length === 0 || o.verdicts.some((v) => verdicts.has(v))),
     );
     return (hit ?? p.order.outcomes[p.order.outcomes.length - 1]!).rx;
   }
@@ -123,6 +128,17 @@ export function writableDoses(p: Prescription, drug: string): string[] {
   return out.map((w) => doseText(p, w));
 }
 
+/**
+ * Whether an order pad in the case judges this dose of this medicine right: then it matches the plan's, however worded
+ * ("for 5 days" where the plan has 7, both within the rules).
+ */
+export const rightOnPads =
+  (pads: Record<string, Prescription>) =>
+  (drug: string, dose: string): boolean =>
+    Object.values(pads).some(
+      (p) => p.order && listedAs(p, drug) !== undefined && judgeWritten(p, { drug, dose })?.verdict === 'right',
+    );
+
 /** Every pad's equivalent forms in a case: product → the medicine listed. */
 export const equivalentsIn = (pads: Record<string, Prescription>): Record<string, string> =>
   Object.assign({}, ...Object.values(pads).map((p) => p.equivalents));
@@ -149,10 +165,6 @@ export function orderMedicine(p: Prescription, w: Written): string | undefined {
 export const readyMadeFor = (p: Prescription, drug: string | undefined) =>
   (p.order?.readyMade ?? []).filter((r) => r.medicine === orderMedicine(p, { drug }));
 
-/**
- * An order pad's order, judged for the case's patient. Left exactly as a ready-made prescription, it counts as that
- * one, indication and all; edited, it is judged on its numbers alone. Tablets count by the chosen product's strength.
- */
 /** What the dispensing pharmacist would ring about, for what was written: nothing, for most orders. */
 export function queriesFor(p: Prescription, w: Written): string[] {
   const medicine = orderMedicine(p, w);
@@ -173,6 +185,10 @@ export function findingsWritten(p: Prescription, w: Written): Judgement[] {
   return findings(regimen, order, p.order.patient, meant, strengthOf(w.drug));
 }
 
+/**
+ * An order pad's order, judged for the case's patient. Left exactly as a ready-made prescription, it counts as that
+ * one, indication and all; edited, it is judged on its numbers alone. Tablets count by the chosen product's strength.
+ */
 export function judgeWritten(p: Prescription, w: Written): Judgement | null {
   const medicine = orderMedicine(p, w);
   const regimen = medicine === undefined ? undefined : p.order?.regimens[medicine];

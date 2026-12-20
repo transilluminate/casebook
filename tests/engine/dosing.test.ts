@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judgeWritten, missing, outcomeOf } from '../../engine/src/player/prescription.ts';
+import { judgeWritten, missing, outcomeOf, rightOnPads } from '../../engine/src/player/prescription.ts';
 import { amountOf, daysOf } from '../../engine/src/player/OrderFields.tsx';
 import {
   findings,
@@ -273,5 +273,52 @@ describe('what the dose and how-long fields accept', () => {
     expect(daysOf('5')).toBe(5);
     expect(daysOf('7 days')).toBe(7);
     for (const typed of ['1 week', '2.5', '0']) expect(daysOf(typed)).toBeNull();
+  });
+});
+
+describe('fixes from playtesting an order pad', () => {
+  const week: Regimen = {
+    id: 'acute-pain',
+    indication: 'Acute pain',
+    rules: [{ dose: { min: 1, max: 2, unit: 'tablet' }, times_a_day: { max: 6 }, days: { max: 7 }, routes: ['oral'] }],
+  };
+  it('counts an order with no end date as too long, when the rule has a most', () => {
+    expect(judge(week, order('1 to 2 tablets oral four times a day when required'), {})).toEqual({
+      verdict: 'too-long',
+      why: 'no end date: this runs 7 days at most',
+    });
+    expect(judge(week, order('1 to 2 tablets oral four times a day when required for 5 days'), {}).verdict).toBe('right');
+  });
+  it('matches an outcome on anything wrong with the order, in the outcomes’ order', () => {
+    const pad = {
+      title: 'Pain',
+      fields: [
+        { key: 'drug' as const, options: ['Co-codamol 8mg/500mg tablets'] },
+        { key: 'dose' as const, options: {} },
+      ],
+      outcomes: [],
+      searchable: false,
+      equivalents: {},
+      order: {
+        products: { 'Co-codamol 8mg/500mg tablets': 'co-codamol' },
+        regimens: { 'co-codamol': week },
+        patient: {},
+        // Another indication's ready-made, with no end date: both other-indication and too-long.
+        readyMade: [{ medicine: 'co-codamol', for: 'pain', text: '1 to 2 tablets oral four times a day when required' }],
+        supply: false,
+        schedules: {},
+        outcomes: [
+          { rx: 'open-ended', medicines: [], products: [], verdicts: ['too-long' as const] },
+          { rx: 'elsewhere', medicines: [], products: [], verdicts: ['other-indication' as const] },
+          { rx: 'right', medicines: [], products: [], verdicts: ['right' as const] },
+          { rx: 'other', medicines: [], products: [], verdicts: [] },
+        ],
+      },
+    };
+    const drug = 'Co-codamol 8mg/500mg tablets';
+    expect(outcomeOf(pad, { drug, dose: '1 to 2 tablets oral four times a day when required' })).toBe('open-ended');
+    expect(outcomeOf(pad, { drug, dose: '1 to 2 tablets oral four times a day when required for 5 days' })).toBe('right');
+    expect(rightOnPads({ pain: pad })(drug, '1 to 2 tablets oral four times a day when required for 5 days')).toBe(true);
+    expect(rightOnPads({ pain: pad })(drug, '1 to 2 tablets oral four times a day when required')).toBe(false);
   });
 });

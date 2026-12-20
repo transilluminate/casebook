@@ -28,7 +28,16 @@ import {
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
-import { doseText, equivalentsIn, listedAs, offPisteHint, optionsFor, queriesFor } from '../../engine/src/player/prescription.ts';
+import {
+  doseText,
+  equivalentsIn,
+  listedAs,
+  offPisteHint,
+  optionsFor,
+  queriesFor,
+  findingsWritten,
+  rightOnPads,
+} from '../../engine/src/player/prescription.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 
 export interface PlayOptions {
@@ -398,7 +407,7 @@ function renderVisual(file: CaseFile, arg: string): string[] {
 
 function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['medicines']): string[] {
   // As in the browser (Compare.tsx): medicines nobody touched and nobody explains go in one line at the end.
-  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions));
+  const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions), rightOnPads(file.prescriptions));
   const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
   const rows = all.filter((r) => !quiet(r));
   const untouched = all.filter(quiet).map((r) => r.drug);
@@ -427,6 +436,9 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   if (!pad) return [];
   if (p.wrote?.pad === id) {
     const out = [`[Prescription: ${pad.title}] Signed and issued: ${p.wrote.drug} ${doseText(pad, p.wrote.values)}`];
+    // What the web player's note lists after the outcome: everything wrong with the order as written.
+    const found = pad.order ? findingsWritten(pad, p.wrote.values) : [];
+    if (found.length) out.push(`[On the order as written: ${found.map((f) => f.why).join('; ')}]`);
     // In the browser the learner can change it after the call; here it is kept, as written.
     const asks = queriesFor(pad, p.wrote.values);
     if (asks.length)

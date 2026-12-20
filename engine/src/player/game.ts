@@ -580,7 +580,13 @@ export interface Comparison {
 }
 
 /** Every medicine on the chart or in the plan, the GP record's first. */
-export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[], equivalents: Record<string, string> = {}): Comparison[] {
+export function compareWithPlan(
+  chart: MedicineRow[],
+  plan: PlanItem[],
+  equivalents: Record<string, string> = {},
+  /** A dose an order pad judges right for this patient counts as the plan's, however it is worded. */
+  right: (drug: string, dose: string) => boolean = () => false,
+): Comparison[] {
   const planned = new Map(plan.map((p) => [medicineKey(p.drug), p]));
   const charted = new Set(chart.map((m) => medicineKey(m.drug)));
   const rows: Comparison[] = chart.map((m) => {
@@ -599,7 +605,7 @@ export function compareWithPlan(chart: MedicineRow[], plan: PlanItem[], equivale
     const actions = sameActions(m.actions, expert);
     // The dose the learner left it on: the last one the story gave.
     const yours = m.actions.findLast((a) => a.dose)?.dose;
-    const otherDose = actions && expertDose !== null && !(yours && sameDose(yours, expertDose));
+    const otherDose = actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));
     return {
       drug: p?.drug ?? m.drug,
       you: m.actions,

@@ -295,6 +295,10 @@ describe('pnpm check', () => {
     expect(moves('Naproxen 250mg tablets/250 mg oral twice a day')).toContain('black stools');
     expect(moves('Paracetamol 500mg tablets/2 tablets oral four times a day when required')).toContain('walk to the shops');
     expect(moves('Paracetamol 500mg tablets/3 tablets oral four times a day')).toContain('More than the most');
+    // The note the web player shows after the outcome, in play too.
+    expect(moves('Paracetamol 500mg tablets/3 tablets oral four times a day')).toContain(
+      '[On the order as written: 1.5 g a dose is more than the 1 g allowed; 6 g in 24 hours is more than the 4 g allowed]',
+    );
     expect(moves('Co-codamol 30mg/500mg tablets/2 tablets oral four times a day when required')).toContain('constipated');
     // Each medicine's ready-mades, named for authors, and only its own offered once it is chosen.
     expect(play(file, ['1'], { medicines: 'list' })).toContain(
