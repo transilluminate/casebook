@@ -59,8 +59,8 @@ function Home() {
   return (
     <Page title="Casebook">
       <p class="lede">
-        Branching clinical cases for prescribing students. Play a case, see what follows from your choices, then rewind and try
-        another route.
+        Branching clinical cases for teaching, starting with prescribing. Play a case, see what follows from your choices, then
+        rewind and try another route.
       </p>
       <h2>Pathways</h2>
       {error && <p>The list of pathways could not be loaded. Try refreshing the page.</p>}
