@@ -20,5 +20,5 @@ Showing the same visual again, at a later step, moves it on. # visual: caffeine 
 
 === debrief ===
 # stage: Debrief
-Made with: a visual from content/visuals/ at one of its steps: a curve here, or a pathway, a tank, a loop, counts or a balance. pnpm visuals lists every one; look before making another.
+How it's made: diagrams come from a shared library, each with steps the story moves through. Look there before making a new one.
 -> END

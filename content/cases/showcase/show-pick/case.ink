@@ -20,5 +20,5 @@ The machine is out of order until Thursday, and it needs a note. # pick: note
 
 === debrief ===
 # stage: Debrief
-Made with: picks: in case.yaml and the pick tag. The story can answer what was ticked: here, VAR note_harmful.
+How it's made: each option has an expert's view and a reason. The story can react to what was ticked, like the crossed-out line if you ticked something harmful.
 -> END

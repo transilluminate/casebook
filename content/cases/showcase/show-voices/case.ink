@@ -24,5 +24,5 @@ Estates come on Thursday. A good habit earns a pearl card, kept for the end. # p
 
 === debrief ===
 # stage: Debrief
-Made with: speakers: in case.yaml and the speaker tag; an aside from content/asides/ (why); a reference from content/refs/ (ref); a pearl from content/pearls/ (pearl).
+How it's made: each speaker is named once for the case, then lines are given to them. The "Why?" explainer, the reference and the pearl card come from shared libraries, so any case can use them.
 -> END

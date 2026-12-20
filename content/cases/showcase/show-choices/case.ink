@@ -48,5 +48,5 @@ Estates fix it on Thursday. Handing it to the people whose job it is was the rig
 === debrief ===
 # stage: Debrief
 Every ending is one of four kinds: good, harm, partial (it helped, but less than it could), or referred, which is never the wrong answer. The map shows the way you came, and an earlier scene can be tried again.
-Made with: the stage, timeskip, quip, scope and outcome tags. Flavour lines, like the sad face, hide with "Hide jokes and flavour text".
+How it's made: a scene is a few lines and some choices. Each ending is marked good, harm, partial or referred, and a line can be marked as flavour, so anyone who wants it plain can hide it.
 -> END

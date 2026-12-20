@@ -33,5 +33,5 @@ The machine foams like a bubble bath, and keeps foaming.
 
 === debrief ===
 # stage: Debrief
-Made with: a pad in the case's prescriptions/ folder (prescribe), and a choice for each of its outcomes (rx), which the pad takes. What you wrote goes on the chart in the case notes.
+How it's made: the pad lists what can be written, and which ending each prescription leads to. The first that matches wins, so the order matters.
 -> END

@@ -29,5 +29,5 @@ Estates descale it on Thursday.
 
 === debrief ===
 # stage: Debrief
-Made with: the obs and labs tags for the case notes, and a report from the case's reports/ folder: results like these, microbiology, or text such as an ECG or a letter.
+How it's made: lines in the story update the readings and results in the case notes, and the service check is a report kept with the case. Any report can ask for a guess before it opens.
 -> END

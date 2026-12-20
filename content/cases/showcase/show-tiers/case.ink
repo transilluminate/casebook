@@ -22,5 +22,5 @@ Estates descale it on Thursday.
 
 === debrief ===
 # stage: Debrief
-Made with: the tier tag on each line, and tier: in case.yaml for the level a case is aimed at.
+How it's made: any line can be marked for Core or Advanced, so one case serves learners at different levels.
 -> END

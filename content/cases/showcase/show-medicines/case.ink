@@ -40,5 +40,5 @@ It makes a good cup, and its seals have stopped perishing.
 === debrief ===
 # stage: Debrief
 What you did, beside an expert's. # compare
-Made with: medicines: and plan: in case.yaml; the medicines, found, start, stop, hold, change and compare tags.
+How it's made: the care record and the expert's plan are written once for the case. Lines in the story then start, stop, hold or change things, and the case notes keep up.
 -> END

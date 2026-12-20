@@ -20,5 +20,5 @@ You walk into the staff room. # spot: coffee-machine-drawing
 
 === debrief ===
 # stage: Debrief
-Made with: an image in content/media/, copied in with its source and licence (pnpm media add), never linked. The spot tag asks what you would act on and marks what you found and missed; the image tag shows its layers. Marks are fractions of the width and height, so they fit any size.
+How it's made: the picture is copied into Casebook with its source and licence, never linked from elsewhere. Its marks are drawn as fractions of the width and height, so they fit any screen.
 -> END

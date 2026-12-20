@@ -21,5 +21,5 @@ The machine still says DESCALE. Its last descale was in March, whatever the list
 
 === debrief ===
 # stage: Debrief
-Made with: a list in the case's sources/ folder (a handover, a day's visits or a bedboard), with the list and pick tags. Anything on it can be out of date: the ending names what was, who wrote it, and when.
+How it's made: the list is a file kept with the case, saying who wrote it and when. Any entry can be marked out of date, with the truth, and the ending names it.
 -> END
