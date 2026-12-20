@@ -24,6 +24,7 @@ export const EXAMPLES = {
   medicine: 'content/formulary/medicines/paracetamol.yaml',
   orderPad: 'content/cases/poc/analgesia-order/prescriptions/pain.yaml',
   list: 'content/cases/poc/handover-list/sources/handover.yaml',
+  media: 'content/media/head/ct-subdural-phantom/media.yaml',
   visual: 'content/visuals/',
   ids: 'content/ids.yaml',
   tags: 'engine/src/tags.ts',

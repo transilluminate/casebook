@@ -3,8 +3,9 @@
  * (tests/engine/game.test.ts). The story is mutable, so the view reads this object live rather than copying it.
  */
 import { Story } from 'inkjs';
-import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
+import type { At, CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
 import { totals } from './pick.ts';
+import { found } from './spot.ts';
 import { score } from './quiz.ts';
 import { caseValues, crcl, judge } from './calc.ts';
 import { doseText, missing, outcomeOf, pharmacistFor, queriesFor, sameDose, type Written } from './prescription.ts';
@@ -51,6 +52,8 @@ export interface Passage {
   quizOrder?: number[][];
   /** The learner's answer to this passage's calculator, once given. */
   worked?: { widget: string; answer: number };
+  /** Where they tapped on this passage's spot image, once done: fractions of its width and height. */
+  spotted?: { image: string; taps: At[] };
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -110,6 +113,7 @@ export class Game {
     if (this.guessWaiting) return [];
     if (this.calcShown && !this.passages[this.passages.length - 1]!.worked) return [];
     if (this.quizShown && !this.passages[this.passages.length - 1]!.quizzed) return [];
+    if (this.spotShown && !this.passages[this.passages.length - 1]!.spotted) return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
   }
 
@@ -134,6 +138,34 @@ export class Game {
     this.set(name, Math.round(answer));
     this.set(`${name}_expected`, Math.round(crcl(caseValues(c))));
     this.set(`${name}_right`, judge(c, answer).right ? 1 : 0);
+    return true;
+  }
+
+  /** The image asking "anything you'd act on?" in the scene happening now, if there is one. */
+  get spotShown(): string | null {
+    const last = this.passages[this.passages.length - 1];
+    for (const line of last?.lines ?? []) {
+      const tag = line.tags.find((t) => t.name === 'spot');
+      if (tag?.arg && this.file.images[tag.arg]?.spot) return tag.arg;
+    }
+    return null;
+  }
+
+  /**
+   * Done tapping the image: remember where. The findings then show, and the scene's choices appear. Once. No taps is
+   * an answer too: nothing they would act on.
+   */
+  spot(id: string, taps: At[]): boolean {
+    const image = this.file.images[id];
+    const last = this.passages[this.passages.length - 1]!;
+    if (!image?.spot || this.spotShown !== id || last.spotted || taps.length > image.spot.most) return false;
+    if (!taps.every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1)) return false;
+    this.passages = [...this.passages.slice(0, -1), { ...last, spotted: { image: id, taps } }];
+    // For the story to respond to, if it declares them: VAR <id>_found and <id>_missed (- becomes _).
+    const name = id.replace(/-/g, '_');
+    const got = found(image, taps).length;
+    this.set(`${name}_found`, got);
+    this.set(`${name}_missed`, image.spot.find.length - got);
     return true;
   }
 
@@ -272,6 +304,7 @@ export class Game {
         picked: undefined,
         worked: undefined,
         quizzed: undefined,
+        spotted: undefined,
         order,
         quizOrder,
       },

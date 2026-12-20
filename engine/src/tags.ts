@@ -34,7 +34,10 @@ export type Outcome = (typeof OUTCOMES)[number];
 export type ArgKind =
   | { kind: 'none' }
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
-  | { kind: 'id'; resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' | 'list' }
+  | {
+      kind: 'id';
+      resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' | 'list' | 'image';
+    }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
   /** Free text. */
@@ -121,6 +124,20 @@ export const TAGS = {
     description:
       "Shows a prescription pad from the case's prescriptions/ folder. The learner picks the medicine, dose and so on, signs, then issues it; the pad then takes the choice tagged with the matching # rx. What they wrote goes on the drug chart. Its scene offers only # rx choices: put any other way on (e.g. refer) in the scene before.",
     example: 'Write his prescription. # prescribe: anticoagulant',
+  },
+  image: {
+    arg: { kind: 'id', resolves: 'image' },
+    placement: 'line-end',
+    description:
+      'Shows an image from content/media/ (an X-ray, a CT slice, a photo), with its credit and licence under it, as a slip the learner unrolls. Its layers (anatomy, findings, lines…) are drawn over it, each turned on and off by the learner, with a sentence on each mark below. Nothing is scored.',
+    example: 'The registrar pulls up the scan beside the report. # image: ct-subdural',
+  },
+  spot: {
+    arg: { kind: 'id', resolves: 'image' },
+    placement: 'line-end',
+    description:
+      'Shows an image from content/media/ and asks its spot: question ("Anything here you would act on now?"). The learner taps what they see (or moves a crosshair with the arrow keys and presses Enter), then Done; the findings layer then shows what they found and missed. The scene\'s choices appear after that. The story can respond: declare VAR <id>_found and <id>_missed (- in the id becomes _).',
+    example: 'Before the report comes back, you look at the scan yourself. # spot: ct-subdural',
   },
   list: {
     arg: { kind: 'id', resolves: 'list' },

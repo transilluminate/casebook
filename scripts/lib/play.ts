@@ -11,7 +11,7 @@
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
-import type { CaseFile, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
+import type { At, CaseFile, CaseImage, Prescription, Report, Shape, Visual } from '../../engine/src/manifest.ts';
 import { LIST_LABEL, RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
 import { balanceSentence } from '../../engine/src/player/balance.ts';
@@ -28,6 +28,7 @@ import {
 import { travel, verdict } from '../../engine/src/player/loop.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { listsShown, staleLines } from '../../engine/src/player/PatientList.tsx';
+import { found, marksOf, middleOf, spotSummary } from '../../engine/src/player/spot.ts';
 import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
 import {
   doseText,
@@ -173,6 +174,16 @@ function apply(game: Game, s: Session, move: string): true | string {
     if (ticked.some((t) => !t)) return `tick options by number, 1 to ${pick.options.length}`;
     return game.pick(id, ticked as string[]) || (pick.choose ? `tick 1 to ${pick.choose}, once` : 'tick at least one, once');
   }
+  if (kind === 'spot') {
+    const id = game.spotShown;
+    const image = id ? file.images[id] : undefined;
+    if (!id || !image?.spot) return 'there is no image to spot on in this scene';
+    // spot:none is an answer: nothing they would act on.
+    const taps = rest.trim() === 'none' ? [] : rest.split(';').map((t) => t.split(',').map((n) => Number(n.trim())));
+    if (taps.some((t) => t.length !== 2 || t.some((n) => !(n >= 0 && n <= 1))))
+      return 'mark places as x,y fractions of the image (0 to 1), several separated by ;, e.g. spot:0.25,0.5;0.55,0.5';
+    return game.spot(id, taps as At[]) || `mark up to ${image.spot.most} places (or spot:none), once`;
+  }
   if (kind === 'quiz') {
     const id = game.quizShown;
     const quiz = id ? file.quizzes[id] : undefined;
@@ -297,6 +308,12 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'list':
           after.push(...renderList(file, arg));
+          break;
+        case 'image':
+          after.push(...renderImage(file, arg));
+          break;
+        case 'spot':
+          after.push(...renderSpot(file, arg, p));
           break;
         case 'quiz':
           after.push(...renderQuiz(file, arg, p));
@@ -565,6 +582,8 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
       `Write the prescription: rx:${fields.map((f) => (f.label ?? RX_LABEL[f.key]).toLowerCase()).join('/')}, e.g. rx:${example}`,
     );
   }
+  if (game.spotShown && !now.spotted)
+    out.push('Mark what you see: spot:x,y;x,y (fractions of the image, 0 to 1), or spot:none, then the story goes on.');
   if (game.pickShown && !now.picked)
     out.push(
       file.picks[game.pickShown]?.first
@@ -620,4 +639,38 @@ function renderList(file: CaseFile, id: string): string[] {
           .join(' | ')}`,
     ),
   ];
+}
+
+const creditText = (image: CaseImage) => image.credit.parts.map((p) => p.text).join('');
+
+/** A mark's middle, as x,y: for authors, to try a spot: move. */
+const middle = (shape: Shape) => middleOf(shape).join(',');
+
+/** An image as text: what it is, its credit, and each layer's marks, as the key under it says them. */
+function renderImage(file: CaseFile, id: string): string[] {
+  const image = file.images[id];
+  if (!image) return [];
+  return [
+    `[Image: ${image.title}] ${image.alt}`,
+    `    ${creditText(image)}. ${image.credit.licence}.`,
+    ...image.layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${m.label}: ${m.describe}`)]),
+  ];
+}
+
+/** "Anything you would act on?" as text: the question, and once done, what was found and missed. */
+function renderSpot(file: CaseFile, id: string, p: Passage): string[] {
+  const image = file.images[id];
+  if (!image?.spot) return [];
+  const marks = marksOf(image);
+  const out = [`[Spot: ${image.title}] ${image.spot.ask} (up to ${image.spot.most} marks)`, `    ${creditText(image)}.`];
+  if (p.spotted?.image === id) {
+    const got = new Set(found(image, p.spotted.taps));
+    for (const want of image.spot.find) out.push(`    ${got.has(want) ? 'Found' : 'Missed'}: ${marks.get(want)?.label}`);
+    out.push(`    ${spotSummary(image, p.spotted.taps)}`);
+  } else {
+    out.push(
+      ...image.spot.find.map((want) => `      (author) ${marks.get(want)?.label}: try spot:${middle(marks.get(want)!.shape)}`),
+    );
+  }
+  return out;
 }

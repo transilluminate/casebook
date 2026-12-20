@@ -1,0 +1,190 @@
+/**
+ * Images: content/media/<subject>/<id>/ holds the file and its media.yaml. Self-contained at runtime, not self-made:
+ * an image comes from an allowlisted open source, copied in by hand (pnpm media add), never hotlinked. What the
+ * sources and licences are, and how each is credited, lives here.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import type { CaseImage, Shape } from '../../engine/src/manifest.ts';
+import { EXAMPLES, type Problems } from './problems.ts';
+import { mediaSchema, type MediaYaml } from './schemas.ts';
+import { parseYaml } from './yaml.ts';
+
+export const MEDIA = 'content/media';
+/** Bigger than this and the repository, and a learner's phone, pay for it. */
+export const MOST_BYTES = 800 * 1024;
+
+const LICENCE_URL: Record<string, string> = {
+  'CC BY-NC-SA 3.0': 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  MIT: 'https://github.com/transilluminate/casebook/blob/main/LICENSE',
+};
+
+/**
+ * Where images may come from, the licences each may carry, and how each is credited. No NoDerivatives licence
+ * anywhere: drawing marks over an image adapts it. Patient images only where the source takes consent seriously.
+ */
+export const SOURCES: Record<
+  MediaYaml['source']['site'],
+  { host: string | null; licences: string[]; credit: (s: MediaYaml['source']) => CaseImage['credit']['parts'] }
+> = {
+  radiopaedia: {
+    host: 'radiopaedia.org',
+    licences: ['CC BY-NC-SA 3.0'],
+    // As radiopaedia.org/licence asks, for online use.
+    credit: (s) => [
+      { text: `Case courtesy of ${s.author}, ` },
+      { text: 'Radiopaedia.org', url: 'https://radiopaedia.org/?lang=gb' },
+      { text: '. From the case ' },
+      { text: `rID: ${s.rid}`, url: `https://radiopaedia.org/cases/${s.rid}?lang=gb` },
+    ],
+  },
+  'wikimedia-commons': {
+    host: 'commons.wikimedia.org',
+    licences: ['CC0 1.0', 'CC BY 4.0', 'CC BY-SA 4.0'],
+    credit: (s) => [{ text: `${s.author}, via ` }, { text: 'Wikimedia Commons', url: s.url }],
+  },
+  // Drawn for Casebook, so the repository's own licence.
+  own: { host: null, licences: ['MIT'], credit: (s) => [{ text: `Drawn by ${s.author} for Casebook` }] },
+};
+
+/** Width and height from a PNG's or JPEG's own header; null if it is neither. */
+export function imageSize(buf: Buffer): { width: number; height: number } | null {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) return null;
+      const marker = buf[i + 1]!;
+      const len = buf.readUInt16BE(i + 2);
+      // Start of frame (baseline, progressive and the rest), not the DHT, JPG or DAC markers among them.
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+      }
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+
+/** Where the build serves an image: named for its content, so a changed image is never served stale. */
+export const mediaPath = (id: string, m: LoadedMedia) =>
+  `media/${id}-${m.sha256.slice(0, 10)}${m.path.slice(m.path.lastIndexOf('.'))}`;
+
+export const sha256 = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
+
+export interface LoadedMedia {
+  /** media.yaml, repository-relative. */
+  file: string;
+  /** The image file, repository-relative. */
+  path: string;
+  sha256: string;
+  /** Everything the player needs but where the file is served from, which the build decides. */
+  image: Omit<CaseImage, 'src'>;
+}
+
+const shapeOf = (m: MediaYaml['layers'][number]['marks'][number]): Shape =>
+  m.point
+    ? { kind: 'point', at: m.point }
+    : m.ellipse
+      ? { kind: 'ellipse', at: m.ellipse.at, r: m.ellipse.r }
+      : m.line
+        ? { kind: 'line', points: m.line }
+        : { kind: 'polygon', points: m.polygon! };
+
+/** Every image in content/media/, by its folder's name (unique across subjects), checked. */
+export function loadMedia(root: string, problems: Problems): Map<string, LoadedMedia> {
+  const out = new Map<string, LoadedMedia>();
+  const dir = join(root, MEDIA);
+  if (!existsSync(dir)) return out;
+  const folders = (d: string) => readdirSync(d).filter((n) => statSync(join(d, n)).isDirectory());
+  for (const subject of folders(dir).sort()) {
+    for (const id of folders(join(dir, subject)).sort()) {
+      const file = `${MEDIA}/${subject}/${id}/media.yaml`;
+      const error = (message: string, fix: string) =>
+        problems.error({ code: 'media', file, message, fix, example: EXAMPLES.media });
+      if (!existsSync(join(root, file))) {
+        error('a media folder needs a media.yaml', 'add one with pnpm media add, or delete the folder');
+        continue;
+      }
+      if (out.has(id)) {
+        error(`there is already an image called "${id}", in ${out.get(id)!.file}`, 'give this folder another name');
+        continue;
+      }
+      const m = parseYaml(root, file, mediaSchema, problems, EXAMPLES.media);
+      if (!m) continue;
+      const path = `${MEDIA}/${subject}/${id}/${m.file}`;
+      if (!existsSync(join(root, path))) {
+        error(`${m.file} is not beside media.yaml`, 'save the image there, or fix the name');
+        continue;
+      }
+      const buf = readFileSync(join(root, path));
+      const size = imageSize(buf);
+      if (!size) {
+        error(`${m.file} is not a PNG or JPEG that can be read`, 'save it again as .png or .jpg');
+        continue;
+      }
+      if (buf.length > MOST_BYTES) {
+        error(
+          `${m.file} is ${Math.round(buf.length / 1024)} KB, more than ${MOST_BYTES / 1024} KB`,
+          'save a smaller copy (a single slice, about 1000 pixels across, is plenty)',
+        );
+      }
+      if (sha256(buf) !== m.sha256) {
+        error(
+          `${m.file} has changed since its marks were placed (its sha256 no longer matches)`,
+          'check every mark still sits on what it names, then set sha256: to the new one (pnpm media hash prints it)',
+        );
+      }
+      const source = SOURCES[m.source.site];
+      if (!source.licences.includes(m.licence)) {
+        error(
+          `${m.source.site} images may carry ${source.licences.join(' or ')}, not "${m.licence}"`,
+          `use the licence the source gives it (${source.licences.join(', ')}); a NoDerivatives licence can't be used, since marks adapt the image`,
+        );
+      }
+      if (source.host && (!m.source.url || new URL(m.source.url).hostname.replace(/^www\./, '') !== source.host)) {
+        error(`source.url should be a ${source.host} page`, `give the page it came from, on ${source.host}`);
+      }
+      if (m.source.site === 'radiopaedia' && m.source.rid === undefined) {
+        error('a Radiopaedia image needs its rID, which its licence asks to be credited', 'add rid: from the case page');
+      }
+      const ids = new Set<string>();
+      for (const layer of m.layers) {
+        for (const mark of layer.marks) {
+          if (ids.has(mark.id)) error(`two marks are called "${mark.id}"`, 'give each mark its own id');
+          ids.add(mark.id);
+        }
+      }
+      for (const want of m.spot?.find ?? []) {
+        if (!ids.has(want)) error(`spot: finds "${want}", which is not a mark here`, `use one of: ${[...ids].join(', ')}`);
+      }
+      out.set(id, {
+        file,
+        path,
+        sha256: m.sha256,
+        image: {
+          title: m.title,
+          alt: m.alt,
+          width: size.width,
+          height: size.height,
+          credit: {
+            parts: source.credit(m.source),
+            licence: m.licence,
+            licenceUrl: LICENCE_URL[m.licence] ?? '',
+          },
+          layers: m.layers.map((l) => ({
+            id: l.id,
+            label: l.label,
+            marks: l.marks.map((mk) => ({ id: mk.id, label: mk.label, describe: mk.describe, shape: shapeOf(mk) })),
+          })),
+          spot: m.spot ? { ask: m.spot.ask, find: m.spot.find, most: m.spot.most ?? Math.min(9, m.spot.find.length + 2) } : null,
+        },
+      });
+    }
+  }
+  return out;
+}

@@ -3125,3 +3125,164 @@ a.button {
     display: none;
   }
 }
+
+/* Images (# image:, # spot:): the picture at its own proportions, so nothing moves as it loads; marks drawn over it in
+   its own pixel space; the credit under it, always. */
+.image {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.image__layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip__tick {
+  visibility: hidden;
+}
+.chip[aria-pressed='true'] .chip__tick {
+  visibility: visible;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.image__frame {
+  position: relative;
+  max-height: 80vh;
+  margin: 0 auto;
+  background: var(--image-letterbox);
+}
+.image__img,
+.image__marks,
+.spot__target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.image__img {
+  display: block;
+  object-fit: contain;
+}
+.image__marks {
+  pointer-events: none;
+  overflow: visible;
+}
+.image__mark {
+  fill: none;
+  stroke: var(--overlay);
+  vector-effect: non-scaling-stroke;
+  stroke-width: 3px;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 2px var(--overlay-halo));
+}
+.image__mark--missed {
+  stroke: var(--overlay-missed);
+  stroke-dasharray: 8 5;
+}
+.image__number,
+.spot__tap text {
+  fill: var(--overlay);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--overlay-halo);
+  stroke-width: 4px;
+}
+.image__credit {
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+}
+.image__key {
+  margin: var(--space-3) 0 0;
+}
+.image__key-item {
+  margin-bottom: var(--space-2);
+}
+.image__key dt {
+  font-weight: 700;
+}
+.image__key dd {
+  margin: 0;
+}
+.image__key-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+}
+.image__key-item--on .image__key-n {
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.spot__ask {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+.spot__target {
+  cursor: crosshair;
+}
+.spot__target--done {
+  cursor: default;
+}
+.spot__target:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.spot__tap circle {
+  fill: none;
+  stroke: var(--overlay-tap);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px var(--overlay-halo));
+}
+.spot__tap text {
+  fill: var(--overlay-tap);
+}
+.spot__cross line {
+  stroke: var(--overlay-tap);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+/* A line kept for it, so the help never pushes the image about. */
+.spot__help {
+  min-height: 2lh;
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+}
+.spot__taps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 2rem;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.spot__taps li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}

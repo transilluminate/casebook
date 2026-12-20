@@ -1,0 +1,93 @@
+# UNREVIEWED DRAFT: the marks are not yet checked by a clinician. Not for clinical use.
+# Saved by hand from Radiopaedia (it turns scripts away) and imported with pnpm media add. Credited as its licence page
+# asks; the marks drawn over it are an adaptation, so this file shares its licence (CC BY-NC-SA 3.0).
+title: CT head without contrast, one axial slice
+alt: An axial CT slice of the head, as if looking up from the feet, so the patient's right is on the image's left
+file: image.png
+sha256: b4f182ff039a85d47c6db9614f55d7b41bc6f8fff736806ca12224193278295d
+source:
+  site: radiopaedia
+  url: https://radiopaedia.org/cases/post-traumatic-acute-subdural-hemorrhage-2
+  author: Sadikun Nabi
+  rid: 180386
+  saved: 2026-12-20
+licence: CC BY-NC-SA 3.0
+# Traced by the clinical lead over a 10% grid, 2026-12-20: each point is a fraction of the width and height.
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: bleed
+        label: Subdural haematoma over the right convexity
+        describe: A pale crescent of fresh blood between the skull and the brain, on the patient's right (the image's left).
+        polygon:
+          - [0.426, 0.177]
+          - [0.375, 0.18]
+          - [0.321, 0.22]
+          - [0.285, 0.26]
+          - [0.254, 0.3]
+          - [0.232, 0.34]
+          - [0.217, 0.38]
+          - [0.198, 0.42]
+          - [0.183, 0.46]
+          - [0.169, 0.5]
+          - [0.16, 0.54]
+          - [0.156, 0.58]
+          - [0.155, 0.62]
+          - [0.162, 0.66]
+          - [0.175, 0.7]
+          - [0.195, 0.74]
+          - [0.212, 0.756]
+          - [0.206, 0.72]
+          - [0.188, 0.68]
+          - [0.18, 0.64]
+          - [0.182, 0.6]
+          - [0.197, 0.56]
+          - [0.209, 0.52]
+          - [0.232, 0.48]
+          - [0.245, 0.44]
+          - [0.27, 0.4]
+          - [0.278, 0.36]
+          - [0.299, 0.32]
+          - [0.331, 0.28]
+          - [0.361, 0.24]
+          - [0.413, 0.2]
+      - id: shift
+        label: Midline shift
+        describe: The septum between the ventricles is pushed towards the patient's left, off the line of the falx. This is what makes it urgent.
+        line:
+          - [0.549, 0.387]
+          - [0.552, 0.42]
+          - [0.552, 0.45]
+          - [0.543, 0.48]
+          - [0.532, 0.498]
+      - id: ventricle
+        label: The left lateral ventricle, still open
+        describe: The left frontal horn keeps its dark shape; the right one, beside the septum, is squashed almost out of sight.
+        polygon:
+          - [0.634, 0.369]
+          - [0.597, 0.38]
+          - [0.58, 0.4]
+          - [0.574, 0.42]
+          - [0.573, 0.44]
+          - [0.573, 0.46]
+          - [0.576, 0.48]
+          - [0.585, 0.485]
+          - [0.594, 0.48]
+          - [0.596, 0.46]
+          - [0.605, 0.44]
+          - [0.622, 0.42]
+          - [0.64, 0.4]
+          - [0.646, 0.38]
+  - id: anatomy
+    label: The line of the falx
+    marks:
+      - id: falx-line
+        label: Front to back of the falx
+        describe: A line joining where the falx meets the skull at the front and the back. The septum should sit on it.
+        line:
+          - [0.56, 0.185]
+          - [0.447, 0.84]
+spot:
+  ask: Anything here you would act on now? Mark what you see.
+  find: [bleed, shift]

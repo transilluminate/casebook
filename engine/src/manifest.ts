@@ -80,6 +80,8 @@ export interface CaseFile {
   picks: Record<string, Pick>;
   /** Only the patient lists this case shows, from its sources/ folder. */
   lists: Record<string, PatientList>;
+  /** Only the images this case shows (`# image:`, `# spot:`), from content/media/. */
+  images: Record<string, CaseImage>;
   /** Only the quizzes this case shows. */
   quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
@@ -141,6 +143,36 @@ export interface PatientList {
     /** Fields that were out of date when it was read: field → what was true. */
     stale: Partial<Record<ListField, string>>;
   }[];
+}
+
+/** A point on an image, as fractions of its width and height (0 to 1): it survives any size the image is shown at. */
+export type At = [number, number];
+/** What a mark draws: a point, an ellipse, a line (a midline, a tube) or an outline. */
+export type Shape =
+  | { kind: 'point'; at: At }
+  | { kind: 'ellipse'; at: At; r: At }
+  | { kind: 'line'; points: At[] }
+  | { kind: 'polygon'; points: At[] };
+
+/**
+ * An image (`# image:`): a picture copied in from an allowlisted open source, with its attribution, and layers of
+ * marks drawn over it that the learner turns on and off. `# spot:` asks them to find what matters first.
+ */
+export interface CaseImage {
+  title: string;
+  alt: string;
+  /** Site-relative path to the file. */
+  src: string;
+  width: number;
+  height: number;
+  /**
+   * Shown under the image, always: who made it, where from, and its licence, worded as the source asks (some parts
+   * links: "Case courtesy of …, [Radiopaedia.org]. From the case [rID: 180386]").
+   */
+  credit: { parts: { text: string; url?: string | undefined }[]; licence: string; licenceUrl: string };
+  layers: { id: string; label: string; marks: { id: string; label: string; describe: string; shape: Shape }[] }[];
+  /** "Anything here you would act on now?": the marks to find, and how many taps the learner has. */
+  spot: { ask: string; find: string[]; most: number } | null;
 }
 
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */

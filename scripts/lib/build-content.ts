@@ -18,6 +18,7 @@ import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
 import { learnerSearch } from './medicines.ts';
+import { mediaPath } from './media.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
@@ -28,6 +29,8 @@ export interface BuildOptions {
 export interface BuiltContent {
   /** Site-relative path → file contents. */
   files: Map<string, string>;
+  /** Site-relative path → an image to copy there, repository-relative: only those a deployed case shows. */
+  media: Map<string, string>;
   /** Pathway page paths, e.g. v1/demo/hello/ */
   pages: string[];
   redirects: { from: string; to: string }[];
@@ -173,7 +176,14 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     .filter((c) => !c.isExample && !deployed.has(c.id))
     .map((c) => ({ id: c.id, title: c.meta?.title ?? c.id }));
 
-  return { files, pages, redirects, withheld };
+  // The images deployed cases show, and nothing else.
+  const media = new Map<string, string>();
+  for (const [id, m] of content.media) {
+    const path = mediaPath(id, m);
+    if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, m.path);
+  }
+
+  return { files, media, pages, redirects, withheld };
 }
 
 /** One case, bundled with only the asides, pearls and references it uses. */
@@ -202,6 +212,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     prescriptions: {},
     picks: {},
     lists: {},
+    images: {},
     quizzes: {},
     calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
@@ -246,6 +257,10 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
       // case.yaml's, or a patient list's "who do you see first?", by the list's name.
       const pick = meta.picks[arg] ?? c.lists.get(arg)?.pick;
       if (pick) file.picks[arg] = pick;
+    }
+    if (name === 'image' || name === 'spot') {
+      const m = content.media.get(arg);
+      if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
     }
     if (name === 'list') {
       const list = c.lists.get(arg);
@@ -334,6 +349,7 @@ export function galleryFile(content: Content): CaseFile | null {
     prescriptions: {},
     picks: {},
     lists: {},
+    images: {},
     quizzes: {},
     calculators: {},
     versions: [],

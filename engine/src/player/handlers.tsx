@@ -14,13 +14,14 @@ import {
   TriangleAlert,
 } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
-import type { CaseFile } from '../manifest.ts';
+import type { At, CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
 import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
 import { ListSlip } from './PatientList.tsx';
+import { ImageSlip, SpotImage } from './Image.tsx';
 import { QuizCard } from './Quiz.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
@@ -45,6 +46,8 @@ export interface RenderContext {
   /** The order this attempt shows the pick list's options in. */
   pickOrder?: Passage['order'];
   onPick?: (pick: string, chosen: string[]) => boolean;
+  spotted?: Passage['spotted'];
+  onSpot?: (image: string, taps: At[]) => boolean;
   /** The answers to this passage's quiz, once submitted. */
   quizzed?: Passage['quizzed'];
   /** The order this attempt shows each quiz question's options in. */
@@ -155,6 +158,25 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           signed={wrote?.pad === id ? wrote.values : null}
           onSign={onPrescribe && ((values) => onPrescribe(id, values))}
           search={medicines === 'search' && pad.searchable && file.formulary !== null}
+        />
+      );
+    },
+  },
+  image: {
+    after: (id, { file }) => {
+      const image = file.images[id];
+      return image ? <ImageSlip image={image} /> : null;
+    },
+  },
+  spot: {
+    after: (id, { file, spotted, onSpot }) => {
+      const image = file.images[id];
+      if (!image?.spot) return null;
+      return (
+        <SpotImage
+          image={image}
+          done={spotted?.image === id ? spotted.taps : null}
+          onDone={onSpot && ((taps) => onSpot(id, taps))}
         />
       );
     },
