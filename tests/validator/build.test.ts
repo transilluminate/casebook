@@ -34,13 +34,30 @@ describe('build gate', () => {
     ]);
   });
 
-  it('names the RPS competencies a pathway’s cases practise, in the framework’s order, with the cases that do', () => {
+  it('names the competencies a pathway’s cases practise, by framework, in its order, with the cases that do', () => {
     const s = sandbox();
     s.edit('content/cases/demo/coffee-machine/case.yaml', 'competencies: []', 'competencies: [RPS-10, RPS-7.6, RPS-7.2]');
     const manifest = JSON.parse(build(s.root, '2027-01-01').files.get('v1/demo/hello/manifest.json')!);
-    expect(manifest.competencies).toEqual([
-      { code: 'RPS-7', name: 'Prescribe safely', cases: [{ title: 'The coffee machine', statements: ['7.2', '7.6'] }] },
-      { code: 'RPS-10', name: 'Prescribe as part of a team', cases: [{ title: 'The coffee machine', statements: [] }] },
+    expect(manifest.frameworks).toMatchObject([
+      {
+        id: 'rps',
+        prefix: 'RPS',
+        name: 'Competency Framework for All Prescribers',
+        competencies: [
+          {
+            code: 'RPS-7',
+            number: 7,
+            name: 'Prescribe safely',
+            cases: [{ title: 'The coffee machine', statements: ['7.2', '7.6'] }],
+          },
+          {
+            code: 'RPS-10',
+            number: 10,
+            name: 'Prescribe as part of a team',
+            cases: [{ title: 'The coffee machine', statements: [] }],
+          },
+        ],
+      },
     ]);
   });
 

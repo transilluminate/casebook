@@ -18,6 +18,7 @@
     "visuals": "tsx scripts/visuals.ts",
     "play": "tsx scripts/play.ts",
     "source": "tsx scripts/source.ts",
+    "media": "tsx scripts/media.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",

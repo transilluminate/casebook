@@ -3,9 +3,10 @@
  * Only published and review pathways are ever emitted, with the published, in-date cases they list; a review pathway
  * also emits its review cases (bannered in the player), and stays off the home page: colleagues get its link.
  */
-import { byNumber, COMPETENCIES, parseCompetency } from './competencies.ts';
+import { FRAMEWORKS, parseCompetency } from './competencies.ts';
 import {
   casePath,
+  FRAMEWORK_IDS,
   pathwayPath,
   type CaseFile,
   type ManifestCase,
@@ -18,6 +19,7 @@ import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
 import { learnerSearch } from './medicines.ts';
+import { mediaPath } from './media.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
@@ -28,6 +30,8 @@ export interface BuildOptions {
 export interface BuiltContent {
   /** Site-relative path → file contents. */
   files: Map<string, string>;
+  /** Site-relative path → an image to copy there, repository-relative: only those a deployed case shows. */
+  media: Map<string, string>;
   /** Pathway page paths, e.g. v1/demo/hello/ */
   pages: string[];
   redirects: { from: string; to: string }[];
@@ -42,27 +46,45 @@ export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
 export const GALLERY_ID = 'visual-gallery';
 
 /**
- * The RPS competencies a pathway's cases practise, named, in the framework's order, each with the cases that cite it
- * (in the pathway's order) and the statements each case cites. A case that cites the competency whole has none.
+ * The frameworks a pathway's cases cite, and in each the competencies they practise, named, in the framework's order,
+ * each with the cases that cite it (in the pathway's order) and the statements each case cites. A case that cites the
+ * competency whole has none.
  */
-function competenciesOf(cases: LoadedCase[]): PathwayManifest['competencies'] {
+function frameworksOf(cases: LoadedCase[]): PathwayManifest['frameworks'] {
   const cited = cases.map((c) => ({
     title: c.meta?.title ?? '',
     codes: (c.meta?.competencies ?? []).flatMap((code) => parseCompetency(code) ?? []),
   }));
   const byStatement = (a: string, b: string) => Number(a.split('.')[1]) - Number(b.split('.')[1]);
-  return [...new Set(cited.flatMap((c) => c.codes.map((p) => p.competency)))].sort(byNumber).map((code) => ({
-    code,
-    name: COMPETENCIES[code]!,
-    cases: cited
-      .filter((c) => c.codes.some((p) => p.competency === code))
-      .map((c) => ({
-        title: c.title,
-        statements: [...new Set(c.codes.filter((p) => p.competency === code && p.statement).map((p) => p.statement!))].sort(
-          byStatement,
-        ),
-      })),
-  }));
+  const used = FRAMEWORK_IDS.filter((id) => cited.some((c) => c.codes.some((p) => p.framework === id)));
+  return used.map((id) => {
+    const f = FRAMEWORKS[id];
+    const numbers = [...new Set(cited.flatMap((c) => c.codes.filter((p) => p.framework === id).map((p) => p.number)))];
+    return {
+      id,
+      prefix: f.prefix,
+      name: f.name,
+      citation: f.citation,
+      url: f.url,
+      competencies: numbers
+        .sort((a, b) => a - b)
+        .map((number) => {
+          const code = `${f.prefix}-${number}`;
+          const mine = (c: (typeof cited)[number]) => c.codes.filter((p) => p.competency === code);
+          return {
+            code,
+            number,
+            name: f.competencies[number]!.name,
+            cases: cited
+              .filter((c) => mine(c).length > 0)
+              .map((c) => ({
+                title: c.title,
+                statements: [...new Set(mine(c).flatMap((p) => p.statement ?? []))].sort(byStatement),
+              })),
+          };
+        }),
+    };
+  });
 }
 
 export function buildContent(content: Content, { drafts }: BuildOptions): BuiltContent {
@@ -114,7 +136,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: p.meta.summary,
       status: p.meta.status,
       cases: listed.map(entry),
-      competencies: competenciesOf(listed),
+      frameworks: frameworksOf(listed),
       takeaways: p.meta.takeaways.map((t) => ({
         text: t.text,
         refs: t.refs.flatMap((r) => (content.refs[r] ? [{ title: content.refs[r].title, url: content.refs[r].url }] : [])),
@@ -135,7 +157,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       summary: 'Every case in the repo, whatever its status, and a gallery of every visual. Only with pnpm dev --drafts.',
       status: 'draft',
       takeaways: [],
-      competencies: [],
+      frameworks: [],
       cases: [
         ...all.map(entry),
         ...(gallery
@@ -173,7 +195,14 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     .filter((c) => !c.isExample && !deployed.has(c.id))
     .map((c) => ({ id: c.id, title: c.meta?.title ?? c.id }));
 
-  return { files, pages, redirects, withheld };
+  // The images deployed cases show, and nothing else.
+  const media = new Map<string, string>();
+  for (const [id, m] of content.media) {
+    const path = mediaPath(id, m);
+    if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, m.path);
+  }
+
+  return { files, media, pages, redirects, withheld };
 }
 
 /** One case, bundled with only the asides, pearls and references it uses. */
@@ -202,6 +231,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     prescriptions: {},
     picks: {},
     lists: {},
+    images: {},
     quizzes: {},
     calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
@@ -246,6 +276,10 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
       // case.yaml's, or a patient list's "who do you see first?", by the list's name.
       const pick = meta.picks[arg] ?? c.lists.get(arg)?.pick;
       if (pick) file.picks[arg] = pick;
+    }
+    if (name === 'image' || name === 'spot') {
+      const m = content.media.get(arg);
+      if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
     }
     if (name === 'list') {
       const list = c.lists.get(arg);
@@ -334,6 +368,7 @@ export function galleryFile(content: Content): CaseFile | null {
     prescriptions: {},
     picks: {},
     lists: {},
+    images: {},
     quizzes: {},
     calculators: {},
     versions: [],

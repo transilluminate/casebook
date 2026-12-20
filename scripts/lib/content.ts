@@ -40,9 +40,10 @@ import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription, type RxProblem } from './prescriptions.ts';
 import { resolveList } from './lists.ts';
+import { loadMedia, type LoadedMedia } from './media.ts';
 import { loadMedicines, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
-import { COMPETENCIES, parseCompetency, STATEMENTS } from './competencies.ts';
+import { allCodes, parseCompetency } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
 import { practiceStart, stretchStart } from '../../engine/src/player/stretch.ts';
 import type { PatientList, Pick, Prescription, Report, Visual } from '../../engine/src/manifest.ts';
@@ -105,6 +106,8 @@ export interface Content {
   medicines: Map<string, LearnerMedicine>;
   /** Visual building blocks from content/visuals/, by id. */
   visuals: Map<string, { file: string; visual: Visual; subject: string }>;
+  /** Images from content/media/, by id. */
+  media: Map<string, LoadedMedia>;
   pathways: LoadedPathway[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
 }
@@ -231,6 +234,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     pearl?.refs.forEach((r) => checkRef(r, file));
     if (pearl) pearls.set(basename(name, '.yaml'), pearl);
   }
+  // Images: content/media/<subject>/<id>/, each from an allowlisted source, with its licence and credit.
+  const media = loadMedia(root, problems);
   const visuals = new Map<string, { file: string; visual: Visual; subject: string }>();
   const visualDir = join(root, 'content/visuals');
   for (const name of listFiles(visualDir, '.yaml')) {
@@ -604,10 +609,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           read(yamlFile)
             .split('\n')
             .findIndex((l) => /^competencies:/.test(l)) + 1 || undefined,
-        message: `"${code}" is not one of the RPS framework's competencies or statements, so the pathway summary can't name it`,
-        fix: `use a competency, RPS-1 to RPS-10, or one of its numbered statements, e.g. RPS-7.2: ${Object.entries(COMPETENCIES)
-          .map(([k, v]) => `${k} ${v} (${k.replace('RPS-', '')}.1 to ${k.replace('RPS-', '')}.${STATEMENTS[k]})`)
-          .join('; ')}`,
+        message: `"${code}" is not a competency or statement in any framework here, so the pathway summary can't name it`,
+        fix: `use a competency, e.g. RPS-7, or one of its numbered statements, e.g. RPS-7.2: ${allCodes().join('; ')}`,
         example: EXAMPLES.case,
       });
     }
@@ -736,6 +739,26 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             message: `prescription "${arg}" does not exist`,
             fix: `create ${dir}/prescriptions/${arg}.yaml by copying the example case's, or fix the spelling`,
             example: EXAMPLES.prescription,
+          });
+        }
+      }
+      if ((name === 'image' || name === 'spot') && arg) {
+        const m = media.get(arg);
+        if (!m) {
+          problems.error({
+            ...at,
+            code: 'missing-image',
+            message: `image "${arg}" is not in content/media/`,
+            fix: `add it with pnpm media add <file> --from <url> --id ${arg}, or fix the spelling`,
+            example: EXAMPLES.media,
+          });
+        } else if (name === 'spot' && !m.image.spot) {
+          problems.error({
+            ...at,
+            code: 'missing-image',
+            message: `image "${arg}" has no spot: to ask what to find`,
+            fix: `add spot: to ${m.file}, or show it with "# image: ${arg}"`,
+            example: EXAMPLES.media,
           });
         }
       }
@@ -1591,7 +1614,21 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
 
   return {
-    content: { root, today, cases, asides, pearls, refs, ranges, formulary, medicines, visuals, pathways, aliases: ids.aliases },
+    content: {
+      root,
+      today,
+      cases,
+      asides,
+      pearls,
+      refs,
+      ranges,
+      formulary,
+      medicines,
+      visuals,
+      media,
+      pathways,
+      aliases: ids.aliases,
+    },
     problems,
   };
 }

@@ -80,6 +80,7 @@ function file(): CaseFile {
     prescriptions: {},
     picks: {},
     lists: {},
+    images: {},
     quizzes: { check: q },
     calculators: {},
     versions: [],

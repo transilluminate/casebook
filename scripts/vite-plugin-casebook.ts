@@ -2,7 +2,7 @@
  * Vite plugin: serves content on the fly in dev, and writes it into dist/ at build time.
  * Both paths go through the same check and the same gate (scripts/lib/build-content.ts).
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
@@ -46,6 +46,13 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
 
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]!;
+        if (url.startsWith(`${base}media/`)) {
+          const from = load().built.media.get(url.slice(base.length));
+          if (from === undefined) return next();
+          res.setHeader('Content-Type', from.endsWith('.png') ? 'image/png' : 'image/jpeg');
+          res.end(readFileSync(join(root, from)));
+          return;
+        }
         if (!url.startsWith(base) || !url.endsWith('.json')) return next();
         const file = load().built.files.get(url.slice(base.length));
         if (file === undefined) return next();
@@ -74,6 +81,10 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
 
       const shell = readFileSync(join(out, 'index.html'), 'utf8');
       for (const [path, data] of built.files) write(path, data);
+      for (const [path, from] of built.media) {
+        mkdirSync(dirname(join(out, path)), { recursive: true });
+        copyFileSync(join(root, from), join(out, path));
+      }
       for (const page of [...built.pages, ...STATIC_PAGES]) write(`${page}index.html`, shell);
       // Each pathway's printable summary.
       for (const page of built.pages) write(`${page}summary/index.html`, shell);

@@ -1,0 +1,112 @@
+/**
+ * Images, played in a browser: "anything here you would act on?" by mouse and by keyboard, what was found and missed,
+ * and the image beside its report with marks to turn on and off. On the drafts server, since only a proof-of-concept
+ * case (content/cases/poc/) uses one.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { expectNoAxeViolations } from './helpers.ts';
+
+/** Bed 4 first, her chart, then to the scan. */
+async function toTheScan(page: Page, tier: string) {
+  await page.goto(`v1/drafts/all-cases/?case=handover-list&tier=${tier}`);
+  await page.getByLabel('Bed 4: Dorothy Hale, 81').check();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Go and see Dorothy Hale' }).click();
+  await page.getByRole('button', { name: 'Check her drug chart before deciding' }).click();
+  await page.getByRole('button', { name: 'Ask for an urgent CT head, and tell the registrar' }).click();
+}
+
+test('at Advanced, marking what you would act on, then what you found and missed', async ({ page }) => {
+  await toTheScan(page, 'advanced');
+  const spot = page.locator('form.spot');
+  await expect(spot.getByText('Anything here you would act on now?')).toBeVisible();
+  // Credited as its licence asks, with links.
+  await expect(spot.getByRole('link', { name: 'Radiopaedia.org' })).toBeVisible();
+  await expect(spot.getByRole('link', { name: 'rID: 180386' })).toHaveAttribute('href', /radiopaedia\.org\/cases\/180386/);
+  await expect(spot.getByRole('link', { name: 'CC BY-NC-SA 3.0' })).toBeVisible();
+  // The story waits.
+  await expect(page.getByRole('button', { name: 'Read the report' })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  // A click on the crescent; a second somewhere wrong, then dragged onto the septum.
+  const target = spot.locator('.spot__target');
+  const box = (await target.boundingBox())!;
+  await target.click({ position: { x: box.width * 0.243, y: box.height * 0.394 } });
+  await target.click({ position: { x: box.width * 0.75, y: box.height * 0.6 } });
+  const second = spot.getByRole('button', { name: /^Mark 2/ });
+  // Measured again: the clicks may have scrolled the page.
+  await second.scrollIntoViewIfNeeded();
+  const now = (await target.boundingBox())!;
+  const from = (await second.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(now.x + now.width * 0.6, now.y + now.height * 0.5, { steps: 4 });
+  await page.mouse.move(now.x + now.width * 0.552, now.y + now.height * 0.45, { steps: 4 });
+  await page.mouse.up();
+  await expect(spot.locator('.spot__taps li')).toHaveCount(2);
+  // By keyboard: the crosshair starts in the middle and Enter marks there; a mark's own keys move or remove it.
+  await target.focus();
+  await page.keyboard.press('Enter');
+  const third = spot.getByRole('button', { name: /^Mark 3/ });
+  await third.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Delete');
+  await expect(spot.locator('.spot__taps li')).toHaveCount(2);
+  // A slip of the finger, removed from the list.
+  await target.click({ position: { x: now.width * 0.9, y: now.height * 0.1 } });
+  await spot.getByRole('button', { name: 'Remove mark 3' }).click();
+  await expect(spot.locator('.spot__taps li')).toHaveCount(2);
+  await spot.getByRole('button', { name: 'Done' }).click();
+
+  await expect(spot.locator('.pick__summary')).toHaveText(
+    'You found them all: the subdural haematoma over the right convexity and the midline shift.',
+  );
+  await expect(spot.locator('.pick__summary')).toBeFocused();
+  await expect(spot.locator('.image__key dt')).toHaveText([
+    'Found Subdural haematoma over the right convexity',
+    'Found Midline shift',
+  ]);
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: 'Read the report' }).click();
+  await expect(page.getByText('The report: an acute subdural haematoma')).toBeVisible();
+});
+
+test('pressing Done without marking says what was missed', async ({ page }) => {
+  await toTheScan(page, 'advanced');
+  await page.locator('form.spot').getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('.spot .image__key dt')).toHaveText([
+    'Missed Subdural haematoma over the right convexity',
+    'Missed Midline shift',
+  ]);
+});
+
+test('at Core, the scan beside its report, with marks to turn on and off', async ({ page }) => {
+  await toTheScan(page, 'core');
+  await expect(page.locator('form.spot')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Read the report' }).click();
+  const figure = page.locator('figure.image');
+  const img = figure.getByRole('img', { name: /An axial CT slice of the head/ });
+  await expect(img).toBeVisible();
+  // Loaded, not just there: served from the site's base, whatever page the case is on.
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(386);
+  await expect(figure.locator('.image__credit')).toContainText('Case courtesy of Sadikun Nabi');
+  // Every mark is named in words, whatever is shown; none drawn to start.
+  await expect(figure.locator('.image__key dt')).toHaveCount(4);
+  await expect(figure.locator('.image__mark')).toHaveCount(0);
+  const findings = figure.getByRole('button', { name: 'Findings' });
+  const size = async () => {
+    const { width, height } = (await findings.boundingBox())!;
+    return { width, height };
+  };
+  const before = await size();
+  await findings.click();
+  await expect(findings).toHaveAttribute('aria-pressed', 'true');
+  await expect(figure.locator('.image__mark')).toHaveCount(3);
+  // Pressing a chip doesn't resize it, so the chips after it stay put.
+  expect(await size()).toEqual(before);
+  await figure.getByRole('button', { name: 'The line of the falx' }).click();
+  await expect(figure.locator('.image__mark')).toHaveCount(4);
+  await findings.click();
+  await expect(figure.locator('.image__mark')).toHaveCount(1);
+  await expectNoAxeViolations(page);
+});

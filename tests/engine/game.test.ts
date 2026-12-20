@@ -61,6 +61,7 @@ function file(): CaseFile {
     prescriptions: {},
     picks: {},
     lists: {},
+    images: {},
     quizzes: {},
     calculators: {},
     versions: [],

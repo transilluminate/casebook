@@ -577,6 +577,12 @@ function CasePlayer({
                 if (done) rerender(0);
                 return done;
               }}
+              onSpot={(image, taps) => {
+                // As with a pick list: the findings show, the summary takes focus; the choices follow it.
+                const done = game.current!.spot(image, taps);
+                if (done) rerender(0);
+                return done;
+              }}
               onQuiz={(quiz, answers) => {
                 // As with a pick list: the marks show, the score takes focus; the choices follow it.
                 const done = game.current!.quiz(quiz, answers);

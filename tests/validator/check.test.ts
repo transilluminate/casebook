@@ -397,6 +397,53 @@ describe('pnpm check', () => {
     ]);
   });
 
+  it('checks an image: its file, checksum, licence for its source, credit and marks', () => {
+    const M = 'content/media/head/ct-subdural/media.yaml';
+    const s = sandbox();
+    const found = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === M);
+    expect(found()).toEqual([]);
+    s.edit(M, /sha256: \w+/, `sha256: ${'f'.repeat(64)}`);
+    s.edit(M, 'licence: CC BY-NC-SA 3.0', 'licence: CC BY 4.0');
+    s.edit(M, 'url: https://radiopaedia.org/', 'url: https://example.org/');
+    s.edit(M, '  rid: 180386\n', '');
+    s.edit(M, '      - id: ventricle', '      - id: shift');
+    s.edit(M, 'find: [bleed, shift]', 'find: [bleed, blood]\n  most: 1');
+    expect(found().map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'media: image.png has changed since its marks were placed (its sha256 no longer matches)',
+      'media: radiopaedia images may carry CC BY-NC-SA 3.0, not "CC BY 4.0"',
+      'media: source.url should be a radiopaedia.org page',
+      'media: a Radiopaedia image needs its rID, which its licence asks to be credited',
+      'media: two marks are called "shift"',
+      'media: spot: finds "blood", which is not a mark here',
+      'media: spot: has 2 things to find, but allows only 1 mark',
+    ]);
+  });
+
+  it('keeps marks on the image: fractions from 0 to 1, one shape each', () => {
+    const M = 'content/media/head/ct-subdural/media.yaml';
+    const s = sandbox();
+    s.edit(M, '[0.634, 0.369]', '[63.4, 36.9]');
+    s.edit(M, 'polygon:', 'point: [0.3, 0.3]\n        polygon:');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === M);
+    expect(found.map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'schema: layers.0.marks.0: give each mark one shape: point, ellipse, line or polygon',
+      'schema: layers.0.marks.2.polygon.0.0: a point is [x, y]: fractions of the width and height, each 0 to 1 (0.5 is the middle)',
+      'schema: layers.0.marks.2.polygon.0.1: a point is [x, y]: fractions of the width and height, each 0 to 1 (0.5 is the middle)',
+    ]);
+  });
+
+  it('says when a case shows an image that isn’t there, or asks what to find on one with nothing to find', () => {
+    const s = sandbox();
+    const C = 'content/cases/poc/handover-list/';
+    s.edit(`${C}case.ink`, '# image: ct-subdural', '# image: ct-subdurl');
+    s.edit('content/media/head/ct-subdural/media.yaml', /\nspot:[\s\S]*$/, '\n');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file.startsWith(C));
+    expect(found.map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'missing-image: image "ct-subdural" has no spot: to ask what to find',
+      'missing-image: image "ct-subdurl" is not in content/media/',
+    ]);
+  });
+
   it('checks a controlled drug’s products and each product’s own rules', () => {
     const M = 'content/formulary/medicines/morphine.yaml';
     const s = sandbox({ formulary: true });
@@ -813,7 +860,7 @@ describe('pnpm check', () => {
     expect(p.warnings.find((w) => w.code === 'takeaways-many')).toMatchObject({ line: 6 });
   });
 
-  it('warns on a competency code the RPS framework doesn’t have, since the summary can’t name it', () => {
+  it('warns on a competency code no framework has, since the summary can’t name it', () => {
     const s = sandbox();
     s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
     const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');

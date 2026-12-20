@@ -275,7 +275,10 @@ export const caseSchema = z
      * still list module codes here (LO3); once it has topic outcomes, the module codes go on those, under `serves:`.
      */
     outcomes: z.array(z.string()).default([]),
-    /** RPS competency framework ids: a competency, RPS-7, or one of its numbered statements, RPS-7.2. */
+    /**
+     * Competency codes, from a framework in scripts/lib/competencies.ts (for now the RPS one): a competency, RPS-7, or
+     * one of its numbered statements, RPS-7.2.
+     */
     competencies: z.array(z.string()).default([]),
     /** Ids from content/refs/. */
     refs: z.array(id).default([]),
@@ -1000,3 +1003,73 @@ export const patientListSchema = z.strictObject({
     .optional(),
 });
 export type PatientListYaml = z.infer<typeof patientListSchema>;
+
+/** A point on an image: fractions of its width and height, each 0 to 1. */
+const AT = 'a point is [x, y]: fractions of the width and height, each 0 to 1 (0.5 is the middle)';
+const fraction = z.number({ error: AT }).min(0, { error: AT }).max(1, { error: AT });
+const at = z.tuple([fraction, fraction], { error: AT });
+
+/**
+ * An image: content/media/<subject>/<id>/media.yaml beside the file. Copied in from an allowlisted open source (never
+ * hotlinked), with where it came from and its licence; marks in layers drawn over it, at fractions of its size.
+ */
+export const mediaSchema = z.strictObject({
+  title: z.string().min(1),
+  /** What it is, for anyone who can't see it: "CT head without contrast, one axial slice". */
+  alt: z.string().min(1),
+  /** The image file beside this one. */
+  file: z.string().regex(/^[\w.-]+\.(png|jpe?g)$/i, 'name a .png or .jpg beside media.yaml'),
+  /** Its checksum, so a changed image is noticed and its marks checked again. pnpm media add writes it. */
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  source: z.strictObject({
+    /** Which allowlisted source: radiopaedia, wikimedia-commons, or own (drawn for Casebook). */
+    site: z.enum(['radiopaedia', 'wikimedia-commons', 'own']),
+    url: z.url().optional(),
+    /** As the source credits them. */
+    author: z.string().min(1),
+    /** Radiopaedia's case id, which its licence asks to be cited. */
+    rid: z.int().positive().optional(),
+    /** When it was saved from the source. */
+    saved: isoDate,
+  }),
+  licence: z.string().min(1),
+  layers: z
+    .array(
+      z.strictObject({
+        id,
+        label: z.string().min(1),
+        marks: z.array(
+          z
+            .strictObject({
+              id,
+              label: z.string().min(1),
+              /** What it shows, in a sentence: read out, and shown when the layer is on. */
+              describe: z.string().min(1),
+              point: at.optional(),
+              ellipse: z.strictObject({ at, r: at }).optional(),
+              line: z.array(at).min(2).optional(),
+              polygon: z.array(at).min(3).optional(),
+            })
+            .refine(
+              (m) => [m.point, m.ellipse, m.line, m.polygon].filter((x) => x !== undefined).length === 1,
+              'give each mark one shape: point, ellipse, line or polygon',
+            ),
+        ),
+      }),
+    )
+    .default([]),
+  /** "Anything here you would act on now?", shown with `# spot:`: the marks that matter, by id. */
+  spot: z
+    .strictObject({
+      ask: z.string().min(1).default('Anything here you would act on now?'),
+      /** Empty for an image with nothing to act on: then "nothing" is the right answer. */
+      find: z.array(id),
+      /**
+       * How many marks the learner may place: 5 unless set. The same on every image, so it never hints at how many
+       * there are to find; more than 5 things to find needs it set higher.
+       */
+      most: z.int().min(1).max(9).optional(),
+    })
+    .optional(),
+});
+export type MediaYaml = z.infer<typeof mediaSchema>;

@@ -24,6 +24,15 @@
   --draft-bg: #f6dcd6;
   --backdrop: rgb(29 27 24 / 0.4);
 
+  /* Marks drawn over images (X-rays, scans): bright on grey and black, the same in every theme, since the images are. */
+  --overlay: #ffd23f;
+  --overlay-tap: #fff;
+  --overlay-tap-ink: #1a1a1a;
+  --overlay-missed: #ff7a5c;
+  --overlay-halo: rgb(0 0 0 / 0.75);
+  /* Behind a scan: black in every theme, as the scan is. */
+  --image-letterbox: #000;
+
   --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-story: 'Source Serif 4', Georgia, serif;
   --font-data: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;

@@ -8,7 +8,7 @@ import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import { findingsWritten, type Written } from './prescription.ts';
-import type { CaseFile } from '../manifest.ts';
+import type { At, CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
 import { ListNote, listsShown } from './PatientList.tsx';
@@ -21,6 +21,7 @@ interface Props {
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
   onPick: (pick: string, chosen: string[]) => boolean;
+  onSpot: (image: string, taps: At[]) => boolean;
   onQuiz: (quiz: string, answers: number[]) => boolean;
   onWork: (widget: string, answer: number) => boolean;
   onRewind: (passage: number) => void;
@@ -44,6 +45,7 @@ export function Transcript({
   onChoose,
   onPrescribe,
   onPick,
+  onSpot,
   onQuiz,
   onWork,
   onRewind,
@@ -65,8 +67,9 @@ export function Transcript({
     quizzed: passages[i]?.quizzed,
     quizOrder: passages[i]?.quizOrder,
     worked: passages[i]?.worked,
+    spotted: passages[i]?.spotted,
   });
-  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick, onQuiz, onWork };
+  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick, onQuiz, onWork, onSpot };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 

@@ -1,0 +1,61 @@
+# An image: the file beside this one, copied in with `pnpm media add <file> --from <url> --id <id> --subject <subject>`,
+# never hotlinked. Shown with `# image: ct-subdural-phantom` (layers to turn on and off, nothing scored), or
+# `# spot: ct-subdural-phantom` (tap what you would act on, then see what you found and missed).
+# This one is a drawn phantom, standing in until a real slice comes from an allowlisted source (Radiopaedia).
+title: CT head phantom, one axial slice
+alt: A drawn CT head, one slice, as if looking up from the feet, so the patient's right is on the image's left
+file: image.png
+# Changes if the image does: pnpm check then asks for the marks to be checked again (pnpm media hash prints the new one).
+sha256: fd7e018abc19206f182c9989559dad0dab90af872f9fe8bb687938a6d5f28eb0
+source:
+  site: own                # radiopaedia | wikimedia-commons | own: each with the licences it may carry
+  author: the Casebook team
+  saved: 2026-12-20
+licence: MIT
+# Marks, in layers the learner turns on and off. Points are [x, y]: fractions of the width and height (0.5 is the
+# middle), so they survive any size. Each mark is one shape: point, ellipse { at, r }, line (2+ points) or polygon (3+).
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: bleed
+        label: Subdural haematoma over the right convexity
+        describe: A pale crescent of fresh blood between the skull and the brain, on the patient's right (the image's left).
+        polygon:
+          - [0.293, 0.168]
+          - [0.234, 0.273]
+          - [0.203, 0.391]
+          - [0.195, 0.5]
+          - [0.203, 0.609]
+          - [0.234, 0.727]
+          - [0.293, 0.832]
+          - [0.25, 0.664]
+          - [0.24, 0.5]
+          - [0.25, 0.336]
+      - id: shift
+        label: Midline shift
+        describe: The midline bows towards the patient's left, pushed by the blood. This is what makes it urgent.
+        line:
+          - [0.5, 0.094]
+          - [0.545, 0.297]
+          - [0.561, 0.5]
+          - [0.545, 0.703]
+          - [0.5, 0.906]
+      - id: ventricle
+        label: Squashed right ventricle
+        describe: The right lateral ventricle is pressed thin; the left one keeps its shape.
+        ellipse: { at: [0.523, 0.461], r: [0.02, 0.06] }
+  - id: anatomy
+    label: Where the midline should be
+    marks:
+      - id: true-midline
+        label: The midline as it should be
+        describe: Straight down the middle, front to back.
+        line:
+          - [0.5, 0.094]
+          - [0.5, 0.906]
+# "Anything here you would act on now?" with `# spot:`: the marks that matter, by id. Finding the bleed but not the
+# shift is stopping at the first finding (satisfaction of search).
+spot:
+  ask: Anything here you would act on now? Mark what you see.
+  find: [bleed, shift]
