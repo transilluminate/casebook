@@ -1,0 +1,26 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776287003
+name: Ibuprofen
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Ibuprofen 200mg tablets
+  - Ibuprofen 400mg tablets
+regimens:
+  - id: pain
+    indication: Mild to moderate pain in an adult
+    sources:
+      - title: BNF, Ibuprofen
+        url: https://bnf.nice.org.uk/drugs/ibuprofen/
+        where: indications and dose, pain and inflammation, by mouth, adult
+        checked: null
+    rules:
+      - dose: { min: 200, max: 600, unit: mg }
+        daily_max: { amount: 2.4, unit: g }
+        times_a_day: { max: 4 }
+        routes: [oral]
+ready_made:
+  - { for: pain, order: 400 mg oral three times a day }
+  - { for: pain, order: 200 mg oral three times a day when required }

@@ -1430,15 +1430,20 @@ button.predict__option:hover {
 }
 .rx__parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  /* One column on a phone; on wider screens, room for "Four times a day" in each. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
   gap: var(--space-3);
 }
 /* Room for "micrograms", written in full as prescriptions should be. */
 .rx__part--dose {
-  grid-column: span 2;
   max-width: 20rem;
 }
-.rx__part--ready .rx__input {
+@media (min-width: 32rem) {
+  .rx__part--dose {
+    grid-column: span 2;
+  }
+}
+.rx__part--ready .rx__select {
   max-width: 32rem;
 }
 .rx__pair {
@@ -1446,14 +1451,34 @@ button.predict__option:hover {
   align-items: center;
   gap: var(--space-2);
 }
-.rx__pair .rx__input {
+.rx__pair .rx__select {
   flex: 1 1 auto;
-  min-width: 4.75rem;
-  padding-inline: var(--space-2);
+  min-width: 6rem;
+}
+.rx__pair .rx__input {
+  padding-left: var(--space-2);
+}
+/* Our own chevron, with room to breathe: the browser's sits tight against the edge. */
+.rx__select {
+  position: relative;
+  display: block;
+}
+.rx__select .rx__input {
+  appearance: none;
+  padding-right: calc(var(--space-3) + 1rem + var(--space-1));
+}
+.rx__chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
 }
 .rx__pair .rx__number {
   flex: 0 0 3.75rem;
   min-width: 0;
+  padding-inline: var(--space-2);
 }
 .rx__unit {
   font-size: var(--step--1);

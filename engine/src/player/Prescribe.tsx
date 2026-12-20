@@ -143,6 +143,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
               <OrderFields
                 key={f.key}
                 pad={pad}
+                drug={shown.drug}
                 value={shown.dose}
                 disabled={!live || held !== null}
                 waiting={waiting}

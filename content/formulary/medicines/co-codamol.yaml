@@ -1,0 +1,27 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# A combination: written in tablets, since a dose in mg would not say how much of each.
+id: dmd:44102411000001107
+name: Co-codamol
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Co-codamol 30mg/500mg tablets
+  - Co-codamol 8mg/500mg tablets
+regimens:
+  - id: pain
+    indication: Mild to moderate pain in an adult
+    sources:
+      - title: BNF, Co-codamol
+        url: https://bnf.nice.org.uk/drugs/co-codamol/
+        where: indications and dose, mild to moderate pain, by mouth, adult
+        checked: null
+    rules:
+      - dose: { max: 2, unit: tablet }
+        daily_max: { amount: 8, unit: tablet }
+        times_a_day: { max: 6 }
+        routes: [oral]
+ready_made:
+  - { for: pain, order: 2 tablets oral four times a day when required }
+  - { for: pain, order: 1 tablet oral four times a day when required }

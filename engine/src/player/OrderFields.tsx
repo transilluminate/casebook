@@ -3,9 +3,12 @@
  * when required, how long. A ready-made prescription fills them in, and any can be changed after. What they make
  * is written as one order ("500 mg oral four times a day when required") and judged when the pad is signed.
  */
+import { ChevronDown } from 'lucide-preact';
+import type { ComponentProps } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import type { Prescription } from '../manifest.ts';
 import { ROUTES, UNITS, orderText, parseOrder, type Order, type Route, type Unit } from './dosing.ts';
+import { readyMadeFor } from './prescription.ts';
 
 const HOW_OFTEN: [number, string][] = [
   [1, 'Once a day'],
@@ -14,7 +17,7 @@ const HOW_OFTEN: [number, string][] = [
   [4, 'Four times a day'],
   [6, 'Every 4 hours'],
 ];
-const UNIT_LABEL: Record<Unit, string> = { mg: 'mg', g: 'g', microgram: 'micrograms' };
+const UNIT_LABEL: Record<Unit, string> = { mg: 'mg', g: 'g', microgram: 'micrograms', tablet: 'tablets', capsule: 'capsules' };
 
 interface Parts {
   amount: string;
@@ -54,14 +57,27 @@ function textOf(p: Parts): string | undefined {
   return orderText(order);
 }
 
+/** A select with its own chevron, set in from the edge: the browser's sits tight against it. */
+function Select(props: ComponentProps<'select'>) {
+  return (
+    <span class="rx__select">
+      <select {...props} class="rx__input" />
+      <ChevronDown class="rx__chevron" size={16} aria-hidden="true" />
+    </span>
+  );
+}
+
 export function OrderFields({
   pad,
+  drug,
   value,
   disabled,
   waiting,
   onChange,
 }: {
   pad: Prescription;
+  /** The medicine chosen: its ready-made prescriptions are offered. */
+  drug: string | undefined;
   value: string | undefined;
   disabled: boolean;
   /** No medicine yet: in place, but plainly not yet. */
@@ -75,19 +91,18 @@ export function OrderFields({
     setParts(p);
     onChange(textOf(p));
   };
-  const ready = pad.order?.readyMade ?? [];
+  const ready = readyMadeFor(pad, drug);
   const chosenReady = ready.some((r) => r.text === value) ? value : '';
   return (
     <fieldset class={waiting ? 'rx__field rx__order rx__field--waiting' : 'rx__field rx__order'} disabled={disabled || waiting}>
       <legend>Dose and directions</legend>
-      {ready.length > 0 && (
+      {(pad.order?.readyMade.length ?? 0) > 0 && (
         <div class="rx__part rx__part--ready">
           <label class="rx__label" for={`${id}-ready`}>
             Ready-made
           </label>
-          <select
+          <Select
             id={`${id}-ready`}
-            class="rx__input"
             value={chosenReady}
             onChange={(e) => {
               const text = e.currentTarget.value;
@@ -96,13 +111,15 @@ export function OrderFields({
               onChange(text);
             }}
           >
-            <option value="">{chosenReady ? '' : value ? 'Changed by hand' : 'Choose one, or fill in below'}</option>
+            <option value="">
+              {chosenReady ? '' : value ? 'Changed by hand' : drug ? 'Choose one, or fill in below' : 'Choose a medicine first'}
+            </option>
             {ready.map((r) => (
               <option key={r.text} value={r.text}>
                 {r.text}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
       <div class="rx__parts">
@@ -120,45 +137,34 @@ export function OrderFields({
               value={parts.amount}
               onInput={(e) => set({ amount: e.currentTarget.value.replace(/[^\d.]/g, '') })}
             />
-            <select
-              class="rx__input"
-              aria-label="Dose unit"
-              value={parts.unit}
-              onChange={(e) => set({ unit: e.currentTarget.value as Unit })}
-            >
+            <Select aria-label="Dose unit" value={parts.unit} onChange={(e) => set({ unit: e.currentTarget.value as Unit })}>
               {UNITS.map((u) => (
                 <option key={u} value={u}>
                   {UNIT_LABEL[u]}
                 </option>
               ))}
-            </select>
+            </Select>
           </span>
         </div>
         <div class="rx__part">
           <label class="rx__label" for={`${id}-route`}>
             Route
           </label>
-          <select
-            id={`${id}-route`}
-            class="rx__input"
-            value={parts.route}
-            onChange={(e) => set({ route: e.currentTarget.value as Route })}
-          >
+          <Select id={`${id}-route`} value={parts.route} onChange={(e) => set({ route: e.currentTarget.value as Route })}>
             <option value="" />
             {ROUTES.map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div class="rx__part">
           <label class="rx__label" for={`${id}-often`}>
             How often
           </label>
-          <select
+          <Select
             id={`${id}-often`}
-            class="rx__input"
             value={String(parts.times || '')}
             onChange={(e) => set({ times: Number(e.currentTarget.value) })}
           >
@@ -168,21 +174,16 @@ export function OrderFields({
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div class="rx__part">
           <label class="rx__label" for={`${id}-prn`}>
             When required
           </label>
-          <select
-            id={`${id}-prn`}
-            class="rx__input"
-            value={parts.prn ? 'yes' : ''}
-            onChange={(e) => set({ prn: e.currentTarget.value === 'yes' })}
-          >
+          <Select id={`${id}-prn`} value={parts.prn ? 'yes' : ''} onChange={(e) => set({ prn: e.currentTarget.value === 'yes' })}>
             <option value="">Regularly</option>
             <option value="yes">When required</option>
-          </select>
+          </Select>
         </div>
         <div class="rx__part">
           <label class="rx__label" for={`${id}-days`}>

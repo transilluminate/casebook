@@ -1,0 +1,26 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776871008
+name: Naproxen
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Naproxen 250mg tablets
+  - Naproxen 500mg tablets
+regimens:
+  - id: pain
+    indication: Musculoskeletal pain in an adult
+    sources:
+      - title: BNF, Naproxen
+        url: https://bnf.nice.org.uk/drugs/naproxen/
+        where: indications and dose, musculoskeletal disorders, by mouth, adult
+        checked: null
+    rules:
+      - dose: { min: 250, max: 500, unit: mg }
+        daily_max: { amount: 1, unit: g }
+        times_a_day: { max: 2 }
+        routes: [oral]
+ready_made:
+  - { for: pain, order: 500 mg oral twice a day }
+  - { for: pain, order: 250 mg oral twice a day }

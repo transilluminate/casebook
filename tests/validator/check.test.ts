@@ -9,6 +9,7 @@ import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
 import { FORMULARY, codes, repo, sandbox } from './helpers.ts';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { play } from '../../scripts/lib/play.ts';
+import { readyMadeFor } from '../../engine/src/player/prescription.ts';
 
 const DEMO = 'content/cases/demo/coffee-machine';
 /** The line of a file holding `text` (plus `after` lines), so editing the demo or example doesn't break these. */
@@ -270,6 +271,34 @@ describe('pnpm check', () => {
       heavier.cases.find((c) => c.id === 'paracetamol-order')!,
     ).prescriptions.pain!;
     expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
+  });
+
+  it('order pads: several medicines on one pad, each with its own ready-mades and outcomes', () => {
+    const { content, problems } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
+    expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'analgesia-order')!,
+    );
+    const pad = file.prescriptions.pain!;
+    // The search looks through the learner formulary only: "co" finds co-codamol, not coal tar.
+    expect(file.formulary).toMatch(/^formulary\/learner-[0-9a-f]{10}\.json$/);
+    expect(pad.searchable).toBe(true);
+    const moves = (rx: string) => play(file, ['1', `rx:${rx}`], { medicines: 'list' });
+    // An NSAID on a DOAC is the harm, at any dose; paracetamol is right; co-codamol works, but skips a step.
+    expect(moves('Ibuprofen 400mg tablets/400 mg oral three times a day')).toContain('black stools');
+    expect(moves('Naproxen 250mg tablets/250 mg oral twice a day')).toContain('black stools');
+    expect(moves('Paracetamol 500mg tablets/2 tablets oral four times a day when required')).toContain('walk to the shops');
+    expect(moves('Paracetamol 500mg tablets/3 tablets oral four times a day')).toContain('More than the most');
+    expect(moves('Co-codamol 30mg/500mg tablets/2 tablets oral four times a day when required')).toContain('constipated');
+    // Each medicine's ready-mades, named for authors, and only its own offered once it is chosen.
+    expect(play(file, ['1'], { medicines: 'list' })).toContain(
+      '(author) Co-codamol: 2 tablets oral four times a day when required: right',
+    );
+    expect(readyMadeFor(pad, 'Co-codamol 8mg/500mg tablets').map((r) => r.text)).toEqual([
+      '2 tablets oral four times a day when required',
+      '1 tablet oral four times a day when required',
+    ]);
   });
 
   it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {

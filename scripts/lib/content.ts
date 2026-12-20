@@ -407,9 +407,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       let resolved: { prescription: Prescription | null; problems: RxProblem[] };
       if (orderPad) {
         const raw = parseYaml(root, file, orderPadSchema, problems, EXAMPLES.medicine);
-        resolved = raw
-          ? resolveOrderPad(raw, medicines.get(raw.order.medicine), meta?.patient ?? {})
-          : { prescription: null, problems: [] };
+        resolved = raw ? resolveOrderPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
       } else {
         const raw = parseYaml(root, file, prescriptionSchema, problems, EXAMPLES.prescription);
         resolved = raw ? resolvePrescription(raw) : { prescription: null, problems: [] };

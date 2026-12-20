@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { missing, outcomeOf } from '../../engine/src/player/prescription.ts';
-import { judge, mass, orderText, parseOrder, ruleFor, type Order, type Regimen } from '../../engine/src/player/dosing.ts';
+import { judgeWritten, missing, outcomeOf } from '../../engine/src/player/prescription.ts';
+import {
+  judge,
+  mass,
+  strengthOf,
+  orderText,
+  parseOrder,
+  ruleFor,
+  type Order,
+  type Regimen,
+} from '../../engine/src/player/dosing.ts';
 
 // Made-up numbers: the shapes are what is tested, not any medicine's dose.
 const pain: Regimen = {
@@ -103,20 +112,35 @@ describe('an order pad, judged when signed', () => {
   const pad = {
     title: 'Pain',
     fields: [
-      { key: 'drug' as const, options: ['Paracetamol 500mg tablets'] },
-      { key: 'dose' as const, options: ['1 g oral once a day for 5 days'] },
+      { key: 'drug' as const, options: ['Paracetamol 500mg tablets', 'Co-codamol 30mg/500mg tablets'] },
+      { key: 'dose' as const, options: {} },
     ],
     outcomes: [],
     searchable: false,
     equivalents: {},
     order: {
-      regimen: pain,
+      products: { 'Paracetamol 500mg tablets': 'paracetamol', 'Co-codamol 30mg/500mg tablets': 'co-codamol' },
+      regimens: {
+        paracetamol: pain,
+        'co-codamol': {
+          id: 'pain',
+          indication: 'Pain',
+          rules: [
+            {
+              dose: { max: 2, unit: 'tablet' as const },
+              daily_max: { amount: 8, unit: 'tablet' as const },
+              routes: ['oral' as const],
+            },
+          ],
+        },
+      },
       patient: { weight_kg: 70 },
-      readyMade: [{ for: 'fever', text: '1 g oral once a day for 5 days' }],
+      readyMade: [{ medicine: 'paracetamol', for: 'fever', text: '1 g oral once a day for 5 days' }],
       outcomes: [
-        { rx: 'right', when: ['right' as const] },
-        { rx: 'elsewhere', when: ['other-indication' as const] },
-        { rx: 'other', when: [] },
+        { rx: 'codeine', medicines: ['co-codamol'], verdicts: [] },
+        { rx: 'right', medicines: [], verdicts: ['right' as const] },
+        { rx: 'elsewhere', medicines: [], verdicts: ['other-indication' as const] },
+        { rx: 'other', medicines: [], verdicts: [] },
       ],
     },
   };
@@ -130,5 +154,24 @@ describe('an order pad, judged when signed', () => {
     expect(outcomeOf(pad, { drug, dose: '1 g oral once a day for 5 days' })).toBe('elsewhere');
     expect(outcomeOf(pad, { drug, dose: '1 g oral once a day for 4 days' })).toBe('right');
     expect(outcomeOf(pad, { drug, dose: '1 g oral four times a day for 4 days' })).toBe('other');
+  });
+  it('counts tablets by the product’s strength, and keeps a combination in tablets', () => {
+    expect(judgeWritten(pad, { drug, dose: '2 tablets oral three times a day for 4 days' })?.verdict).toBe('right');
+    expect(judgeWritten(pad, { drug, dose: '2 tablets oral four times a day for 4 days' })?.why).toBe(
+      '4 g in 24 hours is more than the 3 g allowed',
+    );
+    const cocodamol = 'Co-codamol 30mg/500mg tablets';
+    expect(judgeWritten(pad, { drug: cocodamol, dose: '2 tablets oral four times a day' })?.verdict).toBe('right');
+    expect(judgeWritten(pad, { drug: cocodamol, dose: '3 tablets oral four times a day' })?.why).toBe(
+      '3 tablets a dose is more than the 2 tablets allowed',
+    );
+    expect(judgeWritten(pad, { drug: cocodamol, dose: '1 g oral four times a day' })?.verdict).toBe('wrong-unit');
+    expect(outcomeOf(pad, { drug: cocodamol, dose: '2 tablets oral four times a day' })).toBe('codeine');
+  });
+  it('reads strengths from dm+d names', () => {
+    expect(strengthOf('Paracetamol 500mg tablets')).toBe(500);
+    expect(strengthOf('Paracetamol 500mg soluble tablets')).toBe(500);
+    expect(strengthOf('Co-codamol 30mg/500mg tablets')).toBeUndefined();
+    expect(strengthOf('Paracetamol 500mg/5ml oral suspension sugar free')).toBeUndefined();
   });
 });

@@ -3,6 +3,7 @@
  * rules and their ready-made prescriptions. Order pads (prescriptions/*.yaml with `order:`) draw on it, and each order is judged
  * against the case's patient (engine/src/player/dosing.ts). Pure apart from reading files.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import {
@@ -10,13 +11,13 @@ import {
   clearOf,
   closeCalls,
   judge,
+  strengthOf,
   orderText,
   parseOrder,
   unknownFactors,
   type Order,
   type PatientFactors,
   type Regimen,
-  type Verdict,
 } from '../../engine/src/player/dosing.ts';
 import type { Prescription } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
@@ -92,52 +93,82 @@ export function loadMedicines(root: string, problems: Problems, dmd: Set<string>
 
 const regimenOf = (m: LearnerMedicineYaml, id: string): Regimen | undefined => m.regimens.find((r) => r.id === id);
 
+/** The search list for order pads: every learner-formulary product, so typing "co" finds co-codamol, not coal tar. */
+export function learnerSearch(medicines: Map<string, LearnerMedicine>): { path: string; names: string[] } {
+  const names = [...new Set([...medicines.values()].flatMap((m) => m.medicine.products))].sort();
+  const hash = createHash('sha256').update(names.join('\n')).digest('hex').slice(0, 10);
+  return { path: `formulary/learner-${hash}.json`, names };
+}
+
+const asList = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+
 /**
- * Turns an order pad into the pad the player shows: the medicine's products, then its ready-made prescriptions, each judged
- * for this patient, with outcomes by verdict. Judged when the case is built, so the player needs nothing new.
+ * Turns an order pad into the pad the player shows: its medicines' products, then the dose and directions, with each
+ * medicine's ready-made prescriptions. What is signed is judged in the player; the ready-mades are judged here too,
+ * for `pnpm play` to show authors.
  */
 export function resolveOrderPad(
   raw: OrderPadYaml,
-  med: LearnerMedicine | undefined,
+  medicines: Map<string, LearnerMedicine>,
   patient: PatientFactors,
 ): { prescription: Prescription | null; problems: RxProblem[] } {
   const problems: RxProblem[] = [];
-  if (!med) {
-    problems.push({
-      message: `"${raw.order.medicine}" is not in the learner formulary`,
-      fix: `add content/formulary/medicines/${raw.order.medicine}.yaml by copying another there, or fix the spelling`,
-      near: 'medicine:',
-    });
-    return { prescription: null, problems };
+  const ids = raw.order.medicines ?? [raw.order.medicine!];
+  const products: Record<string, string> = {};
+  const regimens: Record<string, Regimen> = {};
+  const readyMade: { medicine: string; for: string; text: string }[] = [];
+  const orders: NonNullable<Prescription['orders']> = [];
+  const dose: Record<string, string[]> = {};
+  for (const id of ids) {
+    const med = medicines.get(id);
+    if (!med) {
+      problems.push({
+        message: `"${id}" is not in the learner formulary`,
+        fix: `add content/formulary/medicines/${id}.yaml by copying another there, or fix the spelling`,
+        near: id,
+      });
+      continue;
+    }
+    const regimen = regimenOf(med.medicine, raw.order.indication);
+    if (!regimen) {
+      problems.push({
+        message: `${med.medicine.name} has no regimen "${raw.order.indication}"`,
+        fix: `use one of: ${med.medicine.regimens.map((r) => r.id).join(', ')}; or add it to ${med.file}`,
+        near: 'indication:',
+      });
+      continue;
+    }
+    const missing = [...new Set(regimen.rules.flatMap((r) => unknownFactors(r.when, patient)))];
+    if (missing.length) {
+      problems.push({
+        message: `${med.medicine.name}'s dose rules for ${regimen.id} turn on ${missing.join(' and ')}, which the case's patient doesn't give`,
+        fix: `add ${missing.map((f) => `${f}:`).join(' and ')} under patient: in case.yaml`,
+        near: 'indication:',
+      });
+      continue;
+    }
+    const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min' } as const;
+    for (const c of closeCalls(regimen, patient)) {
+      problems.push({
+        message: `the patient's ${c.factor} (${c.value}${unit[c.factor]}) is within ${CLEAR_MARGIN * 100}% of the ${c.line}${unit[c.factor]} line ${med.medicine.name}'s ${regimen.id} rules draw: learners shouldn't have to guess which side it falls`,
+        fix: `move it clearly to one side (at least ${c.line + clearOf(c.line)} or at most ${c.line - clearOf(c.line)}): judgement at the line is learned on the job`,
+        near: 'indication:',
+      });
+    }
+    regimens[id] = { id: regimen.id, indication: regimen.indication, rules: regimen.rules };
+    for (const p of med.medicine.products) {
+      products[p] = id;
+      dose[p] = med.readyMade.map((r) => r.text);
+    }
+    for (const r of med.readyMade) {
+      readyMade.push({ medicine: id, for: r.for, text: r.text });
+      const strength = strengthOf(med.medicine.products[0]);
+      orders.push({ medicine: med.medicine.name, text: r.text, ...judge(regimen, r.order, patient, r.for, strength) });
+    }
   }
-  const regimen = regimenOf(med.medicine, raw.order.indication);
-  if (!regimen) {
-    problems.push({
-      message: `${med.medicine.name} has no regimen "${raw.order.indication}"`,
-      fix: `use one of: ${med.medicine.regimens.map((r) => r.id).join(', ')}`,
-      near: 'indication:',
-    });
-    return { prescription: null, problems };
-  }
-  const missing = [...new Set(regimen.rules.flatMap((r) => unknownFactors(r.when, patient)))];
-  if (missing.length) {
-    problems.push({
-      message: `${med.medicine.name}'s dose rules for ${regimen.id} turn on ${missing.join(' and ')}, which the case's patient doesn't give`,
-      fix: `add ${missing.map((f) => `${f}:`).join(' and ')} under patient: in case.yaml`,
-      near: 'indication:',
-    });
-    return { prescription: null, problems };
-  }
-  const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min' } as const;
-  for (const c of closeCalls(regimen, patient)) {
-    problems.push({
-      message: `the patient's ${c.factor} (${c.value}${unit[c.factor]}) is within ${CLEAR_MARGIN * 100}% of the ${c.line}${unit[c.factor]} line ${med.medicine.name}'s ${regimen.id} rules draw: learners shouldn't have to guess which side it falls`,
-      fix: `move it clearly to one side (at least ${c.line + clearOf(c.line)} or at most ${c.line - clearOf(c.line)}): judgement at the line is learned on the job`,
-      near: 'indication:',
-    });
-  }
-  const orders = med.readyMade.map((s) => ({ text: s.text, ...judge(regimen, s.order, patient, s.for) }));
-  raw.outcomes.forEach((o, i) => {
+  if (problems.length) return { prescription: null, problems };
+
+  const outcomes = raw.outcomes.map((o, i) => {
     const last = i === raw.outcomes.length - 1;
     if (last && o.when) {
       problems.push({
@@ -153,18 +184,26 @@ export function resolveOrderPad(
         near: `rx: ${o.rx}`,
       });
     }
-  });
-  const claimed = new Set<string>();
-  const outcomes = raw.outcomes.map((o) => {
-    const verdicts = new Set<Verdict>(o.when ?? []);
-    const texts = orders.filter((x) => !claimed.has(x.text) && (!o.when || verdicts.has(x.verdict))).map((x) => x.text);
-    texts.forEach((t) => claimed.add(t));
-    return { rx: o.rx, when: o.when ? { dose: texts } : {} };
+    const when = o.when;
+    const split =
+      when === undefined
+        ? { medicines: [], verdicts: [] }
+        : typeof when === 'string' || Array.isArray(when)
+          ? { medicines: [], verdicts: asList(when) }
+          : { medicines: asList(when.medicine), verdicts: asList(when.verdict) };
+    for (const m of split.medicines.filter((m) => !ids.includes(m))) {
+      problems.push({
+        message: `outcome "${o.rx}" names ${m}, which is not on this pad`,
+        fix: `use one of: ${ids.join(', ')}`,
+        near: `rx: ${o.rx}`,
+      });
+    }
+    return { rx: o.rx, ...split };
   });
   if (!orders.some((o) => o.verdict === 'right')) {
     problems.push({
-      message: `none of ${med.medicine.name}'s ready-made prescriptions is right for this patient under ${regimen.id}`,
-      fix: `add one to ready_made: in ${med.file}, or check the patient`,
+      message: `none of the ready-made prescriptions is right for this patient under ${raw.order.indication}`,
+      fix: 'add one to ready_made: in a medicine on the pad, or check the patient',
       near: 'indication:',
     });
   }
@@ -172,18 +211,19 @@ export function resolveOrderPad(
     prescription: {
       title: raw.title,
       fields: [
-        { key: 'drug', options: med.medicine.products },
-        { key: 'dose', label: 'Dose and directions', options: orders.map((o) => o.text) },
+        { key: 'drug', options: Object.keys(products) },
+        { key: 'dose', label: 'Dose and directions', options: dose },
       ],
-      outcomes,
+      outcomes: outcomes.map((o) => ({ rx: o.rx, when: {} })),
       searchable: false,
       equivalents: {},
       orders,
       order: {
-        regimen: { id: regimen.id, indication: regimen.indication, rules: regimen.rules },
+        products,
+        regimens,
         patient: { age: patient.age, weight_kg: patient.weight_kg, crcl: patient.crcl, hepatic: patient.hepatic },
-        readyMade: med.readyMade.map((r) => ({ for: r.for, text: r.text })),
-        outcomes: raw.outcomes.map((o) => ({ rx: o.rx, when: o.when ?? [] })),
+        readyMade,
+        outcomes,
       },
     },
     problems,

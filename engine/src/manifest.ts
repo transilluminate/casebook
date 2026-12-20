@@ -168,19 +168,21 @@ export interface Prescription {
    */
   equivalents: Record<string, string>;
   /** An order pad's ready-made prescriptions (from the learner formulary), each judged for the case's patient: for authors and debriefs. */
-  orders?: { text: string; verdict: string; why: string }[];
+  orders?: { medicine: string; text: string; verdict: string; why: string }[];
   /**
    * An order pad: the learner writes the dose and directions in parts (dose, route, how often, when required, how
    * long), or starts from a ready-made prescription and edits it. Judged when signed, for this patient.
    */
   order?: {
-    /** The indication the case is about. */
-    regimen: Regimen;
+    /** Each product on the pad (its dm+d name) → the learner-formulary medicine it is. */
+    products: Record<string, string>;
+    /** Each medicine → its regimen for the indication the case is about. */
+    regimens: Record<string, Regimen>;
     patient: PatientFactors;
-    /** Its ready-made prescriptions, each with the regimen it was written for. */
-    readyMade: { for: string; text: string }[];
-    /** By verdict: the first whose list holds it wins; the last has none. */
-    outcomes: { rx: string; when: Verdict[] }[];
+    /** Each medicine's ready-made prescriptions, with the regimen each was written for. */
+    readyMade: { medicine: string; for: string; text: string }[];
+    /** The first that fits wins: by medicine and by verdict, an empty list meaning any. The last fits everything. */
+    outcomes: { rx: string; medicines: string[]; verdicts: Verdict[] }[];
   };
 }
 

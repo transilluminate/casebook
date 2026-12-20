@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
-import { judge, parseOrder, type Judgement } from './dosing.ts';
+import { judge, parseOrder, strengthOf, type Judgement } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -87,8 +87,13 @@ export function missing(p: Prescription, w: Written): RxField[] {
 /** The first outcome whose conditions all hold. The last outcome has none, so there is always one. */
 export function outcomeOf(p: Prescription, written: Written): string {
   if (p.order) {
+    const medicine = orderMedicine(p, written);
     const verdict = judgeWritten(p, written)?.verdict;
-    const hit = p.order.outcomes.find((o) => verdict !== undefined && o.when.includes(verdict));
+    const hit = p.order.outcomes.find(
+      (o) =>
+        (o.medicines.length === 0 || (medicine !== undefined && o.medicines.includes(medicine))) &&
+        (o.verdicts.length === 0 || (verdict !== undefined && o.verdicts.includes(verdict))),
+    );
     return (hit ?? p.order.outcomes[p.order.outcomes.length - 1]!).rx;
   }
   const w = asListed(p, written);
@@ -132,14 +137,26 @@ const doseKey = (dose: string) =>
     .toLowerCase()
     .replace(/\b(?:tablet|capsule)(s?)\b/g, '\u0000$1');
 
+/** On an order pad, the learner-formulary medicine the chosen product is (an equivalent form counting as its own). */
+export function orderMedicine(p: Prescription, w: Written): string | undefined {
+  const listed = listedAs(p, w.drug);
+  return listed === undefined ? undefined : p.order?.products[listed];
+}
+
+/** An order pad's ready-made prescriptions for the medicine chosen. */
+export const readyMadeFor = (p: Prescription, drug: string | undefined) =>
+  (p.order?.readyMade ?? []).filter((r) => r.medicine === orderMedicine(p, { drug }));
+
 /**
  * An order pad's order, judged for the case's patient. Left exactly as a ready-made prescription, it counts as that
- * one, indication and all; edited, it is judged on its numbers alone.
+ * one, indication and all; edited, it is judged on its numbers alone. Tablets count by the chosen product's strength.
  */
 export function judgeWritten(p: Prescription, w: Written): Judgement | null {
-  if (!p.order || !w.dose) return null;
+  const medicine = orderMedicine(p, w);
+  const regimen = medicine === undefined ? undefined : p.order?.regimens[medicine];
+  if (!p.order || !regimen || !w.dose) return null;
   const order = parseOrder(w.dose);
   if (typeof order === 'string') return null;
-  const meant = p.order.readyMade.find((r) => r.text === w.dose)?.for;
-  return judge(p.order.regimen, order, p.order.patient, meant);
+  const meant = readyMadeFor(p, w.drug).find((r) => r.text === w.dose)?.for;
+  return judge(regimen, order, p.order.patient, meant, strengthOf(w.drug));
 }

@@ -9,9 +9,21 @@
  * Pure, so it is tested directly (tests/engine/dosing.test.ts).
  */
 
-export const UNITS = ['mg', 'g', 'microgram'] as const;
+/** Masses, and dose units counted out (a combination such as co-codamol is prescribed in tablets). */
+export const UNITS = ['mg', 'g', 'microgram', 'tablet', 'capsule'] as const;
 export type Unit = (typeof UNITS)[number];
-const IN_MG: Record<Unit, number> = { mg: 1, g: 1000, microgram: 0.001 };
+const IN_MG: Partial<Record<Unit, number>> = { mg: 1, g: 1000, microgram: 0.001 };
+const isMass = (u: Unit) => IN_MG[u] !== undefined;
+
+/**
+ * How much one tablet or capsule holds, in mg, from a single-ingredient product's dm+d name ("Paracetamol 500mg
+ * tablets" → 500). Undefined for a combination ("Co-codamol 30mg/500mg tablets") or anything else.
+ */
+export function strengthOf(product: string | undefined): number | undefined {
+  if (!product || product.includes('/')) return undefined;
+  const m = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\b.*\b(tablets|capsules)\b/.exec(product);
+  return m ? Number(m[1]) * IN_MG[m[2] as Unit]! : undefined;
+}
 
 export const ROUTES = ['oral', 'IV', 'IM', 'SC', 'inhaled', 'rectal', 'topical'] as const;
 export type Route = (typeof ROUTES)[number];
@@ -77,8 +89,17 @@ export interface Order {
   days?: number | undefined;
 }
 
-export type Verdict = 'right' | 'over' | 'other-indication' | 'wrong-route' | 'under' | 'too-short' | 'too-long';
-export const VERDICTS: Verdict[] = ['right', 'over', 'other-indication', 'wrong-route', 'under', 'too-short', 'too-long'];
+export type Verdict = 'right' | 'over' | 'other-indication' | 'wrong-route' | 'wrong-unit' | 'under' | 'too-short' | 'too-long';
+export const VERDICTS: Verdict[] = [
+  'right',
+  'over',
+  'other-indication',
+  'wrong-route',
+  'wrong-unit',
+  'under',
+  'too-short',
+  'too-long',
+];
 
 /** The factors a condition asks about that the patient doesn't give: the rule can't be chosen without them. */
 export function unknownFactors(when: Condition | undefined, p: PatientFactors): (keyof Condition)[] {
@@ -132,10 +153,21 @@ export function closeCalls(
 /** The rule that applies to this patient: the first that fits. The check makes the last one fit everyone. */
 export const ruleFor = (r: Regimen, p: PatientFactors): DoseRule | undefined => r.rules.find((rule) => fits(rule.when, p));
 
-/** In mg, for this patient (a per-kg amount at their weight). */
-function mg(q: { amount: number; unit: Unit; per_kg?: boolean | undefined }, p: PatientFactors): number {
-  return q.amount * IN_MG[q.unit] * (q.per_kg ? (p.weight_kg ?? NaN) : 1);
+/**
+ * An amount for this patient (a per-kg amount at their weight), in mg where it can be (tablets of a known strength
+ * count too), otherwise as a count of tablets or capsules.
+ */
+interface Measure {
+  value: number;
+  /** Null: mg. Otherwise the dose unit counted. */
+  count: Unit | null;
 }
+function measure(q: { amount: number; unit: Unit; per_kg?: boolean | undefined }, p: PatientFactors, strength?: number): Measure {
+  const n = q.amount * (q.per_kg ? (p.weight_kg ?? NaN) : 1);
+  if (isMass(q.unit)) return { value: n * IN_MG[q.unit]!, count: null };
+  return strength ? { value: n * strength, count: null } : { value: n, count: q.unit };
+}
+const show = (m: Measure) => (m.count ? `${Math.round(m.value * 100) / 100} ${unitText(m.value, m.count)}` : mass(m.value));
 
 /** A mass, written as a prescriber would: "690 mg", "2.76 g", "500 micrograms". */
 export function mass(inMg: number): string {
@@ -152,7 +184,7 @@ const FREQUENCIES: [number, string][] = [
   [4, 'four times a day'],
 ];
 const timesText = (n: number) => FREQUENCIES.find(([t]) => t === n)?.[1] ?? `${n} times a day`;
-const unitText = (amount: number, unit: Unit) => (unit === 'microgram' && amount !== 1 ? 'micrograms' : unit);
+const unitText = (amount: number, unit: Unit) => ((isMass(unit) && unit !== 'microgram') || amount === 1 ? unit : `${unit}s`);
 
 /** An order in words, the way it is written on a chart: "40 mg oral once a day for 5 days". */
 export function orderText(o: Order): string {
@@ -170,14 +202,14 @@ export function orderText(o: Order): string {
 }
 
 const ORDER =
-  /^(?<amount>\d+(?:\.\d+)?) ?(?<unit>mg|g|micrograms?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
+  /^(?<amount>\d+(?:\.\d+)?) ?(?<unit>mg|g|micrograms?|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
 const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
 
 /** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
 export function parseOrder(text: string): Order | string {
   const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
   if (!m?.groups) {
-    return 'write it as: <amount> <mg|g|micrograms> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
+    return 'write it as: <amount> <mg|g|micrograms|tablets|capsules> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
   }
   const g = m.groups;
   const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
@@ -185,7 +217,7 @@ export function parseOrder(text: string): Order | string {
   const hours = g.hours ? Number(g.hours) : undefined;
   if (hours !== undefined && (hours <= 0 || 24 % hours !== 0)) return `every ${hours} hours doesn't divide a day evenly`;
   return {
-    dose: { amount: Number(g.amount), unit: g.unit!.startsWith('microgram') ? 'microgram' : (g.unit as Unit) },
+    dose: { amount: Number(g.amount), unit: g.unit!.replace(/s$/, '') as Unit },
     route,
     times_a_day: hours ? 24 / hours : TIMES[g.times!]!,
     prn: Boolean(g.prn),
@@ -218,18 +250,25 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
  * Judges an order for this patient. `regimen` is the indication the case is about; `meant` is the regimen the order
  * was written for (a ready-made prescription's), if known. Harm first: too much is said before anything else.
  */
-export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string): Judgement {
+export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: number): Judgement {
   const rule = ruleFor(regimen, p);
   if (!rule) return { verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` };
   const who = whenText(rule.when, p);
   const forThem = who ? ` for this patient (${who})` : '';
-  const dose = mg(order.dose, p);
-  const max = mg({ amount: rule.dose.max, unit: rule.dose.unit, per_kg: rule.dose.per_kg }, p);
+  const at = (amount: number, unit: Unit, per_kg?: boolean) => measure({ amount, unit, per_kg }, p, strength);
+  const doseM = measure(order.dose, p, strength);
+  const maxM = at(rule.dose.max, rule.dose.unit, rule.dose.per_kg);
+  if (doseM.count !== maxM.count) {
+    const want = maxM.count ? `${maxM.count}s` : 'mg, g or micrograms';
+    return { verdict: 'wrong-unit', why: `this is prescribed in ${want}, not ${unitText(2, order.dose.unit)}` };
+  }
+  const dose = doseM.value;
+  const max = maxM.value;
   const perKg = (n: number) => (rule.dose.per_kg ? ` (${n} ${rule.dose.unit}/kg)` : '');
   if (dose > max) {
     return {
       verdict: 'over',
-      why: `${mass(dose)} a dose is more than the ${mass(max)}${perKg(rule.dose.max)} allowed${forThem}`,
+      why: `${show(doseM)} a dose is more than the ${show(maxM)}${perKg(rule.dose.max)} allowed${forThem}`,
     };
   }
   const times = order.times_a_day;
@@ -237,11 +276,11 @@ export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?:
     return { verdict: 'over', why: `${timesText(times)} is more often than ${timesText(rule.times_a_day.max)}${forThem}` };
   }
   if (rule.daily_max) {
-    const daily = dose * times;
-    const most = mg(rule.daily_max, p);
-    if (daily > most) {
+    const daily = { value: dose * times, count: doseM.count };
+    const most = at(rule.daily_max.amount, rule.daily_max.unit, rule.daily_max.per_kg);
+    if (most.count === daily.count && daily.value > most.value) {
       const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${rule.daily_max.unit}/kg)` : '';
-      return { verdict: 'over', why: `${mass(daily)} in 24 hours is more than the ${mass(most)}${kg} allowed${forThem}` };
+      return { verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` };
     }
   }
   if (meant && meant !== regimen.id) {
@@ -250,11 +289,11 @@ export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?:
   if (!rule.routes.includes(order.route)) {
     return { verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` };
   }
-  const min = rule.dose.min === undefined ? undefined : mg({ ...rule.dose, amount: rule.dose.min }, p);
-  if (min !== undefined && dose < min) {
+  const minM = rule.dose.min === undefined ? undefined : at(rule.dose.min, rule.dose.unit, rule.dose.per_kg);
+  if (minM && dose < minM.value) {
     return {
       verdict: 'under',
-      why: `${mass(dose)} a dose is less than the ${mass(min)}${perKg(rule.dose.min!)} needed${forThem}`,
+      why: `${show(doseM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
     };
   }
   if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {

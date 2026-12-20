@@ -879,18 +879,34 @@ export type LearnerMedicineYaml = z.infer<typeof learnerMedicineSchema>;
  */
 export const orderPadSchema = z.strictObject({
   title: z.string().min(1),
-  order: z.strictObject({
-    /** A learner-formulary medicine: content/formulary/medicines/<this>.yaml. */
-    medicine: id,
-    /** The regimen (indication) this case is about. Its rules, for this patient, decide what is right. */
-    indication: id,
-  }),
-  /** In order: the first whose when: (one verdict, or a list) fits the order wins. The last has no when:. */
+  order: z
+    .strictObject({
+      /** A learner-formulary medicine: content/formulary/medicines/<this>.yaml. */
+      medicine: id.optional(),
+      /** Or several, for a pad where choosing between them is the point (paracetamol, ibuprofen, co-codamol…). */
+      medicines: z.array(id).min(1).optional(),
+      /** The regimen (indication) this case is about, by its id in each medicine. Its rules decide what is right. */
+      indication: id,
+    })
+    .refine((o) => (o.medicine === undefined) !== (o.medicines === undefined), 'give medicine: or medicines:, not both'),
+  /**
+   * In order: the first whose when: fits wins; the last has no when:. A when: is a verdict (or a list of them), or
+   * { medicine: <id or ids>, verdict: <verdict or verdicts> }, either part optional.
+   */
   outcomes: z
     .array(
       z.strictObject({
         rx: id,
-        when: z.preprocess((v) => (Array.isArray(v) || v === undefined ? v : [v]), z.array(z.enum(VERDICTS)).min(1).optional()),
+        when: z
+          .union([
+            z.enum(VERDICTS),
+            z.array(z.enum(VERDICTS)).min(1),
+            z.strictObject({
+              medicine: z.union([id, z.array(id).min(1)]).optional(),
+              verdict: z.union([z.enum(VERDICTS), z.array(z.enum(VERDICTS)).min(1)]).optional(),
+            }),
+          ])
+          .optional(),
       }),
     )
     .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),

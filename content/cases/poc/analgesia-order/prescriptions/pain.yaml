@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+title: Pain relief for his knee
+order:
+  medicines: [paracetamol, ibuprofen, naproxen, co-codamol]
+  indication: pain
+outcomes:
+  - rx: nsaid
+    when: { medicine: [ibuprofen, naproxen] }
+  - rx: too-much
+    when: over
+  - rx: right
+    when: { medicine: paracetamol, verdict: right }
+  - rx: codeine
+    when: { medicine: co-codamol }
+  - rx: other
