@@ -36,7 +36,7 @@ plan:
     why: Her stroke risk hasn't changed because her back hurts. Keep it going, and build the pain relief around it.
   - drug: Co-codamol 8mg/500mg tablets
     do: start
-    dose: one or two tablets up to four times a day for up to a week
+    dose: 1 to 2 tablets oral four times a day when required for 7 days
     why: An NSAID is the usual first choice for acute back pain, but not on top of an anticoagulant. A weak opioid with paracetamol, for a short time, is the fallback. The lowest strength first, because she is 78 and has never taken codeine. It can go up if needed. It contains paracetamol, so she stops her own.
   - drug: Senna
     do: start
