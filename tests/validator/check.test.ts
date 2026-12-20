@@ -363,13 +363,24 @@ describe('pnpm check', () => {
       '    plan: Repeat obs, chase bloods\n    stale: { meds: Started on warfarin }',
     );
     s.edit(L, '      mark: reasonable', '      mark: first');
-    s.edit(L, '    Bed 1:\n', '    Bed 9:\n');
+    s.edit(L, '    Bed 2:\n', '    Bed 9:\n');
     expect(found().map((p) => p.message)).toEqual([
+      'the patient at "Bed 2" has no name',
       '"Bed 6" has meds marked out of date, but no meds',
-      'the patient at "Bed 1" has no name',
-      'first: has no mark for "Bed 1"',
+      'first: has no mark for "Bed 2"',
       'first: marks "Bed 9", which is not on the list',
       'first: marks 2 patients to see first',
+    ]);
+  });
+
+  it('warns when a list’s beds are out of number order', () => {
+    const L = 'content/cases/poc/handover-list/sources/handover.yaml';
+    const s = sandbox();
+    s.edit(L, '  - where: Bed 6', '  - where: Bed 3');
+    s.edit(L, '    Bed 6:\n', '    Bed 3:\n');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === L);
+    expect(found.map((p) => `${p.level} ${p.code}: ${p.message}`)).toEqual([
+      'warning patient-list-order: "Bed 3" comes after "Bed 4"',
     ]);
   });
 

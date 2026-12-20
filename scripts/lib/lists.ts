@@ -24,8 +24,10 @@ export const rowLabel = (row: PatientList['rows'][number]) => `${row.cells.where
 export function resolveList(
   raw: PatientListYaml,
   patient: { name?: string; age?: number } | null,
-): { list: PatientList; pick: Pick | null; problems: ListProblem[] } {
+): { list: PatientList; pick: Pick | null; problems: ListProblem[]; order: ListProblem[] } {
   const problems: ListProblem[] = [];
+  /** Warnings, not errors: a list out of number order. */
+  const order: ListProblem[] = [];
   const ours = raw.patients.filter((p) => p.case);
   if (ours.length !== 1) {
     problems.push({
@@ -78,6 +80,23 @@ export function resolveList(
     }
     return { case: Boolean(p.case), cells, stale: p.stale ?? {} };
   });
+  // Beds in number order, as a list or a ward system has them: the learner learns from what is in a row, not from
+  // remembering where it was. Compared by every number in where:, so "Bay 2, bed 1" comes after "Bay 1, bed 6".
+  const numbers = raw.patients.map((p) => (p.where.match(/\d+/g) ?? []).map(Number));
+  const before = (a: number[], b: number[]) => {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i]! < b[i]!;
+    return a.length <= b.length;
+  };
+  const outOfOrder = numbers.findIndex(
+    (n, i) => i > 0 && n.length > 0 && numbers[i - 1]!.length > 0 && !before(numbers[i - 1]!, n),
+  );
+  if (outOfOrder > 0) {
+    order.push({
+      message: `"${raw.patients[outOfOrder]!.where}" comes after "${raw.patients[outOfOrder - 1]!.where}"`,
+      fix: 'put the patients in number order, as a ward list has them',
+      near: raw.patients[outOfOrder]!.where,
+    });
+  }
   const columns = LIST_FIELDS.filter((f) => rows.some((r) => r.cells[f] !== undefined));
   const list: PatientList = { look: raw.look, title: raw.title, written: raw.written, columns, rows };
 
@@ -114,5 +133,5 @@ export function resolveList(
       }),
     };
   }
-  return { list, pick, problems };
+  return { list, pick, problems, order };
 }

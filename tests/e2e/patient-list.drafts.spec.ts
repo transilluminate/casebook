@@ -15,17 +15,17 @@ test('a handover list, who to see first, and what it had out of date named at th
 
   // In the list's own order, not shuffled: who to see first follows the list.
   await expect(page.locator('.pick__option')).toHaveText([
+    'Bed 2: Tom Ellis, 64',
     'Bed 4: Dorothy Hale, 81',
     'Bed 6: Margaret Shaw, 79',
-    'Bed 1: Tom Ellis, 64',
   ]);
   // One patient: choosing another moves the choice.
-  await page.getByLabel('Bed 1: Tom Ellis, 64').check();
+  await page.getByLabel('Bed 2: Tom Ellis, 64').check();
   await page.getByLabel('Bed 6: Margaret Shaw, 79').check();
-  await expect(page.getByLabel('Bed 1: Tom Ellis, 64')).not.toBeChecked();
+  await expect(page.getByLabel('Bed 2: Tom Ellis, 64')).not.toBeChecked();
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('A reasonable choice, but an expert would see Bed 4: Dorothy Hale, 81 first.')).toBeVisible();
-  await expect(page.locator('.pick__mark')).toHaveText(['See first', 'Reasonable', 'Can wait']);
+  await expect(page.locator('.pick__mark')).toHaveText(['Can wait', 'See first', 'Reasonable']);
   await expectNoAxeViolations(page);
 
   await page.getByRole('button', { name: 'Go and see Dorothy Hale' }).click();

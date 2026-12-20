@@ -538,6 +538,17 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           example: EXAMPLES.list,
         });
       }
+      for (const p of resolved.order) {
+        const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;
+        problems.warn({
+          code: 'patient-list-order',
+          file,
+          line: at < 0 ? undefined : at + 1,
+          message: p.message,
+          fix: p.fix,
+          example: EXAMPLES.list,
+        });
+      }
       c.lists.set(basename(name, '.yaml'), { file, list: resolved.list, pick: resolved.pick });
     }
 
