@@ -10,7 +10,7 @@
  * and press Enter), drag a pin to move it, then Done: what they found and missed is drawn and named, and the scene's
  * choices follow.
  */
-import { Check, ChevronDown, Crosshair, Image as ImageIcon, X } from 'lucide-preact';
+import { Check, ChevronDown, Crosshair, Image as ImageIcon } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { At, CaseImage, Shape } from '../manifest.ts';
@@ -371,7 +371,6 @@ export function SpotImage({
                   {i + 1}
                 </span>
                 <button type="button" class="spot__remove" aria-label={`Remove mark ${i + 1}`} onClick={() => remove(i)}>
-                  <X size={14} aria-hidden="true" />
                   Remove
                 </button>
               </li>
