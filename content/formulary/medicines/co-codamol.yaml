@@ -9,6 +9,7 @@ reviewed_on: null
 products:
   - Co-codamol 30mg/500mg tablets
   - Co-codamol 8mg/500mg tablets
+  - Co-codamol 15mg/500mg tablets
 regimens:
   - id: pain
     indication: Mild to moderate pain in an adult

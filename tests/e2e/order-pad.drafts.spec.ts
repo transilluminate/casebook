@@ -24,6 +24,7 @@ test('searches the learner formulary only: "co" finds co-codamol, not coal tar',
   await page.getByRole('combobox', { name: 'Medicine' }).fill('co');
   await expect(page.getByRole('listbox', { name: 'Matching medicines' }).getByRole('option')).toHaveText([
     'Co-codamol 8mg/500mg tablets',
+    'Co-codamol 15mg/500mg tablets',
     'Co-codamol 30mg/500mg tablets',
   ]);
 });
