@@ -13,6 +13,7 @@ import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../man
 import { search as searchNames } from './formulary.ts';
 import { listedAs, missing, offPisteHint, optionsFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
+import { OrderFields } from './OrderFields.tsx';
 import { motionReduced } from '../settings.ts';
 
 /** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once, quickly. */
@@ -64,7 +65,8 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const pick = (key: RxField, value: string) => {
     const next: Written = { ...values, [key]: value };
     // A new medicine can change what the other parts offer: clear any that no longer fit.
-    if (key === 'drug') {
+    // (An order pad's dose and directions fit any of its medicines, so they stay.)
+    if (key === 'drug' && !pad.order) {
       for (const f of pad.fields) {
         if (f.key !== 'drug' && next[f.key] && !optionsFor(pad, f.key, value).includes(next[f.key]!)) delete next[f.key];
       }
@@ -80,7 +82,11 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
     }
     const gaps = missing(pad, values);
     if (gaps.length) {
-      setProblem(`Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`);
+      setProblem(
+        pad.order && gaps.includes('dose')
+          ? `${gaps.includes('drug') ? 'Choose the medicine, then fill in' : 'Fill in'} the dose, route and how often first.`
+          : `Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`,
+      );
       return;
     }
     moved.current = true;
@@ -125,14 +131,32 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                   const onPad = listedAs(pad, name) !== undefined;
                   setOffPiste(onPad ? null : name);
                   if (onPad) pick('drug', name);
-                  else setValues({});
+                  else setValues(pad.order && values.dose ? { dose: values.dose } : {});
+                }}
+              />
+            );
+          }
+          // Searching all medicines: the rest of the pad waits, greyed but in place, until one the case knows is chosen.
+          const waiting = search && Boolean(file.formulary) && live && !shown.drug;
+          if (f.key === 'dose' && pad.order) {
+            return (
+              <OrderFields
+                key={f.key}
+                pad={pad}
+                value={shown.dose}
+                disabled={!live || held !== null}
+                waiting={waiting}
+                onChange={(text) => {
+                  const next: Written = { ...values };
+                  if (text) next.dose = text;
+                  else delete next.dose;
+                  setValues(next);
+                  setProblem('');
                 }}
               />
             );
           }
           const options = optionsFor(pad, f.key, shown.drug);
-          // Searching all medicines: the rest of the pad waits, greyed but in place, until one the case knows is chosen.
-          const waiting = search && Boolean(file.formulary) && live && !shown.drug;
           return (
             <fieldset
               key={f.key}

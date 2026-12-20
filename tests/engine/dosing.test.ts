@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { missing, outcomeOf } from '../../engine/src/player/prescription.ts';
 import { judge, mass, orderText, parseOrder, ruleFor, type Order, type Regimen } from '../../engine/src/player/dosing.ts';
 
 // Made-up numbers: the shapes are what is tested, not any medicine's dose.
@@ -95,5 +96,39 @@ describe('mass', () => {
     expect(mass(660)).toBe('660 mg');
     expect(mass(2640)).toBe('2.64 g');
     expect(mass(0.25)).toBe('250 micrograms');
+  });
+});
+
+describe('an order pad, judged when signed', () => {
+  const pad = {
+    title: 'Pain',
+    fields: [
+      { key: 'drug' as const, options: ['Paracetamol 500mg tablets'] },
+      { key: 'dose' as const, options: ['1 g oral once a day for 5 days'] },
+    ],
+    outcomes: [],
+    searchable: false,
+    equivalents: {},
+    order: {
+      regimen: pain,
+      patient: { weight_kg: 70 },
+      readyMade: [{ for: 'fever', text: '1 g oral once a day for 5 days' }],
+      outcomes: [
+        { rx: 'right', when: ['right' as const] },
+        { rx: 'elsewhere', when: ['other-indication' as const] },
+        { rx: 'other', when: [] },
+      ],
+    },
+  };
+  const drug = 'Paracetamol 500mg tablets';
+  it('needs a medicine on the pad and an order it can read', () => {
+    expect(missing(pad, { drug, dose: '1 g oral once a day for 5 days' })).toEqual([]);
+    expect(missing(pad, { drug, dose: '1 g oral' })).toEqual(['dose']);
+    expect(missing(pad, { dose: '1 g oral once a day' })).toEqual(['drug']);
+  });
+  it('counts an unchanged ready-made as written for its indication, and an edited one on its numbers', () => {
+    expect(outcomeOf(pad, { drug, dose: '1 g oral once a day for 5 days' })).toBe('elsewhere');
+    expect(outcomeOf(pad, { drug, dose: '1 g oral once a day for 4 days' })).toBe('right');
+    expect(outcomeOf(pad, { drug, dose: '1 g oral four times a day for 4 days' })).toBe('other');
   });
 });

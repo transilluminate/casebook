@@ -40,8 +40,9 @@ holds, per indication (regimen), dose rules: the first whose `when:` fits the pa
 liver, age) applies, as a dose-range check picks its row. Then its ready-made prescriptions (what Cerner calls order
 sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
 
-An order pad (a case's `prescriptions/*.yaml` with `order: { medicine, indication }`) offers the products and the
-ready-made prescriptions, and judges each for the case's patient: right, over, other-indication, wrong-route, under, too-short or
+An order pad (a case's `prescriptions/*.yaml` with `order: { medicine, indication }`) offers the products, then the
+dose and directions in parts, as on a ward system: dose and unit, route, how often, when required, how long. A
+ready-made prescription fills them in, and any part can be changed. What is signed is judged for the case's patient: right, over, other-indication, wrong-route, under, too-short or
 too-long. Its outcomes are by verdict, so no dose is typed into a case. `pnpm play` shows authors each verdict and why.
 
 Doses are clinical text: our own words, every regimen sourced to a place (`where:`), `checked:` once someone has

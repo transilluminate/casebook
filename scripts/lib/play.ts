@@ -426,6 +426,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
     out.push(`    ${f.label ?? RX_LABEL[f.key]}: ${options}`);
   }
   // An order pad's ready-made prescriptions, as the engine judges them for this patient: for authors, never shown to learners.
+  if (pad.order) out.push('    Or write your own: <amount> <mg|g|micrograms> <route> <how often> [when required] [for N days]');
   for (const o of pad.orders ?? []) out.push(`      (author) ${o.text}: ${o.verdict}, ${o.why}`);
   return out;
 }

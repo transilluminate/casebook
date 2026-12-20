@@ -179,6 +179,12 @@ export function resolveOrderPad(
       searchable: false,
       equivalents: {},
       orders,
+      order: {
+        regimen: { id: regimen.id, indication: regimen.indication, rules: regimen.rules },
+        patient: { age: patient.age, weight_kg: patient.weight_kg, crcl: patient.crcl, hepatic: patient.hepatic },
+        readyMade: med.readyMade.map((r) => ({ for: r.for, text: r.text })),
+        outcomes: raw.outcomes.map((o) => ({ rx: o.rx, when: o.when ?? [] })),
+      },
     },
     problems,
   };

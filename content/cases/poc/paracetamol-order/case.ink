@@ -29,7 +29,7 @@ A dose for her weight. Her pain settles, and she sleeps.
 
 === too_much ===
 # stage: Outcome
-The usual adult order, but she weighs 44 kg: under 50 kg the dose goes by weight, and 1 g a dose is more than hers allows.
+More than her weight allows. She weighs 44 kg, and under 50 kg the dose goes by weight, not the usual adult dose.
 # outcome: harm
 -> debrief
 

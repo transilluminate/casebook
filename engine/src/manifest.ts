@@ -1,5 +1,6 @@
 /** The JSON contract between the build (scripts/lib/build-content.ts) and the player. */
 import type { CaseKind, Outcome, Tier } from './tags.ts';
+import type { PatientFactors, Regimen, Verdict } from './player/dosing.ts';
 
 export type CaseStatus = 'draft' | 'review' | 'published';
 
@@ -168,6 +169,19 @@ export interface Prescription {
   equivalents: Record<string, string>;
   /** An order pad's ready-made prescriptions (from the learner formulary), each judged for the case's patient: for authors and debriefs. */
   orders?: { text: string; verdict: string; why: string }[];
+  /**
+   * An order pad: the learner writes the dose and directions in parts (dose, route, how often, when required, how
+   * long), or starts from a ready-made prescription and edits it. Judged when signed, for this patient.
+   */
+  order?: {
+    /** The indication the case is about. */
+    regimen: Regimen;
+    patient: PatientFactors;
+    /** Its ready-made prescriptions, each with the regimen it was written for. */
+    readyMade: { for: string; text: string }[];
+    /** By verdict: the first whose list holds it wins; the last has none. */
+    outcomes: { rx: string; when: Verdict[] }[];
+  };
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */

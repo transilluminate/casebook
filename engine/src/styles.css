@@ -1423,6 +1423,45 @@ button.predict__option:hover {
   border-style: dashed;
   border-color: var(--rule-strong);
 }
+/* An order pad's dose and directions, in parts as on a ward system: they wrap, but never move as they are filled. */
+.rx__order {
+  display: grid;
+  gap: var(--space-3);
+}
+.rx__parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-3);
+}
+/* Room for "micrograms", written in full as prescriptions should be. */
+.rx__part--dose {
+  grid-column: span 2;
+  max-width: 20rem;
+}
+.rx__part--ready .rx__input {
+  max-width: 32rem;
+}
+.rx__pair {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rx__pair .rx__input {
+  flex: 1 1 auto;
+  min-width: 4.75rem;
+  padding-inline: var(--space-2);
+}
+.rx__pair .rx__number {
+  flex: 0 0 3.75rem;
+  min-width: 0;
+}
+.rx__unit {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.rx__field--waiting .rx__input {
+  border-style: dashed;
+}
 .rx__label {
   display: block;
   margin-bottom: var(--space-1);

@@ -239,7 +239,15 @@ describe('pnpm check', () => {
     ]);
     expect(file.prescriptions.pain!.fields.map((f) => f.label ?? f.key)).toEqual(['drug', 'Dose and directions']);
     const tooMuch = play(file, ['1', 'rx:Paracetamol 500mg tablets/1 g oral four times a day when required']);
-    expect(tooMuch).toContain('1 g a dose is more than hers allows');
+    expect(tooMuch).toContain('More than her weight allows');
+    // Or written by hand, in parts, and judged when signed: 700 mg is over her 660 mg; 600 mg is within it.
+    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/700 mg oral four times a day'])).toContain(
+      'More than her weight allows',
+    );
+    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/600 mg oral four times a day when required'])).toContain(
+      'A dose for her weight',
+    );
+    expect(play(file, ['1'])).toContain('Or write your own:');
     // The rules turn on weight, so the patient needs one.
     s.edit(`${POC}/case.yaml`, '  weight_kg: 44\n', '');
     const again = checkContent(s.root, { today: '2027-01-01' }).problems.list;

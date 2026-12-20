@@ -1,5 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
+import { judge, parseOrder, type Judgement } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -72,6 +73,12 @@ function asListed(p: Prescription, w: Written): Written {
 
 /** The fields still to fill in, in order. */
 export function missing(p: Prescription, w: Written): RxField[] {
+  if (p.order) {
+    const gaps: RxField[] = [];
+    if (!w.drug || listedAs(p, w.drug) === undefined) gaps.push('drug');
+    if (!w.dose || typeof parseOrder(w.dose) === 'string') gaps.push('dose');
+    return gaps;
+  }
   const fits = (key: RxField, value: string) =>
     key === 'drug' ? listedAs(p, value) !== undefined : optionsFor(p, key, w.drug).includes(value);
   return p.fields.filter((f) => !w[f.key] || !fits(f.key, w[f.key]!)).map((f) => f.key);
@@ -79,6 +86,11 @@ export function missing(p: Prescription, w: Written): RxField[] {
 
 /** The first outcome whose conditions all hold. The last outcome has none, so there is always one. */
 export function outcomeOf(p: Prescription, written: Written): string {
+  if (p.order) {
+    const verdict = judgeWritten(p, written)?.verdict;
+    const hit = p.order.outcomes.find((o) => verdict !== undefined && o.when.includes(verdict));
+    return (hit ?? p.order.outcomes[p.order.outcomes.length - 1]!).rx;
+  }
   const w = asListed(p, written);
   const hit = p.outcomes.find((o) => Object.entries(o.when).every(([key, values]) => values.includes(w[key as RxField] ?? '')));
   return (hit ?? p.outcomes[p.outcomes.length - 1]!).rx;
@@ -119,3 +131,15 @@ const doseKey = (dose: string) =>
     .replace(/\s+/g, ' ')
     .toLowerCase()
     .replace(/\b(?:tablet|capsule)(s?)\b/g, '\u0000$1');
+
+/**
+ * An order pad's order, judged for the case's patient. Left exactly as a ready-made prescription, it counts as that
+ * one, indication and all; edited, it is judged on its numbers alone.
+ */
+export function judgeWritten(p: Prescription, w: Written): Judgement | null {
+  if (!p.order || !w.dose) return null;
+  const order = parseOrder(w.dose);
+  if (typeof order === 'string') return null;
+  const meant = p.order.readyMade.find((r) => r.text === w.dose)?.for;
+  return judge(p.order.regimen, order, p.order.patient, meant);
+}
