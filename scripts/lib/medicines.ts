@@ -32,14 +32,17 @@ export interface LearnerMedicine {
   readyMade: { for: string; text: string; order: Order }[];
 }
 
+/** Where the learner formulary's medicines live, one file each. */
+export const MEDICINES = 'content/formulary/medicines/';
+
 /** Loads and checks every learner-formulary medicine, by file name. `dmd` is every dm+d product name, if loaded. */
 export function loadMedicines(root: string, problems: Problems, dmd: Set<string> | null): Map<string, LearnerMedicine> {
   const out = new Map<string, LearnerMedicine>();
-  const dir = EXAMPLES.medicine;
+  const dir = MEDICINES;
   if (!existsSync(join(root, dir))) return out;
   for (const name of readdirSync(join(root, dir)).filter((n) => n.endsWith('.yaml'))) {
     const file = `${dir}${name}`;
-    const m = parseYaml(root, file, learnerMedicineSchema, problems, file);
+    const m = parseYaml(root, file, learnerMedicineSchema, problems, EXAMPLES.medicine);
     if (!m) continue;
     const error = (message: string, fix: string) => problems.error({ code: 'formulary-medicine', file, message, fix });
     const regimens = new Set<string>();

@@ -340,6 +340,19 @@ describe('pnpm check', () => {
     ]);
   });
 
+  it('keeps draft doses out of cases further along than they are', () => {
+    const s = sandbox({ formulary: true });
+    s.edit('content/cases/poc/analgesia-order/case.yaml', 'status: draft', 'status: review');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.code === 'medicine-status');
+    expect(found.map((p) => p.message)).toEqual([
+      'this review case uses Paracetamol, whose doses are still draft',
+      'this review case uses Ibuprofen, whose doses are still draft',
+      'this review case uses Naproxen, whose doses are still draft',
+      'this review case uses Co-codamol, whose doses are still draft',
+    ]);
+    expect(found[0]?.fix).toBe('have content/formulary/medicines/paracetamol.yaml reviewed, and set its status: to review');
+  });
+
   it('checks usual ranges could bring a call', () => {
     const M = 'content/formulary/medicines/ibuprofen.yaml';
     const s = sandbox({ formulary: true });

@@ -406,8 +406,23 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const orderPad = /^order:/m.test(read(file));
       let resolved: { prescription: Prescription | null; problems: RxProblem[] };
       if (orderPad) {
-        const raw = parseYaml(root, file, orderPadSchema, problems, EXAMPLES.medicine);
+        const raw = parseYaml(root, file, orderPadSchema, problems, EXAMPLES.orderPad);
         resolved = raw ? resolveOrderPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
+        // Doses go out no further than their own review: a published case needs published medicines, a review case
+        // medicines at least in review.
+        const rank = { draft: 0, review: 1, published: 2 } as const;
+        for (const id of raw ? (raw.order.medicines ?? [raw.order.medicine!]) : []) {
+          const med = medicines.get(id)?.medicine;
+          if (meta && med && rank[med.status] < rank[meta.status]) {
+            problems.error({
+              code: 'medicine-status',
+              file,
+              message: `this ${meta.status} case uses ${med.name}, whose doses are still ${med.status}`,
+              fix: `have ${EXAMPLES.medicine.replace('paracetamol', id)} reviewed, and set its status: to ${meta.status}`,
+              example: EXAMPLES.medicine,
+            });
+          }
+        }
       } else {
         const raw = parseYaml(root, file, prescriptionSchema, problems, EXAMPLES.prescription);
         resolved = raw ? resolvePrescription(raw) : { prescription: null, problems: [] };
@@ -421,7 +436,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line: at < 0 ? undefined : at + 1,
           message: p.message,
           fix: p.fix,
-          example: orderPad ? EXAMPLES.medicine : EXAMPLES.prescription,
+          example: orderPad ? EXAMPLES.orderPad : EXAMPLES.prescription,
         });
       }
       if (!resolved.prescription) {
