@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { judgeWritten, missing, outcomeOf } from '../../engine/src/player/prescription.ts';
 import {
+  findings,
   judge,
   queries,
   mass,
@@ -210,5 +211,17 @@ describe('the dispensing pharmacist’s call', () => {
     const plain: Regimen = { ...nsaid, rules: [{ ...nsaid.rules[0]!, days: undefined }], usual: undefined };
     expect(queries(plain, order(365), {})).toEqual([]);
     expect(queries(plain, order(1000), {})).toEqual(['1000 days is a lot longer than I’d usually see.']);
+  });
+});
+
+describe('findings: everything wrong with an order, for the debrief', () => {
+  it('lists each problem in turn; the verdict is the first', () => {
+    const o = order('1.5 g oral every 4 hours for 10 days');
+    expect(findings(pain, o, { weight_kg: 70 }).map((f) => f.verdict)).toEqual(['over', 'over', 'over', 'too-long']);
+    expect(judge(pain, o, { weight_kg: 70 }).verdict).toBe('over');
+    expect(findings(pain, order('750 mg oral three times a day for 5 days'), { weight_kg: 70 })).toEqual([]);
+  });
+  it('stops at a dose in the wrong kind of unit: its numbers can’t be compared', () => {
+    expect(findings(pain, order('2 tablets oral every 4 hours for 10 days'), {}).map((f) => f.verdict)).toEqual(['wrong-unit']);
   });
 });

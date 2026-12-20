@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
-import { judge, parseOrder, queries, strengthOf, type Judgement } from './dosing.ts';
+import { findings, judge, parseOrder, queries, strengthOf, type Judgement } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -160,6 +160,17 @@ export function queriesFor(p: Prescription, w: Written): string[] {
   if (!p.order || !regimen || !w.dose) return [];
   const order = parseOrder(w.dose);
   return typeof order === 'string' ? [] : queries(regimen, order, p.order.patient);
+}
+
+/** Everything wrong with what was written on an order pad, for the debrief; empty when it is right. */
+export function findingsWritten(p: Prescription, w: Written): Judgement[] {
+  const medicine = orderMedicine(p, w);
+  const regimen = medicine === undefined ? undefined : p.order?.regimens[medicine];
+  if (!p.order || !regimen || !w.dose) return [];
+  const order = parseOrder(w.dose);
+  if (typeof order === 'string') return [];
+  const meant = readyMadeFor(p, w.drug).find((r) => r.text === w.dose)?.for;
+  return findings(regimen, order, p.order.patient, meant, strengthOf(w.drug));
 }
 
 export function judgeWritten(p: Prescription, w: Written): Judgement | null {

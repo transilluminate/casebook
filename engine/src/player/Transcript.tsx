@@ -7,7 +7,8 @@ import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } 
 import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
-import type { Written } from './prescription.ts';
+import { findingsWritten, type Written } from './prescription.ts';
+import type { CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
 import { groupItems, itemText, plain } from './markup.ts';
@@ -75,6 +76,7 @@ export function Transcript({
       {/* Keyed by step, so each new moment is a fresh card (and animates in, unless motion is reduced). */}
       <div key={passages.length} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
         <Lines lines={current.lines} ctx={ctx} />
+        <OrderNote file={base.file} wrote={passages[passages.length - 2]?.wrote} />
 
         {!ended && choices.length > 0 && (
           <nav class="choices" aria-label="Your choices">
@@ -147,6 +149,27 @@ export function Transcript({
 }
 
 /** One line per choice made. Each unrolls upwards to show the scene it was made in; rewind sits beside it when open. */
+/**
+ * Straight after an order pad is issued: everything wrong with the order as written, with this patient's numbers. The
+ * story branches on one thing; this names the rest.
+ */
+function OrderNote({ file, wrote }: { file: CaseFile; wrote: Passage['wrote'] }) {
+  const pad = wrote ? file.prescriptions[wrote.pad] : undefined;
+  if (!wrote || !pad?.order) return null;
+  const found = findingsWritten(pad, wrote.values);
+  if (found.length === 0) return null;
+  return (
+    <aside class="order-note" aria-label="On the order as written">
+      <p class="order-note__title">On the order as written</p>
+      <ul>
+        {found.map((f) => (
+          <li key={f.why}>{f.why[0]!.toUpperCase() + f.why.slice(1)}.</li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 function Receipt({
   past,
   ctxAt,

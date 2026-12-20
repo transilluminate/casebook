@@ -296,9 +296,13 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
  * Judges an order for this patient. `regimen` is the indication the case is about; `meant` is the regimen the order
  * was written for (a ready-made prescription's), if known. Harm first: too much is said before anything else.
  */
-export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: Strength): Judgement {
+/**
+ * Everything wrong with an order, in the order an e-prescribing system checks it; empty when it is right. An order in
+ * the wrong kind of unit, or with no rule for the patient, gets that one finding alone: its numbers can't be compared.
+ */
+export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: Strength): Judgement[] {
   const rule = ruleFor(regimen, p);
-  if (!rule) return { verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` };
+  if (!rule) return [{ verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` }];
   const who = whenText(rule.when, p);
   const forThem = who ? ` for this patient (${who})` : '';
   const at = (amount: number, unit: Unit, per_kg?: boolean) => measure({ amount, unit, per_kg }, p, strength);
@@ -306,51 +310,63 @@ export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?:
   const maxM = at(rule.dose.max, rule.dose.unit, rule.dose.per_kg);
   if (doseM.count !== maxM.count) {
     const want = maxM.count ? `${maxM.count}s` : 'mg, g or micrograms';
-    return { verdict: 'wrong-unit', why: `this is prescribed in ${want}, not ${unitText(2, order.dose.unit)}` };
+    return [{ verdict: 'wrong-unit', why: `this is prescribed in ${want}, not ${unitText(2, order.dose.unit)}` }];
   }
   const dose = doseM.value;
+  const out: Judgement[] = [];
   const max = maxM.value;
   const perKg = (n: number) => (rule.dose.per_kg ? ` (${n} ${rule.dose.unit}/kg)` : '');
   if (dose > max) {
-    return {
+    out.push({
       verdict: 'over',
       why: `${show(doseM)} a dose is more than the ${show(maxM)}${perKg(rule.dose.max)} allowed${forThem}`,
-    };
+    });
   }
   const times = order.times_a_day;
   if (rule.times_a_day && times > rule.times_a_day.max) {
-    return { verdict: 'over', why: `${timesText(times)} is more often than ${timesText(rule.times_a_day.max)}${forThem}` };
+    out.push({ verdict: 'over', why: `${timesText(times)} is more often than ${timesText(rule.times_a_day.max)}${forThem}` });
   }
   if (rule.daily_max) {
     const daily = { value: dose * times, count: doseM.count };
     const most = at(rule.daily_max.amount, rule.daily_max.unit, rule.daily_max.per_kg);
     if (most.count === daily.count && daily.value > most.value) {
       const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${rule.daily_max.unit}/kg)` : '';
-      return { verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` };
+      out.push({ verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` });
     }
   }
   if (meant && meant !== regimen.id) {
-    return { verdict: 'other-indication', why: `an order for another indication, not ${regimen.indication.toLowerCase()}` };
+    out.push({ verdict: 'other-indication', why: `an order for another indication, not ${regimen.indication.toLowerCase()}` });
   }
   if (!rule.routes.includes(order.route)) {
-    return { verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` };
+    out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
   }
   const minM = rule.dose.min === undefined ? undefined : at(rule.dose.min, rule.dose.unit, rule.dose.per_kg);
   if (minM && dose < minM.value) {
-    return {
+    out.push({
       verdict: 'under',
       why: `${show(doseM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
-    };
+    });
   }
   if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
-    return { verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` };
+    out.push({ verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` });
   }
   const days = rule.days;
   if (days?.min !== undefined && (order.days === undefined || order.days < days.min)) {
-    return { verdict: 'too-short', why: `${order.days ?? 'no'} days is shorter than the ${days.min} days needed` };
+    out.push({ verdict: 'too-short', why: `${order.days ?? 'no'} days is shorter than the ${days.min} days needed` });
   }
   if (days?.max !== undefined && order.days !== undefined && order.days > days.max) {
-    return { verdict: 'too-long', why: `${order.days} days is longer than the ${days.max} days at most` };
+    out.push({ verdict: 'too-long', why: `${order.days} days is longer than the ${days.max} days at most` });
   }
-  return { verdict: 'right', why: `within the dose${forThem}` };
+  return out;
+}
+
+/** The verdict on an order: its first finding, or right. */
+export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, strength?: Strength): Judgement {
+  const who = whenText(ruleFor(regimen, p)?.when, p);
+  return (
+    findings(regimen, order, p, meant, strength)[0] ?? {
+      verdict: 'right',
+      why: `within the dose${who ? ` for this patient (${who})` : ''}`,
+    }
+  );
 }

@@ -1633,6 +1633,23 @@ button.predict__option:hover {
     stroke-dashoffset: 0;
   }
 }
+/* After an order pad: everything wrong with the order as written. Quiet, below the outcome's story. */
+.order-note {
+  font-family: var(--font-ui);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--step--1);
+  background: var(--paper-sunk);
+  border-radius: var(--radius);
+}
+.order-note__title {
+  margin: 0;
+  font-weight: 700;
+}
+.order-note ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
 /* The dispensing pharmacist's call: after Issue, below the pad, so nothing above it moves. Spaced by gap: .rx p has
    no margins. */
 .rx__call {
