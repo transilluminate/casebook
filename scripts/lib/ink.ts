@@ -130,10 +130,41 @@ export function lineOfKnot(source: string, name: string): number | undefined {
   return i === -1 ? undefined : i + 1;
 }
 
-/** `assess_stroke_risk` → `Assess stroke risk` */
+/** Abbreviations a knot name may hold, as they are written. Add to it when the map shows one in lower case. */
+const ABBREVIATIONS: Record<string, string> = Object.fromEntries(
+  [
+    'AF',
+    'AKI',
+    'BP',
+    'CKD',
+    'COPD',
+    'CT',
+    'DOAC',
+    'DVT',
+    'ECG',
+    'eGFR',
+    'GP',
+    'INR',
+    'IV',
+    'LMWH',
+    'MI',
+    'NSAID',
+    'PE',
+    'PPI',
+    'TTR',
+    'UTI',
+  ].map((a) => [a.toLowerCase(), a]),
+);
+
+/** `assess_stroke_risk` → `Assess stroke risk`; `ask_inr` → `Ask INR`, `egfr` → `eGFR` */
 export function humanise(name: string): string {
-  const words = name.replace(/[_-]+/g, ' ').trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  const words = name
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .split(' ')
+    .map((w) => ABBREVIATIONS[w] ?? w)
+    .join(' ');
+  return /^[a-z]+$/.test(words.split(' ')[0]!) ? words.charAt(0).toUpperCase() + words.slice(1) : words;
 }
 
 /**

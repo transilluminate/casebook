@@ -1,7 +1,7 @@
 /** How tags are written. The registry itself is engine/src/tags.ts. */
 import { expect, it } from 'vitest';
 import { parseMedicineArg, parsePairs, parseTag, TAGS, type TagSpec } from '../../engine/src/tags.ts';
-import { stagesOf, tagContext } from '../../scripts/lib/ink.ts';
+import { humanise, stagesOf, tagContext } from '../../scripts/lib/ink.ts';
 
 it('parses every example in the registry, written where the tag belongs', () => {
   for (const spec of Object.values(TAGS) as TagSpec[]) {
@@ -44,4 +44,12 @@ it('lists stages in the shared order, wherever their knots sit', () => {
     'Outcome',
     'Debrief',
   ]);
+});
+
+it('names a knot for the map in words, keeping abbreviations in capitals', () => {
+  expect(humanise('assess_stroke_risk')).toBe('Assess stroke risk');
+  expect(humanise('ask_inr')).toBe('Ask INR');
+  expect(humanise('ttr_answer')).toBe('TTR answer');
+  expect(humanise('egfr')).toBe('eGFR');
+  expect(humanise('interpret-the-bp')).toBe('Interpret the BP');
 });
