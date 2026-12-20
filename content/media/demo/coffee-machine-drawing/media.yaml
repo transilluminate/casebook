@@ -1,0 +1,68 @@
+# Demo image: non-clinical, drawn for the showcase (scripts drew it; MIT, like the code). Shown with
+# `# image: coffee-machine-drawing` and `# spot: coffee-machine-drawing` in content/cases/showcase/show-image/.
+title: The staff room coffee machine
+alt: A drawing of a coffee machine on a worktop, its display reading DESCALE. Its power cable runs down the side and across a puddle on the worktop to a plug.
+file: image.png
+sha256: 260c210416627e9060d6620aa3f51bb410d80721a2c96da1220814f28b4f7e8b
+source:
+  site: own
+  author: the Casebook team
+  saved: 2026-12-20
+licence: MIT
+layers:
+  - id: faults
+    label: Faults
+    marks:
+      - id: fray
+        label: A frayed cable
+        describe: Bare copper where the power cable has worn through, lying in the water. Switch off at the wall, and don't touch it.
+        ellipse: { at: [0.205, 0.872], r: [0.035, 0.03] }
+      - id: puddle
+        label: Water round the cable
+        describe: A puddle from the drip tray, under the bare wire. Water and mains electricity are what make this urgent.
+        ellipse: { at: [0.25, 0.88], r: [0.17, 0.04] }
+      - id: display
+        label: DESCALE on the display
+        describe: It has said this since March. It needs doing, by Estates, but not before you have made the cable safe.
+        polygon:
+          - [0.45, 0.19]
+          - [0.72, 0.19]
+          - [0.72, 0.27]
+          - [0.45, 0.27]
+  - id: parts
+    label: Parts
+    marks:
+      - id: tank
+        label: Water tank
+        describe: Where the water goes in. Hard water here is where the limescale comes from.
+        polygon:
+          - [0.25, 0.18]
+          - [0.38, 0.18]
+          - [0.38, 0.55]
+          - [0.25, 0.55]
+      - id: group-head
+        label: Group head
+        describe: Where hot water meets the coffee, under pressure.
+        polygon:
+          - [0.47, 0.4]
+          - [0.67, 0.4]
+          - [0.67, 0.46]
+          - [0.47, 0.46]
+      - id: wand
+        label: Steam wand
+        describe: For milk. Cleaned after the last cup of the day.
+        line:
+          - [0.74, 0.42]
+          - [0.84, 0.62]
+      - id: tray
+        label: Drip tray
+        describe: Catches what the cup doesn't. Emptied, or it overflows.
+        polygon:
+          - [0.4, 0.72]
+          - [0.76, 0.72]
+          - [0.76, 0.78]
+          - [0.4, 0.78]
+# The bare wire in water is what you act on now; DESCALE can wait, so a mark on it counts against.
+spot:
+  ask: Anything here you would act on now? Mark what you see.
+  find: [fray, puddle]

@@ -166,6 +166,12 @@ export const VISUAL_SUBJECTS = [
   'demo',
 ] as const;
 
+/**
+ * Topics with nothing clinical in them: the coffee machine demo, and the showcase of building blocks. Rules that keep
+ * clinical cases honest (sources cited, observations said aloud, pads named as in dm+d) don't apply.
+ */
+const NON_CLINICAL: ReadonlySet<string> = new Set(['demo', 'showcase']);
+
 function listFiles(path: string, ext: string): string[] {
   if (!existsSync(path)) return [];
   return readdirSync(path)
@@ -486,7 +492,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         }
         if (pad.searchable) pad.equivalents = equivalents;
       }
-      if (formulary && unknown.length && topic !== 'demo') {
+      if (formulary && unknown.length && !NON_CLINICAL.has(topic)) {
         const lines = read(file).split('\n');
         problems.warn({
           code: 'pad-not-in-dmd',
@@ -1228,7 +1234,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     });
 
     // Observations reach the story, not only the case notes, which learners may keep folded. The demo is not clinical.
-    if (topic !== 'demo') {
+    if (!NON_CLINICAL.has(topic)) {
       for (const { line, missing } of obsOnlyInNotes(inkSource)) {
         problems.warn({
           code: 'obs-notes-only',
@@ -1294,7 +1300,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     // Every clinical case beyond draft cites a source, so a learner can check what it teaches. The demo is not clinical.
     const citations =
       (meta?.refs.length ?? 0) + quizRefs.length + collectTags(ink.json).filter((t) => /^ref\s*:/.test(t.text)).length;
-    if (meta && meta.status !== 'draft' && topic !== 'demo' && citations === 0) {
+    if (meta && meta.status !== 'draft' && !NON_CLINICAL.has(topic) && citations === 0) {
       problems.error({
         code: 'no-refs',
         file: `${dir}/case.yaml`,

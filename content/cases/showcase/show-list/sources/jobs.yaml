@@ -1,0 +1,33 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase list: non-clinical. Shown with `# list: jobs`; who first asked with `# pick: jobs`.
+# In floor order, as the list has them: position should teach nothing.
+kind: patient-list
+look: handover
+title: Estates jobs, Thursday
+written: { by: Night porter, at: "21:10" }
+patients:
+  - where: Floor 1
+    patient: Lift, main corridor
+    problem: Doors slow to close
+    plan: Check the sensor
+  - where: Floor 2
+    case: true
+    problem: Display says DESCALE
+    meds: Descaled last week
+    stale:
+      meds: Its last descale was in March. Last week's was a different machine, on Floor 3.
+  - where: Floor 3
+    patient: Kettle, seminar room
+    problem: Lid doesn't click shut
+    plan: Order a new one
+first:
+  expert:
+    Floor 1:
+      mark: reasonable
+      why: Slow doors are a nuisance, and could trap someone, so it is next.
+    Floor 2:
+      mark: first
+      why: Everyone on the floor is trying it, and pressing the button makes it worse.
+    Floor 3:
+      mark: can-wait
+      why: The kettle still boils.

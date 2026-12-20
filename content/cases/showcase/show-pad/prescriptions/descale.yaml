@@ -1,0 +1,18 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase pad: non-clinical. Pick lists, then outcomes: the first whose when: matches wins.
+title: Descaling
+fields:
+  drug: [White vinegar, Descaler tablets, Washing-up liquid]
+  dose:
+    White vinegar: [one cup, one bottle]
+    Descaler tablets: [1 tablet, 4 tablets]
+    Washing-up liquid: [a squirt, a good glug]
+  frequency: [once, every day]
+outcomes:
+  - rx: vinegar
+    when: { drug: White vinegar }
+  - rx: tablets
+    when: { drug: Descaler tablets, dose: 1 tablet, frequency: once }
+  - rx: foam
+    when: { drug: Washing-up liquid }
+  - rx: foam
