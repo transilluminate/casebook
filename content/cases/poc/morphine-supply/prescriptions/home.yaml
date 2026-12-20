@@ -6,7 +6,7 @@
 title: Morphine to take home
 order:
   medicine: morphine
-  indication: pain-starting
+  indication: palliative-pain
   supply: true
 outcomes:
   - rx: too-much

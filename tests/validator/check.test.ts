@@ -368,8 +368,8 @@ describe('pnpm check', () => {
         .errors.filter((p) => p.file === M)
         .map((p) => p.message),
     ).toEqual([
-      'pain-starting, for Morphine 10mg modified-release tablets: no dose rule applies',
-      'pain-starting: rule 2 is for "Morphine 30mg modified-release tablets", which is not a product here',
+      'palliative-pain, for Morphine 10mg modified-release tablets: no dose rule applies',
+      'palliative-pain: rule 2 is for "Morphine 30mg modified-release tablets", which is not a product here',
       'controlled: "Morphine sulfate 20mg/5ml oral solution" is not a product here',
     ]);
   });
