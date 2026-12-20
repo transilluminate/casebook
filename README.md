@@ -1,6 +1,6 @@
 # Casebook
 
-Branching clinical scenarios for prescribing students: play a case, see what follows from your choices, then rewind and try another route.
+Branching clinical scenarios for teaching: play a case, see what follows from your choices, then rewind and try another route. The first topics are for prescribing students.
 Static, embeddable in Canvas, no accounts or tracking.
 
 **Live:** https://transilluminate.org/casebook/
