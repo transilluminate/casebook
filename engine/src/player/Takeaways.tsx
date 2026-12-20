@@ -6,6 +6,7 @@ import { BookOpen, ChevronDown, ListChecks, Printer } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import type { Takeaway } from '../manifest.ts';
 import { Inline } from './Inline.tsx';
+import { Revisit, type RevisitTarget } from './Revisit.tsx';
 
 export function RefLinks({ refs }: { refs: { title: string; url: string }[] }) {
   if (!refs.length) return null;
@@ -55,11 +56,14 @@ export function Takeaways({
   items,
   summary,
   heading,
+  revisit,
 }: {
   items: Takeaway[];
   /** The pathway's printable summary: takeaways, competencies, and room to reflect. */
   summary: string;
   heading: string;
+  /** Where a reminder to come back leads. */
+  revisit: RevisitTarget;
 }) {
   if (!items.length) return null;
   return (
@@ -67,6 +71,7 @@ export function Takeaways({
       <h2 class="takeaways__heading">{heading}</h2>
       <TakeawayList items={items} />
       <PrintSummary summary={summary} />
+      <Revisit target={revisit} />
     </section>
   );
 }

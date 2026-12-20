@@ -1,7 +1,8 @@
 /** Reader settings. Each choice applies at once and is remembered on this device where the browser allows. */
 import { defaultMedicines, type MedicineMode } from './game.ts';
 import type { Tier } from '../tags.ts';
-import { ChevronDown, Copy } from 'lucide-preact';
+import { CalendarPlus, ChevronDown, Copy } from 'lucide-preact';
+import { later, longDate, saveCalendar } from '../calendar.ts';
 import { useId, useRef, useState } from 'preact/hooks';
 import { updateSettings, useSettings, type Settings } from '../settings.ts';
 
@@ -120,7 +121,7 @@ function Embed({ setup }: { setup: EmbedSetup }) {
     }
   };
   return (
-    <div class={open ? 'slip slip--open settings__embed' : 'slip settings__embed'}>
+    <div class={open ? 'slip slip--open settings__tool' : 'slip settings__tool'}>
       <button type="button" class="tab" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
         <span>Embed this case</span>
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
@@ -194,7 +195,93 @@ function Embed({ setup }: { setup: EmbedSetup }) {
   );
 }
 
-export function SettingsPanel({ link, embed }: { link?: LinkSettings; embed?: EmbedSetup }) {
+/** A case's clinical review date: after it, the case is withheld from learners until it is re-reviewed. */
+export interface ReviewDate {
+  id: string;
+  title: string;
+  /** YYYY-MM-DD. */
+  due: string;
+  url: string;
+}
+
+/** Start a review this long before it lapses: as long as `pnpm check` warns ahead (REVIEW_WARNING_DAYS). */
+const REVIEW_LEAD_DAYS = 30;
+
+/** Reminders to start each review a month before it lapses, as a calendar file. For whoever looks after the cases. */
+function ReviewReminder({ caseId, pathway, dates }: { caseId: string; pathway: string | null; dates: ReviewDate[] }) {
+  const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
+  const [status, setStatus] = useState('');
+  const sheet = useId();
+  const own = dates.find((d) => d.id === caseId);
+  const others = dates.length - (own ? 1 : 0);
+  const chosen = all || !own ? dates : [own];
+  const save = () => {
+    saveCalendar(
+      chosen.length === 1 ? `casebook-review-${chosen[0]!.id}` : 'casebook-reviews',
+      chosen.map((d) => ({
+        date: later(d.due, { days: -REVIEW_LEAD_DAYS }),
+        title: `Start the clinical review of ${d.title} (Casebook)`,
+        description: `Its review lapses on ${longDate(d.due)}. After that, Casebook withholds it from learners until it is re-reviewed: check it against current guidance, then update reviewer and reviewed_on in its case.yaml.`,
+        url: d.url,
+        uid: `review-${d.id}-${d.due}`,
+      })),
+    );
+    setStatus(
+      `Saved. Open the file to add ${chosen.length === 1 ? 'the reminder' : `${chosen.length} reminders`} to your calendar.`,
+    );
+  };
+  return (
+    <div class={open ? 'slip slip--open settings__tool' : 'slip settings__tool'}>
+      <button type="button" class="tab" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
+        <span>Review reminder</span>
+        <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
+      </button>
+      <div id={sheet} class="sheet" hidden={!open}>
+        <p class="field__hint">
+          {own
+            ? `This case’s clinical review lapses on ${longDate(own.due)}. After that it is withheld from learners until it is re-reviewed.`
+            : `This case has no clinical review date yet. ${others === 1 ? '1 other case' : `${others} other cases`} in ${pathway ?? 'this pathway'} ${others === 1 ? 'has' : 'have'} one.`}
+        </p>
+        {own && others > 0 && pathway && (
+          <fieldset class="field">
+            <legend>Remind me about</legend>
+            <div class="field__options">
+              <label class="option">
+                <input type="radio" name="review-scope" checked={!all} onChange={() => setAll(false)} />
+                This case
+              </label>
+              <label class="option">
+                <input type="radio" name="review-scope" checked={all} onChange={() => setAll(true)} />
+                All {dates.length} reviewed cases in {pathway}
+              </label>
+            </div>
+          </fieldset>
+        )}
+        <p class="settings__copy">
+          <button type="button" class="button button--quiet" onClick={save}>
+            <CalendarPlus size={16} aria-hidden="true" />
+            Add to my calendar
+          </button>
+        </p>
+        <p class="field__hint">A month before each review lapses. It saves a calendar file; nothing is sent anywhere.</p>
+        <p class="settings__status" role="status">
+          {status}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function SettingsPanel({
+  link,
+  embed,
+  reviews,
+}: {
+  link?: LinkSettings;
+  embed?: EmbedSetup;
+  reviews?: { caseId: string; pathway: string | null; dates: ReviewDate[] };
+}) {
   return (
     <form class="settings" onSubmit={(e) => e.preventDefault()}>
       <Radios
@@ -240,7 +327,15 @@ export function SettingsPanel({ link, embed }: { link?: LinkSettings; embed?: Em
           {link.medicines && <>, medicines {link.medicines}</>}, rewind {link.rewind}.
         </p>
       )}
-      {embed && <Embed setup={embed} />}
+      {(embed || (reviews?.dates.length ?? 0) > 0) && (
+        <section class="settings__tools" aria-labelledby="settings-tools">
+          <h3 id="settings-tools" class="settings__tools-heading">
+            For tutors and authors
+          </h3>
+          {embed && <Embed setup={embed} />}
+          {reviews && reviews.dates.length > 0 && <ReviewReminder {...reviews} />}
+        </section>
+      )}
     </form>
   );
 }

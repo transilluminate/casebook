@@ -20,7 +20,8 @@ import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type 
 import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
 import { practiceStart, stretchStart } from './stretch.ts';
-import { SettingsPanel } from './SettingsPanel.tsx';
+import { SettingsPanel, type ReviewDate } from './SettingsPanel.tsx';
+import { revisitTarget, type RevisitTarget } from './Revisit.tsx';
 import { Transcript } from './Transcript.tsx';
 
 function params() {
@@ -54,6 +55,8 @@ interface InPathway {
   takeaways: Takeaway[];
   /** The pathway's printable summary. */
   summary: string;
+  /** Where a reminder to come back to the pathway leads. */
+  revisit: RevisitTarget;
   /** Where its stretch begins: the Advanced cases at the end, offered after the takeaways. `practice` if none. */
   stretch: number;
   /** Where exam practice begins, after the stretch. cases.length if none. */
@@ -134,6 +137,7 @@ export function Player({ course, topic }: { course: string; topic: string }) {
             at,
             takeaways,
             summary: `${BASE}${pathwayPath(course, topic)}summary/`,
+            revisit: revisitTarget(course, topic, manifest!.title, manifest!.cases),
             stretch: stretchStart(manifest!.cases.slice(0, practiceStart(manifest!.cases))),
             practice: practiceStart(manifest!.cases),
           }
@@ -148,6 +152,18 @@ export function Player({ course, topic }: { course: string; topic: string }) {
         version={version}
         rewind={p.rewind}
         medicines={p.medicines ?? defaultMedicines(tier)}
+        reviews={manifest!.cases.flatMap((c) =>
+          c.review_due
+            ? [
+                {
+                  id: c.id,
+                  title: c.title,
+                  due: c.review_due,
+                  url: `${location.origin}${BASE}${pathwayPath(course, topic)}?case=${c.id}`,
+                },
+              ]
+            : [],
+        )}
       />
     );
   }
@@ -262,6 +278,7 @@ function CasePlayer({
   version,
   rewind,
   medicines,
+  reviews,
 }: {
   pathway: InPathway | null;
   scope: Scope;
@@ -270,6 +287,8 @@ function CasePlayer({
   version?: { id: string; label: string } | undefined;
   rewind: RewindMode;
   medicines: MedicineMode;
+  /** The pathway's cases that have a clinical review date, for the review reminder. */
+  reviews: ReviewDate[];
 }) {
   const settings = useSettings();
   const wide = useWide();
@@ -592,6 +611,7 @@ function CasePlayer({
                         heading={`Key takeaways: ${pathway.title}`}
                         items={pathway.takeaways}
                         summary={pathway.summary}
+                        revisit={pathway.revisit}
                       />
                     )}
                     {further[0] && (
@@ -680,6 +700,7 @@ function CasePlayer({
             pathway: inPathway && inPathway.cases.length > 1 ? { title: inPathway.title, count: inPathway.cases.length } : null,
             alone: scope === 'case',
           }}
+          reviews={{ caseId: file.id, pathway: inPathway?.title ?? null, dates: reviews }}
         />
       </Dialog>
     </div>

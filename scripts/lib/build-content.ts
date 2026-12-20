@@ -81,6 +81,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     kind: c.meta!.kind,
     est_minutes: c.meta!.est_minutes,
     status: c.meta!.status === 'published' && c.review?.lapsed && !drafts ? 'under-review' : c.meta!.status,
+    review_due: c.review?.due ?? null,
   });
 
   const emitCase = (c: LoadedCase, pathway = 'published') => {
@@ -145,6 +146,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
                 kind: 'case' as const,
                 est_minutes: 1,
                 status: 'draft' as const,
+                review_due: null,
               },
             ]
           : []),

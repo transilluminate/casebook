@@ -2519,7 +2519,7 @@ a.button {
   display: grid;
   gap: var(--space-4);
 }
-.settings__embed .sheet {
+.settings__tool .sheet {
   display: grid;
   gap: var(--space-2);
 }
@@ -2540,6 +2540,23 @@ a.button {
   gap: var(--space-3);
   margin: 0;
   min-height: 2.5rem;
+}
+.settings__tools {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+.settings__tools-heading {
+  margin: 0;
+  font-size: var(--step-0);
+}
+/* Room for the message, so nothing moves when it appears. */
+.settings__status {
+  min-height: 3em;
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: 1.5;
 }
 .settings__link {
   margin: 0;
@@ -2810,6 +2827,33 @@ a.button {
 }
 .takeaways__print {
   margin: var(--space-4) 0 0;
+}
+
+/* Remind me to come back to this: after the takeaways, and at the end of the summary. */
+.revisit {
+  margin: var(--space-3) 0 0;
+}
+.summary .revisit {
+  margin: 0 0 var(--space-5);
+}
+.revisit__why {
+  margin: 0;
+}
+.revisit__gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+/* Room for two lines of message, so nothing moves when it appears, even on a phone. */
+.revisit__status {
+  min-height: 3em;
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.revisit .field__hint {
+  margin: 0;
 }
 
 @media print {

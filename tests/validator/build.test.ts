@@ -44,6 +44,20 @@ describe('build gate', () => {
     ]);
   });
 
+  it('gives each reviewed case its review date, for tutors’ reminders', () => {
+    const s = sandbox();
+    s.write(
+      'pathways/demo/try.yaml',
+      'title: Try these\nsummary: For colleagues to try.\nstatus: draft\ncases:\n  - coffee-machine\n  - decaf\n',
+    );
+    const { files } = build(s.root, '2027-01-01', true);
+    const manifest = JSON.parse(files.get('v1/demo/try/manifest.json')!);
+    expect(manifest.cases.map((c: { id: string; review_due: string | null }) => [c.id, c.review_due])).toEqual([
+      ['coffee-machine', '2027-12-16'],
+      ['decaf', null], // a draft has no review date
+    ]);
+  });
+
   it('withholds a case whose review has lapsed, leaving a placeholder entry', () => {
     const { files } = build(sandbox().root, '2028-01-01');
     expect(files.has('cases/coffee-machine.json')).toBe(false);

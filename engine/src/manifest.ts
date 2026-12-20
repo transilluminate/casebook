@@ -12,6 +12,8 @@ export interface ManifestCase {
   est_minutes: number;
   /** `under-review` means the clinical review lapsed: the case is withheld until it is re-reviewed. */
   status: CaseStatus | 'under-review';
+  /** When its clinical review lapses (YYYY-MM-DD), if it has been reviewed: for tutors' and authors' reminders. */
+  review_due: string | null;
 }
 
 export interface PathwayManifest {

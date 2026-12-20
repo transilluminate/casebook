@@ -1,5 +1,6 @@
 /** The player's features, end to end: tags, rewind, the map, case notes, reader settings and shortcuts. */
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 import { PATHWAY, VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote } from './helpers.ts';
 
@@ -331,6 +332,8 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   await expect(link).toHaveAttribute('href', /\/v1\/demo\/hello\/summary\/$/);
   await expect(link).toHaveAttribute('target', '_blank');
 
+  await expect(page.getByRole('button', { name: 'Remind me to come back to this' })).toBeVisible();
+
   await page.goto((await link.getAttribute('href'))!);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Casebook: summary');
   await expect(page.getByRole('region', { name: 'Key takeaways' })).toContainText(
@@ -344,6 +347,21 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   const reflection = await page.getByRole('region', { name: 'My reflection' }).boundingBox();
   const printButton = await page.getByRole('button', { name: 'Print, or save as a PDF' }).boundingBox();
   expect(printButton!.y).toBeGreaterThan(reflection!.y + reflection!.height);
+  // A reminder to come back, as a calendar file: nothing is sent, and the tab stays put as it opens.
+  const remind = page.getByRole('button', { name: 'Remind me to come back to this' });
+  await remind.scrollIntoViewIfNeeded();
+  const before = (await remind.boundingBox())!.y;
+  await remind.click();
+  expect((await remind.boundingBox())!.y).toBe(before);
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'All three' }).click();
+  const download = await saving;
+  expect(download.suggestedFilename()).toBe('casebook-hello.ics');
+  const ics = readFileSync((await download.path())!, 'utf8').replace(/\r\n /g, '');
+  expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
+  expect(ics).toContain('SUMMARY:Come back to Hello\\, Casebook (Casebook)');
+  expect(ics).toContain('URL:http://localhost:4173/casebook/v1/demo/hello/\r\n');
+  await expect(page.getByRole('status').filter({ hasText: 'Saved casebook-hello.ics' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Name' }).fill('A. Learner');
   const answer = page.getByRole('textbox', { name: 'What did I learn, or relearn?' });
   await answer.fill('Whose job it is.');
@@ -352,11 +370,45 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   // On paper: no buttons, and the learner's words as a paragraph, not a box that cuts them off.
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: /Print/ })).toBeHidden();
+  await expect(remind).toBeHidden();
   await expect(answer).toBeHidden();
   await expect(page.locator('.summary__printed').first()).toHaveText('Whose job it is.');
   await expect(page.locator('.summary__printed').first()).toBeVisible();
   await expect(page.locator('.summary__printed-name')).toHaveText('A. Learner');
   await expect(page.getByRole('textbox', { name: 'Name' })).toBeHidden();
+});
+
+test('Settings: tutors and authors can save a reminder before a case’s clinical review lapses', async ({ page }) => {
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    manifest.cases.push({ ...manifest.cases[0], id: 'decaf', title: 'Decaf', review_due: '2028-03-01' });
+    await route.fulfill({ json: manifest });
+  });
+  await open(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tools = settings.getByRole('region', { name: 'For tutors and authors' });
+  await expect(tools.getByRole('button', { name: 'Embed this case' })).toBeVisible();
+  await tools.getByRole('button', { name: 'Review reminder' }).click();
+  await expect(tools).toContainText('This case’s clinical review lapses on 16 December 2027.');
+  const save = async () => {
+    const saving = page.waitForEvent('download');
+    await tools.getByRole('button', { name: 'Add to my calendar' }).click();
+    const download = await saving;
+    return { name: download.suggestedFilename(), ics: readFileSync((await download.path())!, 'utf8').replace(/\r\n /g, '') };
+  };
+  // A month ahead, so there is time to do it.
+  const one = await save();
+  expect(one.name).toBe('casebook-review-coffee-machine.ics');
+  expect(one.ics).toContain('DTSTART;VALUE=DATE:20271116');
+  expect(one.ics).toContain('SUMMARY:Start the clinical review of The coffee machine (Casebook)');
+  expect(one.ics).toContain('UID:review-coffee-machine-2027-12-16@casebook');
+  await tools.getByRole('radio', { name: 'All 2 reviewed cases in Hello, Casebook' }).check();
+  const all = await save();
+  expect(all.name).toBe('casebook-reviews.ics');
+  expect(all.ics).toContain('DTSTART;VALUE=DATE:20280131');
+  await expect(tools.getByRole('status')).toHaveText('Saved. Open the file to add 2 reminders to your calendar.');
+  await expectNoAxeViolations(page);
 });
 
 test('?scope=case keeps to the one case, and an ending offers no next one', async ({ page }) => {
