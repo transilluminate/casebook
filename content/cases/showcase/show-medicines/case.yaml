@@ -11,6 +11,7 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Give my patient a medicines record, change it as the story goes, and compare what the learner did with an expert’s plan at the end.'
 patient:
   name: Coffee machine, staff room
   allergies: [Vinegar (perished its seals in 2023)]

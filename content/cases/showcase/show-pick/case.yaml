@@ -11,6 +11,7 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Add a pick list to my case: the learner ticks what matters, then sees each option beside an expert’s view and a reason.'
 picks:
   note:
     title: A note for the machine

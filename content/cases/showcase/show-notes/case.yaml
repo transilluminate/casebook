@@ -11,6 +11,7 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Add observations and blood results to my case notes, and a report the learner guesses before it opens.'
 patient:
   name: Coffee machine, staff room
   allergies: [Vinegar (perished its seals in 2023)]

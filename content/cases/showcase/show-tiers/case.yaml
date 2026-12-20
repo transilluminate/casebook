@@ -11,6 +11,7 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Mark the lines in my case that are for Advanced only, so Core learners get the basics and Advanced learners get the detail.'
 patient:
   name: Coffee machine, staff room
   allergies: [Vinegar (perished its seals in 2023)]

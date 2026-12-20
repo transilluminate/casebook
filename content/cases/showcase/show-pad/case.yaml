@@ -11,6 +11,7 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Add a prescription pad to my case, with an ending for each thing the learner might write.'
 patient:
   name: Coffee machine, staff room
   allergies: [Vinegar (perished its seals in 2023)]

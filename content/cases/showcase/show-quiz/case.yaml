@@ -12,6 +12,7 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Add exam practice to my pathway: single-best-answer questions with a reason for every option.'
 quizzes:
   check:
     title: Check yourself

@@ -11,5 +11,6 @@ outcomes: [T1]
 competencies: []
 refs: []
 est_minutes: 1
+make: 'Add an image to my case: the learner marks what they would act on now, then sees it again with labelled layers to turn on and off. Record where the image comes from and its licence.'
 speakers:
   estates: Estates
