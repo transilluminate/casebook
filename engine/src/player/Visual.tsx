@@ -20,6 +20,9 @@ import { inSentence, travel, verdict } from './loop.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
 import { Rich } from './Inline.tsx';
 
+/** How far along a slider is, for its track to show the part behind the thumb filled in (styles.css, input[type=range]). */
+const filled = (v: number, min: number, max: number) => ({ '--fill': `${max > min ? ((v - min) / (max - min)) * 100 : 0}%` });
+
 type Pathway = Extract<Visual, { kind: 'pathway' }>;
 type Tank = Extract<Visual, { kind: 'tank' }>;
 type Curve = Extract<Visual, { kind: 'curve' }>;
@@ -531,6 +534,7 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
           max="2"
           step="0.1"
           value={inflow}
+          style={filled(inflow, 0, 2)}
           aria-valuetext={pct(inflow)}
           onInput={(e) => setIn(Number(e.currentTarget.value))}
         />
@@ -542,6 +546,7 @@ function TankView({ tank, step }: { tank: Tank; step: TankStep }) {
           max="2"
           step="0.1"
           value={outflow}
+          style={filled(outflow, 0.2, 2)}
           aria-valuetext={pct(outflow)}
           onInput={(e) => setOut(Number(e.currentTarget.value))}
         />
@@ -664,6 +669,7 @@ function CurveView({ curve, step }: { curve: Curve; step: CurveStep }) {
           max={x.max}
           step={10 ** -x.dp}
           value={at}
+          style={filled(at, x.min, x.max)}
           aria-valuetext={`${fmt(at, x)}: ${y.label} ${fmt(value, y)}`}
           onInput={(e) => setAt(Number(e.currentTarget.value))}
         />
@@ -680,6 +686,7 @@ function CurveView({ curve, step }: { curve: Curve; step: CurveStep }) {
               max={sl.max}
               step={10 ** -sl.dp}
               value={params[sl.key]}
+              style={filled(params[sl.key]!, sl.min, sl.max)}
               aria-valuetext={fmt(params[sl.key]!, sl)}
               onInput={(e) => {
                 const v = Number(e.currentTarget.value);
