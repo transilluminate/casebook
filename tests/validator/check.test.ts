@@ -223,6 +223,69 @@ describe('pnpm check', () => {
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
   });
 
+  it('order pads: orders from the learner formulary, judged for the case’s patient', () => {
+    const POC = 'content/cases/poc/paracetamol-order';
+    const s = sandbox({ formulary: true });
+    const { content, problems } = checkContent(s.root, { today: '2027-01-01' });
+    expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'paracetamol-order')!,
+    );
+    // The same ready-made prescriptions, judged for a 44 kg patient: the usual adult order is too much for her.
+    expect(file.prescriptions.pain!.orders!.map((o) => [o.text, o.verdict])).toEqual([
+      ['1 g oral four times a day when required', 'over'],
+      ['500 mg oral four times a day when required', 'right'],
+    ]);
+    expect(file.prescriptions.pain!.fields.map((f) => f.label ?? f.key)).toEqual(['drug', 'Dose and directions']);
+    const tooMuch = play(file, ['1', 'rx:Paracetamol 500mg tablets/1 g oral four times a day when required']);
+    expect(tooMuch).toContain('1 g a dose is more than hers allows');
+    // The rules turn on weight, so the patient needs one.
+    s.edit(`${POC}/case.yaml`, '  weight_kg: 44\n', '');
+    const again = checkContent(s.root, { today: '2027-01-01' }).problems.list;
+    expect(again.find((p) => p.file === `${POC}/prescriptions/pain.yaml`)?.message).toContain(
+      "turn on weight_kg, which the case's patient doesn't give",
+    );
+    // A heavier patient: the usual adult order is right, and nothing on the pad is too much.
+    s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 70\n');
+    const { content: heavier } = checkContent(s.root, { today: '2027-01-01' });
+    const pad = caseFile(
+      heavier,
+      heavier.cases.find((c) => c.id === 'paracetamol-order')!,
+    ).prescriptions.pain!;
+    expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
+  });
+
+  it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
+    const M = 'content/formulary/medicines/paracetamol.yaml';
+    const s = sandbox({ formulary: true });
+    expect(
+      s
+        .check()
+        .warnings.filter((w) => w.code === 'dose-source-unchecked')
+        .map((w) => w.file),
+    ).toContain(M);
+    s.edit(
+      M,
+      '  - { for: pain, order: 500 mg oral four times a day when required }',
+      '  - { for: pain, order: 500 mg by mouth four times a day }\n  - { for: fever, order: 1 g oral once a day }',
+    );
+    s.edit(
+      M,
+      '      - dose: { min: 500, max: 1000, unit: mg }',
+      '      - when: { age: { at_least: 18 } }\n        dose: { min: 1000, max: 500, unit: mg }',
+    );
+    s.edit(M, '  - Paracetamol 500mg tablets', '  - Paracetamol 500 mg tablets');
+    const errors = s.check().errors.filter((p) => p.file === M);
+    expect(errors.map((p) => p.message)).toEqual([
+      'pain: its last dose rule has a when:, so some patients would have no rule',
+      "pain: rule 2's dose min is more than its max",
+      'product "Paracetamol 500 mg tablets" is not named as in dm+d',
+      'order "500 mg by mouth four times a day" can\'t be read',
+      'order "1 g oral once a day" is for "fever", which is not a regimen here',
+    ]);
+  });
+
   it('keeps visuals in subject folders, with ids unique across them', () => {
     const s = sandbox();
     s.write('content/visuals/brew.yaml', s.read('content/visuals/demo/brew.yaml'));

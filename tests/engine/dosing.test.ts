@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { judge, mass, orderText, parseOrder, ruleFor, type Order, type Regimen } from '../../engine/src/player/dosing.ts';
+
+// Made-up numbers: the shapes are what is tested, not any medicine's dose.
+const pain: Regimen = {
+  id: 'pain',
+  indication: 'Pain',
+  rules: [
+    {
+      when: { hepatic: ['severe'] },
+      dose: { max: 500, unit: 'mg' },
+      daily_max: { amount: 2, unit: 'g' },
+      times_a_day: { max: 4 },
+      routes: ['oral'],
+    },
+    {
+      when: { weight_kg: { under: 50 } },
+      dose: { max: 10, unit: 'mg', per_kg: true },
+      daily_max: { amount: 40, unit: 'mg', per_kg: true },
+      times_a_day: { max: 4 },
+      routes: ['oral'],
+    },
+    { when: { crcl: { under: 30 } }, dose: { max: 500, unit: 'mg' }, times_a_day: { max: 2 }, routes: ['oral'] },
+    {
+      dose: { min: 500, max: 1000, unit: 'mg' },
+      daily_max: { amount: 3, unit: 'g' },
+      times_a_day: { max: 4 },
+      days: { min: 3, max: 7 },
+      routes: ['oral', 'rectal'],
+    },
+  ],
+};
+const order = (text: string) => parseOrder(text) as Order;
+
+describe('parseOrder and orderText', () => {
+  it('reads an order in words, and writes it back the same', () => {
+    for (const text of [
+      '40 mg oral once a day for 5 days',
+      '500 mg oral four times a day when required',
+      '250 micrograms inhaled twice a day',
+      '1 g IV every 6 hours',
+    ]) {
+      expect(orderText(order(text))).toBe(text === '1 g IV every 6 hours' ? '1 g IV four times a day' : text);
+    }
+    expect(order('1 g oral every 4 hours')).toMatchObject({ times_a_day: 6 });
+    expect(orderText(order('1 g oral every 4 hours'))).toBe('1 g oral every 4 hours');
+  });
+  it('says what is wrong with one it cannot read', () => {
+    expect(parseOrder('two tablets when needed')).toMatch(/^write it as/);
+    expect(parseOrder('5 mg orally once a day')).toMatch(/not a route/);
+    expect(parseOrder('5 mg oral every 5 hours')).toMatch(/doesn't divide a day/);
+  });
+});
+
+describe('ruleFor', () => {
+  it('takes the first rule that fits the patient', () => {
+    expect(ruleFor(pain, { weight_kg: 70 })).toBe(pain.rules[3]);
+    expect(ruleFor(pain, { weight_kg: 44 })).toBe(pain.rules[1]);
+    expect(ruleFor(pain, { weight_kg: 44, hepatic: 'severe' })).toBe(pain.rules[0]);
+    expect(ruleFor(pain, { weight_kg: 70, crcl: 20 })).toBe(pain.rules[2]);
+    expect(ruleFor(pain, { weight_kg: 50 })).toBe(pain.rules[3]); // under 50 is strictly under
+  });
+});
+
+describe('judge', () => {
+  const v = (text: string, p = { weight_kg: 70 }, meant?: string) => judge(pain, order(text), p, meant);
+  it('passes an order within the rule for this patient', () => {
+    expect(v('1 g oral three times a day for 5 days').verdict).toBe('right');
+  });
+  it('works per-kg limits out at the patient’s weight', () => {
+    const j = v('500 mg oral four times a day', { weight_kg: 44 });
+    expect(j.verdict).toBe('over');
+    expect(j.why).toBe('500 mg a dose is more than the 440 mg (10 mg/kg) allowed for this patient (44 kg, under 50 kg)');
+    expect(v('400 mg oral four times a day', { weight_kg: 44 })).toMatchObject({ verdict: 'right' });
+  });
+  it('says too much first, then the wrong indication, route, too little and duration', () => {
+    expect(v('1 g oral four times a day for 5 days').why).toBe('4 g in 24 hours is more than the 3 g allowed');
+    expect(v('1 g oral once a day for 5 days', { weight_kg: 70 }, 'fever').verdict).toBe('other-indication');
+    expect(v('2 g oral once a day', { weight_kg: 70 }, 'fever').verdict).toBe('over');
+    expect(v('1 g IV once a day for 5 days').verdict).toBe('wrong-route');
+    expect(v('250 mg oral once a day for 5 days').verdict).toBe('under');
+    expect(v('1 g oral once a day for 2 days').verdict).toBe('too-short');
+    expect(v('1 g oral once a day').verdict).toBe('too-short');
+    expect(v('1 g oral once a day for 10 days').verdict).toBe('too-long');
+  });
+  it('limits how often', () => {
+    expect(v('500 mg oral three times a day', { weight_kg: 70, crcl: 20 } as never).why).toMatch(
+      /three times a day is more often than twice a day for this patient \(creatinine clearance 20 mL\/min, under 30\)/,
+    );
+  });
+});
+
+describe('mass', () => {
+  it('writes amounts as a prescriber would', () => {
+    expect(mass(660)).toBe('660 mg');
+    expect(mass(2640)).toBe('2.64 g');
+    expect(mass(0.25)).toBe('250 micrograms');
+  });
+});

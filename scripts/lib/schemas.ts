@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
 import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
+import { HEPATIC, ROUTES, UNITS, VERDICTS } from '../../engine/src/player/dosing.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
@@ -37,6 +38,12 @@ export const patientSchema = z.strictObject({
         ),
     )
     .optional(),
+  /** Weight in kg, as on the drug chart: weight-based dose rules (a learner-formulary `when: weight_kg`) need it. */
+  weight_kg: z.number().positive().max(400).optional(),
+  /** Creatinine clearance, mL/min, for kidney-based dose rules (`when: crcl`). */
+  crcl: z.number().positive().max(250).optional(),
+  /** Liver impairment, for liver-based dose rules (`when: hepatic`). Absent means none. */
+  hepatic: z.enum(HEPATIC).optional(),
 });
 
 /** One medicine on the patient's GP record. */
@@ -788,3 +795,104 @@ export const prescriptionSchema = z.strictObject({
     .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),
 });
 export type PrescriptionYaml = z.infer<typeof prescriptionSchema>;
+
+/** A band of a patient factor: `under` is strictly below, `at_least` includes the value. */
+const band = z
+  .strictObject({ under: z.number().positive().optional(), at_least: z.number().min(0).optional() })
+  .refine((b) => b.under !== undefined || b.at_least !== undefined, 'give under:, at_least:, or both');
+
+/** One row of a dose-range check: the first whose when: fits the patient applies. The last has no when:. */
+const doseRuleSchema = z.strictObject({
+  /** Which patients this row is for, e.g. { weight_kg: { under: 50 } }. Leave it off the last row: everyone else. */
+  when: z
+    .strictObject({
+      age: band.optional(),
+      weight_kg: band.optional(),
+      crcl: band.optional(),
+      hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
+    })
+    .optional(),
+  /** A single dose: at most max, at least min if given. per_kg: true for mg/kg. */
+  dose: z.strictObject({
+    min: z.number().positive().optional(),
+    max: z.number().positive(),
+    unit: z.enum(UNITS),
+    per_kg: z.boolean().optional(),
+  }),
+  /** The most in 24 hours. */
+  daily_max: z.strictObject({ amount: z.number().positive(), unit: z.enum(UNITS), per_kg: z.boolean().optional() }).optional(),
+  times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
+  days: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().optional() }).optional(),
+  routes: z.array(z.enum(ROUTES)).min(1),
+});
+
+/** Where a regimen's numbers come from: a page, and the place on it (a section, a recommendation, a PDF page). */
+const doseSourceSchema = z.strictObject({
+  title: z.string().min(1),
+  url: z.url(),
+  /** Exactly where: "section 4.2", "rec 1.3.12", "p. 104". */
+  where: z.string().min(1),
+  /** When someone last checked these numbers against it; null until then. */
+  checked: isoDate.nullable(),
+});
+
+/**
+ * A learner-formulary medicine: content/formulary/medicines/<name>.yaml. Selected indications, not a monograph: the
+ * ones our cases use, and their neighbours. Written in our own words, every number sourced, reviewed like a case.
+ */
+export const learnerMedicineSchema = z.strictObject({
+  /** The dm+d VTM code ("dmd:777309005"), as in the prescribing scope builder; local:<id> where dm+d has none. */
+  id: z.string().regex(/^(dmd:\d+|local:[a-z0-9-]+)$/, 'use dmd:<VTM code>, e.g. dmd:777067000 for paracetamol'),
+  name: z.string().min(1),
+  status: z.enum(['draft', 'review', 'published']),
+  reviewer: z.string().min(1).nullable(),
+  reviewed_on: isoDate.nullable(),
+  /** The products learners can choose, named as in dm+d. */
+  products: z.array(z.string().min(1)).min(1),
+  /** One per indication, each with its dose rules. */
+  regimens: z
+    .array(
+      z.strictObject({
+        id,
+        /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
+        indication: z.string().min(1),
+        sources: z.array(doseSourceSchema).min(1, 'every regimen needs a source for its numbers'),
+        rules: z.array(doseRuleSchema).min(1),
+      }),
+    )
+    .min(1),
+  /**
+   * The ready-made prescriptions a learner picks from once they choose the medicine, as an e-prescribing system offers
+   * them (Cerner calls them order sentences). Each names the regimen it was written for, so picking another
+   * indication's is the realistic slip it is. Written as "40 mg oral once a day for 5 days" or "500 mg oral every 6
+   * hours when required".
+   */
+  ready_made: z
+    .array(z.strictObject({ for: id, order: z.string().min(1) }))
+    .min(2, 'offer at least two ready-made prescriptions'),
+});
+export type LearnerMedicineYaml = z.infer<typeof learnerMedicineSchema>;
+
+/**
+ * An order pad: a prescription pad whose orders come from the learner formulary, judged against the case's patient.
+ * In a case's prescriptions/ folder, like any pad, and shown the same way (`# prescribe: <file name>`).
+ */
+export const orderPadSchema = z.strictObject({
+  title: z.string().min(1),
+  order: z.strictObject({
+    /** A learner-formulary medicine: content/formulary/medicines/<this>.yaml. */
+    medicine: id,
+    /** The regimen (indication) this case is about. Its rules, for this patient, decide what is right. */
+    indication: id,
+  }),
+  /** In order: the first whose when: (one verdict, or a list) fits the order wins. The last has no when:. */
+  outcomes: z
+    .array(
+      z.strictObject({
+        rx: id,
+        when: z.preprocess((v) => (Array.isArray(v) || v === undefined ? v : [v]), z.array(z.enum(VERDICTS)).min(1).optional()),
+      }),
+    )
+    .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),
+});
+export type OrderPadYaml = z.infer<typeof orderPadSchema>;

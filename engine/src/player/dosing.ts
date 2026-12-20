@@ -1,0 +1,238 @@
+/**
+ * Orders and dose checking: how an e-prescribing system judges an order, in miniature. A learner-formulary medicine
+ * (content/formulary/medicines/) has regimens, one per indication, each a list of dose rules: the first whose `when:`
+ * fits the patient (their weight, kidneys, liver, age) is the one that applies, as a dose-range check picks its row.
+ * An order (a ready-made prescription, or what the learner wrote) is then judged against it.
+ *
+ * The shape follows HL7 FHIR's Dosage (a dose, a route, how often, when required, how long), which NHS dose syntax is
+ * built on, simplified for learners. No doses live here: they are content, reviewed like any other clinical text.
+ * Pure, so it is tested directly (tests/engine/dosing.test.ts).
+ */
+
+export const UNITS = ['mg', 'g', 'microgram'] as const;
+export type Unit = (typeof UNITS)[number];
+const IN_MG: Record<Unit, number> = { mg: 1, g: 1000, microgram: 0.001 };
+
+export const ROUTES = ['oral', 'IV', 'IM', 'SC', 'inhaled', 'rectal', 'topical'] as const;
+export type Route = (typeof ROUTES)[number];
+
+export const HEPATIC = ['none', 'mild', 'moderate', 'severe'] as const;
+export type Hepatic = (typeof HEPATIC)[number];
+
+/** What the dose rules can ask about the patient: from case.yaml's patient:. */
+export interface PatientFactors {
+  age?: number | undefined;
+  weight_kg?: number | undefined;
+  /** Creatinine clearance, mL/min. */
+  crcl?: number | undefined;
+  hepatic?: Hepatic | undefined;
+}
+
+/** A band: at least one bound. `under` is strictly below; `at_least` includes the value. */
+export interface Band {
+  under?: number | undefined;
+  at_least?: number | undefined;
+}
+
+export interface Condition {
+  age?: Band | undefined;
+  weight_kg?: Band | undefined;
+  crcl?: Band | undefined;
+  hepatic?: Hepatic[] | undefined;
+}
+
+export interface Quantity {
+  amount: number;
+  unit: Unit;
+  /** Per kg of body weight. */
+  per_kg?: boolean | undefined;
+}
+
+/** One row of a dose-range check. */
+export interface DoseRule {
+  when?: Condition | undefined;
+  /** A single dose: at most `max`, and at least `min` if given (both in `unit`, per kg if `per_kg`). */
+  dose: { min?: number | undefined; max: number; unit: Unit; per_kg?: boolean | undefined };
+  /** The most in 24 hours. */
+  daily_max?: Quantity | undefined;
+  times_a_day?: { min?: number | undefined; max: number } | undefined;
+  days?: { min?: number | undefined; max?: number | undefined } | undefined;
+  routes: Route[];
+}
+
+export interface Regimen {
+  id: string;
+  /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
+  indication: string;
+  rules: DoseRule[];
+}
+
+/** A concrete order: a ready-made prescription, or what the learner wrote. */
+export interface Order {
+  dose: { amount: number; unit: Unit };
+  route: Route;
+  times_a_day: number;
+  /** "When required": the most it may be given. */
+  prn: boolean;
+  days?: number | undefined;
+}
+
+export type Verdict = 'right' | 'over' | 'other-indication' | 'wrong-route' | 'under' | 'too-short' | 'too-long';
+export const VERDICTS: Verdict[] = ['right', 'over', 'other-indication', 'wrong-route', 'under', 'too-short', 'too-long'];
+
+/** The factors a condition asks about that the patient doesn't give: the rule can't be chosen without them. */
+export function unknownFactors(when: Condition | undefined, p: PatientFactors): (keyof Condition)[] {
+  return (Object.keys(when ?? {}) as (keyof Condition)[]).filter((k) => p[k] === undefined);
+}
+
+const inBand = (v: number, b: Band) => (b.under === undefined || v < b.under) && (b.at_least === undefined || v >= b.at_least);
+
+export function fits(when: Condition | undefined, p: PatientFactors): boolean {
+  if (!when) return true;
+  if (when.age && (p.age === undefined || !inBand(p.age, when.age))) return false;
+  if (when.weight_kg && (p.weight_kg === undefined || !inBand(p.weight_kg, when.weight_kg))) return false;
+  if (when.crcl && (p.crcl === undefined || !inBand(p.crcl, when.crcl))) return false;
+  if (when.hepatic && !when.hepatic.includes(p.hepatic ?? 'none')) return false;
+  return true;
+}
+
+/** The rule that applies to this patient: the first that fits. The check makes the last one fit everyone. */
+export const ruleFor = (r: Regimen, p: PatientFactors): DoseRule | undefined => r.rules.find((rule) => fits(rule.when, p));
+
+/** In mg, for this patient (a per-kg amount at their weight). */
+function mg(q: { amount: number; unit: Unit; per_kg?: boolean | undefined }, p: PatientFactors): number {
+  return q.amount * IN_MG[q.unit] * (q.per_kg ? (p.weight_kg ?? NaN) : 1);
+}
+
+/** A mass, written as a prescriber would: "690 mg", "2.76 g", "500 micrograms". */
+export function mass(inMg: number): string {
+  const round = (n: number) => String(Math.round(n * 100) / 100);
+  if (inMg >= 1000) return `${round(inMg / 1000)} g`;
+  if (inMg < 1) return `${round(inMg * 1000)} micrograms`;
+  return `${round(inMg)} mg`;
+}
+
+const FREQUENCIES: [number, string][] = [
+  [1, 'once a day'],
+  [2, 'twice a day'],
+  [3, 'three times a day'],
+  [4, 'four times a day'],
+];
+const timesText = (n: number) => FREQUENCIES.find(([t]) => t === n)?.[1] ?? `${n} times a day`;
+const unitText = (amount: number, unit: Unit) => (unit === 'microgram' && amount !== 1 ? 'micrograms' : unit);
+
+/** An order in words, the way it is written on a chart: "40 mg oral once a day for 5 days". */
+export function orderText(o: Order): string {
+  const every = 24 / o.times_a_day;
+  const how = o.times_a_day > 4 && Number.isInteger(every) ? `every ${every} hours` : timesText(o.times_a_day);
+  return [
+    `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`,
+    o.route,
+    how,
+    o.prn ? 'when required' : '',
+    o.days ? `for ${o.days} ${o.days === 1 ? 'day' : 'days'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+const ORDER =
+  /^(?<amount>\d+(?:\.\d+)?) ?(?<unit>mg|g|micrograms?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?$/;
+const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
+
+/** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
+export function parseOrder(text: string): Order | string {
+  const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
+  if (!m?.groups) {
+    return 'write it as: <amount> <mg|g|micrograms> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
+  }
+  const g = m.groups;
+  const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
+  if (!route) return `"${g.route}" is not a route: use one of ${ROUTES.join(', ')}`;
+  const hours = g.hours ? Number(g.hours) : undefined;
+  if (hours !== undefined && (hours <= 0 || 24 % hours !== 0)) return `every ${hours} hours doesn't divide a day evenly`;
+  return {
+    dose: { amount: Number(g.amount), unit: g.unit!.startsWith('microgram') ? 'microgram' : (g.unit as Unit) },
+    route,
+    times_a_day: hours ? 24 / hours : TIMES[g.times!]!,
+    prn: Boolean(g.prn),
+    days: g.days ? Number(g.days) : undefined,
+  };
+}
+
+export interface Judgement {
+  verdict: Verdict;
+  /** Why, in a sentence, with the patient's own numbers: for authors in pnpm play, and for the debrief. */
+  why: string;
+}
+
+/** The patient factors a rule turned on, in words: "under 50 kg". */
+function whenText(when: Condition | undefined, p: PatientFactors): string {
+  if (!when) return '';
+  const parts: string[] = [];
+  const band = (b: Band, unit: string) =>
+    [b.at_least !== undefined ? `at least ${b.at_least}${unit}` : '', b.under !== undefined ? `under ${b.under}${unit}` : '']
+      .filter(Boolean)
+      .join(' and ');
+  if (when.weight_kg) parts.push(`${p.weight_kg} kg, ${band(when.weight_kg, ' kg')}`);
+  if (when.crcl) parts.push(`creatinine clearance ${p.crcl} mL/min, ${band(when.crcl, '')}`);
+  if (when.age) parts.push(`aged ${p.age}, ${band(when.age, '')}`);
+  if (when.hepatic) parts.push(`${p.hepatic ?? 'no'} liver impairment`);
+  return parts.join(', ');
+}
+
+/**
+ * Judges an order for this patient. `regimen` is the indication the case is about; `meant` is the regimen the order
+ * was written for (a ready-made prescription's), if known. Harm first: too much is said before anything else.
+ */
+export function judge(regimen: Regimen, order: Order, p: PatientFactors, meant?: string): Judgement {
+  const rule = ruleFor(regimen, p);
+  if (!rule) return { verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` };
+  const who = whenText(rule.when, p);
+  const forThem = who ? ` for this patient (${who})` : '';
+  const dose = mg(order.dose, p);
+  const max = mg({ amount: rule.dose.max, unit: rule.dose.unit, per_kg: rule.dose.per_kg }, p);
+  const perKg = (n: number) => (rule.dose.per_kg ? ` (${n} ${rule.dose.unit}/kg)` : '');
+  if (dose > max) {
+    return {
+      verdict: 'over',
+      why: `${mass(dose)} a dose is more than the ${mass(max)}${perKg(rule.dose.max)} allowed${forThem}`,
+    };
+  }
+  const times = order.times_a_day;
+  if (rule.times_a_day && times > rule.times_a_day.max) {
+    return { verdict: 'over', why: `${timesText(times)} is more often than ${timesText(rule.times_a_day.max)}${forThem}` };
+  }
+  if (rule.daily_max) {
+    const daily = dose * times;
+    const most = mg(rule.daily_max, p);
+    if (daily > most) {
+      const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${rule.daily_max.unit}/kg)` : '';
+      return { verdict: 'over', why: `${mass(daily)} in 24 hours is more than the ${mass(most)}${kg} allowed${forThem}` };
+    }
+  }
+  if (meant && meant !== regimen.id) {
+    return { verdict: 'other-indication', why: `an order for another indication, not ${regimen.indication.toLowerCase()}` };
+  }
+  if (!rule.routes.includes(order.route)) {
+    return { verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` };
+  }
+  const min = rule.dose.min === undefined ? undefined : mg({ ...rule.dose, amount: rule.dose.min }, p);
+  if (min !== undefined && dose < min) {
+    return {
+      verdict: 'under',
+      why: `${mass(dose)} a dose is less than the ${mass(min)}${perKg(rule.dose.min!)} needed${forThem}`,
+    };
+  }
+  if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
+    return { verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` };
+  }
+  const days = rule.days;
+  if (days?.min !== undefined && (order.days === undefined || order.days < days.min)) {
+    return { verdict: 'too-short', why: `${order.days ?? 'no'} days is shorter than the ${days.min} days needed` };
+  }
+  if (days?.max !== undefined && order.days !== undefined && order.days > days.max) {
+    return { verdict: 'too-long', why: `${order.days} days is longer than the ${days.max} days at most` };
+  }
+  return { verdict: 'right', why: `within the dose${forThem}` };
+}

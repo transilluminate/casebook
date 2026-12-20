@@ -103,6 +103,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
         <p class="rx__patient">
           {patient && <strong>{patient.name}</strong>}
           {patient?.age !== undefined && <span>{patient.age} years</span>}
+          {patient?.weight_kg !== undefined && <span>{patient.weight_kg} kg</span>}
           {/* As on NHS e-prescribing systems: the BNF a click away. Its home page, not a deep link, so it never breaks. */}
           <a class="ref-chip rx__bnf" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
             <BookOpen size={14} aria-hidden="true" />
@@ -138,7 +139,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
               class={waiting ? 'rx__field rx__field--waiting' : 'rx__field'}
               disabled={!live || held !== null || waiting}
             >
-              <legend>{RX_LABEL[f.key]}</legend>
+              <legend>{f.label ?? RX_LABEL[f.key]}</legend>
               <div class="rx__options">
                 {options.length === 0 ? (
                   <span class="rx__waiting">Choose a medicine first</span>

@@ -154,6 +154,8 @@ export interface Prescription {
     key: RxField;
     /** The same for every medicine, or per medicine. */
     options: string[] | Record<string, string[]>;
+    /** Its heading, if not the usual one: an order pad's ready-made prescriptions are headed "Dose and directions". */
+    label?: string;
   }[];
   /** First match wins; the last has no conditions, so every prescription leads somewhere. */
   outcomes: { rx: string; when: Partial<Record<RxField, string[]>> }[];
@@ -164,6 +166,8 @@ export interface Prescription {
    * effervescent tablets for tablets: each maps to the one listed, whose outcomes it shares.
    */
   equivalents: Record<string, string>;
+  /** An order pad's ready-made prescriptions (from the learner formulary), each judged for the case's patient: for authors and debriefs. */
+  orders?: { text: string; verdict: string; why: string }[];
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */
@@ -330,6 +334,10 @@ export interface Patient {
   nhs?: string | undefined;
   /** An empty list means none known; absent means not recorded. */
   allergies?: string[] | undefined;
+  /** As on the drug chart, for weight-based doses. */
+  weight_kg?: number | undefined;
+  crcl?: number | undefined;
+  hepatic?: 'none' | 'mild' | 'moderate' | 'severe' | undefined;
 }
 
 /** H high, L low, A abnormal (a text result that isn't the expected one). */

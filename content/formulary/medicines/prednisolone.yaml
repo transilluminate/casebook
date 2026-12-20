@@ -1,0 +1,40 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Order pads (a case's prescriptions/*.yaml with order:) draw on it. Rules live in scripts/lib/schemas.ts.
+id: dmd:777309005          # its dm+d VTM code, as in the prescribing scope builder
+name: Prednisolone
+status: draft
+reviewer: null
+reviewed_on: null
+products:                  # named as in dm+d
+  - Prednisolone 5mg tablets
+  - Prednisolone 5mg soluble tablets sugar free
+regimens:
+  - id: asthma-attack
+    indication: Acute asthma attack in an adult
+    sources:
+      - title: BTS/SIGN British guideline on the management of asthma (SIGN 158)
+        url: https://www.sign.ac.uk/our-guidelines/british-guideline-on-the-management-of-asthma/
+        where: acute asthma in adults, steroid therapy (section and page to confirm)
+        checked: null
+    rules:                 # the first whose when: fits the patient applies; the last has no when:
+      - dose: { min: 40, max: 50, unit: mg }
+        times_a_day: { max: 1 }
+        days: { min: 5 }
+        routes: [oral]
+  - id: copd-exacerbation
+    indication: Exacerbation of COPD in an adult
+    sources:
+      - title: NICE NG115, Chronic obstructive pulmonary disease in over 16s
+        url: https://www.nice.org.uk/guidance/ng115
+        where: managing exacerbations, oral corticosteroids (recommendation number to confirm)
+        checked: null
+    rules:
+      - dose: { min: 30, max: 30, unit: mg }
+        times_a_day: { max: 1 }
+        days: { min: 5, max: 5 }
+        routes: [oral]
+ready_made:                # as an e-prescribing system offers them once the medicine is chosen; each names its regimen
+  - { for: asthma-attack, order: 40 mg oral once a day for 5 days }
+  - { for: copd-exacerbation, order: 30 mg oral once a day for 5 days }
+  - { for: asthma-attack, order: 50 mg oral once a day for 5 days }

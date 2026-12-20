@@ -1,0 +1,31 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:777067000
+name: Paracetamol
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Paracetamol 500mg tablets
+regimens:
+  - id: pain
+    indication: Mild to moderate pain, or fever, in an adult
+    sources:
+      - title: BNF, Paracetamol
+        url: https://bnf.nice.org.uk/drugs/paracetamol/
+        where: indications and dose, pain and pyrexia, by mouth, adult (including body weight up to 50 kg)
+        checked: null
+    rules:
+      # A rule for liver impairment would go first, e.g. when: { hepatic: [severe] }, once a source gives its numbers.
+      - when: { weight_kg: { under: 50 } }
+        dose: { max: 15, unit: mg, per_kg: true }
+        daily_max: { amount: 60, unit: mg, per_kg: true }
+        times_a_day: { max: 4 }
+        routes: [oral]
+      - dose: { min: 500, max: 1000, unit: mg }
+        daily_max: { amount: 4, unit: g }
+        times_a_day: { max: 4 }
+        routes: [oral]
+ready_made:
+  - { for: pain, order: 1 g oral four times a day when required }
+  - { for: pain, order: 500 mg oral four times a day when required }

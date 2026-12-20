@@ -423,8 +423,10 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
       : Object.entries(f.options)
           .map(([drug, opts]) => `for ${drug}: ${opts.join(' | ')}`)
           .join('; ');
-    out.push(`    ${RX_LABEL[f.key]}: ${options}`);
+    out.push(`    ${f.label ?? RX_LABEL[f.key]}: ${options}`);
   }
+  // An order pad's ready-made prescriptions, as the engine judges them for this patient: for authors, never shown to learners.
+  for (const o of pad.orders ?? []) out.push(`      (author) ${o.text}: ${o.verdict}, ${o.why}`);
   return out;
 }
 
@@ -495,7 +497,9 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
     // Searching, the pad's own medicine would give the answer away.
     if (s.names && file.prescriptions[pad].searchable) parts[0] = '<a medicine find: turned up>';
     const example = parts.join('/');
-    out.push(`Write the prescription: rx:${fields.map((f) => RX_LABEL[f.key].toLowerCase()).join('/')}, e.g. rx:${example}`);
+    out.push(
+      `Write the prescription: rx:${fields.map((f) => (f.label ?? RX_LABEL[f.key]).toLowerCase()).join('/')}, e.g. rx:${example}`,
+    );
   }
   if (game.pickShown && !now.picked) out.push('Tick what you would choose: pick:1,3 (option numbers), then the story goes on.');
   const quizId = game.quizShown;

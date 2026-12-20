@@ -29,4 +29,21 @@ warns when two listed are equivalent.
 dm+d is © NHS Business Services Authority, released through NHS TRUD.
 Contains public sector information licensed under the
 [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-This folder is not covered by the CC BY licence in `content/LICENSE.md`.
+`dmd.tsv` and `scope.yaml`'s BNF codes are not covered by the CC BY licence in `content/LICENSE.md`; the learner formulary
+(`medicines/`) is our own content, and is.
+
+## The learner formulary (proof of concept)
+
+`medicines/*.yaml`: a few medicines, each with selected indications, not a monograph: the ones our cases use, and
+their neighbours. Each file is keyed by its dm+d VTM code (`dmd:777067000`, as in the prescribing scope builder) and
+holds, per indication (regimen), dose rules: the first whose `when:` fits the patient (weight, creatinine clearance,
+liver, age) applies, as a dose-range check picks its row. Then its ready-made prescriptions (what Cerner calls order
+sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
+
+An order pad (a case's `prescriptions/*.yaml` with `order: { medicine, indication }`) offers the products and the
+ready-made prescriptions, and judges each for the case's patient: right, over, other-indication, wrong-route, under, too-short or
+too-long. Its outcomes are by verdict, so no dose is typed into a case. `pnpm play` shows authors each verdict and why.
+
+Doses are clinical text: our own words, every regimen sourced to a place (`where:`), `checked:` once someone has
+checked the numbers there, and reviewed like a case. Never copied from the BNF or an SmPC. Until a review, every file
+here is `status: draft`.
