@@ -81,3 +81,27 @@ test('a dose in ml is worked out from the liquid’s strength', async ({ page })
     '1.25 g a dose is more than the 660 mg (15 mg/kg) allowed for this patient (44 kg, under 51 kg).',
   );
 });
+
+test('says what the dose and how long take, and what it can’t read, without moving anything', async ({ page }) => {
+  await open(page, 'analgesia-order');
+  await choose(page, 'co 8', /Co-codamol 8mg\/500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('1 to 2 tablets oral four times a day when required');
+  const format = page.locator('.rx__format');
+  const sign = page.getByRole('button', { name: 'Sign the prescription' });
+  const before = (await sign.boundingBox())?.y;
+  await expect(format).toHaveText('Dose: a number, or a range such as 1-2. How long: days, or leave it empty.');
+  const dose = page.getByLabel('Dose', { exact: true });
+  await dose.fill('1 to 2x');
+  await expect(dose).toHaveAttribute('aria-invalid', 'true');
+  await expect(format).toHaveText('Can’t read “1 to 2x” as a dose: write a number, or a range such as 1-2.');
+  expect((await sign.boundingBox())?.y).toBe(before);
+  await dose.fill('1 - 2');
+  await page.getByLabel('How long').fill('1 week');
+  await expect(format).toHaveText('Can’t read “1 week”: how long is a number of days, such as 5.');
+  await page.getByLabel('How long').fill('7');
+  await sign.click();
+  await page.getByRole('button', { name: 'Issue it' }).click();
+  await expect(
+    page.getByText('Prescribed Co-codamol 8mg/500mg tablets 1 to 2 tablets oral four times a day when required for 7 days'),
+  ).toBeVisible();
+});

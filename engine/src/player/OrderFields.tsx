@@ -49,21 +49,31 @@ function partsOf(text: string | undefined): Parts {
   };
 }
 
-/** The order the parts make, in words; undefined until dose, route and how often are all there. */
+/**
+ * The dose as typed: one amount, or a range ("1-2", "1 - 2", "1 to 2", "1–2"). Null if it can't be read: nothing typed
+ * is ever dropped quietly, since "1 to 2" read as 12 would be a different dose.
+ */
+export function amountOf(typed: string): { amount: number; up_to?: number } | null {
+  const m = /^(\d+(?:\.\d+)?)(?:\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?))?$/i.exec(typed.trim());
+  if (!m) return null;
+  const amount = Number(m[1]);
+  const upTo = m[2] === undefined ? undefined : Number(m[2]);
+  if (!(amount > 0) || (upTo !== undefined && upTo <= amount)) return null;
+  return upTo === undefined ? { amount } : { amount, up_to: upTo };
+}
+/** How long, as typed: whole days ("5", or "5 days"). Null if it can't be read; undefined if left empty. */
+export function daysOf(typed: string): number | null | undefined {
+  if (typed.trim() === '') return undefined;
+  const m = /^(\d+)(?:\s*days?)?$/i.exec(typed.trim());
+  return m && Number(m[1]) > 0 ? Number(m[1]) : null;
+}
+
+/** The order the parts make, in words; undefined until dose, route and how often are there, and all can be read. */
 function textOf(p: Parts): string | undefined {
-  // One amount, or a range written "1-2".
-  const m = /^(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?$/.exec(p.amount);
-  const amount = Number(m?.[1]);
-  const upTo = m?.[2] === undefined ? undefined : Number(m[2]);
-  if (!(amount > 0) || (upTo !== undefined && upTo <= amount) || !p.route || !p.times) return undefined;
-  const days = Number(p.days);
-  const order: Order = {
-    dose: { amount, up_to: upTo, unit: p.unit },
-    route: p.route,
-    times_a_day: p.times,
-    prn: p.prn,
-    days: Number.isInteger(days) && days > 0 ? days : undefined,
-  };
+  const dose = amountOf(p.amount);
+  const days = daysOf(p.days);
+  if (!dose || days === null || !p.route || !p.times) return undefined;
+  const order: Order = { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days };
   return orderText(order);
 }
 
@@ -102,6 +112,10 @@ export function OrderFields({
     onChange(textOf(p));
   };
   const ready = readyMadeFor(pad, drug);
+  // What can't be read is said, in a line kept for it under the parts; otherwise that line says what each takes.
+  const badDose = parts.amount.trim() !== '' && amountOf(parts.amount) === null;
+  const badDays = daysOf(parts.days) === null;
+  const hint = `${id}-hint`;
   const chosenReady = ready.some((r) => r.text === value) ? value : '';
   return (
     <fieldset class={waiting ? 'rx__field rx__order rx__field--waiting' : 'rx__field rx__order'} disabled={disabled || waiting}>
@@ -143,9 +157,10 @@ export function OrderFields({
               class="rx__input rx__number"
               type="text"
               autocomplete="off"
-              title="A number, or a range such as 1-2"
+              aria-invalid={badDose}
+              aria-describedby={hint}
               value={parts.amount}
-              onInput={(e) => set({ amount: e.currentTarget.value.replace(/[^\d.-]/g, '') })}
+              onInput={(e) => set({ amount: e.currentTarget.value })}
             />
             <Select aria-label="Dose unit" value={parts.unit} onChange={(e) => set({ unit: e.currentTarget.value as Unit })}>
               {UNITS.map((u) => (
@@ -204,15 +219,23 @@ export function OrderFields({
               id={`${id}-days`}
               class="rx__input rx__number"
               type="text"
-              inputmode="numeric"
               autocomplete="off"
               value={parts.days}
-              onInput={(e) => set({ days: e.currentTarget.value.replace(/\D/g, '') })}
+              aria-invalid={badDays}
+              aria-describedby={hint}
+              onInput={(e) => set({ days: e.currentTarget.value })}
             />
             <span class="rx__unit">days</span>
           </span>
         </div>
       </div>
+      <p id={hint} class={badDose || badDays ? 'rx__format rx__format--bad' : 'rx__format'} aria-live="polite">
+        {badDose
+          ? `Can’t read “${parts.amount.trim()}” as a dose: write a number, or a range such as 1-2.`
+          : badDays
+            ? `Can’t read “${parts.days.trim()}”: how long is a number of days, such as 5.`
+            : 'Dose: a number, or a range such as 1-2. How long: days, or leave it empty.'}
+      </p>
     </fieldset>
   );
 }

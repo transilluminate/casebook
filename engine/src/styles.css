@@ -1476,7 +1476,7 @@ button.predict__option:hover {
   pointer-events: none;
 }
 .rx__pair .rx__number {
-  flex: 0 0 3.75rem;
+  flex: 0 0 4.5rem;
   min-width: 0;
   padding-inline: var(--space-2);
 }
@@ -1632,6 +1632,27 @@ button.predict__option:hover {
   to {
     stroke-dashoffset: 0;
   }
+}
+/* What the parts take, or what can't be read: a line kept for it, two lines on a phone, so the pad never moves. */
+.rx__format {
+  min-height: 2lh;
+  padding-top: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+@media (min-width: 40rem) {
+  .rx__format {
+    min-height: 1lh;
+  }
+}
+.rx__format--bad {
+  color: var(--caution);
+  font-weight: 700;
+}
+.rx__input[aria-invalid='true'] {
+  /* Thicker without growing: an inset ring, not a wider border. */
+  border-color: var(--caution);
+  box-shadow: inset 0 0 0 1px var(--caution);
 }
 /* After an order pad: everything wrong with the order as written. Quiet, below the outcome's story. */
 .order-note {

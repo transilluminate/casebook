@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { judgeWritten, missing, outcomeOf } from '../../engine/src/player/prescription.ts';
+import { amountOf, daysOf } from '../../engine/src/player/OrderFields.tsx';
 import {
   findings,
   judge,
@@ -257,5 +258,20 @@ describe('a dose as a range: "1 to 2 tablets"', () => {
     expect(judge(tablets, order('0.5 to 2 tablets oral four times a day'), {}).why).toBe(
       '0.5 tablets a dose is less than the 1 tablet needed',
     );
+  });
+});
+
+describe('what the dose and how-long fields accept', () => {
+  it('reads a dose or a range however the dash is typed, and never drops what it can’t read', () => {
+    for (const typed of ['1-2', '1 - 2', '1 to 2', '1–2', ' 1 TO 2 ']) expect(amountOf(typed)).toEqual({ amount: 1, up_to: 2 });
+    expect(amountOf('0.5')).toEqual({ amount: 0.5 });
+    // "1 to 2x" is not quietly read as 12, or as 1 to 2.
+    for (const typed of ['1 to 2x', '12x', '2-1', '0', '-2', '1--2', 'two']) expect(amountOf(typed)).toBeNull();
+  });
+  it('reads how long as whole days, or nothing', () => {
+    expect(daysOf('')).toBeUndefined();
+    expect(daysOf('5')).toBe(5);
+    expect(daysOf('7 days')).toBe(7);
+    for (const typed of ['1 week', '2.5', '0']) expect(daysOf(typed)).toBeNull();
   });
 });
