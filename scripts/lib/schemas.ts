@@ -705,6 +705,11 @@ export const visualSchema = z.discriminatedUnion('kind', [
         offer: z.array(id).optional(),
       }),
     ),
+    /**
+     * Captions for a mix the learner makes by taking weights off or putting them back, when the beam alone would
+     * mislead, e.g. aspirin without the apixaban. Shown in place of the step's caption when exactly these weights are on.
+     */
+    when: z.array(z.strictObject({ on: z.array(id), caption: z.string().min(1) })).default([]),
   }),
   z.strictObject({
     /** A curve: one thing against another, a dot on it the learner can slide, and what a step shifts. */

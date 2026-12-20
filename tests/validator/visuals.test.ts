@@ -444,6 +444,21 @@ describe('resolveVisual: balances', () => {
     expect(label('One two three four five six seven')).toThrow(/two lines at most/);
   });
 
+  it('keeps a caption for a mix the learner makes, its weights in listed order; says when one is not a weight or is there twice', () => {
+    const { visual, problems } = balanceYaml(
+      { s: { caption: 'One', add: ['af', 'doac', 'nsaid'] } },
+      {
+        when: [
+          { on: ['nsaid', 'af'], caption: 'Ibuprofen alone' },
+          { on: ['af', 'nsaid'], caption: 'Again' },
+          { on: ['aspirin'], caption: 'Not here' },
+        ],
+      },
+    );
+    expect(visual.kind === 'balance' && visual.when[0]).toEqual({ on: ['af', 'nsaid'], caption: 'Ibuprofen alone' });
+    expect(problems.map((p) => p.message)).toEqual(['when: [af, nsaid] has two captions', 'when: "aspirin" is not a weight']);
+  });
+
   it('says when a side has more weights than fit', () => {
     const weights = Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map((k) => [k, { label: k, side: 'left' }]));
     const { problems } = balanceYaml({ s: { caption: 'One' } }, { weights });

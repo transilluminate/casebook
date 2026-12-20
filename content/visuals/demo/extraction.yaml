@@ -16,3 +16,7 @@ steps:
   fixed:
     caption: 'Hot water again: nothing pulls the cup either way.'
     remove: [cool]
+when:
+  # Fixing the water and keeping both changes overshoots: what a mix the learner makes can say, when the beam alone wouldn't.
+  - on: [finer, longer]
+    caption: Hot water, a finer grind and a longer brew. Now too much comes out, and the cup is bitter. Fix the water, and the other two can go back to how they were.

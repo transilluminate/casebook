@@ -710,6 +710,15 @@ span.player__brand {
   font-size: var(--step-0);
   line-height: var(--leading);
 }
+.visual__caption--stack {
+  display: grid;
+}
+.visual__caption--stack > span {
+  grid-area: 1 / 1;
+}
+.visual__unseen {
+  visibility: hidden;
+}
 .visual__controls,
 .visual__status {
   display: flex;

@@ -26,6 +26,11 @@ export function weigh(b: Balance, on: string[]): Weighed {
   return { left, right, tip: diff > 0 ? 0 : diff < 0 ? 2 : 1, angle };
 }
 
+/** The caption for a mix the learner made, if the visual has one for exactly these weights. */
+export function mixCaption(b: Balance, on: string[]): string | undefined {
+  return b.when.find((w) => w.on.length === on.length && w.on.every((x) => on.includes(x)))?.caption;
+}
+
 /** In words, for the text view: what is on each side, and which way it tips. */
 export function balanceSentence(b: Balance, on: string[]): string {
   const { tip } = weigh(b, on);

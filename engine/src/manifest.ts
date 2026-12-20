@@ -416,6 +416,8 @@ export type Visual =
       tips: [string, string, string];
       weights: { id: string; label: string; side: 'left' | 'right'; weight: number }[];
       steps: BalanceStep[];
+      /** A caption for a mix the learner makes, in place of the step's when exactly these weights are on. */
+      when: { on: string[]; caption: string }[];
     }
   | {
       kind: 'pathway';

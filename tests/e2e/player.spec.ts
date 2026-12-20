@@ -1377,4 +1377,15 @@ test('a balance tips to the heavier side, and the learner can put weights on and
   expect((await figure.boundingBox())!.height).toBe(height); // the drawing has room for every weight from the start
   await figure.getByRole('button', { name: 'Reset' }).click();
   await expect(figure.locator('.visual__status')).toContainText('Sour');
+
+  // A mix with a caption of its own (when: in the visual): it takes the step's place, and nothing moves.
+  const caption = figure.locator('.visual__caption > span:not(.visual__unseen)');
+  await expect(caption).toContainText('only gets to 88 °C');
+  for (const name of ['Water at 88 °C: on', 'Finer grind: off', 'Longer brew: off'])
+    await figure.getByRole('button', { name }).click();
+  await expect(caption).toContainText('Now too much comes out, and the cup is bitter.');
+  await expect(caption).toHaveCount(1);
+  expect((await figure.boundingBox())!.height).toBe(height);
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await expect(caption).toContainText('only gets to 88 °C');
 });

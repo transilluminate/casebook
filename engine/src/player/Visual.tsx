@@ -13,7 +13,7 @@ import { RotateCcw } from 'lucide-preact';
 import { Fragment } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import type { BalanceStep, CountsStep, CurveShape, CurveStep, LoopStep, PathwayStep, TankStep, Visual } from '../manifest.ts';
-import { balanceSentence, weigh } from './balance.ts';
+import { balanceSentence, mixCaption, weigh } from './balance.ts';
 import { weightLines, wrap as wrapAt } from './wrap.ts';
 import { describe, figures } from './counts.ts';
 import { inSentence, travel, verdict } from './loop.ts';
@@ -718,6 +718,8 @@ function BalanceView({ balance, step }: { balance: Balance; step: BalanceStep })
   const [on, setOn] = useState(step.on);
   const { tip, angle } = weigh(balance, on);
   const changed = on.length !== step.on.length || on.some((w) => !step.on.includes(w));
+  // A mix the learner made can have a caption of its own, where the beam alone would mislead.
+  const caption = (changed && mixCaption(balance, on)) || step.caption;
   const side = (s: 'left' | 'right') => balance.weights.filter((w) => w.side === s);
   // Room for every weight a side could hold, so the drawing never changes size as weights go on and off.
   const stackRoom = Math.max(
@@ -816,12 +818,18 @@ function BalanceView({ balance, step }: { balance: Balance; step: BalanceStep })
           {balance.right}
         </text>
       </svg>
-      <figcaption class="visual__caption">
-        <Rich text={step.caption} />
+      {/* Every caption this step could show, stacked in one place, so swapping them never moves the figure. */}
+      <figcaption class="visual__caption visual__caption--stack">
+        {[step.caption, ...balance.when.map((w) => w.caption)].map((c, i) => (
+          <span key={i} class={c === caption ? undefined : 'visual__unseen'} aria-hidden={c === caption ? undefined : 'true'}>
+            <Rich text={c} />
+          </span>
+        ))}
       </figcaption>
       <div class="visual__status">
         <p aria-live="polite">
           <span class={`visual__band visual__band--${tip === 1 ? 1 : 2}`}>{balance.tips[tip]}</span>
+          {caption !== step.caption && <span class="visually-hidden"> {caption}</span>}
           <span class="visually-hidden"> {balanceSentence(balance, on)}</span>
         </p>
         {/* Always laid out, only shown once something has moved, so the figure never changes size. */}

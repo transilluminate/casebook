@@ -1,7 +1,7 @@
 /** The arithmetic behind balance visuals (engine/src/player/balance.ts). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { MAX_TILT, balanceSentence, weigh } from '../../engine/src/player/balance.ts';
+import { MAX_TILT, balanceSentence, mixCaption, weigh } from '../../engine/src/player/balance.ts';
 
 const b: Extract<Visual, { kind: 'balance' }> = {
   kind: 'balance',
@@ -16,7 +16,16 @@ const b: Extract<Visual, { kind: 'balance' }> = {
     { id: 'nsaid', label: 'Ibuprofen', side: 'right', weight: 2 },
   ],
   steps: [],
+  when: [{ on: ['af', 'nsaid'], caption: 'Ibuprofen without the apixaban' }],
 };
+
+describe('mixCaption', () => {
+  it('gives the caption for exactly these weights, in any order, and nothing for any other mix', () => {
+    expect(mixCaption(b, ['nsaid', 'af'])).toBe('Ibuprofen without the apixaban');
+    expect(mixCaption(b, ['af'])).toBeUndefined();
+    expect(mixCaption(b, ['af', 'nsaid', 'doac'])).toBeUndefined();
+  });
+});
 
 describe('weigh', () => {
   it('tips towards the heavier side, and sits level when they match', () => {

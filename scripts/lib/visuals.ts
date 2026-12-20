@@ -416,8 +416,26 @@ function resolveBalance(
     const order = (set: Set<string>) => weights.map((w) => w.id).filter((w) => set.has(w));
     return { id, caption: s.caption, on: order(on), known: order(known), added: order(new Set(added)) };
   });
+  const mixes = new Set<string>();
+  const when = raw.when.map((w) => {
+    const on = weights.map((x) => x.id).filter((x) => w.on.includes(x));
+    for (const x of w.on.filter((x) => !raw.weights[x]))
+      problems.push({
+        message: `when: "${x}" is not a weight`,
+        fix: `use one of: ${Object.keys(raw.weights).join(', ')}`,
+        near: x,
+      });
+    if (mixes.has(on.join()))
+      problems.push({
+        message: `when: [${on.join(', ')}] has two captions`,
+        fix: 'keep one, so the learner sees one caption for each mix',
+        near: 'when:',
+      });
+    mixes.add(on.join());
+    return { on, caption: w.caption };
+  });
   return {
-    visual: { kind: 'balance', title: raw.title, left: raw.left, right: raw.right, tips: raw.tips, weights, steps },
+    visual: { kind: 'balance', title: raw.title, left: raw.left, right: raw.right, tips: raw.tips, weights, steps, when },
     problems,
   };
 }
