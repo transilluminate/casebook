@@ -11,7 +11,7 @@ import { BookOpen, ChevronDown, PenLine, PhoneIncoming, Send, Signpost, Trash2 }
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../manifest.ts';
 import { search as searchNames } from './formulary.ts';
-import { listedAs, missing, offPisteHint, optionsFor, queriesFor, type Written } from './prescription.ts';
+import { listedAs, missing, offPisteHint, optionsFor, pharmacistFor, type Written } from './prescription.ts';
 import { getJson } from '../route.ts';
 import { load, save } from '../storage.ts';
 import { OrderFields } from './OrderFields.tsx';
@@ -51,11 +51,14 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const [held, setHeld] = useState<{ drawing: boolean } | null>(null);
   /**
    * The dispensing pharmacist's call, once per pad, about something unusual in an order (not wrong: what is wrong is
-   * the case's to teach). Comes when it is issued; the learner changes it, or keeps it.
+   * the case's to teach). Comes when it is issued; the learner changes it, or keeps it. What the law stops them
+   * dispensing (a controlled drug's total missing) blocks it instead: a call every time, and only a change mends it.
    */
   const [call, setCall] = useState<{
     order: string;
     asks: string[];
+    /** Can't be dispensed as it is: change it is the only answer. */
+    blocked: boolean;
     answer: 'change' | 'keep' | null;
     /** The call that tips it: a near-miss report. */
     reported: boolean;
@@ -66,6 +69,8 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const issueButton = useRef<HTMLButtonElement>(null);
   const signButton = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
+  /** A call they could keep has been had on this pad: no second one. */
+  const asked = useRef(false);
   const sheet = useId();
   const live = Boolean(onSign) && !signed;
   const shown = signed ?? values;
@@ -92,9 +97,17 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   const submit = (e: Event) => {
     e.preventDefault();
     if (held) {
-      const asks = call ? [] : queriesFor(pad, values);
-      if (asks.length) {
-        setCall({ order: `${values.drug}, ${values.dose}`, asks, answer: null, reported: countCall() === REPORT_AT });
+      const { blocks, asks } = pharmacistFor(pad, values);
+      const blocked = blocks.length > 0;
+      if (blocked || (asks.length && !asked.current)) {
+        if (!blocked) asked.current = true;
+        setCall({
+          order: `${values.drug}, ${values.dose}`,
+          asks: blocked ? [`I can’t dispense this as it is: ${blocks.join('; ')}.`] : asks,
+          blocked,
+          answer: null,
+          reported: countCall() === REPORT_AT,
+        });
         requestAnimationFrame(() => changeButton.current?.focus());
         return;
       }
@@ -262,7 +275,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
               <span>The dispensing pharmacist rings about {patient ? `${patient.name}’s` : 'this'} prescription:</span>
             </p>
             <p class="rx__call-says">
-              “{call.order}? {call.asks.join(' ')} Is that what you meant?”
+              “{call.order}? {call.asks.join(' ')} {call.blocked ? 'Can you change it?' : 'Is that what you meant?'}”
             </p>
             {call.reported && (
               <p class="rx__call-report">
@@ -283,16 +296,18 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 >
                   Change it
                 </button>
-                <button
-                  type="button"
-                  class="button button--quiet"
-                  onClick={() => {
-                    setCall({ ...call, answer: 'keep' });
-                    onSign?.(values);
-                  }}
-                >
-                  Yes, keep it
-                </button>
+                {!call.blocked && (
+                  <button
+                    type="button"
+                    class="button button--quiet"
+                    onClick={() => {
+                      setCall({ ...call, answer: 'keep' });
+                      onSign?.(values);
+                    }}
+                  >
+                    Yes, keep it
+                  </button>
+                )}
               </p>
             ) : (
               <p class="rx__call-answered">{call.answer === 'change' ? 'You said you’d change it.' : 'You kept it.'}</p>

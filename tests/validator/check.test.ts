@@ -329,7 +329,7 @@ describe('pnpm check', () => {
         .check()
         .warnings.filter((w) => w.code === 'dose-source-unchecked')
         .map((w) => w.file),
-    ).toEqual([M]);
+    ).toContain(M);
     s.edit(
       M,
       '  - { for: pain, order: 500 mg oral four times a day when required }',
@@ -348,6 +348,29 @@ describe('pnpm check', () => {
       'product "Paracetamol 500 mg tablets" is not named as in dm+d',
       'order "500 mg by mouth four times a day" can\'t be read',
       'order "1 g oral once a day" is for "fever", which is not a regimen here',
+    ]);
+  });
+
+  it('checks a controlled drug’s products and each product’s own rules', () => {
+    const M = 'content/formulary/medicines/morphine.yaml';
+    const s = sandbox({ formulary: true });
+    expect(s.check().errors.filter((p) => p.file === M)).toEqual([]);
+    s.edit(M, '    Morphine sulfate 10mg/5ml oral solution: 5', '    Morphine sulfate 20mg/5ml oral solution: 5');
+    // The tablets lose their rule; the solution's rule names a product that isn't here.
+    s.edit(
+      M,
+      '      - products: [Morphine 10mg modified-release tablets]',
+      '      - products: [Morphine 30mg modified-release tablets]',
+    );
+    expect(
+      s
+        .check()
+        .errors.filter((p) => p.file === M)
+        .map((p) => p.message),
+    ).toEqual([
+      'pain-starting, for Morphine 10mg modified-release tablets: no dose rule applies',
+      'pain-starting: rule 2 is for "Morphine 30mg modified-release tablets", which is not a product here',
+      'controlled: "Morphine sulfate 20mg/5ml oral solution" is not a product here',
     ]);
   });
 

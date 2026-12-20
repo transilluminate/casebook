@@ -812,6 +812,8 @@ const doseRuleSchema = z.strictObject({
       hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
     })
     .optional(),
+  /** Only for these products, when the form changes the dose (modified-release against immediate-release). */
+  products: z.array(z.string().min(1)).min(1).optional(),
   /** A single dose: at most max, at least min if given. per_kg: true for mg/kg. */
   dose: z.strictObject({
     min: z.number().positive().optional(),
@@ -850,6 +852,17 @@ export const learnerMedicineSchema = z.strictObject({
   reviewed_on: isoDate.nullable(),
   /** The products learners can choose, named as in dm+d. */
   products: z.array(z.string().min(1)).min(1),
+  /**
+   * Its Misuse of Drugs Regulations 2001 schedule, if a controlled drug (the BNF marks each preparation): 2 and 3 carry
+   * the prescription requirements, such as the total quantity in words and figures. products: for any that differ,
+   * e.g. { schedule: 2, products: { Morphine sulfate 10mg/5ml oral solution: 5 } }.
+   */
+  controlled: z
+    .strictObject({
+      schedule: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+      products: z.record(z.string(), z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)])).optional(),
+    })
+    .optional(),
   /** One per indication, each with its dose rules. */
   regimens: z
     .array(
@@ -880,7 +893,14 @@ export const learnerMedicineSchema = z.strictObject({
    * hours when required".
    */
   ready_made: z
-    .array(z.strictObject({ for: id, order: z.string().min(1) }))
+    .array(
+      z.strictObject({
+        for: id,
+        order: z.string().min(1),
+        /** Only for this product, when the order fits one form (a modified-release tablet, a liquid in ml). */
+        product: z.string().min(1).optional(),
+      }),
+    )
     .min(2, 'offer at least two ready-made prescriptions'),
 });
 export type LearnerMedicineYaml = z.infer<typeof learnerMedicineSchema>;
@@ -899,6 +919,12 @@ export const orderPadSchema = z.strictObject({
       medicines: z.array(id).min(1).optional(),
       /** The regimen (indication) this case is about, by its id in each medicine. Its rules decide what is right. */
       indication: id,
+      /**
+       * true for a prescription a pharmacy dispenses (community, outpatients, discharge): it says how much to supply,
+       * and Schedule 2 and 3 controlled drugs need that total in words and figures. Leave it off for a ward chart,
+       * which directs giving, not supply.
+       */
+      supply: z.boolean().optional(),
     })
     .refine((o) => (o.medicine === undefined) !== (o.medicines === undefined), 'give medicine: or medicines:, not both'),
   /**

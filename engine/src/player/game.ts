@@ -7,7 +7,7 @@ import type { CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.t
 import { totals } from './pick.ts';
 import { score } from './quiz.ts';
 import { caseValues, crcl, judge } from './calc.ts';
-import { doseText, missing, outcomeOf, queriesFor, sameDose, type Written } from './prescription.ts';
+import { doseText, missing, outcomeOf, pharmacistFor, queriesFor, sameDose, type Written } from './prescription.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
@@ -212,6 +212,8 @@ export class Game {
   prescribe(pad: string, values: Written): boolean {
     const p = this.file.prescriptions[pad];
     if (!p || missing(p, values).length) return false;
+    // What the dispensing pharmacist can't dispense goes back to be changed: it is never issued.
+    if (pharmacistFor(p, values).blocks.length) return false;
     const rx = outcomeOf(p, values);
     const choice = this.choices.find((c) => c.tags.some((t) => t.name === 'rx' && t.arg === rx));
     if (!choice) return false;

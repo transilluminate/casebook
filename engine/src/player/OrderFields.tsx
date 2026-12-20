@@ -5,10 +5,10 @@
  */
 import { ChevronDown } from 'lucide-preact';
 import type { ComponentProps } from 'preact';
-import { useId, useState } from 'preact/hooks';
+import { useEffect, useId, useState } from 'preact/hooks';
 import type { Prescription } from '../manifest.ts';
-import { ROUTES, UNITS, orderText, parseOrder, type Order, type Route, type Unit } from './dosing.ts';
-import { readyMadeFor } from './prescription.ts';
+import { ROUTES, UNITS, dosageUnit, orderText, parseOrder, type Order, type Route, type Unit } from './dosing.ts';
+import { directionsOf, listedAs, readyMadeFor, scheduleOf } from './prescription.ts';
 
 const HOW_OFTEN: [number, string][] = [
   [1, 'Once a day'],
@@ -33,8 +33,11 @@ interface Parts {
   times: number;
   prn: boolean;
   days: string;
+  /** The total to supply, on a pad a pharmacy dispenses: in figures, and in words. */
+  qty: string;
+  words: string;
 }
-const EMPTY: Parts = { amount: '', unit: 'mg', route: '', times: 0, prn: false, days: '' };
+const EMPTY: Parts = { amount: '', unit: 'mg', route: '', times: 0, prn: false, days: '', qty: '', words: '' };
 
 function partsOf(text: string | undefined): Parts {
   const o = text ? parseOrder(text) : null;
@@ -46,7 +49,22 @@ function partsOf(text: string | undefined): Parts {
     times: o.times_a_day,
     prn: o.prn,
     days: o.days ? String(o.days) : '',
+    qty: o.supply?.amount === undefined ? '' : String(o.supply.amount),
+    words: o.supply?.words ?? '',
   };
+}
+
+/** The total to supply in figures: a whole number. Null if it can't be read; undefined if left empty. */
+export function qtyOf(typed: string): number | null | undefined {
+  if (typed.trim() === '') return undefined;
+  const m = /^\d+$/.exec(typed.trim());
+  return m && Number(m[0]) > 0 ? Number(m[0]) : null;
+}
+/** The total in words, as typed: letters, spaces and hyphens. Null if anything else; undefined if left empty. */
+export function wordsOf(typed: string): string | null | undefined {
+  const t = typed.trim().replace(/\s+/g, ' ');
+  if (t === '') return undefined;
+  return /^[a-zA-Z][a-zA-Z -]*$/.test(t) ? t : null;
 }
 
 /**
@@ -68,12 +86,18 @@ export function daysOf(typed: string): number | null | undefined {
   return m && Number(m[1]) > 0 ? Number(m[1]) : null;
 }
 
-/** The order the parts make, in words; undefined until dose, route and how often are there, and all can be read. */
-function textOf(p: Parts): string | undefined {
+/**
+ * The order the parts make, in words; undefined until dose, route and how often are there, and all can be read. The
+ * total to supply, if any, is counted in `per` (the product's tablets, capsules or ml).
+ */
+function textOf(p: Parts, per: Unit | undefined): string | undefined {
   const dose = amountOf(p.amount);
   const days = daysOf(p.days);
-  if (!dose || days === null || !p.route || !p.times) return undefined;
-  const order: Order = { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days };
+  const qty = qtyOf(p.qty);
+  const words = wordsOf(p.words);
+  if (!dose || days === null || qty === null || words === null || !p.route || !p.times) return undefined;
+  const supply = per && (qty !== undefined || words !== undefined) ? { amount: qty, words, unit: per } : undefined;
+  const order: Order = { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days, supply };
   return orderText(order);
 }
 
@@ -106,17 +130,28 @@ export function OrderFields({
 }) {
   const [parts, setParts] = useState<Parts>(() => partsOf(value));
   const id = useId();
+  // On a pad a pharmacy dispenses, the total is counted in what the product comes as: tablets, capsules or ml.
+  const supply = pad.order?.supply ?? false;
+  const per = supply ? (dosageUnit(listedAs(pad, drug) ?? drug) ?? 'tablet') : undefined;
+  const schedule = scheduleOf(pad, drug);
+  // Another product, another unit: a total already given is counted in the new one.
+  useEffect(() => {
+    if (parts.qty || parts.words) onChange(textOf(parts, per));
+  }, [per]);
   const set = (next: Partial<Parts>) => {
     const p = { ...parts, ...next };
     setParts(p);
-    onChange(textOf(p));
+    onChange(textOf(p, per));
   };
   const ready = readyMadeFor(pad, drug);
   // What can't be read is said, in a line kept for it under the parts; otherwise that line says what each takes.
   const badDose = parts.amount.trim() !== '' && amountOf(parts.amount) === null;
   const badDays = daysOf(parts.days) === null;
+  const badQty = qtyOf(parts.qty) === null;
+  const badWords = wordsOf(parts.words) === null;
   const hint = `${id}-hint`;
-  const chosenReady = ready.some((r) => r.text === value) ? value : '';
+  const supplyHint = `${id}-supply-hint`;
+  const chosenReady = value !== undefined && ready.some((r) => r.text === directionsOf(value)) ? directionsOf(value) : '';
   return (
     <fieldset class={waiting ? 'rx__field rx__order rx__field--waiting' : 'rx__field rx__order'} disabled={disabled || waiting}>
       <legend>Dose and directions</legend>
@@ -131,8 +166,10 @@ export function OrderFields({
             onChange={(e) => {
               const text = e.currentTarget.value;
               if (!text) return;
-              setParts(partsOf(text));
-              onChange(text);
+              // A ready-made is the directions: any total already given stays.
+              const p = { ...partsOf(text), qty: parts.qty, words: parts.words };
+              setParts(p);
+              onChange(textOf(p, per));
             }}
           >
             <option value="">
@@ -236,6 +273,57 @@ export function OrderFields({
             ? `Can’t read “${parts.days.trim()}”: how long is a number of days, such as 5.`
             : 'Dose: a number, or a range such as 1-2. How long: days, or leave it empty.'}
       </p>
+      {supply && (
+        <>
+          <div class="rx__parts rx__supply">
+            <div class="rx__part">
+              <label class="rx__label" for={`${id}-qty`}>
+                Total to supply
+              </label>
+              <span class="rx__pair">
+                <input
+                  id={`${id}-qty`}
+                  class="rx__input rx__number"
+                  type="text"
+                  inputMode="numeric"
+                  autocomplete="off"
+                  aria-invalid={badQty}
+                  aria-describedby={supplyHint}
+                  value={parts.qty}
+                  onInput={(e) => set({ qty: e.currentTarget.value })}
+                />
+                <span class="rx__unit">{UNIT_LABEL[per ?? 'tablet']}</span>
+              </span>
+            </div>
+            <div class="rx__part rx__part--dose">
+              <label class="rx__label" for={`${id}-words`}>
+                In words
+              </label>
+              <input
+                id={`${id}-words`}
+                class="rx__input"
+                type="text"
+                autocomplete="off"
+                aria-invalid={badWords}
+                aria-describedby={supplyHint}
+                value={parts.words}
+                onInput={(e) => set({ words: e.currentTarget.value })}
+              />
+            </div>
+          </div>
+          <p id={supplyHint} class={badQty || badWords ? 'rx__format rx__format--bad' : 'rx__format'} aria-live="polite">
+            {badQty
+              ? `Can’t read “${parts.qty.trim()}”: the total is a whole number of ${UNIT_LABEL[per ?? 'tablet']}.`
+              : badWords
+                ? `Can’t read “${parts.words.trim()}”: write the total in words, such as fifty-six.`
+                : schedule === 2 || schedule === 3
+                  ? `A Schedule ${schedule} controlled drug: the law needs the total in words and figures.`
+                  : schedule
+                    ? `A Schedule ${schedule} controlled drug. Total to supply: in figures, and in words.`
+                    : 'Total to supply: in figures, and in words.'}
+          </p>
+        </>
+      )}
     </fieldset>
   );
 }

@@ -1,0 +1,18 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# An order pad a pharmacy dispenses (supply: true): as well as the directions, the learner writes the total to supply.
+# For a Schedule 2 or 3 controlled drug the law needs it in words and figures: without it, the dispensing pharmacist
+# can't dispense, and rings until it is changed. Each product's schedule comes from the learner formulary
+# (content/formulary/medicines/morphine.yaml, controlled:).
+title: Morphine to take home
+order:
+  medicine: morphine
+  indication: pain-starting
+  supply: true
+outcomes:
+  - rx: too-much
+    when: over
+  - rx: right
+    when: { product: Morphine 10mg modified-release tablets, verdict: right }
+  - rx: liquid
+    when: { product: Morphine sulfate 10mg/5ml oral solution, verdict: right }
+  - rx: other

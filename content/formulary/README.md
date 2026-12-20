@@ -56,6 +56,17 @@ over a year rings for every medicine. The pharmacist never rings about what the 
 teach), and the third call in a pathway files a near-miss report, for learning. There are no dose-range alerts while
 writing: deciding when to follow or override an alert is learned in practice.
 
+Controlled drugs carry their schedule (`controlled: { schedule: 2, products: { <product>: 5 } }`, per product where
+the BNF marks a form differently, as morphine's 10mg/5ml oral solution is Schedule 5). Where the form changes the dose,
+a rule can be for some products only (`products: [...]`), and a ready-made for one (`product:`). A pad a pharmacy
+dispenses (community, outpatients, discharge: `order: { supply: true }`) asks for the total to supply, in figures and
+in words, counted in the product's tablets, capsules or ml; a ward chart directs giving, not supply, so it never asks.
+For a Schedule 2 or 3 controlled drug, the law needs that total in words and figures: without it, or with words and
+figures that disagree, the pharmacist can't dispense, and rings every time with only "Change it" (each call counts
+towards the near-miss report). Only words or only figures, the pharmacist may add the other, and rings to say so; more
+than 30 days of a Schedule 2, 3 or 4 drug, they ring too. The annotated supply pad is
+`content/cases/poc/morphine-supply/prescriptions/home.yaml`.
+
 Doses are clinical text: our own words, every regimen sourced to a place (`where:`), `checked:` once someone has
 checked the numbers there, and reviewed like a case. Never copied from the BNF or an SmPC. Until a review, every file
 here is `status: draft`.
