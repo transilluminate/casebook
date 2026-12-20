@@ -13,3 +13,7 @@ steps:
   aspirin:
     caption: AF pulls towards a clot, and apixaban pulls back. Aspirin adds to the bleeding side, and nothing on the clotting side needs it. Take it off, or take the apixaban off instead, and watch the beam.
     add: [af, apixaban, aspirin]
+when:
+  # Aspirin alone: the beam is right that it barely protects, but its small block isn't a small bleeding risk. Source to cite: AVERROES (Connolly 2011, NEJM 364:806, doi:10.1056/NEJMoa1007432): major bleeding about the same as apixaban, strokes more than double.
+  - on: [af, aspirin]
+    caption: With aspirin alone, the beam still tips towards a clot. Aspirin does far less than apixaban to prevent a stroke in AF. Its block is smaller, but its bleeding risk isn't. It's about the same as apixaban's, which is why aspirin isn't used on its own for AF.

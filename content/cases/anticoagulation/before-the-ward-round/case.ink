@@ -42,16 +42,16 @@ Lying, 142/80. After three minutes standing, 112/70, and she grips the rail: “
 
 === clinic ===
 Her yellow book, with the INRs written in by hand. # report: clinic-record
--> ttr ->
+-> time_in_range ->
 ->->
 
-=== ttr ===
+=== time_in_range ===
 How well controlled is her warfarin? How many of her ten INRs are between 2 and 3? # ref: nice-ng196
-* [Eight] -> ttr_answer
-* [Six] -> ttr_answer
-* [Four] -> ttr_answer
+* [Eight] -> time_in_range_answer
+* [Six] -> time_in_range_answer
+* [Four] -> time_in_range_answer
 
-=== ttr_answer ===
+=== time_in_range_answer ===
 Four of ten: her time in range is 40%. NICE calls under 65% poor control.
 ->->
 
