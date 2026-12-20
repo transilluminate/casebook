@@ -96,6 +96,39 @@ export function fits(when: Condition | undefined, p: PatientFactors): boolean {
   return true;
 }
 
+/** How far from a line a patient's number must be, rounded so 10% of 50 is 5, not 5.000000000000001. */
+export const clearOf = (line: number) => Math.round(line * CLEAR_MARGIN * 1000) / 1000;
+
+/** How close to a rule's line a patient may sit: learning is never equivocal (judgement at the line is gained on the job). */
+export const CLEAR_MARGIN = 0.1;
+
+/**
+ * The patient's numbers that sit within CLEAR_MARGIN of a line a regimen's rules draw (e.g. 48 kg by a 50 kg line),
+ * so that a learner would have to guess which side they fall.
+ */
+export function closeCalls(
+  r: Regimen,
+  p: PatientFactors,
+): { factor: 'age' | 'weight_kg' | 'crcl'; value: number; line: number }[] {
+  const out: { factor: 'age' | 'weight_kg' | 'crcl'; value: number; line: number }[] = [];
+  for (const rule of r.rules) {
+    for (const factor of ['age', 'weight_kg', 'crcl'] as const) {
+      const band = rule.when?.[factor];
+      const value = p[factor];
+      if (!band || value === undefined) continue;
+      for (const line of [band.under, band.at_least]) {
+        if (
+          line !== undefined &&
+          Math.abs(value - line) < clearOf(line) &&
+          !out.some((o) => o.factor === factor && o.line === line)
+        )
+          out.push({ factor, value, line });
+      }
+    }
+  }
+  return out;
+}
+
 /** The rule that applies to this patient: the first that fits. The check makes the last one fit everyone. */
 export const ruleFor = (r: Regimen, p: PatientFactors): DoseRule | undefined => r.rules.find((rule) => fits(rule.when, p));
 

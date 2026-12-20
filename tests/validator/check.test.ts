@@ -246,6 +246,14 @@ describe('pnpm check', () => {
     expect(again.find((p) => p.file === `${POC}/prescriptions/pain.yaml`)?.message).toContain(
       "turn on weight_kg, which the case's patient doesn't give",
     );
+    // Never equivocal: a patient by a rule's line would leave learners guessing which side they fall.
+    s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 48\n');
+    const close = checkContent(s.root, { today: '2027-01-01' }).problems.list.find(
+      (p) => p.file === `${POC}/prescriptions/pain.yaml`,
+    );
+    expect(close?.message).toContain('weight_kg (48 kg) is within 10% of the 50 kg line');
+    expect(close?.fix).toContain('at least 55 or at most 45');
+    s.edit(`${POC}/case.yaml`, '  weight_kg: 48\n', '');
     // A heavier patient: the usual adult order is right, and nothing on the pad is too much.
     s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 70\n');
     const { content: heavier } = checkContent(s.root, { today: '2027-01-01' });

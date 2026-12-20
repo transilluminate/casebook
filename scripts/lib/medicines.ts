@@ -6,6 +6,9 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import {
+  CLEAR_MARGIN,
+  clearOf,
+  closeCalls,
   judge,
   orderText,
   parseOrder,
@@ -124,6 +127,14 @@ export function resolveOrderPad(
       near: 'indication:',
     });
     return { prescription: null, problems };
+  }
+  const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min' } as const;
+  for (const c of closeCalls(regimen, patient)) {
+    problems.push({
+      message: `the patient's ${c.factor} (${c.value}${unit[c.factor]}) is within ${CLEAR_MARGIN * 100}% of the ${c.line}${unit[c.factor]} line ${med.medicine.name}'s ${regimen.id} rules draw: learners shouldn't have to guess which side it falls`,
+      fix: `move it clearly to one side (at least ${c.line + clearOf(c.line)} or at most ${c.line - clearOf(c.line)}): judgement at the line is learned on the job`,
+      near: 'indication:',
+    });
   }
   const orders = med.readyMade.map((s) => ({ text: s.text, ...judge(regimen, s.order, patient, s.for) }));
   raw.outcomes.forEach((o, i) => {
