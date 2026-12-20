@@ -313,12 +313,14 @@ describe('pnpm check', () => {
   it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
     const M = 'content/formulary/medicines/paracetamol.yaml';
     const s = sandbox({ formulary: true });
+    // Numbers not yet checked against their source: a warning until someone has.
+    s.edit(M, 'checked: 2026-12-20', 'checked: null');
     expect(
       s
         .check()
         .warnings.filter((w) => w.code === 'dose-source-unchecked')
         .map((w) => w.file),
-    ).toEqual(['content/formulary/medicines/co-codamol.yaml']);
+    ).toEqual([M]);
     s.edit(
       M,
       '  - { for: pain, order: 500 mg oral four times a day when required }',
@@ -348,7 +350,6 @@ describe('pnpm check', () => {
       'this review case uses Paracetamol, whose doses are still draft',
       'this review case uses Ibuprofen, whose doses are still draft',
       'this review case uses Naproxen, whose doses are still draft',
-      'this review case uses Co-codamol, whose doses are still draft',
     ]);
     expect(found[0]?.fix).toBe('have content/formulary/medicines/paracetamol.yaml reviewed, and set its status: to review');
   });
