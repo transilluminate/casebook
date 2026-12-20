@@ -24,6 +24,22 @@ regimens:
         daily_max: { amount: 8, unit: tablet }
         times_a_day: { max: 6 }
         routes: [oral]
+  - id: acute-pain
+    indication: Acute pain, such as a muscle strain, in an adult
+    sources:
+      - title: BNF, Co-codamol
+        url: https://bnf.nice.org.uk/drugs/co-codamol/
+        where: indications and dose, moderate pain (8/500, 15/500) and moderate to severe pain (30/500), by mouth using tablets, adult
+        checked: 2026-12-20
+    rules:
+      # As for pain, but held to 7 days: a week, then review (the clinical lead, 2026-12-20). The BNF sets no
+      # duration for adults; this is the case's teaching point, so longer is too long, not a pharmacist's call.
+      - dose: { min: 1, max: 2, unit: tablet }
+        daily_max: { amount: 8, unit: tablet }
+        times_a_day: { max: 6 }
+        days: { max: 7 }
+        routes: [oral]
 ready_made:
   - { for: pain, order: 1 to 2 tablets oral four times a day when required }
   - { for: pain, order: 2 tablets oral four times a day when required }
+  - { for: acute-pain, order: 1 to 2 tablets oral four times a day when required for 7 days }
