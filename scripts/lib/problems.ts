@@ -23,6 +23,7 @@ export const EXAMPLES = {
   prescription: 'content/_examples/case/prescriptions/',
   medicine: 'content/formulary/medicines/paracetamol.yaml',
   orderPad: 'content/cases/poc/analgesia-order/prescriptions/pain.yaml',
+  list: 'content/cases/poc/handover-list/sources/handover.yaml',
   visual: 'content/visuals/',
   ids: 'content/ids.yaml',
   tags: 'engine/src/tags.ts',

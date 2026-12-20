@@ -351,6 +351,41 @@ describe('pnpm check', () => {
     ]);
   });
 
+  it('checks a patient list: one case patient, names, stale fields it has, and who first marked for everyone', () => {
+    const L = 'content/cases/poc/handover-list/sources/handover.yaml';
+    const s = sandbox();
+    const found = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === L);
+    expect(found()).toEqual([]);
+    s.edit(L, '    patient: Tom Ellis, 64\n', '');
+    s.edit(
+      L,
+      '    plan: Repeat obs, chase bloods',
+      '    plan: Repeat obs, chase bloods\n    stale: { meds: Started on warfarin }',
+    );
+    s.edit(L, '      mark: reasonable', '      mark: first');
+    s.edit(L, '    Bay 2, bed 1:\n', '    Bay 2, bed 9:\n');
+    expect(found().map((p) => p.message)).toEqual([
+      '"Bay 3, bed 6" has meds marked out of date, but no meds',
+      'the patient at "Bay 2, bed 1" has no name',
+      'first: has no mark for "Bay 2, bed 1"',
+      'first: marks "Bay 2, bed 9", which is not on the list',
+      'first: marks 2 patients to see first',
+    ]);
+  });
+
+  it('says when a case shows a list that isn’t there, or asks who first of one without first:', () => {
+    const s = sandbox();
+    const C = 'content/cases/poc/handover-list/';
+    s.edit(`${C}case.ink`, '# list: handover', '# list: handovr');
+    s.edit(`${C}sources/handover.yaml`, /# Who to see first[\s\S]*$/, '');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file.startsWith(C));
+    expect(found.map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'missing-list: patient list "handovr" does not exist',
+      'missing-pick: patient list "handover" has no first: to ask who to see first',
+      'unused-list: patient list "handover" is never shown',
+    ]);
+  });
+
   it('checks a controlled drug’s products and each product’s own rules', () => {
     const M = 'content/formulary/medicines/morphine.yaml';
     const s = sandbox({ formulary: true });

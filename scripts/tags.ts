@@ -13,7 +13,7 @@ const describe = (a: ArgKind): string => {
       return '(no argument)';
     case 'id':
       return a.resolves
-        ? `id from ${{ aside: 'content/asides/', pearl: 'content/pearls/', ref: 'content/refs/', speaker: 'speakers: in case.yaml', report: "the case's reports/ folder", prescription: "the case's prescriptions/ folder", pick: 'picks: in case.yaml', quiz: 'quizzes: in case.yaml' }[a.resolves]}`
+        ? `id from ${{ aside: 'content/asides/', pearl: 'content/pearls/', ref: 'content/refs/', speaker: 'speakers: in case.yaml', report: "the case's reports/ folder", prescription: "the case's prescriptions/ folder", pick: 'picks: in case.yaml, or a patient list in sources/', quiz: 'quizzes: in case.yaml', list: "the case's sources/ folder" }[a.resolves]}`
         : 'kebab-case id';
     case 'enum':
       return a.values.join(' | ');

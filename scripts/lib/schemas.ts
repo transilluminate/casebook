@@ -1,6 +1,7 @@
 /** zod schemas for every YAML file. Each field comment is the documentation. */
 import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
+import { LIST_FIELDS } from '../../engine/src/manifest.ts';
 import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
 import { HEPATIC, ROUTES, UNITS, VERDICTS } from '../../engine/src/player/dosing.ts';
 
@@ -953,3 +954,49 @@ export const orderPadSchema = z.strictObject({
     .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),
 });
 export type OrderPadYaml = z.infer<typeof orderPadSchema>;
+
+/** A row's part that can be marked out of date: any of a row's fields. */
+const listField = z.enum(LIST_FIELDS);
+
+/**
+ * A list of patients: content/cases/<topic>/<id>/sources/<name>.yaml, shown with `# list: <name>`. A handover note, a
+ * community visit list or a ward's e-bedboard: the data is the same, the look a template. Who wrote it and when is
+ * what to trust it by, and any entry can be out of date: the case shows the truth later, and the ending names it.
+ */
+export const patientListSchema = z.strictObject({
+  kind: z.literal('patient-list'),
+  /** How it looks: handover (a typed note), community (a day's visits) or bedboard (a ward system). */
+  look: z.enum(['handover', 'community', 'bedboard']).default('handover'),
+  title: z.string().min(1),
+  /** Who wrote it, and when, as the list says: { by: Night FY1, at: "07:40" }. */
+  written: z.strictObject({ by: z.string().min(1), at: z.string().min(1) }),
+  patients: z
+    .array(
+      z.strictObject({
+        /** Where they are: a bed, an address. Unique: it names the row. */
+        where: z.string().min(1),
+        /** The case's own patient: their name and age come from case.yaml. */
+        case: z.literal(true).optional(),
+        /** Anyone else on the list: "Edna Price, 88". */
+        patient: z.string().min(1).optional(),
+        problem: z.string().min(1).optional(),
+        plan: z.string().min(1).optional(),
+        meds: z.string().min(1).optional(),
+        notes: z.string().min(1).optional(),
+        /** What was out of date, by field, with what was true: { meds: Apixaban was stopped last night. } */
+        stale: z.partialRecord(listField, z.string().min(1)).optional(),
+      }),
+    )
+    .min(2, 'a list has at least two patients'),
+  /**
+   * "Who do you see first?", shown with `# pick: <name>`: the learner chooses one. Each patient, by where, marked first
+   * (exactly one), reasonable, or can-wait, with why.
+   */
+  first: z
+    .strictObject({
+      ask: z.string().min(1).optional(),
+      expert: z.record(z.string(), z.strictObject({ mark: z.enum(['first', 'reasonable', 'can-wait']), why: z.string().min(1) })),
+    })
+    .optional(),
+});
+export type PatientListYaml = z.infer<typeof patientListSchema>;
