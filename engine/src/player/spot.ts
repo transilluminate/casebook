@@ -117,8 +117,9 @@ export function spotSummary(image: CaseImage, taps: At[]): string {
   const marks = marksOf(image);
   const want = image.spot?.find ?? [];
   const got = new Set(found(image, taps));
-  // Labels are written as names ("Midline shift"): each becomes "the midline shift".
-  const name = (id: string) => `the ${(marks.get(id)?.label ?? id).replace(/^./, (c) => c.toLowerCase())}`;
+  // Labels are written as names ("Midline shift", "A frayed cable"): each becomes "the midline shift", "the frayed cable".
+  const name = (id: string) =>
+    `the ${(marks.get(id)?.label ?? id).replace(/^(a|an|the) /i, '').replace(/^./, (c) => c.toLowerCase())}`;
   const list = (ids: string[]) => (ids.length === 1 ? ids[0]! : `${ids.slice(0, -1).join(', ')} and ${ids.at(-1)}`);
   const yes = want.filter((id) => got.has(id)).map(name);
   const no = want.filter((id) => !got.has(id)).map(name);

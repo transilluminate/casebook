@@ -124,6 +124,12 @@ describe('what the taps found', () => {
     expect(spotSummary(image, [])).toBe('You found none of what matters here: the dot and the box.');
     const one = { ...image, spot: { ...image.spot!, find: ['box'] } };
     expect(spotSummary(one, [[0.85, 0.5]])).toBe('You found it: the box.');
+    // A label with its own article doesn't get a second one.
+    const own = {
+      ...one,
+      layers: [{ ...one.layers[0]!, marks: one.layers[0]!.marks.map((m) => ({ ...m, label: `A ${m.label}` })) }],
+    };
+    expect(spotSummary(own, [[0.85, 0.5]])).toBe('You found it: the box.');
   });
 
   it('names marks on nothing that needed acting on, so marking everywhere is not finding', () => {
