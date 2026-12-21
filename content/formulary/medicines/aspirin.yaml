@@ -17,7 +17,7 @@ regimens:
       - &bnf-aspirin
         title: BNF, Aspirin
         url: https://bnf.nice.org.uk/drugs/aspirin/
-        where: indications and dose, by mouth, adult (secondary prevention of cardiovascular disease; mild to moderate pain and pyrexia; suspected transient ischaemic attack; ischaemic stroke in atrial fibrillation)
+        where: indications and dose, by mouth, adult (secondary prevention of cardiovascular disease; mild to moderate pain and pyrexia; suspected transient ischaemic attack; ischaemic stroke in atrial fibrillation; unstable angina, NSTEMI and STEMI)
         checked: 2026-12-21
     rules:
       - dose: { min: 75, max: 75, unit: mg }
@@ -46,7 +46,16 @@ regimens:
       - dose: { min: 300, max: 300, unit: mg }
         times_a_day: { max: 1 }
         routes: [oral]
+  - id: acs
+    indication: Unstable angina, NSTEMI or STEMI in an adult, the first dose
+    sources: [*bnf-aspirin]
+    rules:
+      # 300 mg once, chewed or dispersed in water.
+      - dose: { min: 300, max: 300, unit: mg }
+        once: true
+        routes: [oral]
 ready_made:
   - { for: secondary-prevention, order: 75 mg oral once a day }
   - { for: pain, order: 600 mg oral four times a day when required }
   - { for: suspected-tia, order: 300 mg oral once a day }
+  - { for: acs, product: Aspirin 300mg dispersible tablets, order: 300 mg oral once only }
