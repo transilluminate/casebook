@@ -178,3 +178,10 @@ test('works at 320px wide and 200% zoom', async ({ browser, baseURL }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await context.close();
 });
+
+test('the ECG picker is not in the built site: its data is on the drafts server only', async ({ page }) => {
+  await page.goto('v1/drafts/ecg/');
+  // Read as a pathway that isn't there.
+  await expect(page.getByRole('heading', { level: 1, name: 'Case not found' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ECG picker' })).toHaveCount(0);
+});

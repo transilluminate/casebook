@@ -14,10 +14,12 @@ interface Props {
    * and never shrinks below its usual width. Fixed for the content, so it doesn't change size while open.
    */
   fit?: number;
+  /** Escape, before it closes: true if the content took it (to undo a step, say), so it stays open. */
+  onEscape?: () => boolean;
   children: ComponentChildren;
 }
 
-export function Dialog({ open, onClose, title, variant = 'centre', fit, children }: Props) {
+export function Dialog({ open, onClose, title, variant = 'centre', fit, onEscape, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const heading = useId();
@@ -49,6 +51,10 @@ export function Dialog({ open, onClose, title, variant = 'centre', fit, children
       }}
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close(); // a click on the backdrop
+      }}
+      // On the key, not the dialog's cancel event, which a browser may skip on a second Escape in a row.
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && onEscape?.()) e.preventDefault();
       }}
     >
       <div class="dialog__head">

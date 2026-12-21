@@ -13,6 +13,7 @@ export function App() {
   if (r.page === 'summary') return <Summary course={r.course} topic={r.topic} />;
   if (r.page === 'accessibility') return <Accessibility />;
   if (r.page === 'about') return <About />;
+  if (import.meta.env.DEV && r.page === 'ecg-picker') return <EcgPickerPage />;
   if (r.page === 'home') return <Home />;
   return (
     <Page title="Page not found">
@@ -24,25 +25,40 @@ export function App() {
   );
 }
 
-function Page({ title, children }: { title: string; children: ComponentChildren }) {
+/** `tool`: a working page (the ECG picker), wide, its title beside the wordmark, so the work starts near the top. */
+function Page({ title, children, tool = false }: { title: string; children: ComponentChildren; tool?: boolean }) {
   useEffect(() => {
     document.title = title === 'Casebook' ? title : `${title} · Casebook`;
   }, [title]);
   return (
     <div class="page">
-      <main id="main" class="page__main">
-        {title !== 'Casebook' && (
-          <p class="wordmark">
-            <a href={BASE}>
-              <Logo />
-              Casebook
-            </a>
-          </p>
+      <main id="main" class={tool ? 'page__main page__main--tool' : 'page__main'}>
+        {tool ? (
+          <header class="page__bar">
+            <p class="wordmark">
+              <a href={BASE}>
+                <Logo />
+                Casebook
+              </a>
+            </p>
+            <h1 class="page__bar-title">{title}</h1>
+          </header>
+        ) : (
+          title !== 'Casebook' && (
+            <p class="wordmark">
+              <a href={BASE}>
+                <Logo />
+                Casebook
+              </a>
+            </p>
+          )
         )}
-        <h1 class={title === 'Casebook' ? 'page__brand' : undefined}>
-          {title === 'Casebook' && <Logo size={40} />}
-          {title}
-        </h1>
+        {!tool && (
+          <h1 class={title === 'Casebook' ? 'page__brand' : undefined}>
+            {title === 'Casebook' && <Logo size={40} />}
+            {title}
+          </h1>
+        )}
         {children}
       </main>
       <Footer />
@@ -138,6 +154,21 @@ function Accessibility() {
       </ul>
       <h2>Tell us about a problem</h2>
       <p>If something does not work for you, tell your module team, who will pass it on.</p>
+    </Page>
+  );
+}
+
+/** Loaded only when asked for, so the picker stays out of the built site. */
+function EcgPickerPage() {
+  const [picker, setPicker] = useState<(() => ComponentChildren) | null>(null);
+  useEffect(() => {
+    // Behind DEV, so the build drops it: the picker's data is on the drafts server only.
+    if (import.meta.env.DEV) void import('./EcgPicker.tsx').then((m) => setPicker(() => m.EcgPicker));
+  }, []);
+  const Picker = picker;
+  return (
+    <Page title="ECG picker" tool>
+      {Picker ? <Picker /> : <p>Loading…</p>}
     </Page>
   );
 }

@@ -3454,3 +3454,638 @@ span.spot__pin {
 .spot__done {
   margin-top: var(--space-4);
 }
+
+/* ── ECG (player/Ecg.tsx) ───────────────────────────────────────────────── */
+.ecg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ecg__paper {
+  fill: var(--ecg-paper);
+}
+.ecg__minor {
+  stroke: var(--ecg-grid-minor);
+  stroke-width: 0.1;
+}
+.ecg__major {
+  stroke: var(--ecg-grid-major);
+  stroke-width: 0.2;
+}
+.ecg__trace {
+  fill: none;
+  stroke: var(--ecg-trace);
+  stroke-width: 0.3;
+  stroke-linejoin: round;
+}
+.ecg__lead {
+  font-family: var(--font-ui);
+  font-size: 3.2px;
+  font-weight: 700;
+  fill: var(--ecg-trace);
+}
+.ecg__band {
+  fill: var(--ecg-mark);
+  fill-opacity: 0.08;
+  stroke: var(--ecg-mark);
+  stroke-width: 0.4;
+}
+.ecg__band.ecg__mark--lit {
+  fill-opacity: 0.18;
+  stroke-width: 0.7;
+}
+.ecg__arrowhead {
+  fill: var(--ecg-mark);
+  stroke: var(--ecg-mark);
+  stroke-width: 0.25;
+  stroke-linejoin: round;
+}
+.ecg__arrow.ecg__mark--lit .ecg__arrowhead {
+  stroke-width: 0.6;
+}
+.ecg__arrow-label,
+.ecg__gap text {
+  font-family: var(--font-ui);
+  font-size: 2.6px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--ecg-mark);
+}
+.ecg__gap path {
+  fill: none;
+  stroke: var(--ecg-mark);
+  stroke-width: 0.25;
+}
+.ecg__gap text {
+  font-size: 2.2px;
+  font-weight: 600;
+}
+.ecg__gap.ecg__mark--lit path {
+  stroke-width: 0.45;
+}
+.ecg__number {
+  font-family: var(--font-ui);
+  font-size: 3.2px;
+  font-weight: 700;
+  text-anchor: end;
+  fill: var(--ecg-mark);
+}
+/* The ECG in a case: its frame holds the drawing's proportions while the samples load. */
+.ecg-slip__frame {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--ecg-paper);
+}
+.ecg-slip__frame--twelve {
+  /* Wide enough to read: scroll sideways on a narrow screen rather than shrink the grid away. */
+  overflow-x: auto;
+}
+.ecg-slip__frame--twelve > div {
+  min-width: 32rem;
+}
+.ecg-slip__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* Wide enough, one line whatever the readout says: it shortens, nothing wraps below. */
+@media (min-width: 40rem) {
+  .ecg-slip__bar {
+    flex-wrap: nowrap;
+  }
+}
+.ecg-slip__bar .image__layers {
+  margin-bottom: var(--space-3);
+}
+/* Pushed to the right, beside Enlarge in the case (over the case's own spacing for paragraphs). */
+.ecg-slip__bar .ecg-slip__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3) auto;
+}
+.ecg-slip__enlarge {
+  margin-bottom: var(--space-3);
+}
+/* As tall as the chips beside it. */
+.ecg-slip__enlarge {
+  min-height: 2rem;
+  padding-block: 0;
+}
+/* What the calipers read, in the bar between the marks and the tools: one line, so nothing below moves. */
+.ecg-measure__readout {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 0 var(--space-3);
+  align-self: center;
+  overflow: hidden;
+  font-size: var(--step--1);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ecg-measure__readout strong {
+  font-family: var(--font-data);
+  font-size: var(--step-0);
+}
+.ecg-measure__dim {
+  color: var(--ink-muted);
+}
+/* No Escape key on a touch screen: Measure off and on again clears them there. */
+@media (hover: none) {
+  .ecg-measure__undo {
+    display: none;
+  }
+}
+.ecg-slip__stage {
+  position: relative;
+}
+.ecg-slip__drawing {
+  position: relative;
+}
+.ecg-measure__target {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ecg-measure__target:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.ecg-measure__cross-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ecg-measure__cross {
+  stroke: var(--ecg-mark);
+  stroke-width: 0.4;
+}
+.ecg-measure__box rect {
+  fill: var(--ecg-mark);
+  fill-opacity: 0.1;
+  stroke: var(--ecg-mark);
+  stroke-opacity: 0.7;
+  stroke-width: 0.3;
+}
+.ecg-measure__box path {
+  stroke: var(--ecg-mark);
+  stroke-opacity: 0.8;
+  stroke-width: 0.3;
+}
+.ecg-measure__end {
+  fill: var(--ecg-mark);
+}
+.ecg-measure__label {
+  font-family: var(--font-ui);
+  font-size: 2.6px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--ecg-mark);
+  stroke: var(--ecg-paper);
+  stroke-width: 0.8px;
+  paint-order: stroke;
+}
+/* The loupe: a magnifier over the point looked at, a cross at its centre. The pointer goes through it. */
+.ecg-slip__drawing--loupe {
+  cursor: none;
+}
+.ecg-slip__drawing--loupe .ecg-measure__target {
+  cursor: none;
+}
+.ecg-loupe {
+  position: absolute;
+  z-index: 1;
+  width: 15rem;
+  height: 15rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ecg-paper);
+  border: 2px solid var(--ecg-mark);
+  border-radius: 50%;
+  box-shadow: 0 4px 16px var(--ecg-loupe-shadow);
+  transform: translate(-50%, -50%);
+}
+.ecg-loupe::after {
+  position: absolute;
+  inset: calc(50% - 0.6rem);
+  content: '';
+  background:
+    linear-gradient(var(--ecg-mark), var(--ecg-mark)) center / 1px 100% no-repeat,
+    linear-gradient(var(--ecg-mark), var(--ecg-mark)) center / 100% 1px no-repeat;
+}
+/* Magnified, the pen stays as fine as on paper: only the trace's detail grows. */
+.ecg-loupe .ecg__trace,
+.ecg-loupe .ecg-measure__box rect,
+.ecg-loupe .ecg-measure__box path,
+.ecg-loupe .ecg__arrowhead {
+  stroke-width: 0.15;
+}
+.ecg-loupe__view {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.ecg-slip__drawing--zoom {
+  cursor: zoom-in;
+}
+/* Enlarged: the 12-lead needn't scroll unless the screen is a phone's. */
+.ecg-slip--big .ecg-slip__frame--twelve > div {
+  min-width: 48rem;
+}
+.ecg-slip__loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+/* ── The ECG picker (EcgPicker.tsx; drafts only) ────────────────────────── */
+.page__main--tool {
+  max-width: 84rem;
+  padding-top: var(--space-4);
+}
+/* A working page's title sits beside the wordmark, so the work starts near the top. */
+.page__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.page__bar .wordmark {
+  margin: 0;
+}
+/* The same box for both, the text centred in it, so the wordmark and the title sit on one line exactly. */
+.page__bar > * {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  line-height: 1;
+}
+/* Set as the wordmark is, so the two read as one line. */
+.page__bar-title {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-family: var(--font-story);
+  font-size: var(--step-1);
+  font-weight: 600;
+  border-left: 1px solid var(--rule-strong);
+}
+.picker__error {
+  color: var(--danger);
+}
+.picker__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+.picker__statement {
+  display: grid;
+  gap: var(--space-1);
+  flex: 0 1 26rem;
+}
+.picker__label {
+  font-weight: 700;
+}
+.picker__only .field__options {
+  min-height: var(--control-height);
+}
+.picker__body {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+@media (min-width: 60rem) {
+  .picker__body {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+}
+.picker__found {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+}
+.picker__list {
+  max-height: 70vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.picker__item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.picker__item:hover {
+  background: var(--paper-sunk);
+}
+.picker__item[aria-current] {
+  background: var(--paper-sunk);
+  box-shadow: inset 3px 0 0 var(--accent-line);
+}
+.picker__id {
+  font-family: var(--font-data);
+  font-weight: 700;
+}
+.picker__item .picker__meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.picker__meta,
+.picker__who,
+.picker__likely,
+.picker__credit {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.picker__more {
+  margin-top: var(--space-3);
+}
+.picker__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.picker__title {
+  margin: 0;
+  font-size: var(--step-2);
+}
+.picker__named {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+/* Already in Casebook: a chip by its number, saying where. */
+.picker__in-casebook {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+}
+.picker__in-casebook svg,
+.picker__used {
+  flex: none;
+  color: var(--accent);
+}
+.picker__used {
+  margin-left: var(--space-1);
+  vertical-align: -2px;
+}
+.picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+.picker__who {
+  margin: var(--space-1) 0 var(--space-3);
+}
+.picker__statements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+}
+/* The trace's room is kept while it loads, so flicking through never moves the page. */
+.picker__trace {
+  aspect-ratio: 260 / 124;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.picker__loading,
+.picker__empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--ink-muted);
+}
+.picker__about {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.picker__about-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+}
+.picker__credit {
+  margin: var(--space-2) 0 0;
+}
+.picker__combo {
+  position: relative;
+}
+.picker__combo .rx__input {
+  padding-right: calc(var(--space-3) + 1.5rem);
+}
+.picker__clear {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  translate: 0 -50%;
+  display: inline-flex;
+  padding: var(--space-1);
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.picker__matches {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.picker__match {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.picker__match-meta {
+  flex: none;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.picker__ranges {
+  flex-basis: 100%;
+}
+.picker__range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
+.picker__range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.picker__range-name {
+  min-width: 2.5rem;
+}
+.picker__number {
+  width: 4.5rem;
+  padding-inline: var(--space-2);
+}
+.picker__measures {
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--font-data);
+}
+.picker__by {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.picker__report {
+  margin: var(--space-2) 0 0;
+}
+.picker__report q {
+  font-style: italic;
+}
+
+/* A patient monitor: a dark screen, the trace sweeping across it, the rate over it, pause in the corner. */
+.monitor-slip {
+  margin: var(--space-3) 0;
+}
+.monitor {
+  position: relative;
+  height: 10rem;
+  overflow: hidden;
+  background: var(--monitor-screen);
+  border: 3px solid var(--monitor-edge);
+  border-radius: var(--radius);
+}
+.monitor__screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.monitor__lead {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-3);
+  font-family: var(--font-data);
+  font-weight: 700;
+  color: var(--monitor-trace);
+}
+.monitor__rate {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--monitor-trace);
+}
+.monitor__hr {
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.monitor__number {
+  min-width: 3ch;
+  font-family: var(--font-data);
+  font-size: var(--step-3);
+  line-height: 1;
+  text-align: right;
+}
+.monitor__heart {
+  fill: currentColor;
+  animation: monitor-beat 0.3s ease-out;
+}
+@keyframes monitor-beat {
+  from {
+    transform: scale(1.35);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.monitor--alarm .monitor__rate {
+  color: var(--monitor-alarm);
+}
+.monitor__alarm {
+  padding: 0 var(--space-1);
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--monitor-screen);
+  background: var(--monitor-alarm);
+  border-radius: 2px;
+  /* Once a second: well under three flashes a second (WCAG 2.3.1). */
+  animation: monitor-alarm 1s steps(1) infinite;
+}
+@keyframes monitor-alarm {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* Paused, the badge stays lit (WCAG 2.2.2). */
+.monitor--paused .monitor__alarm {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .monitor__heart,
+  .monitor__alarm {
+    animation: none;
+  }
+}
+.monitor__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--monitor-text);
+}
+.monitor__pause {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--monitor-text);
+  background: var(--monitor-edge);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.monitor__pause:focus-visible {
+  outline: 3px solid var(--monitor-text);
+  outline-offset: 2px;
+}

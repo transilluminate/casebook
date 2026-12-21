@@ -40,7 +40,7 @@ import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription, type RxProblem } from './prescriptions.ts';
 import { resolveList } from './lists.ts';
-import { loadMedia, type LoadedMedia } from './media.ts';
+import { loadEcgs, loadMedia, type LoadedEcg, type LoadedMedia } from './media.ts';
 import { loadMedicines, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import { allCodes, parseCompetency } from './competencies.ts';
@@ -108,6 +108,8 @@ export interface Content {
   visuals: Map<string, { file: string; visual: Visual; subject: string }>;
   /** Images from content/media/, by id. */
   media: Map<string, LoadedMedia>;
+  /** ECGs from content/media/ecg/, by id. */
+  ecgs: Map<string, LoadedEcg>;
   pathways: LoadedPathway[];
   aliases: { cases: Record<string, string>; pathways: Record<string, string> };
 }
@@ -242,6 +244,8 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
   // Images: content/media/<subject>/<id>/, each from an allowlisted source, with its licence and credit.
   const media = loadMedia(root, problems);
+  // ECGs: content/media/ecg/<id>/, from PTB-XL, their samples beside them.
+  const ecgs = loadEcgs(root, problems, media);
   const visuals = new Map<string, { file: string; visual: Visual; subject: string }>();
   const visualDir = join(root, 'content/visuals');
   for (const name of listFiles(visualDir, '.yaml')) {
@@ -767,6 +771,14 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             example: EXAMPLES.media,
           });
         }
+      }
+      if ((name === 'ecg' || name === 'monitor') && arg && !ecgs.has(arg)) {
+        problems.error({
+          ...at,
+          code: 'missing-ecg',
+          message: `ECG "${arg}" is not in content/media/ecg/`,
+          fix: `choose one in the ECG picker (pnpm dev --drafts, then /casebook/v1/drafts/ecg/) and bring it in with pnpm media ecg ptb-xl:<number> --id ${arg}, or fix the spelling`,
+        });
       }
       if (name === 'list' && arg) {
         usedLists.add(arg);
@@ -1658,6 +1670,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       medicines,
       visuals,
       media,
+      ecgs,
       pathways,
       aliases: ids.aliases,
     },

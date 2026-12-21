@@ -1,0 +1,42 @@
+# PTB-XL ECG 9619: man, 76.
+# PTB-XL says: NORM (normal ECG, 50% likely); 1AVB (first degree AV block, 100% likely); SR (sinus rhythm).
+# Its report, as written: sinusrhythmus a-v block i lagetyp normal st & t abnorm, wahrscheinlich    inferolaterale ischÄmie oder linksbelastung 4.46                          unbestÄtigter bericht
+# Measured by the machine: rate 74, PR 354, QRS 82, QT 382, QTc 424.
+# A mark is on one lead, in seconds; on the 12-lead each lead shows only its quarter (I, II, III 0–2.5 s;
+# aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten. Each has one or more of:
+#   box: { from: 2.6, to: 4.6, mv: [-0.25, 0.25] }   a stretch (mv, optional, from and to so many millivolts)
+#   arrows: [{ at: 3.29, label: R }]                  arrows down at the trace (label optional)
+#   beats: { from: 0, to: 10, gaps: true }            an arrow over every beat (gaps: the time between, in ms)
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
+title: "A 12-lead ECG, rate about 70"
+alt: "A 12-lead ECG with a regular rate of about 70 a minute. Each beat has a P wave before it, a long way before it."
+file: ecg.json
+sha256: 366a1e1e4be394eebee34715cb8ca89db9980b6e241620f4675891124923e83b
+source:
+  site: ptb-xl
+  record: 9619
+  saved: 2026-12-21
+licence: CC BY 4.0
+layers:
+  - id: rhythm
+    label: Rhythm
+    marks:
+      - id: regular
+        label: Regular
+        describe: An arrow over each beat, with the time between each pair underneath. The gaps are all within a small square or so of each other, about 820 ms, so the rhythm is regular.
+        lead: II
+        beats: { from: 0, to: 10, gaps: true }
+  - id: pr
+    label: PR interval
+    marks:
+      - id: p-waves
+        label: A P wave before every beat
+        describe: Each beat starts with a P wave, after the T wave of the beat before.
+        lead: II
+        arrows: [{ at: 0.72, label: P }, { at: 1.54, label: P }, { at: 2.344, label: P }, { at: 3.16, label: P }, { at: 3.988, label: P }, { at: 4.824, label: P }, { at: 5.644, label: P }, { at: 6.468, label: P }, { at: 7.276, label: P }, { at: 8.064, label: P }, { at: 8.856, label: P }]
+      - id: long-pr
+        label: A long PR interval
+        describe: From the start of the P wave to the start of the QRS is about eight small squares, over 300 ms. Up to five (200 ms) is normal.
+        lead: II
+        box: { from: 1.49, to: 1.82, mv: [-0.15, 0.25] }

@@ -1,0 +1,31 @@
+# PTB-XL ECG 2758: man, 45.
+# PTB-XL says: NST_ (non-specific ST changes, 100% likely); AFIB (atrial fibrillation).
+# Its report, as written: atrial fibrillation. non specific t abnormality.
+# Measured by the machine: rate 82, PR ?, QRS 88, QT 360, QTc 420.
+# A mark is a lead and a time in seconds; on the 12-lead each lead shows only its quarter (I, II, III 0–2.5 s;
+# aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten.
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
+title: "An ECG, rate about 80"
+alt: "An ECG with a rate of about 80 a minute. The beats come at irregular intervals, and there are no P waves before them."
+file: ecg.json
+sha256: 7e8fa0e371bf05db27b4d9c93917e651ff38f43408bd8a8a7388d89bcf0679f2
+source:
+  site: ptb-xl
+  record: 2758
+  saved: 2026-12-21
+licence: CC BY 4.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: irregular
+        label: Irregularly irregular
+        describe: An arrow over each beat, and the time between each pair in milliseconds underneath. No two gaps are the same and they follow no pattern, here anywhere from about 400 to 1400 ms.
+        lead: II
+        beats: { from: 0, to: 10, gaps: true }
+      - id: no-p-waves
+        label: No P waves
+        describe: Between the beats there is no P wave, just a low, uneven wobble along the baseline.
+        lead: II
+        box: { from: 2.65, to: 4.6, mv: [-0.3, 0.3] }

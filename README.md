@@ -54,6 +54,17 @@ What happens next:
 
 Behind step 3 is **`pnpm topic x`**, which says where a topic is up to and what to do next. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send changes.
 
+### Find an ECG
+
+Real 12-lead ECGs from [PTB-XL](https://physionet.org/content/ptb-xl/) (21,799 of them, CC BY 4.0), drawn from their data.
+
+1. Run **`pnpm ecg`**. A browser opens at the ECG picker. The first time, it downloads PTB-XL's index (about 7 MB); each ECG downloads as you look at it.
+2. Filter by what an ECG shows (AF, first-degree block…), by what the machine measured (rate, PR, QRS, QTc), or type to search. Step through with the arrow keys. A chip says if one is already in Casebook, and in which cases.
+3. Found one? **Copy its number**, then say to Claude Code or Codex: **"Put ECG ptb-xl:2758 in my case as ecg-af."** By hand: `pnpm media ecg ptb-xl:2758 --id ecg-af`, then fill in the title, alt and marks in the `media.yaml` it writes.
+4. In a case: `# ecg: ecg-af` shows it as a rhythm strip (Core) or a 12-lead (Advanced), with marks to turn on, a loupe, and calipers when enlarged. `# monitor: ecg-af` plays lead II live on a patient monitor, its rate alarming outside 55–110.
+
+The picker runs only on your computer: the live site never contacts PhysioNet.
+
 ### Embed in Canvas
 
 ```html
@@ -97,5 +108,6 @@ A topic follows [docs/new-topic/README.md](docs/new-topic/README.md): start with
 | `pnpm visuals [words]`        | every visual; look before making one                                                                                                                                                         |
 | `pnpm dmd <zip> <bonus zip>`  | refreshes the searchable medicines from NHS dm+d (content/formulary/)                                                                                                                        |
 | `pnpm dev --drafts`           | the site with drafts, watermarked                                                                                                                                                            |
+| `pnpm ecg`                    | the drafts preview, opened at the ECG picker (PTB-XL)                                                                                                                                        |
 | `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks                                                                                                                                      |
 | `pnpm typecheck`              | TypeScript                                                                                                                                                                                   |

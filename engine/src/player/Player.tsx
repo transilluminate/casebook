@@ -441,6 +441,7 @@ function CasePlayer({
   const ctx: RenderContext = {
     file,
     settings,
+    tier,
     medicines,
     guesses,
     onGuess: (id, g) => {

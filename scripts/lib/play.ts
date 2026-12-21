@@ -11,7 +11,7 @@
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
-import type { At, CaseFile, CaseImage, Prescription, Report, Shape, Visual } from '../../engine/src/manifest.ts';
+import type { At, CaseFile, CaseImage, EcgMark, Prescription, Report, Shape, Visual } from '../../engine/src/manifest.ts';
 import { LIST_LABEL, RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
 import { balanceSentence } from '../../engine/src/player/balance.ts';
@@ -311,6 +311,12 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'image':
           after.push(...renderImage(file, arg));
+          break;
+        case 'ecg':
+          after.push(...renderEcg(file, arg));
+          break;
+        case 'monitor':
+          after.push(...renderMonitor(file, arg));
           break;
         case 'spot':
           after.push(...renderSpot(file, arg, p));
@@ -654,6 +660,35 @@ function renderImage(file: CaseFile, id: string): string[] {
     `[Image: ${image.title}] ${image.alt}`,
     `    ${creditText(image)}. ${image.credit.licence}.`,
     ...image.layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${m.label}: ${m.describe}`)]),
+  ];
+}
+
+/** Where an ECG mark is, in words: its lead, and what is drawn when. */
+const ecgWhere = (m: EcgMark) =>
+  [
+    m.lead,
+    m.box && `box ${m.box.from}–${m.box.to} s${m.box.mv ? `, ${m.box.mv[0]} to ${m.box.mv[1]} mV` : ''}`,
+    m.arrows && `arrows at ${m.arrows.map((a) => `${a.at} s${a.label ? ` (${a.label})` : ''}`).join(', ')}`,
+    m.beats && `every beat ${m.beats.from}–${m.beats.to} s${m.beats.gaps ? ', with the gaps' : ''}`,
+  ]
+    .filter(Boolean)
+    .join('; ');
+
+/** A monitor as text: what it shows, and its credit. */
+function renderMonitor(file: CaseFile, id: string): string[] {
+  const ecg = file.ecgs?.[id];
+  if (!ecg) return [];
+  return [`[Monitor, lead II, live] ${ecg.alt}`, `    ${ecg.credit.parts.map((p) => p.text).join('')}.`];
+}
+
+/** An ECG as text: what it is, its credit, and each mark with its lead and time. */
+function renderEcg(file: CaseFile, id: string): string[] {
+  const ecg = file.ecgs?.[id];
+  if (!ecg) return [];
+  return [
+    `[ECG: ${ecg.title}] ${ecg.alt}`,
+    `    ${ecg.credit.parts.map((p) => p.text).join('')}. ${ecg.credit.licence}.`,
+    ...ecg.layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${m.label} (${ecgWhere(m)}): ${m.describe}`)]),
   ];
 }
 

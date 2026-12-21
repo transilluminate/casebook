@@ -6,12 +6,15 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CaseImage, Shape } from '../../engine/src/manifest.ts';
+import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgSignal, type Shape } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
-import { mediaSchema, type MediaYaml } from './schemas.ts';
+import { PTBXL } from './ptbxl.ts';
+import { ecgMediaSchema, mediaSchema, type MediaYaml } from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 
 export const MEDIA = 'content/media';
+/** ECGs have a folder of their own: content/media/ecg/<id>/, their samples in ecg.json. */
+export const ECGS = `${MEDIA}/ecg`;
 /** Bigger than this and the repository, and a learner's phone, pay for it. */
 export const MOST_BYTES = 800 * 1024;
 
@@ -105,6 +108,7 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
   if (!existsSync(dir)) return out;
   const folders = (d: string) => readdirSync(d).filter((n) => statSync(join(d, n)).isDirectory());
   for (const subject of folders(dir).sort()) {
+    if (subject === 'ecg') continue; // loadEcgs
     for (const id of folders(join(dir, subject)).sort()) {
       const file = `${MEDIA}/${subject}/${id}/media.yaml`;
       const error = (message: string, fix: string) =>
@@ -194,6 +198,99 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
         },
       });
     }
+  }
+  return out;
+}
+
+/** Where the build serves an ECG's samples: named for their content, as an image is. */
+export const ecgPath = (id: string, e: LoadedEcg) => `media/${id}-${e.sha256.slice(0, 10)}.json`;
+
+export interface LoadedEcg {
+  file: string;
+  path: string;
+  sha256: string;
+  record: number;
+  ecg: Omit<CaseEcg, 'src'>;
+}
+
+/** PTB-XL's credit, as its licence asks: the dataset, its authors, and where it is. */
+const ptbxlCredit = (record: number): CaseImage['credit']['parts'] => [
+  { text: `ECG ${record} from ` },
+  { text: 'PTB-XL', url: PTBXL.page },
+  { text: ' (Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T), PhysioNet' },
+];
+
+/** Every ECG in content/media/ecg/, by its folder's name (unique across all media), checked. */
+export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<string, unknown>): Map<string, LoadedEcg> {
+  const out = new Map<string, LoadedEcg>();
+  const dir = join(root, ECGS);
+  if (!existsSync(dir)) return out;
+  for (const id of readdirSync(dir)
+    .filter((n) => statSync(join(dir, n)).isDirectory())
+    .sort()) {
+    const file = `${ECGS}/${id}/media.yaml`;
+    const error = (message: string, fix: string) => problems.error({ code: 'media', file, message, fix });
+    if (!existsSync(join(root, file))) {
+      error('an ECG folder needs a media.yaml', 'bring the ECG in with pnpm media ecg ptb-xl:<number> --id <id>');
+      continue;
+    }
+    if (images.has(id)) {
+      error(`there is already an image called "${id}"`, 'give this ECG another name');
+      continue;
+    }
+    const m = parseYaml(root, file, ecgMediaSchema, problems);
+    if (!m) continue;
+    const path = `${ECGS}/${id}/${m.file}`;
+    if (!existsSync(join(root, path))) {
+      error(`${m.file} is not beside media.yaml`, `bring it in again: pnpm media ecg ptb-xl:${m.source.record} --id ${id}`);
+      continue;
+    }
+    const buf = readFileSync(join(root, path));
+    if (sha256(buf) !== m.sha256) {
+      error(
+        `${m.file} has changed since its marks were placed (its sha256 no longer matches)`,
+        'check every mark still sits on what it names, then set sha256: to the new one (pnpm media hash prints it)',
+      );
+    }
+    let signal: EcgSignal;
+    try {
+      signal = JSON.parse(buf.toString('utf8')) as EcgSignal;
+    } catch {
+      error(`${m.file} is not JSON that can be read`, `bring it in again: pnpm media ecg ptb-xl:${m.source.record} --id ${id}`);
+      continue;
+    }
+    const missing = ECG_LEADS.filter((l) => !signal.leads?.[l]?.length);
+    if (missing.length || !(signal.rate > 0)) {
+      error(
+        `${m.file} lacks ${missing.length ? missing.join(', ') : 'its rate'}`,
+        `bring it in again: pnpm media ecg ptb-xl:${m.source.record} --id ${id}`,
+      );
+      continue;
+    }
+    const seconds = Math.min(...ECG_LEADS.map((l) => signal.leads[l]!.length)) / signal.rate;
+    const ids = new Set<string>();
+    for (const layer of m.layers) {
+      for (const mark of layer.marks) {
+        if (ids.has(mark.id)) error(`two marks are called "${mark.id}"`, 'give each mark its own id');
+        ids.add(mark.id);
+        const last = Math.max(mark.box?.to ?? 0, mark.beats?.to ?? 0, ...(mark.arrows ?? []).map((a) => a.at));
+        if (last > seconds)
+          error(`mark "${mark.id}" goes to ${last} s, after the ECG ends (${seconds} s)`, `keep it within ${seconds}`);
+      }
+    }
+    out.set(id, {
+      file,
+      path,
+      sha256: m.sha256,
+      record: m.source.record,
+      ecg: {
+        title: m.title,
+        alt: m.alt,
+        seconds,
+        credit: { parts: ptbxlCredit(m.source.record), licence: m.licence, licenceUrl: LICENCE_URL[m.licence]! },
+        layers: m.layers,
+      },
+    });
   }
   return out;
 }

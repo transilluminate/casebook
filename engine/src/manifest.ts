@@ -97,6 +97,8 @@ export interface CaseFile {
   lists: Record<string, PatientList>;
   /** Only the images this case shows (`# image:`, `# spot:`), from content/media/. */
   images: Record<string, CaseImage>;
+  /** Only the ECGs this case shows (`# ecg:`), from content/media/ecg/. */
+  ecgs?: Record<string, CaseEcg>;
   /** Only the quizzes this case shows. */
   quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
@@ -190,6 +192,42 @@ export interface CaseImage {
   layers: { id: string; label: string; marks: { id: string; label: string; describe: string; shape: Shape }[] }[];
   /** "Anything here you would act on now?": the marks to find, and how many taps the learner has. */
   spot: { ask: string; find: string[]; most: number } | null;
+}
+
+/** The twelve leads, in the order an ECG is read. */
+export const ECG_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'] as const;
+export type EcgLead = (typeof ECG_LEADS)[number];
+
+/** An ECG, drawn from its samples (`# ecg:`), with its credit and layers of marks, each on one lead for a stretch of time. */
+export interface CaseEcg {
+  title: string;
+  alt: string;
+  /** Site-relative path to its samples: an EcgSignal. */
+  src: string;
+  seconds: number;
+  credit: CaseImage['credit'];
+  layers: {
+    id: string;
+    label: string;
+    marks: EcgMark[];
+  }[];
+}
+
+/**
+ * A mark on an ECG, on one lead, in seconds from the start: it shows wherever that lead is drawn at that time (on the
+ * 12-lead each lead has its quarter; on the rhythm strip, all ten seconds). One or more of:
+ * - box: a stretch, as tall as the row or, given mv, from and to so many millivolts (to hug the baseline, say);
+ * - arrows: pointing down at the trace at given times, each optionally labelled ("R", "P");
+ * - beats: an arrow over every beat in a stretch, found from the trace, and with gaps, the time between each in ms.
+ */
+export interface EcgMark {
+  id: string;
+  label: string;
+  describe: string;
+  lead: EcgLead;
+  box?: { from: number; to: number; mv?: [number, number] };
+  arrows?: { at: number; label?: string }[];
+  beats?: { from: number; to: number; label?: string; gaps?: boolean };
 }
 
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */
@@ -547,3 +585,49 @@ export interface SiteIndex {
 /** URL path (relative to the site base) for a pathway. `v1` versions the URL schema, not the content. */
 export const pathwayPath = (course: string, topic: string) => `v1/${course}/${topic}/`;
 export const casePath = (id: string) => `cases/${id}.json`;
+
+/** An ECG's trace: samples in microvolts, by lead (I, II, III, aVR, aVL, aVF, V1–V6), at `rate` a second. */
+export interface EcgSignal {
+  rate: number;
+  leads: Record<string, number[]>;
+}
+
+/** The ECG picker (drafts only): a statement PTB-XL can give a record, and how many records have it. */
+export interface PickerStatement {
+  code: string;
+  description: string;
+  kind: 'rhythm' | 'form' | 'diagnostic';
+  count: number;
+}
+
+export interface PickerRecord {
+  id: number;
+  /** PTB-XL gives 300 for anyone 90 or over. */
+  age: number | null;
+  sex: 'F' | 'M' | null;
+  /** Likelihood 0–100; 0 when not stated, as for rhythms. */
+  statements: { code: string; likelihood: number }[];
+  human: boolean;
+  secondOpinion: boolean;
+  quality: string[];
+  /** As GE's 12SL measured it (PTB-XL+): rate a minute; PR, QRS, QT, QTc (Bazett) in ms. Null until they're loaded. */
+  measures: Record<'rate' | 'pr' | 'qrs' | 'qt' | 'qtc', number | null> | null;
+  /** The report as written, often in German or Swedish. */
+  report: string;
+  /** Already brought into Casebook: as which ECG, and the cases that show it (drafts included). */
+  casebook: PickerUse | null;
+}
+
+/** An ECG in content/media/ecg/, and the cases that show it with `# ecg:`. */
+export interface PickerUse {
+  id: string;
+  cases: { id: string; title: string }[];
+}
+
+export interface PickerSearch {
+  total: number;
+  from: number;
+  records: PickerRecord[];
+  /** Whether the measurements were there to give. */
+  measured: boolean;
+}
