@@ -137,6 +137,8 @@ The neurosurgeons took the clot out that afternoon. Mr Hartley is back on Ward 9
 {
 - predict == "both" and vk == "right" and pcc == "right":
     # outcome: good
+- predict == "refer" and vk == "right" and pcc == "right":
+    # outcome: referred
 - else:
     # outcome: partial
 }
@@ -159,7 +161,8 @@ The neurosurgeons took the clot out that afternoon. Mr Hartley is back on Ward 9
 - predict == "refer":
     You asked haematology: never wrong when you're unsure, and here they sign it off anyway. # pearl: referral-is-a-decision
 }
-A major bleed on warfarin needs **both**: prothrombin complex works within minutes, and vitamin K keeps it reversed, as the liver makes new clotting factors over the next hours. Fresh frozen plasma is the fallback only where prothrombin complex isn't available. # ref: bsh-warfarin-2011
+A head injury with a bleed, on warfarin, needs prothrombin complex straight away, and vitamin K with it: **both**. Prothrombin complex works within minutes; vitamin K keeps it reversed, as the liver makes new clotting factors over the next hours. # ref: nice-ng24 # ref: bsh-warfarin-2011
+Not fresh frozen plasma: NICE advises against it for reversing warfarin.
 {
 - vk == "right":
     Vitamin K, written well: 5 mg into a vein, once.

@@ -117,3 +117,7 @@ bnf-dried-prothrombin-complex:
   title: "BNF: Dried prothrombin complex"
   url: https://bnf.nice.org.uk/drugs/dried-prothrombin-complex/
   last_checked: 2026-12-21
+nice-ng24:
+  title: "NICE NG24: Blood transfusion"
+  url: https://www.nice.org.uk/guidance/ng24/chapter/Recommendations
+  last_checked: 2026-12-21

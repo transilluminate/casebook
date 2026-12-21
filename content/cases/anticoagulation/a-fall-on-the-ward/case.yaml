@@ -12,7 +12,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [T6]
 competencies: [RPS-1.10, RPS-4.1, RPS-4.6, RPS-10.4]
-refs: [bsh-warfarin-2011, nice-ng232, bnf-phytomenadione, bnf-dried-prothrombin-complex]
+refs: [bsh-warfarin-2011, nice-ng24, nice-ng232, bnf-phytomenadione, bnf-dried-prothrombin-complex]
 est_minutes: 10
 speakers:
   patient: Mr Hartley
