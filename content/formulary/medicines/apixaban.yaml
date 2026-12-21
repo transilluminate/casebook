@@ -18,9 +18,8 @@ regimens:
         checked: 2026-12-21
     rules:
       # Twice a day. Halved to 2.5 mg with at least two of: age 80 or over, weight 60 kg or less, serum creatinine
-      # 133 µmol/L or over. Every condition in a when: must hold, so one row per pair. "60 kg or less" is written as
-      # under 60.1, as weights are charted to the nearest 0.1 kg.
-      - when: { age: { at_least: 80 }, weight_kg: { under: 60.1 } }
+      # 133 µmol/L or over. Every condition in a when: must hold, so one row per pair.
+      - when: { age: { at_least: 80 }, weight_kg: { at_most: 60 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
         routes: [oral]
@@ -28,7 +27,7 @@ regimens:
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
         routes: [oral]
-      - when: { weight_kg: { under: 60.1 }, creatinine: { at_least: 133 } }
+      - when: { weight_kg: { at_most: 60 }, creatinine: { at_least: 133 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
         routes: [oral]
