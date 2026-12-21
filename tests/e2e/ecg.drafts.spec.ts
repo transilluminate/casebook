@@ -65,6 +65,21 @@ test('the ECG enlarges, as a report opens, with the same marks on', async ({ pag
   await expect(dialog).toBeVisible();
 });
 
+test('the loupe in the case too, its setting shared with the enlarged view', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=core');
+  const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
+  const drawing = slip.locator('.ecg-slip__drawing');
+  await expect(drawing.locator('svg.ecg')).toBeVisible();
+  const loupe = slip.getByRole('button', { name: 'Loupe' });
+  await loupe.click();
+  await expect(loupe).toHaveAttribute('aria-pressed', 'true');
+  await drawing.hover();
+  await expect(slip.locator('.ecg-loupe svg.ecg')).toBeVisible();
+  await expectNoAxeViolations(page);
+  await slip.getByRole('button', { name: 'Enlarge' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Loupe' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test.describe('measuring a 12-lead (poc/long-pr)', () => {
   /** The dialog's ECG, enlarged, Measure on from the start; and a way to put a point (in the drawing's mm) under the mouse. */
   async function measuring(page: Page, { loupe = false } = {}) {

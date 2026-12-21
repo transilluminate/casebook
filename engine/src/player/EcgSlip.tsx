@@ -9,8 +9,8 @@
  *   and Enter) for a box, with the time between them along its top and, within a row, the height up its side; the
  *   latest also read out in the bar. As many as wanted: Escape takes away the latest, and closes once none are left.
  * - Loupe: a magnifier over wherever the pointer is, to check a mark or a caliper sits where it should.
- * - Enlarge: all of it as wide as the screen, as a report opens. The tools are there only: in the case, the ECG is
- *   to look at, and its bar is not crowded.
+ * - Enlarge: all of it as wide as the screen, as a report opens. Measuring is there only: in the case, the ECG is
+ *   to look at (the loupe too), and its bar is not crowded.
  *
  * The frame holds the drawing's proportions from the start, so nothing moves when the samples arrive.
  */
@@ -228,6 +228,13 @@ function EcgFigure({
       ),
     [signal, layout.kind, marking, tools.measuring, tools.calipers],
   );
+  // The loupe, in the case and enlarged alike: one setting for both.
+  const loupeChip = (
+    <button type="button" class="chip" aria-pressed={tools.loupe} onClick={() => setTools({ ...tools, loupe: !tools.loupe })}>
+      <ZoomIn size={16} aria-hidden="true" />
+      Loupe
+    </button>
+  );
   const toPeek = (e: PointerEvent) => {
     const r = drawing.current!.getBoundingClientRect();
     setPeek([((e.clientX - r.left) / r.width) * size.width, ((e.clientY - r.top) / r.height) * size.height]);
@@ -249,11 +256,16 @@ function EcgFigure({
           </p>
         )}
         {enlarge ? (
-          // In the case, the ECG to look at, and room to look closer: the tools are in the enlarged view.
-          <button type="button" class="button button--quiet ecg-slip__enlarge" onClick={enlarge}>
-            <Maximize2 size={16} aria-hidden="true" />
-            Enlarge
-          </button>
+          // In the case, the ECG to look at, a loupe, and room to look closer: measuring is in the enlarged view.
+          <>
+            <p class="ecg-slip__tools" role="group" aria-label="Tools">
+              {loupeChip}
+            </p>
+            <button type="button" class="button button--quiet ecg-slip__enlarge" onClick={enlarge}>
+              <Maximize2 size={16} aria-hidden="true" />
+              Enlarge
+            </button>
+          </>
         ) : (
           <>
             {/* What the calipers read, in the bar beside them: the ECG below never moves. */}
@@ -300,15 +312,7 @@ function EcgFigure({
                 <Ruler size={16} aria-hidden="true" />
                 Measure
               </button>
-              <button
-                type="button"
-                class="chip"
-                aria-pressed={tools.loupe}
-                onClick={() => setTools({ ...tools, loupe: !tools.loupe })}
-              >
-                <ZoomIn size={16} aria-hidden="true" />
-                Loupe
-              </button>
+              {loupeChip}
             </p>
           </>
         )}
