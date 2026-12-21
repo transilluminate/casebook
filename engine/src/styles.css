@@ -3546,7 +3546,7 @@ span.spot__pin {
 }
 @media (min-width: 60rem) {
   .picker__body {
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: 15rem minmax(0, 1fr);
   }
 }
 .picker__found {
@@ -3585,6 +3585,11 @@ span.spot__pin {
 .picker__id {
   font-family: var(--font-data);
   font-weight: 700;
+}
+.picker__item .picker__meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .picker__meta,
 .picker__who,

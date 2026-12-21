@@ -18,7 +18,7 @@ test('the ECG picker: filter by what an ECG shows, flick through the plainest fi
 
   // The plainest first: AF alone, before AF with LVH.
   const items = page.locator('.picker__item');
-  await expect(items).toHaveText([/^2\s*Man, 64 · 130\/min$/, /^1\s*Woman, 90 or over · 72\/min$/]);
+  await expect(items).toHaveText([/^2\s*Man, 64 · 130\/min$/, /^1\s*Woman, 90\+ · 72\/min$/]);
   await expect(page.getByRole('heading', { level: 2, name: 'ECG 2' })).toBeVisible();
   await expect(page.locator('.picker__statements li').first()).toHaveText('Atrial fibrillation');
   await expect(page.locator('.picker__measures')).toContainText('Rate 130 a minute · QRS 84 ms · QT 300 ms · QTc 442 ms');
