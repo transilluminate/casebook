@@ -272,6 +272,9 @@ export interface Search {
   clean?: Quality[];
   /** Only records measured within these, each end optional, e.g. { rate: [null, 50] } for 50 a minute or slower. */
   ranges?: Partial<Record<Measure, [number | null, number | null]>>;
+  /** Only patients of these ages, each end optional. PTB-XL gives 300 for anyone over 89. */
+  age?: [number | null, number | null];
+  sex?: 'F' | 'M';
 }
 
 /** What matches, the plainest first: fewest other statements, so a clear example of one thing comes before a mixture. */
@@ -289,6 +292,11 @@ export function search(
   const found = records.filter((r) => {
     if (s.human && !r.human) return false;
     if (s.clean?.some((q) => r.quality.includes(q))) return false;
+    if (s.sex && r.sex !== s.sex) return false;
+    if (s.age) {
+      const [lo, hi] = s.age;
+      if (r.age === null || (lo !== null && r.age < lo) || (hi !== null && r.age > hi)) return false;
+    }
     for (const [k, [lo, hi]] of ranges) {
       const v = measures.get(r.id)?.[k];
       if (v === null || v === undefined || (lo !== null && v < lo) || (hi !== null && v > hi)) return false;

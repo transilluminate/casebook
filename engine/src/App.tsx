@@ -15,6 +15,7 @@ export function App() {
   if (r.page === 'about') return <About />;
   if (r.page === 'sources') return <Sources />;
   if (import.meta.env.DEV && r.page === 'ecg-picker') return <EcgPickerPage />;
+  if (import.meta.env.DEV && r.page === 'ecg-view') return <EcgViewPage />;
   if (r.page === 'home') return <Home />;
   return (
     <Page title="Page not found">
@@ -233,6 +234,20 @@ function EcgPickerPage() {
   return (
     <Page title="ECG picker" tool>
       {Picker ? <Picker /> : <p>Loading…</p>}
+    </Page>
+  );
+}
+
+/** Drafts only: one ECG with its marks on, loaded only when asked for (pnpm ecg --png). */
+function EcgViewPage() {
+  const [view, setView] = useState<(() => ComponentChildren) | null>(null);
+  useEffect(() => {
+    if (import.meta.env.DEV) void import('./EcgView.tsx').then((m) => setView(() => m.EcgView));
+  }, []);
+  const View = view;
+  return (
+    <Page title="ECG" tool>
+      {View ? <View /> : <p>Loading…</p>}
     </Page>
   );
 }

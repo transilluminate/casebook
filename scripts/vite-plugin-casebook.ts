@@ -8,6 +8,7 @@ import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
 import { ecgPicker, ecgUsage } from './lib/ecg-picker.ts';
+import { ecgPath } from './lib/media.ts';
 import { formatProblem } from './lib/problems.ts';
 
 export interface CasebookPluginOptions {
@@ -49,7 +50,15 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       server.watcher.on('unlink', reload);
 
       // The ECG picker's search and traces, from PTB-XL on this machine: drafts only, never built.
-      if (drafts) server.middlewares.use(ecgPicker(root, base, () => (usage ??= ecgUsage(checkContent(root).content))));
+      if (drafts)
+        server.middlewares.use(
+          ecgPicker(
+            root,
+            base,
+            () => (usage ??= ecgUsage(checkContent(root).content)),
+            () => new Map([...checkContent(root).content.ecgs].map(([id, e]) => [id, { ...e.ecg, src: ecgPath(id, e) }])),
+          ),
+        );
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]!;
         if (url.startsWith(`${base}media/`)) {

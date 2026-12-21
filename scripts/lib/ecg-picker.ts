@@ -3,7 +3,7 @@
  * index, and one record's trace. Everything comes from .sources/ptb-xl/ (scripts/lib/ptbxl.ts); nothing here deploys.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { PickerRecord, PickerSearch, PickerStatement, PickerUse } from '../../engine/src/manifest.ts';
+import type { CaseEcg, PickerRecord, PickerSearch, PickerStatement, PickerUse } from '../../engine/src/manifest.ts';
 import type { Content } from './content.ts';
 import {
   MEASURES,
@@ -46,7 +46,13 @@ export function ecgUsage(content: Pick<Content, 'ecgs' | 'cases'>): Map<number, 
 }
 
 /** `usage` says which records are already in Casebook; asked afresh for each search, as content changes. */
-export function ecgPicker(root: string, base: string, usage: () => Map<number, PickerUse> = () => new Map()) {
+/** usage: which records Casebook has; ecgs: the ECGs brought in, as a case gets them (for the drafts' ECG view). */
+export function ecgPicker(
+  root: string,
+  base: string,
+  usage: () => Map<number, PickerUse> = () => new Map(),
+  ecgs: () => Map<string, CaseEcg> = () => new Map(),
+) {
   const prefix = `${base}__ecg/`;
   // Measurements come from an 89 MB file, read once: started on the first request, waited for only by a search that
   // filters on them.
@@ -70,6 +76,11 @@ export function ecgPicker(root: string, base: string, usage: () => Map<number, P
       res.end(JSON.stringify(body));
     };
     try {
+      const media = /^media\/([a-z0-9-]+)\.json$/.exec(url.pathname.slice(prefix.length));
+      if (media) {
+        const ecg = ecgs().get(media[1]!);
+        return ecg ? send(200, ecg) : send(404, { error: `No ECG "${media[1]}" in content/media/: pnpm visuals lists them` });
+      }
       // The first request downloads the index (6.6 MB), so it can take a few seconds; after that it is in memory.
       const { records, statements } = await loadPtbxl(root);
       void measure().catch(() => undefined);

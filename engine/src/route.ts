@@ -10,6 +10,8 @@ export type Route =
   | { page: 'summary'; course: string; topic: string }
   /** Drafts only: choosing an ECG from PTB-XL (EcgPicker.tsx). */
   | { page: 'ecg-picker' }
+  /** Drafts only: one ECG drawn with all its marks on, for pnpm ecg --png (EcgView.tsx). */
+  | { page: 'ecg-view' }
   | { page: 'not-found' };
 
 export function route(pathname = location.pathname): Route {
@@ -20,6 +22,7 @@ export function route(pathname = location.pathname): Route {
   if (/^sources\/?$/.test(path)) return { page: 'sources' };
   // Only on the dev server: its data comes from there, and the built site never has it.
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/?$/.test(path)) return { page: 'ecg-picker' };
+  if (import.meta.env.DEV && /^v1\/drafts\/ecg\/view\/?$/.test(path)) return { page: 'ecg-view' };
   const s = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/summary\/?(index\.html)?$/.exec(path);
   if (s) return { page: 'summary', course: s[1]!, topic: s[2]! };
   const m = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/?(index\.html)?$/.exec(path);

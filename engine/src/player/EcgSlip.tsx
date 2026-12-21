@@ -64,11 +64,11 @@ const withoutLast = (t: Tools): Tools => ({ ...t, calipers: t.calipers.slice(0, 
 const latest = (t: Tools) => t.calipers.findLast((c) => c.b) as { a: Pt; b: Pt } | undefined;
 
 /** An ECG's view: its samples, the marks turned on, the one pointed at, and the tools; shared by a slip and a dialog. */
-function useEcgView(ecg: CaseEcg, tier: Tier) {
+function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false) {
   const [signal, setSignal] = useState<EcgSignal | null>(null);
   const [failed, setFailed] = useState(false);
   // Off to start: look first, then see what the marks say.
-  const [on, setOn] = useState<ReadonlySet<string>>(new Set());
+  const [on, setOn] = useState<ReadonlySet<string>>(() => new Set(marksOn ? ecg.layers.map((l) => l.id) : []));
   const [hot, setHot] = useState<string | null>(null);
   const [tools, setTools] = useState<Tools>(NO_TOOLS);
   const layout: EcgLayout = tier === 'advanced' ? { kind: 'twelve', rhythm: RHYTHM } : { kind: 'strip', lead: RHYTHM };
@@ -160,11 +160,12 @@ function Enlarged({
   );
 }
 
-export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
+/** marksOn: every layer shown from the start (the drafts' ECG view, for checking marks by eye); off for learners. */
+export function EcgSlip({ ecg, tier, marksOn = false }: { ecg: CaseEcg; tier: Tier; marksOn?: boolean }) {
   const [open, setOpen] = useState(true);
   const [big, setBig] = useState(false);
   const sheet = useId();
-  const view = useEcgView(ecg, tier);
+  const view = useEcgView(ecg, tier, marksOn);
 
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>

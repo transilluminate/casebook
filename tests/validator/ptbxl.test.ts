@@ -62,6 +62,13 @@ describe('searching it', () => {
     expect(search(records, statements, { clean: ['baseline_drift'] }).map((r) => r.id)).toEqual([2, 1]);
     expect(search(records, statements, {}).map((r) => r.id)).toEqual([2, 1, 3]);
   });
+
+  it('keeps to an age range and a sex, for pnpm ecg --find (PTB-XL gives 300 for over 89)', () => {
+    expect(search(records, statements, { age: [60, null] }).map((r) => r.id)).toEqual([2, 1]);
+    expect(search(records, statements, { age: [null, 70] }).map((r) => r.id)).toEqual([2, 3]);
+    expect(search(records, statements, { sex: 'M' }).map((r) => r.id)).toEqual([2, 3]);
+    expect(search(records, statements, { sex: 'F', age: [90, null] }).map((r) => r.id)).toEqual([1]);
+  });
 });
 
 describe('its measurements (PTB-XL+)', () => {
