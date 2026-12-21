@@ -447,6 +447,8 @@ export interface Patient {
   /** As on the drug chart, for weight-based doses. */
   weight_kg?: number | undefined;
   crcl?: number | undefined;
+  /** Serum creatinine, µmol/L, for a dose rule on it (`when: creatinine`). */
+  creatinine?: number | undefined;
   hepatic?: 'none' | 'mild' | 'moderate' | 'severe' | undefined;
 }
 

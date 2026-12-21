@@ -10,6 +10,7 @@ import {
 } from '../../engine/src/player/prescription.ts';
 import { amountOf, daysOf, qtyOf, wordsOf } from '../../engine/src/player/OrderFields.tsx';
 import {
+  closeCalls,
   dispensing,
   dosageUnit,
   findings,
@@ -25,6 +26,7 @@ import {
   type Order,
   type Regimen,
   type Schedule,
+  unknownFactors,
 } from '../../engine/src/player/dosing.ts';
 
 // Made-up numbers: the shapes are what is tested, not any medicine's dose.
@@ -467,5 +469,49 @@ describe('controlled drugs on a pad a pharmacy dispenses', () => {
   it('the total fields accept whole numbers and words, and say what they can’t read', () => {
     expect([qtyOf(''), qtyOf('14'), qtyOf('14.5'), qtyOf('fourteen')]).toEqual([undefined, 14, null, null]);
     expect([wordsOf(''), wordsOf(' fifty  six '), wordsOf('56')]).toEqual([undefined, 'fifty six', null]);
+  });
+});
+
+describe('medicines dosed in units, and a rule on serum creatinine', () => {
+  // Invented numbers: the shape of a clotting-factor concentrate's rule, not its dose.
+  const reversal: Regimen = {
+    id: 'reversal',
+    indication: 'Reversal of an anticoagulant in a major bleed',
+    rules: [{ dose: { max: 30, unit: 'unit', per_kg: true }, routes: ['IV'] }],
+  };
+  it('reads, writes and judges a dose in units, per kg at the patient’s weight', () => {
+    const o = parseOrder('1500 units IV once a day') as Order;
+    expect(o.dose).toEqual({ amount: 1500, up_to: undefined, unit: 'unit' });
+    expect(orderText(o)).toBe('1500 units IV once a day');
+    expect(judge(reversal, o, { weight_kg: 50 }).verdict).toBe('right');
+    expect(judge(reversal, { ...o, dose: { amount: 2000, unit: 'unit' } }, { weight_kg: 50 }).why).toBe(
+      '2000 units a dose is more than the 1500 units (30 units/kg) allowed',
+    );
+  });
+  it('never turns units into mg: a dose in mg is in the wrong unit', () => {
+    const o = parseOrder('1500 mg IV once a day') as Order;
+    expect(judge(reversal, o, { weight_kg: 50 })).toEqual({ verdict: 'wrong-unit', why: 'this is prescribed in units, not mg' });
+  });
+  // Invented numbers: the shape of a dose reduced for 2 of 3 factors, written as rows.
+  const af: Regimen = {
+    id: 'af',
+    indication: 'Stroke prevention in atrial fibrillation',
+    rules: [
+      { when: { age: { at_least: 80 }, creatinine: { at_least: 133 } }, dose: { max: 1, unit: 'mg' }, routes: ['oral'] },
+      { dose: { max: 2, unit: 'mg' }, routes: ['oral'] },
+    ],
+  };
+  it('picks a rule by serum creatinine, says so, and needs the patient to give it', () => {
+    expect(ruleFor(af, { age: 84, creatinine: 150 })).toBe(af.rules[0]);
+    expect(ruleFor(af, { age: 84, creatinine: 90 })).toBe(af.rules[1]);
+    expect(ruleFor(af, { age: 84 })).toBe(af.rules[1]);
+    expect(unknownFactors(af.rules[0]!.when, { age: 84 })).toEqual(['creatinine']);
+    expect(judge(af, parseOrder('1 mg oral twice a day') as Order, { age: 84, creatinine: 150 }).why).toBe(
+      'within the dose for this patient (creatinine 150 µmol/L, at least 133, aged 84, at least 80)',
+    );
+  });
+  it('flags a creatinine too close to the line to call', () => {
+    expect(closeCalls(af, { age: 70, creatinine: 130 })).toEqual([{ factor: 'creatinine', value: 130, line: 133 }]);
+    expect(closeCalls(af, { age: 70, creatinine: 100 })).toEqual([]);
   });
 });

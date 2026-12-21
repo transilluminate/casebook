@@ -43,6 +43,8 @@ export const patientSchema = z.strictObject({
   weight_kg: z.number().positive().max(400).optional(),
   /** Creatinine clearance, mL/min, for kidney-based dose rules (`when: crcl`). */
   crcl: z.number().positive().max(250).optional(),
+  /** Serum creatinine, µmol/L, for dose rules written on it (`when: creatinine`), as apixaban's in AF is. */
+  creatinine: z.number().positive().max(2000).optional(),
   /** Liver impairment, for liver-based dose rules (`when: hepatic`). Absent means none. */
   hepatic: z.enum(HEPATIC).optional(),
 });
@@ -823,6 +825,7 @@ const doseRuleSchema = z.strictObject({
       age: band.optional(),
       weight_kg: band.optional(),
       crcl: band.optional(),
+      creatinine: band.optional(),
       hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
     })
     .optional(),

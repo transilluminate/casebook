@@ -28,3 +28,13 @@ describe('medicine search', () => {
     expect(search(names, '  ')).toEqual([]);
   });
 });
+
+it('finds nothing for "vitamin K": the BNF and dm+d call it phytomenadione, and so does the pad (a case teaches it)', () => {
+  const vitaminK = [
+    'Phytomenadione 10mg/1ml solution for injection ampoules',
+    'Phytomenadione 2mg/0.2ml solution for injection ampoules',
+  ];
+  expect(search(vitaminK, 'vitamin K')).toEqual([]);
+  expect(search(vitaminK, 'vit k')).toEqual([]);
+  expect(search(vitaminK, 'phyto')).toHaveLength(2);
+});

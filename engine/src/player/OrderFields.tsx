@@ -21,6 +21,7 @@ const UNIT_LABEL: Record<Unit, string> = {
   mg: 'mg',
   g: 'g',
   microgram: 'micrograms',
+  unit: 'units',
   ml: 'ml',
   tablet: 'tablets',
   capsule: 'capsules',

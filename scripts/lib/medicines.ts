@@ -182,7 +182,7 @@ export function resolveOrderPad(
       });
       continue;
     }
-    const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min' } as const;
+    const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min', creatinine: ' µmol/L' } as const;
     for (const c of closeCalls(regimen, patient)) {
       problems.push({
         message: `the patient's ${c.factor} (${c.value}${unit[c.factor]}) is within ${CLEAR_MARGIN * 100}% of the ${c.line}${unit[c.factor]} line ${med.medicine.name}'s ${regimen.id} rules draw: learners shouldn't have to guess which side it falls`,
@@ -266,7 +266,13 @@ export function resolveOrderPad(
       order: {
         products,
         regimens,
-        patient: { age: patient.age, weight_kg: patient.weight_kg, crcl: patient.crcl, hepatic: patient.hepatic },
+        patient: {
+          age: patient.age,
+          weight_kg: patient.weight_kg,
+          crcl: patient.crcl,
+          creatinine: patient.creatinine,
+          hepatic: patient.hepatic,
+        },
         readyMade,
         supply: raw.order.supply ?? false,
         schedules,

@@ -37,7 +37,7 @@ Contains public sector information licensed under the
 `medicines/*.yaml`: a few medicines, each with selected indications, not a monograph: the ones our cases use, and
 their neighbours. Each file is keyed by its dm+d VTM code (`dmd:777067000`, as in the prescribing scope builder) and
 holds, per indication (regimen), dose rules: the first whose `when:` fits the patient (weight, creatinine clearance,
-liver, age) applies, as a dose-range check picks its row. Then its ready-made prescriptions (what Cerner calls order
+serum creatinine, liver, age) applies, as a dose-range check picks its row. Then its ready-made prescriptions (what Cerner calls order
 sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
 
 An order pad (a case's `prescriptions/*.yaml` with `order: { medicines, indication }`; the annotated one is
@@ -45,7 +45,8 @@ An order pad (a case's `prescriptions/*.yaml` with `order: { medicines, indicati
 formulary only, then the dose and directions in parts, as on a ward system: dose and unit, route, how often, when
 required, how long. A ready-made prescription fills them in, and any part can be changed. Doses can be written in mg,
 g or micrograms, or in tablets, capsules or ml, worked out from the product's strength (25 ml of 120mg/5ml is
-600 mg); a combination such as co-codamol is written in tablets. What is issued is judged for the case's patient:
+600 mg); a combination such as co-codamol is written in tablets; a medicine dosed by its activity (a clotting-factor
+concentrate) in units, never converted. What is issued is judged for the case's patient:
 right, over, under, wrong-unit, wrong-route, other-indication, too-short or too-long. Outcomes turn on the verdict, the
 medicine, the product, or all three, so no dose is typed into a case. After the outcome, a note lists everything wrong
 with the order as written, with the patient's numbers. `pnpm play` shows authors each ready-made's verdict and why.

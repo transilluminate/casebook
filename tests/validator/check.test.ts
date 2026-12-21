@@ -800,6 +800,22 @@ describe('pnpm check', () => {
     expect(warning()!.fix).toContain('a shared path is fine if you meant it');
   });
 
+  it('needs the patient’s creatinine and a calculator’s to be the same blood test', () => {
+    const s = sandbox();
+    const yaml = 'content/_examples/case/case.yaml';
+    s.write(
+      yaml,
+      s.read(yaml).replace('  sex: F\n', '  sex: F\n  creatinine: 140\n') +
+        'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    creatinine: 96\n',
+    );
+    expect(s.check().errors.find((e) => e.code === 'creatinine-disagrees')).toMatchObject({
+      file: yaml,
+      message: 'the patient\'s creatinine (140 µmol/L) and calculator "crcl"\'s (96) disagree',
+    });
+    s.edit(yaml, '  creatinine: 140\n', '  creatinine: 96\n');
+    expect(s.check().errors.filter((e) => e.code === 'creatinine-disagrees')).toEqual([]);
+  });
+
   it('ties # widget: to calculators: in case.yaml, which needs the patient’s age and sex, and the story to read it', () => {
     const s = sandbox();
     const yaml = 'content/_examples/case/case.yaml';
