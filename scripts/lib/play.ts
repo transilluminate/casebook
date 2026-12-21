@@ -312,6 +312,9 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
         case 'image':
           after.push(...renderImage(file, arg));
           break;
+        case 'ecg':
+          after.push(...renderEcg(file, arg));
+          break;
         case 'spot':
           after.push(...renderSpot(file, arg, p));
           break;
@@ -654,6 +657,20 @@ function renderImage(file: CaseFile, id: string): string[] {
     `[Image: ${image.title}] ${image.alt}`,
     `    ${creditText(image)}. ${image.credit.licence}.`,
     ...image.layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${m.label}: ${m.describe}`)]),
+  ];
+}
+
+/** An ECG as text: what it is, its credit, and each mark with its lead and time. */
+function renderEcg(file: CaseFile, id: string): string[] {
+  const ecg = file.ecgs?.[id];
+  if (!ecg) return [];
+  return [
+    `[ECG: ${ecg.title}] ${ecg.alt}`,
+    `    ${ecg.credit.parts.map((p) => p.text).join('')}. ${ecg.credit.licence}.`,
+    ...ecg.layers.flatMap((l) => [
+      `    ${l.label}:`,
+      ...l.marks.map((m) => `      ${m.label} (${m.lead}, ${m.from}–${m.to} s): ${m.describe}`),
+    ]),
   ];
 }
 

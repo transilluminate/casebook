@@ -3484,6 +3484,44 @@ span.spot__pin {
   font-weight: 700;
   fill: var(--ecg-trace);
 }
+.ecg__band {
+  fill: var(--ecg-mark);
+  fill-opacity: 0.08;
+  stroke: var(--ecg-mark);
+  stroke-width: 0.4;
+}
+.ecg__band--lit {
+  fill-opacity: 0.18;
+  stroke-width: 0.7;
+}
+.ecg__number {
+  font-family: var(--font-ui);
+  font-size: 3.2px;
+  font-weight: 700;
+  text-anchor: end;
+  fill: var(--ecg-mark);
+}
+/* The ECG in a case: its frame holds the drawing's proportions while the samples load. */
+.ecg-slip__frame {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--ecg-paper);
+}
+.ecg-slip__frame--twelve {
+  /* Wide enough to read: scroll sideways on a narrow screen rather than shrink the grid away. */
+  overflow-x: auto;
+}
+.ecg-slip__frame--twelve > div {
+  min-width: 32rem;
+}
+.ecg-slip__loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--ink-muted);
+}
 
 /* ── The ECG picker (EcgPicker.tsx; drafts only) ────────────────────────── */
 .page__main--tool {
@@ -3611,6 +3649,34 @@ span.spot__pin {
 .picker__title {
   margin: 0;
   font-size: var(--step-2);
+}
+.picker__named {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+/* Already in Casebook: a chip by its number, saying where. */
+.picker__in-casebook {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+}
+.picker__in-casebook svg,
+.picker__used {
+  flex: none;
+  color: var(--accent);
+}
+.picker__used {
+  margin-left: var(--space-1);
+  vertical-align: -2px;
 }
 .picker__actions {
   display: flex;

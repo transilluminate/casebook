@@ -36,7 +36,7 @@ export type ArgKind =
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
   | {
       kind: 'id';
-      resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' | 'list' | 'image';
+      resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' | 'list' | 'image' | 'ecg';
     }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
@@ -131,6 +131,13 @@ export const TAGS = {
     description:
       'Shows an image from content/media/ (an X-ray, a CT slice, a photo), with its credit and licence under it, as a slip the learner unrolls. Its layers (anatomy, findings, lines…) are drawn over it, each turned on and off by the learner, with a sentence on each mark below. Nothing is scored.',
     example: 'The registrar pulls up the scan beside the report. # image: ct-subdural',
+  },
+  ecg: {
+    arg: { kind: 'id', resolves: 'ecg' },
+    placement: 'line-end',
+    description:
+      'Shows an ECG from content/media/ecg/ (brought in with pnpm media ecg), drawn from its samples on ECG paper, with its credit under it, as a slip the learner unrolls. Up to Core it is the rhythm strip (lead II, ten seconds); at Advanced, the 12-lead with the strip under it. Its layers of marks (a lead, for a stretch of time) are turned on and off by the learner, with a sentence on each. Nothing is scored.',
+    example: 'The nurse hands you the ECG she has just done. # ecg: ecg-af',
   },
   spot: {
     arg: { kind: 'id', resolves: 'image' },

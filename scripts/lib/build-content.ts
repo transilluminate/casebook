@@ -19,7 +19,7 @@ import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
 import { learnerSearch } from './medicines.ts';
-import { mediaPath } from './media.ts';
+import { ecgPath, mediaPath } from './media.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
@@ -204,6 +204,10 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     const path = mediaPath(id, m);
     if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, m.path);
   }
+  for (const [id, e] of content.ecgs) {
+    const path = ecgPath(id, e);
+    if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, e.path);
+  }
 
   return { files, media, pages, redirects, withheld };
 }
@@ -284,6 +288,10 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'image' || name === 'spot') {
       const m = content.media.get(arg);
       if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
+    }
+    if (name === 'ecg') {
+      const e = content.ecgs.get(arg);
+      if (e) (file.ecgs ??= {})[arg] = { ...e.ecg, src: ecgPath(arg, e) };
     }
     if (name === 'list') {
       const list = c.lists.get(arg);

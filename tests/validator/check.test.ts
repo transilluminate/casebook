@@ -2,7 +2,7 @@
  * Worked examples of every rule `pnpm check` enforces. Each test breaks one thing on purpose.
  * If you add a rule to scripts/lib/content.ts, add its example here.
  */
-import { readFileSync, renameSync } from 'node:fs';
+import { cpSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
@@ -442,6 +442,50 @@ describe('pnpm check', () => {
       'missing-image: image "ct-subdural" has no spot: to ask what to find',
       'missing-image: image "ct-subdurl" is not in content/media/',
     ]);
+  });
+
+  it('checks an ECG: its samples, checksum, leads and marks, and its name against the images', () => {
+    const E = 'content/media/ecg/ecg-af/';
+    const s = sandbox();
+    const found = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file.startsWith(E));
+    expect(found()).toEqual([]);
+    const ecg = JSON.parse(s.read(`${E}ecg.json`)) as { rate: number; leads: Record<string, number[]> };
+    delete ecg.leads.V6;
+    s.write(`${E}ecg.json`, JSON.stringify(ecg));
+    s.edit(`${E}media.yaml`, '- id: no-p-waves', '- id: irregular');
+    s.edit(`${E}media.yaml`, /to: 10\n/, 'to: 12\n');
+    expect(found().map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'media: ecg.json has changed since its marks were placed (its sha256 no longer matches)',
+      'media: ecg.json lacks V6',
+    ]);
+    // With every lead back: the marks are checked.
+    ecg.leads.V6 = ecg.leads.V5!;
+    s.write(`${E}ecg.json`, JSON.stringify(ecg));
+    expect(found().map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'media: ecg.json has changed since its marks were placed (its sha256 no longer matches)',
+      'media: mark "irregular" ends at 12 s, after the ECG does (10 s)',
+      'media: two marks are called "irregular"',
+    ]);
+    s.edit(`${E}media.yaml`, 'lead: II\n        from: 2.5', 'lead: V7\n        from: 2.5');
+    expect(found().map((p) => p.message)).toContain(
+      `layers.0.marks.1.lead: a lead as written on an ECG: I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6`,
+    );
+  });
+
+  it('says when a case shows an ECG that isn’t there, or an ECG is named like an image', () => {
+    const s = sandbox();
+    const C = 'content/cases/poc/irregular-pulse/';
+    s.edit(`${C}case.ink`, '# ecg: ecg-af', '# ecg: ecg-fa');
+    const found = checkContent(s.root, { today: '2027-01-01' }).problems.list;
+    expect(found.filter((p) => p.file.startsWith(C)).map((p) => `${p.code}: ${p.message}`)).toEqual([
+      'missing-ecg: ECG "ecg-fa" is not in content/media/ecg/',
+    ]);
+    cpSync(join(s.root, 'content/media/ecg/ecg-af'), join(s.root, 'content/media/ecg/ct-subdural'), { recursive: true });
+    expect(
+      checkContent(s.root, { today: '2027-01-01' })
+        .problems.list.filter((p) => p.file === 'content/media/ecg/ct-subdural/media.yaml')
+        .map((p) => p.message),
+    ).toEqual(['there is already an image called "ct-subdural"']);
   });
 
   it('checks a controlled drug’s products and each product’s own rules', () => {

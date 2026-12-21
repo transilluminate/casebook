@@ -13,6 +13,7 @@ import {
   parseWfdb,
   search,
 } from '../../scripts/lib/ptbxl.ts';
+import { ecgUsage } from '../../scripts/lib/ecg-picker.ts';
 
 const fixture = (f: string) => readFileSync(join(import.meta.dirname, '../fixtures/ptb-xl', f));
 const records = parseIndex(fixture('ptbxl_database.csv').toString('utf8'));
@@ -113,5 +114,28 @@ describe('its signals', () => {
   it('keeps every other sample to halve the rate', () => {
     expect(downsample({ rate: 500, leads: { II: [1, 2, 3, 4] } }, 250)).toEqual({ rate: 250, leads: { II: [1, 3] } });
     expect(leadName('AVF')).toBe('aVF');
+  });
+});
+
+describe('the picker’s "used in"', () => {
+  it('names the ECG Casebook made of a record, and the cases that show it', () => {
+    const ecgs = new Map([
+      ['ecg-af', { record: 2758 }],
+      ['ecg-af-2', { record: 9 }],
+    ]) as unknown as Parameters<typeof ecgUsage>[0]['ecgs'];
+    const kase = (id: string, ink: string, isExample = false) =>
+      ({ id, isExample, inkSource: ink, meta: { title: `Case ${id}` } }) as unknown as Parameters<
+        typeof ecgUsage
+      >[0]['cases'][number];
+    const used = ecgUsage({
+      ecgs,
+      cases: [
+        kase('a', 'An ECG. # ecg: ecg-af'),
+        kase('b', '# ecg: ecg-af-2 # tier: advanced'),
+        kase('ex', '# ecg: ecg-af', true),
+      ],
+    });
+    expect(used.get(2758)).toEqual({ id: 'ecg-af', cases: [{ id: 'a', title: 'Case a' }] });
+    expect(used.get(9)).toEqual({ id: 'ecg-af-2', cases: [{ id: 'b', title: 'Case b' }] });
   });
 });

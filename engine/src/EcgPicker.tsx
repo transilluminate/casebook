@@ -3,11 +3,11 @@
  * are, each drawn as a case will draw it. For choosing an ECG to bring into Casebook. Its data comes from the drafts
  * server (scripts/lib/ecg-picker.ts), which keeps PTB-XL on this machine; nothing here deploys.
  */
-import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-preact';
+import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Copy, X } from 'lucide-preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { EcgSignal, PickerRecord, PickerSearch, PickerStatement } from './manifest.ts';
 import { Ecg } from './player/Ecg.tsx';
-import { getJson } from './route.ts';
+import { BASE, getJson } from './route.ts';
 
 /** The quality notes that make a trace hard to read. Extra beats and pacemakers are findings, so they aren't here. */
 const NOISE = ['baseline_drift', 'static_noise', 'burst_noise', 'electrodes_problems'];
@@ -190,7 +190,12 @@ export function EcgPicker() {
                   aria-current={r.id === chosen ? 'true' : undefined}
                   onClick={() => setChosen(r.id)}
                 >
-                  <span class="picker__id">{r.id}</span>
+                  <span class="picker__id">
+                    {r.id}
+                    {r.casebook && (
+                      <BookmarkCheck class="picker__used" size={14} aria-label={`In Casebook as ${r.casebook.id}`} />
+                    )}
+                  </span>
                   <span class="picker__meta">
                     {brief(r)}
                     {r.measures?.rate ? ` · ${r.measures.rate}/min` : ''}
@@ -238,6 +243,26 @@ export function EcgPicker() {
         </p>
       </footer>
     </div>
+  );
+}
+
+/** Already in Casebook: as which ECG, and where, so reusing one is a choice. The cases open in the drafts. */
+function InCasebook({ use }: { use: NonNullable<PickerRecord['casebook']> }) {
+  return (
+    <p class="picker__in-casebook">
+      <BookmarkCheck size={14} aria-hidden="true" />
+      <span>
+        In Casebook as <code>{use.id}</code>
+        {use.cases.length === 0
+          ? ', not used yet'
+          : use.cases.map((c, i) => (
+              <span key={c.id}>
+                {i === 0 ? ' · used in ' : ', '}
+                <a href={`${BASE}v1/drafts/all-cases/?case=${c.id}`}>{c.title}</a>
+              </span>
+            ))}
+      </span>
+    </p>
   );
 }
 
@@ -307,7 +332,10 @@ function Chosen({
   return (
     <>
       <div class="picker__head">
-        <h2 class="picker__title">ECG {record.id}</h2>
+        <div class="picker__named">
+          <h2 class="picker__title">ECG {record.id}</h2>
+          {record.casebook && <InCasebook use={record.casebook} />}
+        </div>
         <p class="picker__actions">
           <button type="button" class="button button--quiet" disabled={first} onClick={() => onStep(-1)}>
             <ArrowLeft size={16} aria-hidden="true" />

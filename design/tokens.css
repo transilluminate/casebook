@@ -37,6 +37,8 @@
   --ecg-grid-minor: #f4d3cc;
   --ecg-grid-major: #e29d91;
   --ecg-trace: #1d1b18;
+  /* A mark on an ECG: a band over a lead for a stretch of time. */
+  --ecg-mark: #2457a6;
 
   --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-story: 'Source Serif 4', Georgia, serif;

@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
-import { ecgPicker } from './lib/ecg-picker.ts';
+import { ecgPicker, ecgUsage } from './lib/ecg-picker.ts';
 import { formatProblem } from './lib/problems.ts';
 
 export interface CasebookPluginOptions {
@@ -35,8 +35,11 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
     configureServer(server) {
       const base = config.base;
       server.watcher.add([join(root, 'content'), join(root, 'pathways')]);
+      // Which PTB-XL records are already in Casebook, for the picker: worked out once, again when content changes.
+      let usage: ReturnType<typeof ecgUsage> | null = null;
       const reload = (file: string) => {
         if (!/[/\\](content|pathways)[/\\]/.test(file)) return;
+        usage = null;
         const { problems } = load();
         problems.list.forEach((p) => config.logger.warn(formatProblem(p, true)));
         server.ws.send({ type: 'full-reload' });
@@ -46,13 +49,16 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       server.watcher.on('unlink', reload);
 
       // The ECG picker's search and traces, from PTB-XL on this machine: drafts only, never built.
-      if (drafts) server.middlewares.use(ecgPicker(root, base));
+      if (drafts) server.middlewares.use(ecgPicker(root, base, () => (usage ??= ecgUsage(checkContent(root).content))));
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]!;
         if (url.startsWith(`${base}media/`)) {
           const from = load().built.media.get(url.slice(base.length));
           if (from === undefined) return next();
-          res.setHeader('Content-Type', from.endsWith('.png') ? 'image/png' : 'image/jpeg');
+          res.setHeader(
+            'Content-Type',
+            from.endsWith('.png') ? 'image/png' : from.endsWith('.json') ? 'application/json' : 'image/jpeg',
+          );
           res.end(readFileSync(join(root, from)));
           return;
         }

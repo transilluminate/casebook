@@ -1,7 +1,7 @@
 /** zod schemas for every YAML file. Each field comment is the documentation. */
 import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
-import { LIST_FIELDS } from '../../engine/src/manifest.ts';
+import { ECG_LEADS, LIST_FIELDS } from '../../engine/src/manifest.ts';
 import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
 import { HEPATIC, ROUTES, UNITS, VERDICTS } from '../../engine/src/player/dosing.ts';
 
@@ -1083,3 +1083,46 @@ export const mediaSchema = z.strictObject({
     .optional(),
 });
 export type MediaYaml = z.infer<typeof mediaSchema>;
+
+/**
+ * An ECG's media.yaml, in content/media/ecg/<id>/: its samples are ecg.json beside it, written by pnpm media ecg from
+ * an open dataset. Its marks are each on one lead, for a stretch of the ten seconds: what to look at, and where.
+ */
+export const ecgMediaSchema = z.strictObject({
+  title: z.string().min(1),
+  /** What it shows, for anyone who can't see it: "12-lead ECG: atrial fibrillation, rate about 80". */
+  alt: z.string().min(1),
+  file: z.literal('ecg.json', 'the samples are ecg.json, beside media.yaml (pnpm media ecg writes it)'),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  source: z.strictObject({
+    /** PTB-XL, on PhysioNet, by its record number (the ECG picker shows it). */
+    site: z.literal('ptb-xl'),
+    record: z.int().positive(),
+    saved: isoDate,
+  }),
+  licence: z.literal('CC BY 4.0', 'PTB-XL is CC BY 4.0'),
+  layers: z
+    .array(
+      z.strictObject({
+        id,
+        label: z.string().min(1),
+        marks: z.array(
+          z
+            .strictObject({
+              id,
+              label: z.string().min(1),
+              /** What it shows, in a sentence: read out, and shown when the layer is on. */
+              describe: z.string().min(1),
+              /** The lead it is on, as written on an ECG: II, aVF, V1. */
+              lead: z.enum(ECG_LEADS, `a lead as written on an ECG: ${ECG_LEADS.join(', ')}`),
+              /** When, in seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s; aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip all ten. */
+              from: z.number().min(0),
+              to: z.number().positive(),
+            })
+            .refine((m) => m.from < m.to, 'from: comes before to:'),
+        ),
+      }),
+    )
+    .default([]),
+});
+export type EcgMediaYaml = z.infer<typeof ecgMediaSchema>;

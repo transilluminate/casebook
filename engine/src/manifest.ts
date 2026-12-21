@@ -97,6 +97,8 @@ export interface CaseFile {
   lists: Record<string, PatientList>;
   /** Only the images this case shows (`# image:`, `# spot:`), from content/media/. */
   images: Record<string, CaseImage>;
+  /** Only the ECGs this case shows (`# ecg:`), from content/media/ecg/. */
+  ecgs?: Record<string, CaseEcg>;
   /** Only the quizzes this case shows. */
   quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
@@ -190,6 +192,25 @@ export interface CaseImage {
   layers: { id: string; label: string; marks: { id: string; label: string; describe: string; shape: Shape }[] }[];
   /** "Anything here you would act on now?": the marks to find, and how many taps the learner has. */
   spot: { ask: string; find: string[]; most: number } | null;
+}
+
+/** The twelve leads, in the order an ECG is read. */
+export const ECG_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'] as const;
+export type EcgLead = (typeof ECG_LEADS)[number];
+
+/** An ECG, drawn from its samples (`# ecg:`), with its credit and layers of marks, each on one lead for a stretch of time. */
+export interface CaseEcg {
+  title: string;
+  alt: string;
+  /** Site-relative path to its samples: an EcgSignal. */
+  src: string;
+  seconds: number;
+  credit: CaseImage['credit'];
+  layers: {
+    id: string;
+    label: string;
+    marks: { id: string; label: string; describe: string; lead: EcgLead; from: number; to: number }[];
+  }[];
 }
 
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */
@@ -574,6 +595,14 @@ export interface PickerRecord {
   measures: Record<'rate' | 'pr' | 'qrs' | 'qt' | 'qtc', number | null> | null;
   /** The report as written, often in German or Swedish. */
   report: string;
+  /** Already brought into Casebook: as which ECG, and the cases that show it (drafts included). */
+  casebook: PickerUse | null;
+}
+
+/** An ECG in content/media/ecg/, and the cases that show it with `# ecg:`. */
+export interface PickerUse {
+  id: string;
+  cases: { id: string; title: string }[];
 }
 
 export interface PickerSearch {

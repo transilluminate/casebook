@@ -20,6 +20,20 @@ export const TWELVE = [
 
 export type EcgLayout = { kind: 'twelve'; rhythm: string } | { kind: 'strip'; lead: string };
 
+/** A mark to draw: a band over its lead, for its stretch of time, wherever that lead is drawn then. */
+export interface EcgBand {
+  id: string;
+  n: number;
+  lead: string;
+  from: number;
+  to: number;
+  lit: boolean;
+}
+
+/** How tall the drawing is, in mm, for a frame that holds its place before the samples arrive. */
+export const ecgHeight = (layout: EcgLayout) => (layout.kind === 'twelve' ? 4 : 1) * ROW + 4;
+export const ecgWidth = (seconds: number) => LEAD_IN + seconds * MM_PER_S;
+
 /** One stretch of one lead as an SVG path: x from `x0` mm, the baseline at `y0` mm. */
 export function tracePath(samples: number[], rate: number, from: number, to: number, x0: number, y0: number): string {
   const dx = MM_PER_S / rate;
@@ -35,10 +49,23 @@ export function tracePath(samples: number[], rate: number, from: number, to: num
 /** The 1 mV pulse: up 10 mm, along 5 mm (200 ms), down, as an ECG machine prints it. */
 const pulse = (x: number, y: number) => `M${x} ${y}h2v${-MM_PER_MV}h5v${MM_PER_MV}h2`;
 
-export function Ecg({ signal, layout, label }: { signal: EcgSignal; layout: EcgLayout; label: string }) {
+export function Ecg({
+  signal,
+  layout,
+  label,
+  bands = [],
+  point,
+}: {
+  signal: EcgSignal;
+  layout: EcgLayout;
+  label: string;
+  bands?: EcgBand[];
+  /** Pointing at a band: lights it and its sentence. */
+  point?: (id: string) => { onMouseEnter: () => void; onMouseLeave: () => void };
+}) {
   const grid = useId();
   const seconds = Math.max(...Object.values(signal.leads).map((s) => s.length)) / signal.rate;
-  const width = LEAD_IN + seconds * MM_PER_S;
+  const width = ecgWidth(seconds);
   const rows =
     layout.kind === 'twelve'
       ? [
@@ -46,7 +73,7 @@ export function Ecg({ signal, layout, label }: { signal: EcgSignal; layout: EcgL
           [{ lead: layout.rhythm, from: 0, to: seconds }],
         ]
       : [[{ lead: layout.lead, from: 0, to: seconds }]];
-  const height = rows.length * ROW + 4;
+  const height = ecgHeight(layout);
   return (
     <svg
       class="ecg"
@@ -82,6 +109,28 @@ export function Ecg({ signal, layout, label }: { signal: EcgSignal; layout: EcgL
                   <text class="ecg__lead" x={x + 1.5} y={y - ROW / 2 + 5}>
                     {lead}
                   </text>
+                  {bands
+                    .filter((b) => b.lead === lead && b.from < to && b.to > from)
+                    .map((b) => {
+                      const x0 = LEAD_IN + Math.max(b.from, from) * MM_PER_S;
+                      const x1 = LEAD_IN + Math.min(b.to, to) * MM_PER_S;
+                      const top = y - ROW / 2 + 1;
+                      return (
+                        <g key={b.id} {...point?.(b.id)}>
+                          <rect
+                            class={b.lit ? 'ecg__band ecg__band--lit' : 'ecg__band'}
+                            x={x0}
+                            y={top}
+                            width={x1 - x0}
+                            height={ROW - 2}
+                            rx="1"
+                          />
+                          <text class="ecg__number" x={x1 - 1.2} y={top + 3.6}>
+                            {b.n}
+                          </text>
+                        </g>
+                      );
+                    })}
                 </g>
               );
             })}

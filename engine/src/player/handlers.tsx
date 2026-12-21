@@ -16,12 +16,13 @@ import {
 import { useId, useState } from 'preact/hooks';
 import type { At, CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
-import { parseVisualArg, type Outcome, type TagName } from '../tags.ts';
+import { parseVisualArg, type Outcome, type TagName, type Tier } from '../tags.ts';
 import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
 import { ListSlip } from './PatientList.tsx';
 import { ImageSlip, SpotImage } from './Image.tsx';
+import { EcgSlip } from './EcgSlip.tsx';
 import { QuizCard } from './Quiz.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
@@ -33,6 +34,8 @@ import { Inline, Rich } from './Inline.tsx';
 export interface RenderContext {
   file: CaseFile;
   settings: Settings;
+  /** The learner's tier: an ECG is the rhythm strip up to Core, the 12-lead at Advanced. */
+  tier?: Tier;
   /** How pads offer medicines: their own list, or a search of all of them (where the pad allows). */
   medicines?: MedicineMode;
   /** The drug chart as it stood at the passage being drawn. */
@@ -166,6 +169,12 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     after: (id, { file }) => {
       const image = file.images[id];
       return image ? <ImageSlip image={image} /> : null;
+    },
+  },
+  ecg: {
+    after: (id, { file, tier }) => {
+      const ecg = file.ecgs?.[id];
+      return ecg ? <EcgSlip ecg={ecg} tier={tier ?? 'core'} /> : null;
     },
   },
   spot: {
