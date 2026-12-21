@@ -56,14 +56,14 @@ What's the rhythm? One answer is best.
     You look again with the marks on: the beats come at no pattern at all, and there's no P wave before any of them. Atrial fibrillation.
 }
 His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness. # obs: HR 105 irregular # history: Palpitations since the summer, worse on the stairs; never faint or dizzy
-Does he need anything to slow his heart? One answer is best.
-* [No: his blood pressure is fine. Recheck it at his review]
+What's your plan for his heart rate? You'll write any medicines up later, on his chart. One answer is best.
+* [Nothing for now: his blood pressure is fine. Recheck it at his review]
     ~ rate = "none"
     -> history
-* [Start bisoprolol]
+* [Plan to start a beta-blocker, such as bisoprolol]
     ~ rate = "bisoprolol"
     -> history
-* [Start digoxin]
+* [Plan to start digoxin]
     ~ rate = "digoxin"
     -> history
 * [Send him to hospital today for a shock to restore the rhythm]
@@ -145,7 +145,7 @@ Which do you offer him? One answer is best.
 # stage: Prescribing
 Check the doses for his age, weight and kidneys. Kidneys first: work out his creatinine clearance, by hand or with an online calculator. # ref: mdcalc-crcl # widget: crcl
 {rate == "bisoprolol":
-    For the bisoprolol, the BNF gives no dose for AF: it's used off-label. Its lowest starting dose is the one for heart failure. Think about who he is. # ref: bnf-bisoprolol
+    You planned a beta-blocker for his rate, so bisoprolol goes on the chart too. The BNF gives no dose for AF: it's used off-label. Its lowest starting dose is the one for heart failure. Think about who he is. # ref: bnf-bisoprolol
 }
 Now write up his chart: decide on each medicine he takes, and start what he needs. # ref: bnf-apixaban # ref: bnf-rivaroxaban # ref: bnf-edoxaban # ref: bnf-dabigatran # ref: bnf-warfarin # prescribe: chart
 * [Sign it # rx: stroke]
