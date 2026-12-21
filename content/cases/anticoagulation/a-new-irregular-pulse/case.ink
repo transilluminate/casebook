@@ -82,7 +82,7 @@ Before deciding anything else, you find out more.
 === ask_meds ===
 # speaker: patient
 “The blood pressure one and the cholesterol one. Oh, and a baby aspirin from the chemist, for my heart. My brother swore by it.”
-The aspirin isn't on his GP record. You add it to his list. # start: Aspirin 75mg dispersible tablets, 75 mg oral once a day
+The aspirin isn't on his GP record. You add it to his list. # found: Aspirin 75mg dispersible tablets, 75 mg oral once a day
 -> ask
 
 === ask_history ===
@@ -96,7 +96,7 @@ Last week's bloods, from his blood pressure review. # report: bloods
 === score ===
 # stage: Decision
 {not ask_meds:
-    First, what he takes. He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record. You add it to his list. # start: Aspirin 75mg dispersible tablets, 75 mg oral once a day
+    First, what he takes. He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record. You add it to his list. # found: Aspirin 75mg dispersible tablets, 75 mg oral once a day
 }
 {not ask_history:
     And his health: high blood pressure, but no heart failure, valve trouble, stroke, diabetes, heart attack or bleeding.
