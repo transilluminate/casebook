@@ -496,14 +496,21 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         }
         if (pad.searchable) pad.equivalents = equivalents;
       }
-      if (formulary && unknown.length && !NON_CLINICAL.has(topic)) {
+      // A local: medicine (one dm+d has no generic for) is named as in the BNF on purpose: its pad is a list, and
+      // nothing to warn about.
+      const local = (d: string) => {
+        const id = pad.order?.products[d];
+        return id !== undefined && Boolean(medicines.get(id)?.medicine.id.startsWith('local:'));
+      };
+      const misnamed = unknown.filter((d) => !local(d));
+      if (formulary && misnamed.length && !NON_CLINICAL.has(topic)) {
         const lines = read(file).split('\n');
         problems.warn({
           code: 'pad-not-in-dmd',
           file,
           line: lines.findIndex((l) => /^\s*drug:/.test(l)) + 1 || undefined,
-          message: `not named as in dm+d, so this pad stays a list even when learners should search: ${unknown.join(', ')}`,
-          fix: unknown
+          message: `not named as in dm+d, so this pad stays a list even when learners should search: ${misnamed.join(', ')}`,
+          fix: misnamed
             .map((d) => {
               const near = nearest(d, formulary.names);
               return near.length

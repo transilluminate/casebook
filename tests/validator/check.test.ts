@@ -851,6 +851,20 @@ describe('pnpm check', () => {
     expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
   });
 
+  it('doesn’t warn that an order pad’s local: medicine isn’t named as in dm+d: it is named as in the BNF on purpose', () => {
+    const s = sandbox({ formulary: true });
+    // Paracetamol 500mg tablets, gone from dm+d: the paracetamol pad warns, as a misnamed medicine would.
+    s.edit('content/formulary/dmd.tsv', '04070100\tParacetamol 500mg tablets\tdb40a602\n', '');
+    const warned = () =>
+      checkContent(s.root, { today: '2027-01-01' }).problems.list.filter(
+        (p) => p.code === 'pad-not-in-dmd' && p.file.includes('/paracetamol-order/'),
+      );
+    expect(warned()).toHaveLength(1);
+    // As a local: medicine (dm+d has no generic for it), it is named as in the BNF: nothing to warn about.
+    s.edit('content/formulary/medicines/paracetamol.yaml', 'id: dmd:777067000', 'id: local:paracetamol');
+    expect(warned()).toEqual([]);
+  });
+
   it('maps equivalent forms to the medicine a pad lists, and warns when a pad lists two of them', () => {
     const s = sandbox({ formulary: true });
     s.write('content/formulary/dmd.tsv', FORMULARY);
