@@ -24,7 +24,7 @@ regimens:
       # A rule for liver impairment would go first, e.g. when: { hepatic: [severe] }, once a source gives its numbers.
       # By mouth, the BNF doses every adult alike. At 50 kg or under, practice reduces it: often to 500 mg, or by weight
       # as the BNF's IV dose, as a liquid, in special cases. The weight-based dose is the upper limit here.
-      - when: { weight_kg: { under: 51 } }
+      - when: { weight_kg: { at_most: 50 } }
         dose: { max: 15, unit: mg, per_kg: true }
         daily_max: { amount: 60, unit: mg, per_kg: true }
         times_a_day: { max: 6 }

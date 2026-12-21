@@ -22,12 +22,12 @@ regimens:
         checked: 2026-12-21
     rules:
       # 60 mg once a day; 30 mg once a day if under 61 kg (the BNF's line), or creatinine clearance 15 to 50 mL/min
-      # (written as under 50.1, as the SmPC includes 50). Under 15, not recommended: not modelled here.
+      # (the SmPC includes 50). Under 15, not recommended: not modelled here.
       - when: { weight_kg: { under: 61 } }
         dose: { min: 30, max: 30, unit: mg }
         times_a_day: { min: 1, max: 1 }
         routes: [oral]
-      - when: { crcl: { at_least: 15, under: 50.1 } }
+      - when: { crcl: { at_least: 15, at_most: 50 } }
         dose: { min: 30, max: 30, unit: mg }
         times_a_day: { min: 1, max: 1 }
         routes: [oral]
