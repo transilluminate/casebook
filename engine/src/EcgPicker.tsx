@@ -246,23 +246,39 @@ export function EcgPicker() {
   );
 }
 
-/** Already in Casebook: as which ECG, and where, so reusing one is a choice. The cases open in the drafts. */
+/**
+ * Already in Casebook: a chip by the heading, as which ECG and in how many cases, short enough never to wrap. Reusing
+ * one is fine; which cases, and links to them, come under the report, where a list of any length moves nothing.
+ */
 function InCasebook({ use }: { use: NonNullable<PickerRecord['casebook']> }) {
+  const n = use.cases.length;
   return (
     <p class="picker__in-casebook">
       <BookmarkCheck size={14} aria-hidden="true" />
       <span>
-        In Casebook as <code>{use.id}</code>
-        {use.cases.length === 0
-          ? ', not used yet'
-          : use.cases.map((c, i) => (
-              <span key={c.id}>
-                {i === 0 ? ' · used in ' : ', '}
-                <a href={`${BASE}v1/drafts/all-cases/?case=${c.id}`}>{c.title}</a>
-              </span>
-            ))}
+        <span class="visually-hidden">In Casebook as </span>
+        <code>{use.id}</code> · {n === 0 ? 'not used yet' : n === 1 ? 'in 1 case' : `in ${n} cases`}
       </span>
     </p>
+  );
+}
+
+/** Which cases show it, each opening in the drafts. */
+function UsedIn({ use }: { use: NonNullable<PickerRecord['casebook']> }) {
+  if (!use.cases.length) return null;
+  return (
+    <div class="picker__used-in">
+      <p class="picker__by">
+        In Casebook as <code>{use.id}</code>, used in:
+      </p>
+      <ul>
+        {use.cases.map((c) => (
+          <li key={c.id}>
+            <a href={`${BASE}v1/drafts/all-cases/?case=${c.id}`}>{c.title}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -392,6 +408,7 @@ function Chosen({
         <span class="picker__by">The report as written, often in German or Swedish: </span>
         <q>{record.report}</q>
       </p>
+      {record.casebook && <UsedIn use={record.casebook} />}
     </>
   );
 }

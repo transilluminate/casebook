@@ -133,9 +133,18 @@ describe('the picker’s "used in"', () => {
         kase('a', 'An ECG. # ecg: ecg-af'),
         kase('b', '# ecg: ecg-af-2 # tier: advanced'),
         kase('ex', '# ecg: ecg-af', true),
+        // Reused: every case that shows it; one commented out does not.
+        kase('c', 'See https://example.org first.\nAnother. # ecg: ecg-af'),
+        kase('d', '// # ecg: ecg-af\n/* An ECG. # ecg: ecg-af */'),
       ],
     });
-    expect(used.get(2758)).toEqual({ id: 'ecg-af', cases: [{ id: 'a', title: 'Case a' }] });
+    expect(used.get(2758)).toEqual({
+      id: 'ecg-af',
+      cases: [
+        { id: 'a', title: 'Case a' },
+        { id: 'c', title: 'Case c' },
+      ],
+    });
     expect(used.get(9)).toEqual({ id: 'ecg-af-2', cases: [{ id: 'b', title: 'Case b' }] });
   });
 });

@@ -33,7 +33,12 @@ export function ecgUsage(content: Pick<Content, 'ecgs' | 'cases'>): Map<number, 
   const out = new Map<number, PickerUse>();
   for (const [id, e] of content.ecgs) {
     const cases = content.cases
-      .filter((c) => !c.isExample && new RegExp(`#\\s*ecg:\\s*${id}(?![\\w-])`).test(c.inkSource))
+      // Not in a comment: one commented out is not shown.
+      .filter(
+        (c) =>
+          !c.isExample &&
+          new RegExp(`#\\s*ecg:\\s*${id}(?![\\w-])`).test(c.inkSource.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, '')),
+      )
       .map((c) => ({ id: c.id, title: c.meta?.title ?? c.id }));
     out.set(e.record, { id, cases });
   }

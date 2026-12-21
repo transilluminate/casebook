@@ -4010,6 +4010,18 @@ span.spot__pin {
   background: var(--paper-sunk);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
+  white-space: nowrap;
+}
+.picker__used-in {
+  margin-top: var(--space-3);
+  font-size: var(--step--1);
+}
+.picker__used-in p {
+  margin: 0;
+}
+.picker__used-in ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
 }
 .picker__in-casebook svg,
 .picker__used {
