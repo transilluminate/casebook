@@ -11,14 +11,14 @@ products:
 regimens:
   - id: af
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
-    sources:
+    checked_against:
       - title: BNF, Rivaroxaban
         url: https://bnf.nice.org.uk/drugs/rivaroxaban/
-        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult
+        where: Indications and dose; renal impairment
         checked: 2026-12-21
-      - title: Xarelto 20 mg film-coated tablets, Summary of Product Characteristics (emc)
+      - title: Xarelto 20 mg film-coated tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/2793/smpc
-        where: section 4.2, renal impairment (creatinine clearance 15 to 49 mL/min, 15 mg once daily in AF)
+        where: section 4.2, renal impairment
         checked: 2026-12-21
     rules:
       # 20 mg once a day with food; 15 mg once a day if creatinine clearance (Cockcroft–Gault, not eGFR) is 15 to 49

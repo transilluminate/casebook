@@ -11,10 +11,14 @@ products:
 regimens:
   - id: af
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
-    sources:
+    checked_against:
       - title: BNF, Dabigatran etexilate
         url: https://bnf.nice.org.uk/drugs/dabigatran-etexilate/
-        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult by age; and renal impairment (creatinine clearance 30 to 50 mL/min, consider 110 to 150 mg twice daily; avoid under 30)
+        where: Indications and dose; renal impairment
+        checked: 2026-12-21
+      - title: Pradaxa 150 mg hard capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/4703/smpc
+        where: section 4.2, table 1; renal impairment
         checked: 2026-12-21
     rules:
       # Twice a day: 150 mg to 74; 110 to 150 mg from 75 to 79; 110 mg from 80. A creatinine clearance of 30 to 50

@@ -11,19 +11,19 @@ products:
 regimens:
   - id: af
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
-    sources:
+    checked_against:
       - title: BNF, Edoxaban
         url: https://bnf.nice.org.uk/drugs/edoxaban/
-        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult (body-weight up to 61 kg, 30 mg; 61 kg and above, 60 mg)
+        where: Indications and dose
         checked: 2026-12-21
-      - title: Lixiana 60 mg film-coated tablets, Summary of Product Characteristics (emc)
+      - title: Lixiana 60 mg film-coated tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/6905/smpc
-        where: section 4.2, special populations (creatinine clearance 15 to 50 mL/min, 30 mg once daily)
+        where: section 4.2, table 1; renal impairment
         checked: 2026-12-21
     rules:
-      # 60 mg once a day; 30 mg once a day if under 61 kg (the BNF's line), or creatinine clearance 15 to 50 mL/min
-      # (the SmPC includes 50). Under 15, not recommended: not modelled here.
-      - when: { weight_kg: { under: 61 } }
+      # 60 mg once a day; 30 mg once a day at 60 kg or under (the SmPC's line; the BNF writes "up to 61 kg"), or
+      # creatinine clearance 15 to 50 mL/min (the SmPC includes 50). Under 15, not recommended: not modelled here.
+      - when: { weight_kg: { at_most: 60 } }
         dose: { min: 30, max: 30, unit: mg }
         times_a_day: { min: 1, max: 1 }
         routes: [oral]
