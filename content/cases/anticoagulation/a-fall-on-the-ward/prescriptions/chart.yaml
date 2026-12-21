@@ -1,0 +1,12 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# His drug chart, shown with `# prescribe: chart` once the registrar has said what he needs: a row for each medicine
+# he is on (stop the warfarin; the rest carry on), and "Add a medicine" to start the reversal. Signed as a whole and
+# judged against case.yaml's plan:. No doses here: added lines are judged by the learner formulary for a major bleed
+# on warfarin, for his 70 kg. The search finds phytomenadione and the prothrombin complex brands, but not "vitamin K":
+# finding its drug name in the BNF is the point.
+title: His drug chart
+chart:
+  medicines: [phytomenadione, prothrombin-complex]
+  indication: warfarin-major-bleed
+  # Worst first. fix: Dr Achebe puts something right before the blood bank sends anything. good: an expert's chart.
+  outcomes: [fix, good]

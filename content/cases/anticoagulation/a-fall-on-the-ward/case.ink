@@ -9,8 +9,7 @@ VAR night_missed = 0      // set by the player: 1 if Bed 5 wasn't seen first
 VAR ct_subdural_found = 0 // set by the player after the spot
 VAR ct_subdural_missed = 0
 VAR predict = ""          // both | vitamin-k | pcc | ffp
-VAR vk = ""               // the vitamin K pad: right | low | other
-VAR pcc = ""              // the prothrombin complex pad: right | under | over | other
+VAR rx = ""               // the chart: fix | good
 
 -> opening
 
@@ -95,49 +94,31 @@ One answer is best.
     “You can, but don't wait for them. For a bleed in the head, the blood bank releases prothrombin complex straight away, without a haematologist's say-so first. I'll let them know as we go. It'll be prothrombin complex and vitamin K, now.”
 }
 # speaker: spr
-“Stop his warfarin. Then write up both, and I'll ring the blood bank: our guideline says Beriplex.” # hold: warfarin
--> write_vk
+“Stop his warfarin. He needs vitamin K into a vein, and Beriplex: our guideline says 25 to 50 units/kg. Write them up on his chart, and I'll ring the blood bank.”
+-> write
 
-=== write_vk ===
+=== write ===
 # stage: Prescribing
-First, the vitamin K. If the system can't find it, the BNF lists every medicine by its drug name. # prescribe: vitamin-k
-* [Issue it # rx: right]
-    ~ vk = "right"
-    -> write_pcc
-* [Issue it # rx: low]
-    ~ vk = "low"
-    -> write_pcc
-* [Issue it # rx: other]
-    ~ vk = "other"
-    -> write_pcc
-
-=== write_pcc ===
-Now the prothrombin complex. The trust guideline says Beriplex, 25 to 50 units/kg by intravenous infusion, once. The drug chart says he weighs 70 kg. # prescribe: pcc
-* [Issue it # rx: right]
-    ~ pcc = "right"
+His drug chart. He weighs 70 kg. If the system can't find a medicine, the BNF lists every medicine by its drug name. # prescribe: chart
+* [Sign it # rx: fix]
+    ~ rx = "fix"
     -> outcome
-* [Issue it # rx: under]
-    ~ pcc = "under"
-    -> outcome
-* [Issue it # rx: over]
-    ~ pcc = "over"
-    -> outcome
-* [Issue it # rx: other]
-    ~ pcc = "other"
+* [Sign it # rx: good]
+    ~ rx = "good"
     -> outcome
 
 === outcome ===
 # stage: Outcome
-{pcc != "right" or vk != "right":
-    Dr Achebe reads your prescriptions before the blood bank sends anything, and puts right what needs it.
+{rx == "fix":
+    Dr Achebe reads your chart before the blood bank sends anything, and puts right what needs it.
 }
 The prothrombin complex goes in at 09:30. Dr Achebe rechecks his INR twenty minutes later: 1.2.
 # timeskip: Ten days later
 Neurosurgery took him that afternoon and removed the clot. Mr Hartley is back on Ward 9, knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
 {
-- predict == "both" and vk == "right" and pcc == "right":
+- predict == "both" and rx == "good":
     # outcome: good
-- predict == "refer" and vk == "right" and pcc == "right":
+- predict == "refer" and rx == "good":
     # outcome: referred
 - else:
     # outcome: partial
@@ -164,25 +145,9 @@ Neurosurgery took him that afternoon and removed the clot. Mr Hartley is back on
 A head injury with a bleed, on warfarin, needs prothrombin complex straight away, and vitamin K with it: **both**. Prothrombin complex works within minutes, but some of the factors it gives last only hours (factor VII, about 6 hours). Vitamin K keeps the reversal going, as the liver makes new clotting factors over the next hours. # ref: nice-ng24 # ref: franchini-pcc-2010
 Then recheck the INR, to be sure it's reversed, and give more if it isn't.
 Not fresh frozen plasma: NICE advises against it for reversing warfarin.
-{
-- vk == "right":
-    Vitamin K, written well: 5 mg into a vein, once.
-- vk == "low":
-    Your vitamin K dose was the smaller one, for a high INR with a minor bleed. For a major bleed it's 5 mg into a vein, once.
-- else:
-    For a major bleed, vitamin K is 5 mg into a vein, once.
-}
+For a major bleed, vitamin K is 5 mg into a vein, once.
 Did you search for "vitamin K"? The BNF lists it as **phytomenadione**, and so does the system. Search for the drug name. # ref: bnf-phytomenadione # pearl: vitamin-k-is-phytomenadione
-{
-- pcc == "right":
-    Prothrombin complex, written well: 25 to 50 units/kg, so 1750 to 3500 units for his 70 kg.
-- pcc == "under":
-    Your prothrombin complex dose was less than 25 units/kg: for his 70 kg, 1750 to 3500 units.
-- pcc == "over":
-    Your prothrombin complex dose was more than 50 units/kg: for his 70 kg, 1750 to 3500 units. Too much carries a risk of clots.
-- else:
-    Prothrombin complex: 25 to 50 units/kg into a vein, once; for his 70 kg, 1750 to 3500 units.
-}
+Prothrombin complex: 25 to 50 units/kg into a vein, once; for his 70 kg, 1750 to 3500 units. Too much carries a risk of clots.
 The BNF lists it as dried prothrombin complex, under its brands. Which brand is local: here, the guideline said Beriplex. # ref: bnf-dried-prothrombin-complex
 Compare *A fall on warfarin*: a minor bleed, where vitamin K alone was the answer, and prothrombin complex would have taken away all her protection for nothing. Match the reversal to the bleed.
 His medicines as you left them, beside an expert's. # compare
