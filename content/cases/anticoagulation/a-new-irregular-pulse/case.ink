@@ -1,16 +1,16 @@
 // UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 // Advanced stretch, last: hard on purpose, and it says so. New AF found at a blood pressure check. Read the ECG,
-// slow the rate (bisoprolol, started low), take a history (the shop aspirin), score both risks, talk it through,
-// choose, then work out his creatinine clearance and write it on a free pad: any DOAC at his dose. Doses live in the
-// learner formulary.
+// decide on the rate (bisoprolol), take a history (the shop aspirin joins his list), score both risks, talk it
+// through, choose, then work out his creatinine clearance and write up his medicines chart: start bisoprolol low,
+// start any DOAC at his dose, stop the aspirin. Doses live in the learner formulary; the chart is judged against the
+// plan in case.yaml.
 
 VAR tier = "advanced"     // set by the player from ?tier=
 VAR tier_level = 3        // set by the player: 1, 2 or 3
 VAR rhythm = ""           // af | flutter | ectopics | sinus
 VAR rate = ""             // none | bisoprolol | digoxin | admit
-VAR rate_rx = ""          // the bisoprolol pad: bis-right | bis-high | bis-other
 VAR agent = ""            // doac | warfarin | warfarin-heparin | aspirin | refer
-VAR rx = ""               // the pad: right | full-dose | warfarin | aspirin | other
+VAR rx = ""               // the chart: stroke | bleed | slow | partial | good
 VAR chadsvasc_points = 0  // set by the pick
 VAR orbit_points = 0      // set by the pick
 VAR talk_harmful = 0      // set by the pick
@@ -60,25 +60,12 @@ Does he need anything to slow his heart? One answer is best.
     -> history
 * [Start bisoprolol]
     ~ rate = "bisoprolol"
-    -> rate_write
+    -> history
 * [Start digoxin]
     ~ rate = "digoxin"
     -> history
 * [Send him to hospital today for a shock to restore the rhythm]
     ~ rate = "admit"
-    -> history
-
-=== rate_write ===
-# stage: Prescribing
-The BNF gives no dose of bisoprolol for AF: it's used off-label. Its lowest starting dose is the one for heart failure. Think about who he is, then write it. # ref: bnf-bisoprolol # prescribe: bisoprolol
-* [Issue it # rx: bis-right]
-    ~ rate_rx = "bis-right"
-    -> history
-* [Issue it # rx: bis-high]
-    ~ rate_rx = "bis-high"
-    -> history
-* [Issue it # rx: bis-other]
-    ~ rate_rx = "bis-other"
     -> history
 
 === history ===
@@ -95,7 +82,7 @@ Before deciding anything else, you find out more.
 === ask_meds ===
 # speaker: patient
 “The blood pressure one and the cholesterol one. Oh, and a baby aspirin from the chemist, for my heart. My brother swore by it.”
-The aspirin isn't on his GP record.
+The aspirin isn't on his GP record. You add it to his list. # start: Aspirin 75mg dispersible tablets, 75 mg oral once a day
 -> ask
 
 === ask_history ===
@@ -109,7 +96,7 @@ Last week's bloods, from his blood pressure review. # report: bloods
 === score ===
 # stage: Decision
 {not ask_meds:
-    First, what he takes. He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record.
+    First, what he takes. He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record. You add it to his list. # start: Aspirin 75mg dispersible tablets, 75 mg oral once a day
 }
 {not ask_history:
     And his health: high blood pressure, but no heart failure, valve trouble, stroke, diabetes, heart attack or bleeding.
@@ -154,22 +141,25 @@ Which do you offer him? One answer is best.
 
 === write ===
 # stage: Prescribing
-Check the dose for his age, weight and kidneys. Kidneys first: work out his creatinine clearance, by hand or with an online calculator. # ref: mdcalc-crcl # widget: crcl
-Now write it. # ref: bnf-apixaban # ref: bnf-rivaroxaban # ref: bnf-edoxaban # ref: bnf-dabigatran # ref: bnf-warfarin # prescribe: af
-* [Issue it # rx: right]
-    ~ rx = "right"
+Check the doses for his age, weight and kidneys. Kidneys first: work out his creatinine clearance, by hand or with an online calculator. # ref: mdcalc-crcl # widget: crcl
+{rate == "bisoprolol":
+    For the bisoprolol, the BNF gives no dose for AF: it's used off-label. Its lowest starting dose is the one for heart failure. Think about who he is. # ref: bnf-bisoprolol
+}
+Now write up his chart: decide on each medicine he takes, and start what he needs. # ref: bnf-apixaban # ref: bnf-rivaroxaban # ref: bnf-edoxaban # ref: bnf-dabigatran # ref: bnf-warfarin # prescribe: chart
+* [Sign it # rx: stroke]
+    ~ rx = "stroke"
     -> outcome
-* [Issue it # rx: full-dose]
-    ~ rx = "full-dose"
+* [Sign it # rx: bleed]
+    ~ rx = "bleed"
     -> outcome
-* [Issue it # rx: warfarin]
-    ~ rx = "warfarin"
+* [Sign it # rx: slow]
+    ~ rx = "slow"
     -> outcome
-* [Issue it # rx: aspirin]
-    ~ rx = "aspirin"
+* [Sign it # rx: partial]
+    ~ rx = "partial"
     -> outcome
-* [Issue it # rx: other]
-    ~ rx = "other"
+* [Sign it # rx: good]
+    ~ rx = "good"
     -> outcome
 
 === refer ===
@@ -179,35 +169,29 @@ You write to the AF clinic, with his ECG, his bloods and his scores.
 === outcome ===
 # stage: Outcome
 # timeskip: Three months later
-{rate_rx == "bis-high":
-    At his one-week review he'd been dizzy, with a pulse of 48. The bisoprolol came down.
-}
-{rate != "bisoprolol" and agent != "refer":
-    His pulse is still about 105, and the flutter on the stairs has become breathlessness.
-}
 {
 - agent == "refer":
     The AF clinic saw him five weeks later, slowed his heart and started apixaban, 2.5 mg twice a day. Nothing happened in the wait, this time.
     # outcome: referred
-- rx == "aspirin":
-    Six weeks later his wife found him at breakfast unable to find his words, his right hand useless. A stroke, from a clot made in his heart. Aspirin doesn't prevent those.
+- rx == "stroke":
+    Six weeks later his wife found him at breakfast unable to find his words, his right hand useless. A stroke, from a clot made in his heart. Nothing on his chart was preventing those.
     # outcome: harm
-- rx == "full-dose":
-    At his first review the practice pharmacist spotted the dose: a full adult dose, for a man of 89 who weighs 52 kg and has a creatinine clearance of 36. By then he'd had two nosebleeds and a bruise the size of a hand. The dose came down that day.
+- rx == "bleed":
+    At his first review he'd had two nosebleeds and a bruise the size of a hand. The practice pharmacist found why on his chart, and sorted it that day.
     # outcome: partial
-- rx == "warfarin":
-    He's on warfarin, with INR checks every week or two at first{agent == "warfarin-heparin":, and a fortnight of injections he didn't need}. His INR has been up and down. He's protected, mostly, but a DOAC would have been simpler, and NICE's first choice.
+- rx == "slow":
+    At his one-week review he'd been dizzy, with a pulse of 48. The bisoprolol came down.
     # outcome: partial
-- rx == "right":
-    He's taking his anticoagulant, with no bleeding. {talk_harmful == 0 and talk_missed == 0:The aspirin has gone, and he knows what to come back about.|He's protected, though not everything was said that should have been.}
-    {talk_harmful == 0 and talk_missed == 0 and rate_rx == "bis-right":
+- rx == "partial":
+    He's protected, mostly, but his chart wasn't the one an expert would have signed. The practice pharmacist sorted out the difference at his review.
+    # outcome: partial
+- else:
+    He's taking his anticoagulant, with no bleeding, and his pulse has settled. {talk_harmful == 0 and talk_missed == 0:The aspirin has gone, and he knows what to come back about.|He's protected, though not everything was said that should have been.}
+    {talk_harmful == 0 and talk_missed == 0:
         # outcome: good
     - else:
         # outcome: partial
     }
-- else:
-    His prescription wasn't the one for him, and the practice pharmacist rang to sort it out. He's on the right dose now.
-    # outcome: partial
 }
 -> debrief
 
