@@ -1,6 +1,6 @@
 // UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 // Advanced stretch, last: hard on purpose, and it says so. New AF found at a blood pressure check. Read the ECG,
-// decide on the rate (bisoprolol), take a history (the shop aspirin joins his list), score both risks, talk it
+// decide on the rate (bisoprolol), take a history (the shop aspirin joins his list), score both risks, decide
 // through, choose, then work out his creatinine clearance and write up his medicines chart: start bisoprolol low,
 // start any DOAC at his dose, stop the aspirin. Doses live in the learner formulary; the chart is judged against the
 // plan in case.yaml.
@@ -13,8 +13,10 @@ VAR agent = ""            // doac | warfarin | warfarin-heparin | aspirin | refe
 VAR rx = ""               // the chart: stroke | bleed | slow | partial | good
 VAR chadsvasc_points = 0  // set by the pick
 VAR orbit_points = 0      // set by the pick
-VAR talk_harmful = 0      // set by the pick
-VAR talk_missed = 0
+VAR discuss_harmful = 0   // set by the picks
+VAR discuss_missed = 0
+VAR counsel_harmful = 0
+VAR counsel_missed = 0
 VAR crcl = 0              // the learner's answer, entered in the calculator
 VAR crcl_expected = 0     // the case's, from case.yaml
 VAR crcl_right = 0        // 1 if their answer matches
@@ -113,11 +115,11 @@ His CHA₂DS₂-VASc is 3: a high stroke risk. His ORBIT is 2: a low bleeding ri
 {chadsvasc_points != 3 or orbit_points != 2: You scored {chadsvasc_points} and {orbit_points}.}
 # speaker: patient
 “So what does all that mean for me?”
-You explain. # pick: talk
-* [Decide on a treatment, with him] -> choose
+You talk it through, so he can decide. # pick: discuss
+* [Decide together] -> choose
 
 === choose ===
-He's happy to take something, once he understands why. Look up what NICE offers. # ref: nice-ng196
+He'd like to take something, now he understands why. Look up what NICE offers. # ref: nice-ng196
 Which do you offer him? One answer is best.
 * [A DOAC]
     ~ agent = "doac"
@@ -144,19 +146,24 @@ Check the doses for his age, weight and kidneys. Kidneys first: work out his cre
 Now write up his chart: decide on each medicine he takes, and start what he needs. # ref: bnf-apixaban # ref: bnf-rivaroxaban # ref: bnf-edoxaban # ref: bnf-dabigatran # ref: bnf-warfarin # prescribe: chart
 * [Sign it # rx: stroke]
     ~ rx = "stroke"
-    -> outcome
+    -> counsel
 * [Sign it # rx: bleed]
     ~ rx = "bleed"
-    -> outcome
+    -> counsel
 * [Sign it # rx: slow]
     ~ rx = "slow"
-    -> outcome
+    -> counsel
 * [Sign it # rx: partial]
     ~ rx = "partial"
-    -> outcome
+    -> counsel
 * [Sign it # rx: good]
     ~ rx = "good"
-    -> outcome
+    -> counsel
+
+=== counsel ===
+# stage: Safety-netting
+His prescription is ready. # pick: counsel
+* [Book his review, a week from now] -> outcome
 
 === refer ===
 You write to the AF clinic, with his ECG, his bloods and his scores.
@@ -182,8 +189,8 @@ You write to the AF clinic, with his ECG, his bloods and his scores.
     He's protected, mostly, but his chart wasn't the one an expert would have signed. The practice pharmacist sorted out the difference at his review.
     # outcome: partial
 - else:
-    He's taking his anticoagulant, with no bleeding, and his pulse has settled. {talk_harmful == 0 and talk_missed == 0:The aspirin has gone, and he knows what to come back about.|He's protected, though not everything was said that should have been.}
-    {talk_harmful == 0 and talk_missed == 0:
+    He's taking his anticoagulant, with no bleeding, and his pulse has settled. {discuss_harmful + counsel_harmful + discuss_missed + counsel_missed == 0:The aspirin has gone, and he knows what to come back about.|He's protected, though not everything was said that should have been.}
+    {discuss_harmful + counsel_harmful + discuss_missed + counsel_missed == 0:
         # outcome: good
     - else:
         # outcome: partial
