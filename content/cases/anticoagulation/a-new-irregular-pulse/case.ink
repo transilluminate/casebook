@@ -55,7 +55,7 @@ What's the rhythm? One answer is best.
 {rhythm != "af":
     You look again with the marks on: the beats come at no pattern at all, and there's no P wave before any of them. Atrial fibrillation.
 }
-His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness. # obs: HR 105 irregular
+His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness. # obs: HR 105 irregular # history: Palpitations since the summer, worse on the stairs; never faint or dizzy
 Does he need anything to slow his heart? One answer is best.
 * [No: his blood pressure is fine. Recheck it at his review]
     ~ rate = "none"
@@ -88,7 +88,7 @@ The aspirin isn't on his GP record. You add it to his list. # found: Aspirin 75m
 -> ask
 
 === ask_history ===
-High blood pressure for years. No heart attack, no heart failure, no stroke or mini-stroke, no diabetes. No heart valve trouble: no replacement valve, and no murmur ever heard. No bleeding he can remember, “bar shaving cuts”. A pint on Sundays.
+High blood pressure for years. No heart attack, no heart failure, no stroke or mini-stroke, no diabetes. No heart valve trouble: no replacement valve, and no murmur ever heard. No bleeding he can remember, “bar shaving cuts”. A pint on Sundays. # history: No heart attack, heart failure, stroke, mini-stroke or diabetes # history: No heart valve trouble or replacement valve # history: No bleeding in the past # history: Alcohol: a pint on Sundays
 -> ask
 
 === ask_bloods ===
@@ -100,13 +100,17 @@ Last week's bloods, from his blood pressure review. # report: bloods
 {not ask_meds:
     He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record. You add it to his list. # found: Aspirin 75mg dispersible tablets, 75 mg oral once a day
 }
-NICE uses CHA₂DS₂-VASc for stroke risk and ORBIT for bleeding risk. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
-What you know: a man of 89, with high blood pressure on amlodipine. No heart failure, stroke or mini-stroke, diabetes, heart attack or circulation problems in his legs.
+{not ask_history:
+    And his health: high blood pressure, but no heart failure, valve trouble, stroke, diabetes, heart attack or bleeding. # history: No heart attack, heart failure, stroke, mini-stroke or diabetes # history: No heart valve trouble or replacement valve # history: No bleeding in the past
+}
+{not ask_bloods:
+    And last week's bloods. # report: bloods
+}
+NICE uses CHA₂DS₂-VASc for stroke risk and ORBIT for bleeding risk. Everything you need is in his notes. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 His stroke risk first. # pick: chadsvasc
 * [Now his bleeding risk] -> score_orbit
 
 === score_orbit ===
-What you know: he's 89. Haemoglobin 138, eGFR 64. No bleeding in the past, from the gut or anywhere else. And the baby aspirin from the chemist.
 His bleeding risk. # pick: orbit
 * [Talk it through with him] -> talk
 
