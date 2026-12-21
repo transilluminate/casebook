@@ -8,6 +8,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [T4, T8]
+conditions: [deep-vein-thrombosis, chest-infection]
 competencies: [RPS-2.5, RPS-2.10, RPS-4.14, RPS-5.4, RPS-6.2]
 refs: [bnf-interactions-warfarin, nice-ng250, bsh-warfarin-2011, mdcalc-crb65]
 est_minutes: 10

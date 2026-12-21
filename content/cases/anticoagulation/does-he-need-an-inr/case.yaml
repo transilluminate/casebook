@@ -8,6 +8,8 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [T2]
+conditions: [hip-replacement]
+mentions: [Enoxaparin]
 competencies: [RPS-1.10, RPS-6.2, RPS-10.4]
 refs: [nice-ng158]
 est_minutes: 4
