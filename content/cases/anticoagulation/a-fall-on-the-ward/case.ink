@@ -55,7 +55,7 @@ Dr Achebe comes down to look at them with you.
 - else:
     She points to the pale crescent on the right, and the midline pushed across.
 }
-The scan with the findings marked: # image: ct-subdural
+The scan again, with what she pointed to under Findings: # image: ct-subdural
 The phone in the control room rings: the radiologist, who has seen it too. “Acute subdural on the right, with midline shift. Talk to neurosurgery. The written report will follow.”
 # speaker: spr
 “I'll ring neurosurgery. The first thing they'll ask is whether his warfarin is reversed. Before you look anything up: what do you think he needs?”
