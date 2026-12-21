@@ -35,3 +35,32 @@ for (const [tier, leads] of [
     await expectNoAxeViolations(page);
   });
 }
+
+test('the ECG enlarges, as a report opens, with the same marks on', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=advanced');
+  // The one in the case, not its enlarged copy.
+  const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
+  await expect(slip.locator('svg.ecg')).toBeVisible();
+  await slip.getByRole('button', { name: 'Findings' }).click();
+  const enlarge = slip.getByRole('button', { name: 'Enlarge' });
+  // As tall as the chip beside it.
+  const [chip, button] = await Promise.all([slip.getByRole('button', { name: 'Findings' }).boundingBox(), enlarge.boundingBox()]);
+  expect(Math.round(button!.height)).toBe(Math.round(chip!.height));
+  await enlarge.click();
+  const dialog = page.getByRole('dialog', { name: 'An ECG, rate about 80' });
+  const big = dialog.getByRole('img', { name: /An ECG with a rate of about 80/ });
+  await expect(big).toBeVisible();
+  // Bigger than in the case, the marks still on, and turned off there turns them off in the case too.
+  expect((await big.boundingBox())!.width).toBeGreaterThan((await slip.locator('svg.ecg').first().boundingBox())!.width);
+  await expect(big.locator('.ecg__arrow')).toHaveCount(16);
+  await expect(dialog.getByRole('button', { name: 'Enlarge' })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  await dialog.getByRole('button', { name: 'Findings' }).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(enlarge).toBeFocused();
+  await expect(slip.locator('.ecg__arrow')).toHaveCount(0);
+  // A click on the drawing enlarges it too.
+  await slip.locator('.ecg-slip__drawing').click();
+  await expect(dialog).toBeVisible();
+});

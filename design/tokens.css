@@ -37,8 +37,8 @@
   --ecg-grid-minor: #f4d3cc;
   --ecg-grid-major: #e29d91;
   --ecg-trace: #1d1b18;
-  /* A mark on an ECG: a band over a lead for a stretch of time. */
-  --ecg-mark: #2457a6;
+  /* A mark on an ECG (arrows, gaps, boxes): Casebook's accent green, as light-theme --accent, since ECG paper is light in every theme. */
+  --ecg-mark: #006f66;
 
   --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-story: 'Source Serif 4', Georgia, serif;

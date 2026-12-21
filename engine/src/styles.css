@@ -3546,6 +3546,29 @@ span.spot__pin {
 .ecg-slip__frame--twelve > div {
   min-width: 32rem;
 }
+.ecg-slip__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.ecg-slip__bar .image__layers {
+  margin-bottom: var(--space-3);
+}
+/* As tall as the chips beside it. */
+.ecg-slip__enlarge {
+  min-height: 2rem;
+  margin: 0 0 var(--space-3) auto;
+  padding-block: 0;
+}
+.ecg-slip__drawing--zoom {
+  cursor: zoom-in;
+}
+/* Enlarged: the 12-lead needn't scroll unless the screen is a phone's. */
+.ecg-slip--big .ecg-slip__frame--twelve > div {
+  min-width: 48rem;
+}
 .ecg-slip__loading {
   display: grid;
   place-items: center;
