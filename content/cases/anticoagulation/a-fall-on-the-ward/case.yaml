@@ -42,6 +42,7 @@ medicines:
 plan:
   - drug: Warfarin
     do: hold
+    or: [{ do: stop }]
     else: fix
     why: A bleed inside his head. Held now, until his team and the neurosurgeons decide whether and when to restart it, perhaps weeks from now.
   - drug: Phytomenadione 10mg/1ml solution for injection ampoules
