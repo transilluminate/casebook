@@ -17,6 +17,7 @@ The stages are in `docs/new-topic/README.md`, with templates in `docs/new-topic/
 - Don't assume the operating system, a local PDF library or any particular PDF tool. Install what's missing, and check extraction quality as stage 0 describes.
 - Keep anything internal to a course or institution out of the repo. It's public.
 - Run AI playtests in fresh sub-agents (Agent tool) that are given only the filled-in playtest brief.
+- A source `pnpm source` can't read (BLOCKED: the BNF, CKS, journals, the ESC): ask the clinical lead to check it with their institutional access, saying exactly what to look for, and cite what they report with its table or page. Checked somewhere is enough; never work round a block.
 - Clinical questions go to the clinical lead one at a time, each with its context and a free-text answer (stage 7, or stage 3 when the answer shapes the case). Only ask what no source settles.
 - Work in a git worktree per branch when the checkout is shared. Merge only after the clinical lead ticks the PR's review box.
 - Problems with the tools go in `docs/FRICTION.md`, not in workarounds in engine code.
