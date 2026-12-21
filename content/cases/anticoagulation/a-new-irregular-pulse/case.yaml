@@ -133,16 +133,32 @@ picks:
         expert: essential
         points: 1
         why: The aspirin from the shop counts, until it stops.
-  talk:
-    title: Talking it through
-    ask: Before you write anything, what do you make sure he understands? Tick all you would.
+  discuss:
+    title: Deciding together
+    ask: He wants to know what it all means for him. Before he decides anything, what do you make sure he understands? Tick all you would.
     options:
-      - text: AF makes a stroke more likely, and an anticoagulant makes it much less likely, for a small rise in bleeding
+      - text: AF makes a stroke more likely, and an anticoagulant makes one much less likely, for a small rise in the risk of bleeding
         expert: essential
-        why: The trade at the heart of it. For most people the benefit outweighs the bleeding risk, and it's his decision to make with you.
+        why: The trade at the heart of it. For most people the benefit outweighs the bleeding risk.
+      - text: It's his decision, made with you, and he can take time to think it over
+        expert: essential
+        why: Shared decision making. He's 89 and sharp; whether to take a medicine for life is his call.
+      - text: The choices, roughly. A DOAC needs no routine blood tests; warfarin needs regular INR tests
+        expert: useful
+        why: So he can weigh what each would mean day to day.
+      - text: At 89, the bleeding risk is likely to outweigh the benefit
+        expert: harmful
+        why: Not for him. His stroke risk is high and his bleeding risk low, and NICE says don't withhold anticoagulation only because of age.
+      - text: The baby aspirin already gives him some protection
+        expert: harmful
+        why: It doesn't prevent strokes from AF. NICE says not to offer aspirin alone for that.
+  counsel:
+    title: Before he goes
+    ask: He's starting an anticoagulant. Before he goes, what do you make sure he knows? Tick all you would.
+    options:
       - text: Stop the aspirin from the shop
         expert: essential
-        why: It doesn't prevent strokes from AF, and with an anticoagulant it only adds bleeding.
+        why: With an anticoagulant it only adds bleeding.
       - text: What bleeding to come back about (black stools, blood in his water, a bad headache or a knock to the head)
         expert: essential
         why: So he knows when to act, and doesn't stop the tablets over a bruise.
@@ -151,7 +167,7 @@ picks:
         why: So anyone treating him knows.
       - text: If he falls a lot, he should stop it
         expert: harmful
-        why: NICE says don't withhold anticoagulation only because of age or falls. A fall with a head injury needs checking, not stopping on his own.
-      - text: He'll need regular INR blood tests
-        expert: unneeded
-        why: Only for warfarin. A DOAC needs his kidneys and blood count checked, not INRs.
+        why: NICE says don't withhold anticoagulation only because of falls. A fall with a head injury needs checking, not stopping on his own.
+      - text: Don't buy anything for pain or colds without asking the pharmacist first
+        expert: useful
+        why: Ibuprofen, aspirin and some cold remedies add to the bleeding risk.
