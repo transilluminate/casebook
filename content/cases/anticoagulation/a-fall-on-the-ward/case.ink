@@ -100,7 +100,7 @@ One answer is best.
 
 === write ===
 # stage: Prescribing
-His drug chart. He weighs 70 kg. If the system can't find a medicine, the BNF lists every medicine by its drug name. # prescribe: chart
+His drug chart. He weighs 70 kg. If the system can't find a medicine, the BNF lists every medicine by its drug name. # obs: Weight 70 kg # prescribe: chart
 * [Sign it # rx: fix]
     ~ rx = "fix"
     -> outcome
@@ -116,7 +116,7 @@ His drug chart. He weighs 70 kg. If the system can't find a medicine, the BNF li
 The written CT report lands on the system while the blood bank is sending the prothrombin complex. # report: ct-head
 The prothrombin complex goes in at 09:30. Dr Achebe rechecks his INR twenty minutes later: 1.2.
 # timeskip: Ten days later
-Neurosurgery took him that afternoon and removed the clot. Mr Hartley is back on Ward 9, knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
+The neurosurgical centre took him that morning. On their repeat scan the clot had grown, and they drained it that afternoon. A week later they sent him back to Ward 9. Mr Hartley knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
 {
 - predict == "both" and rx == "good":
     # outcome: good
@@ -146,6 +146,7 @@ Neurosurgery took him that afternoon and removed the clot. Mr Hartley is back on
 }
 A head injury with a bleed, on warfarin, needs prothrombin complex straight away, and vitamin K with it: **both**. Prothrombin complex works within minutes, but some of the factors it gives last only hours (factor VII, about 6 hours). Vitamin K keeps the reversal going, as the liver makes new clotting factors over the next hours. # ref: nice-ng24 # ref: franchini-pcc-2010
 Then recheck the INR, to be sure it's reversed, and give more if it isn't.
+What the neurosurgeons do depends on the scan. A small subdural is often watched, with neuro obs and a repeat scan if he gets worse; one thicker than 10 mm, or pushing the midline across by more than 5 mm, is usually taken out, whatever his GCS. Either way, they'll want his warfarin reversed first. # ref: btf-subdural
 Not fresh frozen plasma: NICE advises against it for reversing warfarin.
 For a major bleed, vitamin K is 5 mg into a vein, once.
 Did you search for "vitamin K"? The BNF lists it as **phytomenadione**, and so does the system. Search for the drug name. # ref: bnf-phytomenadione # pearl: vitamin-k-is-phytomenadione
