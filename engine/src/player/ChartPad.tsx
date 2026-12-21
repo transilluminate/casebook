@@ -1,9 +1,8 @@
 /**
  * The medicines chart: an insert like the prescription pad (a tab, and a sheet joined to it). A row per medicine on the
  * chart now, each with a decision (a native select, so it works everywhere; on a narrow screen it shows as the
- * decision's icon) and a new dose, always in place and greyed until Change. Below, "Add a medicine" turns into a line
- * to start one, where it is, and the next "Add" goes under it: the chart grows below what the learner is doing, and
- * never says how many to start. Signed as a whole, then confirmed; the story takes
+ * decision's icon) and a new dose, always in place and greyed until Change. Below, "Add a medicine" beside "Start"
+ * adds a line under it to start one: the button never moves, the chart grows below it, and it never says how many. Signed as a whole, then confirmed; the story takes
  * the outcome the plan gives the worst row.
  */
 import { Check, ChevronDown, CircleDashed, ClipboardList, PenLine, Pause, Pencil, Play, Plus, Undo2, X } from 'lucide-preact';
@@ -63,6 +62,7 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
   /** A line just added: its medicine takes focus. */
   const added = useRef(false);
   const startBody = useRef<HTMLTableSectionElement>(null);
+  const startHead = useId();
   const sheet = useId();
   const live = Boolean(onSign) && !signed;
   const editable = live && held === null;
@@ -216,111 +216,110 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
           </tbody>
         </table>
         {most > 0 && (
-          <table class="chart__table chart__table--start">
-            <caption class="chart__caption">Start</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="chart__drug">
-                  Medicine
-                </th>
-                <th scope="col" class="chart__dose">
-                  Dose and directions
-                </th>
-              </tr>
-            </thead>
-            <tbody ref={startBody}>
-              {started.map((l, k) => {
-                const n = `, line ${k + 1}`;
-                const doses = l.drug ? readyMadeFor(pad, l.drug).map((r) => r.text) : [];
-                return (
-                  <tr key={k} class="chart__row" data-line={k}>
-                    <td class="chart__drug">
-                      {search && file.formulary ? (
-                        <MedicineSearch
-                          path={file.formulary}
-                          chosen={l.drug}
-                          offPiste={l.offPiste ?? null}
-                          hint={offPisteHint(pad)}
-                          disabled={!editable}
-                          label={`Medicine to start${n}`}
-                          hideLabel
-                          onChoose={(name) => {
-                            const onPad = listedAs(pad, name) !== undefined;
-                            line(k, onPad ? { drug: name } : { offPiste: name });
-                          }}
-                          onClear={() => line(k, {})}
-                        />
-                      ) : (
-                        <span class="rx__select">
-                          <select
-                            class="rx__input"
-                            aria-label={`Medicine to start${n}`}
-                            value={l.drug ?? ''}
-                            disabled={!editable}
-                            onChange={(e) => line(k, e.currentTarget.value ? { drug: e.currentTarget.value } : {})}
-                          >
-                            <option value="">None</option>
-                            {optionsFor(pad, 'drug', undefined).map((o) => (
-                              <option key={o} value={o}>
-                                {o}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown class="rx__chevron" size={16} aria-hidden="true" />
-                        </span>
-                      )}
-                    </td>
-                    <td class="chart__dose">
-                      <span class="rx__select">
-                        <select
-                          class={l.drug ? 'rx__input' : 'rx__input chart__off'}
-                          aria-label={`Dose and directions${n}`}
-                          value={l.dose ?? ''}
-                          disabled={!editable || !l.drug}
-                          onChange={(e) => line(k, { ...l, dose: e.currentTarget.value })}
-                        >
-                          <option value="">{l.drug ? 'Choose a ready-made prescription' : 'Choose a medicine first'}</option>
-                          {doses.map((o) => (
-                            <option key={o} value={o}>
-                              {o}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown class="rx__chevron" size={16} aria-hidden="true" />
-                      </span>
-                    </td>
+          // "Start", and the button that adds a line under it: it never moves, however many are added.
+          <div class="chart__start">
+            <div class="chart__start-head">
+              <p id={startHead} class="chart__caption">
+                Start
+              </p>
+              {live ? (
+                <button
+                  type="button"
+                  class="icon-button chart__add-button"
+                  disabled={!editable || started.length >= most}
+                  onClick={() => {
+                    added.current = true;
+                    setStarted([...started, {}]);
+                    setProblem('');
+                  }}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  Add a medicine
+                </button>
+              ) : (
+                started.length === 0 && <p class="chart__none">Nothing started</p>
+              )}
+            </div>
+            {started.length > 0 && (
+              <table class="chart__table chart__table--start" aria-labelledby={startHead}>
+                <thead>
+                  <tr>
+                    <th scope="col" class="chart__drug">
+                      Medicine
+                    </th>
+                    <th scope="col" class="chart__dose">
+                      Dose and directions
+                    </th>
                   </tr>
-                );
-              })}
-              {live && started.length < most && (
-                // Turns into a line where it is; the next one goes under it.
-                <tr class="chart__row chart__add">
-                  <td colSpan={2}>
-                    <button
-                      type="button"
-                      class="icon-button chart__add-button"
-                      disabled={!editable}
-                      onClick={() => {
-                        added.current = true;
-                        setStarted([...started, {}]);
-                        setProblem('');
-                      }}
-                    >
-                      <Plus size={16} aria-hidden="true" />
-                      Add a medicine
-                    </button>
-                  </td>
-                </tr>
-              )}
-              {!live && started.length === 0 && (
-                <tr class="chart__row">
-                  <td colSpan={2} class="chart__none">
-                    Nothing started
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                </thead>
+                <tbody ref={startBody}>
+                  {started.map((l, k) => {
+                    const n = `, line ${k + 1}`;
+                    const doses = l.drug ? readyMadeFor(pad, l.drug).map((r) => r.text) : [];
+                    return (
+                      <tr key={k} class="chart__row" data-line={k}>
+                        <td class="chart__drug">
+                          {search && file.formulary ? (
+                            <MedicineSearch
+                              path={file.formulary}
+                              chosen={l.drug}
+                              offPiste={l.offPiste ?? null}
+                              hint={offPisteHint(pad)}
+                              disabled={!editable}
+                              label={`Medicine to start${n}`}
+                              hideLabel
+                              onChoose={(name) => {
+                                const onPad = listedAs(pad, name) !== undefined;
+                                line(k, onPad ? { drug: name } : { offPiste: name });
+                              }}
+                              onClear={() => line(k, {})}
+                            />
+                          ) : (
+                            <span class="rx__select">
+                              <select
+                                class="rx__input"
+                                aria-label={`Medicine to start${n}`}
+                                value={l.drug ?? ''}
+                                disabled={!editable}
+                                onChange={(e) => line(k, e.currentTarget.value ? { drug: e.currentTarget.value } : {})}
+                              >
+                                <option value="">None</option>
+                                {optionsFor(pad, 'drug', undefined).map((o) => (
+                                  <option key={o} value={o}>
+                                    {o}
+                                  </option>
+                                ))}
+                              </select>
+                              <ChevronDown class="rx__chevron" size={16} aria-hidden="true" />
+                            </span>
+                          )}
+                        </td>
+                        <td class="chart__dose">
+                          <span class="rx__select">
+                            <select
+                              class={l.drug ? 'rx__input' : 'rx__input chart__off'}
+                              aria-label={`Dose and directions${n}`}
+                              value={l.dose ?? ''}
+                              disabled={!editable || !l.drug}
+                              onChange={(e) => line(k, { ...l, dose: e.currentTarget.value })}
+                            >
+                              <option value="">{l.drug ? 'Choose a ready-made prescription' : 'Choose a medicine first'}</option>
+                              {doses.map((o) => (
+                                <option key={o} value={o}>
+                                  {o}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown class="rx__chevron" size={16} aria-hidden="true" />
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
         )}
         <div class="rx__sign">
           {signed ? (

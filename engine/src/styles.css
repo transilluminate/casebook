@@ -1766,7 +1766,17 @@ button.predict__option:hover {
 .chart__table--start tbody tr:last-child > * {
   border-bottom: 0;
 }
-/* As tall as the line it turns into, so adding one moves only what is below it. */
+/* "Start" and its Add button on one line, the lines added below. */
+.chart__start-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.chart__start-head p {
+  margin: 0;
+  padding: 0;
+}
 .chart__add-button {
   min-height: 2.75rem;
   padding-inline: var(--space-3);
