@@ -13,7 +13,7 @@ review_interval_months: 12
 outcomes: [T6]
 conditions: [atrial-fibrillation, subdural-haematoma, falls]
 competencies: [RPS-1.10, RPS-4.1, RPS-4.6, RPS-10.4]
-refs: [nice-ng24, nice-ng232, franchini-pcc-2010, nhse-pcc-delay, bnf-phytomenadione, bnf-dried-prothrombin-complex]
+refs: [nice-ng24, nice-ng232, franchini-pcc-2010, nhse-pcc-delay, bnf-phytomenadione, bnf-dried-prothrombin-complex, btf-subdural]
 est_minutes: 10
 speakers:
   patient: Mr Hartley
