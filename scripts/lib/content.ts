@@ -24,6 +24,7 @@ import {
   pathwaySchema,
   pearlSchema,
   rangesSchema,
+  conditionsSchema,
   refsSchema,
   prescriptionSchema,
   orderPadSchema,
@@ -102,6 +103,8 @@ export interface Content {
   pearls: Map<string, z.infer<typeof pearlSchema>>;
   refs: z.infer<typeof refsSchema>;
   ranges: RangesYaml;
+  /** Condition id → its name, from content/conditions.yaml. */
+  conditions: Record<string, string>;
   /** The medicines learners can search for on a pad; null until `pnpm dmd` has been run. */
   formulary: Formulary | null;
   /** The learner formulary (content/formulary/medicines/), by file name: what order pads draw on. */
@@ -219,6 +222,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
   }
   const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
+  const conditions = existsSync(join(root, EXAMPLES.conditions))
+    ? (parseYaml(root, EXAMPLES.conditions, conditionsSchema, problems) ?? {})
+    : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
   const medicines = loadMedicines(root, problems, formulary ? inFormulary : null, formulary ?? undefined);
@@ -637,6 +643,43 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     }
 
     meta?.refs.forEach((r) => checkRef(r, yamlFile));
+    const caseSource = read(yamlFile).split('\n');
+    for (const condition of meta?.conditions ?? []) {
+      if (Object.hasOwn(conditions, condition)) continue;
+      const line = caseSource.findIndex((l) => /^conditions:/.test(l));
+      problems.error({
+        code: 'unknown-condition',
+        file: yamlFile,
+        line: line === -1 ? undefined : line + 1,
+        message: `condition "${condition}" is not in content/conditions.yaml`,
+        fix: `use one there, or add it, one name for each condition (${condition}: <its name>)`,
+        example: EXAMPLES.conditions,
+      });
+    }
+    if (formulary?.vtms.size) {
+      const vtmNames = [...formulary.vtms.values()];
+      const known = new Set(vtmNames.map(medicineKey));
+      for (const name of meta?.mentions ?? []) {
+        if (known.has(medicineKey(name))) continue;
+        const near = nearest(name, vtmNames);
+        problems.error({
+          code: 'unknown-mention',
+          file: yamlFile,
+          line: caseSource.findIndex((l) => /^mentions:/.test(l)) + 1 || undefined,
+          message: `"${name}" in mentions: is not a dm+d medicine`,
+          fix: near.length ? `use its dm+d name: ${near.join(' | ')}` : 'name the medicine (not a product) as dm+d does',
+        });
+      }
+    }
+    if (meta && !isExample && topic !== 'demo' && meta.status !== 'draft' && meta.conditions.length === 0) {
+      problems.warn({
+        code: 'no-conditions',
+        file: yamlFile,
+        message: 'this case names no conditions, so no one can find it by what it is about',
+        fix: 'add conditions: [<id>, …] from content/conditions.yaml, adding any it lacks',
+        example: `${EXAMPLES.case}case.yaml`,
+      });
+    }
     const quizRefs = Object.values(meta?.quizzes ?? {}).flatMap((q) => q.questions.flatMap((x) => x.refs));
     quizRefs.forEach((r) => checkRef(r, yamlFile));
     for (const code of meta?.competencies ?? []) {
@@ -1768,6 +1811,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       pearls,
       refs,
       ranges,
+      conditions,
       formulary,
       medicines,
       visuals,

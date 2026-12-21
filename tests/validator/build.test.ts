@@ -33,6 +33,29 @@ describe('build gate', () => {
     });
   });
 
+  it('gives each case its conditions, by name, and its medicines, read from it as dm+d medicines', () => {
+    const s = sandbox({ formulary: true });
+    s.edit(
+      'content/cases/demo/coffee-machine/case.yaml',
+      /^est_minutes:.*$/m,
+      '$&\nconditions: [hypertension]\nmentions: [Warfarin]',
+    );
+    s.edit(
+      'content/cases/demo/coffee-machine/case.yaml',
+      '  - drug: Water filter',
+      '  - drug: Apixaban 5mg tablets\n    dose: 5 mg twice a day\n  - drug: Water filter',
+    );
+    const manifest = JSON.parse(build(s.root, '2027-01-01').files.get('v1/demo/hello/manifest.json')!);
+    expect(manifest.cases[0]).toMatchObject({
+      conditions: [{ id: 'hypertension', name: 'High blood pressure' }],
+      // A product counts as its medicine; descaler and vinegar are not in dm+d, so they are left out.
+      medicines: [
+        { code: expect.stringMatching(/^\d+$/), name: 'Apixaban' },
+        { code: expect.stringMatching(/^\d+$/), name: 'Warfarin' },
+      ],
+    });
+  });
+
   it('gives the pathway manifest its takeaways, with their references written out', () => {
     const s = sandbox();
     s.write(

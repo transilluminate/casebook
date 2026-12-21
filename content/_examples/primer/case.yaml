@@ -9,6 +9,8 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [T1, T2]
+conditions: [hypertension]
+mentions: [Ramipril]
 competencies: [RPS-2]
 refs: [rps-prescribing-framework]
 est_minutes: 5           # 15 at most: it's the way in, not a lecture

@@ -20,6 +20,15 @@ const PROMPTS = [
   'What will I look up next time, and where?',
 ];
 
+/** Minutes as a CPD record gives them: to the nearest 5, then in hours and minutes. 45 → "about 45 minutes". */
+export function learningTime(minutes: number): string {
+  const m = Math.max(5, Math.round(minutes / 5) * 5);
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  const parts = [h && `${h} hour${h === 1 ? '' : 's'}`, rest && `${rest} minutes`].filter(Boolean);
+  return `about ${parts.join(' ')}`;
+}
+
 const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function Summary({ course, topic }: { course: string; topic: string }) {
@@ -35,6 +44,7 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
 
   const takeaways = manifest?.takeaways ?? [];
   const frameworks = manifest?.frameworks ?? [];
+  const timed = (manifest?.cases ?? []).filter((c) => c.status !== 'under-review');
   return (
     <div class="page summary">
       {manifest?.status === 'review' && (
@@ -65,6 +75,13 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
             <h1>{manifest.title}: summary</h1>
             <p class="lede">{manifest.summary}</p>
             <Who />
+            {/* For a CPD record: the time its cases take, as estimated, never tracked. */}
+            {timed.length > 0 && (
+              <p class="summary__note summary__time">
+                Learning time: {learningTime(timed.reduce((sum, c) => sum + c.est_minutes, 0))}, Casebook&rsquo;s estimate for its{' '}
+                {timed.length === 1 ? 'case' : `${timed.length} cases`}.
+              </p>
+            )}
 
             {takeaways.length > 0 && (
               <section aria-labelledby="summary-takeaways">

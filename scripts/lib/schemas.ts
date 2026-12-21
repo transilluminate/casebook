@@ -329,6 +329,16 @@ export const caseSchema = z
      */
     outcomes: z.array(z.string()).default([]),
     /**
+     * What the case is about, by id from content/conditions.yaml (atrial-fibrillation): for finding cases by condition.
+     * Its medicines need no list: the build reads them from its record, plan, pads and story, by their dm+d medicine.
+     */
+    conditions: z.array(id).default([]),
+    /**
+     * Medicines it is about that it never lists, on a record, plan, pad or tag (the advice line's warfarin, a primer's
+     * subject): by their dm+d medicine name, e.g. [Warfarin], for finding cases by medicine.
+     */
+    mentions: z.array(z.string().min(1)).default([]),
+    /**
      * Competency codes, from a framework in scripts/lib/competencies.ts (for now the RPS one): a competency, RPS-7, or
      * one of its numbered statements, RPS-7.2.
      */
@@ -474,6 +484,9 @@ export const pearlSchema = z.strictObject({
 });
 
 /** One teaching range, in content/ranges.yaml: plausible and simplified, not any one lab's. */
+/** content/conditions.yaml: each condition cases can be about, by a kebab-case id, with the name shown for it. */
+export const conditionsSchema = z.record(id, z.string().min(1));
+
 export const rangesSchema = z.record(
   id,
   z.strictObject({

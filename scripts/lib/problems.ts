@@ -19,6 +19,7 @@ export const EXAMPLES = {
   pearl: 'content/_examples/pearl.yaml',
   refs: 'content/refs/',
   ranges: 'content/ranges.yaml',
+  conditions: 'content/conditions.yaml',
   report: 'content/_examples/case/reports/',
   prescription: 'content/_examples/case/prescriptions/',
   medicine: 'content/formulary/medicines/paracetamol.yaml',

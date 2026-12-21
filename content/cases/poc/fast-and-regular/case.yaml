@@ -8,6 +8,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: []
+conditions: [supraventricular-tachycardia]
 competencies: [RPS-1.1]
 refs: []
 est_minutes: 2

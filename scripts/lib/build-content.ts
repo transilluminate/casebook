@@ -15,10 +15,11 @@ import {
 } from '../../engine/src/manifest.ts';
 import { micromark } from 'micromark';
 import { idealWeight } from '../../engine/src/player/calc.ts';
-import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
+import { medicineKey, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
 import { learnerSearch } from './medicines.ts';
+import { optionsFor } from '../../engine/src/player/prescription.ts';
 import { ecgPath, mediaPath } from './media.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
@@ -90,6 +91,35 @@ function frameworksOf(cases: LoadedCase[]): PathwayManifest['frameworks'] {
   });
 }
 
+/**
+ * A case's medicines, as dm+d medicines (VTMs): those on its record, in its plan (and its or:), on its pads, and any
+ * the story starts, finds, changes, holds or stops. A product counts as its medicine; a bare name, as the medicine it names. One
+ * dm+d doesn't know is left out: `pnpm check` has its say on names elsewhere.
+ */
+export function caseMedicines(content: Pick<Content, 'formulary'>, c: LoadedCase): { code: string; name: string }[] {
+  const f = content.formulary;
+  if (!f || !c.meta) return [];
+  const byName = new Map([...f.vtms].map(([code, name]) => [medicineKey(name), code]));
+  const told = c.ink.json
+    ? collectTags(c.ink.json).flatMap((t) => {
+        const parsed = parseTag(t.text);
+        const acts = ['start', 'found', 'change', 'hold', 'stop'];
+        return parsed.ok && acts.includes(parsed.tag.name) && parsed.tag.arg ? [parseMedicineArg(parsed.tag.arg).drug] : [];
+      })
+    : [];
+  const names = [
+    ...c.meta.medicines.map((m) => m.drug),
+    ...c.meta.plan.flatMap((p) => [p.drug, ...(p.or ?? []).map((o) => o.drug)]),
+    ...[...c.prescriptions.values()].flatMap(({ prescription }) => optionsFor(prescription, 'drug', undefined)),
+    ...told,
+    ...c.meta.mentions,
+  ];
+  const codes = new Set(names.flatMap((n) => f.vtmOf.get(n) ?? byName.get(medicineKey(n)) ?? []));
+  return [...codes]
+    .flatMap((code) => (f.vtms.has(code) ? [{ code, name: f.vtms.get(code)! }] : []))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function buildContent(content: Content, { drafts }: BuildOptions): BuiltContent {
   const files = new Map<string, string>();
   const pages: string[] = [];
@@ -108,6 +138,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     est_minutes: c.meta!.est_minutes,
     status: c.meta!.status === 'published' && c.review?.lapsed && !drafts ? 'under-review' : c.meta!.status,
     review_due: c.review?.due ?? null,
+    conditions: c.meta!.conditions.flatMap((id) => (content.conditions[id] ? [{ id, name: content.conditions[id] }] : [])),
+    medicines: caseMedicines(content, c),
   });
 
   const emitCase = (c: LoadedCase, pathway = 'published') => {
@@ -173,6 +205,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
                 est_minutes: 1,
                 status: 'draft' as const,
                 review_due: null,
+                conditions: [],
+                medicines: [],
               },
             ]
           : []),

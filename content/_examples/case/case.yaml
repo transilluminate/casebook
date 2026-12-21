@@ -8,6 +8,8 @@ reviewer: null           # GitHub handle of the clinical reviewer, once reviewed
 reviewed_on: null        # YYYY-MM-DD
 review_interval_months: 12
 outcomes: [T3]           # the topic outcomes it serves, by id from its pathway's outcomes:
+conditions: [hypertension, knee-pain]   # what it is about, by id from content/conditions.yaml
+# mentions: [Warfarin]  # optional: medicines it is about but never lists (dm+d names); the rest are read from it
 competencies: [RPS-9]    # RPS-1 to RPS-10, or a numbered statement (RPS-9.2), named on the pathway's printable summary
 refs: [rps-prescribing-framework]   # ids from content/refs/
 est_minutes: 5

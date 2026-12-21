@@ -8,6 +8,8 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: []
+conditions: [osteoarthritis, atrial-fibrillation]
+mentions: [Apixaban]
 competencies: [RPS-7.2]
 refs: []
 est_minutes: 3

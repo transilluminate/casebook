@@ -355,6 +355,8 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
 
   await page.goto((await link.getAttribute('href'))!);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Casebook: summary');
+  // For a CPD record: the time its cases take, as estimated (a 2-minute case, to the nearest 5).
+  await expect(page.getByText('Learning time: about 5 minutes, Casebook’s estimate for its case.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Key takeaways' })).toContainText(
     'Read the sign first.The machine’s manual: https://example.org/manual',
   );

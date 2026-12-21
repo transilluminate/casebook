@@ -349,6 +349,28 @@ describe('pnpm check', () => {
     ).toBe('this medicines chart has no way to start a medicine, which tells learners nothing new is needed');
   });
 
+  it('conditions: by id from content/conditions.yaml, and mentions: by dm+d medicine name', () => {
+    const POC = 'content/cases/poc/going-home';
+    const s = sandbox({ formulary: true });
+    const problems = () =>
+      checkContent(s.root, { today: '2027-01-01' })
+        .problems.list.filter((p) => p.file.startsWith(POC))
+        .map((p) => `${p.code}: ${p.message}`);
+    s.edit(
+      `${POC}/case.yaml`,
+      'conditions: [knee-pain, atrial-fibrillation]',
+      'conditions: [knee-pain, af]\nmentions: [Warfarn]',
+    );
+    expect(problems()).toEqual([
+      'unknown-condition: condition "af" is not in content/conditions.yaml',
+      'unknown-mention: "Warfarn" in mentions: is not a dm+d medicine',
+    ]);
+    // Once out of draft, a case that names none can't be found by what it is about.
+    s.edit(`${POC}/case.yaml`, /^conditions: .*\nmentions: .*\n/m, '');
+    s.edit(`${POC}/case.yaml`, /^status: draft/m, 'status: review');
+    expect(problems()).toContain('no-conditions: this case names no conditions, so no one can find it by what it is about');
+  });
+
   it('medicines charts: else: by how a row differs, avoid:, and an indication per medicine', () => {
     const POC = 'content/cases/poc/going-home';
     const s = sandbox({ formulary: true });

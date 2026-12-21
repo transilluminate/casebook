@@ -9,6 +9,8 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: []
+conditions: [angina, heart-block]
+mentions: [Diltiazem]
 competencies: [RPS-1.1]
 refs: []
 est_minutes: 3

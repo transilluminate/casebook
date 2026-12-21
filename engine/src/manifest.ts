@@ -15,6 +15,10 @@ export interface ManifestCase {
   status: CaseStatus | 'under-review';
   /** When its clinical review lapses (YYYY-MM-DD), if it has been reviewed: for tutors' and authors' reminders. */
   review_due: string | null;
+  /** What it is about, from content/conditions.yaml, in the order the case gives them. */
+  conditions: { id: string; name: string }[];
+  /** Its medicines (record, plan and story), as dm+d medicines (VTMs), by name: for finding cases by medicine. */
+  medicines: { code: string; name: string }[];
 }
 
 export interface PathwayManifest {

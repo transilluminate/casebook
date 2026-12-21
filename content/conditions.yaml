@@ -1,0 +1,15 @@
+# What cases can be about, for finding them by condition: `conditions: [<id>]` in a case.yaml names them from here.
+# One id and one name for each condition, so the same thing is never filed twice ("AF", "atrial fibrillation"):
+# before adding one, look for it here under another name. Names as a patient would read them, in sentence case.
+# Medicines need no list: the build reads each case's from its record, plan and story, as dm+d medicines.
+angina: Angina
+asthma: Asthma
+atrial-fibrillation: Atrial fibrillation
+cancer-pain: Cancer pain
+frailty: Frailty
+heart-block: Heart block
+hypertension: High blood pressure
+knee-pain: Knee pain
+osteoarthritis: Osteoarthritis
+supraventricular-tachycardia: Supraventricular tachycardia
+wrist-fracture: Broken wrist
