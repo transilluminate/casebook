@@ -8,7 +8,7 @@
 import { Calculator as CalcIcon, Check, ChevronDown } from 'lucide-preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Calculator } from '../manifest.ts';
-import { FACTOR, caseValues, judge, readNumber, working } from './calc.ts';
+import { FACTOR, caseValues, judge, readNumber, verdicts, working } from './calc.ts';
 import { holdPlace } from './steady.ts';
 
 interface Props {
@@ -80,6 +80,19 @@ export function CalculatorCard({ calc, done, onWork }: Props) {
           <span class="calc__unit">mL/min</span>
         </span>
         <div class="calc__done">
+          {/* One cell for the button and the result that replaces it, sized from the start by every verdict it could
+              give, unseen, so checking moves nothing below. */}
+          {verdicts(calc).map((v) => (
+            <div key={v.note} class="calc__result calc__ghost" aria-hidden="true">
+              <p class={v.right ? 'calc__match' : 'calc__trap'}>
+                {v.right && <Check size={16} aria-hidden="true" />}
+                {v.note}
+              </p>
+              <p class="calc__working">
+                <strong>With the case’s values:</strong> {working(caseValues(calc))}
+              </p>
+            </div>
+          ))}
           {verdict ? (
             <div class="calc__result" tabindex={-1} ref={result}>
               <p class={verdict.right ? 'calc__match' : 'calc__trap'}>
@@ -90,15 +103,19 @@ export function CalculatorCard({ calc, done, onWork }: Props) {
                 <strong>With the case’s values:</strong> {working(caseValues(calc))}
               </p>
             </div>
-          ) : onWork ? (
-            <button type="submit" class="button">
-              <Check size={16} aria-hidden="true" />
-              Check my answer
-            </button>
-          ) : null}
-          <p class="rx__problem" role="status">
-            {problem}
-          </p>
+          ) : (
+            <div class="calc__ask">
+              {onWork && (
+                <button type="submit" class="button">
+                  <Check size={16} aria-hidden="true" />
+                  Check my answer
+                </button>
+              )}
+              <p class="rx__problem" role="status">
+                {problem}
+              </p>
+            </div>
+          )}
         </div>
       </form>
     </div>

@@ -1316,13 +1316,18 @@ test('a calculator: the learner gives their answer, sees the working and the tra
   await expect(page.getByRole('button', { name: 'Choose a dose' })).toHaveCount(0); // the story waits
   await expectNoAxeViolations(page);
   const answer = calc.getByRole('textbox', { name: 'Your answer, worked out from the case' });
+  // Sized for its result from the start: checking, or a problem, moves nothing below it.
+  const height = async () => Math.round((await calc.boundingBox())!.height);
+  const before = await height();
   await calc.getByRole('button', { name: 'Check my answer' }).click();
   await expect(calc.getByRole('status')).toHaveText('Enter your answer as a number.');
+  expect(await height()).toBe(before);
   await answer.fill('48'); // the eGFR
   await calc.getByRole('button', { name: 'Check my answer' }).click();
   await expect(calc).toContainText('That is the eGFR (48), not the creatinine clearance.');
   await expect(calc).toContainText('With the case’s values: (140 − 78) × 52 × 1.04 ÷ 112 = 30 mL/min');
   await expect(answer).toBeDisabled();
+  expect(await height()).toBe(before);
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Choose a dose' }).click();
   await expect(page.getByText('You made it 48 mL/min.')).toBeVisible();

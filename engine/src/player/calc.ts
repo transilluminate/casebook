@@ -71,6 +71,25 @@ export function judge(c: Calculator, answer: number): { right: boolean; note: st
   return wrong('That doesn’t match the case’s values: check each against the working.');
 }
 
+/**
+ * Every verdict this calculator can give, each once: the match, each trap the case's values make possible, and no
+ * match. The slip sizes itself for the longest before the learner checks, so its answer moves nothing.
+ */
+export function verdicts(c: Calculator): { right: boolean; note: string }[] {
+  const want = caseValues(c);
+  const other = c.use === 'actual' ? c.ideal : c.weight;
+  const tries = [
+    crcl(want),
+    c.egfr,
+    c.egfr !== null ? crcl({ ...want, creatinine: c.egfr }) : null,
+    other !== null ? crcl({ ...want, weight: other }) : null,
+    crcl({ ...want, sex: want.sex === 'F' ? 'M' : 'F' }),
+    1e9, // matches nothing
+  ];
+  const all = tries.flatMap((x) => (x === null ? [] : [judge(c, x)]));
+  return all.filter((v, i) => all.findIndex((w) => w.note === v.note) === i);
+}
+
 /** "78", "78.5", "78,5" → a number; anything else → null. */
 export const readNumber = (text: string) => {
   const n = Number(text.trim().replace(',', '.'));

@@ -1,7 +1,7 @@
 /** Calculators (engine/src/player/calc.ts): the sum, the working, judging the learner's answer, and how the story waits for them. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Calculator } from '../../engine/src/manifest.ts';
-import { caseValues, crcl, idealWeight, judge, readNumber, working } from '../../engine/src/player/calc.ts';
+import { caseValues, crcl, idealWeight, judge, readNumber, verdicts, working } from '../../engine/src/player/calc.ts';
 import { Game } from '../../engine/src/player/game.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
@@ -31,6 +31,19 @@ describe('Cockcroft–Gault', () => {
     expect(idealWeight('F', 158)).toBe(50.6);
     expect(idealWeight('M', 180)).toBe(75);
     expect(idealWeight('F', 140)).toBe(45.5); // never below the base
+  });
+
+  it('lists every verdict it could give, each once, for the slip to make room for the longest', () => {
+    const notes = (c: Calculator) => verdicts(c).map((v) => v.note.split('.')[0]);
+    // Her actual and ideal weights are near enough the same answer: that trap can't happen, so it isn't listed.
+    expect(notes(CALC)).toEqual([
+      'That matches',
+      'That is the eGFR (48), not the creatinine clearance',
+      'That matches the eGFR used in place of creatinine',
+      'That matches the factor for a man (1',
+      'That doesn’t match the case’s values: check each against the working',
+    ]);
+    expect(notes({ ...CALC, weight: 90 })).toContain('That matches ideal body weight (50');
   });
 
   it('judges the learner’s answer, naming the trap it matches', () => {
