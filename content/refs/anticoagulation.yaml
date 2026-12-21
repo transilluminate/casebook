@@ -137,3 +137,23 @@ bnf-warfarin:
   title: "BNF: Warfarin"
   url: https://bnf.nice.org.uk/drugs/warfarin/
   last_checked: 2026-12-21
+bnf-edoxaban:
+  title: "BNF: Edoxaban"
+  url: https://bnf.nice.org.uk/drugs/edoxaban/
+  last_checked: 2026-12-21
+smpc-edoxaban:
+  title: "Lixiana (edoxaban) 60 mg: Summary of Product Characteristics (emc)"
+  url: https://www.medicines.org.uk/emc/product/6905/smpc
+  last_checked: 2026-12-21
+bnf-bisoprolol:
+  title: "BNF: Bisoprolol fumarate"
+  url: https://bnf.nice.org.uk/drugs/bisoprolol-fumarate/
+  last_checked: 2026-12-21
+cks-atrial-fibrillation:
+  title: "NICE CKS: Atrial fibrillation"
+  url: https://cks.nice.org.uk/topics/atrial-fibrillation/
+  last_checked: 2026-12-21
+ouh-anticoagulant-protocols:
+  title: "Oxford Haemophilia and Thrombosis Centre: protocols for out-patient oral anticoagulation with vitamin K antagonists (v4.1, 2017)"
+  url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
+  last_checked: 2026-12-21
