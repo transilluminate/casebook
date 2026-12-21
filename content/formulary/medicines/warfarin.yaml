@@ -1,7 +1,7 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Warfarin's dose follows the INR from day 2, and induction varies locally, so the rules set only the outer limits.
-id: local:warfarin
+id: dmd:777947006
 name: Warfarin
 status: review
 reviewer: null

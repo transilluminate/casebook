@@ -3,7 +3,7 @@
 # Vitamin K1. The BNF lists it only as phytomenadione, and so does this file: keep "vitamin K" out of every product
 # name, so that a search for it finds nothing here either (a unit test holds the engine to that).
 # Every warfarin reversal here is a single dose (once only); a repeat after 24 hours is a new decision.
-id: local:phytomenadione
+id: dmd:777194004
 name: Phytomenadione
 status: review
 reviewer: null
