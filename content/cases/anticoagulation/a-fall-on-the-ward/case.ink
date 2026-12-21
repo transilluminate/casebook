@@ -151,7 +151,7 @@ Not fresh frozen plasma: NICE advises against it for reversing warfarin.
 For a major bleed, vitamin K is 5 mg into a vein, once.
 Did you search for "vitamin K"? The BNF lists it as **phytomenadione**, and so does the system. Search for the drug name. # ref: bnf-phytomenadione # pearl: vitamin-k-is-phytomenadione
 Prothrombin complex: 25 to 50 units/kg into a vein, once; for his 70 kg, 1750 to 3500 units. Too much carries a risk of clots.
-The BNF lists it as dried prothrombin complex, under its brands. Which brand is local: here, the guideline said Beriplex. # ref: bnf-dried-prothrombin-complex
+The BNF lists it as dried prothrombin complex, under its brands. Each hospital stocks its own brand, and its guideline names it: here, Beriplex. # ref: bnf-dried-prothrombin-complex
 Compare *A fall on warfarin*: a minor bleed, where vitamin K alone was the answer, and prothrombin complex would have taken away all her protection for nothing. Match the reversal to the bleed.
 His medicines as you left them, beside an expert's. # compare
 -> END
