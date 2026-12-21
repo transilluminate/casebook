@@ -28,6 +28,7 @@ regimens:
         checked: 2026-12-21
     rules:
       # 5 mg by slow intravenous injection, once; warfarin stopped.
+      # The Konakion SmPC allows 5 to 10 mg for life-threatening bleeding; the BNF and our local protocol, 5 mg.
       - dose: { min: 5, max: 5, unit: mg }
         once: true
         routes: [IV]
