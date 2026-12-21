@@ -35,8 +35,8 @@ You hand over.
 ~ return 1
 `;
 
-function file(): CaseFile {
-  const ink = compileInk(SOURCE, 'test.ink');
+function file(source = SOURCE): CaseFile {
+  const ink = compileInk(source, 'test.ink');
   if (!ink.json) throw new Error(JSON.stringify(ink.errors));
   return {
     schema: 1,
@@ -52,7 +52,7 @@ function file(): CaseFile {
     refs: {},
     caseRefs: [],
     stages: ['History'],
-    map: storyMap(ink.json, SOURCE),
+    map: storyMap(ink.json, source),
     patient: null,
     reports: {},
     visuals: {},
@@ -399,5 +399,32 @@ describe('the story map', () => {
     ]);
     expect(map.nodes.find((n) => n.id === 'refer')!.outcomes).toEqual(['referred']);
     expect(map.nodes.find((n) => n.id === 'finish')!.outcomes).toEqual(['good']);
+  });
+});
+
+describe('marks held while a scene asks', () => {
+  const HELD = `-> look
+=== look ===
+His ECG. # ecg: af
+* [Atrial fibrillation] -> scan
+* [Sinus rhythm] -> scan
+=== scan ===
+Look at the scan. # spot: ct
+* [Show the registrar] -> report
+=== report ===
+The scan with the findings marked: # image: ct
+His ECG again. # ecg: af
+* [Reverse it] -> END
+* [Wait] -> END
+`;
+  it('holds an ECG or image shown for the first time in a scene that asks, not one seen before', () => {
+    const g = new Game(file(HELD), { tier: 'core', rewind: 'end' });
+    expect([...g.held]).toEqual(['ecg:af']);
+    g.choose(0);
+    // One way on: nothing to give away.
+    expect([...g.held]).toEqual([]);
+    g.choose(0);
+    // Spotted, and its ECG shown, already: their findings are out.
+    expect([...g.held]).toEqual([]);
   });
 });

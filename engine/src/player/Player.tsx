@@ -362,13 +362,7 @@ function CasePlayer({
   });
   const latest = g.passages.length - 1;
   // The ECGs and images of a scene still asking its question, whose marks wait for the answer: in the notes too.
-  const held = new Set(
-    g.asking
-      ? g.passages[latest]!.lines.flatMap((l) =>
-          l.tags.flatMap((t) => ((t.name === 'ecg' || t.name === 'image') && t.arg ? [`${t.name}:${t.arg}`] : [])),
-        )
-      : [],
-  );
+  const held = g.held;
 
   const now = useRef<HTMLDivElement>(null);
   /** The passage to focus once it is on screen: its number (data-passage), or null. */

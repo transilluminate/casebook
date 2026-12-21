@@ -76,7 +76,7 @@ export function Transcript({
   });
   const ctx: RenderContext = {
     ...at(passages.length - 1),
-    held: game.asking,
+    held: game.held,
     onPrescribe,
     onChart,
     onPick,

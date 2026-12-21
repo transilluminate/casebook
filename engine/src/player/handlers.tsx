@@ -39,8 +39,8 @@ export interface RenderContext {
   settings: Settings;
   /** The learner's tier: an ECG is the rhythm strip up to Core, the 12-lead at Advanced. */
   tier?: Tier;
-  /** The scene happening now asks something: an ECG's or image's marks wait until it is answered. */
-  held?: boolean;
+  /** ECGs and images (`ecg:<id>`, `image:<id>`) whose marks wait until the scene happening now is answered. */
+  held?: ReadonlySet<string>;
   /** How pads offer medicines: their own list, or a search of all of them (where the pad allows). */
   medicines?: MedicineMode;
   /** The drug chart as it stood at the passage being drawn. */
@@ -190,13 +190,13 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   image: {
     after: (id, { file, held }) => {
       const image = file.images[id];
-      return image ? <ImageSlip image={image} held={held} /> : null;
+      return image ? <ImageSlip image={image} held={held?.has(`image:${id}`)} /> : null;
     },
   },
   ecg: {
     after: (id, { file, tier, held }) => {
       const ecg = file.ecgs?.[id];
-      return ecg ? <EcgSlip ecg={ecg} tier={tier ?? 'core'} held={held} /> : null;
+      return ecg ? <EcgSlip ecg={ecg} tier={tier ?? 'core'} held={held?.has(`ecg:${id}`)} /> : null;
     },
   },
   monitor: {

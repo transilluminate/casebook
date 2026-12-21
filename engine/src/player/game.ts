@@ -242,11 +242,22 @@ export class Game {
   }
 
   /**
-   * The scene asks something (two or more ways on): its ECGs' and images' marks wait until it is answered, as a spot's
-   * findings wait for Done, so the marks never give the answer away.
+   * ECGs and images (`ecg:<id>`, `image:<id>`) whose marks wait: shown for the first time in a scene that asks something
+   * (two or more ways on), until it is answered, as a spot's findings wait for Done, so the marks never give the answer
+   * away. One seen before (shown, or spotted) isn't held: its findings are out already, and the scene may show them.
    */
-  get asking(): boolean {
-    return this.choices.length > 1;
+  get held(): ReadonlySet<string> {
+    if (this.choices.length < 2) return new Set();
+    const media = (p: Passage) =>
+      p.lines.flatMap((l) =>
+        l.tags.flatMap((t) =>
+          (t.name === 'ecg' || t.name === 'image' || t.name === 'spot') && t.arg
+            ? [`${t.name === 'ecg' ? 'ecg' : 'image'}:${t.arg}`]
+            : [],
+        ),
+      );
+    const before = new Set(this.passages.slice(0, -1).flatMap(media));
+    return new Set(media(this.passages[this.passages.length - 1]!).filter((m) => !before.has(m)));
   }
 
   /** Rewind is open in `anytime` mode, or in `end` mode once any ending has been reached this session. */
