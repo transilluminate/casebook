@@ -13,11 +13,14 @@ products:
 regimens:
   - id: secondary-prevention
     indication: Secondary prevention of cardiovascular disease in an adult
-    sources:
-      - &bnf-aspirin
-        title: BNF, Aspirin
+    checked_against:
+      - title: BNF, Aspirin
         url: https://bnf.nice.org.uk/drugs/aspirin/
-        where: indications and dose, by mouth, adult (secondary prevention of cardiovascular disease; mild to moderate pain and pyrexia; suspected transient ischaemic attack; ischaemic stroke in atrial fibrillation; unstable angina, NSTEMI and STEMI)
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Aspirin 75mg Gastro-Resistant Tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/2614/smpc
+        where: section 4.2
         checked: 2026-12-21
     rules:
       - dose: { min: 75, max: 75, unit: mg }
@@ -25,30 +28,55 @@ regimens:
         routes: [oral]
   - id: pain
     indication: Mild to moderate pain, or fever, in an adult
-    sources: [*bnf-aspirin]
+    checked_against:
+      - title: BNF, Aspirin
+        url: https://bnf.nice.org.uk/drugs/aspirin/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Aspirin 300, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/8627/smpc
+        where: section 4.2
+        checked: 2026-12-21
     rules:
       # 300 to 900 mg every 4 to 6 hours when required, 4 g a day at most.
       - dose: { min: 300, max: 900, unit: mg }
         daily_max: { amount: 4, unit: g }
+        # Every 4 to 6 hours, up to 4 g a day (the BNF); the 300 mg SmPC says 3 or 4 times a day.
         times_a_day: { max: 6 }
         routes: [oral]
   - id: suspected-tia
     indication: Suspected transient ischaemic attack in an adult, until the diagnosis is made
-    sources: [*bnf-aspirin]
+    sources:
+      - title: BNF, Aspirin
+        url: https://bnf.nice.org.uk/drugs/aspirin/
+        where: Indications and dose
+        checked: 2026-12-21
     rules:
       - dose: { min: 300, max: 300, unit: mg }
         times_a_day: { max: 1 }
         routes: [oral]
   - id: stroke-in-af
     indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
-    sources: [*bnf-aspirin]
+    sources:
+      - title: BNF, Aspirin
+        url: https://bnf.nice.org.uk/drugs/aspirin/
+        where: Indications and dose
+        checked: 2026-12-21
     rules:
       - dose: { min: 300, max: 300, unit: mg }
         times_a_day: { max: 1 }
         routes: [oral]
   - id: acs
     indication: Unstable angina, NSTEMI or STEMI in an adult, the first dose
-    sources: [*bnf-aspirin]
+    checked_against:
+      - title: BNF, Aspirin
+        url: https://bnf.nice.org.uk/drugs/aspirin/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: SIGN 148, Acute coronary syndrome, quick reference guide
+        url: https://www.sign.ac.uk/assets/qrg148.pdf
+        where: PDF page 1, initial management
+        checked: 2026-12-21
     rules:
       # 300 mg once, chewed or dispersed in water.
       - dose: { min: 300, max: 300, unit: mg }
