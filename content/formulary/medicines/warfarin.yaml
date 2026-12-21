@@ -13,11 +13,14 @@ products:
 regimens:
   - id: af
     indication: Preventing embolism in an adult with atrial fibrillation
-    sources:
-      - &bnf-warfarin
-        title: BNF, Warfarin
+    checked_against: &warfarin-checked
+      - title: BNF, Warfarin
         url: https://bnf.nice.org.uk/drugs/warfarin/
-        where: indications and dose, prophylaxis of embolisation in rheumatic heart disease and atrial fibrillation (and the other indications under the same dose), by mouth, adult
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Warfarin 5 mg tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/14333/smpc
+        where: section 4.2, posology
         checked: 2026-12-21
     rules:
       # Day 1, 5 to 10 mg (lower in older people, or over 3 to 4 weeks when anticoagulation isn't urgent); then by the
@@ -27,7 +30,7 @@ regimens:
         routes: [oral]
   - id: vte
     indication: Preventing or treating deep-vein thrombosis or pulmonary embolism in an adult
-    sources: [*bnf-warfarin]
+    checked_against: *warfarin-checked
     rules:
       - dose: { max: 10, unit: mg }
         times_a_day: { max: 1 }

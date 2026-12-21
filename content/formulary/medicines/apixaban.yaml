@@ -11,14 +11,23 @@ products:
 regimens:
   - id: af
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
-    sources:
+    checked_against:
       - title: BNF, Apixaban
         url: https://bnf.nice.org.uk/drugs/apixaban/
-        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult
+        where: Indications and dose; renal impairment
+        checked: 2026-12-21
+      - title: Eliquis 5 mg film-coated tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/2878/smpc
+        where: section 4.2, dose reduction; renal impairment
         checked: 2026-12-21
     rules:
       # Twice a day. Halved to 2.5 mg with at least two of: age 80 or over, weight 60 kg or less, serum creatinine
       # 133 µmol/L or over. Every condition in a when: must hold, so one row per pair.
+      # Creatinine clearance 15 to 29 mL/min on its own also takes it to 2.5 mg. Under 15, not recommended: not modelled.
+      - when: { crcl: { at_least: 15, under: 30 } }
+        dose: { min: 2.5, max: 2.5, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
       - when: { age: { at_least: 80 }, weight_kg: { at_most: 60 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
