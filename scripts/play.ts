@@ -1,5 +1,5 @@
 /**
- * `pnpm play <case-id> [moves…] [--tier=core] [--version=id] [--last]`, or `pnpm play --help`: a case as text, for AI playtesters and quick
+ * `pnpm play <case-id> [moves…] [--tier=core] [--version=id] [--last] [--routes | --to=<knot>]`, or `pnpm play --help`: a case as text, for AI playtesters and quick
  * reading. Every run replays its moves from the start; the end of the output says what moves are open now.
  * Moves: 3 (the 3rd choice), rx:a/b/c (the pad, one option per part), pick:1,3 (a pick list), quiz:2,1,4 (a quiz), guess:2 (a prediction), calc:30 (a calculator's answer), spot:0.2,0.4 (marks on an image).
  * Drafts and the example case play too.
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { caseFile } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
 import { play } from './lib/play.ts';
+import { findRoutes } from './lib/routes.ts';
 import { learnerSearch } from './lib/medicines.ts';
 import { MEDICINE_MODES } from '../engine/src/player/game.ts';
 import { TIERS, type Tier } from '../engine/src/tags.ts';
@@ -34,6 +35,8 @@ Moves, in order:
   spot:0.2,0.4;0.5,0.4  mark places on the scene's image, as fractions across and down (spot:none: nothing)
   pick:, quiz:, find:, guess:, calc: and spot: happen within a scene, so the scene number stays the same.
 
+  --routes     instead of playing: the shortest moves to each ending, to copy
+  --to=<knot>  instead of playing: the shortest moves to reach that knot
   --last       show only the latest scene
   --tier       play at another tier (default core)
   --version    play one of the case's versions
@@ -62,6 +65,39 @@ const tier = flag('tier');
 if (tier && !TIERS.includes(tier as Tier)) {
   console.log(`--tier is one of: ${TIERS.join(', ')}`);
   process.exit(1);
+}
+const ending: Record<string, string> = { good: 'Good', partial: 'Partly right', harm: 'Harm', referred: 'Referred' };
+const quote = (m: string) => (/^[\w:,./=-]+$/.test(m) ? m : `'${m.replace(/'/g, `'\\''`)}'`);
+if (args.includes('--routes') || flag('to')) {
+  const file = caseFile(content, found);
+  const to = flag('to');
+  if (to && !file.map.nodes.some((n) => n.id === to)) {
+    console.log(`No knot "${to}": one of ${file.map.nodes.map((n) => n.id).join(', ')}`);
+    process.exit(1);
+  }
+  const { routes, searched, complete } = findRoutes(file, {
+    tier: (tier as Tier | undefined) ?? 'core',
+    version: flag('version'),
+    to,
+  });
+  const command = (moves: string[]) => ['pnpm play', id, ...moves.map(quote), ...(tier ? [`--tier=${tier}`] : [])].join(' ');
+  if (to) {
+    console.log(routes[0] ? command(routes[0].moves) : `No route to ${to} found (${searched} places looked at).`);
+  } else {
+    console.log(`Shortest route to each ending of ${id}, at ${tier ?? 'core'}:\n`);
+    for (const r of routes)
+      console.log(`${ending[r.outcome ?? ''] ?? '?'}, in ${r.knot} (${r.moves.length} moves):\n  ${command(r.moves)}\n`);
+    const missed = file.map.nodes.flatMap((n) =>
+      n.outcomes.filter((o) => !routes.some((r) => r.knot === n.id && r.outcome === o)).map((o) => `${n.id} (${ending[o]})`),
+    );
+    if (missed.length) {
+      console.log(
+        `Not found: ${missed.join(', ')}. Shown only at another tier or version, or through an answer this doesn't try: --to=<knot> searches for one, or play it by hand.`,
+      );
+    }
+    if (!complete) console.log(`Stopped after ${searched} places: the case has very many paths.`);
+  }
+  process.exit(0);
 }
 console.log(
   play(caseFile(content, found), moves, {

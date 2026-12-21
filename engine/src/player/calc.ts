@@ -75,18 +75,22 @@ export function judge(c: Calculator, answer: number): { right: boolean; note: st
  * Every verdict this calculator can give, each once: the match, each trap the case's values make possible, and no
  * match. The slip sizes itself for the longest before the learner checks, so its answer moves nothing.
  */
-export function verdicts(c: Calculator): { right: boolean; note: string }[] {
+/** The answers worth trying: right, and each trap (the eGFR, the other weight, the other sex), then one that matches nothing. */
+export function tries(c: Calculator): number[] {
   const want = caseValues(c);
   const other = c.use === 'actual' ? c.ideal : c.weight;
-  const tries = [
+  return [
     crcl(want),
     c.egfr,
     c.egfr !== null ? crcl({ ...want, creatinine: c.egfr }) : null,
     other !== null ? crcl({ ...want, weight: other }) : null,
     crcl({ ...want, sex: want.sex === 'F' ? 'M' : 'F' }),
     1e9, // matches nothing
-  ];
-  const all = tries.flatMap((x) => (x === null ? [] : [judge(c, x)]));
+  ].filter((x): x is number => x !== null);
+}
+
+export function verdicts(c: Calculator): { right: boolean; note: string }[] {
+  const all = tries(c).map((x) => judge(c, x));
   return all.filter((v, i) => all.findIndex((w) => w.note === v.note) === i);
 }
 

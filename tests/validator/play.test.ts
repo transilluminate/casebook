@@ -6,6 +6,7 @@ import { caseFile } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { learnerSearch } from '../../scripts/lib/medicines.ts';
 import { play } from '../../scripts/lib/play.ts';
+import { findRoutes } from '../../scripts/lib/routes.ts';
 import { FORMULARY, sandbox } from './helpers.ts';
 
 const demo = () => {
@@ -190,5 +191,32 @@ describe('the text player', () => {
 
   it('plays a version', () => {
     expect(play(demo(), [], { version: 'night' })).toContain('It is three in the morning.');
+  });
+});
+
+describe('routes', () => {
+  const LABEL = { good: 'Good', partial: 'Partly right', harm: 'Harm', referred: 'Referred' } as const;
+
+  it('finds the shortest moves to each ending, and each plays there', () => {
+    const file = demo();
+    const { routes, complete } = findRoutes(file);
+    expect(complete).toBe(true);
+    // Every ending the story has, at core.
+    const endings = file.map.nodes.flatMap((n) => n.outcomes.map((o) => `${n.id}:${o}`));
+    expect(routes.map((r) => `${r.knot}:${r.outcome}`).sort()).toEqual(endings.sort());
+    for (const r of routes) expect(play(file, r.moves)).toContain(`ENDING: ${LABEL[r.outcome!]}`);
+  });
+
+  it('finds the way to a knot, through a chart that needs the expert’s decisions', () => {
+    const { content } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'going-home')!,
+    );
+    const { routes } = findRoutes(file);
+    expect(routes.find((r) => r.outcome === 'good')?.moves.some((m) => m.startsWith('chart:'))).toBe(true);
+    for (const r of routes) expect(play(file, r.moves)).toContain(`ENDING: ${LABEL[r.outcome!]}`);
+    const good = routes.find((r) => r.outcome === 'good')!;
+    expect(findRoutes(file, { to: good.knot }).routes[0]?.moves.length).toBeLessThanOrEqual(good.moves.length);
   });
 });
