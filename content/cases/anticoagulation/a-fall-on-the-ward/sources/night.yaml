@@ -1,0 +1,32 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The night handover, shown with `# list: night`; who to see first with `# pick: night`. Accurate this time: the
+# warfarin is on it. The trap is priority, not stale data.
+kind: patient-list
+look: handover
+title: Night handover, Ward 9
+written: { by: Night FY1, at: "07:45" }
+patients:
+  - where: Bed 3
+    patient: Joan Pryce, 77
+    problem: Discharge today, awaiting her medicines to take home
+    plan: Write up her discharge medicines
+  - where: Bed 5
+    case: true
+    problem: Found on the floor by his bed at 05:00. Bump on the forehead. Obs stable. A bit more muddled?
+    plan: Review this morning
+    meds: Warfarin (AF), INR due today
+  - where: Bed 8
+    patient: Ray Duggan, 69
+    problem: Potassium 3.2 this morning
+    plan: Replace potassium, recheck tomorrow
+first:
+  expert:
+    Bed 3:
+      mark: can-wait
+      why: Important for the bed, but nobody comes to harm if it's written after the ward round.
+    Bed 5:
+      mark: first
+      why: A head injury on warfarin, and more muddled than before. That's a bleed until a scan says it isn't.
+    Bed 8:
+      mark: reasonable
+      why: Worth replacing this morning, but 3.2 isn't dangerous, and he's well.
