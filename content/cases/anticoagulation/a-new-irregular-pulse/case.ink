@@ -28,7 +28,7 @@ The surgery, a Thursday afternoon. Priya, the healthcare assistant, knocks.
 # speaker: hca
 “Mr Ashby's in for his blood pressure. It's fine, 138 over 82, but his pulse is all over the place, and quick. I did an ECG, like the protocol says.”
 # speaker: patient
-“I feel grand. A bit of a flutter on the stairs, maybe, since the summer. I only came because the letter said to.”
+“I feel grand. My heart does a funny dance now and then, mind, since the summer. I only came because the letter said to.”
 He's 89, slight, and still walks to the shops every day. The scales say 52 kg. # medicines
 * [Look at the ECG] -> ecg
 
@@ -53,7 +53,7 @@ What's the rhythm? One answer is best.
 {rhythm != "af":
     You look again with the marks on: the beats come at no pattern at all, and there's no P wave before any of them. Atrial fibrillation.
 }
-His heart rate is about 105 at rest. Apart from the flutter on the stairs, there for months now, he feels well: no chest pain, no breathlessness, no dizziness.
+His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness.
 Does he need anything to slow his heart? One answer is best.
 * [No: his blood pressure is fine. Recheck it at his review]
     ~ rate = "none"
@@ -200,7 +200,7 @@ You write to the AF clinic, with his ECG, his bloods and his scores.
 This was a **stretch**. If you got most of it, well done; if not, here's the thinking, step by step.
 The rhythm: {rhythm == "af":you read it right, |}atrial fibrillation. No pattern to the beats, and no P waves.
 Rate control: {rate == "bisoprolol":rightly, |}bisoprolol. At about 105 at rest, NICE offers rate control, with a beta-blocker (or diltiazem or verapamil) first. It's off-label for AF, so the BNF gives no dose: start low at 89 and 52 kg, 1.25 or 2.5 mg once a day, and review within a week. # ref: nice-ng196 # ref: cks-atrial-fibrillation
-{rate == "none":His blood pressure is fine, but his rate isn't: at 105 with a flutter on the stairs, it needs slowing.}{rate == "digoxin":Digoxin is for someone who barely moves; he walks to the shops every day.}{rate == "admit":An emergency shock is for AF that makes someone dangerously unwell. His has been going on for months, well past the first 48 hours, so NICE offers rate control instead.}
+{rate == "none":His blood pressure is fine, but his rate isn't: at 105, with palpitations on the stairs, it needs slowing.}{rate == "digoxin":Digoxin is for someone who barely moves; he walks to the shops every day.}{rate == "admit":An emergency shock is for AF that makes someone dangerously unwell. His has been going on for months, well past the first 48 hours, so NICE offers rate control instead.}
 The scores: CHA₂DS₂-VASc 3 (aged 75 or over 2, high blood pressure 1); ORBIT 2 (aged over 74, and the aspirin). Bleeding scores are mainly a prompt to fix what can be fixed: here, stopping the aspirin. # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 {
 - agent == "doac":
