@@ -16,6 +16,7 @@
     "new:case": "tsx scripts/new-case.ts",
     "topic": "tsx scripts/topic.ts",
     "tags": "tsx scripts/tags.ts",
+    "names": "tsx scripts/names.ts",
     "visuals": "tsx scripts/visuals.ts",
     "play": "tsx scripts/play.ts",
     "source": "tsx scripts/source.ts",

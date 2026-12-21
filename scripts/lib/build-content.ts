@@ -257,7 +257,12 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     kind: meta.kind,
     formulary: null,
     ink: c.ink.json,
-    speakers: meta.speakers,
+    speakers: Object.fromEntries(
+      Object.entries(meta.speakers).map(([id, label]) => {
+        const member = label === 'cast' ? content.cast[id] : undefined;
+        return [id, member ? `${member.called}, ${member.role}` : label];
+      }),
+    ),
     asides: {},
     pearls: {},
     refs: {},

@@ -25,6 +25,8 @@ import {
   pearlSchema,
   rangesSchema,
   conditionsSchema,
+  castSchema,
+  type CastYaml,
   refsSchema,
   prescriptionSchema,
   orderPadSchema,
@@ -105,6 +107,8 @@ export interface Content {
   ranges: RangesYaml;
   /** Condition id → its name, from content/conditions.yaml. */
   conditions: Record<string, string>;
+  /** The colleagues who recur across cases, from content/cast.yaml. */
+  cast: CastYaml;
   /** The medicines learners can search for on a pad; null until `pnpm dmd` has been run. */
   formulary: Formulary | null;
   /** The learner formulary (content/formulary/medicines/), by file name: what order pads draw on. */
@@ -225,6 +229,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   const conditions = existsSync(join(root, EXAMPLES.conditions))
     ? (parseYaml(root, EXAMPLES.conditions, conditionsSchema, problems) ?? {})
     : {};
+  const cast = existsSync(join(root, EXAMPLES.cast)) ? (parseYaml(root, EXAMPLES.cast, castSchema, problems) ?? {}) : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
   const medicines = loadMedicines(root, problems, formulary ? inFormulary : null, formulary ?? undefined);
@@ -655,6 +660,36 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         fix: `use one there, or add it, one name for each condition (${condition}: <its name>)`,
         example: EXAMPLES.conditions,
       });
+    }
+    // Speakers: one from the cast by its id; anyone else must not borrow a cast member's name.
+    for (const [sid, label] of Object.entries(meta?.speakers ?? {})) {
+      const line = caseSource.findIndex((l) => new RegExp(`^\\s+${sid}:`).test(l)) + 1 || undefined;
+      if (label === 'cast') {
+        if (!Object.hasOwn(cast, sid))
+          problems.error({
+            code: 'unknown-cast',
+            file: yamlFile,
+            line,
+            message: `"${sid}: cast", but there is no "${sid}" in content/cast.yaml`,
+            fix: `use one of: ${Object.keys(cast).join(', ') || '(none yet)'}; or add them to content/cast.yaml`,
+            example: EXAMPLES.cast,
+          });
+        continue;
+      }
+      const said = label.split(',')[0]!.trim();
+      const member = Object.entries(cast).find(([, m]) => m.called === said || m.name === said);
+      if (member)
+        problems.warn({
+          code: 'cast-clash',
+          file: yamlFile,
+          line,
+          message: `"${said}" is in the cast: ${member[1].name}, ${member[1].role}`,
+          fix:
+            sid === member[0]
+              ? `if it is them, write "${sid}: cast"; if not, give this person another name`
+              : `if it is them, write "${member[0]}: cast" in place of "${sid}", and use # speaker: ${member[0]}; if not, give this person another name`,
+          example: EXAMPLES.cast,
+        });
     }
     if (formulary?.vtms.size) {
       const vtmNames = [...formulary.vtms.values()];
@@ -1546,6 +1581,53 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   }
   const byId = new Map(realCases.map((c) => [c.id, c]));
 
+  // ── Patients across cases ──────────────────────────────────────────────────
+  // The NHS number says who a patient is: the same number, the same person, in every case. Two people never share a
+  // full name by accident, and no case keeps the example's patient. `pnpm names` lists them all.
+  const examplePatients = cases.flatMap((c) => (c.isExample && c.meta?.patient ? [c.meta.patient] : []));
+  const patients = realCases
+    .filter((c) => c.meta?.patient && !NON_CLINICAL.has(c.topic))
+    .sort((a, b) => a.dir.localeCompare(b.dir))
+    .map((c) => ({ c, p: c.meta!.patient!, file: `${c.dir}/case.yaml` }));
+  const nameLine = (file: string) =>
+    read(file)
+      .split('\n')
+      .findIndex((l) => /^\s+name:/.test(l)) + 1 || undefined;
+  for (const [i, { p, file }] of patients.entries()) {
+    if (examplePatients.some((e) => e.name === p.name || (p.nhs && e.nhs === p.nhs))) {
+      problems.warn({
+        code: 'example-patient',
+        file,
+        line: nameLine(file),
+        message: `${p.name} (${p.nhs ?? 'no NHS number'}) is, or shares a name or number with, the example case's patient`,
+        fix: 'give this case its own patient: a new name, and a new 999 test NHS number (`pnpm names` lists those in use)',
+      });
+    }
+    for (const { c: o, p: q } of patients.slice(0, i)) {
+      const same = Boolean(p.nhs && p.nhs === q.nhs);
+      if (same && (p.name !== q.name || (p.sex && q.sex && p.sex !== q.sex))) {
+        problems.error({
+          code: 'patient-mismatch',
+          file,
+          line: nameLine(file),
+          message: `NHS number ${p.nhs} is ${q.name}${q.sex ? ` (${q.sex})` : ''} in ${o.id}, but ${p.name}${p.sex ? ` (${p.sex})` : ''} here`,
+          fix: `the same number is the same person: if it is them, use their name and sex; if not, give a new 999 test NHS number`,
+        });
+        break;
+      }
+      if (!same && p.name === q.name) {
+        problems.warn({
+          code: 'patient-name-reused',
+          file,
+          line: nameLine(file),
+          message: `${p.name} is also the patient in ${o.id}, with ${q.nhs ? `NHS number ${q.nhs}` : 'no NHS number'}`,
+          fix: `if it is the same person, give the same NHS number (${q.nhs ?? 'and one there'}); if not, choose another name`,
+        });
+        break;
+      }
+    }
+  }
+
   // ── Pathways ───────────────────────────────────────────────────────────────
   const pathways: LoadedPathway[] = [];
   const pathwayFiles: { file: string; course: string; topic: string; isExample: boolean }[] = [];
@@ -1812,6 +1894,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       refs,
       ranges,
       conditions,
+      cast,
       formulary,
       medicines,
       visuals,

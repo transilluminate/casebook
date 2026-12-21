@@ -9,12 +9,12 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 - `pnpm dev` (as deployed) · `pnpm dev --drafts` (everything, watermarked; all cases at /casebook/v1/drafts/all-cases/) · `pnpm ecg` (the ECG picker; then `pnpm media ecg ptb-xl:<n> --id <id>`)
 - `pnpm test` (unit) · `pnpm test:e2e` (build + Playwright + axe) · `pnpm screenshots` · `pnpm typecheck`
 - `pnpm play <case-id> [moves]`: the case as text, replayed from moves (3, rx:a/b/c, pick:1,3, quiz:2,1, guess:2, calc:30, spot:0.2,0.4); for playtesting
-- `pnpm tags`: every Ink tag the player understands · `pnpm visuals [words]`: every visual; look before making one
+- `pnpm tags`: every Ink tag the player understands · `pnpm visuals [words]`: every visual; look before making one · `pnpm names`: every patient and the cast; look before naming anyone
 
 ## Where things live
 
 - `content/_examples/`: canonical case, aside, pearl, pathway. **Copy these; don't write from scratch.**
-- `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs/<topic>.yaml`, `content/ranges.yaml`, `content/conditions.yaml`, `content/visuals/<subject>/` (BNF chapters, principles, demo; ids unique across all)
+- `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs/<topic>.yaml`, `content/ranges.yaml`, `content/conditions.yaml`, `content/cast.yaml`, `content/visuals/<subject>/` (BNF chapters, principles, demo; ids unique across all)
 - `content/ids.yaml`: every published id, forever; renames are aliases
 - `pathways/<course>/<topic>.yaml` → served at `/casebook/v1/<course>/<topic>/`
 - `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/content.ts`: check rules

@@ -349,6 +349,57 @@ describe('pnpm check', () => {
     ).toBe('this medicines chart has no way to start a medicine, which tells learners nothing new is needed');
   });
 
+  it('the cast: a colleague by id, shown as the cast names them; no one else borrows their name', () => {
+    const POC = 'content/cases/poc/going-home';
+    const s = sandbox();
+    const problems = () =>
+      checkContent(s.root, { today: '2027-01-01' })
+        .problems.list.filter((p) => p.file.startsWith(POC) && p.code.includes('cast'))
+        .map((p) => `${p.code}: ${p.message}`);
+    s.edit(
+      `${POC}/case.yaml`,
+      /^patient:/m,
+      'speakers:\n  kemi: cast\n  sister: Kemi, the ward sister\n  nobody: cast\npatient:',
+    );
+    expect(problems()).toEqual([
+      'cast-clash: "Kemi" is in the cast: Kemi Adebayo, anticoagulation nurse specialist',
+      'unknown-cast: "nobody: cast", but there is no "nobody" in content/cast.yaml',
+    ]);
+    s.edit(`${POC}/case.yaml`, /  sister: .*\n  nobody: cast\n/, '');
+    const { content } = checkContent(s.root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'going-home')!,
+    );
+    expect(file.speakers.kemi).toBe('Kemi, anticoagulation nurse specialist');
+  });
+
+  it('patients: the NHS number says who they are, a name is never reused by accident, and never the example’s', () => {
+    const s = sandbox();
+    const problems = () =>
+      checkContent(s.root, { today: '2027-01-01' })
+        .problems.list.filter((p) => p.file.startsWith('content/cases/poc/') && /patient/.test(p.code))
+        .map((p) => `${p.code}: ${p.message}`);
+    // Iris Vane's number, on another patient: the same number is the same person.
+    s.edit('content/cases/poc/going-home/case.yaml', 'nhs: 999 000 0158', 'nhs: 999 000 0166');
+    expect(problems()).toEqual([
+      'patient-mismatch: NHS number 999 000 0166 is Graham Pike (M) in going-home, but Iris Vane (F) here',
+    ]);
+    // Her name, on another number.
+    s.edit('content/cases/poc/going-home/case.yaml', 'nhs: 999 000 0166', 'nhs: 999 000 0158');
+    s.edit('content/cases/poc/going-home/case.yaml', 'name: Graham Pike', 'name: Iris Vane');
+    expect(problems()).toContainEqual(
+      expect.stringContaining('patient-name-reused: Iris Vane is also the patient in going-home'),
+    );
+    // The example's patient, kept by a new case.
+    s.edit('content/cases/poc/going-home/case.yaml', 'name: Iris Vane', 'name: Jean Hale');
+    expect(problems()).toContainEqual(
+      expect.stringContaining(
+        "example-patient: Jean Hale (999 000 0158) is, or shares a name or number with, the example case's patient",
+      ),
+    );
+  });
+
   it('conditions: by id from content/conditions.yaml, and mentions: by dm+d medicine name', () => {
     const POC = 'content/cases/poc/going-home';
     const s = sandbox({ formulary: true });

@@ -8,7 +8,7 @@ VAR tier_level = 2
 
 === resus ===
 # stage: History
-Margaret, 75, came in with a racing heart that started suddenly an hour ago. She is talking, her blood pressure is holding, and she has no chest pain.
+Abena, 75, came in with a racing heart that started suddenly an hour ago. She is talking, her blood pressure is holding, and she has no chest pain.
 The nurse attaches her to the monitor, and it alarms. # monitor: ecg-svt
 # stage: Decision
 * [Fast and regular: get a 12-lead, then try a vagal manoeuvre] -> right

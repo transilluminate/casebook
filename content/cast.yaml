@@ -1,0 +1,17 @@
+# The cast: colleagues who recur across cases, the same name, role and pronouns wherever they appear. A case brings
+# one in under speakers: in its case.yaml as `kemi: cast` (the id from here), and they are shown as "Kemi,
+# anticoagulation nurse specialist". Patients are not listed here: their NHS number says who they are (pnpm names).
+# at: hospital (Casebook General Hospital), practice (Casebook Health Centre) or community.
+# Before adding someone, run pnpm names: give the cast, like the patients, the spread of the people we serve.
+kemi:
+  name: Kemi Adebayo
+  called: Kemi
+  role: anticoagulation nurse specialist
+  at: hospital
+  pronouns: she/her
+mensah:
+  name: Dr Ama Mensah
+  called: Dr Mensah
+  role: consultant physician
+  at: hospital
+  pronouns: she/her

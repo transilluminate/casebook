@@ -364,7 +364,10 @@ export const caseSchema = z
       .record(id, z.string().min(1))
       .refine((v) => Object.keys(v).length >= 2, 'give at least two versions, or leave versions: out')
       .optional(),
-    /** Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. */
+    /**
+     * Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. A colleague from the cast
+     * (content/cast.yaml) is `kemi: cast`, and is shown as the cast names them, the same in every case.
+     */
     speakers: z.record(id, z.string().min(1)).default({}),
     /** The patient shown on reports. Fictional; the NHS number must be a 999 test number. */
     patient: patientSchema.optional(),
@@ -489,6 +492,26 @@ export const pearlSchema = z.strictObject({
 });
 
 /** One teaching range, in content/ranges.yaml: plausible and simplified, not any one lab's. */
+/**
+ * content/cast.yaml: the colleagues at Casebook General Hospital, Casebook Health Centre and in the community who
+ * recur across cases, by id. A case brings one in with `speakers: { kemi: cast }`.
+ */
+export const castSchema = z.record(
+  id,
+  z.strictObject({
+    /** In full, e.g. Kemi Adebayo, Dr Ama Mensah. */
+    name: z.string().min(1),
+    /** As the story names them, and on their lines with their role: Kemi, Dr Mensah. */
+    called: z.string().min(1),
+    /** What they do, e.g. anticoagulation nurse specialist. */
+    role: z.string().min(1),
+    at: z.enum(['hospital', 'practice', 'community']),
+    /** So every case says the same. */
+    pronouns: z.enum(['she/her', 'he/him', 'they/them']),
+  }),
+);
+export type CastYaml = z.infer<typeof castSchema>;
+
 /** content/conditions.yaml: each condition cases can be about, by a kebab-case id, with the name shown for it. */
 export const conditionsSchema = z.record(id, z.string().min(1));
 
