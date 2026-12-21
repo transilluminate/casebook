@@ -41,22 +41,28 @@ medicines:
     for: Pain
 plan:
   - drug: Warfarin
-    do: hold
+    do: stop
+    else: fix
     why: A bleed inside his head. Stopped now; whether and when to restart is for the neurosurgeons and his team, later.
   - drug: Phytomenadione 10mg/1ml solution for injection ampoules
     do: start
     dose: 5 mg IV once only
+    else: fix
     why: Vitamin K lets his liver make clotting factors again, so the reversal lasts. It takes hours to work, so on its own it is too slow for a bleed in the head.
   - drug: Beriplex P/N powder and solvent for solution for injection
     do: start
     dose: 2000 units IV once only
+    else: fix
     why: Prothrombin complex replaces the clotting factors warfarin has used up, within minutes. 25 to 50 units/kg, so 1750 to 3500 units for his 70 kg; the trust guideline names the brand.
   - drug: Amoxicillin
     do: keep
+    else: fix
     why: His chest infection still needs treating.
   - drug: Bisoprolol
     do: keep
+    else: fix
     why: Nothing to change for the bleed.
   - drug: Paracetamol
     do: keep
+    else: fix
     why: Safe for his headache.
