@@ -13,11 +13,18 @@ products:
 regimens:
   - id: warfarin-major-bleed
     indication: Major bleeding in an adult on warfarin, with prothrombin complex (or fresh frozen plasma)
-    sources:
-      - &bnf-phytomenadione
-        title: BNF, Phytomenadione
+    checked_against:
+      - title: BNF, Phytomenadione
         url: https://bnf.nice.org.uk/drugs/phytomenadione/
-        where: indications and dose, reversal of warfarin (major bleeding; INR over 8 with or without minor bleeding; INR 5 to 8 with minor bleeding; before elective and emergency surgery), adult
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
+        url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
+        where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
+      - title: Konakion MM 10 mg/ml, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/9755/smpc
+        where: section 4.2
         checked: 2026-12-21
     rules:
       # 5 mg by slow intravenous injection, once; warfarin stopped.
@@ -26,7 +33,15 @@ regimens:
         routes: [IV]
   - id: inr-over-8-minor-bleed
     indication: INR over 8 with minor bleeding, in an adult on warfarin
-    sources: [*bnf-phytomenadione]
+    checked_against:
+      - title: BNF, Phytomenadione
+        url: https://bnf.nice.org.uk/drugs/phytomenadione/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
+        url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
+        where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
     rules:
       # 1 to 3 mg by slow intravenous injection, once; warfarin stopped. Repeated if the INR is still too high at 24 hours.
       - dose: { min: 1, max: 3, unit: mg }
@@ -34,7 +49,15 @@ regimens:
         routes: [IV]
   - id: inr-over-8-no-bleed
     indication: INR over 8 without bleeding, in an adult on warfarin
-    sources: [*bnf-phytomenadione]
+    checked_against:
+      - title: BNF, Phytomenadione
+        url: https://bnf.nice.org.uk/drugs/phytomenadione/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
+        url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
+        where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
     rules:
       # 1 to 5 mg by mouth, once, using the injection; warfarin stopped. Repeated if the INR is still too high at 24 hours.
       - dose: { min: 1, max: 5, unit: mg }
@@ -42,7 +65,15 @@ regimens:
         routes: [oral]
   - id: inr-5-to-8-minor-bleed
     indication: INR 5 to 8 with minor bleeding, in an adult on warfarin
-    sources: [*bnf-phytomenadione]
+    checked_against:
+      - title: BNF, Phytomenadione
+        url: https://bnf.nice.org.uk/drugs/phytomenadione/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
+        url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
+        where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
     rules:
       # 1 to 3 mg by slow intravenous injection, once; warfarin stopped until the INR is under 5.
       - dose: { min: 1, max: 3, unit: mg }
@@ -50,14 +81,30 @@ regimens:
         routes: [IV]
   - id: before-elective-surgery
     indication: Reversing warfarin before elective surgery, the day before, if the INR is 1.5 or more
-    sources: [*bnf-phytomenadione]
+    checked_against:
+      - title: BNF, Phytomenadione
+        url: https://bnf.nice.org.uk/drugs/phytomenadione/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
+        url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
+        where: PDF page 7, before surgery
+        checked: 2026-12-21
     rules:
       - dose: { min: 1, max: 5, unit: mg }
         once: true
         routes: [oral]
   - id: before-emergency-surgery
     indication: Reversing warfarin before emergency surgery that can wait 6 to 12 hours
-    sources: [*bnf-phytomenadione]
+    checked_against:
+      - title: BNF, Phytomenadione
+        url: https://bnf.nice.org.uk/drugs/phytomenadione/
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Konakion MM 10 mg/ml, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/9755/smpc
+        where: section 4.2
+        checked: 2026-12-21
     rules:
       - dose: { min: 5, max: 5, unit: mg }
         once: true
