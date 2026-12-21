@@ -96,19 +96,15 @@ Last week's bloods, from his blood pressure review. # report: bloods
 === score ===
 # stage: Decision
 {not ask_meds:
-    First, what he takes. He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record. You add it to his list. # found: Aspirin 75mg dispersible tablets, 75 mg oral once a day
-}
-{not ask_history:
-    And his health: high blood pressure, but no heart failure, valve trouble, stroke, diabetes, heart attack or bleeding.
-}
-{not ask_bloods:
-    And his bloods: haemoglobin 138, eGFR 64, creatinine 90.
+    He mentions a baby aspirin from the chemist, “for my heart”, which isn't on his record. You add it to his list. # found: Aspirin 75mg dispersible tablets, 75 mg oral once a day
 }
 NICE uses CHA₂DS₂-VASc for stroke risk and ORBIT for bleeding risk. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
+What you know: a man of 89, with high blood pressure on amlodipine. No heart failure, stroke or mini-stroke, diabetes, heart attack or circulation problems in his legs.
 His stroke risk first. # pick: chadsvasc
 * [Now his bleeding risk] -> score_orbit
 
 === score_orbit ===
+What you know: he's 89. Haemoglobin 138, eGFR 64. No bleeding in the past, from the gut or anywhere else. And the baby aspirin from the chemist.
 His bleeding risk. # pick: orbit
 * [Talk it through with him] -> talk
 
