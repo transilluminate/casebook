@@ -58,7 +58,7 @@ The report comes through. # report: ct-head
 }
 The scan with the findings marked: # image: ct-subdural
 # speaker: spr
-“Neurosurgery will take him, but not until his warfarin is reversed. Before you look anything up: what do you think he needs?”
+“I'll ring neurosurgery. The first thing they'll ask is whether his warfarin is reversed. Before you look anything up: what do you think he needs?”
 One answer is best.
 * [Vitamin K into a vein, and prothrombin complex]
     ~ predict = "both"
@@ -112,7 +112,7 @@ First, the vitamin K. If the system can't find it, the BNF lists every medicine 
     -> write_pcc
 
 === write_pcc ===
-Now the prothrombin complex. It's dosed by weight: the drug chart says 70 kg. # prescribe: pcc
+Now the prothrombin complex. The trust guideline says Beriplex, dosed by weight: the drug chart says 70 kg. # prescribe: pcc
 * [Issue it # rx: right]
     ~ pcc = "right"
     -> outcome
@@ -133,7 +133,7 @@ Now the prothrombin complex. It's dosed by weight: the drug chart says 70 kg. # 
 }
 The prothrombin complex goes in at 09:30. Dr Achebe rechecks his INR twenty minutes later: 1.2.
 # timeskip: Ten days later
-The neurosurgeons took the clot out that afternoon. Mr Hartley is back on Ward 9, knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
+Neurosurgery took him that afternoon and removed the clot. Mr Hartley is back on Ward 9, knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
 {
 - predict == "both" and vk == "right" and pcc == "right":
     # outcome: good
