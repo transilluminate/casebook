@@ -1,0 +1,35 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# The BNF heads it "dried prothrombin complex"; dm+d lists it only by brand, so this entry is our own (local:), and
+# its products are the brands, named as the BNF lists them (the clinical lead's choice, 2026-12-21: as a ward or
+# blood bank orders it). The pad searches product names only, so "prothrombin" finds nothing: a case using it names
+# the brand its local guideline prescribes (as a trust's major-bleed protocol does).
+id: local:prothrombin-complex
+name: Prothrombin complex
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Beriplex P/N 250 powder and solvent for solution for injection vials
+  - Beriplex P/N 500 powder and solvent for solution for injection vials
+  - Beriplex P/N 1000 powder and solvent for solution for injection vials
+  - Octaplex 500unit powder and solvent for solution for infusion vials
+  - Octaplex 1000unit powder and solvent for solution for infusion vials
+regimens:
+  - id: warfarin-major-bleed
+    indication: Major bleeding in an adult on warfarin, after phytomenadione, started under specialist supervision
+    sources:
+      - title: BNF, Dried prothrombin complex
+        url: https://bnf.nice.org.uk/drugs/dried-prothrombin-complex/
+        where: indications and dose, major bleeding in patients on warfarin, by intravenous infusion, adult; medicinal forms
+        checked: 2026-12-21
+    rules:
+      # 25 to 50 units/kg by intravenous infusion, once.
+      - dose: { min: 25, max: 50, unit: unit, per_kg: true }
+        once: true
+        routes: [IV]
+# Orders are written in units, worked out from the patient's weight (25 to 50 units/kg): the calculation is the
+# learner's. These two are whole vials, right for some weights and not others; pnpm play shows which for a patient.
+ready_made:
+  - { for: warfarin-major-bleed, order: 1000 units IV once only }
+  - { for: warfarin-major-bleed, order: 2000 units IV once only }
