@@ -46,10 +46,18 @@ regimens:
         routes: [oral]
   - id: suspected-tia
     indication: Suspected transient ischaemic attack in an adult, until the diagnosis is made
-    sources:
+    checked_against:
       - title: BNF, Aspirin
         url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
+        checked: 2026-12-21
+      - title: NICE NG128, Stroke and TIA in over 16s
+        url: https://www.nice.org.uk/guidance/ng128/chapter/Recommendations
+        where: rec 1.1.4
+        checked: 2026-12-21
+      - title: Aspirin 300, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/8627/smpc
+        where: sections 4.1 and 4.2
         checked: 2026-12-21
     rules:
       - dose: { min: 300, max: 300, unit: mg }
@@ -57,10 +65,18 @@ regimens:
         routes: [oral]
   - id: stroke-in-af
     indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
-    sources:
+    checked_against:
       - title: BNF, Aspirin
         url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
+        checked: 2026-12-21
+      - title: NICE NG128, Stroke and TIA in over 16s
+        url: https://www.nice.org.uk/guidance/ng128/chapter/Recommendations
+        where: recs 1.4.9 and 1.4.17
+        checked: 2026-12-21
+      - title: Aspirin 300, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/8627/smpc
+        where: sections 4.1 and 4.2
         checked: 2026-12-21
     rules:
       - dose: { min: 300, max: 300, unit: mg }
