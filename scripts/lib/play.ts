@@ -290,18 +290,35 @@ function chartMove(
     if (at < 0)
       return `start a medicine as <medicine>=<ready-made number>, e.g. ${Object.keys(pad.order?.products ?? {})[0] ?? 'Paracetamol 500mg tablets'}=1`;
     const name = l.slice(0, at).trim();
-    const drug = optionsFor(pad, 'drug', undefined).find((o) => medicineKey(o) === medicineKey(name)) ?? name;
-    if (listedAs(pad, drug) === undefined)
-      return names?.some((n) => medicineKey(n) === medicineKey(name))
+    const n = l.slice(at + 1).trim();
+    const products = Object.entries(pad.order?.products ?? {});
+    // A product by its name; or a medicine by its id or name ("bisoprolol"), the product then its ready-made's.
+    const byMedicine = products.filter(
+      ([product, medicine]) => medicine === medicineKey(name) || medicineKey(product).split(' ')[0] === medicineKey(name),
+    );
+    const product = optionsFor(pad, 'drug', undefined).find((o) => medicineKey(o) === medicineKey(name));
+    if (!product && !byMedicine.length)
+      return names?.some((x) => medicineKey(x) === medicineKey(name))
         ? `no path for ${name} in this case. It may be right or wrong: talk it over with your tutor. ${offPisteHint(pad)}`
         : `"${name}" is not a medicine on this chart's list`;
     // Numbered as renderChart lists them: the medicine's ready-mades, whichever product each is for.
-    const medicine = pad.order?.products[listedAs(pad, drug)!];
-    const doses = (pad.order?.readyMade ?? []).filter((r) => r.medicine === medicine).map((r) => r.text);
-    const n = l.slice(at + 1).trim();
+    const medicine = product ? pad.order?.products[listedAs(pad, product)!] : byMedicine[0]![1];
+    const ready = (pad.order?.readyMade ?? []).filter((r) => r.medicine === medicine);
     // A ready-made by its number, or the dose and directions written out, as the form would write them.
-    const dose = /^\d+$/.test(n) ? doses[Number(n) - 1] : n;
-    if (!dose) return `${drug}: a ready-made prescription by number, 1 to ${doses.length}, or the dose written out`;
+    const picked = /^\d+$/.test(n) ? ready[Number(n) - 1] : undefined;
+    const dose = /^\d+$/.test(n) ? picked?.text : n;
+    if (!dose) return `${name}: a ready-made prescription by number, 1 to ${ready.length}, or the dose written out`;
+    const ofMedicine = products.filter(([, m]) => m === medicine).map(([p]) => p);
+    // The product: named, the ready-made's, the only one, or the one whose strength is the dose (1.25 mg: 1.25mg tablets).
+    const amount = /^(\d+(?:\.\d+)?) ?(mg|g|micrograms)\b/.exec(dose);
+    const ofStrength = amount
+      ? ofMedicine.filter((p) => new RegExp(`(^|\\D)${amount[1]!.replace('.', '\\.')}${amount[2]}\\b`).test(p))
+      : [];
+    const drug =
+      product ??
+      picked?.product ??
+      (ofMedicine.length === 1 ? ofMedicine[0] : ofStrength.length === 1 ? ofStrength[0] : undefined);
+    if (!drug) return `${name} comes as ${ofMedicine.join(' or ')}: name the product, e.g. ${ofMedicine[0]}=${n}`;
     out.started.push({ drug, dose });
   }
   return out;
@@ -544,7 +561,15 @@ function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['med
     const you = r.unfound ? 'not found' : r.yourDrug ? `${r.yourDrug}, ${did}` : did;
     const expert =
       r.expert.join(', then ') + (r.expertDose ? ` ${r.expertDose}` : '') || (r.onRecord ? 'no change' : 'not started');
-    const mark = r.same ? 'same' : r.otherStrength ? 'different strength' : r.otherDose ? 'different dose' : 'different';
+    const mark = r.same
+      ? 'same'
+      : r.instead
+        ? 'different medicine'
+        : r.otherStrength
+          ? 'different strength'
+          : r.otherDose
+            ? 'different dose'
+            : 'different';
     const or = r.or.length ? ` Or: ${r.or.join(', ')}.` : '';
     out.push(`    ${r.drug} (${mark}). You: ${you}. Expert: ${expert}.${or}${r.why ? ` ${r.why}` : ''}`);
   }

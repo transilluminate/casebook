@@ -109,8 +109,11 @@ export function chartOutcome(
   for (const r of rows) {
     // Never found on this route: the chart could not have shown it.
     if (r.same || r.unfound) continue;
+    // Another that does its job (an or: with rx:) leads where the author said; any other difference, by its else:.
     const e = itemOf.get(medicineKey(r.drug))?.else ?? {};
-    const rx = [e[differenceOf(r, judge)], e.other].find((x) => x !== undefined && outcomes.includes(x)) ?? fallback;
+    const rx =
+      (r.instead ? [r.instead] : [e[differenceOf(r, judge)], e.other]).find((x) => x !== undefined && outcomes.includes(x)) ??
+      fallback;
     worst = Math.min(worst, outcomes.indexOf(rx));
   }
   return outcomes[worst]!;

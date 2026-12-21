@@ -217,6 +217,8 @@ export const planItemSchema = z
     /**
      * Others an expert would count the same, done the same way: any one DOAC at its right dose, e.g.
      * or: [{ drug: Rivaroxaban 15mg tablets, dose: 15 mg oral once a day }]. A learner who does two of them differs.
+     * On a medicines chart, one with rx: does the item's job but is not an expert's choice, and leads to that outcome:
+     * { drug: Warfarin 3mg tablets, rx: partial } in place of a DOAC is different, but not missing.
      */
     or: z
       .array(
@@ -226,6 +228,7 @@ export const planItemSchema = z
             .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
             .min(1),
           dose: z.string().min(1).optional(),
+          rx: id.optional(),
         }),
       )
       .min(1)
@@ -261,7 +264,7 @@ export const planItemSchema = z
     drug: p.drug,
     do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep' | 'avoid'> => a !== 'keep' && a !== 'avoid'),
     dose: p.dose ?? null,
-    ...(p.or && { or: p.or.map((o) => ({ drug: o.drug, dose: o.dose ?? null })) }),
+    ...(p.or && { or: p.or.map((o) => ({ drug: o.drug, dose: o.dose ?? null, ...(o.rx && { rx: o.rx }) })) }),
     why: p.why ?? null,
     ...(p.else && {
       else:

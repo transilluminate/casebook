@@ -95,7 +95,10 @@ at the end where an expert would be (never started, stopped or held); over and u
 so; other, any other difference. A way left out goes to `other:`, then to the second-worst outcome. A medicine an
 expert would not start, but a learner might, is a plan item with `do: avoid` (`- { drug: Warfarin 1mg tablets, do:
 avoid, else: partial }`): starting it, at any strength, leads to its `else:`, and `# compare` shows it as not
-started. It is signed as a whole, then judged against the case's `plan:`: a row
+started. One that does an item's job, but is not an expert's choice, is an `or:` with `rx:` (`or: [{ drug: Warfarin
+3mg tablets, rx: partial }]` on the DOAC item): started in its place, it leads to that outcome, and `# compare` shows
+the item as a different medicine, not missing. A medicine he already takes that the story brings to light (a shop
+aspirin) joins with `# found:`, not `# start:`, so it counts as his, not the learner's. It is signed as a whole, then judged against the case's `plan:`: a row
 that differs from the plan leads to that item's `else:` (the chart's second-worst outcome if none), and the worst
 row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
 an expert would sign.

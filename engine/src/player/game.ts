@@ -664,6 +664,11 @@ export interface Comparison {
   or: string[];
   /** The same strength in a form that is not equivalent: modified-release against ordinary tablets. */
   otherForm: boolean;
+  /**
+   * Another medicine that does the item's job, but not an expert's choice (an or: with rx:, warfarin for a DOAC): the
+   * outcome it leads to on a medicines chart. The row is the expert's medicine, with the learner's as yourDrug.
+   */
+  instead: string | null;
 }
 
 /** Every medicine on the chart or in the plan, the GP record's first. */
@@ -676,15 +681,21 @@ export function compareWithPlan(
 ): Comparison[] {
   // Each plan item's drug, and the others an expert would count the same (or:), each with its own dose.
   const options = plan.flatMap((item) => [
-    { item, drug: item.drug, dose: item.dose },
-    ...(item.or ?? []).map((o) => ({ item, drug: o.drug, dose: o.dose })),
+    { item, drug: item.drug, dose: item.dose, rx: undefined as string | undefined },
+    ...(item.or ?? []).map((o) => ({ item, drug: o.drug, dose: o.dose, rx: o.rx })),
   ]);
   const planned = new Map(options.map((o) => [medicineKey(o.drug), o]));
   const used = new Set<PlanItem>();
+  // An expert's others: never one with rx:, which is not an expert's choice.
   const others = (item: PlanItem, drug: string) =>
-    [item.drug, ...(item.or ?? []).map((o) => o.drug)].filter((d) => medicineKey(d) !== medicineKey(drug));
+    [item.drug, ...(item.or ?? []).filter((o) => !o.rx).map((o) => o.drug)].filter((d) => medicineKey(d) !== medicineKey(drug));
   const charted = new Set(chart.map((m) => medicineKey(m.drug)));
-  const rows: Comparison[] = chart.map((m) => {
+  // An expert's choice claims its item before one with rx: does, whichever was charted first.
+  const second = (m: MedicineRow) => Boolean(planned.get(medicineKey(equivalents[m.drug] ?? m.drug))?.rx);
+  const order = [...chart.keys()].sort((a, b) => Number(second(chart[a]!)) - Number(second(chart[b]!)));
+  const rows: Comparison[] = [];
+  for (const at of order) rows[at] = compare(chart[at]!);
+  function compare(m: MedicineRow): Comparison {
     // The plan's line for it: by name (or the name of the form it is equivalent to), or failing that, the same
     // medicine at another strength or in another form. One medicine an item: a second of its options differs.
     const free = (k: string) => !used.has(planned.get(k)!.item);
@@ -695,9 +706,10 @@ export function compareWithPlan(
         : [...planned.keys()].find((k) => free(k) && !charted.has(k) && baseName(k) === baseName(m.drug));
     const o = key === undefined ? undefined : planned.get(key);
     if (o) used.add(o.item);
-    const p = o && { ...o.item, drug: o.drug, dose: o.dose };
+    // One with rx: is judged as the expert's medicine, with the learner's beside it.
+    const p = o && (o.rx ? o.item : { ...o.item, drug: o.drug, dose: o.dose });
     const yourDrug = p && medicineKey(p.drug) !== medicineKey(m.drug) ? m.drug : null;
-    const other = yourDrug !== null && named !== medicineKey(p!.drug) && /\d/.test(m.drug) && /\d/.test(p!.drug);
+    const other = !o?.rx && yourDrug !== null && named !== medicineKey(p!.drug) && /\d/.test(m.drug) && /\d/.test(p!.drug);
     const expert = p?.do ?? [];
     const expertDose = p?.dose ?? null;
     const actions = sameActions(m.actions, expert);
@@ -707,7 +719,9 @@ export function compareWithPlan(
     const otherForm = other && actions && !otherStrength;
     // The dose the learner left it on: the last one the story gave.
     const yours = m.actions.findLast((a) => a.dose)?.dose;
-    const otherDose = actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));
+    const instead = o?.rx && actions ? o.rx : null;
+    const otherDose =
+      !instead && actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));
     return {
       drug: p?.drug ?? m.drug,
       you: m.actions,
@@ -715,15 +729,16 @@ export function compareWithPlan(
       expertDose,
       why: p?.why ?? null,
       onRecord: m.onRecord,
-      same: actions && !otherDose && !otherStrength && !otherForm,
+      same: actions && !otherDose && !otherStrength && !otherForm && !instead,
       otherDose,
       unfound: false,
       yourDrug,
       otherStrength,
       otherForm,
-      or: o ? others(o.item, o.drug) : [],
+      instead,
+      or: o ? others(o.item, p!.drug) : [],
     };
-  });
+  }
   for (const p of plan.filter((item) => !used.has(item))) {
     // An expert acting on it as something already taken means the patient was on it: the learner never found it.
     const unfound = p.do.length > 0 && p.do[0] !== 'start';
@@ -740,6 +755,7 @@ export function compareWithPlan(
       yourDrug: null,
       otherStrength: false,
       otherForm: false,
+      instead: null,
       or: others(p, p.drug),
     });
   }

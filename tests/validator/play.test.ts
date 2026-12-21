@@ -140,6 +140,14 @@ describe('the text player', () => {
     const changed = play(file, ['1', 'chart:c,change=2,s;Paracetamol 500mg tablets=1']);
     expect(changed).toContain('Bisoprolol 2.5mg tablets: Change, to 5 mg oral once a day');
     expect(changed).toContain('ENDING: Partly right');
+    // A medicine by its id or name, as find: finds it; one in several products says which to name.
+    expect(play(file, ['1', 'chart:c,c,s;paracetamol=1'])).toContain(
+      'paracetamol comes as Paracetamol 500mg tablets or Paracetamol 250mg/5ml oral suspension sugar free',
+    );
+    expect(play(file, ['1', 'chart:c,c,s;bleach=1'])).toContain('"bleach" is not a medicine on this chart\'s list');
+    expect(play(file, ['1', 'chart:c,c,s;paracetamol=500 mg oral four times a day when required'])).toContain(
+      'Started: Paracetamol 500mg tablets 500 mg oral four times a day when required',
+    );
   });
 
   it('searches all medicines when the pad is searched, and says there is no path for one off the pad', () => {

@@ -58,13 +58,15 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
                   {r.same && <Check size={14} aria-hidden="true" />}
                   {r.same
                     ? 'Same'
-                    : r.otherStrength
-                      ? 'Different strength'
-                      : r.otherForm
-                        ? 'Different form'
-                        : r.otherDose
-                          ? 'Different dose'
-                          : 'Different'}
+                    : r.instead
+                      ? 'Different medicine'
+                      : r.otherStrength
+                        ? 'Different strength'
+                        : r.otherForm
+                          ? 'Different form'
+                          : r.otherDose
+                            ? 'Different dose'
+                            : 'Different'}
                 </span>
               </th>
               <td data-label="You">

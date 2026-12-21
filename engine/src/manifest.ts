@@ -344,8 +344,11 @@ export interface PlanItem {
   do: MedicineAction[];
   /** The dose an expert would give, as the learner would write it; null leaves doses to `why`. */
   dose: string | null;
-  /** Others an expert would count the same, done the same way (any one DOAC at its dose). */
-  or?: { drug: string; dose: string | null }[] | undefined;
+  /**
+   * Others an expert would count the same, done the same way (any one DOAC at its dose). One with `rx` does the item's
+   * job but is not an expert's choice (warfarin in place of a DOAC): on a medicines chart it leads to that outcome.
+   */
+  or?: { drug: string; dose: string | null; rx?: string | undefined }[] | undefined;
   why: string | null;
   /**
    * On a medicines chart, the outcome (`# rx:`) when the learner's row for it differs, by how it differs; one not given

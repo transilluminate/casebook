@@ -1247,6 +1247,21 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             example: EXAMPLES.chart,
           });
         }
+        for (const o of (p.or ?? []).filter((o) => o.rx && (!charts.length || !chartOutcomes.has(o.rx)))) {
+          const line = source.findIndex((l, i) => i > planAt && l.includes(o.drug) && /\brx:/.test(l));
+          problems.error({
+            code: 'plan-else',
+            file: yamlFile,
+            line: line === -1 ? undefined : line + 1,
+            message: charts.length
+              ? `the plan's or: "${o.drug}" leads to "${o.rx}", which is not an outcome of the medicines chart`
+              : `the plan's or: "${o.drug}" has rx: "${o.rx}", but this case shows no medicines chart`,
+            fix: charts.length
+              ? `use one of: ${[...chartOutcomes].join(', ')}`
+              : 'rx: is for a medicines chart (a pad with chart:): show one, or delete rx:',
+            example: EXAMPLES.chart,
+          });
+        }
       }
       for (const p of planDrugs) {
         if (p.dose === null) continue;

@@ -395,6 +395,24 @@ describe('pnpm check', () => {
       bisoprolol: 'af-rate',
     });
     expect(pad.fields[0]!.options).toContain('Bisoprolol 1.25mg tablets');
+    // Another that does an item's job but is not an expert's choice leads to its rx:, one of the chart's outcomes.
+    const withOr = (rx: string) =>
+      s.write(
+        `${POC}/case.yaml`,
+        s
+          .read(`${POC}/case.yaml`)
+          .replace(
+            /(    dose: 1 g oral four times a day when required\n)(    or: .*\n)?/,
+            `$1    or: [{ drug: Co-codamol 8mg/500mg tablets, rx: ${rx} }]\n`,
+          ),
+      );
+    withOr('stroke');
+    expect(errors()).toEqual([
+      'plan-else: the plan\'s or: "Co-codamol 8mg/500mg tablets" leads to "stroke", which is not an outcome of the medicines chart',
+    ]);
+    withOr('partial');
+    expect(errors()).toEqual([]);
+    expect(plan('Paracetamol')!.or).toEqual([{ drug: 'Co-codamol 8mg/500mg tablets', dose: null, rx: 'partial' }]);
   });
 
   it('order pads: several medicines on one pad, each with its own ready-mades and outcomes', () => {

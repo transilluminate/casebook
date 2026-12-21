@@ -254,3 +254,55 @@ describe('where a differing row leads, by how it differs', () => {
     });
   });
 });
+
+describe('another medicine that does the job: an or: with rx:', () => {
+  const CHART = { most: 4, doses: {}, outcomes: ['stroke', 'bleed', 'partial', 'good'] };
+  const plan: PlanItem[] = [
+    {
+      drug: 'Apixaban 5mg tablets',
+      do: ['start'],
+      dose: '5 mg oral twice a day',
+      or: [
+        { drug: 'Edoxaban 60mg tablets', dose: '60 mg oral once a day' },
+        { drug: 'Warfarin 3mg tablets', dose: null, rx: 'partial' },
+      ],
+      why: null,
+      else: { missing: 'stroke', over: 'bleed', other: 'partial' },
+    },
+  ];
+  const record: Medicine[] = [{ drug: 'Bisoprolol 2.5mg tablets', dose: '2.5 mg oral once a day' }];
+  const lead = (...started: Charted['started']) => {
+    const c: Charted = { rows: [{ drug: 'Bisoprolol 2.5mg tablets', decision: 'continue' }], started };
+    const after = deriveRail([{ lines: [], choices: [], snapshot: '', charted: { pad: 'chart', ...c } }], record).medicines;
+    const rows = compareWithPlan(after, plan);
+    return { rx: chartOutcome(CHART, plan, rows), rows };
+  };
+  const warfarin = { drug: 'Warfarin 3mg tablets', dose: '3 mg oral once a day' };
+  const apixaban = { drug: 'Apixaban 5mg tablets', dose: '5 mg oral twice a day' };
+
+  it('leads to its rx:, not to missing: the DOAC row is different, with the learner’s beside it', () => {
+    const { rx, rows } = lead(warfarin);
+    expect(rx).toBe('partial');
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.drug === 'Apixaban 5mg tablets')).toMatchObject({
+      same: false,
+      instead: 'partial',
+      yourDrug: 'Warfarin 3mg tablets',
+      otherStrength: false,
+      otherDose: false,
+      or: ['Edoxaban 60mg tablets'], // never warfarin: not an expert's choice
+    });
+  });
+
+  it('is never missing for want of it, and an expert’s choice still counts the same', () => {
+    expect(lead().rx).toBe('stroke');
+    expect(lead(apixaban).rx).toBe('good');
+    expect(lead(apixaban).rows.find((r) => r.drug === 'Apixaban 5mg tablets')?.or).toEqual(['Edoxaban 60mg tablets']);
+  });
+
+  it('with an expert’s choice as well, the expert’s claims the item, whichever was added first', () => {
+    const { rows } = lead(warfarin, apixaban);
+    expect(rows.find((r) => r.drug === 'Apixaban 5mg tablets')).toMatchObject({ same: true });
+    expect(rows.find((r) => r.drug === 'Warfarin 3mg tablets')).toMatchObject({ same: false, instead: null });
+  });
+});
