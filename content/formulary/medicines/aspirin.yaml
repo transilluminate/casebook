@@ -1,0 +1,52 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# No regimen for preventing stroke in atrial fibrillation: the BNF gives aspirin none, and NICE NG196 advises against
+# aspirin alone for it. A pad for AF judges aspirin as written for another indication.
+id: local:aspirin
+name: Aspirin
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Aspirin 75mg dispersible tablets
+  - Aspirin 300mg dispersible tablets
+regimens:
+  - id: secondary-prevention
+    indication: Secondary prevention of cardiovascular disease in an adult
+    sources:
+      - &bnf-aspirin
+        title: BNF, Aspirin
+        url: https://bnf.nice.org.uk/drugs/aspirin/
+        where: indications and dose, by mouth, adult (secondary prevention of cardiovascular disease; mild to moderate pain and pyrexia; suspected transient ischaemic attack; ischaemic stroke in atrial fibrillation)
+        checked: 2026-12-21
+    rules:
+      - dose: { min: 75, max: 75, unit: mg }
+        times_a_day: { max: 1 }
+        routes: [oral]
+  - id: pain
+    indication: Mild to moderate pain, or fever, in an adult
+    sources: [*bnf-aspirin]
+    rules:
+      # 300 to 900 mg every 4 to 6 hours when required, 4 g a day at most.
+      - dose: { min: 300, max: 900, unit: mg }
+        daily_max: { amount: 4, unit: g }
+        times_a_day: { max: 6 }
+        routes: [oral]
+  - id: suspected-tia
+    indication: Suspected transient ischaemic attack in an adult, until the diagnosis is made
+    sources: [*bnf-aspirin]
+    rules:
+      - dose: { min: 300, max: 300, unit: mg }
+        times_a_day: { max: 1 }
+        routes: [oral]
+  - id: stroke-in-af
+    indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
+    sources: [*bnf-aspirin]
+    rules:
+      - dose: { min: 300, max: 300, unit: mg }
+        times_a_day: { max: 1 }
+        routes: [oral]
+ready_made:
+  - { for: secondary-prevention, order: 75 mg oral once a day }
+  - { for: pain, order: 600 mg oral four times a day when required }
+  - { for: suspected-tia, order: 300 mg oral once a day }
