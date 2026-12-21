@@ -3494,17 +3494,27 @@ span.spot__pin {
 .page__bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-4);
 }
 .page__bar .wordmark {
   margin: 0;
 }
+/* The same box for both, the text centred in it, so the wordmark and the title sit on one line exactly. */
+.page__bar > * {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  line-height: 1;
+}
+/* Set as the wordmark is, so the two read as one line. */
 .page__bar-title {
   margin: 0;
   padding-left: var(--space-4);
+  font-family: var(--font-story);
   font-size: var(--step-1);
+  font-weight: 600;
   border-left: 1px solid var(--rule-strong);
 }
 .picker__error {
@@ -3629,7 +3639,6 @@ span.spot__pin {
   color: var(--ink-muted);
 }
 .picker__about {
-  max-width: var(--measure);
   margin-top: var(--space-6);
   padding-top: var(--space-4);
   border-top: 1px solid var(--rule);
