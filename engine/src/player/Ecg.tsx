@@ -4,7 +4,7 @@
  * a strip is one lead for the whole record. The drawing is in millimetres, so the grid is the measure.
  */
 import { useId } from 'preact/hooks';
-import type { EcgSignal } from '../manifest.ts';
+import type { EcgMark, EcgSignal } from '../manifest.ts';
 
 export const MM_PER_S = 25;
 export const MM_PER_MV = 10;
@@ -20,14 +20,42 @@ export const TWELVE = [
 
 export type EcgLayout = { kind: 'twelve'; rhythm: string } | { kind: 'strip'; lead: string };
 
-/** A mark to draw: a band over its lead, for its stretch of time, wherever that lead is drawn then. */
-export interface EcgBand {
-  id: string;
-  n: number;
-  lead: string;
-  from: number;
-  to: number;
-  lit: boolean;
+/** A mark to draw, numbered as its key is, wherever its lead is drawn at its times. */
+export type EcgDrawn = Pick<EcgMark, 'id' | 'lead' | 'box' | 'arrows' | 'beats'> & { n: number; lit: boolean };
+
+/**
+ * The beats in a stretch of one lead, in seconds: where the trace swings furthest from its middle, more than half as
+ * far as its biggest swing, at least 200 ms apart (no heart beats faster). Plain, but enough for a clean 10 s trace.
+ */
+export function beatsIn(samples: number[], rate: number, from: number, to: number): number[] {
+  const a = Math.max(0, Math.round(from * rate));
+  const b = Math.min(samples.length, Math.round(to * rate));
+  if (b <= a) return [];
+  const sorted = samples.slice(a, b).sort((x, y) => x - y);
+  const middle = sorted[Math.floor(sorted.length / 2)]!;
+  const swing = (i: number) => Math.abs(samples[i]! - middle);
+  let most = 0;
+  for (let i = a; i < b; i++) most = Math.max(most, swing(i));
+  const out: number[] = [];
+  const refractory = Math.round(0.2 * rate);
+  for (let i = a; i < b;) {
+    if (most > 0 && swing(i) > most / 2) {
+      let top = i;
+      for (let j = i; j < Math.min(b, i + Math.round(0.12 * rate)); j++) if (swing(j) > swing(top)) top = j;
+      out.push(top / rate);
+      i = top + refractory;
+    } else i++;
+  }
+  return out;
+}
+
+/** The trace's highest point near a time (±40 ms), in µV: where an arrow's tip goes, so a time near enough will do. */
+export function topNear(samples: number[], rate: number, at: number): number {
+  const i = Math.round(at * rate);
+  const w = Math.round(0.04 * rate);
+  let top = -Infinity;
+  for (let j = Math.max(0, i - w); j <= Math.min(samples.length - 1, i + w); j++) top = Math.max(top, samples[j]!);
+  return Number.isFinite(top) ? top : 0;
 }
 
 /** How tall the drawing is, in mm, for a frame that holds its place before the samples arrive. */
@@ -53,13 +81,13 @@ export function Ecg({
   signal,
   layout,
   label,
-  bands = [],
+  marks = [],
   point,
 }: {
   signal: EcgSignal;
   layout: EcgLayout;
   label: string;
-  bands?: EcgBand[];
+  marks?: EcgDrawn[];
   /** Pointing at a band: lights it and its sentence. */
   point?: (id: string) => { onMouseEnter: () => void; onMouseLeave: () => void };
 }) {
@@ -109,28 +137,11 @@ export function Ecg({
                   <text class="ecg__lead" x={x + 1.5} y={y - ROW / 2 + 5}>
                     {lead}
                   </text>
-                  {bands
-                    .filter((b) => b.lead === lead && b.from < to && b.to > from)
-                    .map((b) => {
-                      const x0 = LEAD_IN + Math.max(b.from, from) * MM_PER_S;
-                      const x1 = LEAD_IN + Math.min(b.to, to) * MM_PER_S;
-                      const top = y - ROW / 2 + 1;
-                      return (
-                        <g key={b.id} {...point?.(b.id)}>
-                          <rect
-                            class={b.lit ? 'ecg__band ecg__band--lit' : 'ecg__band'}
-                            x={x0}
-                            y={top}
-                            width={x1 - x0}
-                            height={ROW - 2}
-                            rx="1"
-                          />
-                          <text class="ecg__number" x={x1 - 1.2} y={top + 3.6}>
-                            {b.n}
-                          </text>
-                        </g>
-                      );
-                    })}
+                  {marks
+                    .filter((m) => m.lead === lead)
+                    .map((m) => (
+                      <MarkOn key={m.id} mark={m} samples={samples} rate={signal.rate} from={from} to={to} y={y} point={point} />
+                    ))}
                 </g>
               );
             })}
@@ -138,5 +149,102 @@ export function Ecg({
         );
       })}
     </svg>
+  );
+}
+
+/** Where a time falls on the page, in mm, given its stretch of the row starts at `from` seconds. */
+const xAt = (t: number) => LEAD_IN + t * MM_PER_S;
+
+/** One mark, on one stretch of its lead (from–to s, the baseline at y mm): only what falls in that stretch. */
+function MarkOn({
+  mark,
+  samples,
+  rate,
+  from,
+  to,
+  y,
+  point,
+}: {
+  mark: EcgDrawn;
+  samples: number[];
+  rate: number;
+  from: number;
+  to: number;
+  y: number;
+  point?: ((id: string) => { onMouseEnter: () => void; onMouseLeave: () => void }) | undefined;
+}) {
+  const top = y - ROW / 2 + 1;
+  const bottom = y + ROW / 2 - 1;
+  const inside = (t: number) => t >= from && t < to;
+  const lit = mark.lit ? ' ecg__mark--lit' : '';
+  const parts: preact.JSX.Element[] = [];
+  /** Where the mark's number goes: the first thing drawn. */
+  let numberAt: [number, number] | null = null;
+
+  const box = mark.box;
+  if (box && box.from < to && box.to > from) {
+    const x0 = xAt(Math.max(box.from, from));
+    const x1 = xAt(Math.min(box.to, to));
+    const [y0, y1] = box.mv
+      ? [Math.max(top, y - box.mv[1] * MM_PER_MV), Math.min(bottom, y - box.mv[0] * MM_PER_MV)]
+      : [top, bottom];
+    parts.push(<rect key="box" class={`ecg__band${lit}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="0.8" />);
+    numberAt = [x1 - 0.8, y0 + 2.8];
+  }
+
+  const arrows: { at: number; label?: string | undefined }[] = [
+    ...(mark.arrows ?? []),
+    ...(mark.beats ? beatsIn(samples, rate, mark.beats.from, mark.beats.to).map((at) => ({ at, label: mark.beats!.label })) : []),
+  ];
+  const tips: [number, number][] = [];
+  for (const a of arrows.filter((a) => inside(a.at))) {
+    const x = xAt(a.at);
+    // Just above the trace, unless that is off the top of the row: then as high as the row allows.
+    const tip = Math.max(top + 3.5, y - (topNear(samples, rate, a.at) / 1000) * MM_PER_MV - 0.8);
+    const tail = Math.max(top + (a.label ? 3 : 0.5), tip - 4);
+    tips.push([x, tail]);
+    parts.push(
+      <g key={`a${a.at}`} class={`ecg__arrow${lit}`}>
+        <path d={`M${x} ${tail}V${tip}`} />
+        <path class="ecg__arrowhead" d={`M${x - 0.8} ${tip - 1.3}L${x} ${tip}L${x + 0.8} ${tip - 1.3}Z`} />
+        {a.label && (
+          <text class="ecg__arrow-label" x={x} y={tail - 0.6}>
+            {a.label}
+          </text>
+        )}
+      </g>,
+    );
+  }
+  if (tips.length && !numberAt) numberAt = [tips[0]![0] - 1.2, Math.max(top + 2.6, tips[0]![1])];
+
+  // The time between beats, under the trace: so "irregular" is something to read, not only to see.
+  if (mark.beats?.gaps) {
+    const beats = beatsIn(samples, rate, mark.beats.from, mark.beats.to);
+    const gy = bottom - 1;
+    beats.slice(1).forEach((b, i) => {
+      const a = beats[i]!;
+      if (!inside(a) || !inside(b)) return;
+      const [xa, xb] = [xAt(a), xAt(b)];
+      parts.push(
+        <g key={`g${a}`} class={`ecg__gap${lit}`}>
+          <path d={`M${xa + 0.3} ${gy - 0.8}V${gy}H${xb - 0.3}V${gy - 0.8}`} />
+          <text x={(xa + xb) / 2} y={gy - 1}>
+            {Math.round((b - a) * 1000)}
+          </text>
+        </g>,
+      );
+    });
+  }
+
+  if (!parts.length) return null;
+  return (
+    <g {...point?.(mark.id)}>
+      {parts}
+      {numberAt && (
+        <text class="ecg__number" x={numberAt[0]} y={numberAt[1]}>
+          {mark.n}
+        </text>
+      )}
+    </g>
   );
 }

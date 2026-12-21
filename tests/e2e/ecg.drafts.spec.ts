@@ -21,14 +21,17 @@ for (const [tier, leads] of [
     await expect(slip.getByRole('link', { name: 'PTB-XL' })).toHaveAttribute('href', /physionet\.org/);
     await expect(slip.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
     // Look first: no marks until asked for, though the key says what they are.
-    await expect(ecg.locator('.ecg__band')).toHaveCount(0);
+    await expect(ecg.locator('.ecg__band, .ecg__arrow')).toHaveCount(0);
     await expect(slip.getByText('Irregularly irregular')).toBeVisible();
     await slip.getByRole('button', { name: 'Findings' }).click();
-    // Each mark wherever its lead is drawn: at Advanced, lead II's quarter and the strip under it.
-    await expect(ecg.locator('.ecg__band')).toHaveCount(tier === 'core' ? 2 : 3);
+    // Each mark wherever its lead is drawn: an arrow over each of the 13 beats (at Advanced, lead II's quarter has
+    // 3 more), the gaps between them in ms, and the box hugging the baseline.
+    await expect(ecg.locator('.ecg__arrow')).toHaveCount(tier === 'core' ? 13 : 16);
+    await expect(ecg.locator('.ecg__gap text').first()).toHaveText('744');
+    await expect(ecg.locator('.ecg__band')).toHaveCount(1);
     // Pointing at a sentence lights its mark.
     await slip.getByText('No P waves').hover();
-    await expect(ecg.locator('.ecg__band--lit')).toHaveCount(1);
+    await expect(ecg.locator('.ecg__band.ecg__mark--lit')).toHaveCount(1);
     await expectNoAxeViolations(page);
   });
 }

@@ -209,8 +209,25 @@ export interface CaseEcg {
   layers: {
     id: string;
     label: string;
-    marks: { id: string; label: string; describe: string; lead: EcgLead; from: number; to: number }[];
+    marks: EcgMark[];
   }[];
+}
+
+/**
+ * A mark on an ECG, on one lead, in seconds from the start: it shows wherever that lead is drawn at that time (on the
+ * 12-lead each lead has its quarter; on the rhythm strip, all ten seconds). One or more of:
+ * - box: a stretch, as tall as the row or, given mv, from and to so many millivolts (to hug the baseline, say);
+ * - arrows: pointing down at the trace at given times, each optionally labelled ("R", "P");
+ * - beats: an arrow over every beat in a stretch, found from the trace, and with gaps, the time between each in ms.
+ */
+export interface EcgMark {
+  id: string;
+  label: string;
+  describe: string;
+  lead: EcgLead;
+  box?: { from: number; to: number; mv?: [number, number] };
+  arrows?: { at: number; label?: string }[];
+  beats?: { from: number; to: number; label?: string; gaps?: boolean };
 }
 
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */

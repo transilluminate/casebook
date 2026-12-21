@@ -56,7 +56,7 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
   const layers = ecg.layers.map((l) => ({ ...l, marks: l.marks.map((m) => ({ ...m, n: ++n })) }));
   // On the strip only lead II is drawn: a mark on another lead is still named, but has nowhere to sit.
   const drawn = (lead: string) => twelve || lead === RHYTHM;
-  const bands = layers.flatMap((l) =>
+  const marks = layers.flatMap((l) =>
     l.marks.filter((m) => on.has(l.id) || hot === m.id).map((m) => ({ ...m, lit: hot === m.id })),
   );
   const toggle = (id: string) =>
@@ -106,7 +106,7 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
             >
               <div style={{ aspectRatio: `${ecgWidth(ecg.seconds)} / ${ecgHeight(layout)}` }}>
                 {signal ? (
-                  <Ecg signal={signal} layout={layout} label={label} bands={bands} point={point} />
+                  <Ecg signal={signal} layout={layout} label={label} marks={marks} point={point} />
                 ) : (
                   <p class="ecg-slip__loading" role={failed ? 'alert' : undefined}>
                     {failed ? 'The ECG didn’t load. Check your connection, then reload the page.' : 'Loading the ECG…'}

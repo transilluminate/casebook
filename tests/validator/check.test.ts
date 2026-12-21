@@ -453,7 +453,7 @@ describe('pnpm check', () => {
     delete ecg.leads.V6;
     s.write(`${E}ecg.json`, JSON.stringify(ecg));
     s.edit(`${E}media.yaml`, '- id: no-p-waves', '- id: irregular');
-    s.edit(`${E}media.yaml`, /to: 10\n/, 'to: 12\n');
+    s.edit(`${E}media.yaml`, 'to: 10,', 'to: 12,');
     expect(found().map((p) => `${p.code}: ${p.message}`)).toEqual([
       'media: ecg.json has changed since its marks were placed (its sha256 no longer matches)',
       'media: ecg.json lacks V6',
@@ -463,13 +463,17 @@ describe('pnpm check', () => {
     s.write(`${E}ecg.json`, JSON.stringify(ecg));
     expect(found().map((p) => `${p.code}: ${p.message}`)).toEqual([
       'media: ecg.json has changed since its marks were placed (its sha256 no longer matches)',
-      'media: mark "irregular" ends at 12 s, after the ECG does (10 s)',
+      'media: mark "irregular" goes to 12 s, after the ECG ends (10 s)',
       'media: two marks are called "irregular"',
     ]);
-    s.edit(`${E}media.yaml`, 'lead: II\n        from: 2.5', 'lead: V7\n        from: 2.5');
-    expect(found().map((p) => p.message)).toContain(
-      `layers.0.marks.1.lead: a lead as written on an ECG: I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6`,
-    );
+    s.edit(`${E}media.yaml`, /lead: II\n(\s+)box:/, 'lead: V7\n$1box:');
+    s.edit(`${E}media.yaml`, 'mv: [-0.3, 0.3]', 'mv: [0.3, -0.3]');
+    s.edit(`${E}media.yaml`, /\n\s+beats: .*/, '');
+    expect(found().map((p) => p.message)).toEqual([
+      'layers.0.marks.0: give the mark a box:, arrows: or beats: (or more than one)',
+      'layers.0.marks.1.lead: a lead as written on an ECG: I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6',
+      'layers.0.marks.1.box: mv: is [low, high]',
+    ]);
   });
 
   it('says when a case shows an ECG that isn’t there, or an ECG is named like an image', () => {

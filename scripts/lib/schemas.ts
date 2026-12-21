@@ -1088,6 +1088,8 @@ export type MediaYaml = z.infer<typeof mediaSchema>;
  * An ECG's media.yaml, in content/media/ecg/<id>/: its samples are ecg.json beside it, written by pnpm media ecg from
  * an open dataset. Its marks are each on one lead, for a stretch of the ten seconds: what to look at, and where.
  */
+const stretch = z.strictObject({ from: z.number().min(0), to: z.number().positive() });
+
 export const ecgMediaSchema = z.strictObject({
   title: z.string().min(1),
   /** What it shows, for anyone who can't see it: "12-lead ECG: atrial fibrillation, rate about 80". */
@@ -1115,11 +1117,26 @@ export const ecgMediaSchema = z.strictObject({
               describe: z.string().min(1),
               /** The lead it is on, as written on an ECG: II, aVF, V1. */
               lead: z.enum(ECG_LEADS, `a lead as written on an ECG: ${ECG_LEADS.join(', ')}`),
-              /** When, in seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s; aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip all ten. */
-              from: z.number().min(0),
-              to: z.number().positive(),
+              // Times are seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s;
+              // aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten.
+              /** A stretch: as tall as the row, or from and to so many millivolts (mv: [-0.25, 0.25] hugs the baseline). */
+              box: stretch
+                .extend({ mv: z.tuple([z.number(), z.number()]).optional() })
+                .refine((b) => b.from < b.to, 'from: comes before to:')
+                .refine((b) => !b.mv || b.mv[0] < b.mv[1], 'mv: is [low, high]')
+                .optional(),
+              /** Arrows pointing down at the trace at these times; the tip finds the trace. */
+              arrows: z
+                .array(z.strictObject({ at: z.number().min(0), label: z.string().min(1).max(4).optional() }))
+                .min(1)
+                .optional(),
+              /** An arrow over every beat from and to these times, found from the trace; gaps: true adds the time between each. */
+              beats: stretch
+                .extend({ label: z.string().min(1).max(4).optional(), gaps: z.boolean().optional() })
+                .refine((b) => b.from < b.to, 'from: comes before to:')
+                .optional(),
             })
-            .refine((m) => m.from < m.to, 'from: comes before to:'),
+            .refine((m) => m.box || m.arrows || m.beats, 'give the mark a box:, arrows: or beats: (or more than one)'),
         ),
       }),
     )

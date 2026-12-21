@@ -3490,9 +3490,40 @@ span.spot__pin {
   stroke: var(--ecg-mark);
   stroke-width: 0.4;
 }
-.ecg__band--lit {
+.ecg__band.ecg__mark--lit {
   fill-opacity: 0.18;
   stroke-width: 0.7;
+}
+.ecg__arrow path {
+  stroke: var(--ecg-mark);
+  stroke-width: 0.35;
+}
+.ecg__arrow .ecg__arrowhead {
+  fill: var(--ecg-mark);
+  stroke-linejoin: round;
+}
+.ecg__arrow.ecg__mark--lit path {
+  stroke-width: 0.6;
+}
+.ecg__arrow-label,
+.ecg__gap text {
+  font-family: var(--font-ui);
+  font-size: 2.6px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--ecg-mark);
+}
+.ecg__gap path {
+  fill: none;
+  stroke: var(--ecg-mark);
+  stroke-width: 0.25;
+}
+.ecg__gap text {
+  font-size: 2.2px;
+  font-weight: 600;
+}
+.ecg__gap.ecg__mark--lit path {
+  stroke-width: 0.45;
 }
 .ecg__number {
   font-family: var(--font-ui);

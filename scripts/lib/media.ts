@@ -273,8 +273,9 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
       for (const mark of layer.marks) {
         if (ids.has(mark.id)) error(`two marks are called "${mark.id}"`, 'give each mark its own id');
         ids.add(mark.id);
-        if (mark.to > seconds)
-          error(`mark "${mark.id}" ends at ${mark.to} s, after the ECG does (${seconds} s)`, `end it by ${seconds}`);
+        const last = Math.max(mark.box?.to ?? 0, mark.beats?.to ?? 0, ...(mark.arrows ?? []).map((a) => a.at));
+        if (last > seconds)
+          error(`mark "${mark.id}" goes to ${last} s, after the ECG ends (${seconds} s)`, `keep it within ${seconds}`);
       }
     }
     out.set(id, {
