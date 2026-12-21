@@ -138,6 +138,14 @@ test('the accessibility statement is linked from every page and passes axe', asy
   await expectNoAxeViolations(page);
 });
 
+test('the sources and licences page is linked from every page and passes axe', async ({ page }) => {
+  await page.goto(PATHWAY);
+  await page.getByRole('link', { name: 'Sources and licences' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sources and licences' })).toBeVisible();
+  await expect(page.getByText('checked against two or more published sources')).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
 /** Canvas embeds the player in a fixed-height iframe, often 700 to 900 px wide. */
 for (const width of [320, 700, 900]) {
   test(`fits a ${width}px Canvas-style iframe without horizontal scrolling`, async ({ page, baseURL }) => {

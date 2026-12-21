@@ -5,6 +5,7 @@ export type Route =
   | { page: 'home' }
   | { page: 'accessibility' }
   | { page: 'about' }
+  | { page: 'sources' }
   | { page: 'pathway'; course: string; topic: string }
   | { page: 'summary'; course: string; topic: string }
   /** Drafts only: choosing an ECG from PTB-XL (EcgPicker.tsx). */
@@ -16,6 +17,7 @@ export function route(pathname = location.pathname): Route {
   if (path === '' || path === 'index.html') return { page: 'home' };
   if (/^accessibility\/?$/.test(path)) return { page: 'accessibility' };
   if (/^about\/?$/.test(path)) return { page: 'about' };
+  if (/^sources\/?$/.test(path)) return { page: 'sources' };
   // Only on the dev server: its data comes from there, and the built site never has it.
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/?$/.test(path)) return { page: 'ecg-picker' };
   const s = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/summary\/?(index\.html)?$/.exec(path);

@@ -31,12 +31,15 @@ export interface LearnerMedicine {
   readyMade: { for: string; text: string; order: Order; product?: string | undefined }[];
 }
 
-/** Second-level names under which each organisation registers its own: nhs.uk holds ouh.nhs.uk, gov.uk mhra.gov.uk. */
-const SHARED_SUFFIXES = new Set(['co.uk', 'org.uk', 'nhs.uk', 'gov.uk', 'ac.uk', 'com.au', 'org.au', 'gov.au']);
+/**
+ * Second-level names under which each organisation registers its own: nhs.uk holds ouh.nhs.uk, gov.uk mhra.gov.uk,
+ * europa.eu ema.europa.eu.
+ */
+const SHARED_SUFFIXES = new Set(['co.uk', 'org.uk', 'nhs.uk', 'gov.uk', 'ac.uk', 'europa.eu', 'com.au', 'org.au', 'gov.au']);
 
 /**
  * Who published a page, by its web address: the organisation's own domain, so bnf.nice.org.uk and www.nice.org.uk are
- * both NICE, www.medicines.org.uk (the eMC's SmPCs) is the eMC. A page with no url (a clinical lead's practice) is
+ * both NICE, www.medicines.org.uk (the eMC's SmPCs) is the eMC, www.ema.europa.eu (the EU's SmPCs) the EMA. A page with no url (a clinical lead's practice) is
  * its own, by title.
  */
 export function publisher(source: { title: string; url?: string | undefined }): string {

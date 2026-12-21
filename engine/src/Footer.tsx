@@ -2,7 +2,8 @@ import type { ComponentChildren } from 'preact';
 import { BASE } from './route.ts';
 
 /**
- * Every page says it is not clinical guidance, and links to the full statement (About) and the accessibility statement.
+ * Every page says it is not clinical guidance, and links to the full statement (About), the accessibility statement, and
+ * where Casebook's data comes from and under what licences (Sources).
  * A page that uses someone else's data credits it here: out of the way, but there.
  */
 export function Footer({ credit }: { credit?: ComponentChildren }) {
@@ -12,6 +13,8 @@ export function Footer({ credit }: { credit?: ComponentChildren }) {
         <a href={`${BASE}about/`}>Not clinical guidance</a>
         <span aria-hidden="true"> · </span>
         <a href={`${BASE}accessibility/`}>Accessibility</a>
+        <span aria-hidden="true"> · </span>
+        <a href={`${BASE}sources/`}>Sources and licences</a>
       </p>
       {credit && <p>{credit}</p>}
     </footer>

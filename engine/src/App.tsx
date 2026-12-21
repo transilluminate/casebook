@@ -13,6 +13,7 @@ export function App() {
   if (r.page === 'summary') return <Summary course={r.course} topic={r.topic} />;
   if (r.page === 'accessibility') return <Accessibility />;
   if (r.page === 'about') return <About />;
+  if (r.page === 'sources') return <Sources />;
   if (import.meta.env.DEV && r.page === 'ecg-picker') return <EcgPickerPage />;
   if (r.page === 'home') return <Home />;
   return (
@@ -122,9 +123,71 @@ function About() {
         <a href="https://github.com/transilluminate/casebook" rel="noreferrer">
           Source on GitHub
         </a>
-        .
+        . What Casebook draws on from others, and under what licences, is in <a href={`${BASE}sources/`}>Sources and licences</a>.
       </p>
     </Page>
+  );
+}
+
+/**
+ * Where Casebook's data comes from, and the licence each is used under. Each is also credited where it is used (the
+ * dm+d line under a case whose pad searches it, the credit under every ECG and image), as those licences ask. A test
+ * keeps the images section in step with the sources pnpm check allows (scripts/lib/media.ts).
+ */
+function Sources() {
+  return (
+    <Page title="Sources and licences">
+      <p>
+        Casebook uses other people's data only where its licence allows, and credits each where it is used. This page gathers them
+        in one place.
+      </p>
+      <h2>Doses and indications</h2>
+      <p>
+        Doses and indications are the generally accepted practice, in our own words, each checked against two or more published
+        sources from different publishers (the BNF, SmPCs, NICE, trust guidelines). Each case lists its references. Not clinical
+        guidance: check the BNF and local guidance before prescribing.
+      </p>
+      <h2>Medicine names</h2>
+      <p>
+        Medicine names from the NHS Dictionary of Medicines and Devices (dm+d). Contains public sector information licensed under
+        the{' '}
+        <External href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">
+          Open Government Licence v3.0
+        </External>
+        .
+      </p>
+      <h2>ECGs</h2>
+      <p>
+        ECGs are drawn from real recordings in <External href="https://physionet.org/content/ptb-xl/1.0.3/">PTB-XL</External>{' '}
+        (Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T), with measurements from PTB-XL+ (Strodthoff N, Mehari T,
+        Nagel C, et al.), both on PhysioNet under{' '}
+        <External href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</External>. Each ECG names its record.
+      </p>
+      <h2>Images</h2>
+      <p>
+        Images come only from sources whose licences allow teaching use and marking up. None carries a NoDerivatives licence,
+        since the marks drawn over an image adapt it. Each is credited beneath it, with its licence.
+      </p>
+      <ul>
+        <li>
+          <External href="https://radiopaedia.org/licence">Radiopaedia</External>: CC BY-NC-SA 3.0, with the case it comes from.
+        </li>
+        <li>Wikimedia Commons: CC0 1.0, CC BY 4.0 or CC BY-SA 4.0, as each image gives.</li>
+        <li>Drawn for Casebook: MIT, as the code.</li>
+      </ul>
+      <h2>Patients and staff</h2>
+      <p>Every patient, record, result and member of staff is fictional.</p>
+    </Page>
+  );
+}
+
+/** A link that opens in a new tab, and says so to a screen reader. */
+function External({ href, children }: { href: string; children: ComponentChildren }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <span class="visually-hidden"> (opens in a new tab)</span>
+    </a>
   );
 }
 
