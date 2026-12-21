@@ -66,4 +66,4 @@ ready_made:
   - { for: warfarin-major-bleed, order: 5 mg IV once only }
   - { for: inr-over-8-minor-bleed, order: 2 mg IV once only }
   - { for: inr-over-8-no-bleed, order: 2 mg oral once only }
-  - { for: before-elective-surgery, order: 2 mg oral once only }
+  - { for: before-elective-surgery, order: 3 mg oral once only }
