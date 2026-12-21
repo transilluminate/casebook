@@ -600,6 +600,8 @@ span.player__brand {
 .line__after {
   display: flex;
   flex-wrap: wrap;
+  /* Each keeps its own height: a reference chip beside a taller aside button sits level with its middle, not stretched. */
+  align-items: center;
   gap: var(--space-2);
   margin: calc(-1 * var(--space-2)) 0 var(--space-4);
   font-family: var(--font-ui);
@@ -659,13 +661,14 @@ span.player__brand {
   margin-top: 0.35em;
 }
 
+/* The button stays where it is, beside any reference chip; its panel opens on a line of its own below. */
 .why {
-  flex-basis: auto;
-}
-.why--open {
-  flex-basis: 100%;
+  display: contents;
 }
 .why__panel {
+  flex-basis: 100%;
+  /* Flush under its tab, as a sheet always is: the row's gap taken back. */
+  margin-top: calc(-1 * var(--space-2));
   font-size: var(--step-0);
 }
 .prose p {

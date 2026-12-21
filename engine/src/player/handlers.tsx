@@ -309,7 +309,7 @@ function Why({ id, ctx }: { id: string; ctx: RenderContext }) {
   const aside = ctx.file.asides[id];
   if (!aside) return null;
   return (
-    <div class={open ? 'why why--open' : 'why'}>
+    <div class="why">
       <button type="button" class="tab why__toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
         <CircleHelp size={16} aria-hidden="true" />
         {aside.title}

@@ -13,8 +13,24 @@ test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and end
   await page.keyboard.press('2'); // the instructions
   const why = page.getByRole('button', { name: 'Why not just fix it?' });
   await expect(why).toHaveAttribute('aria-expanded', 'false');
+  // Where it is in its row, beside any reference chip (opening may scroll the panel into view).
+  const at = () =>
+    why.evaluate((b) => {
+      const me = b.getBoundingClientRect();
+      const row = b.closest('.line__after')!.getBoundingClientRect();
+      return { x: me.x - row.x, y: me.y - row.y };
+    });
+  // A reference chip beside it, as a line with # ref: and # why: has.
+  await why.evaluate((b) => {
+    const chip = Object.assign(document.createElement('a'), { className: 'ref-chip', textContent: 'A reference' });
+    b.closest('.line__after')!.prepend(chip);
+  });
+  const shut = await at();
+  expect(shut.x).toBeGreaterThan(0);
   await why.click();
   await expect(why).toHaveAttribute('aria-expanded', 'true');
+  // It stays where it was; its panel opens below.
+  expect(await at()).toEqual(shut);
   await expect(page.getByText('Equipment faults go to the people')).toBeVisible();
   await expectNoAxeViolations(page);
 
