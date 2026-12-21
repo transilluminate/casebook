@@ -3,14 +3,17 @@
  * with a 1 mV calibration pulse. A 12-lead is the usual three rows of four leads, 2.5 s each, over a 10 s rhythm strip;
  * a strip is one lead for the whole record. The drawing is in millimetres, so the grid is the measure.
  */
+import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 import type { EcgMark, EcgSignal } from '../manifest.ts';
 
 export const MM_PER_S = 25;
 export const MM_PER_MV = 10;
 /** Room at the start of each row for the calibration pulse. */
-const LEAD_IN = 10;
-const ROW = 30;
+export const LEAD_IN = 10;
+export const ROW = 30;
+/** Above the first row: the drawing's top margin, in mm. */
+export const TOP = 4;
 /** The standard layout: each row's four leads, 2.5 s apiece. */
 export const TWELVE = [
   ['I', 'aVR', 'V1', 'V4'],
@@ -83,6 +86,7 @@ export function Ecg({
   label,
   marks = [],
   point,
+  children,
 }: {
   signal: EcgSignal;
   layout: EcgLayout;
@@ -90,6 +94,8 @@ export function Ecg({
   marks?: EcgDrawn[];
   /** Pointing at a band: lights it and its sentence. */
   point?: (id: string) => { onMouseEnter: () => void; onMouseLeave: () => void };
+  /** Drawn over everything, in the drawing's millimetres: what the learner is measuring. */
+  children?: ComponentChildren;
 }) {
   const grid = useId();
   const seconds = Math.max(...Object.values(signal.leads).map((s) => s.length)) / signal.rate;
@@ -120,7 +126,7 @@ export function Ecg({
       <rect class="ecg__paper" width={width} height={height} />
       <rect width={width} height={height} fill={`url(#${grid})`} />
       {rows.map((row, r) => {
-        const y = r * ROW + ROW / 2 + 4;
+        const y = r * ROW + ROW / 2 + TOP;
         return (
           <g key={r}>
             <path class="ecg__trace" d={pulse(0.5, y)} />
@@ -148,6 +154,7 @@ export function Ecg({
           </g>
         );
       })}
+      {children}
     </svg>
   );
 }
@@ -193,7 +200,9 @@ function MarkOn({
   const lit = mark.lit ? ' ecg__mark--lit' : '';
   const parts: preact.JSX.Element[] = [];
   /** Where the mark's number goes: the first thing drawn. */
+  /** Where the mark's number goes, and which way it reads from there. */
   let numberAt: [number, number] | null = null;
+  let numberFrom: 'start' | 'end' = 'end';
 
   const box = mark.box;
   if (box && box.from < to && box.to > from) {
@@ -227,7 +236,11 @@ function MarkOn({
       </g>,
     );
   }
-  if (tips.length && !numberAt) numberAt = [tips[0]![0] - 1.2, Math.max(top + 2.6, tips[0]![1])];
+  // To the right of the first arrow, clear of the lead's name at the start of the row.
+  if (tips.length && !numberAt) {
+    numberAt = [tips[0]![0] + 1.1, Math.max(top + 2.6, tips[0]![1] + 1.2)];
+    numberFrom = 'start';
+  }
 
   // The time between beats, under the trace: so "irregular" is something to read, not only to see.
   if (mark.beats?.gaps) {
@@ -253,7 +266,7 @@ function MarkOn({
     <g {...point?.(mark.id)}>
       {parts}
       {numberAt && (
-        <text class="ecg__number" x={numberAt[0]} y={numberAt[1]}>
+        <text class="ecg__number" x={numberAt[0]} y={numberAt[1]} style={{ textAnchor: numberFrom }}>
           {mark.n}
         </text>
       )}

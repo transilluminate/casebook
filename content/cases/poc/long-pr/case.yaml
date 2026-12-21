@@ -1,0 +1,21 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: a 12-lead to read and measure (# ecg: at Advanced, with Measure, March out and the loupe), before
+# adding a rate-limiting medicine.
+id: long-pr
+title: "ECG: before a rate-limiting medicine"
+tier: advanced
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: []
+competencies: [RPS-1.1]
+refs: []
+est_minutes: 3
+patient:
+  name: Graham Whitley
+  age: 76
+  sex: M
+  nhs: 999 000 0107
+  allergies: []
+  weight_kg: 84
