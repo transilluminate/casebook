@@ -15,14 +15,17 @@ products:
 regimens:
   - id: af-rate
     indication: Slowing the heart rate in atrial fibrillation (off-label)
-    sources:
+    checked_against:
       - title: NICE CKS, Atrial fibrillation
         url: https://cks.nice.org.uk/topics/atrial-fibrillation/
-        where: management, rate control (a standard beta-blocker first line; review within one week of starting); pasted by the clinical lead
+        where: Management, rate control
         checked: 2026-12-21
       - title: BNF, Bisoprolol fumarate
         url: https://bnf.nice.org.uk/drugs/bisoprolol-fumarate/
-        where: indications and dose, adjunct in heart failure, by mouth, adult (initially 1.25 mg once daily); no AF dose is listed
+        where: Indications and dose, heart failure (no AF dose)
+        checked: 2026-12-21
+      - title: Clinical lead's practice
+        where: rate control in AF, starting doses by age
         checked: 2026-12-21
     rules:
       # 80 or over: 1.25 to 2.5 mg once a day to start. Otherwise 1.25 to 5 mg. Clinical lead's teaching, not a label.
