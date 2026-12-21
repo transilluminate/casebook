@@ -112,7 +112,7 @@ First, the vitamin K. If the system can't find it, the BNF lists every medicine 
     -> write_pcc
 
 === write_pcc ===
-Now the prothrombin complex. The trust guideline says Beriplex, dosed by weight: the drug chart says 70 kg. # prescribe: pcc
+Now the prothrombin complex. The trust guideline says Beriplex, 25 to 50 units/kg by intravenous infusion, once. The drug chart says he weighs 70 kg. # prescribe: pcc
 * [Issue it # rx: right]
     ~ pcc = "right"
     -> outcome
