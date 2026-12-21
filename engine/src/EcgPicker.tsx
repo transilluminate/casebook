@@ -115,10 +115,6 @@ export function EcgPicker() {
 
   return (
     <div class="picker">
-      <p class="picker__intro">
-        ECGs from PTB-XL: 21,799 ten-second 12-lead ECGs, each described by up to two cardiologists. Find one that shows what a
-        case needs, then copy its number. Drafts only: the ECGs are fetched from PhysioNet to this computer.
-      </p>
       {error && (
         <p class="picker__error" role="alert">
           {error}
@@ -223,11 +219,21 @@ export function EcgPicker() {
           )}
         </section>
       </div>
-      <p class="picker__credit">
-        Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T. PTB-XL, a large publicly available electrocardiography
-        dataset (version 1.0.3). PhysioNet, 2022. <a href="https://doi.org/10.13026/kfzx-aw45">doi:10.13026/kfzx-aw45</a>.
-        Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-      </p>
+      <footer class="picker__about">
+        <h2 class="picker__about-heading">About these ECGs</h2>
+        <p>
+          They're from PTB-XL: 21,799 ten-second 12-lead ECGs, each described by up to two cardiologists. Find one that shows what
+          a case needs, then copy its number. The rate and intervals are what the machine measured (GE's 12SL program), from
+          PTB-XL+. Drafts only: the ECGs are fetched from PhysioNet to this computer.
+        </p>
+        <p class="picker__credit">
+          Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T. PTB-XL, a large publicly available electrocardiography
+          dataset (version 1.0.3). PhysioNet, 2022. <a href="https://doi.org/10.13026/kfzx-aw45">doi:10.13026/kfzx-aw45</a>.
+          Strodthoff N, Mehari T, Nagel C, et al. PTB-XL+, a comprehensive electrocardiographic feature dataset (version 1.0.1).
+          PhysioNet, 2023. <a href="https://doi.org/10.13026/g6h6-7g88">doi:10.13026/g6h6-7g88</a>. Both licensed{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        </p>
+      </footer>
     </div>
   );
 }

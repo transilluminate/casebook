@@ -25,25 +25,40 @@ export function App() {
   );
 }
 
-function Page({ title, children, wide = false }: { title: string; children: ComponentChildren; wide?: boolean }) {
+/** `tool`: a working page (the ECG picker), wide, its title beside the wordmark, so the work starts near the top. */
+function Page({ title, children, tool = false }: { title: string; children: ComponentChildren; tool?: boolean }) {
   useEffect(() => {
     document.title = title === 'Casebook' ? title : `${title} · Casebook`;
   }, [title]);
   return (
     <div class="page">
-      <main id="main" class={wide ? 'page__main page__main--wide' : 'page__main'}>
-        {title !== 'Casebook' && (
-          <p class="wordmark">
-            <a href={BASE}>
-              <Logo />
-              Casebook
-            </a>
-          </p>
+      <main id="main" class={tool ? 'page__main page__main--tool' : 'page__main'}>
+        {tool ? (
+          <header class="page__bar">
+            <p class="wordmark">
+              <a href={BASE}>
+                <Logo />
+                Casebook
+              </a>
+            </p>
+            <h1 class="page__bar-title">{title}</h1>
+          </header>
+        ) : (
+          title !== 'Casebook' && (
+            <p class="wordmark">
+              <a href={BASE}>
+                <Logo />
+                Casebook
+              </a>
+            </p>
+          )
         )}
-        <h1 class={title === 'Casebook' ? 'page__brand' : undefined}>
-          {title === 'Casebook' && <Logo size={40} />}
-          {title}
-        </h1>
+        {!tool && (
+          <h1 class={title === 'Casebook' ? 'page__brand' : undefined}>
+            {title === 'Casebook' && <Logo size={40} />}
+            {title}
+          </h1>
+        )}
         {children}
       </main>
       <Footer />
@@ -152,7 +167,7 @@ function EcgPickerPage() {
   }, []);
   const Picker = picker;
   return (
-    <Page title="ECG picker" wide>
+    <Page title="ECG picker" tool>
       {Picker ? <Picker /> : <p>Loading…</p>}
     </Page>
   );
