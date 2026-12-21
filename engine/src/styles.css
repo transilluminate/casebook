@@ -3553,6 +3553,12 @@ span.spot__pin {
   justify-content: space-between;
   gap: var(--space-2);
 }
+/* Wide enough, one line whatever the readout says: it shortens, nothing wraps below. */
+@media (min-width: 40rem) {
+  .ecg-slip__bar {
+    flex-wrap: nowrap;
+  }
+}
 .ecg-slip__bar .image__layers {
   margin-bottom: var(--space-3);
 }
@@ -3560,42 +3566,37 @@ span.spot__pin {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0 0 var(--space-3) auto;
+  margin: 0 0 var(--space-3);
+}
+.ecg-slip__enlarge {
+  margin-bottom: var(--space-3);
 }
 /* As tall as the chips beside it. */
 .ecg-slip__enlarge {
   min-height: 2rem;
   padding-block: 0;
 }
-/* While measuring: what the calipers read, and what to do with them. */
-.ecg-measure {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: var(--paper-sunk);
-  border-radius: var(--radius);
-}
-/* Room for the hint's two lines, so a reading in its place moves nothing. */
+/* What the calipers read, in the bar between the marks and the tools: one line, so nothing below moves. */
 .ecg-measure__readout {
-  flex: 1 1 20rem;
-  min-height: 2.6rem;
-  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 0 var(--space-3);
+  align-self: center;
+  overflow: hidden;
   font-size: var(--step--1);
-  display: flex;
-  align-items: center;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .ecg-measure__readout strong {
   font-family: var(--font-data);
   font-size: var(--step-0);
 }
-.ecg-measure__actions {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
+.ecg-measure__dim {
+  color: var(--ink-muted);
+}
+.ecg-slip__stage {
+  position: relative;
 }
 .ecg-slip__drawing {
   position: relative;
@@ -3633,11 +3634,6 @@ span.spot__pin {
   stroke-width: 0.25;
   stroke-dasharray: 1 0.6;
 }
-.ecg-measure__march {
-  stroke: var(--ecg-mark);
-  stroke-width: 0.3;
-  stroke-dasharray: 1.2 0.8;
-}
 .ecg-measure__end {
   fill: var(--ecg-mark);
 }
@@ -3660,8 +3656,9 @@ span.spot__pin {
 }
 .ecg-loupe {
   position: absolute;
-  width: 11rem;
-  height: 11rem;
+  z-index: 1;
+  width: 15rem;
+  height: 15rem;
   overflow: hidden;
   pointer-events: none;
   background: var(--ecg-paper);

@@ -1,6 +1,6 @@
 /** Measuring on an ECG (engine/src/player/measure.ts): calipers in millimetres. */
 import { describe, expect, it } from 'vitest';
-import { marchOut, measure, measureText, rowOf } from '../../engine/src/player/measure.ts';
+import { measure, measureText, rowOf } from '../../engine/src/player/measure.ts';
 
 describe('measuring', () => {
   it('reads across as time: 25 mm a second, 40 ms a small square, and the rate it implies', () => {
@@ -25,14 +25,10 @@ describe('measuring', () => {
   });
 
   it('says it in words, the height only when there is some', () => {
-    expect(measureText(measure([30, 19], [50, 19]))).toBe('800 ms (20 small squares); beat to beat, 75 a minute');
-    expect(measureText(measure([30, 19], [31, 19]))).toBe('40 ms (1 small square)');
-    expect(measureText(measure([30, 19], [32, 9]))).toBe('80 ms (2 small squares); 1 mV up (10 mm)');
-    expect(measureText(measure([30, 19], [32, 21]))).toBe('80 ms (2 small squares); 0.2 mV down (2 mm)');
-  });
-
-  it('marches an interval along the row, both ways from where it starts', () => {
-    expect(marchOut([30, 19], [50, 19], 100)).toEqual([10, 30, 50, 70, 90]);
-    expect(marchOut([30, 19], [31, 19], 100)).toEqual([]);
+    expect(measureText(measure([30, 19], [50, 19]))).toBe('800 ms across (20 small squares)');
+    expect(measureText(measure([30, 19], [31, 19]))).toBe('40 ms across (1 small square)');
+    // Up or down, it is how high: always positive.
+    expect(measureText(measure([30, 19], [32, 9]))).toBe('80 ms across (2 small squares), 1 mV high (10 mm)');
+    expect(measureText(measure([30, 19], [32, 21]))).toBe('80 ms across (2 small squares), 0.2 mV high (2 mm)');
   });
 });

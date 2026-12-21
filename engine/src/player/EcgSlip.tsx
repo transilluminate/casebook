@@ -6,10 +6,10 @@
  *
  * Tools, as on paper:
  * - Measure, a pair of calipers: drag between two points (or click one, then the other; or by keyboard, a crosshair
- *   and Enter) for the time between them, the rate it implies and, within a row, the height. March out walks that
- *   interval along the strip.
+ *   and Enter) for the time between them and, within a row, the height, read out in the bar beside it.
  * - Loupe: a magnifier over wherever the pointer is, to check a mark or a caliper sits where it should.
- * - Enlarge: all of it as wide as the screen, as a report opens.
+ * - Enlarge: all of it as wide as the screen, as a report opens. The tools are there only: in the case, the ECG is
+ *   to look at, and its bar is not crowded.
  *
  * The frame holds the drawing's proportions from the start, so nothing moves when the samples arrive.
  */
@@ -20,7 +20,7 @@ import { BASE } from '../route.ts';
 import type { Tier } from '../tags.ts';
 import { Dialog } from './Dialog.tsx';
 import { Ecg, ROW, TOP, ecgHeight, ecgWidth, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
-import { marchOut, measure, measureText, rowOf, type Pt } from './measure.ts';
+import { measure, measureText, rowOf, type Pt } from './measure.ts';
 
 const signals = new Map<string, Promise<EcgSignal>>();
 const load = (src: string) => {
@@ -45,12 +45,11 @@ interface Tools {
   /** The calipers' two ends, in the drawing's mm: the second absent while the first waits for it. */
   a: Pt | null;
   b: Pt | null;
-  march: boolean;
   loupe: boolean;
 }
-const NO_TOOLS: Tools = { measuring: false, a: null, b: null, march: false, loupe: false };
+const NO_TOOLS: Tools = { measuring: false, a: null, b: null, loupe: false };
 /** Measuring again from nothing: the loupe stays as it was. */
-const fresh = (t: Tools): Tools => ({ ...t, measuring: true, a: null, b: null, march: false });
+const fresh = (t: Tools): Tools => ({ ...t, measuring: true, a: null, b: null });
 
 export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
   const [open, setOpen] = useState(true);
@@ -125,7 +124,16 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
         {figure(() => setBig(true))}
       </div>
       {/* Enlarged, as a report opens: as wide as the screen allows, with the same marks and tools. */}
-      <Dialog open={big} onClose={() => setBig(false)} title={ecg.title} fit={ENLARGED}>
+      <Dialog
+        open={big}
+        onClose={() => {
+          setBig(false);
+          // The calipers stay with the enlarged view; the loupe, as the learner left it.
+          setTools((t) => ({ ...NO_TOOLS, loupe: t.loupe }));
+        }}
+        title={ecg.title}
+        fit={ENLARGED}
+      >
         {figure()}
       </Dialog>
     </div>
@@ -182,9 +190,10 @@ function EcgFigure({
   const measured = a && b ? measure(a, b) : null;
   const size = { width: ecgWidth(ecg.seconds), height: ecgHeight(layout) };
   const drawing = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   // Where the loupe looks: a point on the drawing (mm), from the pointer or the keyboard's crosshair.
   const [peek, setPeek] = useState<Pt | null>(null);
-  const caliperMarks = tools.measuring && <CaliperMarks tools={tools} width={size.width} />;
+  const caliperMarks = tools.measuring && <CaliperMarks tools={tools} />;
   // The loupe's own copy of the drawing, redrawn only when what is on it changes, not as the loupe moves.
   const magnified = useMemo(
     () =>
@@ -193,7 +202,7 @@ function EcgFigure({
           {caliperMarks}
         </Ecg>
       ),
-    [signal, layout.kind, marking, tools.measuring, a, b, tools.march],
+    [signal, layout.kind, marking, tools.measuring, a, b],
   );
   const toPeek = (e: PointerEvent) => {
     const r = drawing.current!.getBoundingClientRect();
@@ -215,111 +224,115 @@ function EcgFigure({
             ))}
           </p>
         )}
-        <p class="ecg-slip__tools" role="group" aria-label="Tools">
-          <button
-            type="button"
-            class="chip"
-            aria-pressed={tools.measuring}
-            onClick={() => setTools(tools.measuring ? { ...NO_TOOLS, loupe: tools.loupe } : fresh(tools))}
-          >
-            <Ruler size={16} aria-hidden="true" />
-            Measure
+        {enlarge ? (
+          // In the case, the ECG to look at, and room to look closer: the tools are in the enlarged view.
+          <button type="button" class="button button--quiet ecg-slip__enlarge" onClick={enlarge}>
+            <Maximize2 size={16} aria-hidden="true" />
+            Enlarge
           </button>
-          <button
-            type="button"
-            class="chip"
-            aria-pressed={tools.loupe}
-            onClick={() => setTools({ ...tools, loupe: !tools.loupe })}
-          >
-            <ZoomIn size={16} aria-hidden="true" />
-            Loupe
-          </button>
-          {enlarge && (
-            <button type="button" class="button button--quiet ecg-slip__enlarge" onClick={enlarge}>
-              <Maximize2 size={16} aria-hidden="true" />
-              Enlarge
-            </button>
-          )}
-        </p>
-      </div>
-      {/* The calipers' own row, while measuring: what they read, and what to do with them. */}
-      {tools.measuring && (
-        <div class="ecg-measure">
-          <p id={help} class="ecg-measure__readout" aria-live="polite">
-            {measured ? (
-              <strong>{measureText(measured)}</strong>
-            ) : a ? (
-              'Now the other end.'
-            ) : (
-              'Drag between two points, or click one then the other. Keyboard: the arrow keys move a crosshair (Shift for bigger steps), Enter marks each end, Delete clears.'
-            )}
-          </p>
-          <p class="ecg-measure__actions">
-            <button
-              type="button"
-              class="chip"
-              aria-pressed={tools.march}
-              disabled={!measured || measured.ms < 80}
-              onClick={() => setTools({ ...tools, march: !tools.march })}
-            >
-              <span class="chip__box" aria-hidden="true">
-                <Check class="chip__tick" size={12} strokeWidth={3} />
-              </span>
-              March out
-            </button>
-            <button
-              type="button"
-              class="button button--quiet ecg-slip__enlarge"
-              disabled={!a}
-              onClick={() => setTools(fresh(tools))}
-            >
-              Clear
-            </button>
-          </p>
-        </div>
-      )}
-      <div class="ecg-slip__body">
-        {/* On a narrow screen the 12-lead scrolls sideways rather than shrink: reachable by keyboard to do so. */}
-        <div
-          class={twelve ? 'ecg-slip__frame ecg-slip__frame--twelve' : 'ecg-slip__frame'}
-          {...(twelve ? { tabIndex: 0, role: 'region', 'aria-label': 'The 12-lead (scrolls sideways on a narrow screen)' } : {})}
-        >
-          {/* A click on the drawing enlarges it too (the button is the way by keyboard), unless it is being measured. */}
-          <div
-            ref={drawing}
-            class={[
-              'ecg-slip__drawing',
-              enlarge && !tools.measuring && 'ecg-slip__drawing--zoom',
-              tools.loupe && 'ecg-slip__drawing--loupe',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={{ aspectRatio: `${size.width} / ${size.height}` }}
-            onClick={tools.measuring ? undefined : enlarge}
-            onPointerMove={tools.loupe ? toPeek : undefined}
-            onPointerLeave={() => setPeek(null)}
-          >
-            {signal ? (
-              <Ecg signal={signal} layout={layout} label={label} marks={marks} point={point}>
-                {caliperMarks}
-              </Ecg>
-            ) : (
-              <p class="ecg-slip__loading" role={failed ? 'alert' : undefined}>
-                {failed ? 'The ECG didn’t load. Check your connection, then reload the page.' : 'Loading the ECG…'}
+        ) : (
+          <>
+            {/* What the calipers read, in the bar beside them: the ECG below never moves. */}
+            {tools.measuring && (
+              <p class="ecg-measure__readout">
+                <span aria-hidden="true">
+                  {measured ? (
+                    <>
+                      <span class="ecg-measure__dim">↔</span> <strong>{measured.ms} ms</strong> ({measured.squares} small squares)
+                      {measured.mv !== null && Math.abs(measured.mv) >= 0.05 && (
+                        <>
+                          {' '}
+                          <span class="ecg-measure__dim">↕</span> <strong>{Math.abs(measured.mv)} mV</strong>
+                        </>
+                      )}
+                    </>
+                  ) : a ? (
+                    'Now the other end'
+                  ) : (
+                    'Drag across the trace to measure'
+                  )}
+                </span>
+                <span class="visually-hidden" aria-live="polite">
+                  {measured ? measureText(measured) : a ? 'Now the other end.' : ''}
+                </span>
               </p>
             )}
-            {tools.measuring && signal && (
-              <CaliperTarget
-                tools={tools}
-                setTools={setTools}
-                size={size}
-                help={help}
-                label={label}
-                onCross={(p) => tools.loupe && setPeek(p)}
-              />
-            )}
-            {tools.loupe && peek && magnified && <Loupe at={peek} size={size} drawing={drawing} content={magnified} />}
+            <span id={help} class="visually-hidden">
+              Drag between two points, or click one then the other. Keyboard: the arrow keys move a crosshair (Shift for bigger
+              steps), Enter marks each end, Delete clears.
+            </span>
+            <p class="ecg-slip__tools" role="group" aria-label="Tools">
+              <button
+                type="button"
+                class="chip"
+                aria-pressed={tools.measuring}
+                onClick={() => setTools(tools.measuring ? { ...NO_TOOLS, loupe: tools.loupe } : fresh(tools))}
+              >
+                <Ruler size={16} aria-hidden="true" />
+                Measure
+              </button>
+              <button
+                type="button"
+                class="chip"
+                aria-pressed={tools.loupe}
+                onClick={() => setTools({ ...tools, loupe: !tools.loupe })}
+              >
+                <ZoomIn size={16} aria-hidden="true" />
+                Loupe
+              </button>
+            </p>
+          </>
+        )}
+      </div>
+      <div class="ecg-slip__body">
+        {/* The stage: the frame, and the loupe, which may spill over its edge. */}
+        <div class="ecg-slip__stage" ref={stage}>
+          {/* On a narrow screen the 12-lead scrolls sideways rather than shrink: reachable by keyboard to do so. */}
+          <div
+            class={twelve ? 'ecg-slip__frame ecg-slip__frame--twelve' : 'ecg-slip__frame'}
+            {...(twelve
+              ? { tabIndex: 0, role: 'region', 'aria-label': 'The 12-lead (scrolls sideways on a narrow screen)' }
+              : {})}
+          >
+            {/* A click on the drawing enlarges it too (the button is the way by keyboard), unless it is being measured. */}
+            <div
+              ref={drawing}
+              class={[
+                'ecg-slip__drawing',
+                enlarge && !tools.measuring && 'ecg-slip__drawing--zoom',
+                tools.loupe && 'ecg-slip__drawing--loupe',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{ aspectRatio: `${size.width} / ${size.height}` }}
+              onClick={tools.measuring ? undefined : enlarge}
+              onPointerMove={tools.loupe ? toPeek : undefined}
+              onPointerLeave={() => setPeek(null)}
+            >
+              {signal ? (
+                <Ecg signal={signal} layout={layout} label={label} marks={marks} point={point}>
+                  {caliperMarks}
+                </Ecg>
+              ) : (
+                <p class="ecg-slip__loading" role={failed ? 'alert' : undefined}>
+                  {failed ? 'The ECG didn’t load. Check your connection, then reload the page.' : 'Loading the ECG…'}
+                </p>
+              )}
+              {tools.measuring && signal && (
+                <CaliperTarget
+                  tools={tools}
+                  setTools={setTools}
+                  size={size}
+                  help={help}
+                  label={label}
+                  onCross={(p) => tools.loupe && setPeek(p)}
+                />
+              )}
+            </div>
           </div>
+          {tools.loupe && peek && magnified && (
+            <Loupe at={peek} size={size} drawing={drawing} stage={stage} content={magnified} />
+          )}
         </div>
         <figcaption class="image__credit">
           {c.parts.map((p, i) =>
@@ -373,19 +386,25 @@ function Loupe({
   at,
   size,
   drawing,
+  stage,
   content,
 }: {
   at: Pt;
   size: { width: number; height: number };
   drawing: { current: HTMLDivElement | null };
+  stage: { current: HTMLDivElement | null };
   content: preact.JSX.Element;
 }) {
   const box = drawing.current?.getBoundingClientRect();
-  if (!box) return null;
+  const room = stage.current?.getBoundingClientRect();
+  if (!box || !room) return null;
   const [fx, fy] = [at[0] / size.width, at[1] / size.height];
   const [w, h] = [box.width * LOUPE_ZOOM, box.height * LOUPE_ZOOM];
+  // Placed in the stage, outside the frame's clipping: the drawing's point, wherever the frame has scrolled it.
+  const left = box.left - room.left + fx * box.width;
+  const top = box.top - room.top + fy * box.height;
   return (
-    <div class="ecg-loupe" style={{ left: `${fx * 100}%`, top: `${fy * 100}%` }} aria-hidden="true">
+    <div class="ecg-loupe" style={{ left: `${left}px`, top: `${top}px` }} aria-hidden="true">
       <div
         class="ecg-loupe__view"
         style={{ width: `${w}px`, height: `${h}px`, transform: `translate(${-fx * w}px, ${-fy * h}px)` }}
@@ -442,7 +461,7 @@ function CaliperTarget({
   const far = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= CLICK;
   const waiting = Boolean(tools.a && !tools.b);
   /** One end placed: the second of this pair if one waits for it, or else the first of a new pair. */
-  const place = (p: Pt) => setTools(waiting ? { ...tools, b: p } : { ...tools, a: p, b: null, march: false });
+  const place = (p: Pt) => setTools(waiting ? { ...tools, b: p } : { ...tools, a: p, b: null });
 
   return (
     <div
@@ -459,7 +478,7 @@ function CaliperTarget({
         const at = where(e);
         // Waiting for a second click: this press may be it. Otherwise a new pair starts here.
         down.current = { at, first: !waiting };
-        if (!waiting) setTools({ ...tools, a: at, b: null, march: false });
+        if (!waiting) setTools({ ...tools, a: at, b: null });
       }}
       onPointerMove={(e) => {
         const d = down.current;
@@ -507,9 +526,9 @@ function CaliperTarget({
   );
 }
 
-/** The calipers as drawn: a leg at each end down the row, the height between, what they read, and the march. */
-function CaliperMarks({ tools, width }: { tools: Tools; width: number }) {
-  const { a, b, march } = tools;
+/** The calipers as drawn: a leg at each end down the row, the height between, and what they read. */
+function CaliperMarks({ tools }: { tools: Tools }) {
+  const { a, b } = tools;
   if (!a) return null;
   const top = TOP + rowOf(a) * ROW + 1;
   const bottom = top + ROW - 2;
@@ -517,11 +536,9 @@ function CaliperMarks({ tools, width }: { tools: Tools; width: number }) {
   if (!b) return <g class="ecg-measure__drawn">{end(a)}</g>;
   const m = measure(a, b);
   const [x0, x1] = a[0] < b[0] ? [a[0], b[0]] : [b[0], a[0]];
-  const sameRow = m.mv !== null;
-  const tall = sameRow && Math.abs(m.mv!) >= 0.05;
+  const tall = m.mv !== null && Math.abs(m.mv) >= 0.05;
   return (
     <g class="ecg-measure__drawn">
-      {march && marchOut(a, b, width).map((x) => <path key={x} class="ecg-measure__march" d={`M${x} ${top}V${bottom}`} />)}
       <path class="ecg-measure__leg" d={`M${a[0]} ${top}V${bottom}M${b[0]} ${top}V${bottom}`} />
       <path class="ecg-measure__span" d={`M${x0} ${top + 2.6}H${x1}`} />
       {tall && <path class="ecg-measure__height" d={`M${x0} ${a[1]}H${x1}M${x0} ${b[1]}H${x1}`} />}

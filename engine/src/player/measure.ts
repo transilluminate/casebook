@@ -3,7 +3,7 @@
  * 10 mm a millivolt up). Across is time, so a rate; up is height, but only within one row, since rows are
  * different leads.
  */
-import { LEAD_IN, MM_PER_MV, MM_PER_S, ROW, TOP } from './Ecg.tsx';
+import { MM_PER_MV, MM_PER_S, ROW, TOP } from './Ecg.tsx';
 
 /** A point on the drawing, in mm: [across, down]. */
 export type Pt = [number, number];
@@ -32,24 +32,9 @@ export function measure(a: Pt, b: Pt): Measured {
   };
 }
 
-/** The measurement in words, as the readout says it. Height only once it is more than a hair (0.05 mV). */
+/** The measurement in words, for a screen reader: across, and (once more than a hair, 0.05 mV) how high. */
 export function measureText(m: Measured): string {
-  const sq = `${m.squares} small square${m.squares === 1 ? '' : 's'}`;
-  // Any interval can be measured (a PR, a QRS), so the rate is said as what it would be, not what it is.
-  const time = `${m.ms} ms (${sq})${m.rate ? `; beat to beat, ${m.rate} a minute` : ''}`;
+  const time = `${m.ms} ms across (${m.squares} small square${m.squares === 1 ? '' : 's'})`;
   if (m.mv === null || Math.abs(m.mv) < 0.05) return time;
-  return `${time}; ${Math.abs(m.mv)} mV ${m.mv > 0 ? 'up' : 'down'} (${Math.round(Math.abs(m.mv) * MM_PER_MV * 10) / 10} mm)`;
-}
-
-/**
- * Marching out: the measured interval stepped along the row, both ways from the first point, as dividers walked along
- * a strip. Beats that fall on the marks are regular; beats that drift off them are not.
- */
-export function marchOut(a: Pt, b: Pt, width: number): number[] {
-  const step = Math.abs(b[0] - a[0]);
-  if (step < 2) return []; // under 80 ms: no interval worth walking
-  const out: number[] = [];
-  for (let x = a[0]; x >= LEAD_IN - 1e-6; x -= step) out.unshift(x);
-  for (let x = a[0] + step; x <= width + 1e-6; x += step) out.push(x);
-  return out.map((x) => Math.round(x * 100) / 100);
+  return `${time}, ${Math.abs(m.mv)} mV high (${Math.round(Math.abs(m.mv) * MM_PER_MV * 10) / 10} mm)`;
 }

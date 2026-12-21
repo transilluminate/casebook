@@ -67,56 +67,66 @@ test('the ECG enlarges, as a report opens, with the same marks on', async ({ pag
 
 test.describe('measuring a 12-lead (poc/long-pr)', () => {
   /** The dialog's ECG, enlarged, with Measure on; and a way to put a point (in the drawing's mm) under the mouse. */
-  async function measuring(page: Page) {
+  async function measuring(page: Page, { loupe = false } = {}) {
     await page.goto('v1/drafts/all-cases/?case=long-pr&tier=advanced');
-    await page.locator('.ecg-slip').getByRole('button', { name: 'Enlarge' }).click();
+    const slip = page.locator('.ecg-slip').first();
+    // In the case, no tools: only Enlarge.
+    await expect(slip.getByRole('button', { name: 'Measure' })).toHaveCount(0);
+    await slip.getByRole('button', { name: 'Enlarge' }).click();
     const dialog = page.getByRole('dialog');
+    const frame = dialog.locator('.ecg-slip__frame');
+    // How far below the tools' bar the ECG sits: measuring moves nothing, the readout being in the bar.
+    const gap = async () => (await frame.boundingBox())!.y - (await dialog.locator('.ecg-slip__bar').boundingBox())!.y;
+    const before = await gap();
     await dialog.getByRole('button', { name: 'Measure' }).click();
-    const target = dialog.locator('.ecg-measure__target');
-    // Its top in view: lead II's row, where these measure, is near it.
-    await target.evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    const box = (await target.boundingBox())!;
+    expect(await gap()).toBe(before);
+    if (loupe) await dialog.getByRole('button', { name: 'Loupe' }).click();
+    await frame.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    const box = (await dialog.locator('.ecg-measure__target').boundingBox())!;
     // The 12-lead is 260 x 124 mm; lead II's row (0–2.5 s) has its baseline at 49 mm.
     const at = (s: number, mm = 49) => [box.x + ((10 + s * 25) / 260) * box.width, box.y + (mm / 124) * box.height] as const;
-    return { dialog, readout: dialog.locator('.ecg-measure__readout'), at };
+    const readout = dialog.locator('.ecg-measure__readout');
+    return { dialog, readout, said: readout.locator('[aria-live]'), at };
   }
 
-  test('a drag measures the time between, in ms and small squares, and marches it out', async ({ page }) => {
-    const { dialog, readout, at } = await measuring(page);
-    await expect(readout).toContainText('Drag between two points');
-    await expect(dialog.getByRole('button', { name: 'March out' })).toBeDisabled();
-    // One beat to the next in lead II: 836 ms apart (0.196 s to 1.032 s), about 72 a minute.
+  test('a drag measures across and, within a row, how high', async ({ page }) => {
+    const { readout, said, at } = await measuring(page);
+    await expect(readout).toContainText('Drag across the trace to measure');
+    // One beat to the next in lead II: 836 ms apart (0.196 s to 1.032 s).
     await page.mouse.move(...at(0.196));
     await page.mouse.down();
     await page.mouse.move(...at(1.032), { steps: 5 });
     await page.mouse.up();
-    await expect(readout).toHaveText(/^8[34]\d ms \(2\d(\.5)? small squares\); beat to beat, 7[12] a minute$/);
-    await dialog.getByRole('button', { name: 'March out' }).click();
-    // A vertical line has no width, so Playwright never calls it visible: count them instead.
-    await expect(dialog.locator('.ecg-measure__march')).not.toHaveCount(0);
-    expect(await dialog.locator('.ecg-measure__march').count()).toBeGreaterThan(10);
+    await expect(said).toHaveText(/^8[34]\d ms across \(2\d(\.5)? small squares\)$/);
+    await expect(readout).toContainText(/↔ 8[34]\d ms/);
+    // Up a centimetre, down or up: 1 mV high, always positive.
+    await page.mouse.move(...at(1.5, 49));
+    await page.mouse.down();
+    await page.mouse.move(...at(1.6, 39), { steps: 5 });
+    await page.mouse.up();
+    await expect(said).toHaveText(/, 1 mV high \(10 mm\)$/);
     await expectNoAxeViolations(page);
-    await dialog.getByRole('button', { name: 'Clear' }).click();
-    await expect(readout).toContainText('Drag between two points');
   });
 
-  test('a click, then another, measures without dragging; and the loupe magnifies where the pointer is', async ({ page }) => {
-    const { dialog, readout, at } = await measuring(page);
+  test('a click, then another, measures without dragging; and the loupe magnifies, over the frame’s edge', async ({ page }) => {
+    const { dialog, readout, said, at } = await measuring(page, { loupe: true });
     // The PR in lead II: from the start of a P wave (1.5 s) to the start of the QRS (1.812 s).
     await page.mouse.click(...at(1.5));
-    await expect(readout).toHaveText('Now the other end.');
+    await expect(readout).toContainText('Now the other end');
     await page.mouse.click(...at(1.812));
-    await expect(readout).toHaveText(/^3[01]\d ms \(8 small squares\)/);
-    await expect(dialog.locator('.ecg-loupe')).toHaveCount(0);
-    await dialog.getByRole('button', { name: 'Loupe' }).click();
-    await page.mouse.move(...at(1.812));
-    await expect(dialog.locator('.ecg-loupe svg.ecg')).toBeVisible();
+    await expect(said).toHaveText(/^3[01]\d ms across \(8 small squares\)$/);
+    // Near the top edge: the loupe goes over it, not cut off by it.
+    await page.mouse.move(...at(1.812, 8));
+    const loupe = dialog.locator('.ecg-loupe');
+    await expect(loupe.locator('svg.ecg')).toBeVisible();
+    const [l, f] = [(await loupe.boundingBox())!, (await dialog.locator('.ecg-slip__frame').boundingBox())!];
+    expect(l.y).toBeLessThan(f.y);
     await page.mouse.move(0, 0);
-    await expect(dialog.locator('.ecg-loupe')).toHaveCount(0);
+    await expect(loupe).toHaveCount(0);
   });
 
   test('by keyboard: a crosshair, Enter at each end, Delete to clear', async ({ page }) => {
-    const { dialog, readout } = await measuring(page);
+    const { dialog, readout, said } = await measuring(page);
     const target = dialog.locator('.ecg-measure__target');
     for (let i = 0; i < 10 && !(await target.evaluate((el) => el === document.activeElement)); i++)
       await page.keyboard.press('Tab');
@@ -127,8 +137,17 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     await page.keyboard.press('Shift+ArrowRight');
     await page.keyboard.press('Shift+ArrowRight');
     await page.keyboard.press('Enter');
-    await expect(readout).toHaveText('400 ms (10 small squares); beat to beat, 150 a minute');
+    await expect(said).toHaveText('400 ms across (10 small squares)');
     await page.keyboard.press('Delete');
-    await expect(readout).toContainText('Drag between two points');
+    await expect(readout).toContainText('Drag across the trace to measure');
+  });
+
+  test('closing the enlarged view puts the calipers away', async ({ page }) => {
+    const { dialog, at } = await measuring(page);
+    await page.mouse.click(...at(1.5));
+    await page.mouse.click(...at(1.812));
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.ecg-measure__drawn')).toHaveCount(0);
   });
 });
