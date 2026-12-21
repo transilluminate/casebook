@@ -1,0 +1,13 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Shown with `# prescribe: vitamin-k`. No doses here: judged against phytomenadione's warfarin-major-bleed regimen.
+# The search finds nothing for "vitamin K", as in the BNF: the case's teaching point.
+title: Vitamin K
+order:
+  medicine: phytomenadione
+  indication: warfarin-major-bleed
+outcomes:
+  - rx: right
+    when: right
+  - rx: low                # a smaller dose, as for an INR over 8 without a major bleed
+    when: under
+  - rx: other

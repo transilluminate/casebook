@@ -1,0 +1,61 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Advanced: the major-bleed partner to a-fall-on-warfarin (a minor bleed: vitamin K alone). A ward patient on warfarin
+# falls overnight and has a subdural. Who to see first (the registrar catches it if the learner doesn't), then predict
+# and prescribe the reversal: phytomenadione and prothrombin complex. He does well either way. Written by Claude for
+# the clinical lead, from the clinical lead's idea (2026-12-21).
+id: a-fall-on-the-ward
+title: A fall on the ward
+tier: advanced
+status: review
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [T6]
+competencies: [RPS-1.10, RPS-4.1, RPS-4.6, RPS-10.4]
+refs: [bsh-warfarin-2011, nice-ng232, bnf-phytomenadione, bnf-dried-prothrombin-complex]
+est_minutes: 10
+speakers:
+  patient: Mr Hartley
+  spr: Dr Achebe, the medical registrar
+  nurse: Jo, his nurse
+patient:
+  name: Dennis Hartley
+  age: 84
+  sex: M
+  nhs: 999 000 0123
+  allergies: []
+  weight_kg: 70
+medicines:
+  - drug: Warfarin
+    dose: 3 mg at 18:00 (target INR 2 to 3)
+    for: Stroke prevention (AF)
+  - drug: Amoxicillin
+    dose: 500 mg three times a day
+    for: Chest infection (day 3)
+  - drug: Bisoprolol
+    dose: 2.5 mg once a day
+    for: AF (rate)
+  - drug: Paracetamol
+    dose: 1 g four times a day
+    for: Pain
+plan:
+  - drug: Warfarin
+    do: hold
+    why: A bleed inside his head. Stopped now; whether and when to restart is for the neurosurgeons and his team, later.
+  - drug: Phytomenadione 10mg/1ml solution for injection ampoules
+    do: start
+    dose: 5 mg IV once only
+    why: Vitamin K lets his liver make clotting factors again, so the reversal lasts. It takes hours to work, so on its own it is too slow for a bleed in the head.
+  - drug: Beriplex P/N 1000 powder and solvent for solution for injection vials
+    do: start
+    dose: 2000 units IV once only
+    why: Prothrombin complex replaces the clotting factors warfarin has used up, within minutes. 25 to 50 units/kg, so 1750 to 3500 units for his 70 kg; the trust guideline names the brand.
+  - drug: Amoxicillin
+    do: keep
+    why: His chest infection still needs treating.
+  - drug: Bisoprolol
+    do: keep
+    why: Nothing to change for the bleed.
+  - drug: Paracetamol
+    do: keep
+    why: Safe for his headache.
