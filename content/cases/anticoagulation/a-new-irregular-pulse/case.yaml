@@ -40,6 +40,7 @@ plan:
     dose: 1.25 mg oral once a day
     or:
       - { drug: Bisoprolol 2.5mg tablets, dose: 2.5 mg oral once a day }
+    else: { over: slow, other: partial }
     why: His rate is about 105 at rest. NICE offers a beta-blocker first to slow it. Start low at 89 and 52 kg, and review within a week.
   - drug: Apixaban 2.5mg tablets
     do: start
@@ -48,7 +49,16 @@ plan:
       - { drug: Rivaroxaban 15mg tablets, dose: 15 mg oral once a day }
       - { drug: Edoxaban 30mg tablets, dose: 30 mg oral once a day }
       - { drug: Dabigatran etexilate 110mg capsules, dose: 110 mg oral twice a day }
+    else: { missing: stroke, over: bleed, other: partial }
     why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. The others, at his dose, are as good.
+  - drug: Aspirin 75mg dispersible tablets
+    do: stop
+    else: bleed
+    why: Bought from the chemist “for his heart”. It doesn't prevent strokes from AF, and with an anticoagulant it only adds bleeding.
+  - drug: Warfarin 3mg tablets
+    do: avoid
+    else: partial
+    why: It works, but NICE offers a DOAC first, and warfarin only if a DOAC isn't suitable.
   - drug: Amlodipine
     do: keep
     why: His blood pressure is fine on it.

@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# His medicines chart, shown with `# prescribe: chart` once he has chosen a treatment: a row for each medicine he takes
+# now (the shop aspirin too, once he has mentioned it), each to continue, hold, stop or change, and "Add a medicine" to
+# start one. Signed as a whole and judged against case.yaml's plan:; the worst row picks the outcome. No doses here:
+# added lines are judged by the learner formulary for his age, weight and creatinine clearance (36; his eGFR of 64
+# is the trap).
+title: His medicines
+chart:
+  # Bisoprolol for his rate; any DOAC for his stroke risk; warfarin, which the plan avoids. Aspirin isn't here: it is
+  # already a row, to stop.
+  medicines: [bisoprolol, apixaban, rivaroxaban, edoxaban, dabigatran-etexilate, warfarin]
+  indication: [af, af-rate]
+  # Worst first. stroke: no anticoagulant. bleed: a DOAC at a full dose, or the aspirin left on. slow: too much
+  # bisoprolol. partial: anything else an expert wouldn't sign (warfarin, no bisoprolol). good: an expert's chart.
+  outcomes: [stroke, bleed, slow, partial, good]
