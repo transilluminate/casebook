@@ -12,13 +12,13 @@ products:
 regimens:
   - id: pain
     indication: Mild to moderate pain, or fever, in an adult
-    sources:
+    checked_against:
       - title: BNF, Paracetamol
         url: https://bnf.nice.org.uk/drugs/paracetamol/
-        where: indications and dose, mild to moderate pain and pyrexia, by mouth, adult; and by intravenous infusion, adult up to 51 kg
+        where: Indications and dose, by mouth and IV, adult
         checked: 2026-12-20
       - title: Clinical lead's practice
-        where: adults of 50 kg or under, by mouth; often 500 mg a dose, and by weight (as the BNF's IV dose under 51 kg), as a liquid, in special cases
+        where: adults of 50 kg or under, by mouth
         checked: 2026-12-20
     rules:
       # A rule for liver impairment would go first, e.g. when: { hepatic: [severe] }, once a source gives its numbers.
