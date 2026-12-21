@@ -21,6 +21,7 @@
     "play": "tsx scripts/play.ts",
     "source": "tsx scripts/source.ts",
     "ema": "tsx scripts/ema.ts",
+    "review": "tsx scripts/review.ts",
     "media": "tsx scripts/media.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
