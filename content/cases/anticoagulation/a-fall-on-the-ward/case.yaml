@@ -46,7 +46,7 @@ plan:
     do: start
     dose: 5 mg IV once only
     why: Vitamin K lets his liver make clotting factors again, so the reversal lasts. It takes hours to work, so on its own it is too slow for a bleed in the head.
-  - drug: Beriplex P/N 1000 powder and solvent for solution for injection vials
+  - drug: Beriplex P/N powder and solvent for solution for injection
     do: start
     dose: 2000 units IV once only
     why: Prothrombin complex replaces the clotting factors warfarin has used up, within minutes. 25 to 50 units/kg, so 1750 to 3500 units for his 70 kg; the trust guideline names the brand.
