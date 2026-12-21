@@ -818,32 +818,39 @@ const band = z
   .refine((b) => b.under !== undefined || b.at_least !== undefined, 'give under:, at_least:, or both');
 
 /** One row of a dose-range check: the first whose when: fits the patient applies. The last has no when:. */
-const doseRuleSchema = z.strictObject({
-  /** Which patients this row is for, e.g. { weight_kg: { under: 50 } }. Leave it off the last row: everyone else. */
-  when: z
-    .strictObject({
-      age: band.optional(),
-      weight_kg: band.optional(),
-      crcl: band.optional(),
-      creatinine: band.optional(),
-      hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
-    })
-    .optional(),
-  /** Only for these products, when the form changes the dose (modified-release against immediate-release). */
-  products: z.array(z.string().min(1)).min(1).optional(),
-  /** A single dose: at most max, at least min if given. per_kg: true for mg/kg. */
-  dose: z.strictObject({
-    min: z.number().positive().optional(),
-    max: z.number().positive(),
-    unit: z.enum(UNITS),
-    per_kg: z.boolean().optional(),
-  }),
-  /** The most in 24 hours. */
-  daily_max: z.strictObject({ amount: z.number().positive(), unit: z.enum(UNITS), per_kg: z.boolean().optional() }).optional(),
-  times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
-  days: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().optional() }).optional(),
-  routes: z.array(z.enum(ROUTES)).min(1),
-});
+const doseRuleSchema = z
+  .strictObject({
+    /** Which patients this row is for, e.g. { weight_kg: { under: 50 } }. Leave it off the last row: everyone else. */
+    when: z
+      .strictObject({
+        age: band.optional(),
+        weight_kg: band.optional(),
+        crcl: band.optional(),
+        creatinine: band.optional(),
+        hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
+      })
+      .optional(),
+    /** Only for these products, when the form changes the dose (modified-release against immediate-release). */
+    products: z.array(z.string().min(1)).min(1).optional(),
+    /** A single dose: at most max, at least min if given. per_kg: true for mg/kg. */
+    dose: z.strictObject({
+      min: z.number().positive().optional(),
+      max: z.number().positive(),
+      unit: z.enum(UNITS),
+      per_kg: z.boolean().optional(),
+    }),
+    /** The most in 24 hours. */
+    daily_max: z.strictObject({ amount: z.number().positive(), unit: z.enum(UNITS), per_kg: z.boolean().optional() }).optional(),
+    times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
+    days: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().optional() }).optional(),
+    /** true for a dose given once only (the BNF's "for 1 dose"): a reversal agent, a loading dose. Ordered as "once only". */
+    once: z.literal(true).optional(),
+    routes: z.array(z.enum(ROUTES)).min(1),
+  })
+  .refine((r) => !r.once || (r.times_a_day === undefined && r.days === undefined && r.daily_max === undefined), {
+    path: ['once'],
+    message: 'a dose given once only has no times_a_day:, days: or daily_max: (its dose: is the most)',
+  });
 
 /** Where a regimen's numbers come from: a page, and the place on it (a section, a recommendation, a PDF page). */
 const doseSourceSchema = z.strictObject({
@@ -936,6 +943,11 @@ export const orderPadSchema = z.strictObject({
       medicines: z.array(id).min(1).optional(),
       /** The regimen (indication) this case is about, by its id in each medicine. Its rules decide what is right. */
       indication: id,
+      /**
+       * Medicines on the pad on purpose with no regimen for its indication (aspirin, on a pad for stroke prevention in
+       * AF): whatever is ordered for one is judged other-indication. Route its outcome with { medicine: <id> }.
+       */
+      not_indicated: z.array(id).min(1).optional(),
       /**
        * true for a prescription a pharmacy dispenses (community, outpatients, discharge): it says how much to supply,
        * and Schedule 2 and 3 controlled drugs need that total in words and figures. Leave it off for a ward chart,

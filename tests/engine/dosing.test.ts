@@ -515,3 +515,42 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
     expect(closeCalls(af, { age: 70, creatinine: 100 })).toEqual([]);
   });
 });
+
+describe('once only: a single dose, as the BNF’s "for 1 dose" and a drug chart’s once-only section', () => {
+  // Invented numbers: the shape of a reversal agent's rule, not its dose.
+  const reverse: Regimen = {
+    id: 'reverse',
+    indication: 'Major bleeding',
+    rules: [{ dose: { min: 4, max: 6, unit: 'mg' }, once: true, routes: ['IV'] }],
+  };
+  it('reads "once only", "stat" or "for 1 dose", and writes "once only"', () => {
+    for (const text of ['5 mg IV once only', '5 mg IV stat', '5 mg IV for 1 dose']) {
+      const o = parseOrder(text) as Order;
+      expect(o).toMatchObject({ dose: { amount: 5, unit: 'mg' }, route: 'IV', times_a_day: 1, once: true, prn: false });
+      expect(orderText(o)).toBe('5 mg IV once only');
+    }
+    expect(parseOrder('5 mg IV once only for 3 days')).toBe('a dose given once only has no "when required" or "for N days"');
+    expect(parseOrder('5 mg IV once only when required')).toBe('a dose given once only has no "when required" or "for N days"');
+  });
+  it('judges the dose, and a regular order for a once-only dose as too long', () => {
+    expect(judge(reverse, parseOrder('5 mg IV once only') as Order, {}).verdict).toBe('right');
+    expect(judge(reverse, parseOrder('10 mg IV once only') as Order, {}).verdict).toBe('over');
+    expect(judge(reverse, parseOrder('2 mg IV once only') as Order, {}).verdict).toBe('under');
+    expect(judge(reverse, parseOrder('5 mg IV once a day') as Order, {})).toEqual({
+      verdict: 'too-long',
+      why: 'this is given once only, not once a day',
+    });
+  });
+  it('counts once only as too short for a medicine given regularly, with no "no end date" besides', () => {
+    expect(findings(pain, parseOrder('500 mg oral once only') as Order, { weight_kg: 70 })).toEqual([
+      { verdict: 'too-short', why: 'once only, but this is given regularly' },
+    ]);
+  });
+  it('judges anything ordered for a medicine with no dose for the indication as for another', () => {
+    const none: Regimen = { id: 'af', indication: 'Stroke prevention in atrial fibrillation', rules: [] };
+    expect(judge(none, parseOrder('75 mg oral once a day') as Order, {})).toEqual({
+      verdict: 'other-indication',
+      why: 'not a medicine for stroke prevention in atrial fibrillation',
+    });
+  });
+});

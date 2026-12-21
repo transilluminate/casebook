@@ -154,6 +154,19 @@ export function resolveOrderPad(
   const schedules: Record<string, 2 | 3 | 4 | 5> = {};
   const orders: NonNullable<Prescription['orders']> = [];
   const dose: Record<string, string[]> = {};
+  const notIndicated = raw.order.not_indicated ?? [];
+  for (const id of notIndicated.filter((n) => !ids.includes(n))) {
+    problems.push({
+      message: `"${id}" is in not_indicated: but not on the pad`,
+      fix: `add it to medicines:, or take it out of not_indicated:`,
+      near: 'not_indicated:',
+    });
+  }
+  // What the case is about, in words: from a medicine that has a regimen for it.
+  const about = ids
+    .map((id) => medicines.get(id)?.medicine)
+    .flatMap((m) => (m ? [regimenOf(m, raw.order.indication)] : []))
+    .find(Boolean)?.indication;
   for (const id of ids) {
     const med = medicines.get(id);
     if (!med) {
@@ -164,15 +177,27 @@ export function resolveOrderPad(
       });
       continue;
     }
-    const regimen = regimenOf(med.medicine, raw.order.indication);
-    if (!regimen) {
+    const found = regimenOf(med.medicine, raw.order.indication);
+    if (found && notIndicated.includes(id)) {
+      problems.push({
+        message: `${med.medicine.name} has a regimen "${raw.order.indication}", so it is not "not indicated"`,
+        fix: `take ${id} out of not_indicated:`,
+        near: 'not_indicated:',
+      });
+      continue;
+    }
+    if (!found && !(notIndicated.includes(id) && about)) {
       problems.push({
         message: `${med.medicine.name} has no regimen "${raw.order.indication}"`,
-        fix: `use one of: ${med.medicine.regimens.map((r) => r.id).join(', ')}; or add it to ${med.file}`,
+        fix: about
+          ? `use one of: ${med.medicine.regimens.map((r) => r.id).join(', ')}; add it to ${med.file}; or, if it is on the pad as the wrong choice, list it under not_indicated:`
+          : `use one of: ${med.medicine.regimens.map((r) => r.id).join(', ')}; or add it to ${med.file}`,
         near: 'indication:',
       });
       continue;
     }
+    // Not indicated: no rules, so whatever is ordered is for something else.
+    const regimen: Regimen = found ?? { id: raw.order.indication, indication: about!, rules: [] };
     const missing = [...new Set(regimen.rules.flatMap((r) => unknownFactors(r.when, patient)))];
     if (missing.length) {
       problems.push({

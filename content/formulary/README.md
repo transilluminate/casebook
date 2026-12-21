@@ -51,6 +51,12 @@ right, over, under, wrong-unit, wrong-route, other-indication, too-short or too-
 medicine, the product, or all three, so no dose is typed into a case. After the outcome, a note lists everything wrong
 with the order as written, with the patient's numbers. `pnpm play` shows authors each ready-made's verdict and why.
 
+A dose given once only (the BNF's "for 1 dose": a reversal agent, a loading dose) is a rule with `once: true` and no
+frequency or duration; the pad's How often offers "Once only" (written "5 mg IV once only"; "stat" and "for 1 dose"
+are read too). A regular order for a once-only rule is too long; once only for a regular one, too short. A pad can
+list a medicine on purpose with no regimen for its indication (`not_indicated: [aspirin]`, on a pad for stroke
+prevention in AF): whatever is ordered for it is judged other-indication, and `{ medicine: aspirin }` routes its outcome.
+
 A regimen can also say what is `usual:` (`usual: { days: { max: 14 } }`): past it, the order isn't wrong, but on issuing
 it the dispensing pharmacist rings to ask "is that what you meant?", and the learner can change it or keep it. Anything
 over a year rings for every medicine. The pharmacist never rings about what the rules judge (that is the case's to
