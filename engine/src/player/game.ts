@@ -241,6 +241,14 @@ export class Game {
     return this.choices.length === 0;
   }
 
+  /**
+   * The scene asks something (two or more ways on): its ECGs' and images' marks wait until it is answered, as a spot's
+   * findings wait for Done, so the marks never give the answer away.
+   */
+  get asking(): boolean {
+    return this.choices.length > 1;
+  }
+
   /** Rewind is open in `anytime` mode, or in `end` mode once any ending has been reached this session. */
   get canRewind(): boolean {
     if (this.options.rewind === 'anytime') return true;

@@ -74,7 +74,16 @@ export function Transcript({
     worked: passages[i]?.worked,
     spotted: passages[i]?.spotted,
   });
-  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onChart, onPick, onQuiz, onWork, onSpot };
+  const ctx: RenderContext = {
+    ...at(passages.length - 1),
+    held: game.asking,
+    onPrescribe,
+    onChart,
+    onPick,
+    onQuiz,
+    onWork,
+    onSpot,
+  };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 

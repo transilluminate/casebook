@@ -14,12 +14,13 @@
  *
  * The frame holds the drawing's proportions from the start, so nothing moves when the samples arrive.
  */
-import { Activity, Check, ChevronDown, Maximize2, Ruler, ZoomIn } from 'lucide-preact';
+import { Activity, ChevronDown, Maximize2, Ruler, ZoomIn } from 'lucide-preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { CaseEcg, EcgMark, EcgSignal } from '../manifest.ts';
 import { BASE } from '../route.ts';
 import type { Tier } from '../tags.ts';
 import { Dialog } from './Dialog.tsx';
+import { Layers } from './Image.tsx';
 import { Ecg, ROW, TOP, ecgHeight, ecgWidth, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
 import { measure, measureText, type Pt } from './measure.ts';
 
@@ -64,7 +65,7 @@ const withoutLast = (t: Tools): Tools => ({ ...t, calipers: t.calipers.slice(0, 
 const latest = (t: Tools) => t.calipers.findLast((c) => c.b) as { a: Pt; b: Pt } | undefined;
 
 /** An ECG's view: its samples, the marks turned on, the one pointed at, and the tools; shared by a slip and a dialog. */
-function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false) {
+function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false, held = false) {
   const [signal, setSignal] = useState<EcgSignal | null>(null);
   const [failed, setFailed] = useState(false);
   // Off to start: look first, then see what the marks say.
@@ -115,6 +116,7 @@ function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false) {
       on={on}
       hot={hot}
       toggle={toggle}
+      held={held}
       point={point}
       drawn={drawn}
       tools={tools}
@@ -161,11 +163,22 @@ function Enlarged({
 }
 
 /** marksOn: every layer shown from the start (the drafts' ECG view, for checking marks by eye); off for learners. */
-export function EcgSlip({ ecg, tier, marksOn = false }: { ecg: CaseEcg; tier: Tier; marksOn?: boolean }) {
+export function EcgSlip({
+  ecg,
+  tier,
+  marksOn = false,
+  held = false,
+}: {
+  ecg: CaseEcg;
+  tier: Tier;
+  marksOn?: boolean;
+  /** The scene asks something: the marks wait until it is answered. */
+  held?: boolean | undefined;
+}) {
   const [open, setOpen] = useState(true);
   const [big, setBig] = useState(false);
   const sheet = useId();
-  const view = useEcgView(ecg, tier, marksOn);
+  const view = useEcgView(ecg, tier, marksOn, held);
 
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
@@ -187,8 +200,18 @@ export function EcgSlip({ ecg, tier, marksOn = false }: { ecg: CaseEcg; tier: Ti
 }
 
 /** An ECG seen earlier, opened again from the case notes: enlarged, as a report opens, with its marks and tools. */
-export function EcgDialog({ ecg, tier, onClose }: { ecg: CaseEcg; tier: Tier; onClose: () => void }) {
-  const view = useEcgView(ecg, tier);
+export function EcgDialog({
+  ecg,
+  tier,
+  held = false,
+  onClose,
+}: {
+  ecg: CaseEcg;
+  tier: Tier;
+  held?: boolean;
+  onClose: () => void;
+}) {
+  const view = useEcgView(ecg, tier, false, held);
   const { setTools } = view;
   useEffect(() => setTools((t) => fresh(t)), []);
   return <Enlarged ecg={ecg} open onClose={onClose} view={view} />;
@@ -210,6 +233,7 @@ function EcgFigure({
   on,
   hot,
   toggle,
+  held,
   point,
   drawn,
   tools,
@@ -227,6 +251,7 @@ function EcgFigure({
   on: ReadonlySet<string>;
   hot: string | null;
   toggle: (id: string) => void;
+  held: boolean;
   point: (id: string) => { onMouseEnter: () => void; onMouseLeave: () => void };
   drawn: (lead: string) => boolean;
   tools: Tools;
@@ -275,18 +300,7 @@ function EcgFigure({
   return (
     <figure class={enlarge ? 'image ecg-slip' : 'image ecg-slip ecg-slip--big'}>
       <div class="ecg-slip__bar">
-        {layers.length > 0 && (
-          <p class="image__layers" role="group" aria-label="Marks to show">
-            {layers.map((l) => (
-              <button key={l.id} type="button" class="chip" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
-                <span class="chip__box" aria-hidden="true">
-                  <Check class="chip__tick" size={12} strokeWidth={3} />
-                </span>
-                {l.label}
-              </button>
-            ))}
-          </p>
-        )}
+        <Layers layers={layers} on={on} toggle={toggle} held={held} />
         {enlarge ? (
           // In the case, the ECG to look at, a loupe, and room to look closer: measuring is in the enlarged view.
           <>
@@ -412,10 +426,11 @@ function EcgFigure({
           . {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
           {layers.some((l) => l.marks.length) && ', with marks added'}.
         </figcaption>
-        {layers.some((l) => l.marks.length) && (
+        {/* What each mark is, in words, while its layer is on (not before: the words would give it away). */}
+        {layers.some((l) => on.has(l.id) && l.marks.length) && (
           <dl class="image__key">
             {layers.flatMap((l) =>
-              l.marks.map((m) => (
+              (on.has(l.id) ? l.marks : []).map((m) => (
                 <div
                   key={m.id}
                   class={['image__key-item', on.has(l.id) && 'image__key-item--on', hot === m.id && 'image__key-item--lit']

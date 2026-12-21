@@ -75,7 +75,38 @@ const numbered = (image: CaseImage) => {
   return image.layers.map((l) => ({ ...l, marks: l.marks.map((m) => ({ ...m, n: ++n })) }));
 };
 
-export function ImageSlip({ image }: { image: CaseImage }) {
+/**
+ * The chips that turn each layer of marks on and off, or, while the scene's question is open (held), a word that the
+ * marks come once it is answered.
+ */
+export function Layers({
+  layers,
+  on,
+  toggle,
+  held = false,
+}: {
+  layers: { id: string; label: string }[];
+  on: ReadonlySet<string>;
+  toggle: (id: string) => void;
+  held?: boolean | undefined;
+}) {
+  if (layers.length === 0) return null;
+  if (held) return <p class="image__layers image__layers--held">The marks show once you’ve answered.</p>;
+  return (
+    <p class="image__layers" role="group" aria-label="Marks to show">
+      {layers.map((l) => (
+        <button key={l.id} type="button" class="chip" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
+          <span class="chip__box" aria-hidden="true">
+            <Check class="chip__tick" size={12} strokeWidth={3} />
+          </span>
+          {l.label}
+        </button>
+      ))}
+    </p>
+  );
+}
+
+export function ImageSlip({ image, held }: { image: CaseImage; held?: boolean | undefined }) {
   const [open, setOpen] = useState(true);
   const sheet = useId();
   return (
@@ -86,14 +117,14 @@ export function ImageSlip({ image }: { image: CaseImage }) {
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        <ImageFigure image={image} />
+        <ImageFigure image={image} held={held} />
       </div>
     </div>
   );
 }
 
 /** An image with its layers of marks, the sentence on each, and its credit: in a slip, or opened from the case notes. */
-export function ImageFigure({ image }: { image: CaseImage }) {
+export function ImageFigure({ image, held }: { image: CaseImage; held?: boolean | undefined }) {
   // Off to start: look first, then see what the marks say.
   const [on, setOn] = useState<ReadonlySet<string>>(new Set());
   // The mark being pointed at, on the picture or by its sentence: drawn and lit up, even if its layer is off.
@@ -113,18 +144,7 @@ export function ImageFigure({ image }: { image: CaseImage }) {
   });
   return (
     <figure class="image">
-      {layers.length > 0 && (
-        <p class="image__layers" role="group" aria-label="Marks to show">
-          {layers.map((l) => (
-            <button key={l.id} type="button" class="chip" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
-              <span class="chip__box" aria-hidden="true">
-                <Check class="chip__tick" size={12} strokeWidth={3} />
-              </span>
-              {l.label}
-            </button>
-          ))}
-        </p>
-      )}
+      <Layers layers={layers} on={on} toggle={toggle} held={held} />
       <div class="image__body">
         <div class="image__picture">
           <Picture image={image}>
@@ -151,11 +171,12 @@ export function ImageFigure({ image }: { image: CaseImage }) {
           </Picture>
           <Credit image={image} />
         </div>
-        {/* Always here, whatever is turned on: what each mark is, in words. Pointing at one shows where it is. */}
-        {layers.some((l) => l.marks.length) && (
+        {/* What each mark is, in words, while its layer is on (not before: the words would give it away). Pointing at
+            one shows where it is. */}
+        {layers.some((l) => on.has(l.id) && l.marks.length) && (
           <dl class="image__key">
             {layers.flatMap((l) =>
-              l.marks.map((m) => (
+              (on.has(l.id) ? l.marks : []).map((m) => (
                 <div
                   key={m.id}
                   class={['image__key-item', on.has(l.id) && 'image__key-item--on', hot === m.id && 'image__key-item--lit']

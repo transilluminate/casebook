@@ -5,6 +5,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers.ts';
 
+/** The case's question answered, then its step opened again: the ECG's marks wait until it is answered. */
+async function answered(page: Page, tier: string) {
+  await page.goto(`v1/drafts/all-cases/?case=irregular-pulse&tier=${tier}`);
+  await page.getByRole('button', { name: 'The rhythm looks irregular: ask a GP to see him today' }).click();
+  await page.getByRole('button', { name: /^You chose: The rhythm looks irregular/ }).click();
+}
+
 for (const [tier, leads] of [
   ['core', ['II']],
   ['advanced', ['I', 'aVR', 'V1', 'V4', 'II', 'aVL', 'V2', 'V5', 'III', 'aVF', 'V3', 'V6', 'II']],
@@ -13,17 +20,26 @@ for (const [tier, leads] of [
     page,
   }) => {
     await page.goto(`v1/drafts/all-cases/?case=irregular-pulse&tier=${tier}`);
-    const slip = page.locator('.ecg-slip');
-    const ecg = slip.getByRole('img', { name: /An ECG with a rate of about 80/ });
+    let slip = page.locator('.ecg-slip');
+    let ecg = slip.getByRole('img', { name: /An ECG with a rate of about 80/ });
     await expect(ecg).toBeVisible();
     await expect(ecg.locator('.ecg__lead')).toHaveText([...leads]);
     // Credited as its licence asks.
     await expect(slip.getByRole('link', { name: 'PTB-XL' })).toHaveAttribute('href', /physionet\.org/);
     await expect(slip.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
-    // Look first: no marks until asked for, though the key says what they are.
+    // While the scene asks about it, the marks and the words on them wait: they would give the answer away.
+    await expect(slip.getByText('The marks show once you’ve answered.')).toBeVisible();
+    await expect(slip.getByRole('button', { name: 'Findings' })).toHaveCount(0);
+    await expect(slip.locator('.image__key')).toHaveCount(0);
+    await expectNoAxeViolations(page);
+    // Answered, and looked at again: still no marks, nor words on them, until asked for.
+    await answered(page, tier);
+    slip = page.locator('.ecg-slip');
+    ecg = slip.getByRole('img', { name: /An ECG with a rate of about 80/ });
     await expect(ecg.locator('.ecg__band, .ecg__arrow')).toHaveCount(0);
-    await expect(slip.getByText('Irregularly irregular')).toBeVisible();
+    await expect(slip.getByText('Irregularly irregular')).toHaveCount(0);
     await slip.getByRole('button', { name: 'Findings' }).click();
+    await expect(slip.getByText('Irregularly irregular')).toBeVisible();
     // Each mark wherever its lead is drawn: an arrow over each of the 13 beats (at Advanced, lead II's quarter has
     // 3 more), the gaps between them in ms, and the box hugging the baseline.
     await expect(ecg.locator('.ecg__arrow')).toHaveCount(tier === 'core' ? 13 : 16);
@@ -37,7 +53,7 @@ for (const [tier, leads] of [
 }
 
 test('the ECG enlarges, as a report opens, with the same marks on', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=advanced');
+  await answered(page, 'advanced');
   // The one in the case, not its enlarged copy.
   const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
   await expect(slip.locator('svg.ecg')).toBeVisible();
@@ -66,7 +82,7 @@ test('the ECG enlarges, as a report opens, with the same marks on', async ({ pag
 });
 
 test('the loupe in the case too, its setting shared with the enlarged view', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=core');
+  await answered(page, 'core');
   const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
   const drawing = slip.locator('.ecg-slip__drawing');
   await expect(drawing.locator('svg.ecg')).toBeVisible();
@@ -200,7 +216,13 @@ test('once seen, the ECG is in the case notes, to open again without scrolling b
   const big = dialog.getByRole('img', { name: /An ECG with a rate of about 80/ });
   await expect(big).toBeVisible();
   await expect(big.locator('.ecg__lead')).toHaveCount(13);
+  // Its marks wait for the answer here too.
+  await expect(dialog.getByRole('button', { name: 'Findings' })).toHaveCount(0);
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'The rhythm looks irregular: ask a GP to see him today' }).click();
+  await notes.getByRole('button', { name: 'An ECG, rate about 80' }).click();
+  await dialog.getByRole('button', { name: 'Findings' }).click();
+  await expect(big.locator('.ecg__arrow')).toHaveCount(16);
 });

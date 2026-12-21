@@ -90,8 +90,8 @@ test('at Core, the scan beside its report, with marks to turn on and off', async
   // Loaded, not just there: served from the site's base, whatever page the case is on.
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(386);
   await expect(figure.locator('.image__credit')).toContainText('Case courtesy of Sadikun Nabi');
-  // Every mark is named in words, whatever is shown; none drawn to start.
-  await expect(figure.locator('.image__key dt')).toHaveCount(4);
+  // None drawn to start, nor named in words: those come with their layer.
+  await expect(figure.locator('.image__key dt')).toHaveCount(0);
   await expect(figure.locator('.image__mark')).toHaveCount(0);
   const findings = figure.getByRole('button', { name: 'Findings' });
   const size = async () => {
@@ -102,6 +102,7 @@ test('at Core, the scan beside its report, with marks to turn on and off', async
   await findings.click();
   await expect(findings).toHaveAttribute('aria-pressed', 'true');
   await expect(figure.locator('.image__mark')).toHaveCount(3);
+  await expect(figure.locator('.image__key dt')).toHaveCount(3);
   // Pressing a chip doesn't resize it, so the chips after it stay put.
   expect(await size()).toEqual(before);
   await figure.getByRole('button', { name: 'The line of the falx' }).click();

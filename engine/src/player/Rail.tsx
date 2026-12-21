@@ -25,9 +25,11 @@ interface Props {
   folded: Record<string, string>;
   /** Fold a section (with what it shows now), or unfold it (null). */
   onFold: (id: string, mark: string | null) => void;
+  /** ECGs and images (`ecg:<id>`, `image:<id>`) in a scene still asking its question: their marks wait. */
+  held?: ReadonlySet<string>;
 }
 
-export function Rail({ rail, latest, file, settings, tier, folded, onFold }: Props) {
+export function Rail({ rail, latest, file, settings, tier, folded, onFold, held = new Set() }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
   const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
@@ -167,9 +169,17 @@ export function Rail({ rail, latest, file, settings, tier, folded, onFold }: Pro
       <Dialog open={Boolean(shownReport)} onClose={() => setShown(null)} title={shownReport?.title ?? ''}>
         {shownReport && <ReportView report={shownReport} patient={file.patient} />}
       </Dialog>
-      {openedEcg && <EcgDialog key={opened!.id} ecg={openedEcg} tier={tier} onClose={() => setOpened(null)} />}
+      {openedEcg && (
+        <EcgDialog
+          key={opened!.id}
+          ecg={openedEcg}
+          tier={tier}
+          held={held.has(`ecg:${opened!.id}`)}
+          onClose={() => setOpened(null)}
+        />
+      )}
       <Dialog open={Boolean(openedImage)} onClose={() => setOpened(null)} title={openedImage?.title ?? ''}>
-        {openedImage && <ImageFigure key={opened!.id} image={openedImage} />}
+        {openedImage && <ImageFigure key={opened!.id} image={openedImage} held={held.has(`image:${opened!.id}`)} />}
       </Dialog>
     </div>
   );
