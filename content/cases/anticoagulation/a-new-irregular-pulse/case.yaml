@@ -28,6 +28,7 @@ patient:
   weight_kg: 52
   creatinine: 90
   crcl: 36
+  problems: [High blood pressure (2011), Raised cholesterol (2016)]
 medicines:
   - drug: Amlodipine
     dose: 5 mg once a day
