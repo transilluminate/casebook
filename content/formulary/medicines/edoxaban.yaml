@@ -20,6 +20,10 @@ regimens:
         url: https://www.medicines.org.uk/emc/product/6905/smpc
         where: section 4.2, table 1; renal impairment
         checked: 2026-12-21
+      - title: Lixiana, EMA product information
+        url: https://www.ema.europa.eu/en/documents/product-information/lixiana-epar-product-information_en.pdf
+        where: section 4.2, PDF page 3
+        checked: 2026-12-21
     rules:
       # 60 mg once a day; 30 mg once a day at 60 kg or under (the SmPC's line; the BNF writes "up to 61 kg"), or
       # creatinine clearance 15 to 50 mL/min (the SmPC includes 50). Under 15, not recommended: not modelled here.
