@@ -80,16 +80,14 @@ function sharedRun(a: string, b: string): string | undefined {
  * never derived from one (the repository is public: nothing in it may read as copied from the BNF or an SmPC).
  */
 function checkedAgainst(r: LearnerMedicineYaml['regimens'][number], file: string, problems: Problems) {
-  if (!r.renamed) {
-    const publishers = new Set(r.checked_against.map(publisher));
-    if (publishers.size < 2) {
-      problems.error({
-        code: 'dose-one-publisher',
-        file,
-        message: `${r.id}: checked against ${publishers.size === 1 && r.checked_against.length > 1 ? 'one publisher only' : 'one source only'} (${[...publishers].join(', ')})`,
-        fix: 'check it against a second source, from another publisher (an SmPC, NICE, a trust guideline…)',
-      });
-    }
+  const publishers = new Set(r.checked_against.map(publisher));
+  if (publishers.size < 2) {
+    problems.error({
+      code: 'dose-one-publisher',
+      file,
+      message: `${r.id}: checked against ${publishers.size === 1 && r.checked_against.length > 1 ? 'one publisher only' : 'one source only'} (${[...publishers].join(', ')})`,
+      fix: 'check it against a second source, from another publisher (an SmPC, NICE, a trust guideline…)',
+    });
   }
   for (const s of r.checked_against) {
     const run = sharedRun(r.indication, s.where);
@@ -125,15 +123,6 @@ export function loadMedicines(
     const m = parseYaml(root, file, learnerMedicineSchema, problems, EXAMPLES.medicine);
     if (!m) continue;
     const error = (message: string, fix: string) => problems.error({ code: 'formulary-medicine', file, message, fix });
-    const renamed = m.regimens.filter((r) => r.renamed).map((r) => r.id);
-    if (renamed.length) {
-      problems.warn({
-        code: 'dose-sources-renamed',
-        file,
-        message: `${renamed.join(', ')}: sources: is now checked_against:, with two or more publishers and a short where:`,
-        fix: "rename it checked_against:, add a second source from another publisher, and make each where: a locator ('Indications and dose', 'section 4.2')",
-      });
-    }
     const regimens = new Set<string>();
     for (const r of m.regimens) {
       if (regimens.has(r.id)) error(`regimen "${r.id}" appears twice`, 'give each regimen its own id');

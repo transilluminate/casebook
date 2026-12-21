@@ -982,22 +982,21 @@ export const WHERE_MAX = 60;
  * words come from: a regimen is the generally accepted indication and dose in our own words, checked against two or
  * more publishers, never derived from one.
  */
-const doseCheckSchema = (whereMax: number) =>
-  z.strictObject({
-    title: z.string().min(1),
-    /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
-    url: z.url().optional(),
-    /** Exactly where to look: "Indications and dose", "section 4.2", "rec 1.3.12", "p. 104". Not what it says. */
-    where: z
-      .string()
-      .min(1)
-      .max(
-        whereMax,
-        `where: says where to look (e.g. 'Indications and dose', 'section 4.2'), not what it says: ${whereMax} characters at most`,
-      ),
-    /** When someone last checked these numbers against it; null until then. */
-    checked: isoDate.nullable(),
-  });
+const doseCheckSchema = z.strictObject({
+  title: z.string().min(1),
+  /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
+  url: z.url().optional(),
+  /** Exactly where to look: "Indications and dose", "section 4.2", "rec 1.3.12", "p. 104". Not what it says. */
+  where: z
+    .string()
+    .min(1)
+    .max(
+      WHERE_MAX,
+      `where: says where to look (e.g. 'Indications and dose', 'section 4.2'), not what it says: ${WHERE_MAX} characters at most`,
+    ),
+  /** When someone last checked these numbers against it; null until then. */
+  checked: isoDate.nullable(),
+});
 
 /**
  * A learner-formulary medicine: content/formulary/medicines/<name>.yaml. Selected indications, not a monograph: the
@@ -1029,42 +1028,30 @@ export const learnerMedicineSchema = z.strictObject({
   /** One per indication, each with its dose rules. */
   regimens: z
     .array(
-      z
-        .strictObject({
-          id,
-          /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
-          indication: z.string().min(1),
-          /**
-           * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
-           * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE; the BNF is its own).
-           */
-          checked_against: z.array(doseCheckSchema(WHERE_MAX)).min(1, 'every regimen is checked against a source').optional(),
-          /** The old name for checked_against:, read until every medicine is renamed; pnpm check warns. */
-          sources: z.array(doseCheckSchema(Infinity)).min(1).optional(),
-          rules: z.array(doseRuleSchema).min(1),
-          /**
-           * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
-           * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
-           */
-          usual: z
-            .strictObject({
-              days: z
-                .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
-                .optional(),
-            })
-            .optional(),
-        })
-        .refine((r) => !r.checked_against !== !r.sources, {
-          path: ['checked_against'],
-          message:
-            'every regimen is checked against two or more sources: give checked_against: (sources: is its old name), not both',
-        })
-        .transform(({ sources, checked_against, ...r }) => ({
-          ...r,
-          checked_against: (checked_against ?? sources)!,
-          /** Written under the old name, sources:. */
-          renamed: !checked_against,
-        })),
+      z.strictObject({
+        id,
+        /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
+        indication: z.string().min(1),
+        /**
+         * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
+         * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE; the BNF is its own).
+         */
+        checked_against: z
+          .array(doseCheckSchema)
+          .min(1, 'every regimen is checked against two or more sources, from different publishers'),
+        rules: z.array(doseRuleSchema).min(1),
+        /**
+         * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
+         * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
+         */
+        usual: z
+          .strictObject({
+            days: z
+              .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
+              .optional(),
+          })
+          .optional(),
+      }),
     )
     .min(1, 'add one per indication: copy a regimen from a medicine like it, then check its numbers against two sources'),
   /**

@@ -303,13 +303,9 @@ describe('pnpm check', () => {
     const problems = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === F);
     const codes = () => problems().map((p) => p.code);
     const against = (...entries: string[]) =>
-      s.write(F, s.read(F).replace(/    (sources|checked_against):\n(      .*\n)+/, `    checked_against:\n${entries.join('')}`));
+      s.write(F, s.read(F).replace(/    checked_against:\n(      .*\n)+/, `    checked_against:\n${entries.join('')}`));
     const entry = (title: string, url: string | null, where = 'Indications and dose') =>
       `      - title: ${title}\n${url ? `        url: ${url}\n` : ''}        where: ${where}\n        checked: 2026-12-21\n`;
-
-    // The old name is read, with a warning, until every medicine is renamed.
-    s.write(F, s.read(F).replace('checked_against:', 'sources:'));
-    expect(codes()).toContain('dose-sources-renamed');
 
     // One source, or two from one publisher (a NICE guideline and CKS are both NICE), is not enough.
     against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'));

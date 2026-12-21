@@ -110,7 +110,6 @@ www.nice.org.uk and cks.nice.org.uk are both NICE, but the BNF (the BMJ's and th
 hosted by NICE) is its own. Each entry has a `title:`, a `url:` (left out only for practice with
 nothing published), a `where:` that only says where to look (`Indications and dose`, `section 4.2`, `rec 1.3.12`, at
 most 60 characters, never what the page says), and `checked:`, the date someone last checked the numbers there. An
-indication sharing six words in a row with a `where:` is flagged as copied. `sources:` is the old name for
-`checked_against:`. `pnpm ema --recheck` lists checks against an EMA SmPC that has changed since its `checked:` date,
-with the EMA's document of what changed. Never copied from the BNF or an SmPC. Until a review, every file
+indication sharing six words in a row with a `where:` is flagged as copied. `pnpm ema --recheck` lists checks against
+an EMA SmPC that has changed since its `checked:` date, with the EMA's document of what changed. Never copied from the BNF or an SmPC. Until a review, every file
 here is `status: draft`.
