@@ -24,11 +24,11 @@ layers:
     marks:
       - id: irregular
         label: Irregularly irregular
-        describe: An arrow over each beat, and the time between each pair in milliseconds underneath. No two gaps are the same and they follow no pattern, here anywhere from about 410 to 700 ms.
+        describe: An arrow over each beat, and the time between each pair in milliseconds underneath. The gaps change from beat to beat and follow no pattern, here anywhere from about 390 to 700 ms.
         lead: II
         beats: { from: 0, to: 10, gaps: true }
       - id: no-p-waves
         label: No P waves
         describe: Before each beat there is no P wave, just a low, uneven wobble along the baseline.
         lead: II
-        box: { from: 3.2, to: 4.5, mv: [-0.3, 0.3] }
+        box: { from: 3.58, to: 3.88, mv: [-0.3, 0.3] }
