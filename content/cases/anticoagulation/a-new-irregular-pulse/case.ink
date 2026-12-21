@@ -26,10 +26,10 @@ VAR crcl_right = 0        // 1 if their answer matches
 This one is **a stretch, and hard on purpose**: a lot of decisions in a row. Most people won't get them all right first time, and that's fine: it's where you'll learn most.
 The surgery, a Thursday afternoon. Priya, the healthcare assistant, knocks.
 # speaker: hca
-“Mr Ashby's in for his blood pressure. It's fine, 138 over 82, but his pulse is all over the place, and quick. I did an ECG, like the protocol says.”
+“Mr Ashby's in for his blood pressure. It's fine, 138/82, but his pulse is all over the place: irregular, and fast. I did an ECG, like the protocol says.” # obs: BP 138/82; Pulse irregular, fast
 # speaker: patient
 “I feel grand. My heart does a funny dance now and then, mind, since the summer. I only came because the letter said to.”
-He's 89, slight, and still walks to the shops every day. The scales say 52 kg. # medicines
+He's 89, slight, and still walks to the shops every day. The scales say 52 kg. # obs: Weight 52 kg # medicines
 * [Look at the ECG] -> ecg
 
 === ecg ===
@@ -53,7 +53,7 @@ What's the rhythm? One answer is best.
 {rhythm != "af":
     You look again with the marks on: the beats come at no pattern at all, and there's no P wave before any of them. Atrial fibrillation.
 }
-His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness.
+His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness. # obs: HR 105 irregular
 Does he need anything to slow his heart? One answer is best.
 * [No: his blood pressure is fine. Recheck it at his review]
     ~ rate = "none"
