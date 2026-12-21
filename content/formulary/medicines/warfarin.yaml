@@ -1,0 +1,37 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Warfarin's dose follows the INR from day 2, and induction varies locally, so the rules set only the outer limits.
+id: local:warfarin
+name: Warfarin
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Warfarin 1mg tablets
+  - Warfarin 3mg tablets
+  - Warfarin 5mg tablets
+regimens:
+  - id: af
+    indication: Preventing embolism in an adult with atrial fibrillation
+    sources:
+      - &bnf-warfarin
+        title: BNF, Warfarin
+        url: https://bnf.nice.org.uk/drugs/warfarin/
+        where: indications and dose, prophylaxis of embolisation in rheumatic heart disease and atrial fibrillation (and the other indications under the same dose), by mouth, adult
+        checked: 2026-12-21
+    rules:
+      # Day 1, 5 to 10 mg (lower in older people, or over 3 to 4 weeks when anticoagulation isn't urgent); then by the
+      # INR, usually 3 to 9 mg a day, once a day at the same time. Held to 10 mg a dose, once a day.
+      - dose: { max: 10, unit: mg }
+        times_a_day: { max: 1 }
+        routes: [oral]
+  - id: vte
+    indication: Preventing or treating deep-vein thrombosis or pulmonary embolism in an adult
+    sources: [*bnf-warfarin]
+    rules:
+      - dose: { max: 10, unit: mg }
+        times_a_day: { max: 1 }
+        routes: [oral]
+ready_made:
+  - { for: af, order: 5 mg oral once a day for 1 day }
+  - { for: vte, order: 5 mg oral once a day for 1 day }
