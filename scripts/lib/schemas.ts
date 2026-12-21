@@ -868,13 +868,16 @@ const doseSourceSchema = z.strictObject({
  * ones our cases use, and their neighbours. Written in our own words, every number sourced, reviewed like a case.
  */
 export const learnerMedicineSchema = z.strictObject({
-  /** The dm+d VTM code ("dmd:777309005"), as in the prescribing scope builder; local:<id> where dm+d has none. */
+  /**
+   * The dm+d VTM code ("dmd:777309005"), as in the prescribing scope builder; local:<id> where dm+d has none (it lists
+   * prothrombin complex by brand only), whose products are then named as in the BNF.
+   */
   id: z.string().regex(/^(dmd:\d+|local:[a-z0-9-]+)$/, 'use dmd:<VTM code>, e.g. dmd:777067000 for paracetamol'),
   name: z.string().min(1),
   status: z.enum(['draft', 'review', 'published']),
   reviewer: z.string().min(1).nullable(),
   reviewed_on: isoDate.nullable(),
-  /** The products learners can choose, named as in dm+d. */
+  /** The products learners can choose, named as in dm+d (as in the BNF for a local: medicine). */
   products: z.array(z.string().min(1)).min(1),
   /**
    * Its Misuse of Drugs Regulations 2001 schedule, if a controlled drug (the BNF marks each preparation): 2 and 3 carry

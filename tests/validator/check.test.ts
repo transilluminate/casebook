@@ -400,6 +400,14 @@ describe('pnpm check', () => {
       'order "500 mg by mouth four times a day" can\'t be read',
       'order "1 g oral once a day" is for "fever", which is not a regimen here',
     ]);
+    // A medicine dm+d has no generic for is local:, its products named as in the BNF.
+    s.edit(M, /^id: .*$/m, 'id: local:paracetamol-as-in-the-bnf');
+    expect(
+      s
+        .check()
+        .errors.filter((p) => p.file === M)
+        .map((p) => p.message),
+    ).not.toContain('product "Paracetamol 500 mg tablets" is not named as in dm+d');
   });
 
   it('checks a patient list: one case patient, names, stale fields it has, and who first marked for everyone', () => {

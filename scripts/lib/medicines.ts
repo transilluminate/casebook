@@ -102,9 +102,14 @@ export function loadMedicines(root: string, problems: Problems, dmd: Set<string>
         });
       }
     }
-    if (dmd) {
+    // A medicine dm+d has no generic for (prothrombin complex: brand-only there) is local:, its products named as in
+    // the BNF; every other is named as in dm+d.
+    if (dmd && !m.id.startsWith('local:')) {
       for (const p of m.products.filter((p) => !dmd.has(p))) {
-        error(`product "${p}" is not named as in dm+d`, 'use the dm+d name, e.g. "Prednisolone 5mg tablets"');
+        error(
+          `product "${p}" is not named as in dm+d`,
+          'use the dm+d name, e.g. "Prednisolone 5mg tablets"; if dm+d has no generic for it, give the medicine a local: id and name products as in the BNF',
+        );
       }
     }
     for (const p of Object.keys(m.controlled?.products ?? {}).filter((p) => !m.products.includes(p))) {
