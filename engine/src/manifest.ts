@@ -314,6 +314,19 @@ export interface Prescription {
      */
     outcomes: { rx: string; medicines: string[]; products: string[]; verdicts: Verdict[] }[];
   };
+  /**
+   * A medicines chart: a decision on each medicine on the chart now (continue, hold, stop, change), and blank lines to
+   * start one from the learner formulary, as on an order pad (`order` holds its medicines, when it has lines). Signed
+   * as a whole, then judged against the case's plan: the worst row picks the outcome.
+   */
+  chart?: {
+    /** How many blank lines for starting a medicine. */
+    lines: number;
+    /** What Change offers for a medicine, by its name; where none are given, the new dose is written in full. */
+    doses: Record<string, string[]>;
+    /** The story's `# rx:` choices, worst first. The last is for a chart every row of which is as an expert's. */
+    outcomes: string[];
+  };
 }
 
 /** Something done to a medicine. `restart` follows a stop or hold. */
@@ -328,6 +341,8 @@ export interface PlanItem {
   /** Others an expert would count the same, done the same way (any one DOAC at its dose). */
   or?: { drug: string; dose: string | null }[] | undefined;
   why: string | null;
+  /** On a medicines chart, the outcome (`# rx:`) when the learner's row for it differs; else the chart's second-worst. */
+  else?: string | undefined;
 }
 
 export interface Medicine {

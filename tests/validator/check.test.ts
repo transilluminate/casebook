@@ -297,6 +297,50 @@ describe('pnpm check', () => {
     expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
   });
 
+  it('medicines charts: judged against the plan, whose else: names one of the chart’s outcomes', () => {
+    const POC = 'content/cases/poc/going-home';
+    const s = sandbox({ formulary: true });
+    const errors = () =>
+      checkContent(s.root, { today: '2027-01-01' })
+        .problems.list.filter((p) => p.level === 'error' && p.file.startsWith(POC))
+        .map((p) => `${p.code}: ${p.message}`);
+    expect(errors()).toEqual([]);
+    // An else: that isn't one of the chart's outcomes.
+    s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('else: harm', 'else: bleed'));
+    expect(errors()).toEqual([
+      'plan-else: the plan\'s else: for "Ibuprofen 400mg tablets" is "bleed", which is not an outcome of the medicines chart',
+    ]);
+    s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('else: bleed', 'else: harm'));
+    // A plan's Change dose: one of the chart's doses: for it, where it has them.
+    const plan = s.read(`${POC}/case.yaml`);
+    s.write(
+      `${POC}/case.yaml`,
+      plan.replace(
+        /- drug: Bisoprolol 2\.5mg tablets\n    do: keep/,
+        '- drug: Bisoprolol 2.5mg tablets\n    do: change\n    dose: 10 mg oral once a day',
+      ),
+    );
+    expect(errors()).toEqual([
+      expect.stringContaining('unreachable-dose: the plan\'s dose for "Bisoprolol 2.5mg tablets", "10 mg oral once a day"'),
+    ]);
+    s.write(`${POC}/case.yaml`, plan);
+    // Without a plan there is nothing to judge it by.
+    s.write(`${POC}/case.yaml`, plan.replace(/^plan:[\s\S]*$/m, ''));
+    expect(errors()).toContain('no-plan: medicines chart "chart" is judged against an expert\'s plan, but this case has no plan');
+    s.write(`${POC}/case.yaml`, plan);
+    // Blank lines start medicines, so they need some to start.
+    const chart = s.read(`${POC}/prescriptions/chart.yaml`);
+    s.write(`${POC}/prescriptions/chart.yaml`, chart.replace(/^  medicines: .*\n/m, ''));
+    expect(errors()).toContainEqual(expect.stringContaining('blank lines start medicines'));
+    // Or none: decisions alone.
+    s.write(
+      `${POC}/prescriptions/chart.yaml`,
+      chart.replace(/^  lines: .*\n/m, '  lines: 0\n').replace(/^  (medicines|indication): .*\n/gm, ''),
+    );
+    // Then the plan's paracetamol is a dose nothing on the chart can give.
+    expect(errors()).toEqual([expect.stringContaining('unreachable-dose: the plan\'s dose for "Paracetamol 500mg tablets"')]);
+  });
+
   it('order pads: several medicines on one pad, each with its own ready-mades and outcomes', () => {
     const { content, problems } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
     expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);

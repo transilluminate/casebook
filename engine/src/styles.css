@@ -1709,6 +1709,132 @@ button.predict__option:hover {
   border-color: var(--caution);
   box-shadow: inset 0 0 0 1px var(--caution);
 }
+/* The medicines chart: a row per medicine, its decision, and a new dose kept in place for Change; then blank lines.
+   Every cell is there from the start, so deciding moves nothing. */
+.chart {
+  container-type: inline-size;
+}
+.chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.chart__caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--space-1);
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.chart__table th,
+.chart__table td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--rule);
+}
+.chart__table thead th {
+  padding-top: 0;
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.chart__table tbody th {
+  font-weight: 700;
+}
+.chart__table td:last-child,
+.chart__table th:last-child {
+  padding-right: 0;
+}
+.chart__drug {
+  width: 40%;
+}
+.chart__decide {
+  width: 9.5rem;
+}
+.chart__now {
+  display: block;
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.chart__table--start .chart__drug {
+  width: 50%;
+}
+/* The decision's icon sits inside its select, at the start. */
+.chart__decision .chart__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.chart__decision .chart__select {
+  padding-left: calc(var(--space-2) + 18px + var(--space-2));
+}
+.chart__row--stop .chart__icon,
+.chart__row--hold .chart__icon {
+  color: var(--caution);
+}
+.chart__row--change .chart__icon,
+.chart__row--restart .chart__icon,
+.chart__row--continue .chart__icon {
+  color: var(--accent);
+}
+/* Not for this decision: in place, but plainly not in use. */
+.rx__input.chart__off {
+  border-style: dashed;
+  color: var(--ink-muted);
+}
+.chart .rx__input:disabled:not(.chart__off) {
+  border-color: var(--rule);
+}
+/* Narrow: the Now column goes under the name, and the decision shows as its icon. The select is still a select:
+   opened, it lists the decisions in words, and a screen reader hears its value. */
+@container (max-width: 34rem) {
+  .chart__drug {
+    width: auto;
+  }
+  .chart__decide {
+    width: 4.75rem;
+  }
+  .chart__dose {
+    width: 45%;
+  }
+  .chart__decision .chart__select {
+    color: transparent;
+    padding-right: var(--space-4);
+  }
+  .chart__decision .chart__select option {
+    color: var(--ink);
+  }
+  .chart__decision .rx__chevron {
+    right: var(--space-1);
+  }
+  /* A line to start: the medicine above its dose, each the width of the sheet, so neither is cut short. */
+  .chart__table--start thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .chart__table--start tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .chart__table--start td.chart__drug,
+  .chart__table--start td.chart__dose {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+}
 /* After an order pad: everything wrong with the order as written. Quiet, below the outcome's story. */
 .order-note {
   font-family: var(--font-ui);

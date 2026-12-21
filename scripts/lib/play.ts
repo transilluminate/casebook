@@ -6,6 +6,9 @@
  * Moves, in order:
  *   3              take the 3rd choice shown
  *   rx:a/b/c       fill in the prescription pad shown, one option per part in order, then sign and issue it
+ *   chart:continue,stop,change=5 mg oral once a day;Paracetamol 500mg tablets=1
+ *                  write up the medicines chart shown: a decision per row, in order (continue, restart, hold, stop,
+ *                  change=<new dose, or its number>), then any lines to start (<medicine>=<ready-made number>), and sign
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
  *   quiz:2,1,4     answer the quiz shown: option 2 to question 1, option 1 to question 2, and so on, then Submit
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
@@ -41,7 +44,16 @@ import {
   findingsWritten,
   rightOnPads,
 } from '../../engine/src/player/prescription.ts';
-import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
+import { medicineKey, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
+import {
+  changeDoses,
+  chartProblem,
+  chartRows,
+  decisionLabel,
+  decisionsFor,
+  type Charted,
+  type Decision,
+} from '../../engine/src/player/chart.ts';
 
 export interface PlayOptions {
   tier?: Tier;
@@ -145,6 +157,7 @@ function apply(game: Game, s: Session, move: string): true | string {
     const padId = tagArg(now, 'prescribe');
     const pad = padId ? file.prescriptions[padId] : undefined;
     if (!padId || !pad) return 'there is no prescription pad in this scene';
+    if (pad.chart) return 'this is a medicines chart: write it up with chart:<a decision per row>, e.g. chart:continue,stop';
     const names = pad.searchable ? searched(s, pad) : null;
     const values = rxValues(pad, rest, names);
     if (names && values.drug && listedAs(pad, values.drug) === undefined) {
@@ -156,6 +169,14 @@ function apply(game: Game, s: Session, move: string): true | string {
     if (blocks.length)
       return `the dispensing pharmacist rings: "${values.drug}, ${values.dose}? I can’t dispense this as it is: ${blocks.join('; ')}." Change it`;
     return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
+  }
+  if (kind === 'chart') {
+    const padId = tagArg(now, 'prescribe');
+    const pad = padId ? file.prescriptions[padId] : undefined;
+    if (!padId || !pad?.chart) return 'there is no medicines chart in this scene';
+    const c = chartMove(pad, game.chartNow, rest, searched(s, pad));
+    if (typeof c === 'string') return c;
+    return chartProblem(pad, game.chartNow, c) ?? (game.chart(padId, c) || 'the story has no choice for that outcome');
   }
   if (kind === 'find') {
     const padId = tagArg(now, 'prescribe');
@@ -216,7 +237,72 @@ function apply(game: Game, s: Session, move: string): true | string {
     }
     return true;
   }
-  return 'moves are a choice number, rx:a/b/c, pick:1,3, quiz:2,1,4, guess:2 or calc:30';
+  return 'moves are a choice number, rx:a/b/c, chart:continue,stop, pick:1,3, quiz:2,1,4, guess:2 or calc:30';
+}
+
+const DECISION_WORDS: Record<string, Decision> = {
+  continue: 'continue',
+  c: 'continue',
+  keep: 'continue',
+  'keep-held': 'continue',
+  restart: 'restart',
+  r: 'restart',
+  hold: 'hold',
+  h: 'hold',
+  stop: 'stop',
+  s: 'stop',
+  change: 'change',
+  x: 'change',
+};
+
+/** "continue,stop,change=5 mg oral once a day;Paracetamol 500mg tablets=1" → what is signed, or why it can't be. */
+function chartMove(
+  pad: Prescription,
+  rows: ReturnType<typeof chartRows>,
+  text: string,
+  names: string[] | null,
+): Charted | string {
+  const [decisions = '', ...lines] = text.split(';');
+  const said = decisions.trim() ? decisions.split(',').map((d) => d.trim()) : [];
+  if (said.length !== rows.length)
+    return `give a decision for each of the ${rows.length} medicines, in order: ${rows.map((r) => r.drug).join(', ')}`;
+  const out: Charted = { rows: [], started: [] };
+  for (const [i, word] of said.entries()) {
+    const row = rows[i]!;
+    const [w = '', dose = ''] = [word.split('=')[0]!.trim().toLowerCase(), word.slice(word.indexOf('=') + 1).trim()];
+    const decision = DECISION_WORDS[w];
+    if (!decision || !decisionsFor(row).includes(decision))
+      return `${row.drug}: choose ${decisionsFor(row)
+        .map((d) => (d === 'change' ? 'change=<new dose>' : d))
+        .join(', ')}`;
+    if (decision !== 'change') {
+      out.rows.push({ drug: row.drug, decision });
+      continue;
+    }
+    if (!word.includes('=')) return `${row.drug}: give the new dose, change=<dose>`;
+    const offered = changeDoses(pad, row.drug);
+    const picked = offered && /^\d+$/.test(dose) ? offered[Number(dose) - 1] : dose;
+    out.rows.push({ drug: row.drug, decision, dose: picked ?? dose });
+  }
+  for (const l of lines.filter((l) => l.trim())) {
+    const at = l.lastIndexOf('=');
+    if (at < 0)
+      return `start a medicine as <medicine>=<ready-made number>, e.g. ${Object.keys(pad.order?.products ?? {})[0] ?? 'Paracetamol 500mg tablets'}=1`;
+    const name = l.slice(0, at).trim();
+    const drug = optionsFor(pad, 'drug', undefined).find((o) => medicineKey(o) === medicineKey(name)) ?? name;
+    if (listedAs(pad, drug) === undefined)
+      return names?.some((n) => medicineKey(n) === medicineKey(name))
+        ? `no path for ${name} in this case. It may be right or wrong: talk it over with your tutor. ${offPisteHint(pad)}`
+        : `"${name}" is not a medicine on this chart's list`;
+    // Numbered as renderChart lists them: the medicine's ready-mades, whichever product each is for.
+    const medicine = pad.order?.products[listedAs(pad, drug)!];
+    const doses = (pad.order?.readyMade ?? []).filter((r) => r.medicine === medicine).map((r) => r.text);
+    const n = l.slice(at + 1).trim();
+    const dose = /^\d+$/.test(n) ? doses[Number(n) - 1] : doses.find((d) => d.toLowerCase() === n.toLowerCase());
+    if (!dose) return `${drug}: choose a ready-made prescription by number, 1 to ${doses.length}`;
+    out.started.push({ drug, dose });
+  }
+  return out;
 }
 
 /** A reference as its title and where the link goes, so a tester can see where it lands. */
@@ -301,7 +387,11 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         }
         case 'prescribe':
-          after.push(...renderPad(file, arg, p, s));
+          after.push(
+            ...(file.prescriptions[arg]?.chart
+              ? renderChart(file, arg, p, chartRows(deriveRail(game.passages.slice(0, i + 1), file.medicines).medicines), s)
+              : renderPad(file, arg, p, s)),
+          );
           break;
         case 'pick':
           after.push(...renderPick(file, arg, p));
@@ -516,6 +606,46 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   return out;
 }
 
+function renderChart(file: CaseFile, id: string, p: Passage, rows: ReturnType<typeof chartRows>, s: Session): string[] {
+  const pad = file.prescriptions[id]!;
+  const chart = pad.chart!;
+  if (p.charted?.pad === id) {
+    const out = [`[Medicines chart: ${pad.title}] Signed:`];
+    p.charted.rows.forEach((r, k) => {
+      const row = rows[k];
+      out.push(`    ${r.drug}: ${row ? decisionLabel(r.decision, row) : r.decision}${r.dose ? `, to ${r.dose}` : ''}`);
+    });
+    for (const l of p.charted.started) out.push(`    Started: ${l.drug} ${l.dose}`);
+    return out;
+  }
+  const out = [`[Medicines chart: ${pad.title}]${file.patient ? ` for ${file.patient.name}` : ''}`];
+  rows.forEach((r, k) => {
+    const offered = changeDoses(pad, r.drug);
+    const change = offered ? ` | change=${offered.map((d, j) => `${j + 1} (${d})`).join(' or ')}` : ' | change=<new dose>';
+    const options = decisionsFor(r)
+      .map((d) => (d === 'change' ? change.slice(3) : decisionLabel(d, r).toLowerCase().replace(' ', '-')))
+      .join(' | ');
+    out.push(`    ${k + 1}. ${r.drug}, now ${r.dose}${r.status === 'held' ? ' (held)' : ''}: ${options}`);
+  });
+  if (chart.lines && pad.order) {
+    out.push(`    Lines to start a medicine: ${chart.lines}`);
+    if (searched(s, pad) && pad.searchable)
+      out.push(
+        `      Medicine: search the learner formulary with find:<words>, e.g. find:${Object.keys(pad.order.products)[0]?.split(' ')[0]!.toLowerCase() ?? 'paracetamol'}`,
+      );
+    else out.push(`      Medicine: ${optionsFor(pad, 'drug', undefined).join(' | ')}`);
+    const several = new Set(pad.orders?.map((o) => o.medicine)).size > 1;
+    out.push('      Ready-made prescriptions, by number for each medicine:');
+    const count = new Map<string, number>();
+    for (const o of pad.orders ?? []) {
+      const n = (count.get(o.medicine) ?? 0) + 1;
+      count.set(o.medicine, n);
+      out.push(`        ${several ? `${o.medicine} ` : ''}${n}. ${o.text} (author: ${o.verdict}, ${o.why})`);
+    }
+  }
+  return out;
+}
+
 function renderPick(file: CaseFile, id: string, p: Passage): string[] {
   const pick = file.picks[id];
   if (!pick) return [];
@@ -578,7 +708,14 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   else if (waiting.length)
     out.push('A report asks for a guess before it unrolls: guess:N, or guess:look. Taking a choice instead skips it.');
   const pad = tagArg(now, 'prescribe');
-  if (pad && !now.wrote && file.prescriptions[pad]) {
+  const chart = pad ? file.prescriptions[pad]?.chart : undefined;
+  if (pad && chart && !now.charted) {
+    const rows = game.chartNow;
+    const product = Object.keys(file.prescriptions[pad]!.order?.products ?? {})[0];
+    out.push(
+      `Write up the chart: chart:<a decision per row, in order>${chart.lines ? '[;<medicine>=<ready-made number>]' : ''}, e.g. chart:${rows.map(() => 'continue').join(',')}${chart.lines && product ? `;${product}=1` : ''}`,
+    );
+  } else if (pad && !now.wrote && file.prescriptions[pad]) {
     const fields = file.prescriptions[pad].fields;
     const first = Array.isArray(fields[0]!.options) ? fields[0]!.options[0]! : '';
     const parts = fields.map((f) => (Array.isArray(f.options) ? f.options[0] : f.options[first]?.[0]));

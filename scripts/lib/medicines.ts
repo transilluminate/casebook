@@ -20,7 +20,7 @@ import {
 } from '../../engine/src/player/dosing.ts';
 import type { Prescription } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
-import { learnerMedicineSchema, type LearnerMedicineYaml, type OrderPadYaml } from './schemas.ts';
+import { learnerMedicineSchema, type ChartPadYaml, type LearnerMedicineYaml, type OrderPadYaml } from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 import type { RxProblem } from './prescriptions.ts';
 
@@ -337,4 +337,44 @@ export function resolveOrderPad(
     },
     problems,
   };
+}
+
+/**
+ * Turns a medicines chart into the pad the player shows. Its blank lines are an order pad's medicine and ready-made
+ * prescriptions (so resolved as one), and its outcomes come from the plan when it is signed, not from these.
+ */
+export function resolveChartPad(
+  raw: ChartPadYaml,
+  medicines: Map<string, LearnerMedicine>,
+  patient: PatientFactors,
+): { prescription: Prescription | null; problems: RxProblem[] } {
+  const c = raw.chart;
+  const chart = { lines: c.lines, doses: c.doses ?? {}, outcomes: c.outcomes };
+  const outcomes = c.outcomes.map((rx) => ({ rx, when: {} }));
+  if (c.lines === 0) {
+    return {
+      prescription: {
+        title: raw.title,
+        fields: [
+          { key: 'drug', options: [] },
+          { key: 'dose', label: 'Dose and directions', options: {} },
+        ],
+        outcomes,
+        searchable: false,
+        equivalents: {},
+        chart,
+      },
+      problems: [],
+    };
+  }
+  // As an order pad: the outcomes here only satisfy its shape (one with a when:, the last without).
+  const last = c.outcomes.length - 1;
+  const asPad: OrderPadYaml = {
+    title: raw.title,
+    order: { ...(c.medicine ? { medicine: c.medicine } : { medicines: c.medicines! }), indication: c.indication! },
+    outcomes: c.outcomes.map((rx, i) => (i < last ? { rx, when: 'right' as const } : { rx })),
+  };
+  const resolved = resolveOrderPad(asPad, medicines, patient);
+  if (!resolved.prescription) return resolved;
+  return { prescription: { ...resolved.prescription, outcomes, chart }, problems: resolved.problems };
 }

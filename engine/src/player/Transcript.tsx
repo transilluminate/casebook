@@ -8,6 +8,7 @@ import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import { deriveRail, type Game, type Line, type Passage } from './game.ts';
 import { findingsWritten, type Written } from './prescription.ts';
+import type { Charted } from './chart.ts';
 import type { At, CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
@@ -21,6 +22,7 @@ interface Props {
   now: Ref<HTMLDivElement>;
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
+  onChart: (pad: string, c: Charted) => boolean;
   onPick: (pick: string, chosen: string[]) => boolean;
   onSpot: (image: string, taps: At[]) => boolean;
   onQuiz: (quiz: string, answers: number[]) => boolean;
@@ -45,6 +47,7 @@ export function Transcript({
   now,
   onChoose,
   onPrescribe,
+  onChart,
   onPick,
   onSpot,
   onQuiz,
@@ -63,6 +66,7 @@ export function Transcript({
     ...base,
     chart: () => deriveRail(passages.slice(0, i + 1), base.file.medicines).medicines,
     wrote: passages[i]?.wrote,
+    charted: passages[i]?.charted,
     picked: passages[i]?.picked,
     pickOrder: passages[i]?.order,
     quizzed: passages[i]?.quizzed,
@@ -70,7 +74,7 @@ export function Transcript({
     worked: passages[i]?.worked,
     spotted: passages[i]?.spotted,
   });
-  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onPick, onQuiz, onWork, onSpot };
+  const ctx: RenderContext = { ...at(passages.length - 1), onPrescribe, onChart, onPick, onQuiz, onWork, onSpot };
   const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 

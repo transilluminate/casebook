@@ -227,6 +227,11 @@ export const planItemSchema = z
       .optional(),
     /** Why, in a sentence: shown under the expert's choice. */
     why: z.string().min(1).optional(),
+    /**
+     * On a medicines chart: the outcome (its `# rx:`) when the learner's row for this differs from the expert's, e.g.
+     * else: harm for an anti-inflammatory left on. Left out, it is the chart's second-worst outcome.
+     */
+    else: id.optional(),
   })
   .refine((p) => !(p.dose || p.or?.some((o) => o.dose)) || p.do.some((a) => a === 'start' || a === 'restart' || a === 'change'), {
     message: 'a dose goes with start, restart or change',
@@ -238,6 +243,7 @@ export const planItemSchema = z
     dose: p.dose ?? null,
     ...(p.or && { or: p.or.map((o) => ({ drug: o.drug, dose: o.dose ?? null })) }),
     why: p.why ?? null,
+    ...(p.else && { else: p.else }),
   }));
 
 /**
@@ -1012,6 +1018,42 @@ export const orderPadSchema = z.strictObject({
     .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),
 });
 export type OrderPadYaml = z.infer<typeof orderPadSchema>;
+
+/**
+ * A medicines chart: what to do with each medicine on the chart now, and blank lines to start one, signed as a whole and
+ * judged against the case's plan:. In a case's prescriptions/ folder, shown like a pad (`# prescribe: <file name>`).
+ */
+export const chartPadSchema = z.strictObject({
+  title: z.string().min(1),
+  chart: z
+    .strictObject({
+      /** Blank lines for starting a medicine, as on a paper chart: a fixed number, so nothing is ever inserted. */
+      lines: z.int().min(0).max(4).default(0),
+      /** What the blank lines can start: learner-formulary medicines, as on an order pad. Needed with lines:. */
+      medicine: id.optional(),
+      medicines: z.array(id).min(1).optional(),
+      /** The regimen (indication) the new lines are judged by, by its id in each medicine. Needed with lines:. */
+      indication: id.optional(),
+      /**
+       * What Change offers for a medicine, by its name, e.g. { Bisoprolol 5mg tablets: [2.5 mg once a day, 10 mg once
+       * a day] }. Left out, the learner writes the new dose, and it must match the plan's word for word.
+       */
+      doses: z.record(z.string().min(1), z.array(z.string().min(1)).min(2, 'offer at least two doses')).optional(),
+      /**
+       * The story's # rx: choices, worst first, e.g. [harm, partial, good]. The worst row picks one: a row that differs
+       * from the plan leads to its item's else:, or to the second-worst; the last is for every row as an expert's.
+       */
+      outcomes: z
+        .array(id)
+        .min(2, 'give at least two, worst first: the last is for a chart as an expert would write it')
+        .refine((o) => new Set(o).size === o.length, 'each outcome once'),
+    })
+    .refine((c) => !(c.medicine && c.medicines), 'give medicine: or medicines:, not both')
+    .refine((c) => c.lines === 0 || ((c.medicine || c.medicines) && c.indication), {
+      message: 'blank lines start medicines: give medicines: (from the learner formulary) and indication:, or lines: 0',
+    }),
+});
+export type ChartPadYaml = z.infer<typeof chartPadSchema>;
 
 /** A row's part that can be marked out of date: any of a row's fields. */
 const listField = z.enum(LIST_FIELDS);

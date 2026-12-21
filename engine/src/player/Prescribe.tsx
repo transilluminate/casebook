@@ -18,7 +18,7 @@ import { OrderFields } from './OrderFields.tsx';
 import { motionReduced } from '../settings.ts';
 
 /** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once, quickly. */
-function Signature({ drawing }: { drawing: boolean }) {
+export function Signature({ drawing }: { drawing: boolean }) {
   return (
     <svg class={drawing ? 'signature signature--drawing' : 'signature'} viewBox="0 0 120 36" aria-hidden="true">
       <path
@@ -140,17 +140,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <form id={sheet} class="sheet rx" hidden={!open} onSubmit={submit} aria-label={`Prescription: ${pad.title}`}>
-        <p class="rx__patient">
-          {patient && <strong>{patient.name}</strong>}
-          {patient?.age !== undefined && <span>{patient.age} years</span>}
-          {patient?.weight_kg !== undefined && <span>{patient.weight_kg} kg</span>}
-          {/* As on NHS e-prescribing systems: the BNF a click away. Its home page, not a deep link, so it never breaks. */}
-          <a class="ref-chip rx__bnf" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
-            <BookOpen size={14} aria-hidden="true" />
-            <span>BNF</span>
-            <span class="visually-hidden"> (opens in a new tab)</span>
-          </a>
-        </p>
+        <PatientLine file={file} />
         {pad.fields.map((f) => {
           if (f.key === 'drug' && search && file.formulary) {
             return (
@@ -319,6 +309,24 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   );
 }
 
+/** Who it is for, at the top of a pad or chart, with the BNF a click away. */
+export function PatientLine({ file }: { file: CaseFile }) {
+  const patient = file.patient;
+  return (
+    <p class="rx__patient">
+      {patient && <strong>{patient.name}</strong>}
+      {patient?.age !== undefined && <span>{patient.age} years</span>}
+      {patient?.weight_kg !== undefined && <span>{patient.weight_kg} kg</span>}
+      {/* As on NHS e-prescribing systems: the BNF a click away. Its home page, not a deep link, so it never breaks. */}
+      <a class="ref-chip rx__bnf" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
+        <BookOpen size={14} aria-hidden="true" />
+        <span>BNF</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </p>
+  );
+}
+
 /**
  * On which call in a pathway the pharmacist files a near-miss report: rare for anyone prescribing in earnest, soon
  * for anyone seeing what breaks. Framed for learning, as incident reporting is meant to be.
@@ -345,13 +353,16 @@ const namesAt = (path: string) => {
  * A combobox: arrows move through the matches, Enter takes one, Escape closes them. The matches overlay what is below,
  * so nothing on the pad moves while the learner types.
  */
-function MedicineSearch({
+export function MedicineSearch({
   path,
   chosen,
   offPiste,
   hint: carryOn,
   disabled,
   onChoose,
+  onClear,
+  label = 'Medicine',
+  hideLabel = false,
 }: {
   path: string;
   chosen: string | undefined;
@@ -360,6 +371,11 @@ function MedicineSearch({
   hint: string;
   disabled: boolean;
   onChoose: (name: string) => void;
+  /** The search box emptied: whatever was chosen goes. */
+  onClear?: () => void;
+  label?: string;
+  /** Labelled by the column it is in, as on a chart: the label is for screen readers only. */
+  hideLabel?: boolean;
 }) {
   const [names, setNames] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -394,8 +410,8 @@ function MedicineSearch({
   };
   return (
     <div class="rx__field rx__search">
-      <label class="rx__label" for={input}>
-        Medicine
+      <label class={hideLabel ? 'visually-hidden' : 'rx__label'} for={input}>
+        {label}
       </label>
       <div class="rx__combo">
         <input
@@ -417,6 +433,7 @@ function MedicineSearch({
             setQuery(e.currentTarget.value);
             setOpen(true);
             setActive(0);
+            if (!e.currentTarget.value.trim()) onClear?.();
           }}
           onKeyDown={onKey}
           onBlur={() => setOpen(false)}

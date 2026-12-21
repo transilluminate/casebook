@@ -27,6 +27,8 @@ import { Monitor } from './Monitor.tsx';
 import { QuizCard } from './Quiz.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
+import { ChartPad } from './ChartPad.tsx';
+import { chartRows, type Charted } from './chart.ts';
 import type { Written } from './prescription.ts';
 import { ReportSlip, medicinesReport } from './Report.tsx';
 import { VisualFigure } from './Visual.tsx';
@@ -45,6 +47,10 @@ export interface RenderContext {
   wrote?: Passage['wrote'];
   /** Signs a pad: only in the scene happening now. */
   onPrescribe?: (pad: string, values: Written) => boolean;
+  /** What was signed on this passage's medicines chart, if anything. */
+  charted?: Passage['charted'];
+  /** Signs a medicines chart: only in the scene happening now. */
+  onChart?: (pad: string, c: Charted) => boolean;
   /** What was ticked on this passage's pick list, once done. */
   picked?: Passage['picked'];
   /** The order this attempt shows the pick list's options in. */
@@ -151,9 +157,21 @@ export const HANDLERS: { [K in TagName]: Handler } = {
   },
   compare: { after: (_, { file, chart }) => (chart ? <Compare file={file} chart={chart()} /> : null) },
   prescribe: {
-    after: (id, { file, wrote, onPrescribe, medicines }) => {
+    after: (id, { file, wrote, onPrescribe, charted, onChart, medicines, chart }) => {
       const pad = file.prescriptions[id];
       if (!pad) return null;
+      if (pad.chart) {
+        return (
+          <ChartPad
+            pad={pad}
+            file={file}
+            rows={chartRows(chart?.() ?? [])}
+            signed={charted?.pad === id ? charted : null}
+            onSign={onChart && ((c) => onChart(id, c))}
+            search={medicines === 'search' && pad.searchable && file.formulary !== null}
+          />
+        );
+      }
       return (
         <PrescriptionPad
           id={id}

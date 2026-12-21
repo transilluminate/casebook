@@ -27,6 +27,7 @@ import {
   refsSchema,
   prescriptionSchema,
   orderPadSchema,
+  chartPadSchema,
   patientListSchema,
   reportSchema,
   visualSchema,
@@ -41,7 +42,7 @@ import { resolveVisual } from './visuals.ts';
 import { resolvePrescription, type RxProblem } from './prescriptions.ts';
 import { resolveList } from './lists.ts';
 import { loadEcgs, loadMedia, type LoadedEcg, type LoadedMedia } from './media.ts';
-import { loadMedicines, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
+import { loadMedicines, resolveChartPad, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
 import { allCodes, parseCompetency } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
@@ -424,14 +425,24 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const file = `${dir}/prescriptions/${name}`;
       // An order pad (order:) takes its orders from the learner formulary, judged for this case's patient.
       const orderPad = /^order:/m.test(read(file));
+      // A medicines chart (chart:): a decision on each medicine, and blank lines to start one, as on an order pad.
+      const chartPad = /^chart:/m.test(read(file));
       let resolved: { prescription: Prescription | null; problems: RxProblem[] };
-      if (orderPad) {
-        const raw = parseYaml(root, file, orderPadSchema, problems, EXAMPLES.orderPad);
-        resolved = raw ? resolveOrderPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
+      if (orderPad || chartPad) {
+        let ids: string[] = [];
+        if (chartPad) {
+          const raw = parseYaml(root, file, chartPadSchema, problems, EXAMPLES.chart);
+          resolved = raw ? resolveChartPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
+          ids = raw ? (raw.chart.medicines ?? (raw.chart.medicine ? [raw.chart.medicine] : [])) : [];
+        } else {
+          const raw = parseYaml(root, file, orderPadSchema, problems, EXAMPLES.orderPad);
+          resolved = raw ? resolveOrderPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
+          ids = raw ? (raw.order.medicines ?? [raw.order.medicine!]) : [];
+        }
         // Doses go out no further than their own review: a published case needs published medicines, a review case
         // medicines at least in review.
         const rank = { draft: 0, review: 1, published: 2 } as const;
-        for (const id of raw ? (raw.order.medicines ?? [raw.order.medicine!]) : []) {
+        for (const id of ids) {
           const med = medicines.get(id)?.medicine;
           if (meta && med && rank[med.status] < rank[meta.status]) {
             problems.error({
@@ -456,7 +467,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           line: at < 0 ? undefined : at + 1,
           message: p.message,
           fix: p.fix,
-          example: orderPad ? EXAMPLES.orderPad : EXAMPLES.prescription,
+          example: chartPad ? EXAMPLES.chart : orderPad ? EXAMPLES.orderPad : EXAMPLES.prescription,
         });
       }
       if (!resolved.prescription) {
@@ -473,7 +484,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       // Searchable when every medicine on it is named as in dm+d (or local:): then a learner who searches can find it.
       const drugs = pad.fields.find((f) => f.key === 'drug')?.options;
       const unknown = Array.isArray(drugs) ? drugs.filter((d) => !inFormulary.has(d) && !local(d)) : [];
-      pad.searchable = formulary !== null && Array.isArray(drugs) && unknown.length === 0;
+      pad.searchable = formulary !== null && Array.isArray(drugs) && drugs.length > 0 && unknown.length === 0;
       // Capsules for tablets, fizzy for plain: the same medicine to take, so the same path through the case.
       if (formulary && Array.isArray(drugs)) {
         const listed = new Map<string, string>();
@@ -524,7 +535,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const outcomes = pad.outcomes;
       const named = new Set(outcomes.slice(0, -1).flatMap((o) => o.when.drug ?? []));
       const pathless = Array.isArray(drugs) ? drugs.filter((d) => !named.has(d)) : [];
-      if (!orderPad && pathless.length && outcomes.length > 1) {
+      if (!orderPad && !chartPad && pathless.length && outcomes.length > 1) {
         const lines = read(file).split('\n');
         problems.warn({
           code: 'pad-catch-all',
@@ -757,6 +768,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             fix: `create ${dir}/prescriptions/${arg}.yaml by copying the example case's, or fix the spelling`,
             example: EXAMPLES.prescription,
           });
+        }
+        if (c.prescriptions.get(arg)?.prescription.chart && meta) {
+          compared = true;
+          if (meta.plan.length === 0) {
+            problems.error({
+              ...at,
+              code: 'no-plan',
+              message: `medicines chart "${arg}" is judged against an expert's plan, but this case has no plan`,
+              fix: `add plan: to ${yamlFile}: for each medicine on the chart, what an expert would do (keep, start, stop, hold, change), and else: <rx> where differing leads somewhere worse`,
+              example: EXAMPLES.chart,
+            });
+          }
         }
       }
       if ((name === 'image' || name === 'spot') && arg) {
@@ -1193,9 +1216,37 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         const m = parseMedicineArg(parsed.tag.arg);
         return m.dose ? [{ drug: m.drug, dose: m.dose }] : [];
       });
+      // A chart's outcome when a row differs: one of the outcomes of a chart the case shows.
+      const charts = [...usedPads].flatMap((n) => c.prescriptions.get(n)?.prescription.chart ?? []);
+      const chartOutcomes = new Set(charts.flatMap((ch) => ch.outcomes));
+      for (const p of meta.plan) {
+        if (p.else === undefined || chartOutcomes.has(p.else)) continue;
+        const line = source.findIndex((l, i) => i > planAt && new RegExp(`^\\s*else:\\s*${p.else}\\b`).test(l));
+        problems.error({
+          code: 'plan-else',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: charts.length
+            ? `the plan's else: for "${p.drug}" is "${p.else}", which is not an outcome of the medicines chart`
+            : `the plan's else: for "${p.drug}" leads to "${p.else}", but this case shows no medicines chart`,
+          fix: charts.length
+            ? `use one of: ${[...chartOutcomes].join(', ')}`
+            : 'else: is for a medicines chart (a pad with chart:): show one, or delete else:',
+          example: EXAMPLES.chart,
+        });
+      }
       for (const p of planDrugs) {
         if (p.dose === null) continue;
+        // On a chart, a medicine's Change offers its doses:, or, with none, takes whatever is written.
+        if (
+          p.do.includes('change') &&
+          charts.some((ch) => !Object.keys(ch.doses).some((d) => medicineKey(d) === medicineKey(p.drug)))
+        )
+          continue;
         const reachable = [
+          ...charts.flatMap((ch) =>
+            Object.entries(ch.doses).flatMap(([d, doses]) => (medicineKey(d) === medicineKey(p.drug) ? doses : [])),
+          ),
           ...[...c.prescriptions.values()].flatMap(({ prescription }) =>
             optionsFor(prescription, 'drug', undefined).some((d) => medicineKey(d) === medicineKey(p.drug))
               ? writableDoses(prescription, p.drug)

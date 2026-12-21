@@ -572,6 +572,11 @@ function CasePlayer({
                 after(signed);
                 return signed;
               }}
+              onChart={(pad, c) => {
+                const signed = game.current!.chart(pad, c);
+                after(signed);
+                return signed;
+              }}
               onPick={(pick, chosen) => {
                 // The story stays here: the list shows an expert's view and takes focus; the choices follow it.
                 const done = game.current!.pick(pick, chosen);

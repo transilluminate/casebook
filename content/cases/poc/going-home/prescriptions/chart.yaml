@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A medicines chart, shown with `# prescribe: chart`: a row for each medicine on the chart now (the GP record's, as the
+# story has changed them), each with a decision (continue, hold, stop, change), then blank lines to start one, as on an
+# order pad. Signed as a whole, it is judged against case.yaml's plan:, and the worst row picks the outcome.
+title: Going home
+chart:
+  lines: 2                               # blank lines to start a medicine; 0 for none
+  medicines: [paracetamol, co-codamol]   # what they can start, from the learner formulary, with its ready-made doses
+  indication: pain                       # the regimen new lines are judged by, as on an order pad
+  # What Change offers, by medicine; one without a list takes the dose as written, which must match the plan's.
+  doses:
+    Bisoprolol 2.5mg tablets: [1.25 mg oral once a day, 5 mg oral once a day]
+  # The story's # rx: choices, worst first. A row that differs from the plan leads to its item's else: (or the second
+  # here); the last is for a chart every row of which is as an expert's.
+  outcomes: [harm, partial, good]

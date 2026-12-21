@@ -8,7 +8,18 @@ import { totals } from './pick.ts';
 import { found } from './spot.ts';
 import { score } from './quiz.ts';
 import { caseValues, crcl, judge } from './calc.ts';
-import { doseText, missing, outcomeOf, pharmacistFor, queriesFor, sameDose, type Written } from './prescription.ts';
+import {
+  doseText,
+  equivalentsIn,
+  missing,
+  outcomeOf,
+  pharmacistFor,
+  queriesFor,
+  rightOnPads,
+  sameDose,
+  type Written,
+} from './prescription.ts';
+import { chartOutcome, chartProblem, chartRows, chartText, type Charted } from './chart.ts';
 import { medicineKey, parseMedicineArg, parsePairs, parseTag, type Outcome, type ParsedTag, type Tier } from '../tags.ts';
 
 export const TIER_LEVEL: Record<Tier, number> = { foundation: 1, core: 2, advanced: 3 };
@@ -42,6 +53,8 @@ export interface Passage {
   chose?: Choice;
   /** What they prescribed on this passage's pad, if they signed it. */
   wrote?: { pad: string; values: Written; drug: string; dose: string };
+  /** What they signed on this passage's medicines chart, if they did. */
+  charted?: Charted & { pad: string };
   /** What they ticked on this passage's pick list, once they were done. */
   picked?: { pick: string; chosen: string[] };
   /** The pick list's options as this attempt shows them (indices into its options): shuffled each time. */
@@ -253,7 +266,34 @@ export class Game {
     const dose = doseText(p, values);
     // Issued with something the dispensing pharmacist rang about: kept, then, after the call.
     const kept = queriesFor(p, values).length > 0 ? ', kept after the pharmacist’s call' : '';
-    return this.take({ ...choice, text: `Prescribed ${drug} ${dose}${kept}` }, { pad, values, drug, dose });
+    return this.take({ ...choice, text: `Prescribed ${drug} ${dose}${kept}` }, { wrote: { pad, values, drug, dose } });
+  }
+
+  /** The medicines on the chart now: what a medicines chart in this scene shows a row for. */
+  get chartNow() {
+    return chartRows(deriveRail(this.passages, this.file.medicines).medicines);
+  }
+
+  /**
+   * Sign the medicines chart: a decision on every row, and any lines started. Judged against the plan as it would then
+   * stand, the worst row picking the outcome; then the story takes that outcome's `# rx` choice.
+   */
+  chart(pad: string, signed: Charted): boolean {
+    const p = this.file.prescriptions[pad];
+    if (!p?.chart || chartProblem(p, this.chartNow, signed) !== null) return false;
+    const last = this.passages[this.passages.length - 1]!;
+    const charted = { pad, rows: signed.rows, started: signed.started };
+    const after = deriveRail([...this.passages.slice(0, -1), { ...last, charted }], this.file.medicines).medicines;
+    const rows = compareWithPlan(
+      after,
+      this.file.plan,
+      equivalentsIn(this.file.prescriptions),
+      rightOnPads(this.file.prescriptions),
+    );
+    const rx = chartOutcome(p.chart, this.file.plan, rows);
+    const choice = this.choices.find((c) => c.tags.some((t) => t.name === 'rx' && t.arg === rx));
+    if (!choice) return false;
+    return this.take({ ...choice, text: chartText(signed) }, { charted });
   }
 
   /** Done with the pick list: remember what was ticked. The scene's choices then appear, under an expert's view. */
@@ -280,10 +320,10 @@ export class Game {
     if (this.story.variablesState.GlobalVariableExistsWithName(name)) this.story.variablesState.$(name, value);
   }
 
-  private take(choice: Choice, wrote?: Passage['wrote']): boolean {
+  private take(choice: Choice, signed: Pick<Passage, 'wrote' | 'charted'> = {}): boolean {
     this.story.ChooseChoiceIndex(choice.index);
     const last = this.passages[this.passages.length - 1]!;
-    this.passages = [...this.passages.slice(0, -1), { ...last, chose: choice, wrote }, this.advance()];
+    this.passages = [...this.passages.slice(0, -1), { ...last, chose: choice, ...signed }, this.advance()];
     return true;
   }
 
@@ -301,6 +341,7 @@ export class Game {
         ...target,
         chose: undefined,
         wrote: undefined,
+        charted: undefined,
         picked: undefined,
         worked: undefined,
         quizzed: undefined,
@@ -456,6 +497,13 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
     }
     // Signing the pad: what they wrote goes on the chart, as if the next scene said `# start: <drug>, <dose>`.
     if (p.wrote) medicines.apply('start', `${p.wrote.drug}, ${p.wrote.dose}`, i + 1);
+    // Signing a medicines chart: each row's decision, then each line started, the same way.
+    for (const r of p.charted?.rows ?? []) {
+      if (r.decision === 'hold' || r.decision === 'stop') medicines.apply(r.decision, r.drug, i + 1);
+      if (r.decision === 'restart') medicines.apply('start', r.drug, i + 1);
+      if (r.decision === 'change' && r.dose) medicines.apply('change', `${r.drug}, ${r.dose}`, i + 1);
+    }
+    for (const s of p.charted?.started ?? []) medicines.apply('start', `${s.drug}, ${s.dose}`, i + 1);
   });
   const recordSeen = !looked || looked.record;
   // Unopened, the record stays out of the notes: only what the learner (or the story) changed is there.

@@ -78,6 +78,15 @@ towards the near-miss report). Only words or only figures, the pharmacist may ad
 than 30 days of a Schedule 2, 3 or 4 drug, they ring too. The annotated supply pad is
 `content/cases/poc/morphine-supply/prescriptions/home.yaml`.
 
+A medicines chart (`chart:`, for admission or discharge; the annotated one is
+`content/cases/poc/going-home/prescriptions/chart.yaml`) shows a row for each medicine on the chart now, each with a
+decision (continue, hold, stop or change; a held one is restarted or left held) and a new dose, in place but greyed
+until Change. Below are a fixed number of blank lines (`lines:`) to start a medicine, each searched for and given a
+ready-made prescription, as on an order pad. It is signed as a whole, then judged against the case's `plan:`: a row
+that differs from the plan leads to that item's `else:` (the chart's second-worst outcome if none), and the worst
+row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
+an expert would sign.
+
 Doses are clinical text: our own words, every regimen sourced to a place (`where:`), `checked:` once someone has
 checked the numbers there, and reviewed like a case. Never copied from the BNF or an SmPC. Until a review, every file
 here is `status: draft`.

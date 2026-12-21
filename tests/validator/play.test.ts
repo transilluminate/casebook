@@ -117,6 +117,30 @@ describe('the text player', () => {
     ).toContain('Paracetamol 500mg tablets');
   });
 
+  it('writes up a medicines chart: a decision per row, then lines started, and the worst row picks the outcome', () => {
+    const { content } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'going-home')!,
+    );
+    const shown = play(file, ['1']);
+    expect(shown).toContain('1. Apixaban 5mg tablets, now 5 mg oral twice a day: continue | hold | stop | change=<new dose>');
+    expect(shown).toContain('change=1 (1.25 mg oral once a day) or 2 (5 mg oral once a day)');
+    expect(shown).toContain('e.g. chart:continue,continue,continue;Paracetamol 500mg tablets=1');
+    expect(play(file, ['1', 'chart:c,c'])).toContain('give a decision for each of the 3 medicines');
+    expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/1'])).toContain('this is a medicines chart');
+    const good = play(file, ['1', 'chart:continue,continue,stop;Paracetamol 500mg tablets=1']);
+    expect(good).toContain('Started: Paracetamol 500mg tablets 1 g oral four times a day when required');
+    expect(good).toContain('ENDING: Good');
+    expect(good).toContain('The same as an expert for 4 of 4.');
+    // The ibuprofen left on is the worst row, whatever else is right.
+    expect(play(file, ['1', 'chart:c,c,c;Paracetamol 500mg tablets=1'])).toContain('ENDING: Harm');
+    // A changed dose the plan doesn't give, by its number on the chart's list.
+    const changed = play(file, ['1', 'chart:c,change=2,s;Paracetamol 500mg tablets=1']);
+    expect(changed).toContain('Bisoprolol 2.5mg tablets: Change, to 5 mg oral once a day');
+    expect(changed).toContain('ENDING: Partly right');
+  });
+
   it('searches all medicines when the pad is searched, and says there is no path for one off the pad', () => {
     const s = sandbox({ formulary: true });
     s.write('content/formulary/dmd.tsv', FORMULARY + '01010101\tBleach\n');
