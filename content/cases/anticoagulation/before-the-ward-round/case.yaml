@@ -14,8 +14,8 @@ refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, nice-ng249, bnf-zopiclone,
 est_minutes: 10
 speakers:
   patient: Mrs Lowe
-  consultant: Dr Mensah, the consultant
-  kemi: Kemi, anticoagulation nurse specialist
+  mensah: cast
+  kemi: cast
 patient:
   name: Margaret Lowe
   age: 86

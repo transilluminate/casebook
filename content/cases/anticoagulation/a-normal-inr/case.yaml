@@ -14,7 +14,7 @@ competencies: [RPS-1.10, RPS-6.2, RPS-10.4]
 refs: [smpc-apixaban, cks-anticoagulation-oral]
 est_minutes: 4
 speakers:
-  kemi: Kemi, anticoagulation nurse specialist
+  kemi: cast
   practice: Practice nurse
 picks:
   apixaban-checks:
