@@ -315,6 +315,9 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
         case 'ecg':
           after.push(...renderEcg(file, arg));
           break;
+        case 'monitor':
+          after.push(...renderMonitor(file, arg));
+          break;
         case 'spot':
           after.push(...renderSpot(file, arg, p));
           break;
@@ -670,6 +673,13 @@ const ecgWhere = (m: EcgMark) =>
   ]
     .filter(Boolean)
     .join('; ');
+
+/** A monitor as text: what it shows, and its credit. */
+function renderMonitor(file: CaseFile, id: string): string[] {
+  const ecg = file.ecgs?.[id];
+  if (!ecg) return [];
+  return [`[Monitor, lead II, live] ${ecg.alt}`, `    ${ecg.credit.parts.map((p) => p.text).join('')}.`];
+}
 
 /** An ECG as text: what it is, its credit, and each mark with its lead and time. */
 function renderEcg(file: CaseFile, id: string): string[] {

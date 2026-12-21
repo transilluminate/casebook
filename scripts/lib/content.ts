@@ -772,7 +772,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           });
         }
       }
-      if (name === 'ecg' && arg && !ecgs.has(arg)) {
+      if ((name === 'ecg' || name === 'monitor') && arg && !ecgs.has(arg)) {
         problems.error({
           ...at,
           code: 'missing-ecg',

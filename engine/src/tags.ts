@@ -139,6 +139,13 @@ export const TAGS = {
       'Shows an ECG from content/media/ecg/ (brought in with pnpm media ecg), drawn from its samples on ECG paper, with its credit under it, as a slip the learner unrolls. Up to Core it is the rhythm strip (lead II, ten seconds); at Advanced, the 12-lead with the strip under it. Its layers of marks (a lead, for a stretch of time) are turned on and off by the learner, with a sentence on each. Nothing is scored.',
     example: 'The nurse hands you the ECG she has just done. # ecg: ecg-af',
   },
+  monitor: {
+    arg: { kind: 'id', resolves: 'ecg' },
+    placement: 'line-end',
+    description:
+      'Shows a patient monitor, as in resus: lead II of an ECG from content/media/ecg/ sweeping live across a dark screen, a heart that pulses with each beat, and the rate as a monitor counts it (the average of the last few beats). It loops seamlessly, from one beat to the same point in a later one. The learner can pause it; with reduced motion it starts paused. A later scene can show another ECG (after a drug, say) with another # monitor.',
+    example: 'You attach him to the monitor. # monitor: ecg-af',
+  },
   spot: {
     arg: { kind: 'id', resolves: 'image' },
     placement: 'line-end',

@@ -3968,3 +3968,119 @@ span.spot__pin {
 .picker__report q {
   font-style: italic;
 }
+
+/* A patient monitor: a dark screen, the trace sweeping across it, the rate over it, pause in the corner. */
+.monitor-slip {
+  margin: var(--space-3) 0;
+}
+.monitor {
+  position: relative;
+  height: 10rem;
+  overflow: hidden;
+  background: var(--monitor-screen);
+  border: 3px solid var(--monitor-edge);
+  border-radius: var(--radius);
+}
+.monitor__screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.monitor__lead {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-3);
+  font-family: var(--font-data);
+  font-weight: 700;
+  color: var(--monitor-trace);
+}
+.monitor__rate {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--monitor-trace);
+}
+.monitor__hr {
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.monitor__number {
+  min-width: 3ch;
+  font-family: var(--font-data);
+  font-size: var(--step-3);
+  line-height: 1;
+  text-align: right;
+}
+.monitor__heart {
+  fill: currentColor;
+  animation: monitor-beat 0.3s ease-out;
+}
+@keyframes monitor-beat {
+  from {
+    transform: scale(1.35);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.monitor--alarm .monitor__rate {
+  color: var(--monitor-alarm);
+}
+.monitor__alarm {
+  padding: 0 var(--space-1);
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--monitor-screen);
+  background: var(--monitor-alarm);
+  border-radius: 2px;
+  /* Once a second: well under three flashes a second (WCAG 2.3.1). */
+  animation: monitor-alarm 1s steps(1) infinite;
+}
+@keyframes monitor-alarm {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* Paused, the badge stays lit (WCAG 2.2.2). */
+.monitor--paused .monitor__alarm {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .monitor__heart,
+  .monitor__alarm {
+    animation: none;
+  }
+}
+.monitor__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--monitor-text);
+}
+.monitor__pause {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--monitor-text);
+  background: var(--monitor-edge);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.monitor__pause:focus-visible {
+  outline: 3px solid var(--monitor-text);
+  outline-offset: 2px;
+}

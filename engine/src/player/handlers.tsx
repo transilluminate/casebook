@@ -23,6 +23,7 @@ import { PickList } from './Pick.tsx';
 import { ListSlip } from './PatientList.tsx';
 import { ImageSlip, SpotImage } from './Image.tsx';
 import { EcgSlip } from './EcgSlip.tsx';
+import { Monitor } from './Monitor.tsx';
 import { QuizCard } from './Quiz.tsx';
 import type { MedicineMode, MedicineRow, Passage } from './game.ts';
 import { PrescriptionPad } from './Prescribe.tsx';
@@ -175,6 +176,12 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     after: (id, { file, tier }) => {
       const ecg = file.ecgs?.[id];
       return ecg ? <EcgSlip ecg={ecg} tier={tier ?? 'core'} /> : null;
+    },
+  },
+  monitor: {
+    after: (id, { file }) => {
+      const ecg = file.ecgs?.[id];
+      return ecg ? <Monitor ecg={ecg} /> : null;
     },
   },
   spot: {

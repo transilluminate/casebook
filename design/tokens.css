@@ -39,6 +39,12 @@
   --ecg-trace: #1d1b18;
   /* A mark on an ECG (arrows, gaps, boxes): Casebook's accent green, as light-theme --accent, since ECG paper is light in every theme. */
   --ecg-mark: #006f66;
+  /* A patient monitor (# monitor:): dark in every theme, as monitors are. Its alarm is red on that dark. */
+  --monitor-screen: #050a07;
+  --monitor-edge: #2a332d;
+  --monitor-trace: #46e889;
+  --monitor-text: #e9f5ee;
+  --monitor-alarm: #ff5a4f;
   /* The loupe's shadow, lifting it off the paper. */
   --ecg-loupe-shadow: rgb(0 0 0 / 0.25);
 

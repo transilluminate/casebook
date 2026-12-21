@@ -289,7 +289,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
       const m = content.media.get(arg);
       if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
     }
-    if (name === 'ecg') {
+    if (name === 'ecg' || name === 'monitor') {
       const e = content.ecgs.get(arg);
       if (e) (file.ecgs ??= {})[arg] = { ...e.ecg, src: ecgPath(arg, e) };
     }

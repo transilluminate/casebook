@@ -1,0 +1,40 @@
+/**
+ * `# monitor:`: lead II of an ECG sweeping live across a patient monitor, the rate over it alarming outside 55–110,
+ * and a pause in the corner. On the drafts server, since only a proof-of-concept case uses one.
+ */
+import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './helpers.ts';
+
+test('the monitor sweeps, alarms high at about 170, and pauses', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
+  const monitor = page.locator('.monitor-slip');
+  await expect(monitor.getByRole('img', { name: /A patient monitor, lead II, live: .*about 170/ })).toBeVisible();
+  // The rate comes in as the beats do, and it is fast: red, saying HIGH, and saying so to a screen reader.
+  await expect(monitor.locator('.monitor__number')).toHaveText(/^1[5-8]\d$/);
+  await expect(monitor.locator('.monitor__alarm')).toHaveText('HIGH');
+  await expect(monitor.locator('.monitor__rate')).toContainText('alarming high');
+  await expect(monitor.getByRole('link', { name: 'PTB-XL' })).toBeVisible();
+  await expect(monitor).toContainText('played as a monitor');
+  // Moving, so it can be stopped (WCAG 2.2.2), and started again.
+  const pause = monitor.getByRole('button', { name: 'Pause the monitor' });
+  await expect(pause).toHaveAttribute('aria-pressed', 'false');
+  await pause.click();
+  const play = monitor.getByRole('button', { name: 'Play the monitor' });
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  // Paused, the badge stops blinking too, and stays lit: so axe can measure it.
+  await expect(monitor.locator('.monitor__alarm')).toHaveCSS('animation-name', 'none');
+  await expectNoAxeViolations(page);
+  await play.click();
+  await expect(pause).toBeVisible();
+});
+
+test('with reduced motion, the monitor starts paused, the screen full and the rate there', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
+  const monitor = page.locator('.monitor-slip');
+  await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
+  await expect(monitor.locator('.monitor__number')).toHaveText(/^1[5-8]\d$/);
+  await expect(monitor.locator('.monitor__alarm')).toHaveText('HIGH');
+  // The badge doesn't blink.
+  await expect(monitor.locator('.monitor__alarm')).toHaveCSS('animation-name', 'none');
+});

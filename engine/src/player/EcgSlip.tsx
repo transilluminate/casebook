@@ -23,7 +23,8 @@ import { Ecg, ROW, TOP, ecgHeight, ecgWidth, type EcgDrawn, type EcgLayout } fro
 import { measure, measureText, rowOf, type Pt } from './measure.ts';
 
 const signals = new Map<string, Promise<EcgSignal>>();
-const load = (src: string) => {
+/** An ECG's samples, fetched once however many times it is shown (a slip, a monitor). */
+export const loadSignal = (src: string) => {
   let p = signals.get(src);
   if (!p) {
     p = fetch(BASE + src).then((r) => {
@@ -66,7 +67,7 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
 
   useEffect(() => {
     let live = true;
-    load(ecg.src).then(
+    loadSignal(ecg.src).then(
       (s) => live && setSignal(s),
       () => live && setFailed(true),
     );
