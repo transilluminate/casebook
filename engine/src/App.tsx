@@ -143,9 +143,10 @@ function Sources() {
       </p>
       <h2>Doses and indications</h2>
       <p>
-        Doses and indications are the generally accepted practice, in our own words, each checked against two or more published
-        sources from different publishers (the BNF, SmPCs, NICE, trust guidelines). Each case lists its references. Not clinical
-        guidance: check the BNF and local guidance before prescribing.
+        Doses and indications are the generally accepted practice, in our own words, each checked against two or more sources from
+        different publishers (the BNF, SmPCs, NICE, trust guidelines), or against our clinical lead's practice where little is
+        published, such as an off-label use. Each case lists its references. Not clinical guidance: check the BNF and local
+        guidance before prescribing.
       </p>
       <h2>Medicine names</h2>
       <p>

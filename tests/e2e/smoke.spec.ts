@@ -142,7 +142,7 @@ test('the sources and licences page is linked from every page and passes axe', a
   await page.goto(PATHWAY);
   await page.getByRole('link', { name: 'Sources and licences' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Sources and licences' })).toBeVisible();
-  await expect(page.getByText('checked against two or more published sources')).toBeVisible();
+  await expect(page.getByText('checked against two or more sources from')).toBeVisible();
   await expectNoAxeViolations(page);
 });
 

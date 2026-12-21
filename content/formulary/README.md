@@ -106,7 +106,8 @@ an expert would sign.
 Doses are clinical text: the generally accepted indication and dose, in our own words, and reviewed like a case. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF and CKS can't be scraped (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead to paste the passage, to check against, but keep the paste out of the repo.
 Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a
 trust guideline, the clinical lead's practice), never derived from one. `pnpm check` counts publishers by web address:
-bnf.nice.org.uk and www.nice.org.uk are both NICE. Each entry has a `title:`, a `url:` (left out only for practice with
+www.nice.org.uk and cks.nice.org.uk are both NICE, but the BNF (the BMJ's and the Royal Pharmaceutical Society's,
+hosted by NICE) is its own. Each entry has a `title:`, a `url:` (left out only for practice with
 nothing published), a `where:` that only says where to look (`Indications and dose`, `section 4.2`, `rec 1.3.12`, at
 most 60 characters, never what the page says), and `checked:`, the date someone last checked the numbers there. An
 indication sharing six words in a row with a `where:` is flagged as copied. `sources:` is the old name for

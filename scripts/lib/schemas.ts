@@ -1036,7 +1036,7 @@ export const learnerMedicineSchema = z.strictObject({
           indication: z.string().min(1),
           /**
            * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
-           * pnpm check counts publishers by web address (bnf. and www.nice.org.uk are both NICE).
+           * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE; the BNF is its own).
            */
           checked_against: z.array(doseCheckSchema(WHERE_MAX)).min(1, 'every regimen is checked against a source').optional(),
           /** The old name for checked_against:, read until every medicine is renamed; pnpm check warns. */

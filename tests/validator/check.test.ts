@@ -311,17 +311,18 @@ describe('pnpm check', () => {
     s.write(F, s.read(F).replace('checked_against:', 'sources:'));
     expect(codes()).toContain('dose-sources-renamed');
 
-    // One source, or two from one publisher (the BNF and NICE are both NICE), is not enough.
+    // One source, or two from one publisher (a NICE guideline and CKS are both NICE), is not enough.
     against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'));
     expect(problems().find((p) => p.code === 'dose-one-publisher')?.fix).toContain('a second source, from another publisher');
     against(
-      entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'),
       entry('NICE TA275', 'https://www.nice.org.uk/guidance/ta275', 'rec 1.1'),
+      entry('CKS, Atrial fibrillation', 'https://cks.nice.org.uk/topics/atrial-fibrillation/', 'Prescribing information'),
     );
     expect(problems().find((p) => p.code === 'dose-one-publisher')?.message).toContain('one publisher only (nice.org.uk)');
 
-    // An SmPC, a trust's guideline or a clinical lead's practice is another.
+    // An SmPC, a NICE guideline (the BNF is not NICE's), a trust's guideline or a clinical lead's practice is another.
     for (const second of [
+      entry('NICE TA275', 'https://www.nice.org.uk/guidance/ta275', 'rec 1.1'),
       entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
       entry('OUH anticoagulation protocol', 'https://www.ouh.nhs.uk/anticoagulation/apixaban.pdf', 'p. 3'),
       entry("Clinical lead's practice", null),

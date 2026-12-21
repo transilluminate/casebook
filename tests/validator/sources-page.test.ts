@@ -30,7 +30,10 @@ describe('the Sources and licences page', () => {
 describe('publisher', () => {
   it('is the organisation, by web address', () => {
     const of = (url?: string) => publisher({ title: "Clinical lead's practice", url });
-    expect(of('https://bnf.nice.org.uk/drugs/apixaban/')).toBe(of('https://www.nice.org.uk/guidance/ta275'));
+    expect(of('https://cks.nice.org.uk/topics/atrial-fibrillation/')).toBe(of('https://www.nice.org.uk/guidance/ng196'));
+    // The BNF is the BMJ's and the Royal Pharmaceutical Society's, on NICE's site; the BNFC with it.
+    expect(of('https://bnf.nice.org.uk/drugs/apixaban/')).toBe('bnf');
+    expect(of('https://bnfc.nice.org.uk/drugs/aspirin/')).toBe('bnf');
     expect(of('https://www.medicines.org.uk/emc/product/2878/smpc')).toBe('medicines.org.uk');
     expect(of('https://www.ouh.nhs.uk/x.pdf')).toBe('ouh.nhs.uk');
     expect(of('https://products.mhra.gov.uk/x')).toBe('mhra.gov.uk');
