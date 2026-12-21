@@ -453,7 +453,8 @@ function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['med
     const expert =
       r.expert.join(', then ') + (r.expertDose ? ` ${r.expertDose}` : '') || (r.onRecord ? 'no change' : 'not started');
     const mark = r.same ? 'same' : r.otherStrength ? 'different strength' : r.otherDose ? 'different dose' : 'different';
-    out.push(`    ${r.drug} (${mark}). You: ${you}. Expert: ${expert}.${r.why ? ` ${r.why}` : ''}`);
+    const or = r.or.length ? ` Or: ${r.or.join(', ')}.` : '';
+    out.push(`    ${r.drug} (${mark}). You: ${you}. Expert: ${expert}.${or}${r.why ? ` ${r.why}` : ''}`);
   }
   if (untouched.length) out.push(`    You and an expert both left these alone: ${untouched.join(', ')}.`);
   return out;

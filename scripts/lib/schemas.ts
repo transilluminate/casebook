@@ -209,10 +209,26 @@ export const planItemSchema = z
     ),
     /** The dose an expert would give, written as the learner would write it, e.g. "1 g up to four times a day". */
     dose: z.string().min(1).optional(),
+    /**
+     * Others an expert would count the same, done the same way: any one DOAC at its right dose, e.g.
+     * or: [{ drug: Rivaroxaban 15mg tablets, dose: 15 mg oral once a day }]. A learner who does two of them differs.
+     */
+    or: z
+      .array(
+        z.strictObject({
+          drug: z
+            .string()
+            .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
+            .min(1),
+          dose: z.string().min(1).optional(),
+        }),
+      )
+      .min(1)
+      .optional(),
     /** Why, in a sentence: shown under the expert's choice. */
     why: z.string().min(1).optional(),
   })
-  .refine((p) => !p.dose || p.do.some((a) => a === 'start' || a === 'restart' || a === 'change'), {
+  .refine((p) => !(p.dose || p.or?.some((o) => o.dose)) || p.do.some((a) => a === 'start' || a === 'restart' || a === 'change'), {
     message: 'a dose goes with start, restart or change',
     path: ['dose'],
   })
@@ -220,6 +236,7 @@ export const planItemSchema = z
     drug: p.drug,
     do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep'> => a !== 'keep'),
     dose: p.dose ?? null,
+    ...(p.or && { or: p.or.map((o) => ({ drug: o.drug, dose: o.dose ?? null })) }),
     why: p.why ?? null,
   }));
 

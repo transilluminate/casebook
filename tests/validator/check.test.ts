@@ -224,6 +224,22 @@ describe('pnpm check', () => {
     expect(t.check().errors[0]!.message).toContain('a dose goes with start, restart or change');
   });
 
+  it('holds a plan item’s alternatives (or:) to the same rules as its drug', () => {
+    const s = sandbox();
+    const C = 'content/_examples/case/case.yaml';
+    s.edit(
+      C,
+      'dose: two tablets up to four times a day',
+      'dose: two tablets up to four times a day\n    or: [{ drug: Paracetamol 500mg tablets, dose: two tablets four times a day }]',
+    );
+    expect(s.check().errors[0]).toMatchObject({
+      code: 'unreachable-dose',
+      message: expect.stringContaining('"two tablets four times a day"'),
+    });
+    s.edit(C, 'dose: two tablets four times a day }', 'dose: two tablets up to four times a day }');
+    expect(s.check().errors).toEqual([]);
+  });
+
   it('order pads: orders from the learner formulary, judged for the case’s patient', () => {
     const POC = 'content/cases/poc/paracetamol-order';
     const s = sandbox({ formulary: true });

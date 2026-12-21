@@ -611,6 +611,8 @@ export interface Comparison {
   yourDrug: string | null;
   /** Both name a strength, and they differ: "Co-codamol 30/500 tablets" against the plan's 8/500. */
   otherStrength: boolean;
+  /** The others an expert would count the same (the plan's or:, and its own drug if the learner chose another). */
+  or: string[];
   /** The same strength in a form that is not equivalent: modified-release against ordinary tablets. */
   otherForm: boolean;
 }
@@ -623,15 +625,28 @@ export function compareWithPlan(
   /** A dose an order pad judges right for this patient counts as the plan's, however it is worded. */
   right: (drug: string, dose: string) => boolean = () => false,
 ): Comparison[] {
-  const planned = new Map(plan.map((p) => [medicineKey(p.drug), p]));
+  // Each plan item's drug, and the others an expert would count the same (or:), each with its own dose.
+  const options = plan.flatMap((item) => [
+    { item, drug: item.drug, dose: item.dose },
+    ...(item.or ?? []).map((o) => ({ item, drug: o.drug, dose: o.dose })),
+  ]);
+  const planned = new Map(options.map((o) => [medicineKey(o.drug), o]));
+  const used = new Set<PlanItem>();
+  const others = (item: PlanItem, drug: string) =>
+    [item.drug, ...(item.or ?? []).map((o) => o.drug)].filter((d) => medicineKey(d) !== medicineKey(drug));
   const charted = new Set(chart.map((m) => medicineKey(m.drug)));
   const rows: Comparison[] = chart.map((m) => {
     // The plan's line for it: by name (or the name of the form it is equivalent to), or failing that, the same
-    // medicine at another strength or in another form.
+    // medicine at another strength or in another form. One medicine an item: a second of its options differs.
+    const free = (k: string) => !used.has(planned.get(k)!.item);
     const named = medicineKey(equivalents[m.drug] ?? m.drug);
-    const key = planned.has(named) ? named : [...planned.keys()].find((k) => !charted.has(k) && baseName(k) === baseName(m.drug));
-    const p = key === undefined ? undefined : planned.get(key);
-    if (key !== undefined) planned.delete(key);
+    const key =
+      planned.has(named) && free(named)
+        ? named
+        : [...planned.keys()].find((k) => free(k) && !charted.has(k) && baseName(k) === baseName(m.drug));
+    const o = key === undefined ? undefined : planned.get(key);
+    if (o) used.add(o.item);
+    const p = o && { ...o.item, drug: o.drug, dose: o.dose };
     const yourDrug = p && medicineKey(p.drug) !== medicineKey(m.drug) ? m.drug : null;
     const other = yourDrug !== null && named !== medicineKey(p!.drug) && /\d/.test(m.drug) && /\d/.test(p!.drug);
     const otherStrength = other && strength(m.drug) !== strength(p!.drug);
@@ -655,9 +670,10 @@ export function compareWithPlan(
       yourDrug,
       otherStrength,
       otherForm,
+      or: o ? others(o.item, o.drug) : [],
     };
   });
-  for (const p of planned.values()) {
+  for (const p of plan.filter((item) => !used.has(item))) {
     // An expert acting on it as something already taken means the patient was on it: the learner never found it.
     const unfound = p.do.length > 0 && p.do[0] !== 'start';
     rows.push({
@@ -673,6 +689,7 @@ export function compareWithPlan(
       yourDrug: null,
       otherStrength: false,
       otherForm: false,
+      or: others(p, p.drug),
     });
   }
   return rows;

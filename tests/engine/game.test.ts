@@ -270,6 +270,44 @@ describe('the debrief comparison', () => {
     expect(found.find((r) => r.drug === 'aspirin' || r.drug === 'Aspirin')).toMatchObject({ unfound: false });
   });
 
+  it('counts any one of a plan item’s alternatives (or:) the same, and a second of them as different', () => {
+    const doac = [
+      {
+        drug: 'Apixaban 2.5mg tablets',
+        do: ['start'] as MedicineAction[],
+        dose: '2.5 mg oral twice a day',
+        or: [{ drug: 'Rivaroxaban 15mg tablets', dose: '15 mg oral once a day' }],
+        why: 'Any one DOAC, at its reduced dose.',
+      },
+    ];
+    const started = (...tags: string[]) => compareWithPlan(deriveRail(passages(tags), []).medicines, doac);
+    expect(started('start: Rivaroxaban 15mg tablets, 15 mg oral once a day')).toEqual([
+      expect.objectContaining({
+        drug: 'Rivaroxaban 15mg tablets',
+        same: true,
+        expertDose: '15 mg oral once a day',
+        or: ['Apixaban 2.5mg tablets'],
+        why: 'Any one DOAC, at its reduced dose.',
+      }),
+    ]);
+    expect(started('start: Rivaroxaban 15mg tablets, 20 mg oral once a day')).toEqual([
+      expect.objectContaining({ drug: 'Rivaroxaban 15mg tablets', same: false, otherDose: true }),
+    ]);
+    // Two anticoagulants: the first takes the expert's line, the second is extra.
+    const both = started(
+      'start: Apixaban 2.5mg tablets, 2.5 mg oral twice a day',
+      'start: Rivaroxaban 15mg tablets, 15 mg oral once a day',
+    );
+    expect(both.map((r) => [r.drug, r.same])).toEqual([
+      ['Apixaban 2.5mg tablets', true],
+      ['Rivaroxaban 15mg tablets', false],
+    ]);
+    // Neither: the plan's own drug, with the others it would take.
+    expect(started()).toEqual([
+      expect.objectContaining({ drug: 'Apixaban 2.5mg tablets', same: false, or: ['Rivaroxaban 15mg tablets'] }),
+    ]);
+  });
+
   it('lines up another strength of the same medicine on one row, as a different strength', () => {
     const plan = [{ drug: 'Co-codamol 8/500 tablets', do: ['start'] as MedicineAction[], dose: null, why: null }];
     const chart = deriveRail(passages(['start: Co-codamol 30/500 tablets, two tablets four times a day']), record).medicines;

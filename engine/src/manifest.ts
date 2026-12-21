@@ -325,6 +325,8 @@ export interface PlanItem {
   do: MedicineAction[];
   /** The dose an expert would give, as the learner would write it; null leaves doses to `why`. */
   dose: string | null;
+  /** Others an expert would count the same, done the same way (any one DOAC at its dose). */
+  or?: { drug: string; dose: string | null }[] | undefined;
   why: string | null;
 }
 

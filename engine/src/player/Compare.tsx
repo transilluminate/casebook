@@ -74,7 +74,10 @@ export function Compare({ file, chart }: { file: CaseFile; chart: MedicineRow[] 
                     ? `${r.yourDrug}: ${said(r.you, r.onRecord).toLowerCase()}`
                     : said(r.you, r.onRecord)}
               </td>
-              <td data-label="Expert">{said(expertActions(r.expert, r.expertDose), r.onRecord)}</td>
+              <td data-label="Expert">
+                {said(expertActions(r.expert, r.expertDose), r.onRecord)}
+                {r.or.length > 0 && <span class="compare__or">Or: {list(r.or)}</span>}
+              </td>
             </tr>
             {r.why && (
               <tr>
