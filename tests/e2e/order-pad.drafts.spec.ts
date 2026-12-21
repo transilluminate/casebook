@@ -78,7 +78,7 @@ test('a dose in ml is worked out from the liquid’s strength', async ({ page })
   await sign(page);
   await expect(page.getByText('More than her weight allows')).toBeVisible();
   await expect(page.locator('.order-note li').first()).toHaveText(
-    '1.25 g a dose is more than the 660 mg (15 mg/kg) allowed for this patient (44 kg, under 51 kg).',
+    '1.25 g a dose is more than the 660 mg (15 mg/kg) allowed for this patient (44 kg, 50 kg or less).',
   );
 });
 
