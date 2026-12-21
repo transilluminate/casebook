@@ -66,7 +66,7 @@ test('the ECG enlarges, as a report opens, with the same marks on', async ({ pag
 });
 
 test.describe('measuring a 12-lead (poc/long-pr)', () => {
-  /** The dialog's ECG, enlarged, with Measure on; and a way to put a point (in the drawing's mm) under the mouse. */
+  /** The dialog's ECG, enlarged, Measure on from the start; and a way to put a point (in the drawing's mm) under the mouse. */
   async function measuring(page: Page, { loupe = false } = {}) {
     await page.goto('v1/drafts/all-cases/?case=long-pr&tier=advanced');
     const slip = page.locator('.ecg-slip').first();
@@ -77,21 +77,20 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     const frame = dialog.locator('.ecg-slip__frame');
     // How far below the tools' bar the ECG sits: measuring moves nothing, the readout being in the bar.
     const gap = async () => (await frame.boundingBox())!.y - (await dialog.locator('.ecg-slip__bar').boundingBox())!.y;
-    const before = await gap();
-    await dialog.getByRole('button', { name: 'Measure' }).click();
-    expect(await gap()).toBe(before);
+    await expect(dialog.getByRole('button', { name: 'Measure' })).toHaveAttribute('aria-pressed', 'true');
     if (loupe) await dialog.getByRole('button', { name: 'Loupe' }).click();
     await frame.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     const box = (await dialog.locator('.ecg-measure__target').boundingBox())!;
     // The 12-lead is 260 x 124 mm; lead II's row (0–2.5 s) has its baseline at 49 mm.
     const at = (s: number, mm = 49) => [box.x + ((10 + s * 25) / 260) * box.width, box.y + (mm / 124) * box.height] as const;
     const readout = dialog.locator('.ecg-measure__readout');
-    return { dialog, readout, said: readout.locator('[aria-live]'), at };
+    return { dialog, readout, said: readout.locator('[aria-live]'), at, gap };
   }
 
-  test('a drag measures across and, within a row, how high', async ({ page }) => {
-    const { readout, said, at } = await measuring(page);
+  test('a drag measures across and, within a row, how high: a box for each, labelled on its sides', async ({ page }) => {
+    const { dialog, readout, said, at, gap } = await measuring(page);
     await expect(readout).toContainText('Drag across the trace to measure');
+    const before = await gap();
     // One beat to the next in lead II: 836 ms apart (0.196 s to 1.032 s).
     await page.mouse.move(...at(0.196));
     await page.mouse.down();
@@ -99,12 +98,19 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     await page.mouse.up();
     await expect(said).toHaveText(/^8[34]\d ms across \(2\d(\.5)? small squares\)$/);
     await expect(readout).toContainText(/↔ 8[34]\d ms/);
+    // Measuring moves nothing: the readout is in the bar.
+    expect(await gap()).toBe(before);
+    const boxes = dialog.locator('.ecg-measure__box');
+    await expect(boxes.locator('text')).toHaveText([/^8[34]\d ms$/]);
     // Up a centimetre, down or up: 1 mV high, always positive.
     await page.mouse.move(...at(1.5, 49));
     await page.mouse.down();
     await page.mouse.move(...at(1.6, 39), { steps: 5 });
     await page.mouse.up();
-    await expect(said).toHaveText(/, 1 mV high \(10 mm\)$/);
+    await expect(said).toHaveText(/, 1 mV high \(10 mm\) \(2 measurements\)$/);
+    // The first stays: two boxes, the second with its height up its side.
+    await expect(boxes).toHaveCount(2);
+    await expect(boxes.nth(1).locator('text')).toHaveText(['100 ms', '1 mV']);
     await expectNoAxeViolations(page);
   });
 
@@ -142,11 +148,29 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     await expect(readout).toContainText('Drag across the trace to measure');
   });
 
-  test('closing the enlarged view puts the calipers away', async ({ page }) => {
+  test('Escape takes the measurements away, latest first, then closes; the close button closes at once', async ({ page }) => {
     const { dialog, at } = await measuring(page);
+    const boxes = dialog.locator('.ecg-measure__box');
+    await page.mouse.click(...at(0.5));
+    await page.mouse.click(...at(0.8));
     await page.mouse.click(...at(1.5));
     await page.mouse.click(...at(1.812));
+    await expect(boxes).toHaveCount(2);
     await page.keyboard.press('Escape');
+    await expect(boxes).toHaveCount(1);
+    await expect(boxes.locator('text')).toHaveText(['300 ms']);
+    await page.keyboard.press('Escape');
+    await expect(boxes).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    // Open again: measured, then closed by its button, the measurements put away.
+    await page.locator('.ecg-slip').first().getByRole('button', { name: 'Enlarge' }).click();
+    await dialog.locator('.ecg-slip__frame').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.mouse.click(...at(0.5));
+    await page.mouse.click(...at(0.8));
+    await expect(boxes).toHaveCount(1);
+    await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.locator('.ecg-measure__drawn')).toHaveCount(0);
   });

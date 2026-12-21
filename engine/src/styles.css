@@ -3494,15 +3494,13 @@ span.spot__pin {
   fill-opacity: 0.18;
   stroke-width: 0.7;
 }
-.ecg__arrow path {
-  stroke: var(--ecg-mark);
-  stroke-width: 0.35;
-}
-.ecg__arrow .ecg__arrowhead {
+.ecg__arrowhead {
   fill: var(--ecg-mark);
+  stroke: var(--ecg-mark);
+  stroke-width: 0.25;
   stroke-linejoin: round;
 }
-.ecg__arrow.ecg__mark--lit path {
+.ecg__arrow.ecg__mark--lit .ecg__arrowhead {
   stroke-width: 0.6;
 }
 .ecg__arrow-label,
@@ -3595,6 +3593,12 @@ span.spot__pin {
 .ecg-measure__dim {
   color: var(--ink-muted);
 }
+/* No Escape key on a touch screen: Measure off and on again clears them there. */
+@media (hover: none) {
+  .ecg-measure__undo {
+    display: none;
+  }
+}
 .ecg-slip__stage {
   position: relative;
 }
@@ -3621,18 +3625,17 @@ span.spot__pin {
   stroke: var(--ecg-mark);
   stroke-width: 0.4;
 }
-.ecg-measure__leg {
+.ecg-measure__box rect {
+  fill: var(--ecg-mark);
+  fill-opacity: 0.1;
   stroke: var(--ecg-mark);
-  stroke-width: 0.35;
-}
-.ecg-measure__span {
-  stroke: var(--ecg-mark);
+  stroke-opacity: 0.7;
   stroke-width: 0.3;
 }
-.ecg-measure__height {
+.ecg-measure__box path {
   stroke: var(--ecg-mark);
-  stroke-width: 0.25;
-  stroke-dasharray: 1 0.6;
+  stroke-opacity: 0.8;
+  stroke-width: 0.3;
 }
 .ecg-measure__end {
   fill: var(--ecg-mark);
@@ -3677,8 +3680,9 @@ span.spot__pin {
 }
 /* Magnified, the pen stays as fine as on paper: only the trace's detail grows. */
 .ecg-loupe .ecg__trace,
-.ecg-loupe .ecg-measure__leg,
-.ecg-loupe .ecg__arrow path {
+.ecg-loupe .ecg-measure__box rect,
+.ecg-loupe .ecg-measure__box path,
+.ecg-loupe .ecg__arrowhead {
   stroke-width: 0.15;
 }
 .ecg-loupe__view {

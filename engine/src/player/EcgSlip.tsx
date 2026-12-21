@@ -5,8 +5,9 @@
  * beats), named in a sentence beside it; pointing at either lights up the other. Nothing is scored.
  *
  * Tools, as on paper:
- * - Measure, a pair of calipers: drag between two points (or click one, then the other; or by keyboard, a crosshair
- *   and Enter) for the time between them and, within a row, the height, read out in the bar beside it.
+ * - Measure, on once enlarged: drag between two points (or click one, then the other; or by keyboard, a crosshair
+ *   and Enter) for a box, with the time between them along its top and, within a row, the height up its side; the
+ *   latest also read out in the bar. As many as wanted: Escape takes away the latest, and closes once none are left.
  * - Loupe: a magnifier over wherever the pointer is, to check a mark or a caliper sits where it should.
  * - Enlarge: all of it as wide as the screen, as a report opens. The tools are there only: in the case, the ECG is
  *   to look at, and its bar is not crowded.
@@ -20,7 +21,7 @@ import { BASE } from '../route.ts';
 import type { Tier } from '../tags.ts';
 import { Dialog } from './Dialog.tsx';
 import { Ecg, ROW, TOP, ecgHeight, ecgWidth, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
-import { measure, measureText, rowOf, type Pt } from './measure.ts';
+import { measure, measureText, type Pt } from './measure.ts';
 
 const signals = new Map<string, Promise<EcgSignal>>();
 /** An ECG's samples, fetched once however many times it is shown (a slip, a monitor). */
@@ -40,17 +41,27 @@ export const loadSignal = (src: string) => {
 /** The rhythm strip is lead II, as on most printouts. */
 const RHYTHM = 'II';
 
-/** The tools in use: shared by the ECG in the case and its enlarged copy. */
+/** One measurement's two ends, in the drawing's mm: the second absent while the first waits for it. */
+interface Caliper {
+  a: Pt;
+  b: Pt | null;
+}
+/** The tools in use, in the enlarged view. */
 interface Tools {
   measuring: boolean;
-  /** The calipers' two ends, in the drawing's mm: the second absent while the first waits for it. */
-  a: Pt | null;
-  b: Pt | null;
+  /** The measurements, oldest first: only the last may be waiting for its other end. */
+  calipers: Caliper[];
   loupe: boolean;
 }
-const NO_TOOLS: Tools = { measuring: false, a: null, b: null, loupe: false };
+const NO_TOOLS: Tools = { measuring: false, calipers: [], loupe: false };
 /** Measuring again from nothing: the loupe stays as it was. */
-const fresh = (t: Tools): Tools => ({ ...t, measuring: true, a: null, b: null });
+const fresh = (t: Tools): Tools => ({ ...t, measuring: true, calipers: [] });
+/** The latest measurement changed (or, with none waiting, a new one started). */
+const withLast = (t: Tools, c: Caliper): Tools => ({ ...t, calipers: [...t.calipers.slice(0, -1), c] });
+const withNew = (t: Tools, c: Caliper): Tools => ({ ...t, calipers: [...t.calipers, c] });
+const withoutLast = (t: Tools): Tools => ({ ...t, calipers: t.calipers.slice(0, -1) });
+/** The latest measurement with both ends. */
+const latest = (t: Tools) => t.calipers.findLast((c) => c.b) as { a: Pt; b: Pt } | undefined;
 
 export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
   const [open, setOpen] = useState(true);
@@ -122,7 +133,11 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        {figure(() => setBig(true))}
+        {figure(() => {
+          setBig(true);
+          // Enlarged to look closer: measuring from the first click.
+          setTools((t) => fresh(t));
+        })}
       </div>
       {/* Enlarged, as a report opens: as wide as the screen allows, with the same marks and tools. */}
       <Dialog
@@ -134,6 +149,12 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
         }}
         title={ecg.title}
         fit={ENLARGED}
+        // Escape takes the measurements away one by one, latest first; then closes. The close button closes at once.
+        onEscape={() => {
+          if (!tools.calipers.length) return false;
+          setTools(withoutLast(tools));
+          return true;
+        }}
       >
         {figure()}
       </Dialog>
@@ -187,14 +208,16 @@ function EcgFigure({
     : `${ecg.alt} Lead II, for ${ecg.seconds} seconds.`;
   const c = ecg.credit;
   const help = useId();
-  const { a, b } = tools;
-  const measured = a && b ? measure(a, b) : null;
+  const last = latest(tools);
+  const measured = last ? measure(last.a, last.b) : null;
+  const waiting = Boolean(tools.calipers.at(-1) && !tools.calipers.at(-1)!.b);
+  const count = tools.calipers.filter((c) => c.b).length;
   const size = { width: ecgWidth(ecg.seconds), height: ecgHeight(layout) };
   const drawing = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   // Where the loupe looks: a point on the drawing (mm), from the pointer or the keyboard's crosshair.
   const [peek, setPeek] = useState<Pt | null>(null);
-  const caliperMarks = tools.measuring && <CaliperMarks tools={tools} />;
+  const caliperMarks = tools.measuring && <CaliperMarks calipers={tools.calipers} width={size.width} />;
   // The loupe's own copy of the drawing, redrawn only when what is on it changes, not as the loupe moves.
   const magnified = useMemo(
     () =>
@@ -203,7 +226,7 @@ function EcgFigure({
           {caliperMarks}
         </Ecg>
       ),
-    [signal, layout.kind, marking, tools.measuring, a, b],
+    [signal, layout.kind, marking, tools.measuring, tools.calipers],
   );
   const toPeek = (e: PointerEvent) => {
     const r = drawing.current!.getBoundingClientRect();
@@ -247,20 +270,25 @@ function EcgFigure({
                         </>
                       )}
                     </>
-                  ) : a ? (
+                  ) : waiting ? (
                     'Now the other end'
                   ) : (
                     'Drag across the trace to measure'
                   )}
+                  {count > 0 && <span class="ecg-measure__dim ecg-measure__undo"> · Esc undoes</span>}
                 </span>
                 <span class="visually-hidden" aria-live="polite">
-                  {measured ? measureText(measured) : a ? 'Now the other end.' : ''}
+                  {waiting
+                    ? 'Now the other end.'
+                    : measured
+                      ? `${measureText(measured)}${count > 1 ? ` (${count} measurements)` : ''}`
+                      : ''}
                 </span>
               </p>
             )}
             <span id={help} class="visually-hidden">
               Drag between two points, or click one then the other. Keyboard: the arrow keys move a crosshair (Shift for bigger
-              steps), Enter marks each end, Delete clears.
+              steps), Enter marks each end. Escape or Delete takes away the latest measurement.
             </span>
             <p class="ecg-slip__tools" role="group" aria-label="Tools">
               <button
@@ -460,9 +488,12 @@ function CaliperTarget({
     return clamp([((e.clientX - r.left) / r.width) * size.width, ((e.clientY - r.top) / r.height) * size.height]);
   };
   const far = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= CLICK;
-  const waiting = Boolean(tools.a && !tools.b);
+  const last = tools.calipers.at(-1);
+  const waiting = Boolean(last && !last.b);
   /** One end placed: the second of this pair if one waits for it, or else the first of a new pair. */
-  const place = (p: Pt) => setTools(waiting ? { ...tools, b: p } : { ...tools, a: p, b: null });
+  const place = (p: Pt) => setTools(waiting ? withLast(tools, { a: last!.a, b: p }) : withNew(tools, { a: p, b: null }));
+  // Where the keyboard's crosshair starts: the latest end placed.
+  const near = (): Pt => cross ?? last?.b ?? last?.a ?? start;
 
   return (
     <div
@@ -479,11 +510,11 @@ function CaliperTarget({
         const at = where(e);
         // Waiting for a second click: this press may be it. Otherwise a new pair starts here.
         down.current = { at, first: !waiting };
-        if (!waiting) setTools({ ...tools, a: at, b: null });
+        if (!waiting) setTools(withNew(tools, { a: at, b: null }));
       }}
       onPointerMove={(e) => {
         const d = down.current;
-        if (d?.first && far(d.at, where(e))) setTools({ ...tools, a: d.at, b: where(e) });
+        if (d?.first && far(d.at, where(e))) setTools(withLast(tools, { a: d.at, b: where(e) }));
       }}
       onPointerUp={(e) => {
         const d = down.current;
@@ -491,15 +522,15 @@ function CaliperTarget({
         if (!d) return;
         const at = where(e);
         if (!d.first)
-          setTools({ ...tools, b: at }); // the second click
-        else if (far(d.at, at)) setTools({ ...tools, a: d.at, b: at }); // the end of a drag
+          setTools(withLast(tools, { a: last!.a, b: at })); // the second click
+        else if (far(d.at, at)) setTools(withLast(tools, { a: d.at, b: at })); // the end of a drag
         // A click on its own: the first end is placed, and the next click places the other.
       }}
       onPointerCancel={() => {
         down.current = null;
       }}
       onKeyDown={(e) => {
-        const at: Pt = cross ?? tools.b ?? tools.a ?? start;
+        const at = near();
         const d = ARROWS[e.key];
         if (d) {
           e.preventDefault();
@@ -511,11 +542,11 @@ function CaliperTarget({
           setCross(at);
         } else if (e.key === 'Delete' || e.key === 'Backspace') {
           e.preventDefault();
-          setTools(fresh(tools));
+          setTools(withoutLast(tools));
         }
       }}
       // The crosshair is the keyboard's: shown on focus by Tab, not by a click.
-      onFocus={() => el.current?.matches(':focus-visible') && setCross(cross ?? tools.b ?? tools.a ?? start)}
+      onFocus={() => el.current?.matches(':focus-visible') && setCross(near())}
       onBlur={() => setCross(null)}
     >
       {cross && (
@@ -527,27 +558,54 @@ function CaliperTarget({
   );
 }
 
-/** The calipers as drawn: a leg at each end down the row, the height between, and what they read. */
-function CaliperMarks({ tools }: { tools: Tools }) {
-  const { a, b } = tools;
-  if (!a) return null;
-  const top = TOP + rowOf(a) * ROW + 1;
-  const bottom = top + ROW - 2;
-  const end = (p: Pt) => <circle class="ecg-measure__end" cx={p[0]} cy={p[1]} r="0.6" />;
-  if (!b) return <g class="ecg-measure__drawn">{end(a)}</g>;
-  const m = measure(a, b);
-  const [x0, x1] = a[0] < b[0] ? [a[0], b[0]] : [b[0], a[0]];
-  const tall = m.mv !== null && Math.abs(m.mv) >= 0.05;
+/**
+ * The measurements as drawn: each a see-through box from one end to the other, the time along its top and, within a
+ * row, the height up its side, so the trace under it still shows. One waiting for its other end is a dot.
+ */
+function CaliperMarks({ calipers, width }: { calipers: Caliper[]; width: number }) {
+  if (!calipers.length) return null;
   return (
     <g class="ecg-measure__drawn">
-      <path class="ecg-measure__leg" d={`M${a[0]} ${top}V${bottom}M${b[0]} ${top}V${bottom}`} />
-      <path class="ecg-measure__span" d={`M${x0} ${top + 2.6}H${x1}`} />
-      {tall && <path class="ecg-measure__height" d={`M${x0} ${a[1]}H${x1}M${x0} ${b[1]}H${x1}`} />}
-      {end(a)}
-      {end(b)}
-      <text class="ecg-measure__label" x={(x0 + x1) / 2} y={top + 2}>
-        {m.ms} ms{tall ? ` · ${Math.abs(m.mv!)} mV` : ''}
+      {calipers.map((c, i) => (c.b ? <CaliperBox key={i} a={c.a} b={c.b} width={width} /> : <End key={i} p={c.a} />))}
+    </g>
+  );
+}
+
+const End = ({ p }: { p: Pt }) => <circle class="ecg-measure__end" cx={p[0]} cy={p[1]} r="0.5" />;
+
+function CaliperBox({ a, b, width }: { a: Pt; b: Pt; width: number }) {
+  const m = measure(a, b);
+  const [x0, x1] = a[0] < b[0] ? [a[0], b[0]] : [b[0], a[0]];
+  const [y0, y1] = a[1] < b[1] ? [a[1], b[1]] : [b[1], a[1]];
+  const tall = m.mv !== null && Math.abs(m.mv) >= 0.05;
+  // Level (under half a millimetre high): no box to draw, so a line with a tick at each end, as on a plan.
+  const level = y1 - y0 < 0.5;
+  const top = level ? y0 - 1 : y0;
+  // The time above the box, or under it at the very top; the height to its right, or its left at the right edge.
+  const timeY = top < 4 ? y1 + 2.8 : top - 0.8;
+  const right = x1 + 12 < width;
+  return (
+    <g class="ecg-measure__box">
+      {level ? (
+        <path d={`M${x0} ${y0 - 1}v2M${x0} ${y0}H${x1}M${x1} ${y0 - 1}v2`} />
+      ) : (
+        <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} />
+      )}
+      <End p={a} />
+      <End p={b} />
+      <text class="ecg-measure__label" x={(x0 + x1) / 2} y={timeY}>
+        {m.ms} ms
       </text>
+      {tall && (
+        <text
+          class="ecg-measure__label"
+          x={right ? x1 + 0.8 : x0 - 0.8}
+          y={(y0 + y1) / 2 + 0.9}
+          style={{ textAnchor: right ? 'start' : 'end' }}
+        >
+          {Math.abs(m.mv!)} mV
+        </text>
+      )}
     </g>
   );
 }

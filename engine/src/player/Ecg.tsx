@@ -159,18 +159,19 @@ export function Ecg({
   );
 }
 
-/** How far above the trace an arrow's tip stops, in mm. */
+/** How far above the trace an arrowhead's tip stops, in mm. */
 export const ARROW_CLEAR = 1.5;
+/** An arrowhead's height and half its width, in mm. */
+export const HEAD = 1.8;
+const HALF = 1;
 
 /**
- * An arrow over a point of the trace (`peak` µV, the row's baseline at `y` mm, its top at `top`): the tip clear of the
- * trace, never on it. A tall beat shortens the arrow instead, into the gap above the row if it must, but it is always
- * at least 2 mm long. Room is left above for a label.
+ * An arrowhead over a point of the trace (`peak` µV, the row's baseline at `y` mm), as a defibrillator's sync marker
+ * sits over each beat: no tail to collide with the row above, the tip clear of the trace, never on it.
  */
-export function arrowSpan(y: number, top: number, peak: number, labelled: boolean) {
+export function arrowSpan(y: number, peak: number) {
   const tip = y - (peak / 1000) * MM_PER_MV - ARROW_CLEAR;
-  const tail = Math.min(tip - 2, Math.max(top - 1 + (labelled ? 2.6 : 0), tip - 4));
-  return { tip, tail };
+  return { tip, base: tip - HEAD };
 }
 
 /** Where a time falls on the page, in mm, given its stretch of the row starts at `from` seconds. */
@@ -222,23 +223,22 @@ function MarkOn({
   const tips: [number, number][] = [];
   for (const a of arrows.filter((a) => inside(a.at))) {
     const x = xAt(a.at);
-    const { tip, tail } = arrowSpan(y, top, topNear(samples, rate, a.at), Boolean(a.label));
-    tips.push([x, tail]);
+    const { tip, base } = arrowSpan(y, topNear(samples, rate, a.at));
+    tips.push([x, base]);
     parts.push(
       <g key={`a${a.at}`} class={`ecg__arrow${lit}`}>
-        <path d={`M${x} ${tail}V${tip}`} />
-        <path class="ecg__arrowhead" d={`M${x - 0.8} ${tip - 1.3}L${x} ${tip}L${x + 0.8} ${tip - 1.3}Z`} />
+        <path class="ecg__arrowhead" d={`M${x - HALF} ${base}L${x} ${tip}L${x + HALF} ${base}Z`} />
         {a.label && (
-          <text class="ecg__arrow-label" x={x} y={tail - 0.6}>
+          <text class="ecg__arrow-label" x={x} y={base - 0.6}>
             {a.label}
           </text>
         )}
       </g>,
     );
   }
-  // To the right of the first arrow, clear of the lead's name at the start of the row.
+  // To the right of the first arrowhead, clear of the lead's name at the start of the row.
   if (tips.length && !numberAt) {
-    numberAt = [tips[0]![0] + 1.1, Math.max(top + 2.6, tips[0]![1] + 1.2)];
+    numberAt = [tips[0]![0] + HALF + 0.5, Math.max(top + 2.6, tips[0]![1] + 1.6)];
     numberFrom = 'start';
   }
 
