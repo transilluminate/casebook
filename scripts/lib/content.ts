@@ -1230,20 +1230,22 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const charts = [...usedPads].flatMap((n) => c.prescriptions.get(n)?.prescription.chart ?? []);
       const chartOutcomes = new Set(charts.flatMap((ch) => ch.outcomes));
       for (const p of meta.plan) {
-        if (p.else === undefined || chartOutcomes.has(p.else)) continue;
-        const line = source.findIndex((l, i) => i > planAt && new RegExp(`^\\s*else:\\s*${p.else}\\b`).test(l));
-        problems.error({
-          code: 'plan-else',
-          file: yamlFile,
-          line: line === -1 ? undefined : line + 1,
-          message: charts.length
-            ? `the plan's else: for "${p.drug}" is "${p.else}", which is not an outcome of the medicines chart`
-            : `the plan's else: for "${p.drug}" leads to "${p.else}", but this case shows no medicines chart`,
-          fix: charts.length
-            ? `use one of: ${[...chartOutcomes].join(', ')}`
-            : 'else: is for a medicines chart (a pad with chart:): show one, or delete else:',
-          example: EXAMPLES.chart,
-        });
+        const unknown = [...new Set(Object.values(p.else ?? {}))].filter((rx) => !charts.length || !chartOutcomes.has(rx));
+        for (const rx of unknown) {
+          const line = source.findIndex((l, i) => i > planAt && /^\s*else:/.test(l) && new RegExp(`\\b${rx}\\b`).test(l));
+          problems.error({
+            code: 'plan-else',
+            file: yamlFile,
+            line: line === -1 ? undefined : line + 1,
+            message: charts.length
+              ? `the plan's else: for "${p.drug}" leads to "${rx}", which is not an outcome of the medicines chart`
+              : `the plan's else: for "${p.drug}" leads to "${rx}", but this case shows no medicines chart`,
+            fix: charts.length
+              ? `use one of: ${[...chartOutcomes].join(', ')}`
+              : 'else: is for a medicines chart (a pad with chart:): show one, or delete else:',
+            example: EXAMPLES.chart,
+          });
+        }
       }
       for (const p of planDrugs) {
         if (p.dose === null) continue;

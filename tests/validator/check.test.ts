@@ -308,7 +308,7 @@ describe('pnpm check', () => {
     // An else: that isn't one of the chart's outcomes.
     s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('else: harm', 'else: bleed'));
     expect(errors()).toEqual([
-      'plan-else: the plan\'s else: for "Ibuprofen 400mg tablets" is "bleed", which is not an outcome of the medicines chart',
+      'plan-else: the plan\'s else: for "Ibuprofen 400mg tablets" leads to "bleed", which is not an outcome of the medicines chart',
     ]);
     s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('else: bleed', 'else: harm'));
     // A plan's Change dose: one of the chart's doses: for it, where it has them.
@@ -340,6 +340,54 @@ describe('pnpm check', () => {
     expect(
       checkContent(s.root, { today: '2027-01-01' }).problems.list.find((p) => p.code === 'chart-starts-nothing')?.message,
     ).toBe('this medicines chart has no way to start a medicine, which tells learners nothing new is needed');
+  });
+
+  it('medicines charts: else: by how a row differs, avoid:, and an indication per medicine', () => {
+    const POC = 'content/cases/poc/going-home';
+    const s = sandbox({ formulary: true });
+    const check = () => checkContent(s.root, { today: '2027-01-01' });
+    const errors = () =>
+      check()
+        .problems.list.filter((p) => p.level === 'error' && p.file.startsWith(POC))
+        .map((p) => `${p.code}: ${p.message}`);
+    const yaml = s.read(`${POC}/case.yaml`);
+    s.write(
+      `${POC}/case.yaml`,
+      yaml
+        .replace(/(- drug: Apixaban 5mg tablets\n    do: keep\n)    else: harm/, '$1    else: { missing: harm, over: stroke }')
+        .replace(/^plan:\n/m, 'plan:\n  - drug: Co-codamol 30mg/500mg tablets\n    do: avoid\n    else: harm\n'),
+    );
+    expect(errors()).toEqual([
+      'plan-else: the plan\'s else: for "Apixaban 5mg tablets" leads to "stroke", which is not an outcome of the medicines chart',
+    ]);
+    s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('over: stroke', 'over: partial'));
+    expect(errors()).toEqual([]);
+    const plan = (id: string) =>
+      check()
+        .content.cases.find((c) => c.id === 'going-home')!
+        .meta!.plan.find((p) => p.drug.startsWith(id));
+    expect(plan('Apixaban')!.else).toEqual({ missing: 'harm', over: 'partial' });
+    expect(plan('Co-codamol')).toMatchObject({ do: [], else: { missing: 'harm', over: 'harm', under: 'harm', other: 'harm' } });
+    // Medicines for different indications on one chart: each judged by the first of the chart's it has.
+    const chart = s.read(`${POC}/prescriptions/chart.yaml`);
+    s.write(
+      `${POC}/prescriptions/chart.yaml`,
+      chart
+        .replace('medicines: [paracetamol, co-codamol]', 'medicines: [paracetamol, co-codamol, bisoprolol]')
+        .replace('indication: pain', 'indication: [pain, af-rate]'),
+    );
+    expect(errors()).toEqual([]);
+    const { content } = check();
+    const pad = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'going-home')!,
+    ).prescriptions.chart!;
+    expect(Object.fromEntries(Object.entries(pad.order!.regimens).map(([m, r]) => [m, r.id]))).toEqual({
+      paracetamol: 'pain',
+      'co-codamol': 'pain',
+      bisoprolol: 'af-rate',
+    });
+    expect(pad.fields[0]!.options).toContain('Bisoprolol 1.25mg tablets');
   });
 
   it('order pads: several medicines on one pad, each with its own ready-mades and outcomes', () => {

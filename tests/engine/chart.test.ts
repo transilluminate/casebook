@@ -12,8 +12,20 @@ const RECORD: Medicine[] = [
 ];
 
 const PLAN: PlanItem[] = [
-  { drug: 'Ibuprofen 400mg tablets', do: ['stop'], dose: null, why: null, else: 'harm' },
-  { drug: 'Apixaban 5mg tablets', do: [], dose: null, why: null, else: 'harm' },
+  {
+    drug: 'Ibuprofen 400mg tablets',
+    do: ['stop'],
+    dose: null,
+    why: null,
+    else: { missing: 'harm', over: 'harm', under: 'harm', other: 'harm' },
+  },
+  {
+    drug: 'Apixaban 5mg tablets',
+    do: [],
+    dose: null,
+    why: null,
+    else: { missing: 'harm', over: 'harm', under: 'harm', other: 'harm' },
+  },
   { drug: 'Bisoprolol 2.5mg tablets', do: [], dose: null, why: null },
 ];
 
@@ -181,5 +193,60 @@ describe('signing the medicines chart in a story', () => {
     expect(g.passages[0]!.charted).toBeUndefined();
     expect(g.chart('chart', signed('continue', 'continue', 'stop'))).toBe(true);
     expect(g.passages.at(-1)!.lines[0]!.text).toBe('Home.');
+  });
+});
+
+describe('where a differing row leads, by how it differs', () => {
+  const CHART = { most: 4, doses: {}, outcomes: ['stroke', 'bleed', 'partial', 'good'] };
+  const plan: PlanItem[] = [
+    {
+      drug: 'Apixaban 5mg tablets',
+      do: [],
+      dose: null,
+      why: null,
+      else: { missing: 'stroke', over: 'bleed', other: 'partial' },
+    },
+    { drug: 'Bisoprolol 2.5mg tablets', do: [], dose: null, why: null },
+    { drug: 'Ibuprofen 400mg tablets', do: ['stop'], dose: null, why: null },
+    // Avoid: not started by an expert, so starting it leads somewhere of its own.
+    { drug: 'Warfarin 1mg tablets', do: [], dose: null, why: null, else: { other: 'partial' } },
+  ];
+  // The rules, as an order pad would judge them: 10 mg of apixaban is too much, 2.5 mg too little.
+  const judge = (_: string, dose: string) => (dose.startsWith('10') ? 'over' : dose.startsWith('2.5') ? 'under' : 'right');
+  const lead = (c: Charted) => {
+    const after = deriveRail([{ lines: [], choices: [], snapshot: '', charted: { pad: 'chart', ...c } }], RECORD).medicines;
+    const rows = compareWithPlan(after, plan);
+    return { rx: chartOutcome(CHART, plan, rows, judge), rows };
+  };
+  const apixaban = (decision: Charted['rows'][number]['decision'], dose?: string): Charted => ({
+    rows: [
+      { drug: 'Apixaban 5mg tablets', decision, dose },
+      { drug: 'Bisoprolol 2.5mg tablets', decision: 'continue' },
+      { drug: 'Ibuprofen 400mg tablets', decision: 'stop' },
+    ],
+    started: [],
+  });
+
+  it('missing, when an expert keeps it on and the learner stops or holds it', () => {
+    expect(lead(apixaban('stop')).rx).toBe('stroke');
+    expect(lead(apixaban('hold')).rx).toBe('stroke');
+    expect(lead(apixaban('continue')).rx).toBe('good');
+  });
+
+  it('over or under, by the rules’ verdict on the dose it ends on; a way not given goes to other', () => {
+    expect(lead(apixaban('change', '10 mg oral twice a day')).rx).toBe('bleed');
+    expect(lead(apixaban('change', '2.5 mg oral twice a day')).rx).toBe('partial'); // no under: given
+  });
+
+  it('starting one an expert would avoid leads to its else:, and differs by being started, not by its strength', () => {
+    const c = apixaban('continue');
+    c.started = [{ drug: 'Warfarin 3mg tablets', dose: '3 mg oral once a day' }];
+    const { rx, rows } = lead(c);
+    expect(rx).toBe('partial');
+    expect(rows.find((r) => r.drug === 'Warfarin 1mg tablets')).toMatchObject({
+      same: false,
+      otherStrength: false,
+      yourDrug: 'Warfarin 3mg tablets',
+    });
   });
 });

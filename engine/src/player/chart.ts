@@ -3,7 +3,8 @@
  * lines the learner adds to start one. Signed as a whole, then judged against the case's plan: the worst row picks the outcome.
  * No DOM, so it is unit-tested (tests/engine/chart.test.ts).
  */
-import type { PlanItem, Prescription } from '../manifest.ts';
+import type { Difference, MedicineAction, PlanItem, Prescription } from '../manifest.ts';
+import type { Verdict } from './dosing.ts';
 import { medicineKey } from '../tags.ts';
 import type { Comparison, MedicineRow } from './game.ts';
 import { listedAs, readyMadeFor, sameDose } from './prescription.ts';
@@ -66,23 +67,50 @@ export function chartProblem(pad: Prescription, rows: MedicineRow[], c: Charted)
   return null;
 }
 
+/** A dose's verdict under the case's rules, for a medicine on one of its order pads; null where none judges it. */
+export type Judge = (drug: string, dose: string) => Verdict | null;
+
+/** Ends on: the last thing done leaves it taken; with nothing done, as it began (on the record, or not). */
+const endsOn = (actions: MedicineAction[], onRecord: boolean) =>
+  actions.length ? actions[actions.length - 1] !== 'stop' && actions[actions.length - 1] !== 'hold' : onRecord;
+
+/**
+ * How a row the learner got differently differs: missing where an expert ends on it and the learner doesn't (never
+ * started, or stopped or held); over or under where the learner ends on it at a dose the rules judge so; else other.
+ */
+export function differenceOf(r: Comparison, judge: Judge): Difference {
+  const expertOn = endsOn(r.expert, r.onRecord);
+  const youOn = endsOn(
+    r.you.map((a) => a.kind),
+    r.onRecord,
+  );
+  if (expertOn && !youOn) return 'missing';
+  const dose = r.you.findLast((a) => a.dose)?.dose;
+  const verdict = youOn && dose ? judge(r.yourDrug ?? r.drug, dose) : null;
+  return verdict === 'over' || verdict === 'under' ? verdict : 'other';
+}
+
 /**
  * The outcome the chart leads to: the worst of its rows'. A row that differs from the plan leads to its item's else:
- * (or the chart's second-worst outcome); a chart that is all an expert's leads to the last.
+ * for how it differs (then its other:, then the chart's second-worst outcome); a chart all an expert's, to the last.
  */
-export function chartOutcome(chart: NonNullable<Prescription['chart']>, plan: PlanItem[], rows: Comparison[]): string {
+export function chartOutcome(
+  chart: NonNullable<Prescription['chart']>,
+  plan: PlanItem[],
+  rows: Comparison[],
+  judge: Judge = () => null,
+): string {
   const outcomes = chart.outcomes;
   const fallback = outcomes[outcomes.length - 2]!;
-  const elseOf = new Map<string, string>();
-  for (const item of plan) {
-    const rx = item.else !== undefined && outcomes.includes(item.else) ? item.else : fallback;
-    for (const d of [item.drug, ...(item.or ?? []).map((o) => o.drug)]) elseOf.set(medicineKey(d), rx);
-  }
+  const itemOf = new Map<string, PlanItem>();
+  for (const item of plan) for (const d of [item.drug, ...(item.or ?? []).map((o) => o.drug)]) itemOf.set(medicineKey(d), item);
   let worst = outcomes.length - 1;
   for (const r of rows) {
     // Never found on this route: the chart could not have shown it.
     if (r.same || r.unfound) continue;
-    worst = Math.min(worst, outcomes.indexOf(elseOf.get(medicineKey(r.drug)) ?? fallback));
+    const e = itemOf.get(medicineKey(r.drug))?.else ?? {};
+    const rx = [e[differenceOf(r, judge)], e.other].find((x) => x !== undefined && outcomes.includes(x)) ?? fallback;
+    worst = Math.min(worst, outcomes.indexOf(rx));
   }
   return outcomes[worst]!;
 }

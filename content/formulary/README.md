@@ -84,7 +84,15 @@ decision (continue, hold, stop or change; a held one is restarted or left held) 
 until Change. Below, "Add a medicine" turns into a line to start one, searched for and given a ready-made
 prescription as on an order pad, with the next "Add" under it. How many to start is never shown (`most:`, 4 if left
 out, only caps it), and every chart should offer some `medicines:`, even where the plan starts nothing: a chart with
-no way to start anything gives that away, and `pnpm check` warns. It is signed as a whole, then judged against the case's `plan:`: a row
+no way to start anything gives that away, and `pnpm check` warns. Where its medicines are for different indications,
+`indication:` is a list (`[af, af-rate]`), and each is judged by the first it has a regimen for.
+
+An `else:` can split by how a row differs: `{ missing: stroke, over: bleed, other: partial }`. Missing is not on it
+at the end where an expert would be (never started, stopped or held); over and under, on it at a dose the rules judge
+so; other, any other difference. A way left out goes to `other:`, then to the second-worst outcome. A medicine an
+expert would not start, but a learner might, is a plan item with `do: avoid` (`- { drug: Warfarin 1mg tablets, do:
+avoid, else: partial }`): starting it, at any strength, leads to its `else:`, and `# compare` shows it as not
+started. It is signed as a whole, then judged against the case's `plan:`: a row
 that differs from the plan leads to that item's `else:` (the chart's second-worst outcome if none), and the worst
 row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
 an expert would sign.

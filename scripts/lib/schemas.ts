@@ -189,7 +189,8 @@ export const quizSchema = z
     })),
   }));
 
-const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change'] as const;
+const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change', 'avoid'] as const;
+const DIFFERENCES = ['missing', 'over', 'under', 'other'] as const;
 
 /** What an expert would do with one medicine, for `# compare`. */
 export const planItemSchema = z
@@ -198,14 +199,18 @@ export const planItemSchema = z
       .string()
       .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
       .min(1),
-    /** In order, e.g. "hold, restart". "keep" leaves it as it is. */
+    /**
+     * In order, e.g. "hold, restart". "keep" leaves it as it is. "avoid" is keep for a medicine the patient isn't on:
+     * one an expert wouldn't start (warfarin where a DOAC is right), so that starting it can lead somewhere (else:).
+     */
     do: z.preprocess(
       (v) => (Array.isArray(v) ? v.join(',') : v),
       z
         .string()
         .transform((s) => s.split(',').map((t) => t.trim()))
         .pipe(z.array(z.enum(PLAN_ACTIONS, { error: `write what an expert does as one or more of: ${PLAN_ACTIONS.join(', ')}` })))
-        .refine((a) => !a.includes('keep') || a.length === 1, '"keep" means no change, so it goes on its own'),
+        .refine((a) => !a.includes('keep') || a.length === 1, '"keep" means no change, so it goes on its own')
+        .refine((a) => !a.includes('avoid') || a.length === 1, '"avoid" means not started, so it goes on its own'),
     ),
     /** The dose an expert would give, written as the learner would write it, e.g. "1 g up to four times a day". */
     dose: z.string().min(1).optional(),
@@ -229,9 +234,24 @@ export const planItemSchema = z
     why: z.string().min(1).optional(),
     /**
      * On a medicines chart: the outcome (its `# rx:`) when the learner's row for this differs from the expert's, e.g.
-     * else: harm for an anti-inflammatory left on. Left out, it is the chart's second-worst outcome.
+     * else: harm for an anti-inflammatory left on. Or by how it differs: { missing: stroke, over: bleed, other: partial }.
+     * missing: not on it at the end where an expert would have it on (never started, or stopped or held); over and
+     * under: on it at a dose the chart's rules judge too much or too little; other: any other difference. A way left
+     * out leads to other:, then to the chart's second-worst outcome.
      */
-    else: id.optional(),
+    else: z
+      .union([
+        id,
+        z
+          .strictObject(
+            Object.fromEntries(DIFFERENCES.map((d) => [d, id.optional()])) as Record<
+              (typeof DIFFERENCES)[number],
+              z.ZodOptional<typeof id>
+            >,
+          )
+          .refine((e) => Object.values(e).some(Boolean), `give one or more of: ${DIFFERENCES.join(', ')}`),
+      ])
+      .optional(),
   })
   .refine((p) => !(p.dose || p.or?.some((o) => o.dose)) || p.do.some((a) => a === 'start' || a === 'restart' || a === 'change'), {
     message: 'a dose goes with start, restart or change',
@@ -239,11 +259,16 @@ export const planItemSchema = z
   })
   .transform((p) => ({
     drug: p.drug,
-    do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep'> => a !== 'keep'),
+    do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep' | 'avoid'> => a !== 'keep' && a !== 'avoid'),
     dose: p.dose ?? null,
     ...(p.or && { or: p.or.map((o) => ({ drug: o.drug, dose: o.dose ?? null })) }),
     why: p.why ?? null,
-    ...(p.else && { else: p.else }),
+    ...(p.else && {
+      else:
+        typeof p.else === 'string'
+          ? Object.fromEntries(DIFFERENCES.map((d) => [d, p.else as string]))
+          : Object.fromEntries(Object.entries(p.else).filter(([, rx]) => rx)),
+    }),
   }));
 
 /**
@@ -1033,8 +1058,11 @@ export const chartPadSchema = z.strictObject({
        */
       medicine: id.optional(),
       medicines: z.array(id).min(1).optional(),
-      /** The regimen (indication) new lines are judged by, by its id in each medicine. Needed with medicines:. */
-      indication: id.optional(),
+      /**
+       * The regimen (indication) new lines are judged by, by its id in each medicine. Needed with medicines:. A list
+       * where they differ ([af, af-rate]): each medicine is judged by the first of them it has.
+       */
+      indication: z.union([id, z.array(id).min(1)]).optional(),
       /** The most lines a learner can add (4 if not given). Never shown, so it gives nothing away. */
       most: z.int().min(1).max(8).optional(),
       /**

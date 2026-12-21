@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
-import { dispensing, findings, judge, orderText, parseOrder, queries, type Judgement } from './dosing.ts';
+import { dispensing, findings, judge, orderText, parseOrder, queries, type Judgement, type Verdict } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -138,6 +138,18 @@ export const rightOnPads =
     Object.values(pads).some(
       (p) => p.order && listedAs(p, drug) !== undefined && judgeWritten(p, { drug, dose })?.verdict === 'right',
     );
+
+/** A dose's verdict under whichever order pad in the case lists the medicine; null if none does, or it can't be read. */
+export const verdictOnPads =
+  (pads: Record<string, Prescription>) =>
+  (drug: string, dose: string): Verdict | null => {
+    for (const p of Object.values(pads)) {
+      if (!p.order || listedAs(p, drug) === undefined) continue;
+      const j = judgeWritten(p, { drug, dose });
+      if (j) return j.verdict;
+    }
+    return null;
+  };
 
 /** Every pad's equivalent forms in a case: product → the medicine listed. */
 export const equivalentsIn = (pads: Record<string, Prescription>): Record<string, string> =>

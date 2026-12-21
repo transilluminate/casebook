@@ -17,6 +17,7 @@ import {
   queriesFor,
   rightOnPads,
   sameDose,
+  verdictOnPads,
   type Written,
 } from './prescription.ts';
 import { chartOutcome, chartProblem, chartRows, chartText, type Charted } from './chart.ts';
@@ -290,7 +291,7 @@ export class Game {
       equivalentsIn(this.file.prescriptions),
       rightOnPads(this.file.prescriptions),
     );
-    const rx = chartOutcome(p.chart, this.file.plan, rows);
+    const rx = chartOutcome(p.chart, this.file.plan, rows, verdictOnPads(this.file.prescriptions));
     const choice = this.choices.find((c) => c.tags.some((t) => t.name === 'rx' && t.arg === rx));
     if (!choice) return false;
     return this.take({ ...choice, text: chartText(signed) }, { charted });
@@ -697,11 +698,13 @@ export function compareWithPlan(
     const p = o && { ...o.item, drug: o.drug, dose: o.dose };
     const yourDrug = p && medicineKey(p.drug) !== medicineKey(m.drug) ? m.drug : null;
     const other = yourDrug !== null && named !== medicineKey(p!.drug) && /\d/.test(m.drug) && /\d/.test(p!.drug);
-    const otherStrength = other && strength(m.drug) !== strength(p!.drug);
-    const otherForm = other && !otherStrength;
     const expert = p?.do ?? [];
     const expertDose = p?.dose ?? null;
     const actions = sameActions(m.actions, expert);
+    // Another strength or form is the difference only when what was done is the same: starting one an expert would
+    // not start at all differs by that, whatever its strength.
+    const otherStrength = other && actions && strength(m.drug) !== strength(p!.drug);
+    const otherForm = other && actions && !otherStrength;
     // The dose the learner left it on: the last one the story gave.
     const yours = m.actions.findLast((a) => a.dose)?.dose;
     const otherDose = actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));

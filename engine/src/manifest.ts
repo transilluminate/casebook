@@ -332,6 +332,12 @@ export interface Prescription {
 /** Something done to a medicine. `restart` follows a stop or hold. */
 export type MedicineAction = 'start' | 'restart' | 'stop' | 'hold' | 'change';
 
+/**
+ * How a learner's medicine differs from an expert's. missing: not on it where an expert would be; over or under: on it
+ * at a dose the rules judge too much or too little; other: anything else.
+ */
+export type Difference = 'missing' | 'over' | 'under' | 'other';
+
 export interface PlanItem {
   drug: string;
   /** In order. Empty: leave it as it is. */
@@ -341,8 +347,11 @@ export interface PlanItem {
   /** Others an expert would count the same, done the same way (any one DOAC at its dose). */
   or?: { drug: string; dose: string | null }[] | undefined;
   why: string | null;
-  /** On a medicines chart, the outcome (`# rx:`) when the learner's row for it differs; else the chart's second-worst. */
-  else?: string | undefined;
+  /**
+   * On a medicines chart, the outcome (`# rx:`) when the learner's row for it differs, by how it differs; one not given
+   * leads to `other`, then to the chart's second-worst outcome.
+   */
+  else?: Partial<Record<Difference, string>> | undefined;
 }
 
 export interface Medicine {

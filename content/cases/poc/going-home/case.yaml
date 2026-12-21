@@ -30,7 +30,9 @@ medicines:
     for: Knee pain
     note: Started by his GP last week
 # What an expert would do with each, for the chart and # compare. else: is where differing leads, on the chart's
-# outcomes (prescriptions/chart.yaml), worst first; left out, a row that differs leads to the second-worst.
+# outcomes (prescriptions/chart.yaml), worst first; left out, a row that differs leads to the second-worst. It can split
+# by how the row differs: else: { missing: harm, over: harm, other: partial }. do: avoid is for one an expert would not
+# start, so that starting it leads to its else:.
 plan:
   - drug: Ibuprofen 400mg tablets
     do: stop

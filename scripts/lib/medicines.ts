@@ -368,14 +368,51 @@ export function resolveChartPad(
       problems: [],
     };
   }
-  // As an order pad: the outcomes here only satisfy its shape (one with a when:, the last without).
+  // Each medicine under the first of the indications it has a regimen for; each group resolved as an order pad (the
+  // outcomes here only satisfy its shape: one with a when:, the last without), then put together.
+  const indications = asList(c.indication);
+  const groups = new Map<string, string[]>();
+  for (const id of c.medicines ?? [c.medicine!]) {
+    const med = medicines.get(id)?.medicine;
+    const indication = indications.find((i) => med && regimenOf(med, i)) ?? indications[0]!;
+    groups.set(indication, [...(groups.get(indication) ?? []), id]);
+  }
   const last = c.outcomes.length - 1;
-  const asPad: OrderPadYaml = {
-    title: raw.title,
-    order: { ...(c.medicine ? { medicine: c.medicine } : { medicines: c.medicines! }), indication: c.indication! },
-    outcomes: c.outcomes.map((rx, i) => (i < last ? { rx, when: 'right' as const } : { rx })),
+  const pads = [...groups].map(([indication, ids]) =>
+    resolveOrderPad(
+      {
+        title: raw.title,
+        order: { medicines: ids, indication },
+        outcomes: c.outcomes.map((rx, i) => (i < last ? { rx, when: 'right' as const } : { rx })),
+      },
+      medicines,
+      patient,
+    ),
+  );
+  const problems = pads.flatMap((p) => p.problems);
+  const done = pads.flatMap((p) => p.prescription ?? []);
+  if (done.length < pads.length) return { prescription: null, problems };
+  const [first, ...rest] = done;
+  const order = first!.order!;
+  for (const p of rest) {
+    Object.assign(order.products, p.order!.products);
+    Object.assign(order.regimens, p.order!.regimens);
+    Object.assign(order.schedules, p.order!.schedules);
+    order.readyMade.push(...p.order!.readyMade);
+  }
+  const drug = done.flatMap((p) => p.fields[0]!.options as string[]);
+  const dose = Object.assign({}, ...done.map((p) => p.fields[1]!.options));
+  return {
+    prescription: {
+      ...first!,
+      fields: [
+        { key: 'drug', options: drug },
+        { key: 'dose', label: 'Dose and directions', options: dose },
+      ],
+      orders: done.flatMap((p) => p.orders ?? []),
+      outcomes,
+      chart,
+    },
+    problems,
   };
-  const resolved = resolveOrderPad(asPad, medicines, patient);
-  if (!resolved.prescription) return resolved;
-  return { prescription: { ...resolved.prescription, outcomes, chart }, problems: resolved.problems };
 }
