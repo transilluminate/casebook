@@ -16,7 +16,17 @@ import { TIERS, type Outcome, type Tier } from '../tags.ts';
 import { BranchMap, mapWidth } from './BranchMap.tsx';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
-import { Game, MEDICINE_MODES, REWIND_MODES, defaultMedicines, deriveRail, type MedicineMode, type RewindMode } from './game.ts';
+import {
+  Game,
+  MEDICINE_MODES,
+  REWIND_MODES,
+  defaultMedicines,
+  deriveRail,
+  type GameOptions,
+  type MedicineMode,
+  type RewindMode,
+} from './game.ts';
+import { applyMove, newSession, reportsIn } from './moves.ts';
 import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
 import { practiceStart, stretchStart } from './stretch.ts';
@@ -247,6 +257,29 @@ function Bar({ title, children }: { title?: string; children?: ComponentChildren
   );
 }
 
+/**
+ * A new game. In the drafts preview only, ?move=3&move=rx:a/b/c… replays moves as pnpm play takes them (moves.ts),
+ * in the author's order as pnpm play shows it, so a route found in text opens here at the same place, every report on
+ * the way read and the GP record looked at. A move that can't be made stops there, and says why in the console.
+ */
+function startGame(file: CaseFile, options: GameOptions) {
+  const moves = import.meta.env.DEV ? new URLSearchParams(location.search).getAll('move') : [];
+  const game = new Game(file, moves.length ? { ...options, shuffle: false } : options);
+  const s = newSession();
+  for (const move of moves) {
+    const done = applyMove(game, s, move);
+    if (done !== true) {
+      console.error(`Could not do "${move}": ${done}. Stopped there.`);
+      break;
+    }
+  }
+  return {
+    game,
+    guesses: Object.fromEntries([...s.guesses].map(([id, g]) => [id, g === 'look' ? '' : g])),
+    seen: new Set<string>(moves.length ? [MEDICINES_SEEN, ...game.passages.flatMap(reportsIn)] : []),
+  };
+}
+
 function Problem({ message, manifest }: { message: string; manifest: PathwayManifest | null }) {
   return (
     <>
@@ -298,15 +331,17 @@ function CasePlayer({
   const [notesSeen, setNotesSeen] = useState(0);
   // References start folded: useful, but long, and in places they give the answer away.
   const [folded, setFolded] = useState<Record<string, string>>({ refs: '' });
+  // The drafts preview may start part-way through, from ?move=… (startGame).
+  const [start] = useState(() => startGame(file, { tier, version: version?.id, rewind }));
   /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
-  const [guesses, setGuesses] = useState<Record<string, string>>({});
+  const [guesses, setGuesses] = useState<Record<string, string>>(start.guesses);
   /** Reports, and the GP record, the learner has opened: only these reach the case notes. Playing again clears them. */
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+  const [seen, setSeen] = useState<ReadonlySet<string>>(start.seen);
   const see = (what: string) => setSeen((s) => (s.has(what) ? s : new Set([...s, what])));
 
   // The game is mutable, so it lives in a ref and is read live. That keeps fast key presses in step.
   const game = useRef<Game | null>(null);
-  game.current ??= new Game(file, { tier, version: version?.id, rewind });
+  game.current ??= start.game;
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const g = game.current;
   /** The basics before the cases: no map, no endings, and a way to skip it. */
