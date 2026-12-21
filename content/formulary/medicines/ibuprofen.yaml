@@ -11,11 +11,15 @@ products:
 regimens:
   - id: pain
     indication: Mild to moderate pain in an adult
-    sources:
+    checked_against:
       - title: BNF, Ibuprofen
         url: https://bnf.nice.org.uk/drugs/ibuprofen/
-        where: indications and dose, mild to moderate pain, by mouth using immediate-release medicines, adult (up to 600 mg four times a day)
-        checked: 2026-12-20
+        where: Indications and dose, immediate-release
+        checked: 2026-12-21
+      - title: Brufen Tablets 400 mg, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/6713/smpc
+        where: section 4.2
+        checked: 2026-12-21
     rules:
       - dose: { min: 200, max: 600, unit: mg }
         daily_max: { amount: 2.4, unit: g }

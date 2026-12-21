@@ -12,11 +12,15 @@ products:                  # named as in dm+d
 regimens:
   - id: asthma-attack
     indication: Acute asthma attack in an adult
-    sources:
+    checked_against:
       - title: BNF, Prednisolone
         url: https://bnf.nice.org.uk/drugs/prednisolone/
-        where: indications and dose, mild to moderate or severe acute asthma, by mouth, adult
+        where: Indications and dose
         checked: 2026-12-20
+      - title: SIGN 158, British guideline on the management of asthma (2024)
+        url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
+        where: section 9.3.3, PDF page 43
+        checked: 2026-12-21
     rules:                 # the first whose when: fits the patient applies; the last has no when:
       - dose: { min: 40, max: 50, unit: mg }
         times_a_day: { max: 1 }
@@ -24,11 +28,15 @@ regimens:
         routes: [oral]
   - id: copd-exacerbation
     indication: Exacerbation of COPD in an adult
-    sources:
+    checked_against:
       - title: BNF, Prednisolone
         url: https://bnf.nice.org.uk/drugs/prednisolone/
-        where: indications and dose, acute exacerbation of COPD, by mouth, adult
+        where: Indications and dose
         checked: 2026-12-20
+      - title: Right Decisions (NHS Scotland), Treatment of COPD exacerbations
+        url: https://www.rightdecisions.scot.nhs.uk/respiratory-quality-prescribing-strategy-a-guide-for-improvement/chronic-obstructive-pulmonary-disease-copd/treatment-of-exacerbations/
+        where: Treatment of exacerbations
+        checked: 2026-12-21
     rules:
       - dose: { min: 30, max: 30, unit: mg }
         times_a_day: { max: 1 }

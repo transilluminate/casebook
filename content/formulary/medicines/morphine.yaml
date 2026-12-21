@@ -17,15 +17,19 @@ controlled:
 regimens:
   - id: palliative-pain
     indication: Starting oral morphine for pain in palliative care, in an adult who has not had opioids before
-    sources:
+    checked_against:
       - title: BNF, Morphine
         url: https://bnf.nice.org.uk/drugs/morphine/
-        where: indications and dose, pain in palliative care (starting dose for opioid-naive patients), by mouth, adult; and chronic pain, by mouth using immediate-release medicines, adult
+        where: Indications and dose, palliative care; chronic pain
         checked: 2026-12-20
-      - title: NICE CG140, Palliative care for adults, strong opioids for pain relief
+      - title: "NICE CG140, Palliative care for adults: strong opioids"
         url: https://www.nice.org.uk/guidance/cg140/chapter/Recommendations
-        where: rec 1.1.5, starting strong opioids (no renal or hepatic comorbidities)
+        where: rec 1.1.5
         checked: 2026-12-20
+      - title: Scottish Palliative Care Guidelines, Pain management
+        url: https://www.palliativecareguidelines.scot.nhs.uk/scottish-palliative-care-guidelines/symptoms/pain/pain-management/
+        where: Step 3
+        checked: 2026-12-21
     rules:
       # Immediate-release, every 4 hours: to start, 20 to 30 mg a day in all (BNF palliative care; NICE CG140), and no
       # more than 10 mg a dose (BNF chronic pain, 5 to 10 mg every 4 hours). Then adjusted to response.

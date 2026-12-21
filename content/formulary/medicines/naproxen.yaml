@@ -10,12 +10,16 @@ products:
   - Naproxen 500mg tablets
 regimens:
   - id: pain
-    indication: Pain and inflammation in rheumatic disease, such as osteoarthritis, in an adult
-    sources:
+    indication: Painful, inflamed joints in an adult, as in osteoarthritis or rheumatoid arthritis
+    checked_against:
       - title: BNF, Naproxen
         url: https://bnf.nice.org.uk/drugs/naproxen/
-        where: indications and dose, pain and inflammation in rheumatic disease, by mouth, adult (0.5 to 1 g a day in 1 or 2 doses)
-        checked: 2026-12-20
+        where: Indications and dose
+        checked: 2026-12-21
+      - title: Naproxen 500mg Tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/2639/smpc
+        where: section 4.2
+        checked: 2026-12-21
     rules:
       - dose: { min: 250, max: 1000, unit: mg }
         daily_max: { amount: 1, unit: g }

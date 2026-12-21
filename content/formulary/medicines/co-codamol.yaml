@@ -13,27 +13,37 @@ products:
 regimens:
   - id: pain
     indication: Moderate pain in an adult (moderate to severe for 30/500)
-    sources:
+    checked_against:
       - title: BNF, Co-codamol
         url: https://bnf.nice.org.uk/drugs/co-codamol/
-        where: indications and dose, moderate pain (8/500, 15/500) and moderate to severe pain (30/500), by mouth using tablets, adult
+        where: Indications and dose, tablets
         checked: 2026-12-20
+      - title: Co-codamol 30/500 Tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/4457/smpc
+        where: section 4.2
+        checked: 2026-12-21
     rules:
-      # 1 or 2 tablets every 4 to 6 hours as required, held to 8 tablets a day: the same for each strength.
+      # 1 or 2 tablets every 4 to 6 hours as required, held to 8 tablets a day: the same for each strength (the BNF;
+      # the 30/500 SmPC says 2 tablets for an adult).
       - dose: { min: 1, max: 2, unit: tablet }
         daily_max: { amount: 8, unit: tablet }
         times_a_day: { max: 6 }
         routes: [oral]
   - id: acute-pain
     indication: Acute pain, such as a muscle strain, in an adult
-    sources:
+    checked_against:
       - title: BNF, Co-codamol
         url: https://bnf.nice.org.uk/drugs/co-codamol/
-        where: indications and dose, moderate pain (8/500, 15/500) and moderate to severe pain (30/500), by mouth using tablets, adult
+        where: Indications and dose, tablets
         checked: 2026-12-20
+      - title: Co-codamol 30/500 Tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/4457/smpc
+        where: section 4.2
+        checked: 2026-12-21
     rules:
       # As for pain, but held to 7 days: a week, then review (the clinical lead, 2026-12-20). The BNF sets no
-      # duration for adults; this is the case's teaching point, so longer is too long, not a pharmacist's call.
+      # duration for adults; this is the case's teaching point, so longer is too long, not a pharmacist's call. The
+      # 30/500 SmPC says no more than 3 days without seeing a doctor.
       - dose: { min: 1, max: 2, unit: tablet }
         daily_max: { amount: 8, unit: tablet }
         times_a_day: { max: 6 }
