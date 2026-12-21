@@ -1,0 +1,13 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Shown with `# prescribe: bisoprolol`, only if he chose to slow the rate with it. Judged against the learner
+# formulary's af-rate regimen for his age. No doses here.
+title: Slowing his heart rate
+order:
+  medicine: bisoprolol
+  indication: af-rate
+outcomes:
+  - rx: bis-right
+    when: { verdict: right }
+  - rx: bis-high          # 5 mg or more: a full adult start, for a man of 89 and 52 kg
+    when: { verdict: over }
+  - rx: bis-other

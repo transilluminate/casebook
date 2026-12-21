@@ -1,7 +1,8 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # Advanced stretch, last in the pathway, and flagged as hard on purpose: new atrial fibrillation found at a blood
-# pressure check. Read the ECG, decide on rate control, score the risks, talk it through, choose the anticoagulant,
-# and write it: at 89 and 52 kg, apixaban is 2.5 mg twice a day. Written by Claude for the clinical lead, from the
+# pressure check. Read the ECG, slow the rate (bisoprolol, started low), score the risks, talk it through, choose
+# the anticoagulant, and write it: any DOAC at his dose (apixaban 2.5 mg twice a day for age and weight; rivaroxaban
+# and edoxaban reduced for a creatinine clearance of 36, though his eGFR is 64). Written by Claude for the clinical lead, from the
 # clinical lead's idea (2026-12-21).
 id: a-new-irregular-pulse
 title: A new irregular pulse
@@ -12,7 +13,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [T3, T7]
 competencies: [RPS-1.6, RPS-2.2, RPS-2.3, RPS-3.3]
-refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, bnf-apixaban, bnf-warfarin, smpc-apixaban]
+refs: [nice-ng196, cks-atrial-fibrillation, bnf-bisoprolol, mdcalc-cha2ds2-vasc, mdcalc-orbit, mdcalc-crcl, mhra-dsu-2019-renal, bnf-apixaban, smpc-apixaban, bnf-rivaroxaban, smpc-rivaroxaban, bnf-edoxaban, smpc-edoxaban, bnf-warfarin, ouh-anticoagulant-protocols]
 est_minutes: 15
 speakers:
   patient: Mr Ashby
@@ -25,6 +26,7 @@ patient:
   allergies: []
   weight_kg: 52
   creatinine: 90
+  crcl: 36
 medicines:
   - drug: Amlodipine
     dose: 5 mg once a day
@@ -33,16 +35,29 @@ medicines:
     dose: 20 mg at night
     for: Cholesterol
 plan:
+  - drug: Bisoprolol 1.25mg tablets
+    do: start
+    dose: 1.25 mg oral once a day
+    why: His rate is about 105 at rest. NICE offers a beta-blocker first to slow it. Start low at 89 and 52 kg (2.5 mg is fine too), and review within a week.
   - drug: Apixaban 2.5mg tablets
     do: start
     dose: 2.5 mg oral twice a day
-    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. The dose halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over. He's 89 and 52 kg.
+    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. Rivaroxaban 15 mg or edoxaban 30 mg once a day would do as well.
   - drug: Amlodipine
     do: keep
     why: His blood pressure is fine on it.
   - drug: Atorvastatin
     do: keep
     why: Nothing to change.
+calculators:
+  crcl:
+    formula: cockcroft-gault
+    weight: 52
+    height: 170
+    creatinine: 90
+    egfr: 64
+    use: actual
+    why: He's slight, not overweight, so use his actual weight.
 picks:
   chadsvasc:
     title: CHA₂DS₂-VASc
