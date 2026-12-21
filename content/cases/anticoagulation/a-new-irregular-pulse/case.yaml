@@ -38,11 +38,17 @@ plan:
   - drug: Bisoprolol 1.25mg tablets
     do: start
     dose: 1.25 mg oral once a day
-    why: His rate is about 105 at rest. NICE offers a beta-blocker first to slow it. Start low at 89 and 52 kg (2.5 mg is fine too), and review within a week.
+    or:
+      - { drug: Bisoprolol 2.5mg tablets, dose: 2.5 mg oral once a day }
+    why: His rate is about 105 at rest. NICE offers a beta-blocker first to slow it. Start low at 89 and 52 kg, and review within a week.
   - drug: Apixaban 2.5mg tablets
     do: start
     dose: 2.5 mg oral twice a day
-    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. Rivaroxaban 15 mg or edoxaban 30 mg once a day, or dabigatran 110 mg twice a day, would do as well.
+    or:
+      - { drug: Rivaroxaban 15mg tablets, dose: 15 mg oral once a day }
+      - { drug: Edoxaban 30mg tablets, dose: 30 mg oral once a day }
+      - { drug: Dabigatran etexilate 110mg capsules, dose: 110 mg oral twice a day }
+    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. The others, at his dose, are as good.
   - drug: Amlodipine
     do: keep
     why: His blood pressure is fine on it.
