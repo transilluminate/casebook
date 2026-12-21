@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "tsx scripts/dev.ts",
+    "ecg": "tsx scripts/dev.ts --ecg",
     "build": "vite build",
     "preview": "vite preview",
     "check": "tsx scripts/check.ts",
