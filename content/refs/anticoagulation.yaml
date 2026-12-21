@@ -113,3 +113,7 @@ bnf-doxycycline:
   title: "BNF: Doxycycline"
   url: https://bnf.nice.org.uk/drugs/doxycycline/
   last_checked: 2026-12-19
+bnf-dried-prothrombin-complex:
+  title: "BNF: Dried prothrombin complex"
+  url: https://bnf.nice.org.uk/drugs/dried-prothrombin-complex/
+  last_checked: 2026-12-21
