@@ -1,0 +1,35 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:777455008
+name: Rivaroxaban
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Rivaroxaban 20mg tablets
+  - Rivaroxaban 15mg tablets
+regimens:
+  - id: af
+    indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
+    sources:
+      - title: BNF, Rivaroxaban
+        url: https://bnf.nice.org.uk/drugs/rivaroxaban/
+        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult
+        checked: 2026-12-21
+      - title: Xarelto 20 mg film-coated tablets, Summary of Product Characteristics (emc)
+        url: https://www.medicines.org.uk/emc/product/2793/smpc
+        where: section 4.2, renal impairment (creatinine clearance 15 to 49 mL/min, 15 mg once daily in AF)
+        checked: 2026-12-21
+    rules:
+      # 20 mg once a day with food; 15 mg once a day if creatinine clearance (Cockcroft–Gault, not eGFR) is 15 to 49
+      # mL/min. Under 15, not recommended: not modelled here, as no case has a patient there.
+      - when: { crcl: { at_least: 15, under: 50 } }
+        dose: { min: 15, max: 15, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+      - dose: { min: 20, max: 20, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+ready_made:
+  - { for: af, order: 20 mg oral once a day }
+  - { for: af, order: 15 mg oral once a day }
