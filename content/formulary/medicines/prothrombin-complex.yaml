@@ -9,12 +9,12 @@ name: Prothrombin complex
 status: review
 reviewer: null
 reviewed_on: null
+# One product per brand, with no vial size: the prescriber writes the dose in units, and the nurses choose the vials
+# to make it up (the clinical lead, 2026-12-21). The BNF lists Beriplex P/N 250, 500 and 1000, and Octaplex 500 and
+# 1000 unit vials.
 products:
-  - Beriplex P/N 250 powder and solvent for solution for injection vials
-  - Beriplex P/N 500 powder and solvent for solution for injection vials
-  - Beriplex P/N 1000 powder and solvent for solution for injection vials
-  - Octaplex 500unit powder and solvent for solution for infusion vials
-  - Octaplex 1000unit powder and solvent for solution for infusion vials
+  - Beriplex P/N powder and solvent for solution for injection
+  - Octaplex powder and solvent for solution for infusion
 regimens:
   - id: warfarin-major-bleed
     indication: Major bleeding in an adult on warfarin, after phytomenadione, started under specialist supervision
