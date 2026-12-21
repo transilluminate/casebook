@@ -1090,6 +1090,22 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         });
       }
     }
+    // One patient, one creatinine: the dose rules and the calculator read the same blood test.
+    for (const [name, calc] of Object.entries(meta?.calculators ?? {})) {
+      const theirs = meta?.patient?.creatinine;
+      if (theirs !== undefined && theirs !== calc.creatinine) {
+        const line = read(yamlFile)
+          .split('\n')
+          .findIndex((l) => /^\s+creatinine:/.test(l));
+        problems.error({
+          code: 'creatinine-disagrees',
+          file: yamlFile,
+          line: line === -1 ? undefined : line + 1,
+          message: `the patient's creatinine (${theirs} µmol/L) and calculator "${name}"'s (${calc.creatinine}) disagree`,
+          fix: 'make them the same blood test: one number in both',
+        });
+      }
+    }
     for (const name of Object.keys(meta?.quizzes ?? {})) {
       if (!usedQuizzes.has(name)) {
         const line = read(yamlFile)

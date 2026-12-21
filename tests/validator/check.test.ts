@@ -319,6 +319,57 @@ describe('pnpm check', () => {
     expect(new Set(coCodamol.map((r) => r.medicine))).toEqual(new Set([coCodamol[0]!.medicine]));
   });
 
+  it('a once-only dose rule has no frequency or duration: its dose is the most', () => {
+    const M = 'content/formulary/medicines/prednisolone.yaml';
+    const s = sandbox({ formulary: true });
+    s.edit(
+      M,
+      '      - dose: { min: 40, max: 50, unit: mg }\n',
+      '      - dose: { min: 40, max: 50, unit: mg }\n        once: true\n',
+    );
+    expect(
+      checkContent(s.root, { today: '2027-01-01' })
+        .problems.list.filter((p) => p.file === M)
+        .map((p) => p.message)
+        .join(),
+    ).toContain('a dose given once only has no times_a_day:, days: or daily_max:');
+  });
+
+  it('order pads: a medicine on the pad on purpose with no dose for its indication, judged other-indication', () => {
+    const PAD = 'content/cases/poc/analgesia-order/prescriptions/pain.yaml';
+    const s = sandbox({ formulary: true });
+    const errorsIn = () =>
+      checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((e) => e.level === 'error' && e.file === PAD);
+    s.edit(
+      PAD,
+      'medicines: [paracetamol, ibuprofen, naproxen, co-codamol]',
+      'medicines: [paracetamol, ibuprofen, naproxen, co-codamol, prednisolone]',
+    );
+    // Without saying so, a typo: no regimen "pain".
+    expect(errorsIn()[0]).toMatchObject({ message: 'Prednisolone has no regimen "pain"' });
+    expect(errorsIn()[0]!.fix).toContain('list it under not_indicated:');
+    s.edit(PAD, '  indication: pain ', '  not_indicated: [prednisolone]\n  indication: pain ');
+    expect(errorsIn()).toEqual([]);
+    const { content } = checkContent(s.root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'analgesia-order')!,
+    );
+    // Its ready-mades are offered as written for their own indications, and each is for something else here.
+    expect(file.prescriptions.pain!.orders!.filter((o) => o.text.includes('oral once a day')).map((o) => o.verdict)).toContain(
+      'other-indication',
+    );
+    expect(play(file, ['1', 'rx:Prednisolone 5mg tablets/40 mg oral once a day for 5 days'], { medicines: 'list' })).toContain(
+      '[On the order as written: not a medicine for',
+    );
+    // A medicine that has the regimen isn't "not indicated"; and one listed there must be on the pad.
+    s.edit(PAD, 'not_indicated: [prednisolone]', 'not_indicated: [prednisolone, paracetamol, morphine]');
+    expect(errorsIn().map((e) => e.message)).toEqual([
+      '"morphine" is in not_indicated: but not on the pad',
+      'Paracetamol has a regimen "pain", so it is not "not indicated"',
+    ]);
+  });
+
   it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
     const M = 'content/formulary/medicines/paracetamol.yaml';
     const s = sandbox({ formulary: true });
@@ -846,6 +897,22 @@ describe('pnpm check', () => {
     s.edit(pad, '  - rx: foam\n    when: { drug: Washing-up liquid }\n', '');
     expect(warning()).toMatchObject({ line: 4, message: expect.stringContaining('no outcome names Washing-up liquid') });
     expect(warning()!.fix).toContain('a shared path is fine if you meant it');
+  });
+
+  it('needs the patient’s creatinine and a calculator’s to be the same blood test', () => {
+    const s = sandbox();
+    const yaml = 'content/_examples/case/case.yaml';
+    s.write(
+      yaml,
+      s.read(yaml).replace('  sex: F\n', '  sex: F\n  creatinine: 140\n') +
+        'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    creatinine: 96\n',
+    );
+    expect(s.check().errors.find((e) => e.code === 'creatinine-disagrees')).toMatchObject({
+      file: yaml,
+      message: 'the patient\'s creatinine (140 µmol/L) and calculator "crcl"\'s (96) disagree',
+    });
+    s.edit(yaml, '  creatinine: 140\n', '  creatinine: 96\n');
+    expect(s.check().errors.filter((e) => e.code === 'creatinine-disagrees')).toEqual([]);
   });
 
   it('ties # widget: to calculators: in case.yaml, which needs the patient’s age and sex, and the story to read it', () => {

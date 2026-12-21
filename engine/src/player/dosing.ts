@@ -9,8 +9,12 @@
  * Pure, so it is tested directly (tests/engine/dosing.test.ts).
  */
 
-/** Masses, and dose units measured or counted out (a combination such as co-codamol is prescribed in tablets). */
-export const UNITS = ['mg', 'g', 'microgram', 'ml', 'tablet', 'capsule'] as const;
+/**
+ * Masses, and dose units measured or counted out (a combination such as co-codamol is prescribed in tablets). `unit`
+ * is for medicines dosed by their activity (a clotting-factor concentrate, heparin, insulin): never converted, only
+ * compared with a rule in units.
+ */
+export const UNITS = ['mg', 'g', 'microgram', 'ml', 'tablet', 'capsule', 'unit'] as const;
 export type Unit = (typeof UNITS)[number];
 const IN_MG: Partial<Record<Unit, number>> = { mg: 1, g: 1000, microgram: 0.001 };
 const isMass = (u: Unit) => IN_MG[u] !== undefined;
@@ -49,6 +53,8 @@ export interface PatientFactors {
   weight_kg?: number | undefined;
   /** Creatinine clearance, mL/min. */
   crcl?: number | undefined;
+  /** Serum creatinine, µmol/L: for a rule written on it, as apixaban's dose in AF is. */
+  creatinine?: number | undefined;
   hepatic?: Hepatic | undefined;
 }
 
@@ -62,6 +68,7 @@ export interface Condition {
   age?: Band | undefined;
   weight_kg?: Band | undefined;
   crcl?: Band | undefined;
+  creatinine?: Band | undefined;
   hepatic?: Hepatic[] | undefined;
 }
 
@@ -83,6 +90,8 @@ export interface DoseRule {
   daily_max?: Quantity | undefined;
   times_a_day?: { min?: number | undefined; max: number } | undefined;
   days?: { min?: number | undefined; max?: number | undefined } | undefined;
+  /** Given once only (the BNF's "for 1 dose"), as a reversal agent or a loading dose is: a regular order is too long. */
+  once?: true | undefined;
   routes: Route[];
 }
 
@@ -127,7 +136,10 @@ export interface Order {
   /** A dose, or a range for one ("1 to 2 tablets", up_to 2): its top is held to the maximums, its bottom to the minimum. */
   dose: { amount: number; up_to?: number | undefined; unit: Unit };
   route: Route;
+  /** 1 for an order given once only. */
   times_a_day: number;
+  /** Once only, as a drug chart's once-only section has it (the BNF's "for 1 dose"): no how often, when required or how long. */
+  once?: boolean | undefined;
   /** "When required": the most it may be given. */
   prn: boolean;
   days?: number | undefined;
@@ -162,9 +174,14 @@ export function fits(when: Condition | undefined, p: PatientFactors): boolean {
   if (when.age && (p.age === undefined || !inBand(p.age, when.age))) return false;
   if (when.weight_kg && (p.weight_kg === undefined || !inBand(p.weight_kg, when.weight_kg))) return false;
   if (when.crcl && (p.crcl === undefined || !inBand(p.crcl, when.crcl))) return false;
+  if (when.creatinine && (p.creatinine === undefined || !inBand(p.creatinine, when.creatinine))) return false;
   if (when.hepatic && !when.hepatic.includes(p.hepatic ?? 'none')) return false;
   return true;
 }
+
+/** The patient's numbers a rule can draw a line on. */
+export const NUMBERED = ['age', 'weight_kg', 'crcl', 'creatinine'] as const;
+export type NumberedFactor = (typeof NUMBERED)[number];
 
 /** How far from a line a patient's number must be, rounded so 10% of 50 is 5, not 5.000000000000001. */
 export const clearOf = (line: number) => Math.round(line * CLEAR_MARGIN * 1000) / 1000;
@@ -176,13 +193,10 @@ export const CLEAR_MARGIN = 0.1;
  * The patient's numbers that sit within CLEAR_MARGIN of a line a regimen's rules draw (e.g. 48 kg by a 50 kg line),
  * so that a learner would have to guess which side they fall.
  */
-export function closeCalls(
-  r: Regimen,
-  p: PatientFactors,
-): { factor: 'age' | 'weight_kg' | 'crcl'; value: number; line: number }[] {
-  const out: { factor: 'age' | 'weight_kg' | 'crcl'; value: number; line: number }[] = [];
+export function closeCalls(r: Regimen, p: PatientFactors): { factor: NumberedFactor; value: number; line: number }[] {
+  const out: { factor: NumberedFactor; value: number; line: number }[] = [];
   for (const rule of r.rules) {
-    for (const factor of ['age', 'weight_kg', 'crcl'] as const) {
+    for (const factor of NUMBERED) {
       const band = rule.when?.[factor];
       const value = p[factor];
       if (!band || value === undefined) continue;
@@ -244,15 +258,19 @@ const unitText = (amount: number, unit: Unit) =>
 /** An order in words, the way it is written on a chart: "40 mg oral once a day for 5 days". */
 export function orderText(o: Order): string {
   const every = 24 / o.times_a_day;
-  const how = o.times_a_day > 4 && Number.isInteger(every) ? `every ${every} hours` : timesText(o.times_a_day);
+  const how = o.once
+    ? 'once only'
+    : o.times_a_day > 4 && Number.isInteger(every)
+      ? `every ${every} hours`
+      : timesText(o.times_a_day);
   return [
     o.dose.up_to === undefined
       ? `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`
       : `${o.dose.amount} to ${o.dose.up_to} ${unitText(o.dose.up_to, o.dose.unit)}`,
     o.route,
     how,
-    o.prn ? 'when required' : '',
-    o.days ? `for ${o.days} ${o.days === 1 ? 'day' : 'days'}` : '',
+    o.prn && !o.once ? 'when required' : '',
+    o.days && !o.once ? `for ${o.days} ${o.days === 1 ? 'day' : 'days'}` : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -298,14 +316,14 @@ export function fromWords(words: string): number | undefined {
 }
 
 const ORDER =
-  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours)(?<prn> when required)?(?: for (?<days>\d+) days?)?(?:,? supply(?: (?<qty>\d+))?(?: \((?<qwords>[a-zA-Z][a-zA-Z -]*)\))? (?<qunit>tablets?|capsules?|ml))?$/;
+  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?|units?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours|(?<once>once only|stat|for 1 dose))(?<prn> when required)?(?: for (?<days>\d+) days?)?(?:,? supply(?: (?<qty>\d+))?(?: \((?<qwords>[a-zA-Z][a-zA-Z -]*)\))? (?<qunit>tablets?|capsules?|ml))?$/;
 const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
 
 /** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
 export function parseOrder(text: string): Order | string {
   const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
   if (!m?.groups) {
-    return 'write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules> <route> <once|twice|three times|four times a day, or every N hours> [when required] [for N days]';
+    return 'write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <once|twice|three times|four times a day, every N hours, or once only> [when required] [for N days]';
   }
   const g = m.groups;
   const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
@@ -314,10 +332,13 @@ export function parseOrder(text: string): Order | string {
   if (hours !== undefined && (hours <= 0 || 24 % hours !== 0)) return `every ${hours} hours doesn't divide a day evenly`;
   const upTo = g.upTo === undefined ? undefined : Number(g.upTo);
   if (upTo !== undefined && upTo <= Number(g.amount)) return `a range goes up: ${g.amount} to ${g.upTo} doesn't`;
+  const once = Boolean(g.once);
+  if (once && (g.prn || g.days)) return 'a dose given once only has no "when required" or "for N days"';
   return {
     dose: { amount: Number(g.amount), up_to: upTo, unit: g.unit!.replace(/s$/, '') as Unit },
     route,
-    times_a_day: hours ? 24 / hours : TIMES[g.times!]!,
+    times_a_day: once ? 1 : hours ? 24 / hours : TIMES[g.times!]!,
+    ...(once ? { once } : {}),
     prn: Boolean(g.prn),
     days: g.days ? Number(g.days) : undefined,
     supply: supplyOf(g.qty, g.qwords, g.qunit),
@@ -345,6 +366,7 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
       .join(' and ');
   if (when.weight_kg) parts.push(`${p.weight_kg} kg, ${band(when.weight_kg, ' kg')}`);
   if (when.crcl) parts.push(`creatinine clearance ${p.crcl} mL/min, ${band(when.crcl, '')}`);
+  if (when.creatinine) parts.push(`creatinine ${p.creatinine} µmol/L, ${band(when.creatinine, '')}`);
   if (when.age) parts.push(`aged ${p.age}, ${band(when.age, '')}`);
   if (when.hepatic) parts.push(`${p.hepatic ?? 'no'} liver impairment`);
   return parts.join(', ');
@@ -359,6 +381,9 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
  * the wrong kind of unit, or with no rule for the patient, gets that one finding alone: its numbers can't be compared.
  */
 export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, product?: string): Judgement[] {
+  // A medicine on the pad on purpose, with no dose for what the case is about (aspirin, for stroke prevention in AF).
+  if (!regimen.rules.length)
+    return [{ verdict: 'other-indication', why: `not a medicine for ${regimen.indication.toLowerCase()}` }];
   const rule = ruleFor(regimen, p, product);
   if (!rule) return [{ verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` }];
   const strength = strengthOf(product);
@@ -376,7 +401,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   const dose = doseM.value;
   const out: Judgement[] = [];
   const max = maxM.value;
-  const perKg = (n: number) => (rule.dose.per_kg ? ` (${n} ${rule.dose.unit}/kg)` : '');
+  const perKg = (n: number) => (rule.dose.per_kg ? ` (${n} ${unitText(2, rule.dose.unit)}/kg)` : '');
   if (dose > max) {
     out.push({
       verdict: 'over',
@@ -391,7 +416,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
     const daily = { value: dose * times, count: doseM.count };
     const most = at(rule.daily_max.amount, rule.daily_max.unit, rule.daily_max.per_kg);
     if (most.count === daily.count && daily.value > most.value) {
-      const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${rule.daily_max.unit}/kg)` : '';
+      const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${unitText(2, rule.daily_max.unit)}/kg)` : '';
       out.push({ verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` });
     }
   }
@@ -408,6 +433,17 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
       why: `${show(lowM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
     });
   }
+  if (rule.once && !order.once) {
+    out.push({
+      verdict: 'too-long',
+      why: `this is given once only, not ${timesText(times)}${order.prn ? ' when required' : ''}`,
+    });
+  }
+  if (order.once && !rule.once) {
+    out.push({ verdict: 'too-short', why: 'once only, but this is given regularly' });
+    return out;
+  }
+  if (order.once) return out;
   if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
     out.push({ verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` });
   }

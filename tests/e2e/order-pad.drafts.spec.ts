@@ -132,3 +132,25 @@ test('a Schedule 2 controlled drug with no total can’t be dispensed: change it
   await expect(page.getByText('She goes home that afternoon')).toBeVisible();
   await expect(page.getByText('supply 14 (fourteen) tablets').first()).toBeVisible();
 });
+
+test('once only: when required and how long greyed out in place, and a regular medicine given once is too short', async ({
+  page,
+}) => {
+  await open(page, 'analgesia-order');
+  await choose(page, 'para', /Paracetamol 500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('500 mg oral four times a day when required');
+  const days = page.getByLabel('How long');
+  await days.fill('5');
+  const before = (await days.boundingBox())!.y;
+  await page.getByLabel('How often').selectOption('once');
+  // Nothing to repeat: both cleared and greyed, nothing moving.
+  await expect(page.getByLabel('When required')).toBeDisabled();
+  await expect(page.getByLabel('When required')).toHaveValue('');
+  await expect(days).toBeDisabled();
+  await expect(days).toHaveValue('');
+  expect((await days.boundingBox())!.y).toBe(before);
+  await expectNoAxeViolations(page);
+  await sign(page);
+  await expect(page.getByText('Prescribed Paracetamol 500mg tablets 500 mg oral once only')).toBeVisible();
+  await expect(page.locator('.order-note li')).toHaveText(['Once only, but this is given regularly.']);
+});

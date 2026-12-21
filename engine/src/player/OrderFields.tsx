@@ -21,6 +21,7 @@ const UNIT_LABEL: Record<Unit, string> = {
   mg: 'mg',
   g: 'g',
   microgram: 'micrograms',
+  unit: 'units',
   ml: 'ml',
   tablet: 'tablets',
   capsule: 'capsules',
@@ -31,13 +32,15 @@ interface Parts {
   unit: Unit;
   route: Route | '';
   times: number;
+  /** Once only: how often, when required and how long don't apply. */
+  once: boolean;
   prn: boolean;
   days: string;
   /** The total to supply, on a pad a pharmacy dispenses: in figures, and in words. */
   qty: string;
   words: string;
 }
-const EMPTY: Parts = { amount: '', unit: 'mg', route: '', times: 0, prn: false, days: '', qty: '', words: '' };
+const EMPTY: Parts = { amount: '', unit: 'mg', route: '', times: 0, once: false, prn: false, days: '', qty: '', words: '' };
 
 function partsOf(text: string | undefined): Parts {
   const o = text ? parseOrder(text) : null;
@@ -47,6 +50,7 @@ function partsOf(text: string | undefined): Parts {
     unit: o.dose.unit,
     route: o.route,
     times: o.times_a_day,
+    once: o.once ?? false,
     prn: o.prn,
     days: o.days ? String(o.days) : '',
     qty: o.supply?.amount === undefined ? '' : String(o.supply.amount),
@@ -95,9 +99,11 @@ function textOf(p: Parts, per: Unit | undefined): string | undefined {
   const days = daysOf(p.days);
   const qty = qtyOf(p.qty);
   const words = wordsOf(p.words);
-  if (!dose || days === null || qty === null || words === null || !p.route || !p.times) return undefined;
+  if (!dose || (days === null && !p.once) || qty === null || words === null || !p.route || !(p.times || p.once)) return undefined;
   const supply = per && (qty !== undefined || words !== undefined) ? { amount: qty, words, unit: per } : undefined;
-  const order: Order = { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days, supply };
+  const order: Order = p.once
+    ? { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false, supply }
+    : { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days: days ?? undefined, supply };
   return orderText(order);
 }
 
@@ -227,10 +233,15 @@ export function OrderFields({
           </label>
           <Select
             id={`${id}-often`}
-            value={String(parts.times || '')}
-            onChange={(e) => set({ times: Number(e.currentTarget.value) })}
+            value={parts.once ? 'once' : String(parts.times || '')}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              // Once only: nothing to repeat, so no when required or how long (kept in place, greyed, so nothing moves).
+              set(v === 'once' ? { times: 1, once: true, prn: false, days: '' } : { times: Number(v), once: false });
+            }}
           >
             <option value="" />
+            <option value="once">Once only</option>
             {HOW_OFTEN.map(([n, label]) => (
               <option key={n} value={String(n)}>
                 {label}
@@ -242,7 +253,12 @@ export function OrderFields({
           <label class="rx__label" for={`${id}-prn`}>
             When required
           </label>
-          <Select id={`${id}-prn`} value={parts.prn ? 'yes' : ''} onChange={(e) => set({ prn: e.currentTarget.value === 'yes' })}>
+          <Select
+            id={`${id}-prn`}
+            value={parts.prn ? 'yes' : ''}
+            disabled={parts.once}
+            onChange={(e) => set({ prn: e.currentTarget.value === 'yes' })}
+          >
             <option value="">Regularly</option>
             <option value="yes">When required</option>
           </Select>
@@ -258,6 +274,7 @@ export function OrderFields({
               type="text"
               autocomplete="off"
               value={parts.days}
+              disabled={parts.once}
               aria-invalid={badDays}
               aria-describedby={hint}
               onInput={(e) => set({ days: e.currentTarget.value })}

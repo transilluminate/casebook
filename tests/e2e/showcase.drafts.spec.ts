@@ -41,7 +41,8 @@ test('showcase: the end says what to ask Claude for, with a copy button and the 
   const box = await make.boundingBox();
   await make.getByRole('button', { name: 'Copy the request' }).click();
   await expect(make.getByRole('status')).not.toBeEmpty();
-  expect((await make.boundingBox())?.height).toBe(box?.height); // the note has its line already: nothing moves
+  // The note has its line already: nothing moves (to a tenth of a pixel: layout rounds differently from run to run).
+  expect((await make.boundingBox())!.height).toBeCloseTo(box!.height, 1);
   await expectNoAxeViolations(page);
 });
 
