@@ -65,6 +65,20 @@ Real 12-lead ECGs from [PTB-XL](https://physionet.org/content/ptb-xl/) (21,799 o
 
 The picker runs only on your computer: the live site never contacts PhysioNet.
 
+![A rhythm strip in a case, irregularly irregular, with its marks turned on: arrowheads at each R wave, the gaps between them labelled, and a box where no P waves are seen](docs/images/ecg-strip.webp)
+
+_In a case: the rhythm strip, marks on._
+
+![An enlarged 12-lead with first-degree heart block: two caliper measurements, 836 ms between R waves and a 312 ms PR interval, and a loupe magnifying a P wave](docs/images/ecg-measure.webp)
+
+_Enlarged: measure with calipers, as on paper, and look closer with the loupe._
+
+![A patient monitor showing lead II at a heart rate of 170, its HIGH alarm lit](docs/images/monitor.webp)
+
+_The same recordings, live on a monitor that alarms._
+
+ECGs 2758, 9619 and 3476 from PTB-XL (Wagner et al.), PhysioNet, CC BY 4.0; marks added.
+
 ### Embed in Canvas
 
 ```html
