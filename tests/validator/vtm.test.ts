@@ -1,5 +1,5 @@
 /** dm+d's medicines (VTMs): read by pnpm dmd, found by pnpm vtm, started by pnpm new:medicine, checked by pnpm check. */
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dmdTsv, readDmd, vtmTsv } from '../../scripts/lib/dmd.ts';
@@ -40,9 +40,19 @@ describe('pnpm dmd', () => {
   });
 });
 
+const DABIGATRAN = '13568411000001103';
+/** A sandbox whose learner formulary has no dabigatran, whatever the live one has: the medicine these tests start. */
+function withoutDabigatran() {
+  const s = sandbox({ formulary: true });
+  const dir = join(s.root, 'content/formulary/medicines');
+  for (const f of readdirSync(dir))
+    if (readFileSync(join(dir, f), 'utf8').includes(`id: dmd:${DABIGATRAN}`)) rmSync(join(dir, f));
+  return s;
+}
+
 describe('pnpm vtm and pnpm new:medicine', () => {
   it('finds a medicine’s code by its name, its code, or a product’s name, and says if it has a file', () => {
-    const s = sandbox({ formulary: true });
+    const s = withoutDabigatran();
     const [warfarin] = findVtms(s.root, 'warfarin');
     expect(warfarin).toMatchObject({ id: '777947006', name: 'Warfarin', file: 'content/formulary/medicines/warfarin.yaml' });
     expect(findVtms(s.root, 'dmd:777947006')[0]!.name).toBe('Warfarin');
@@ -52,7 +62,7 @@ describe('pnpm vtm and pnpm new:medicine', () => {
   });
 
   it('starts a medicine’s file with its id, name and products, and no numbers', () => {
-    const s = sandbox({ formulary: true });
+    const s = withoutDabigatran();
     const file = newMedicine(s.root, 'dabigatran etexilate');
     expect(file).toBe('content/formulary/medicines/dabigatran-etexilate.yaml');
     const text = s.read(file);

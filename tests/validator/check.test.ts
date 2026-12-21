@@ -243,6 +243,9 @@ describe('pnpm check', () => {
   it('order pads: orders from the learner formulary, judged for the case’s patient', () => {
     const POC = 'content/cases/poc/paracetamol-order';
     const s = sandbox({ formulary: true });
+    // Its weight line pinned here, however the live file words it, so the numbers below hold.
+    const PARACETAMOL = 'content/formulary/medicines/paracetamol.yaml';
+    s.write(PARACETAMOL, s.read(PARACETAMOL).replace(/weight_kg: \{[^}]*\}/, 'weight_kg: { at_most: 50 }'));
     const { content, problems } = checkContent(s.root, { today: '2027-01-01' });
     expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
     const file = caseFile(
@@ -281,8 +284,8 @@ describe('pnpm check', () => {
     const close = checkContent(s.root, { today: '2027-01-01' }).problems.list.find(
       (p) => p.file === `${POC}/prescriptions/pain.yaml`,
     );
-    expect(close?.message).toContain('weight_kg (48 kg) is within 10% of the 51 kg line');
-    expect(close?.fix).toContain('at least 57 or at most 45');
+    expect(close?.message).toContain('weight_kg (48 kg) is within 10% of the 50 kg line');
+    expect(close?.fix).toContain('at least 55 or at most 45');
     s.edit(`${POC}/case.yaml`, '  weight_kg: 48\n', '');
     // A heavier patient: the usual adult order is right, and nothing on the pad is too much.
     s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  weight_kg: 70\n');
@@ -870,7 +873,7 @@ describe('pnpm check', () => {
   it('takes a band’s upper bound as under: or at_most:, not both', () => {
     const s = sandbox({ formulary: true });
     const M = 'content/formulary/medicines/paracetamol.yaml';
-    s.edit(M, 'weight_kg: { under: 51 }', 'weight_kg: { at_most: 50 }');
+    s.write(M, s.read(M).replace(/weight_kg: \{[^}]*\}/, 'weight_kg: { at_most: 50 }'));
     expect(s.check().errors.filter((p) => p.file === M)).toEqual([]);
     s.edit(M, 'weight_kg: { at_most: 50 }', 'weight_kg: { under: 51, at_most: 50 }');
     expect(s.check().errors.find((p) => p.file === M)?.message).toContain('give under: or at_most:, not both');
