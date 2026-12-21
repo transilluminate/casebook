@@ -1,0 +1,2295 @@
+# NHS Dictionary of Medicines and Devices (dm+d), release 12.2.0 (2026-12-21), NHS Business Services Authority, via NHS TRUD.
+# Contains public sector information licensed under the Open Government Licence v3.0.
+# Written by pnpm dmd: the medicines (VTMs) dmd.tsv has products of. Do not edit. Search it with pnpm vtm <words>.
+# Columns: VTM code; name.
+774343008	5-Methoxypsoralen
+772187006	Abacavir
+772188001	Abacavir + Lamivudine
+774395000	Abaloparatide
+774397008	Abatacept
+774399006	Abemaciclib
+774401000	Abiraterone
+1287483001	Abrocitinib
+774402007	Acalabrutinib
+774403002	Acamprosate
+774404008	Acarbose
+774405009	Acebutolol
+774407001	Aceclofenac
+774409003	Acenocoumarol
+774412000	Acetarsol
+774413005	Acetazolamide
+774414004	Acetic acid
+774419009	Acetohydroxamic acid
+774421004	Acetone
+10604811000001100	Acetyl-L-carnitine
+774423001	Acetylcholine
+774424007	Acetylcysteine
+774425008	Aciclovir
+774426009	Acipimox
+774427000	Acitretin
+21021511000001105	Aclidinium bromide
+45543011000001102	Acoramidis
+774431006	Acrivastine
+774434003	Activated charcoal
+774437005	Adapalene
+774438000	Adapalene + Benzoyl peroxide
+774440005	Ademetionine
+774441009	Adenosine
+775784001	Adrenaline
+822958009	Afamelanotide
+774442002	Afatinib
+46373511000001109	Aficamten
+774444001	Agalsidase alfa
+774445000	Agalsidase beta
+774446004	Agomelatine
+22466911000001109	Ajmaline
+38715911000001100	Alanine
+774448003	Albendazole
+789265003	Albumin human
+781171001	Albutrepenonacog alfa
+774454002	Aldesleukin
+781317003	Alectinib
+774460002	Alendronic acid
+774461003	Alendronic acid + Colecalciferol
+774463000	Alfacalcidol
+774464006	Alfentanil
+774465007	Alfuzosin
+774469001	Alglucosidase alfa
+774470000	Alimemazine
+781356009	Alirocumab
+774471001	Aliskiren
+774475005	Alitretinoin
+774481002	Allantoin + Lidocaine
+21202711000001109	Allicin
+774482009	Allopurinol
+774485006	Almond oil
+774487003	Almotriptan
+774490009	Alogliptin
+1208565007	Alogliptin + Metformin
+788088000	Alpelisib
+774496003	Alpha tocopherol
+787971007	Alpha tocopherol + Selenium
+774499005	Alprostadil
+774500001	Alteplase
+774502009	Altretamine
+774503004	Alum
+785758004	Aluminium acetate
+774505006	Aluminium chloride
+1255401009	Aluminium chloride + Isopropyl alcohol
+774506007	Aluminium hydroxide
+774517008	Aluminium hydroxide + Magnesium trisilicate
+774522008	Alverine
+774525005	Amantadine
+774527002	Ambrisentan
+774528007	Ambroxol
+774531008	Amfetamine + Dexamfetamine
+782984006	Amifampridine
+774534000	Amikacin
+782421008	Amikacin liposomal
+774535004	Amiloride
+774539005	Amiloride + Furosemide
+19843911000001105	Aminolevulinic acid hydrochloride
+774548000	Aminophylline
+774551007	Amiodarone
+774552000	Amisulpride
+774553005	Amitriptyline
+20448811000001100	Amitriptyline + Ketamine
+1162898009	Amivantamab
+774557006	Amlodipine
+774563002	Amlodipine + Valsartan
+774564008	Ammonia
+774570002	Ammonium bicarbonate + Ipecacuanha + Sodium bicarbonate
+774571003	Ammonium bicarbonate + Potassium iodide
+18047411000001107	Ammonium bromide + Potassium bromide + Sodium bromide
+774572005	Ammonium chloride
+9715011000001100	Ammonium sulfate
+774579001	Amobarbital
+774580003	Amobarbital + Secobarbital
+774584007	Amorolfine
+774586009	Amoxicillin
+773378000	Amphotericin B
+774590006	Ampicillin
+774593008	Ampicillin + Sulbactam
+774604001	Anagrelide
+774605000	Anakinra
+774606004	Anastrozole
+783692006	Andexanet alfa
+775598006	Androstanolone
+774610001	Anidulafungin
+229771000001101	Anthrax vaccine
+42638611000001105	Anti-D immunoglobulin
+10984011000001106	Anti-human T lymphocyte immunoglobulin (equine)
+774621005	Antimony
+774622003	Antithrombin III
+777387005	Antithymocyte immunoglobulin (rabbit)
+774623008	Apalutamide
+774624002	Apixaban
+774625001	Apomorphine
+774626000	Apraclonidine
+774628004	Apremilast
+774629007	Aprepitant
+774631003	Aprotinin
+774635007	Argatroban
+9900511000001105	Arginine
+31796611000001109	Arginine + Lysine
+13293901000001105	Argipressin
+774636008	Aripiprazole
+774638009	Arsenic
+774642007	Artesunate
+783830003	Articaine + Adrenaline
+298271000202109	Asciminib
+774644008	Ascorbic acid
+9901011000001106	Ascorbic acid + Zinc
+774652006	Asenapine
+774653001	Asfotase alfa
+774654007	Asparaginase
+774656009	Aspirin
+774659002	Aspirin + Caffeine
+1263916000	Ataluren
+774683005	Atazanavir
+774685003	Atenolol
+774689009	Atezolizumab
+40518711000001106	Atidarsagene autotemcel
+517641000202105	Atogepant
+774690000	Atomoxetine
+773455007	Atorvastatin
+1172776008	Atorvastatin + Ezetimibe
+774691001	Atosiban
+774692008	Atovaquone
+774694009	Atracurium
+774696006	Atropine
+30839411000001101	Atropine + Adrenaline + Procaine
+31770111000001105	Attenuated strain of Bacillus Calmette-Guerin
+39944711000001103	Autologous CD34+ cells transduced to express human adenosine deaminase
+34881711000001103	Autologous human corneal epithelial cells
+1264466009	Avacopan
+1172665000	Avalglucosidase alfa
+774705008	Avanafil
+838471001	Avapritinib
+774706009	Avatrombopag
+774707000	Avelumab
+774713009	Axicabtagene ciloleucel
+773390003	Axitinib
+774714003	Azacitidine
+774718000	Azathioprine
+774719008	Azelaic acid
+774720002	Azelastine
+774721003	Azilsartan
+774722005	Azithromycin
+774725007	Aztreonam
+43796711000001109	Aztreonam + Avibactam
+774732003	Baclofen
+40338011000001101	Baloxavir marboxil
+774733008	Balsalazide
+774736000	Bambuterol
+1119346000	Bamlanivimab
+774738004	Baricitinib
+774739007	Barium
+774741008	Basiliximab
+774745004	Beclometasone
+12913411000001108	Beclometasone + Formoterol
+774747007	Bedaquiline
+774748002	Bee venom
+896749002	Belantamab mafodotin
+774751009	Belatacept
+774752002	Belimumab
+42596211000001106	Belladonna
+1163572003	Belumosudil
+533841000221103	Belzutifan
+870610007	Bempedoic acid
+870616001	Bempedoic acid + Ezetimibe
+774763004	Bendamustine
+774764005	Bendroflumethiazide
+774774008	Benperidol
+774776005	Benralizumab
+774781001	Benzalkonium
+1234764000	Benzathine benzylpenicillin
+774786006	Benzatropine
+774787002	Benzbromarone
+774792000	Benznidazole
+774793005	Benzocaine
+774811000	Benzoyl peroxide
+774812007	Benzoyl peroxide + Clindamycin
+774820009	Benzydamine
+774826003	Benzylpenicillin
+774831001	Beractant
+1144619006	Berotralstat
+774835005	Betacarotene
+774837002	Betahistine
+774838007	Betaine
+774839004	Betamethasone
+774841003	Betamethasone + Clioquinol
+774842005	Betamethasone + Clotrimazole
+22393011000001108	Betamethasone + Coal tar + Salicylic acid
+40588811000001101	Betamethasone + Doxycycline + Nystatin
+774843000	Betamethasone + Fusidic acid
+30806111000001105	Betamethasone + Ichthammol
+774844006	Betamethasone + Neomycin
+774847004	Betaxolol
+774848009	Bethanechol
+39483911000001109	Betiatide
+774850001	Bevacizumab
+44742711000001101	Bevacizumab gamma
+774851002	Bexarotene
+774852009	Bezafibrate
+774854005	Bicalutamide
+35641711000001106	Bictegravir + Emtricitabine + Tenofovir alafenamide
+774860005	Bimatoprost
+774861009	Bimatoprost + Timolol
+1340106001	Bimekizumab
+774862002	Binimetinib
+774863007	Biotin
+774869006	Bisacodyl
+774877005	Bismuth subnitrate + Iodoform
+774878000	Bismuth subsalicylate
+774880006	Bisoprolol
+774885001	Bivalirudin
+774371002	Black widow spider venom antiserum
+778531003	Blinatumomab
+777608006	Borage oil
+777580006	Boric acid
+9902111000001102	Boron
+774890003	Bortezomib
+774891004	Bosentan
+774892006	Bosutinib
+774894007	Botulinum A toxin
+774893001	Botulinum antitoxin
+1396693009	Brensocatib
+774904003	Brentuximab vedotin
+895370000	Brexucabtagene autoleucel
+774906001	Brigatinib
+774907005	Brilliant green
+774908000	Brilliant green + Crystal violet
+774909008	Brimonidine
+774910003	Brimonidine + Timolol
+774911004	Brinzolamide
+1339059007	Brinzolamide + Brimonidine
+1339071001	Brinzolamide + Timolol
+774912006	Brivaracetam
+24617711000001104	Brivudine
+774913001	Brodalumab
+822955007	Brolucizumab
+774918005	Bromfenac
+846648000	Bromhexine
+774919002	Bromocriptine
+774920008	Brompheniramine
+774924004	Budesonide
+774925003	Budesonide + Formoterol
+277531000202102	Bulevirtide
+774929009	Bumetanide
+774932007	Bupivacaine
+774933002	Bupivacaine + Adrenaline
+17066911000001103	Bupivacaine + Fentanyl
+230371000001106	Bupivacaine + Glucose
+774936005	Buprenorphine
+774937001	Buprenorphine + Naloxone
+774938006	Bupropion
+774941002	Burosumab
+774942009	Buserelin
+774943004	Buspirone
+774944005	Busulfan
+774951001	Butobarbital
+787738001	C1-esterase inhibitor human
+774960009	Cabazitaxel
+774961008	Cabergoline
+1145348000	Cabotegravir
+774962001	Cabozantinib
+774963006	Cade oil
+22392111000001103	Cade oil + Salicylic acid
+39930711000001105	Cade oil + Salicylic acid + Sulfur
+774974002	Caffeine + Sodium benzoate
+23428011000001108	Caffeine citrate
+33566211000001101	Calamine + Coal tar + Zinc oxide
+33566311000001109	Calamine + Ichthammol + Zinc oxide
+774979007	Calamine + Zinc oxide
+774980005	Calcifediol
+774981009	Calcipotriol
+774840002	Calcipotriol + Betamethasone
+777492008	Calcitonin salmon
+774983007	Calcitriol
+774985000	Calcium acetate
+774989006	Calcium carbonate
+14688211000001108	Calcium carbonate + Ergocalciferol
+774995007	Calcium carbonate + Magnesium carbonate
+774997004	Calcium carbonate + Opium
+1354501002	Calcium carbonate + Sodium alginate + Sodium bicarbonate
+775000001	Calcium chloride
+775002009	Calcium gluconate
+775008008	Calcium lactate + Calcium phosphate + Ergocalciferol
+42778211000001101	Calcium lactate gluconate + Calcium carbonate
+13293601000001103	Calcium pantothenate
+13294201000001102	Calcium polystyrene sulfonate
+20469611000001103	Camphor + Sulfurated potash + Zinc sulfate
+9915711000001107	Camphorated opium + Ipecacuanha + Sodium bicarbonate
+775025005	Canagliflozin
+775026006	Canagliflozin + Metformin
+775027002	Canakinumab
+775028007	Candesartan
+775029004	Candesartan + Hydrochlorothiazide
+775030009	Cangrelor
+775031008	Cannabidiol
+775033006	Cantharidin
+775034000	Capecitabine
+43391911000001100	Capivasertib
+789448005	Caplacizumab
+775036003	Capsaicin
+775039005	Captopril
+775042004	Carbachol
+775043009	Carbamazepine
+775049008	Carbenoxolone
+775050008	Carbetocin
+775051007	Carbidopa
+775054004	Carbimazole
+775058001	Carbocisteine
+22219111000001103	Carbomer
+895687005	Carbon dioxide + Air
+775065009	Carboplatin
+775066005	Carboprost
+775068006	Carfilzomib
+775069003	Carglumic acid
+775070002	Cariprazine
+34239211000001107	Carmoisine
+72161000001108	Carob seed
+775077004	Carvedilol
+775082006	Caspofungin
+38078511000001109	Catridecacog
+775086009	Cefaclor
+775087000	Cefadroxil
+775088005	Cefalexin
+775092003	Cefazolin
+775095001	Cefepime
+42894211000001100	Cefepime + Enmetazobactam
+830205006	Cefiderocol
+775097009	Cefixime
+775103002	Cefotaxime
+775112000	Cefradine
+21387311000001104	Ceftaroline fosamil
+775115003	Ceftazidime
+781300005	Ceftazidime + Avibactam
+1287090001	Ceftobiprole
+775119009	Ceftolozane + Tazobactam
+775120003	Ceftriaxone
+775121004	Cefuroxime
+775123001	Celecoxib
+775124007	Celiprolol
+781612001	Cemiplimab
+830245002	Cenobamate
+775130007	Ceritinib
+775134003	Cerliponase alfa
+775135002	Certolizumab pegol
+775140005	Cetirizine
+775141009	Cetrimide
+774782008	Cetrimide + Benzalkonium
+775146004	Cetrorelix
+775147008	Cetuximab
+42596311000001103	Chamomile
+775156000	Chenodeoxycholic acid
+45281511000001105	Chikungunya vaccine
+775158004	Chloral hydrate
+775159007	Chlorambucil
+775160002	Chloramphenicol
+775162005	Chlordiazepoxide
+775163000	Chlordiazepoxide + Clidinium
+775164006	Chlorhexidine
+775142002	Chlorhexidine + Cetrimide
+775168009	Chlorhexidine + Isopropyl alcohol
+13572711000001103	Chlorhexidine + Sodium fluoride
+775175005	Chlormethine
+775183004	Chloroform
+13590911000001107	Chloroquine phosphate
+775188008	Chlorothiazide
+775194000	Chloroxylenol
+775195004	Chlorphenamine
+775216005	Chlorpromazine
+775217001	Chlorpropamide
+775218006	Chlorprothixene
+775219003	Chlortalidone
+775222001	Chlortetracycline
+202201000001101	Cholera vaccine
+18522011000001100	Cholesterol
+35297711000001106	Cholesterol + Simvastatin
+781370009	Cholic acid
+19693911000001107	Choline dihydrogen citrate
+775229005	Choline salicylate
+775232008	Choriogonadotropin alfa
+775231001	Chorionic gonadotrophin
+775233003	Chromium
+775240002	Ciclesonide
+775242005	Ciclosporin
+775247004	Cilostazol
+44168311000001103	Ciltacabtagene autoleucel
+775248009	Cimetidine
+775250001	Cinacalcet
+775252009	Cinchocaine + Hydrocortisone
+775253004	Cinchocaine + Prednisolone
+775257003	Cinnarizine
+775258008	Cinnarizine + Dimenhydrinate
+42234711000001107	Cipaglucosidase alfa
+775260005	Ciprofibrate
+775261009	Ciprofloxacin
+775262002	Ciprofloxacin + Dexamethasone
+35873111000001100	Ciprofloxacin + Fluocinolone acetonide
+775265000	Cisatracurium
+773360005	Cisplatin
+775266004	Citalopram
+775267008	Citric acid
+22586111000001103	Citric acid + Glucose + Sodium citrate
+775270007	Citric acid + Magnesium carbonate
+786746006	Citric acid + Potassium citrate + Sodium citrate
+775275002	Citrulline
+775276001	Cladribine
+775277005	Clarithromycin
+898165001	Clascoterone
+46020211000001101	Clesrovimab
+775288004	Clindamycin
+22207511000001102	Clindamycin + Hydrocortisone
+775289007	Clindamycin + Tretinoin
+24557411000001106	Clioquinol + Coal tar + Betamethasone
+775294007	Clobazam
+775295008	Clobetasol
+32393211000001102	Clobetasol + Dithranol
+775297000	Clobetasone
+775299002	Clobetasone + Oxytetracycline + Nystatin
+775302002	Clofarabine
+775303007	Clofazimine
+775306004	Clomifene
+775307008	Clomipramine
+775309006	Clonazepam
+775310001	Clonidine
+775314005	Clopidogrel
+19724611000001101	Clotiapine
+775319000	Clotrimazole
+775322003	Clove oil
+775325001	Clozapine
+34186711000001102	Co-amilofruse
+18036711000001103	Co-amilozide
+774587000	Co-amoxiclav
+18036811000001106	Co-beneldopa
+775053005	Co-careldopa
+44102411000001107	Co-codamol
+18036911000001101	Co-cyprindiol
+775446006	Co-danthramer
+18035211000001104	Co-dydramol
+18037111000001101	Co-phenotrope
+18037311000001104	Co-proxamol
+18037411000001106	Co-tenidone
+18037511000001105	Co-trimoxazole
+775333000	Coal tar
+15232411000001109	Coal tar + Betamethasone
+15232111000001104	Coal tar + Clobetasol
+17019211000001104	Coal tar + Clobetasone
+35143311000001109	Coal tar + Hydrocortisone
+31148811000001106	Coal tar + Propylene glycol + Fluocinolone acetonide
+1177105007	Coal tar + Salicylic acid
+28940711000001107	Coal Tar + Salicylic Acid + Clobetasol
+22677911000001104	Coal tar + Salicylic acid + Clobetasone
+30955111000001101	Coal tar + Salicylic acid + Hydrocortisone
+775336008	Coal tar + Salicylic acid + Sulfur
+20470211000001103	Coal tar + Zinc oxide
+23406911000001103	Coal tar + Zinc oxide + Salicylic acid
+775341000	Cobicistat
+775344008	Cobimetinib
+775345009	Cocaine
+775346005	Cocaine + Adrenaline
+775351004	Cod liver oil
+775354007	Codeine
+775364003	Colchicine
+775366001	Colecalciferol
+774990002	Colecalciferol + Calcium carbonate
+17383111000001108	Colecalciferol + Calcium citrate
+41488211000001103	Colecalciferol + Menaquinone-7
+775368000	Colesevelam
+775369008	Colestipol
+775370009	Colestyramine
+775373006	Colistin
+33515611000001108	Concentrate of proteolytic enzymes enriched in bromelain
+775382000	Conjugated oestrogens
+775383005	Conjugated oestrogens + Medroxyprogesterone
+775388001	Copper
+22440011000001100	Copper citrate
+24682311000001102	Copper histidine
+775389009	Copper sulfate
+39560911000001109	Copper tetramibi tetrafluoroborate
+32621111000001109	Corticorelin
+36412111000001106	Corticotropin
+775393003	Cortisone
+10565311000001102	Coumarin
+775397002	Crisantaspase
+775398007	Crizotinib
+775405001	Crotamiton
+43895311000001102	Crovalimab
+775408004	Cyanocobalamin
+775411003	Cyclizine
+775421006	Cyclopentolate
+775423009	Cyclophosphamide
+775425002	Cycloserine
+775426001	Cyproheptadine
+775427005	Cyproterone
+12884311000001107	Cystine
+773368003	Cytarabine
+42591511000001100	Cytisinicline
+775430003	Cytomegalovirus immunoglobulin
+13568411000001103	Dabigatran etexilate
+775432006	Dabrafenib
+775433001	Dacarbazine
+781496007	Dacomitinib
+775437000	Dalbavancin
+775440000	Dalteparin
+775441001	Danaparoid
+775442008	Danazol
+44033211000001104	Danicopan
+775443003	Dantrolene
+775447002	Dapagliflozin
+1303102000	Dapagliflozin + Metformin
+1137319005	Dapoxetine
+775449004	Dapsone
+775451000	Daptomycin
+781329007	Daratumumab
+775452007	Darbepoetin alfa
+42222711000001100	Daridorexant
+775453002	Darifenacin
+789167002	Darolutamide
+775454008	Darunavir
+775342007	Darunavir + Cobicistat
+34879511000001101	Darunavir + Cobicistat + Emtricitabine + Tenofovir alafenamide
+775457001	Dasatinib
+44014711000001102	Dasiglucagon
+773356007	Daunorubicin
+1345033002	Daunorubicin liposomal + Cytarabine liposomal
+775459003	Decitabine
+890336004	Decitabine + Cedazuridine
+775460008	Deferasirox
+775461007	Deferiprone
+775463005	Defibrotide
+775464004	Deflazacort
+775465003	Degarelix
+775469009	Delafloxacin
+775470005	Delamanid
+775471009	Delavirdine
+578091000202104	Delgocitinib
+775476004	Demeclocycline
+42093711000001109	Dengue vaccine
+1404468002	Depemokimab
+775462000	Desferrioxamine
+775485004	Desflurane
+775489005	Desloratadine
+775491002	Desmopressin
+775492009	Desogestrel
+42174711000001107	Deucravacitinib
+46020311000001109	Deuruxolitinib
+775499000	Dexamethasone
+45012511000001108	Dexamethasone + Neomycin + Acetic acid
+775502001	Dexamethasone + Tobramycin
+775504000	Dexamfetamine
+775509005	Dexbrompheniramine + Pseudoephedrine
+775513003	Dexketoprofen
+775515005	Dexmedetomidine
+775516006	Dexmethylphenidate
+775517002	Dexpanthenol
+775518007	Dexrazoxane
+773459001	Dextromethorphan
+775543001	Diamorphine
+775545008	Diazepam
+775546009	Diazoxide
+775548005	Dibotermin alfa
+775550002	Dibrompropamidine
+10039011000001108	Dichlorobenzyl alcohol + Amylmetacresol
+32889211000001103	Diclofenac diethylammonium
+36408911000001109	Diclofenac potassium
+36409011000001100	Diclofenac sodium
+36409111000001104	Diclofenac sodium + Misoprostol
+775565001	Diclofenamide
+775568004	Dicycloverine
+19447211000001102	Didecyldimethylammonium chloride
+775571007	Dienogest
+775574004	Diethyl phthalate + Methyl salicylate
+1296794007	Diethylamine salicylate
+775575003	Diethylcarbamazine
+775578001	Diethylstilbestrol
+41121011000001107	Difelikefalin
+775585002	Diflucortolone
+775587005	Difluprednate
+775590004	Digoxin
+775591000	Digoxin specific antibody
+775592007	Dihydrocodeine
+775595009	Dihydroergotamine
+42778511000001103	Dill oil + Ginger + Sodium bicarbonate
+775601001	Diloxanide
+775603003	Diltiazem
+775605005	Dimenhydrinate
+775608007	Dimethyl fumarate
+774648006	Dimethyl sulfone + Ascorbic acid
+775611008	Dimethyl sulfoxide
+775615004	Dimeticone
+775620004	Dinoprostone
+35656111000001104	Dinutuximab beta
+24640811000001102	Diosmin + Hesperidin
+14935411000001109	Diphencyprone
+775626005	Diphenhydramine
+775523007	Diphenhydramine + Dextromethorphan
+775628006	Diphenhydramine + Levomenthol
+10167711000001101	Diphtheria + Tetanus + Pertussis + Poliomyelitis vaccine
+9896011000001105	Diphtheria + Tetanus + Pertussis vaccine
+9896511000001102	Diphtheria + Tetanus + Poliomyelitis vaccine
+775640006	Diphtheria antitoxin
+775412005	Dipipanone + Cyclizine
+775646000	Dipyridamole
+1268475002	Diroximel fumarate
+21203211000001108	Disodium edetate
+28003311000001103	Disodium hydrogen phosphate dodecahydrate
+773247002	Disopyramide
+775663001	Distigmine
+775664007	Disulfiram
+775666009	Dithranol
+775667000	Dithranol + Salicylic acid
+775334006	Dithranol + Salicylic acid + Coal tar
+24440411000001102	Dithranol + Zinc oxide + Salicylic acid
+23965611000001103	DL-Methionine
+23974411000001107	DL-Phenylalanine
+775668005	Dobutamine
+775669002	Docetaxel
+775672009	Docusate
+775677003	Dofetilide
+775679000	Dolutegravir
+772196006	Dolutegravir + Abacavir + Lamivudine
+787164001	Dolutegravir + Lamivudine
+775680002	Dolutegravir + Rilpivirine
+775683000	Domperidone
+1389098003	Donanemab
+775685007	Donepezil
+46209511000001108	Donidalorsen
+775687004	Dopamine
+781501008	Doravirine
+36888211000001109	Doravirine + Lamivudine + Tenofovir disoproxil
+775690005	Dornase alfa
+775691009	Dorzolamide
+775692002	Dorzolamide + Timolol
+1156881005	Dostarlimab
+775693007	Dosulepin
+773245005	Doxazosin
+775696004	Doxepin
+773364001	Doxorubicin
+20479711000001103	Doxorubicin pegylated liposomal
+775698003	Doxycycline
+775700007	Doxylamine + Pyridoxine
+775702004	Dronabinol
+10599511000001109	Dronabinol + Cannabidiol
+775703009	Dronedarone
+775704003	Droperidol
+775706001	Drospirenone
+1179492003	Drospirenone + Estetrol
+775711004	Droxidopa
+775712006	Dulaglutide
+775713001	Duloxetine
+775715008	Durvalumab
+775716009	Dutasteride
+775725003	Econazole
+40033311000001105	Edotreotide
+775732007	Edoxaban
+775733002	Edrophonium
+44913211000001101	Efanesoctocog alfa
+775735009	Efavirenz
+30934511000001108	Efavirenz + Emtricitabine + Tenofovir disoproxil
+41746411000001103	Efgartigimod alfa
+775738006	Eflornithine
+781175005	Efmoroctocog alfa
+33507711000001107	Eftrenonacog alfa
+775670001	Eicosapentaenoic acid + Docosahexaenoic acid
+43392011000001107	Elacestrant
+41490211000001102	Eladocagene exuparvovec
+44011711000001100	Elafibranor
+775742009	Eletriptan
+775743004	Eliglustat
+45863611000001102	Elinzanetant
+775744005	Elosulfase alfa
+781351004	Elotuzumab
+42598211000001107	Elranatamab
+775745006	Eltrombopag
+31145411000001104	Elvitegravir + Cobicistat + Emtricitabine + Tenofovir alafenamide
+23167611000001108	Elvitegravir + Cobicistat + Emtricitabine + Tenofovir disoproxil
+775751001	Emicizumab
+775752008	Empagliflozin
+775753003	Empagliflozin + Linagliptin
+775754009	Empagliflozin + Metformin
+775755005	Emtricitabine
+32977711000001104	Emtricitabine + Rilpivirine + Tenofovir alafenamide
+21203311000001100	Emtricitabine + Rilpivirine + Tenofovir disoproxil
+32766511000001109	Emtricitabine + Tenofovir alafenamide
+30934611000001107	Emtricitabine + Tenofovir disoproxil
+36409811000001106	Emulsifying wax + Liquid paraffin + White soft paraffin
+36409411000001109	Emulsifying wax + Yellow soft paraffin
+775758007	Enalapril
+775759004	Enalapril + Hydrochlorothiazide
+1303900009	Enalapril + Lercanidipine
+775764000	Encorafenib
+836466001	Enfortumab vedotin
+775768002	Enoxaparin
+775773008	Entacapone
+775774002	Entecavir
+789365000	Entrectinib
+775776000	Enzalutamide
+775777009	Eosin
+42577111000001105	Epcoritamab
+775778004	Ephedrine
+775783007	Epinastine
+775794006	Epirubicin
+775795007	Eplerenone
+44154211000001105	Eplontersen
+775796008	Epoetin alfa
+775797004	Epoetin beta
+775800002	Epoetin zeta
+775801003	Epoprostenol
+775804006	Eprosartan
+775329007	Eptacog alfa (activated)
+41151511000001100	Eptacog beta (activated)
+775806008	Eptifibatide
+871788009	Eptinezumab
+775807004	Eravacycline
+787743008	Erdafitinib
+775809001	Erdosteine
+775810006	Erenumab
+775811005	Ergocalciferol
+775812003	Ergometrine
+775813008	Ergometrine + Oxytocin
+775816000	Ergotamine
+775817009	Eribulin
+775819007	Erlotinib
+775820001	Ertapenem
+775821002	Ertugliflozin
+775822009	Erythromycin
+775827003	Erythromycin + Zinc acetate
+36408511000001102	Erythromycin ethyl succinate
+36409511000001108	Erythromycin lactobionate
+36408611000001103	Erythromycin stearate
+775831009	Escitalopram
+789487005	Esketamine
+775832002	Eslicarbazepine
+775833007	Esmolol
+775834001	Esomeprazole
+775839006	Estradiol
+775721007	Estradiol + Dydrogesterone
+775840008	Estradiol + Levonorgestrel
+775841007	Estradiol + Medroxyprogesterone
+1214301000202103	Estradiol + Nomegestrol
+775842000	Estradiol + Norethisterone
+36410811000001100	Estradiol + Norethisterone acetate
+39950411000001100	Estradiol + Progesterone
+775845003	Estriol
+775847006	Eszopiclone
+775850009	Etamsylate
+775852001	Etelcalcetide
+775853006	Eteplirsen
+775855004	Ethambutol
+775880004	Ethanol
+775861001	Ethinylestradiol
+775493004	Ethinylestradiol + Desogestrel
+775708000	Ethinylestradiol + Drospirenone
+15364811000001101	Ethinylestradiol + Etonogestrel
+775865005	Ethinylestradiol + Gestodene
+775866006	Ethinylestradiol + Levonorgestrel
+775867002	Ethinylestradiol + Norelgestromin
+775868007	Ethinylestradiol + Norethisterone
+775869004	Ethinylestradiol + Norgestimate
+775873001	Ethionamide
+775876009	Ethosuximide
+36411711000001100	Etidronate disodium
+1105941000202100	Etilefrine
+775895002	Etodolac
+775898000	Etomidate
+775899008	Etonogestrel
+775900003	Etoposide
+775901004	Etoricoxib
+43007211000001101	Etranacogene dezaparvovec
+517581000202101	Etrasimod
+775902006	Etravirine
+10928211000001103	European viper snake venom antiserum
+779224008	Everolimus
+1149185009	Evinacumab
+43170211000001101	Exagamglogene autotemcel
+39853211000001102	Exametazime
+775912004	Exemestane
+775913009	Exenatide
+775914003	Ezetimibe
+32752611000001100	Factor X
+775330002	Factor XI
+775331003	Factor XIII
+775918000	Famciclovir
+775919008	Famotidine
+774338001	Fampridine
+40706211000001101	Faricimab
+1172872002	Favipiravir
+775920002	Febuxostat
+789369006	Fedratinib
+775921003	Felbamate
+775923000	Felodipine
+775924006	Felodipine + Ramipril
+775927004	Fenfluramine
+775928009	Fenofibrate
+36411311000001104	Fenofibrate micronised
+775933008	Fenoterol + Ipratropium
+775934002	Fentanyl
+775939007	Ferric carboxymaltose
+775940009	Ferric chloride
+1172498000	Ferric derisomaltose
+32609711000001100	Ferric maltol
+10426411000001102	Ferric subsulfate
+17309911000001105	Ferrous citrate
+775944000	Ferrous fumarate
+775946003	Ferrous gluconate
+775951009	Ferrous sulfate
+775952002	Ferrous sulfate + Folic acid
+775957008	Fesoterodine
+775958003	Fexofenadine
+42544711000001100	Fezolinetant
+776201000	Fibrinogen human
+776202007	Fibrinogen human + Thrombin
+775961002	Fidaxomicin
+1287489002	Filgotinib
+775964005	Finasteride
+1163351002	Finerenone
+775965006	Fingolimod
+775970004	Flavoxate
+775971000	Flecainide
+40822311000001102	Florbetaben [F-18]
+775979003	Flucloxacillin
+775980000	Fluconazole
+775981001	Flucytosine
+38261811000001101	Flucytosine + Nystatin
+775982008	Fludarabine
+775983003	Fludrocortisone
+775984009	Fludroxycortide
+775985005	Flumazenil
+775291004	Flumetasone + Clioquinol
+1162383004	Flunarizine
+22636611000001106	Fluocinolone acetonide
+775992000	Fluocinonide
+775994004	Fluorescein
+46222811000001109	Fluorine [F-18] PSMA-1007
+776000006	Fluorometholone
+776002003	Fluorouracil
+1075761000202102	Fluorouracil + Salicylic acid
+776003008	Fluoxetine
+13868311000001106	Flupentixol decanoate
+13314611000001107	Flupentixol dihydrochloride
+13292101000001100	Fluphenazine decanoate
+776013000	Flurbiprofen
+776014006	Fluspirilene
+776015007	Flutamide
+776016008	Fluticasone
+1193563001	Fluticasone + Azelastine
+1201841005	Fluticasone + Formoterol
+776017004	Fluticasone + Salmeterol
+776019001	Fluticasone + Vilanterol
+776020007	Fluvastatin
+776021006	Fluvoxamine
+776022004	Folic acid
+776024003	Folinic acid
+776026001	Follitropin delta
+776030003	Fomepizole
+35312611000001107	Fondaparinux sodium
+776033001	Formaldehyde
+25450411000001105	Formocresol
+776035008	Formoterol
+776039002	Fosaprepitant
+776040000	Foscarnet
+1153618003	Fosdenopterin
+776041001	Fosfomycin
+776042008	Fosinopril
+1332449001	Foslevodopa + Foscarbidopa
+776044009	Fosphenytoin
+776046006	Fostamatinib
+890271001	Fostemsavir
+781151005	Fremanezumab
+776048007	Frovatriptan
+776049004	Fructose
+44011811000001108	Fruquintinib
+776050004	Fulvestrant
+14817911000001108	Fumaric acid
+10918411000001109	Funnel web spider venom antiserum
+776052007	Furosemide
+776058006	Fusidic acid
+44930511000001100	Futibatinib
+776060008	Gabapentin
+776062000	Gadobutrol
+42823711000001104	Gadopiclenol
+785367001	Gadoteric acid
+776067006	Gadoteridol
+43803411000001108	Gadoxetate disodium
+776072002	Galantamine
+782422001	Galcanezumab
+41108711000001108	Gallium [Ga-67] citrate
+776076004	Galsulfase
+776079006	Gamolenic acid
+788030001	Gamolenic acid + Alpha tocopherol
+776081008	Ganciclovir
+776082001	Ganirelix
+44993011000001107	Garadacimab
+776085004	Gatifloxacin
+45702711000001104	Gefapixant
+776086003	Gefitinib
+776089005	Gemcitabine
+776091002	Gemfibrozil
+776093004	Gemtuzumab ozogamicin
+776094005	Gentamicin
+776095006	Gentamicin + Hydrocortisone
+42778911000001105	Gentian + Sodium bicarbonate
+782988009	Gilteritinib
+44944711000001103	Givinostat
+830241006	Givosiran
+783020008	Glasdegib
+776103005	Glatiramer
+776104004	Glecaprevir + Pibrentasvir
+776105003	Glibenclamide
+776108001	Gliclazide
+776109009	Glimepiride
+776112007	Glipizide
+42348711000001105	Glofitamab
+776115009	Glucagon
+776116005	Glucarpidase
+10043811000001100	Glucosamine hydrochloride
+12285011000001100	Glucosamine hydrochloride + Chondroitin
+17328311000001109	Glucosamine hydrochloride + Dimethyl sulfone
+10043411000001102	Glucosamine sulfate
+13572611000001107	Glucosamine sulfate + Ascorbic acid
+11145411000001101	Glucosamine sulfate + Chondroitin
+776119003	Glucose
+13590811000001102	Glucose + Glycerol
+1204249000	Glucose + Lidocaine
+32944011000001108	Glucose + Phenol + Glycerol
+776124000	Glucose + Sodium chloride
+27777811000001103	Glucose + Sodium chloride + Sodium bicarbonate
+24001811000001107	Glucose + Sodium chloride + Sodium citrate
+776126003	Glutamine
+776129005	Glycerol
+14778011000001104	Glycerol + Ipecacuanha
+19898811000001102	Glycerol + Magnesium sulfate + Phenol
+18411411000001102	Glycerol + Starch
+34610511000001109	Glycerol phenylbutyrate
+21307511000001106	Glycerol trioleate
+776134009	Glyceryl trinitrate
+776135005	Glycine
+13298001000001103	Glycopyrronium bromide
+39335411000001102	Glycopyrronium bromide + Formoterol
+776142005	Gonadorelin
+776143000	Goserelin
+40990811000001106	Gozetotide
+776147004	Granisetron
+10568011000001108	Grass pollen
+776151002	Griseofulvin
+773464002	Guaifenesin
+10044811000001102	Guaifenesin + Menthol
+776162002	Guanfacine
+776165000	Guselkumab
+13297901000001100	Haem arginate
+776172004	Haloperidol
+13296101000001101	Haloperidol decanoate
+777952001	Hamamelis
+776870009	Hamamelis + Naphazoline
+895532000	Helium + Oxygen
+776177005	Hemin
+776178000	Heparin
+776180006	Heparinoid
+9896711000001107	Hepatitis A + B vaccine
+9894211000001105	Hepatitis A vaccine
+776184002	Hepatitis B immunoglobulin
+9894311000001102	Hepatitis B vaccine
+32642711000001101	Hexamidine
+11390111000001102	Hexaminolevulinate
+776194007	Hexylresorcinol
+36410511000001103	High Purity Factor IX
+776195008	Histamine
+776197000	Homatropine
+9873811000001102	Homeopathic aconitum napellus
+9873911000001107	Homeopathic actaea racemosa
+9874011000001105	Homeopathic allium cepa
+9874211000001100	Homeopathic apis mellifica
+9874311000001108	Homeopathic apis mellifica + Homeopathic belladonna
+9874411000001101	Homeopathic argentum nitricum
+9874511000001102	Homeopathic arnica montana
+10258811000001102	Homeopathic arnica montana + Homeopathic urtica urens
+9874611000001103	Homeopathic arsenicum album
+9874711000001107	Homeopathic belladonna
+9874811000001104	Homeopathic bellis perennis
+9874911000001109	Homeopathic bryonia alba
+9875211000001104	Homeopathic calcarea carbonica
+10258711000001105	Homeopathic calendula officinalis
+9875611000001102	Homeopathic cantharis vesicatoria
+9882811000001104	Homeopathic carbo vegetabilis
+9876011000001100	Homeopathic chamomilla
+9876111000001104	Homeopathic cina
+9876211000001105	Homeopathic cinnabar + Homeopathic pyrites
+9837611000001107	Homeopathic cocculus indicus
+9876311000001102	Homeopathic coffea arabica
+9876411000001109	Homeopathic colocynthis
+9882911000001109	Homeopathic cuprum metallicum
+9876511000001108	Homeopathic drosera rotundifolia
+10259011000001103	Homeopathic dulcamara + Homeopathic lysimachia nummularia
+9876611000001107	Homeopathic euphrasia officinales
+9876711000001103	Homeopathic ferrum phosphoricum
+9877011000001102	Homeopathic gelsemium sempervirens
+9877111000001101	Homeopathic graphites
+9873111000001109	Homeopathic hamamelis
+9877311000001104	Homeopathic hepar sulphuris
+10404911000001108	Homeopathic hypericum officianalis
+9877911000001103	Homeopathic hypericum perforatum
+9878511000001109	Homeopathic ignatia amara
+9878711000001104	Homeopathic ipecacuanha
+9878811000001107	Homeopathic kalium bichromicum
+9879011000001106	Homeopathic kalium phosphoricum
+9879211000001101	Homeopathic ledum palustre
+9879311000001109	Homeopathic lycopodium clavatum
+9883011000001101	Homeopathic magnesia phosphorica
+9879411000001102	Homeopathic mercurius solubilis
+9879611000001104	Homeopathic mixed pollen
+9880811000001100	Homeopathic natrum muriaticum
+9883111000001100	Homeopathic nux vomica
+10404811000001103	Homeopathic passiflora incarnata
+9883211000001106	Homeopathic phosphorus
+9879811000001100	Homeopathic pulsatilla pratensis
+9883311000001103	Homeopathic rhus toxicodendron
+9879911000001105	Homeopathic ruta graveolens
+9880011000001106	Homeopathic sepia officinalis
+9880111000001107	Homeopathic silica
+10258411000001104	Homeopathic sulphur
+9880411000001102	Homeopathic tea tree oil
+9880511000001103	Homeopathic thuja occidentalis
+40120211000001101	House dust mite
+786967002	Human alpha1-proteinase inhibitor
+10894511000001106	Human papillomavirus vaccine
+776218001	Hyaluronidase
+776219009	Hydralazine
+776225008	Hydrochloric acid
+776226009	Hydrochlorothiazide
+776251005	Hydrocortisone
+775321005	Hydrocortisone + Clotrimazole
+775406000	Hydrocortisone + Crotamiton
+776059003	Hydrocortisone + Fusidic acid
+35345011000001104	Hydrocortisone + Hydroquinone
+776253008	Hydrocortisone + Miconazole
+29595311000001100	Hydrocortisone + Salicylic acid
+24471511000001109	Hydrocortisone + Salicylic acid + Sulfur
+22069811000001104	Hydrocortisone + Tretinoin + Hydroquinone
+14129711000001101	Hydrocortisone butyrate
+776263000	Hydrogen peroxide
+776264006	Hydromorphone
+33768011000001109	Hydroquinidine
+776265007	Hydroquinone
+776268009	Hydroxocobalamin
+776270000	Hydroxyamfetamine
+776272008	Hydroxycarbamide
+776273003	Hydroxychloroquine
+776278007	Hydroxyzine
+776275005	Hyetellose
+777502000	Hyoscine (base)
+13868211000001103	Hyoscine butylbromide
+13868111000001109	Hyoscine hydrobromide
+776277002	Hyprolose
+776281002	Hypromellose
+776284005	Ibandronic acid
+776286007	Ibrutinib
+776287003	Ibuprofen
+775358005	Ibuprofen + Codeine
+776288008	Ibuprofen + Levomenthol
+776291008	Ibuprofen + Pseudoephedrine
+41565711000001109	Ibuprofen lysine
+776293006	Icatibant
+776294000	Ichthammol
+30783611000001107	Ichthammol + Clioquinol + Hydrocortisone
+15515211000001100	Ichthammol + Clobetasone
+15434111000001106	Ichthammol + Hydrocortisone
+776296003	Ichthammol + Zinc oxide
+40337911000001103	Icosapent ethyl
+776298002	Idarubicin
+776299005	Idarucizumab
+776300002	Idebenone
+776301003	Idelalisib
+776303000	Idursulfase
+34644311000001102	IgM-enriched immunoglobulin human
+776306008	Iloprost
+776307004	Imatinib
+776308009	Imidapril
+776312003	Imiglucerase
+775245007	Imipenem + Cilastatin
+776314002	Imipramine
+776315001	Imiquimod
+1102461000202104	Imlifidase
+46269411000001108	Imlunestrant
+378841000087101	Inavolisib
+1306561008	Inclisiran
+776318004	Indacaterol
+28050011000001101	Indacaterol + Glycopyrronium bromide
+776319007	Indapamide
+783881008	Indigo carmine
+41102611000001101	Indium [In-111] chloride
+39941211000001108	Indium [In-111] chloride + Pentetreotide
+41108811000001100	Indium [In-111] pentetate (DTPA)
+776328008	Indocyanine green
+776329000	Indometacin
+776330005	Indoramin
+35552211000001104	Industrial methylated spirit + Iodine + Potassium iodide
+19903811000001100	Industrial methylated spirit + Povidone-Iodine
+45150411000001107	Influenza (zoonotic) vaccine
+9894511000001108	Influenza vaccine
+776334001	Inosine acedoben dimepranol
+13294001000001108	Inositol nicotinate
+776336004	Inotuzumab ozogamicin
+776343005	Insulin glargine
+776344004	Insulin glulisine
+42777311000001108	Insulin human
+776207001	Insulin soluble human
+776348001	Interferon alfa-2b
+776353006	Interferon beta-1a
+776354000	Interferon beta-1b
+776355004	Interferon gamma
+42779511000001109	Iobenguane [I-123]
+776361001	Iodine
+25193511000001105	Iodine + Boric acid
+776364009	Iodine + Potassium iodide
+776370003	Iodixanol
+39417211000001107	Ioflupane [I-123]
+776373001	Iohexol
+776374007	Iomeprol
+776375008	Iopamidol
+776376009	Iopanoic acid
+776381000	Ioversol
+776384008	Ipecacuanha
+776385009	Ipecacuanha + Sodium bicarbonate
+776386005	Ipilimumab
+776387001	Ipratropium
+43505811000001108	Iptacopan
+776392004	Irbesartan
+776227000	Irbesartan + Hydrochlorothiazide
+773352009	Irinotecan
+35610411000001102	Irinotecan pegylated liposomal
+776395002	Iron dextran
+776398000	Iron sucrose
+860770005	Isatuximab
+128591000202104	Isavuconazole
+776402009	Isocarboxazid
+776407003	Isoflurane
+776409000	Isoleucine
+776412002	Isoniazid
+776419006	Isoprenaline
+1204436008	Isosorbide dinitrate
+1204440004	Isosorbide mononitrate
+776427002	Isotretinoin
+776429004	Ispaghula husk
+776430009	Ispaghula husk + Mebeverine
+776432001	Itraconazole
+776433006	Ivabradine
+776434000	Ivacaftor
+776437007	Ivermectin
+776438002	Ivosidenib
+781325001	Ixazomib
+776440007	Ixekizumab
+13753911000001109	Japanese encephalitis vaccine
+776444003	Kaolin
+776446001	Ketamine
+25645211000001102	Ketamine + Morphine
+776447005	Ketanserin
+776449008	Ketoconazole
+776450008	Ketoprofen
+776451007	Ketorolac
+776453005	Ketotifen
+774447008	L-alanyl-l-glutamine
+774365008	L-Ornithine-L-Aspartate
+42782811000001108	L-Phenylalanine
+45079611000001108	L-Serine
+776454004	Labetalol
+776456002	Lacidipine
+776457006	Lacosamide
+776458001	Lactic acid
+776462007	Lactitol
+776463002	Lactose
+776464008	Lactulose
+776465009	Lamivudine
+776470002	Lamotrigine
+776471003	Lanadelumab
+1085771000202104	Landiolol
+776474006	Lanreotide
+776475007	Lansoprazole
+785371003	Lanthanum carbonate
+776478009	Lapatinib
+782992002	Larotrectinib
+776481004	Latanoprost
+789407007	Latanoprost + Netarsudil
+776482006	Latanoprost + Timolol
+17905911000001103	Laurilsulfate
+776485008	Lauromacrogol 400
+776489002	Lavender oil
+44991411000001102	Lazertinib
+42592611000001107	Lebrikizumab
+43842211000001107	Lecanemab
+776492003	Ledipasvir + Sofosbuvir
+776493008	Leflunomide
+45154711000001107	Lenacapavir
+776495001	Lenalidomide
+44333711000001107	Leniolisib
+776496000	Lenograstim
+776497009	Lenvatinib
+776499007	Lercanidipine
+776501004	Letermovir
+776502006	Letrozole
+776503001	Leucine
+776505008	Leuprorelin
+776507000	Levamisole
+776508005	Levetiracetam
+776511006	Levobupivacaine
+22426511000001107	Levobupivacaine + Fentanyl
+776513009	Levocarnitine
+776514003	Levocetirizine
+776515002	Levodopa
+775052000	Levodopa + Carbidopa + Entacapone
+776517005	Levofloxacin
+782480006	Levofolinic acid
+774364007	Levomefolic acid
+776518000	Levomenthol
+776520002	Levomepromazine
+29597011000001105	Levomilnacipran
+776523000	Levonorgestrel
+776525007	Levosimendan
+776526008	Levothyroxine
+776527004	Levothyroxine + Liothyronine
+776528009	Lidocaine
+775788003	Lidocaine + Adrenaline
+35143211000001101	Lidocaine + Cetrimide
+775151005	Lidocaine + Cetylpyridinium
+775169001	Lidocaine + Chlorhexidine
+775995003	Lidocaine + Fluorescein
+776252003	Lidocaine + Hydrocortisone
+776532003	Lidocaine + Phenylephrine
+776533008	Lidocaine + Prilocaine
+25199011000001104	Lidocaine + Tetracaine + Adrenaline
+776540009	Linaclotide
+776541008	Linagliptin
+776542001	Linagliptin + Metformin
+776544000	Linezolid
+43392111000001108	Linzagolix
+776546003	Liothyronine
+1268482003	Lipegfilgrastim
+776547007	Lipoic acid
+776796004	Liquid paraffin
+9888211000001103	Liquid paraffin + Acetylated wool alcohols
+776424009	Liquid paraffin + Isopropyl myristate
+1173985007	Liquid paraffin light
+40555911000001109	Liquid paraffin light + Isopropyl myristate
+785373000	Lisdexamfetamine
+776550005	Lisinopril
+776229002	Lisinopril + Hydrochlorothiazide
+1148951001	Lisocabtagene maraleucel
+776555000	Lithium carbonate
+24662111000001101	Lithium chloride
+776556004	Lithium citrate
+776561002	Lodoxamide
+776562009	Lofepramine
+864004002	Lomitapide
+776565006	Lomustine
+1157145002	Loncastuximab tesirine
+776566007	Loperamide
+776569000	Lopinavir + Ritonavir
+776570004	Loprazolam
+776572007	Loratadine
+776574008	Lorazepam
+782996004	Lorlatinib
+776575009	Lormetazepam
+776577001	Losartan
+776230007	Losartan + Hydrochlorothiazide
+776578006	Loteprednol
+776580000	Lovastatin
+776582008	Loxapine
+776435004	Lumacaftor + Ivacaftor
+1137590006	Lumasiran
+776588007	Lurasidone
+44518711000001108	Lutetium [Lu-177] chloride
+40205711000001106	Lutetium [Lu-177] oxodotreotide
+40990911000001101	Lutetium [Lu-177] vipivotide tetraxetan
+776591007	Lutropin alfa
+776593005	Lymecycline
+29692611000001105	Lyophilised bacterial lysates of Escherichia coli
+776596002	Lysine
+776597006	Macitentan
+776598001	Macrogol 3350
+39560811000001104	Macrosalb
+776602004	Mafenide
+30294511000001101	Magnesium amino acids chelate
+776608000	Magnesium aspartate
+776609008	Magnesium carbonate
+776612006	Magnesium chloride
+774996008	Magnesium chloride + Calcium carbonate
+38231511000001105	Magnesium chloride + Sodium chloride
+776613001	Magnesium citrate
+776614007	Magnesium glycerophosphate
+776615008	Magnesium glycinate
+776616009	Magnesium hydroxide
+22122611000001109	Magnesium lactate
+776619002	Magnesium malate
+776621007	Magnesium oxide
+776624004	Magnesium sulfate
+776626002	Malathion
+29175711000001102	Manidipine
+776631000	Mannitol
+32974311000001107	Mannitol + Carob bean gum
+42534211000001108	Maralixibat
+776634008	Maraviroc
+776635009	Maribavir
+29004911000001103	Marshmallow root + Thyme
+45291711000001101	Marstacimab
+542921000221108	Mavacamten
+776639003	Mazindol
+45480911000001109	Measles + Mumps + Rubella + Varicella vaccine
+9895811000001107	Measles + Mumps + Rubella vaccine
+11474211000001103	Measles vaccine
+776640001	Mebendazole
+776641002	Mebeverine
+776644005	Mecasermin
+776745001	Mecobalamin
+46289411000001105	Mecobalamin + Chromium
+776651001	Medium-chain triglycerides + Soya oil
+776652008	Medroxyprogesterone
+776654009	Mefenamic acid
+776655005	Mefloquine
+776657002	Megestrol
+230431000001104	Meglumine gadobenate
+31798711000001101	Meglumine iotalamate + Phenol
+776664000	Melatonin
+776666003	Meloxicam
+776667007	Melperone
+776668002	Melphalan
+776669005	Memantine
+776670006	Menadiol
+31691711000001100	Menaquinone-7 + Menatetrenone
+29692011000001103	Menatetrenone
+9896911000001109	Meningococcal groups A + C + W135 + Y vaccine
+42777211000001100	Menotrophin
+776672003	Menthol
+33566411000001102	Menthol + Calamine + Zinc oxide
+42777811000001104	Menthol + Eucalyptus oil
+29726311000001104	Menthol + Hydrocortisone
+13587411000001104	Menthol + Peppermint
+22510211000001105	Menthol + Phenol
+33677411000001100	Menthol + Salicylic acid
+776675001	Mepacrine
+16599711000001108	Mepenzolate bromide
+776678004	Mepivacaine
+781309006	Mepolizumab
+776680005	Meprobamate
+776682002	Mepyramine
+776687008	Mercaptamine
+776689006	Mercaptopurine
+776694006	Meropenem
+776695007	Meropenem + Vaborbactam
+41967711000001109	Mertiatide
+776697004	Mesalazine
+776699001	Mesna
+776704009	Mesuximide
+776710009	Metaraminol
+776713006	Metformin
+776718002	Methacholine
+776719005	Methadone
+776725009	Methenamine
+776730008	Methocarbamol
+776731007	Methohexital
+776732000	Methotrexate
+776734004	Methoxsalen
+1204286004	Methoxy polyethylene glycol-epoetin beta
+1285069008	Methoxyflurane
+13296801000001109	Methyl aminolevulinate
+36862111000001103	Methyl salicylate + Levomenthol
+776673008	Methyl salicylate + Menthol
+776743008	Methylcellulose
+776747009	Methyldopa
+13807711000001105	Methylnaltrexone bromide
+776752004	Methylphenidate
+776754003	Methylprednisolone
+776529001	Methylprednisolone + Lidocaine
+19525611000001101	Methylprednisolone aceponate
+13331211000001104	Methylprednisolone acetate
+13294301000001106	Methylprednisolone sodium succinate
+776756001	Methylrosanilinium chloride
+776757005	Methyltestosterone
+776748004	Methylthioninium chloride
+776765008	Metirosine
+776766009	Metoclopramide
+776769002	Metolazone
+776770001	Metoprolol
+776771002	Metreleptin
+776774005	Metronidazole
+776776007	Metyrapone
+776777003	Mexiletine
+776779000	Mianserin
+776781003	Micafungin
+776782005	Miconazole
+776785007	Midazolam
+32905611000001105	Midazolam + Lidocaine
+776787004	Midodrine
+776788009	Midostaurin
+1049661000202108	Mifamurtide
+776789001	Mifepristone
+776790005	Migalastat
+776792002	Miglustat
+776793007	Milnacipran
+776794001	Milrinone
+776795000	Miltefosine
+776800005	Minocycline
+776801009	Minoxidil
+776802002	Mirabegron
+46325011000001104	Mirdametinib
+527941000202108	Mirikizumab
+776803007	Mirtazapine
+45371211000001109	Mirvetuximab soravtansine
+776804001	Misoprostol
+42780211000001106	Mitapivat
+776807008	Mitomycin
+776808003	Mitotane
+776809006	Mitoxantrone
+776812009	Moclobemide
+776813004	Modafinil
+776815006	Mogamulizumab
+1201934000	Molnupiravir
+29176611000001101	Molsidomine
+42649711000001106	Momelotinib
+776818008	Mometasone
+287751000202105	Mometasone + Olopatadine
+776822003	Monobenzone
+29214511000001102	Monosodium glutamate + Monosodium aspartate
+776824002	Montelukast
+776826000	Moroctocog alfa
+773372004	Morphine
+775348006	Morphine + Cocaine
+775413000	Morphine + Cyclizine
+41332711000001107	Mosunetuzumab
+776831003	Moxifloxacin
+776833000	Moxonidine
+776837004	Mupirocin
+776838009	Muromonab-CD3
+230381000001108	Mycophenolate mofetil
+776845009	Mycophenolic acid
+30295811000001102	N,N-Dimethylglycine
+776850003	Nabumetone
+776851004	Nadolol
+776852006	Nafarelin
+776855008	Naftidrofuryl
+776858005	Naldemedine
+776860007	Nalmefene
+776862004	Naloxegol
+776863009	Naloxone
+776866001	Naltrexone
+774939003	Naltrexone + Bupropion
+776868000	Naphazoline
+776871008	Naproxen
+775835000	Naproxen + Esomeprazole
+776875004	Naratriptan
+776877007	Natamycin
+776879005	Nebivolol
+776882000	Nefopam
+776883005	Nelarabine
+776884004	Nelfinavir
+45154811000001104	Nemolizumab
+776885003	Neomycin
+775170000	Neomycin + Chlorhexidine
+776891001	Neostigmine
+35312711000001103	Neostigmine + Glycopyrronium bromide
+776892008	Nepafenac
+46289511000001109	Nerandomilast
+776893003	Neratinib
+776896006	Netupitant + Palonosetron
+776897002	Nevirapine
+776898007	Nicardipine
+776901008	Niclosamide
+776903006	Nicorandil
+13297701000001102	Nicotinamide
+13292601000001109	Nicotinamide + Riboflavine + Thiamine
+776904000	Nicotine
+776905004	Nicotinic acid
+776908002	Nifedipine
+776911001	Nifurtimox
+776914009	Nilotinib
+776917002	Nimodipine
+776919004	Nintedanib
+46199611000001107	Nipocalimab
+776920005	Niraparib
+367601000202108	Niraparib + Abiraterone
+46280011000001109	Nirogacestat
+58531000087106	Nirsevimab
+776922002	Nitazoxanide
+776923007	Nitisinone
+776924001	Nitrazepam
+776925000	Nitric oxide
+776927008	Nitrofurantoin
+895541005	Nitrous oxide + Oxygen
+776934005	Nivolumab
+578861000202103	Nivolumab + Relatlimab
+776935006	Nizatidine
+46414211000001108	Nogapendekin alfa inbakicept
+781165007	Nonacog alfa
+776936007	Nonacog beta pegol
+1050591000202108	Nonacog gamma
+776939000	Noradrenaline
+776941004	Norethisterone
+776943001	Norfloxacin
+776947000	Normal immunoglobulin human
+776948005	Nortriptyline
+776952005	Nusinersen
+776954006	Nystatin
+775171001	Nystatin + Chlorhexidine
+33360811000001100	Nystatin + Chlorhexidine + Hydrocortisone
+45357911000001106	Obecabtagene autoleucel
+776959001	Obeticholic acid
+776961005	Obinutuzumab
+776963008	Ocrelizumab
+776967009	Octocog alfa
+776970008	Octreotide
+1179275005	Odevixibat
+776972000	Ofatumumab
+776973005	Ofloxacin
+776977006	Olanzapine
+17067211000001109	Olanzapine embonate
+776978001	Olaparib
+1396016001	Olezarsen
+543041000221108	Olipudase alfa
+776981006	Olive oil
+15131111000001107	Olive oil + Soya oil
+776982004	Olmesartan
+774561000	Olmesartan + Amlodipine
+776234003	Olmesartan + Hydrochlorothiazide
+776985002	Olopatadine
+776986001	Olsalazine
+45525211000001109	Omaveloxolone
+776991000	Omeprazole
+789427008	Onasemnogene abeparvovec
+776993002	Ondansetron
+776994008	Opicapone
+46199711000001103	Orforglipron
+777001001	Oritavancin
+777002008	Orlistat
+19931711000001104	Ornithine
+777004009	Orphenadrine
+777006006	Oseltamivir
+863939007	Osilodrostat
+781313004	Osimertinib
+35725011000001101	Ospemifene
+777011008	Oxaliplatin
+777013006	Oxandrolone
+777016003	Oxazepam
+777017007	Oxcarbazepine
+19532711000001103	Oxitriptan
+777023002	Oxprenolol
+777024008	Oxybuprocaine
+777025009	Oxybutynin
+777027001	Oxycodone
+776864003	Oxycodone + Naloxone
+895545001	Oxygen + Carbon dioxide
+777031007	Oxymetholone
+777035003	Oxytetracycline
+777037006	Oxytocin
+871801009	Ozanimod
+777045001	Paclitaxel
+777047009	Palbociclib
+777049007	Paliperidone
+777050007	Palivizumab
+777051006	Palonosetron
+44000711000001105	Palopegteriparatide
+15298111000001108	Pamidronate disodium
+777057005	Panitumumab
+777058000	Panobinostat
+777059008	Pantoprazole
+777063001	Papaveretum
+777065008	Papaverine
+35012811000001107	Papaverine + Phentolamine
+10932311000001106	Parabuthus species scorpion venom antiserum
+777067000	Paracetamol
+774972003	Paracetamol + Caffeine
+775629003	Paracetamol + Diphenhydramine
+1172855009	Paracetamol + Ibuprofen
+776411009	Paracetamol + Isometheptene
+777068005	Paracetamol + Phenylephrine
+777071002	Paracetamol + Pseudoephedrine
+777077003	Paraldehyde
+777080002	Parecoxib
+777082005	Paricalcitol
+777084006	Paromomycin
+777085007	Paroxetine
+777088009	Pasireotide
+30249211000001109	Patent blue V
+34740111000001102	Patiromer calcium
+777090005	Patisiran
+777091009	Pazopanib
+777093007	Pefloxacin
+777094001	Pegademase
+777096004	Pegaspargase
+1162432003	Pegcetacoplan
+777098003	Peginterferon alfa-2a
+777100003	Peginterferon beta-1a
+42389511000001102	Pegunigalsidase alfa
+777103001	Pegvisomant
+44000811000001102	Pegzilarginase
+46083111000001105	Pelargonium sidoides
+777104007	Pembrolizumab
+777105008	Pemetrexed
+871708007	Pemigatinib
+27987311000001107	Penfluridol
+777110007	Penicillamine
+777114003	Pentamidine
+777116001	Pentazocine
+777117005	Pentetic acid
+13296001000001102	Pentosan polysulfate sodium
+777120002	Pentostatin
+777121003	Pentoxifylline
+44119611000001100	Peppermint
+777126008	Perampanel
+34274211000001106	Perflutren-containing albumin microspheres
+777140009	Perhexiline
+777141008	Pericyazine
+22209111000001100	Perindopril arginine
+22209311000001103	Perindopril arginine + Indapamide
+22209011000001101	Perindopril erbumine
+777143006	Permethrin
+777146003	Perphenazine
+777148002	Pertuzumab
+1306706004	Pertuzumab + Trastuzumab
+777149005	Pethidine
+774799009	Phenazone + Benzocaine
+39150611000001100	Phenazone + Lidocaine
+777154001	Phenazopyridine
+777159006	Phenelzine
+777163004	Phenindione
+777167003	Phenobarbital
+13912111000001101	Phenobarbital sodium
+777168008	Phenol
+775172008	Phenol + Chlorhexidine
+31147011000001101	Phenol + Zinc oxide
+777173002	Phenoxybenzamine
+777174008	Phenoxyethanol
+777175009	Phenoxymethylpenicillin
+24256111000001106	Phenprocoumon
+777178006	Phentolamine
+774709002	Phentolamine + Aviptadil
+777183003	Phenylephrine
+775422004	Phenylephrine + Cyclopentolate
+484991000221104	Phenylephrine + Tropicamide
+777185005	Phenylpropanolamine
+777187002	Phenytoin
+36408711000001107	Phenytoin sodium
+13296301000001104	Phosphate
+777192000	Physostigmine
+777194004	Phytomenadione
+46228011000001100	Piflufolastat [F-18]
+777196002	Pilocarpine
+777198001	Pimecrolimus
+777199009	Pimozide
+777205002	Pioglitazone
+776714000	Pioglitazone + Metformin
+777212006	Piperacillin + Tazobactam
+20439311000001104	Pipobroman
+777217000	Pipotiazine
+777218005	Piracetam
+777220008	Pirenzepine
+777222000	Pirfenidone
+1173978008	Piribedil
+777223005	Piroxicam
+45488611000001100	Pirtobrutinib
+789361009	Pitolisant
+777227006	Pivmecillinam
+777228001	Pizotifen
+777232007	Plerixafor
+9894911000001101	Pneumococcal vaccine
+777236005	Podophyllotoxin
+774383000	Podophyllum resin
+788330008	Polatuzumab vedotin
+777239003	Polihexanide
+22373711000001100	Polyethylene oxide
+10916511000001107	Polyvalent snake venom antisera
+777253003	Polyvinyl alcohol
+777254009	Pomalidomide
+777255005	Ponatinib
+1179255001	Ponesimod
+777256006	Poractant alfa
+777263006	Posaconazole
+777265004	Potassium aminobenzoate
+19980411000001109	Potassium ascorbate
+777266003	Potassium bicarbonate
+777268002	Potassium bicarbonate + Potassium chloride
+777271005	Potassium bromide
+777272003	Potassium canrenoate
+777274002	Potassium chloride
+776122001	Potassium chloride + Glucose
+776123006	Potassium chloride + Glucose + Sodium chloride
+23678911000001105	Potassium chloride + Magnesium chloride + Procaine
+25557011000001107	Potassium chloride + Magnesium chloride + Sodium chloride
+35025211000001108	Potassium chloride + Magnesium sulfate + Sodium chloride
+777275001	Potassium chloride + Sodium chloride
+777277009	Potassium citrate
+775273009	Potassium citrate + Citric acid
+40750411000001107	Potassium citrate + Potassium bicarbonate
+9902611000001105	Potassium dihydrogen phosphate
+35367811000001108	Potassium dihydrogen phosphate + Potassium hydroxide + Disodium phosphate dihydrate
+22554111000001100	Potassium hydroxide
+777282002	Potassium iodide
+9722711000001101	Potassium permanganate
+777288003	Potassium phosphate
+777290002	Povidone-Iodine
+13551311000001108	Pralidoxime chloride
+36411411000001106	Pralidoxime mesilate
+777294006	Pramipexole
+775468001	Prasterone
+18134611000001105	Prasterone + Calcium carbonate
+777298009	Prasugrel
+777299001	Pravastatin
+777300009	Prazepam
+777301008	Praziquantel
+777302001	Prazosin
+777308002	Prednicarbate
+777309005	Prednisolone
+777310000	Prednisone
+777311001	Pregabalin
+789322001	Pretomanid
+777313003	Prilocaine
+775925007	Prilocaine + Felypressin
+777314009	Primaquine
+777315005	Primidone
+16251011000001105	Pristinamycin
+777316006	Probenecid
+777318007	Procainamide
+777319004	Procaine
+1234762001	Procaine benzylpenicillin
+777321009	Procarbazine
+777322002	Prochlorperazine
+777323007	Procyclidine
+777324001	Proflavine
+777325000	Progesterone
+777326004	Proguanil
+774693003	Proguanil + Atovaquone
+777330001	Promazine
+13868411000001104	Promethazine hydrochloride
+13868511000001100	Promethazine teoclate
+777335006	Propafenone
+777336007	Propamidine
+777337003	Propantheline
+777340003	Propiverine
+777341004	Propofol
+777344007	Propranolol
+777347000	Propylene glycol
+22916811000001100	Propylene glycol + Clobetasol
+32746011000001109	Propylene glycol + Clobetasone
+777349002	Propylthiouracil
+777350002	Protamine
+787740006	Protein C human
+777353000	Protirelin
+777354006	Protriptyline
+777355007	Proxymetacaine
+780320003	Prucalopride
+11254511000001103	Prussian blue insoluble
+777356008	Pseudoephedrine
+774432004	Pseudoephedrine + Acrivastine
+777358009	Pseudoephedrine + Triprolidine
+777364002	Pyrazinamide
+777367009	Pyridostigmine
+13295901000001106	Pyridoxal phosphate
+777369007	Pyridoxine
+777370008	Pyrimethamine
+777373005	Pyrogallol
+30422711000001107	Pyrogallol + Wheatgerm oil
+777377006	Quetiapine
+777378001	Quinagolide
+776236001	Quinapril + Hydrochlorothiazide
+777383009	Quinidine
+13816311000001106	Quinine bisulfate
+13816411000001104	Quinine dihydrochloride
+13816511000001100	Quinine hydrochloride
+13816611000001101	Quinine sulfate
+42703711000001109	Quizartinib
+777388000	Rabeprazole
+777389008	Rabies immunoglobulin
+9895111000001100	Rabies vaccine
+31626911000001101	Racepinefrine
+37556011000001107	Radium [Ra-223] dichloride
+777391000	Raloxifene
+777392007	Raltegravir
+777393002	Raltitrexed
+777395009	Ramipril
+777396005	Ramucirumab
+777397001	Ranibizumab
+777398006	Ranitidine
+777399003	Ranolazine
+777401009	Rasagiline
+777402002	Rasburicase
+783574009	Ravulizumab
+777405000	Reboxetine
+777415006	Regadenoson
+777416007	Regorafenib
+1144511002	Relugolix
+870519002	Remdesivir
+46279911000001108	Remibrutinib
+777417003	Remifentanil
+926384007	Remimazolam
+777419000	Repaglinide
+781215009	Reslizumab
+46228811000001106	Resmetirom
+777422003	Resorcinol
+44455511000001108	Respiratory Syncytial Virus (RSV) vaccine
+46356011000001107	Retifanlimab
+777428004	Retinol
+775367005	Retinol + Colecalciferol
+36409911000001101	Retinol + Vitamin D
+42577811000001103	Rezafungin
+46083211000001104	Rhodiola rosea
+777434006	Ribavirin
+777435007	Ribociclib
+777436008	Riboflavin
+777437004	Rifabutin
+777438009	Rifampicin
+776414001	Rifampicin + Isoniazid
+777439001	Rifapentine
+777440004	Rifaximin
+29684511000001102	Rilmenidine
+777442007	Rilpivirine
+777443002	Riluzole
+860758006	Rimegepant
+777448006	Riociguat
+876873007	Ripretinib
+787747009	Risankizumab
+896966009	Risdiplam
+36411811000001108	Risedronate sodium
+777450003	Risperidone
+42543211000001109	Ritlecitinib
+777453001	Ritonavir
+777455008	Rivaroxaban
+777456009	Rivastigmine
+31893511000001100	RIVM strain Bacillus of Calmette-Guerin
+777457000	Rizatriptan
+777458005	Rocuronium
+777460007	Roflumilast
+777463009	Romiplostim
+787416004	Romosozumab
+39892011000001108	Ropeginterferon alfa-2b
+777464003	Ropinirole
+777465002	Ropivacaine
+777471008	Rosuvastatin
+10379911000001105	Rotavirus vaccine
+777472001	Rotigotine
+1287448000	Roxadustat
+777473006	Roxithromycin
+42876711000001107	Rozanolixizumab
+777474000	Rucaparib
+777475004	Rufinamide
+1162956005	Rupatadine
+777477007	Ruxolitinib
+871813004	Sacituzumab govitecan
+777479005	Sacrosidase
+777480008	Sacubitril + Valsartan
+777482000	Safinamide
+777483005	Salbutamol
+776388006	Salbutamol + Ipratropium
+777486002	Salicylic acid
+774845007	Salicylic acid + Betamethasone
+775024009	Salicylic acid + Camphor
+32967711000001106	Salicylic acid + Chlorhexidine
+16061911000001107	Salicylic acid + Clobetasol
+20142311000001107	Salicylic acid + Hydrous wool fat
+776459009	Salicylic acid + Lactic acid
+10046711000001101	Salicylic acid + Mucopolysaccharide polysulfate
+22362711000001100	Salicylic acid + Phenol + Pyrogallol
+31147911000001102	Salicylic acid + Propylene glycol + Clobetasol
+21246511000001105	Salicylic acid + Starch + Zinc oxide
+777487006	Salicylic acid + Sulfur
+21914811000001106	Salicylic acid + Trichloroacetic acid
+777491001	Salmeterol
+39459711000001101	Samarium [Sm-153] lexidronam pentasodium
+777496006	Sapropterin
+777498007	Sargramostim
+777499004	Sarilumab
+897292004	Satralizumab
+10912011000001103	Saw-scaled viper venom antiserum
+777501007	Saxagliptin
+1303123006	Saxagliptin + Dapagliflozin
+777503005	Sebelipase alfa
+777505003	Secnidazole
+777506002	Secobarbital
+36505511000001101	Secretin pentahydrochloride
+777508001	Secukinumab
+45234811000001102	Seladelpar
+777509009	Selegiline
+777510004	Selenium
+781378002	Selexipag
+788719008	Selinexor
+876868001	Selpercatinib
+870754007	Selumetinib
+777514008	Semaglutide
+777515009	Senna
+777516005	Sennosides
+45488811000001101	Serplulimab
+12867711000001101	Serrapeptase
+777520009	Sertindole
+777521008	Sertraline
+1137659002	Setmelanotide
+46209711000001103	Sevabertinib
+777523006	Sevelamer
+777524000	Sevoflurane
+20142211000001104	Shingles (Herpes Zoster) vaccine
+777527007	Sildenafil
+777529005	Silodosin
+777530000	Siltuximab
+777531001	Silver nitrate
+777535005	Simeticone
+776567003	Simeticone + Loperamide
+1049771000202105	Simoctocog alfa
+777537002	Simvastatin
+775915002	Simvastatin + Ezetimibe
+787020007	Siponimod
+777539004	Sirolimus
+777541003	Sitagliptin
+776717007	Sitagliptin + Metformin
+20078411000001108	Sodium acetate
+28897911000001107	Sodium acetate + Sodium oxybate + Sodium propionate
+10576211000001107	Sodium acid phosphate + Potassium dihydrogen phosphate
+776821005	Sodium acid phosphate + Sodium bicarbonate
+36409611000001107	Sodium acid phosphate + Sodium phosphate
+776607005	Sodium alginate + Magnesium alginate
+777269005	Sodium alginate + Potassium bicarbonate
+777548009	Sodium benzoate
+777550001	Sodium bicarbonate
+42778811000001100	Sodium bicarbonate + Dill oil
+777551002	Sodium bicarbonate + Sodium chloride
+13294401000001103	Sodium calcium edetate
+777553004	Sodium chloride
+777555006	Sodium citrate
+36411911000001103	Sodium clodronate
+36410311000001109	Sodium cromoglicate
+40218311000001100	Sodium dichloroacetate
+776820006	Sodium dihydrogen phosphate
+9902711000001101	Sodium dihydrogen phosphate dihydrate
+10584811000001107	Sodium DL-3-hydroxybutyrate
+777558008	Sodium feredetate
+777559000	Sodium fluoride
+13292201000001107	Sodium fusidate
+777561009	Sodium glycerophosphate
+777562002	Sodium hypochlorite
+41121111000001108	Sodium iodide [I-123]
+783855009	Sodium iodide [I-131]
+9906911000001100	Sodium lauryl ether sulfo-succinate + Sodium lauryl ether sulfate
+777568003	Sodium nitrite
+13292701000001104	Sodium nitroprusside
+39477811000001103	Sodium oxidronate
+8791801000001107	Sodium oxybate
+21864511000001101	Sodium perchlorate
+230391000001105	Sodium phenylbutyrate
+10257611000001100	Sodium phosphate dibasic + Monopotassium phosphate
+777574003	Sodium picosulfate
+13293801000001104	Sodium polystyrene sulfonate
+39482111000001100	Sodium pyrophosphate decahydrate
+777578000	Sodium salicylate
+777581005	Sodium tetradecyl sulfate
+1202035004	Sodium thiosulfate
+10049011000001109	Sodium valproate
+37061911000001106	Sodium zirconium cyclosilicate
+777582003	Sofosbuvir
+777583008	Sofosbuvir + Velpatasvir
+777584002	Sofosbuvir + Velpatasvir + Voxilaprevir
+777585001	Solifenacin
+1214421000202104	Solifenacin + Tamsulosin
+787071009	Solriamfetol
+898161005	Somapacitan
+514171000220109	Somatrogon
+777594007	Sorafenib
+777596009	Sorbitol
+777597000	Sotalol
+45171211000001100	Sotatercept
+1162510009	Sotorasib
+777598005	Soya oil
+776486009	Soya oil + Lauromacrogols
+579001000202103	Sparsentan
+777600004	Spectinomycin
+497491000221103	Spesolimab
+777602007	Spiramycin
+777603002	Spironolactone
+775191008	Spironolactone + Chlorothiazide
+777605009	Stanozolol
+777610008	Stiripentol
+10917811000001107	Stonefish venom antiserum
+36075911000001103	Streptococcus pyogenes Su strain cells
+777615003	Streptozocin
+777620003	Succimer
+777623001	Sucralfate
+26399711000001109	Sucrase
+777624007	Sucrose
+777626009	Sugammadex
+777532008	Sulfadiazine
+864008004	Sulfadiazine silver
+777638000	Sulfaguanidine
+776426006	Sulfan blue
+15465811000001106	Sulfapyridine
+777645000	Sulfasalazine
+777649006	Sulfur
+28987111000001104	Sulfur + Hydrocortisone
+777650006	Sulfur hexafluoride
+777653008	Sulpiride
+777654002	Sultiame
+777655001	Sumatriptan
+776873006	Sumatriptan + Naproxen
+777657009	Sunitinib
+32687311000001105	Susoctocog alfa
+777622006	Suxamethonium
+777663000	Tacrolimus
+39057211000001107	Tacrolimus + Clobetasol
+777664006	Tadalafil
+777665007	Tafamidis
+896715005	Tafasitamab
+777667004	Tafluprost
+1339087003	Tafluprost + Timolol
+782212009	Talazoparib
+777671001	Talimogene laherparepvec
+42365711000001107	Talquetamab
+777672008	Tamoxifen
+777673003	Tamsulosin
+775717000	Tamsulosin + Dutasteride
+777675005	Tapentadol
+777679004	Tasonermin
+777680001	Taurine
+1287717007	Taurolidine
+39867511000001104	Tauroselcholic (Selenium-75 [Se-75]) acid
+40865911000001104	Tebentafusp
+278421000202104	Teclistamab
+777685006	Tecovirimat
+777686007	Tedizolid
+777687003	Teduglutide
+777691008	Teicoplanin
+777696003	Telmisartan
+776239008	Telmisartan + Hydrochlorothiazide
+34846711000001100	Telotristat ethyl
+777699005	Temazepam
+777700006	Temocillin
+777701005	Temoporfin
+777702003	Temozolomide
+777703008	Temsirolimus
+777704002	Tenecteplase
+34974411000001109	Tenofovir alafenamide
+30934411000001109	Tenofovir disoproxil
+45410811000001101	Teplizumab
+1148546001	Tepotinib
+840398004	Teprotumumab
+777709007	Terazosin
+777710002	Terbinafine
+777711003	Terbutaline
+777715007	Teriflunomide
+38723411000001102	Terizidone
+777717004	Terlipressin
+777721006	Testolactone
+777722004	Testosterone
+13570211000001109	Testosterone enantate
+13570311000001101	Testosterone propionate
+13570411000001108	Testosterone undecanoate
+777724003	Tetanus immunoglobulin human
+777726001	Tetrabenazine
+777727005	Tetracaine
+777730003	Tetracycline
+39853311000001105	Tetrofosmin
+44574811000001100	Tetrofosmin (bis)tetrafluoroborate
+776436003	Tezacaftor + Ivacaftor
+1332041008	Tezepelumab
+777735008	Thalidomide
+41125911000001108	Thallous [Tl-201] chloride
+777737000	Theophylline
+777738005	Thiamazole
+777739002	Thiamine
+777744009	Thiopental
+777745005	Thioridazine
+777748007	Thiotepa
+29005011000001103	Thyme
+777753002	Thymol
+777758006	Thyrotropin alfa
+777761007	Tiabendazole
+777762000	Tiagabine
+777765003	Tibolone
+777766002	Ticagrelor
+13775611000001102	TICE strain Bacillus of Calmette-Guerin
+777769009	Tigecycline
+774381003	Tiger snake venom antiserum
+774836006	Tilactase
+777770005	Tildrakizumab
+777773007	Timolol
+777776004	Tinzaparin
+777777008	Tioconazole
+777778003	Tioguanine
+777779006	Tiopronin
+777781008	Tiotropium
+776984003	Tiotropium + Olodaterol
+29691111000001107	Tiratricol
+1144614001	Tirbanibulin
+777784000	Tirofiban
+41145911000001106	Tirzepatide
+777785004	Tisagenlecleucel
+46252211000001109	Tislelizumab
+45725811000001106	Tisotumab vedotin
+32619711000001103	Titanium dioxide + Zinc oxide
+777789005	Tivozanib
+777790001	Tizanidine
+777791002	Tobramycin
+16239411000001101	Tocofersolan
+777795006	Tofacitinib
+44941211000001108	Tofersen
+777796007	Tolazamide
+777797003	Tolazoline
+777798008	Tolbutamide
+777799000	Tolcapone
+777801002	Tolmetin
+777802009	Tolnaftate
+777803004	Tolonium chloride
+777804005	Tolterodine
+777807003	Tolvaptan
+777808008	Topiramate
+777809000	Topotecan
+777810005	Torasemide
+777811009	Toremifene
+45800711000001101	Toripalimab
+777814001	Trabectedin
+1340113001	Tralokinumab
+777816004	Tramadol
+1332115000	Tramadol + Dexketoprofen
+777074005	Tramadol + Paracetamol
+777818003	Trametinib
+777819006	Trandolapril
+777821001	Tranexamic acid
+777822008	Tranylcypromine
+777825005	Travoprost
+777774001	Travoprost + Timolol
+777826006	Trazodone
+10567911000001106	Tree pollen
+579411000202109	Tremelimumab
+777827002	Treosulfan
+777828007	Treprostinil
+777829004	Tretinoin
+775825006	Tretinoin + Erythromycin
+13995911000001107	Triamcinolone acetonide
+775221008	Triamterene + Chlortalidone
+777836003	Trichloroacetic acid
+777840007	Triclabendazole
+777844003	Trientine
+818976005	Trifarotene
+777848000	Trifluoperazine
+777851007	Trifluridine
+777782001	Trifluridine + Tipiracil
+777853005	Trihexyphenidyl
+29194111000001109	Trimebutine + Ruscogenins
+1156141001	Trimetazidine
+777858001	Trimethoprim
+777861000	Trimipramine
+777868006	Triptorelin
+42767511000001105	Trisodium edetate
+1001081000202104	Trofosfamide
+777873000	Trometamol
+777874006	Tropicamide
+777876008	Trospium
+777879001	Trypan blue
+777880003	Tryptophan
+777881004	Tuberculin purified protein derivative
+871714000	Tucatinib
+38716311000001106	Turoctocog alfa pegol
+777886009	Tyloxapol
+9895511000001109	Typhoid vaccine
+777887000	Tyrosine
+777889002	Ubidecarenone
+36410211000001101	Ubidecarenone + Alpha tocopherol
+44889911000001101	Ublituximab
+777890006	Ulipristal
+27896111000001103	Umeclidinium bromide
+24645211000001107	Umeclidinium bromide + Vilanterol
+777893008	Unithiol
+789417002	Upadacitinib
+29693111000001108	Urapidil
+777896000	Urea
+1055275004	Urea [13-C]
+776487000	Urea + Lauromacrogols
+32734411000001109	Urea + Salicylic acid
+775044003	Urea hydrogen peroxide
+42768211000001106	Uridine triacetate
+777901003	Urofollitropin
+777902005	Urokinase
+777903000	Ursodeoxycholic acid
+229881000001106	Vaccinia virus vaccine
+44112711000001103	Vadadustat
+777906008	Valaciclovir
+36412011000001105	Valerian
+777909001	Valganciclovir
+777910006	Valine
+777911005	Valproic acid
+777913008	Valsartan
+776242002	Valsartan + Hydrochlorothiazide
+44439211000001107	Vamorolone
+777914002	Vancomycin
+777915001	Vandetanib
+777917009	Vardenafil
+9895611000001108	Varicella vaccine
+777921002	Vecuronium
+777922009	Vedolizumab
+777923004	Velaglucerase alfa
+41441811000001100	Velmanase alfa
+777924005	Vemurafenib
+777925006	Venetoclax
+777926007	Venlafaxine
+777927003	Verapamil
+1145165004	Vericiguat
+37238511000001107	Vernakalant
+777929000	Vestronidase alfa
+1149381005	Vibegron
+777931009	Vigabatrin
+777934001	Vildagliptin
+1172786009	Vildagliptin + Metformin
+777936004	Vinblastine
+773348009	Vincristine
+777938003	Vinorelbine
+777940008	Vismodegib
+1149189003	Voclosporin
+37648411000001106	Volanesorsen
+777942000	von Willebrand factor
+38721211000001100	Vonicog alfa
+230841000087105	Vorasidenib
+38008011000001107	Voretigene neparvovec
+777944004	Voriconazole
+777945003	Vorinostat
+777946002	Vortioxetine
+41541411000001108	Vutrisiran
+777947006	Warfarin
+777948001	Wasp venom
+777949009	Water
+44102811000001109	White soft paraffin
+44109811000001104	White soft paraffin + Liquid paraffin
+40556111000001100	White soft paraffin + Liquid paraffin light
+13293301000001109	Wool fat
+777957007	Xipamide
+777959005	Xylometazoline
+42049711000001102	Xylometazoline + Dexpanthenol
+37701211000001104	Xylometazoline + Ipratropium
+10569311000001100	Yeast
+9895711000001104	Yellow fever vaccine
+28793911000001101	Yellow soft paraffin + Wool fat + Salicylic acid
+777964009	Yohimbine
+39890711000001106	Yttrium [Y-90] chloride
+777969004	Zanamivir
+45873011000001100	Zanidatamab
+830208008	Zanubrutinib
+777972006	Ziconotide
+777973001	Zidovudine
+776469003	Zidovudine + Lamivudine
+777974007	Zileuton
+42659711000001109	Zilucoplan
+33513911000001103	Zinc + Benzoin
+777976009	Zinc acetate
+777977000	Zinc citrate
+777980004	Zinc glycinate
+777981000	Zinc oxide
+775084007	Zinc oxide + Castor oil
+776535001	Zinc oxide + Lidocaine
+777983002	Zinc sulfate
+779134005	Zinc sulfate + Adrenaline
+9872111000001103	Zinc undecenoate + Undecenoic acid
+777985009	Ziprasidone
+773478001	Zofenopril
+43532811000001106	Zolbetuximab
+777988006	Zoledronic acid
+777989003	Zolmitriptan
+777990007	Zolpidem
+777991006	Zonisamide
+777992004	Zopiclone
+777995002	Zuclopenthixol
+36408811000001104	Zuclopenthixol acetate
+13297401000001109	Zuclopenthixol decanoate

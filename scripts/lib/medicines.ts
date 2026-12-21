@@ -34,8 +34,16 @@ export interface LearnerMedicine {
 /** Where the learner formulary's medicines live, one file each. */
 export const MEDICINES = 'content/formulary/medicines/';
 
-/** Loads and checks every learner-formulary medicine, by file name. `dmd` is every dm+d product name, if loaded. */
-export function loadMedicines(root: string, problems: Problems, dmd: Set<string> | null): Map<string, LearnerMedicine> {
+/**
+ * Loads and checks every learner-formulary medicine, by file name. `dmd` is every dm+d product name, if loaded; `vtm`,
+ * the medicine (VTM) each product is a form of, and their names, if dmd.tsv has them.
+ */
+export function loadMedicines(
+  root: string,
+  problems: Problems,
+  dmd: Set<string> | null,
+  vtm?: { vtmOf: Map<string, string>; vtms: Map<string, string> },
+): Map<string, LearnerMedicine> {
   const out = new Map<string, LearnerMedicine>();
   const dir = MEDICINES;
   if (!existsSync(join(root, dir))) return out;
@@ -110,6 +118,24 @@ export function loadMedicines(root: string, problems: Problems, dmd: Set<string>
           `product "${p}" is not named as in dm+d`,
           'use the dm+d name, e.g. "Prednisolone 5mg tablets"; if dm+d has no generic for it, give the medicine a local: id and name products as in the BNF',
         );
+      }
+    }
+    // Its id is the medicine its products are forms of: the code pnpm vtm gives.
+    if (dmd && vtm?.vtms.size && m.id.startsWith('dmd:')) {
+      const code = m.id.slice('dmd:'.length);
+      const named = vtm.vtms.get(code);
+      if (!named)
+        error(
+          `${m.id} is not a medicine (VTM) with prescribable products in dm+d`,
+          `find its code with: pnpm vtm ${m.name.toLowerCase()}`,
+        );
+      for (const p of m.products) {
+        const of = vtm.vtmOf.get(p);
+        if (of && of !== code)
+          error(
+            `product "${p}" is a form of ${vtm.vtms.get(of) ?? 'another medicine'} (dmd:${of}), not ${named ?? m.id}`,
+            `give it its own medicine file (pnpm new:medicine dmd:${of}), or check this one's id with pnpm vtm`,
+          );
       }
     }
     for (const p of Object.keys(m.controlled?.products ?? {}).filter((p) => !m.products.includes(p))) {

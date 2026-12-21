@@ -863,7 +863,7 @@ describe('pnpm check', () => {
   it('searches an order pad’s local: medicine like any other, and doesn’t warn it isn’t named as in dm+d', () => {
     const s = sandbox({ formulary: true });
     // Paracetamol 500mg tablets, gone from dm+d: the paracetamol pad warns, as a misnamed medicine would, and is a list.
-    s.edit('content/formulary/dmd.tsv', '04070100\tParacetamol 500mg tablets\tdb40a602\n', '');
+    s.edit('content/formulary/dmd.tsv', /^.*\tParacetamol 500mg tablets\t.*\n/m, '');
     const checked = () => {
       const { problems, content } = checkContent(s.root, { today: '2027-01-01' });
       const pads = content.cases.flatMap((c) => [...c.prescriptions.values()]);

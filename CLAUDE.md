@@ -4,7 +4,7 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 
 ## Commands
 
-- Topics: `pnpm topic [name]` says where one is up to and its next stage of docs/new-topic/README.md (skill: /new-topic) · new case: `pnpm new:case <topic>/<id> [--primer|--practice]` copies the example
+- Topics: `pnpm topic [name]` says where one is up to and its next stage of docs/new-topic/README.md (skill: /new-topic) · new case: `pnpm new:case <topic>/<id> [--primer|--practice]` copies the example · new medicine: `pnpm new:medicine <name>` (`pnpm vtm <name>`: its dm+d code)
 - `pnpm check`: the validator; its errors say how to fix things
 - `pnpm dev` (as deployed) · `pnpm dev --drafts` (everything, watermarked; all cases at /casebook/v1/drafts/all-cases/) · `pnpm ecg` (the ECG picker; then `pnpm media ecg ptb-xl:<n> --id <id>`)
 - `pnpm test` (unit) · `pnpm test:e2e` (build + Playwright + axe) · `pnpm screenshots` · `pnpm typecheck`

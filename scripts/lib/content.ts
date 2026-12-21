@@ -219,7 +219,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   const ranges = existsSync(join(root, EXAMPLES.ranges)) ? (parseYaml(root, EXAMPLES.ranges, rangesSchema, problems) ?? {}) : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
-  const medicines = loadMedicines(root, problems, formulary ? inFormulary : null);
+  const medicines = loadMedicines(root, problems, formulary ? inFormulary : null, formulary ?? undefined);
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
     cases: [],
     pathways: [],

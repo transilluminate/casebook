@@ -922,7 +922,7 @@ export const learnerMedicineSchema = z.strictObject({
           .optional(),
       }),
     )
-    .min(1),
+    .min(1, 'add one per indication: copy a regimen from a medicine like it, then its numbers from your source'),
   /**
    * The ready-made prescriptions a learner picks from once they choose the medicine, as an e-prescribing system offers
    * them (Cerner calls them order sentences). Each names the regimen it was written for, so picking another
