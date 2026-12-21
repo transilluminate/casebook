@@ -190,3 +190,17 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     await expect(page.locator('.ecg-measure__drawn')).toHaveCount(0);
   });
 });
+
+test('once seen, the ECG is in the case notes, to open again without scrolling back', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=advanced');
+  const notes = page.locator('#case-notes');
+  await notes.getByRole('button', { name: 'An ECG, rate about 80' }).click();
+  const dialog = page.getByRole('dialog', { name: 'An ECG, rate about 80' });
+  // As the slip shows it at this level (the 12-lead), enlarged, ready to measure.
+  const big = dialog.getByRole('img', { name: /An ECG with a rate of about 80/ });
+  await expect(big).toBeVisible();
+  await expect(big.locator('.ecg__lead')).toHaveCount(13);
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

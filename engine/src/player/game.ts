@@ -442,6 +442,8 @@ export interface Rail {
   pearls: string[];
   /** Report ids, in the order they appeared. */
   reports: string[];
+  /** ECGs (`# ecg:`) and images (`# image:`) shown, in the order they appeared: the notes keep them to open again. */
+  seen: { kind: 'ecg' | 'image'; id: string }[];
   /** The GP record's medicines with the case's changes applied, then any new ones. */
   medicines: MedicineRow[];
   /** The learner has opened the GP record, so the notes may show it, allergies and all. */
@@ -466,6 +468,7 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
   const pearls: string[] = [];
   const reports: string[] = [];
   const history: Rail['history'] = [];
+  const seen: Rail['seen'] = [];
   const medicines = new MedicineList(gpRecord);
   let stage: string | null = null;
   const record = (into: Map<string, Reading>, arg: string, i: number) => {
@@ -491,6 +494,8 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
           }
         }
         if (t.name === 'stage' && t.arg) stage = t.arg;
+        if ((t.name === 'ecg' || t.name === 'image') && t.arg && !seen.some((s) => s.kind === t.name && s.id === t.arg))
+          seen.push({ kind: t.name, id: t.arg });
         if (t.name === 'history' && t.arg && !history.some((h) => h.text === t.arg)) history.push({ text: t.arg, changedIn: i });
         if (
           (t.name === 'start' || t.name === 'found' || t.name === 'stop' || t.name === 'hold' || t.name === 'change') &&
@@ -513,7 +518,17 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
   const recordSeen = !looked || looked.record;
   // Unopened, the record stays out of the notes: only what the learner (or the story) changed is there.
   const rows = medicines.rows().filter((m) => recordSeen || m.status !== 'record');
-  return { history, obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: rows, recordSeen, stage };
+  return {
+    history,
+    obs: [...obs.values()],
+    labs: [...labs.values()],
+    pearls,
+    reports,
+    seen,
+    medicines: rows,
+    recordSeen,
+    stage,
+  };
 }
 
 /** The medicines list as the story changes it. */

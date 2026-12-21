@@ -3,7 +3,10 @@ import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { trend, type MedicineRow, type MedicineStatus, type Rail as RailData, type Reading } from './game.ts';
 import type { ComponentChildren } from 'preact';
-import { ChevronDown } from 'lucide-preact';
+import { Activity, ChevronDown, Image as ImageIcon } from 'lucide-preact';
+import type { Tier } from '../tags.ts';
+import { EcgDialog } from './EcgSlip.tsx';
+import { ImageFigure } from './Image.tsx';
 import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './handlers.tsx';
@@ -16,13 +19,15 @@ interface Props {
   latest: number;
   file: CaseFile;
   settings: Settings;
+  /** For an ECG opened again: the strip up to Core, the 12-lead at Advanced, as its slip showed it. */
+  tier: Tier;
   /** Folded sections, each with what it showed when folded. Kept by the player, so the docked notes and the drawer agree. */
   folded: Record<string, string>;
   /** Fold a section (with what it shows now), or unfold it (null). */
   onFold: (id: string, mark: string | null) => void;
 }
 
-export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
+export function Rail({ rail, latest, file, settings, tier, folded, onFold }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
   const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
@@ -31,8 +36,16 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
     ...(rail.recordSeen ? (file.patient?.problems ?? []) : []).map((text) => ({ text, changedIn: -1 })),
     ...rail.history,
   ];
+  // ECGs and images shown in the story, to open again without scrolling back to them.
+  const seen = rail.seen.flatMap((s) => {
+    const title = s.kind === 'ecg' ? file.ecgs?.[s.id]?.title : file.images[s.id]?.title;
+    return title ? [{ ...s, title }] : [];
+  });
   const [shown, setShown] = useState<string | null>(null);
   const shownReport = shown ? file.reports[shown] : undefined;
+  const [opened, setOpened] = useState<{ kind: 'ecg' | 'image'; id: string } | null>(null);
+  const openedEcg = opened?.kind === 'ecg' ? file.ecgs?.[opened.id] : undefined;
+  const openedImage = opened?.kind === 'image' ? file.images[opened.id] : undefined;
   // What each section shows, in short: when it differs from when the section was folded, its header gets a dot.
   const latestIn = (rows: { changedIn: number }[]) => String(Math.max(0, ...rows.map((r) => r.changedIn)));
   const section = (id: string, title: string, mark: string, body: ComponentChildren) => {
@@ -95,11 +108,11 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
             <Medicines rows={rail.medicines} latest={latest} />
           </>,
         )}
-      {reports.length > 0 &&
+      {reports.length + seen.length > 0 &&
         section(
           'reports',
           'Reports',
-          rail.reports.join(' '),
+          [...rail.reports, ...rail.seen.map((s) => s.id)].join(' '),
           <ul class="rail__reports">
             {reports.map(({ id, report }) => (
               <li key={id}>
@@ -107,6 +120,14 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
                   {reportIcon(report.kind)}
                   <span class="rail__report-title">{report.title}</span>
                   {report.taken && <span class="rail__taken">{report.taken}</span>}
+                </button>
+              </li>
+            ))}
+            {seen.map((s) => (
+              <li key={`${s.kind}-${s.id}`}>
+                <button type="button" class="link-button" onClick={() => setOpened(s)}>
+                  {s.kind === 'ecg' ? <Activity size={16} aria-hidden="true" /> : <ImageIcon size={16} aria-hidden="true" />}
+                  <span class="rail__report-title">{s.title}</span>
                 </button>
               </li>
             ))}
@@ -145,6 +166,10 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
         )}
       <Dialog open={Boolean(shownReport)} onClose={() => setShown(null)} title={shownReport?.title ?? ''}>
         {shownReport && <ReportView report={shownReport} patient={file.patient} />}
+      </Dialog>
+      {openedEcg && <EcgDialog key={opened!.id} ecg={openedEcg} tier={tier} onClose={() => setOpened(null)} />}
+      <Dialog open={Boolean(openedImage)} onClose={() => setOpened(null)} title={openedImage?.title ?? ''}>
+        {openedImage && <ImageFigure key={opened!.id} image={openedImage} />}
       </Dialog>
     </div>
   );

@@ -77,11 +77,27 @@ const numbered = (image: CaseImage) => {
 
 export function ImageSlip({ image }: { image: CaseImage }) {
   const [open, setOpen] = useState(true);
+  const sheet = useId();
+  return (
+    <div class={open ? 'slip slip--open' : 'slip'}>
+      <button type="button" class="tab slip__toggle" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
+        <ImageIcon size={16} aria-hidden="true" />
+        <span class="slip__title">{image.title}</span>
+        <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
+      </button>
+      <div id={sheet} class="sheet slip__sheet" hidden={!open}>
+        <ImageFigure image={image} />
+      </div>
+    </div>
+  );
+}
+
+/** An image with its layers of marks, the sentence on each, and its credit: in a slip, or opened from the case notes. */
+export function ImageFigure({ image }: { image: CaseImage }) {
   // Off to start: look first, then see what the marks say.
   const [on, setOn] = useState<ReadonlySet<string>>(new Set());
   // The mark being pointed at, on the picture or by its sentence: drawn and lit up, even if its layer is off.
   const [hot, setHot] = useState<string | null>(null);
-  const sheet = useId();
   const layers = numbered(image);
   const { width: w, height: h } = image;
   const toggle = (id: string) =>
@@ -96,77 +112,68 @@ export function ImageSlip({ image }: { image: CaseImage }) {
     onMouseLeave: () => setHot((was) => (was === id ? null : was)),
   });
   return (
-    <div class={open ? 'slip slip--open' : 'slip'}>
-      <button type="button" class="tab slip__toggle" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
-        <ImageIcon size={16} aria-hidden="true" />
-        <span class="slip__title">{image.title}</span>
-        <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
-      </button>
-      <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        <figure class="image">
-          {layers.length > 0 && (
-            <p class="image__layers" role="group" aria-label="Marks to show">
-              {layers.map((l) => (
-                <button key={l.id} type="button" class="chip" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
-                  <span class="chip__box" aria-hidden="true">
-                    <Check class="chip__tick" size={12} strokeWidth={3} />
-                  </span>
-                  {l.label}
-                </button>
-              ))}
-            </p>
-          )}
-          <div class="image__body">
-            <div class="image__picture">
-              <Picture image={image}>
-                <svg class="image__marks" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-                  {layers.flatMap((l) =>
-                    l.marks
-                      .filter((m) => on.has(l.id) || hot === m.id)
-                      .map((m) => {
-                        const [x, y] = middleOf(m.shape);
-                        const lit = hot === m.id;
-                        return (
-                          <g key={m.id} {...point(m.id)}>
-                            {/* A wider, invisible copy: something to point at, not just a 3px line. */}
-                            <MarkShape shape={m.shape} w={w} h={h} class="image__hit" />
-                            <MarkShape shape={m.shape} w={w} h={h} class={lit ? 'image__mark image__mark--lit' : 'image__mark'} />
-                            <text class="image__number" x={x * w} y={y * h} style={{ fontSize: `${Math.max(w, h) * 0.035}px` }}>
-                              {m.n}
-                            </text>
-                          </g>
-                        );
-                      }),
-                  )}
-                </svg>
-              </Picture>
-              <Credit image={image} />
-            </div>
-            {/* Always here, whatever is turned on: what each mark is, in words. Pointing at one shows where it is. */}
-            {layers.some((l) => l.marks.length) && (
-              <dl class="image__key">
-                {layers.flatMap((l) =>
-                  l.marks.map((m) => (
-                    <div
-                      key={m.id}
-                      class={['image__key-item', on.has(l.id) && 'image__key-item--on', hot === m.id && 'image__key-item--lit']
-                        .filter(Boolean)
-                        .join(' ')}
-                      {...point(m.id)}
-                    >
-                      <dt>
-                        <span class="image__key-n">{m.n}</span> {m.label}
-                      </dt>
-                      <dd>{m.describe}</dd>
-                    </div>
-                  )),
-                )}
-              </dl>
+    <figure class="image">
+      {layers.length > 0 && (
+        <p class="image__layers" role="group" aria-label="Marks to show">
+          {layers.map((l) => (
+            <button key={l.id} type="button" class="chip" aria-pressed={on.has(l.id)} onClick={() => toggle(l.id)}>
+              <span class="chip__box" aria-hidden="true">
+                <Check class="chip__tick" size={12} strokeWidth={3} />
+              </span>
+              {l.label}
+            </button>
+          ))}
+        </p>
+      )}
+      <div class="image__body">
+        <div class="image__picture">
+          <Picture image={image}>
+            <svg class="image__marks" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+              {layers.flatMap((l) =>
+                l.marks
+                  .filter((m) => on.has(l.id) || hot === m.id)
+                  .map((m) => {
+                    const [x, y] = middleOf(m.shape);
+                    const lit = hot === m.id;
+                    return (
+                      <g key={m.id} {...point(m.id)}>
+                        {/* A wider, invisible copy: something to point at, not just a 3px line. */}
+                        <MarkShape shape={m.shape} w={w} h={h} class="image__hit" />
+                        <MarkShape shape={m.shape} w={w} h={h} class={lit ? 'image__mark image__mark--lit' : 'image__mark'} />
+                        <text class="image__number" x={x * w} y={y * h} style={{ fontSize: `${Math.max(w, h) * 0.035}px` }}>
+                          {m.n}
+                        </text>
+                      </g>
+                    );
+                  }),
+              )}
+            </svg>
+          </Picture>
+          <Credit image={image} />
+        </div>
+        {/* Always here, whatever is turned on: what each mark is, in words. Pointing at one shows where it is. */}
+        {layers.some((l) => l.marks.length) && (
+          <dl class="image__key">
+            {layers.flatMap((l) =>
+              l.marks.map((m) => (
+                <div
+                  key={m.id}
+                  class={['image__key-item', on.has(l.id) && 'image__key-item--on', hot === m.id && 'image__key-item--lit']
+                    .filter(Boolean)
+                    .join(' ')}
+                  {...point(m.id)}
+                >
+                  <dt>
+                    <span class="image__key-n">{m.n}</span> {m.label}
+                  </dt>
+                  <dd>{m.describe}</dd>
+                </div>
+              )),
             )}
-          </div>
-        </figure>
+          </dl>
+        )}
       </div>
-    </div>
+    </figure>
   );
 }
 

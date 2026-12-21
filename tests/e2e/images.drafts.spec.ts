@@ -110,3 +110,14 @@ test('at Core, the scan beside its report, with marks to turn on and off', async
   await expect(figure.locator('.image__mark')).toHaveCount(1);
   await expectNoAxeViolations(page);
 });
+
+test('once seen, the scan is in the case notes, to open again with its marks', async ({ page }) => {
+  await toTheScan(page, 'core');
+  await page.getByRole('button', { name: 'Read the report' }).click();
+  await page.locator('#case-notes').getByRole('button', { name: 'CT head without contrast, one axial slice' }).click();
+  const dialog = page.getByRole('dialog', { name: 'CT head without contrast, one axial slice' });
+  await expect(dialog.getByRole('img', { name: /An axial CT slice of the head/ })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Findings' }).click();
+  await expect(dialog.locator('.image__mark')).toHaveCount(3);
+  await expectNoAxeViolations(page);
+});

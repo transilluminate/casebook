@@ -460,6 +460,7 @@ function CasePlayer({
       latest={latest}
       file={file}
       settings={settings}
+      tier={tier}
       folded={folded}
       onFold={(id, mark) => setFolded(({ [id]: _, ...rest }) => (mark === null ? rest : { ...rest, [id]: mark }))}
     />

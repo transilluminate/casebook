@@ -794,6 +794,11 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
     rail.labs.length && `Results: ${rail.labs.map((l) => `${l.name} ${l.value}`).join('; ')}`,
     rail.medicines.length &&
       `Medicines: ${rail.medicines.map((m) => `${m.drug} ${m.dose}${m.status !== 'record' ? ` (${m.status})` : ''}`).join('; ')}`,
+    (rail.reports.length || rail.seen.length) &&
+      `Reports: ${[
+        ...rail.reports.map((id) => file.reports[id]?.title ?? id),
+        ...rail.seen.map((x) => (x.kind === 'ecg' ? file.ecgs?.[x.id]?.title : file.images[x.id]?.title) ?? x.id),
+      ].join('; ')}`,
     file.caseRefs.length && `References: ${file.caseRefs.map((r) => refText(file, r)).join('; ')}`,
   ].filter(Boolean);
   if (notes.length) out.push('', '[Case notes]', ...notes.map((n) => `  ${n}`));

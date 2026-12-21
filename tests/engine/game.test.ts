@@ -138,6 +138,19 @@ describe('the game model', () => {
     expect(deriveRail(g.passages).labs[0]!.value).toBe('90');
   });
 
+  it('keeps each ECG and image shown, once, in the order shown, to open again from the notes', () => {
+    const shown = (...tags: [string, string][]): Passage => ({
+      lines: [{ text: '', tags: tags.map(([name, arg]) => ({ name, arg }) as Passage['lines'][number]['tags'][number]) }],
+      choices: [],
+      snapshot: '',
+    });
+    const rail = deriveRail([shown(['ecg', 'ecg-af'], ['image', 'ct-head']), shown(['ecg', 'ecg-af'], ['monitor', 'ecg-svt'])]);
+    expect(rail.seen).toEqual([
+      { kind: 'ecg', id: 'ecg-af' },
+      { kind: 'image', id: 'ct-head' },
+    ]);
+  });
+
   it('notes each thing found out under History, once, in the order found', () => {
     const said = (...history: string[]): Passage => ({
       lines: [{ text: '', tags: history.map((arg) => ({ name: 'history' as const, arg })) }],

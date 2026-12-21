@@ -63,16 +63,14 @@ const withoutLast = (t: Tools): Tools => ({ ...t, calipers: t.calipers.slice(0, 
 /** The latest measurement with both ends. */
 const latest = (t: Tools) => t.calipers.findLast((c) => c.b) as { a: Pt; b: Pt } | undefined;
 
-export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
-  const [open, setOpen] = useState(true);
+/** An ECG's view: its samples, the marks turned on, the one pointed at, and the tools; shared by a slip and a dialog. */
+function useEcgView(ecg: CaseEcg, tier: Tier) {
   const [signal, setSignal] = useState<EcgSignal | null>(null);
   const [failed, setFailed] = useState(false);
   // Off to start: look first, then see what the marks say.
   const [on, setOn] = useState<ReadonlySet<string>>(new Set());
   const [hot, setHot] = useState<string | null>(null);
   const [tools, setTools] = useState<Tools>(NO_TOOLS);
-  const [big, setBig] = useState(false);
-  const sheet = useId();
   const layout: EcgLayout = tier === 'advanced' ? { kind: 'twelve', rhythm: RHYTHM } : { kind: 'strip', lead: RHYTHM };
   const twelve = layout.kind === 'twelve';
 
@@ -124,6 +122,49 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
       enlarge={enlarge}
     />
   );
+  return { figure, tools, setTools };
+}
+
+/** Enlarged, as a report opens: as wide as the screen allows, measuring from the first click. */
+function Enlarged({
+  ecg,
+  open,
+  onClose,
+  view,
+}: {
+  ecg: CaseEcg;
+  open: boolean;
+  onClose: () => void;
+  view: ReturnType<typeof useEcgView>;
+}) {
+  const { tools, setTools } = view;
+  return (
+    <Dialog
+      open={open}
+      onClose={() => {
+        onClose();
+        // The calipers stay with the enlarged view; the loupe, as the learner left it.
+        setTools((t) => ({ ...NO_TOOLS, loupe: t.loupe }));
+      }}
+      title={ecg.title}
+      fit={ENLARGED}
+      // Escape takes the measurements away one by one, latest first; then closes. The close button closes at once.
+      onEscape={() => {
+        if (!tools.calipers.length) return false;
+        setTools(withoutLast(tools));
+        return true;
+      }}
+    >
+      {view.figure()}
+    </Dialog>
+  );
+}
+
+export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
+  const [open, setOpen] = useState(true);
+  const [big, setBig] = useState(false);
+  const sheet = useId();
+  const view = useEcgView(ecg, tier);
 
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
@@ -133,33 +174,23 @@ export function EcgSlip({ ecg, tier }: { ecg: CaseEcg; tier: Tier }) {
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        {figure(() => {
+        {view.figure(() => {
           setBig(true);
           // Enlarged to look closer: measuring from the first click.
-          setTools((t) => fresh(t));
+          view.setTools((t) => fresh(t));
         })}
       </div>
-      {/* Enlarged, as a report opens: as wide as the screen allows, with the same marks and tools. */}
-      <Dialog
-        open={big}
-        onClose={() => {
-          setBig(false);
-          // The calipers stay with the enlarged view; the loupe, as the learner left it.
-          setTools((t) => ({ ...NO_TOOLS, loupe: t.loupe }));
-        }}
-        title={ecg.title}
-        fit={ENLARGED}
-        // Escape takes the measurements away one by one, latest first; then closes. The close button closes at once.
-        onEscape={() => {
-          if (!tools.calipers.length) return false;
-          setTools(withoutLast(tools));
-          return true;
-        }}
-      >
-        {figure()}
-      </Dialog>
+      <Enlarged ecg={ecg} open={big} onClose={() => setBig(false)} view={view} />
     </div>
   );
+}
+
+/** An ECG seen earlier, opened again from the case notes: enlarged, as a report opens, with its marks and tools. */
+export function EcgDialog({ ecg, tier, onClose }: { ecg: CaseEcg; tier: Tier; onClose: () => void }) {
+  const view = useEcgView(ecg, tier);
+  const { setTools } = view;
+  useEffect(() => setTools((t) => fresh(t)), []);
+  return <Enlarged ecg={ecg} open onClose={onClose} view={view} />;
 }
 
 /** How wide, in px, the enlarged ECG would like to be: wider than most screens, so it takes what there is. */
