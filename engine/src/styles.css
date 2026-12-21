@@ -3454,3 +3454,166 @@ span.spot__pin {
 .spot__done {
   margin-top: var(--space-4);
 }
+
+/* ── ECG (player/Ecg.tsx) ───────────────────────────────────────────────── */
+.ecg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ecg__paper {
+  fill: var(--ecg-paper);
+}
+.ecg__minor {
+  stroke: var(--ecg-grid-minor);
+  stroke-width: 0.1;
+}
+.ecg__major {
+  stroke: var(--ecg-grid-major);
+  stroke-width: 0.2;
+}
+.ecg__trace {
+  fill: none;
+  stroke: var(--ecg-trace);
+  stroke-width: 0.3;
+  stroke-linejoin: round;
+}
+.ecg__lead {
+  font-family: var(--font-ui);
+  font-size: 3.2px;
+  font-weight: 700;
+  fill: var(--ecg-trace);
+}
+
+/* ── The ECG picker (EcgPicker.tsx; drafts only) ────────────────────────── */
+.page__main--wide {
+  max-width: 84rem;
+}
+.picker__intro {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-5);
+}
+.picker__error {
+  color: var(--danger);
+}
+.picker__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+.picker__statement {
+  display: grid;
+  gap: var(--space-1);
+  flex: 0 1 26rem;
+}
+.picker__label {
+  font-weight: 700;
+}
+.picker__only .field__options {
+  min-height: var(--control-height);
+}
+.picker__body {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+@media (min-width: 60rem) {
+  .picker__body {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+}
+.picker__found {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+}
+.picker__list {
+  max-height: 70vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.picker__item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.picker__item:hover {
+  background: var(--paper-sunk);
+}
+.picker__item[aria-current] {
+  background: var(--paper-sunk);
+  box-shadow: inset 3px 0 0 var(--accent-line);
+}
+.picker__id {
+  font-family: var(--font-data);
+  font-weight: 700;
+}
+.picker__meta,
+.picker__who,
+.picker__likely,
+.picker__credit {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.picker__more {
+  margin-top: var(--space-3);
+}
+.picker__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.picker__title {
+  margin: 0;
+  font-size: var(--step-2);
+}
+.picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+.picker__who {
+  margin: var(--space-1) 0 var(--space-2);
+}
+.picker__statements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+}
+/* The trace's room is kept while it loads, so flicking through never moves the page. */
+.picker__trace {
+  aspect-ratio: 260 / 124;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.picker__loading,
+.picker__empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--ink-muted);
+}
+.picker__credit {
+  margin: var(--space-6) 0 0;
+}

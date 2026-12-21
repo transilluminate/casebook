@@ -13,6 +13,7 @@ export function App() {
   if (r.page === 'summary') return <Summary course={r.course} topic={r.topic} />;
   if (r.page === 'accessibility') return <Accessibility />;
   if (r.page === 'about') return <About />;
+  if (import.meta.env.DEV && r.page === 'ecg-picker') return <EcgPickerPage />;
   if (r.page === 'home') return <Home />;
   return (
     <Page title="Page not found">
@@ -24,13 +25,13 @@ export function App() {
   );
 }
 
-function Page({ title, children }: { title: string; children: ComponentChildren }) {
+function Page({ title, children, wide = false }: { title: string; children: ComponentChildren; wide?: boolean }) {
   useEffect(() => {
     document.title = title === 'Casebook' ? title : `${title} · Casebook`;
   }, [title]);
   return (
     <div class="page">
-      <main id="main" class="page__main">
+      <main id="main" class={wide ? 'page__main page__main--wide' : 'page__main'}>
         {title !== 'Casebook' && (
           <p class="wordmark">
             <a href={BASE}>
@@ -138,6 +139,21 @@ function Accessibility() {
       </ul>
       <h2>Tell us about a problem</h2>
       <p>If something does not work for you, tell your module team, who will pass it on.</p>
+    </Page>
+  );
+}
+
+/** Loaded only when asked for, so the picker stays out of the built site. */
+function EcgPickerPage() {
+  const [picker, setPicker] = useState<(() => ComponentChildren) | null>(null);
+  useEffect(() => {
+    // Behind DEV, so the build drops it: the picker's data is on the drafts server only.
+    if (import.meta.env.DEV) void import('./EcgPicker.tsx').then((m) => setPicker(() => m.EcgPicker));
+  }, []);
+  const Picker = picker;
+  return (
+    <Page title="ECG picker" wide>
+      {Picker ? <Picker /> : <p>Loading…</p>}
     </Page>
   );
 }

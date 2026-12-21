@@ -14,7 +14,8 @@ export default defineConfig({
     },
     // Drafts, for engine features no published case uses yet (*.drafts.spec.ts). Never what deploys.
     {
-      command: 'CASEBOOK_DRAFTS=1 pnpm exec vite --port 4175 --strictPort',
+      // PTB-XL is an invented three-record stand-in here, so the ECG picker never reaches PhysioNet.
+      command: 'CASEBOOK_DRAFTS=1 CASEBOOK_PTBXL=tests/fixtures/ptb-xl pnpm exec vite --port 4175 --strictPort',
       url: 'http://localhost:4175/casebook/',
       reuseExistingServer: !process.env.CI,
     },

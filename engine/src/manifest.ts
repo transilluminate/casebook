@@ -545,3 +545,35 @@ export interface SiteIndex {
 /** URL path (relative to the site base) for a pathway. `v1` versions the URL schema, not the content. */
 export const pathwayPath = (course: string, topic: string) => `v1/${course}/${topic}/`;
 export const casePath = (id: string) => `cases/${id}.json`;
+
+/** An ECG's trace: samples in microvolts, by lead (I, II, III, aVR, aVL, aVF, V1–V6), at `rate` a second. */
+export interface EcgSignal {
+  rate: number;
+  leads: Record<string, number[]>;
+}
+
+/** The ECG picker (drafts only): a statement PTB-XL can give a record, and how many records have it. */
+export interface PickerStatement {
+  code: string;
+  description: string;
+  kind: 'rhythm' | 'form' | 'diagnostic';
+  count: number;
+}
+
+export interface PickerRecord {
+  id: number;
+  /** PTB-XL gives 300 for anyone 90 or over. */
+  age: number | null;
+  sex: 'F' | 'M' | null;
+  /** Likelihood 0–100; 0 when not stated, as for rhythms. */
+  statements: { code: string; likelihood: number }[];
+  human: boolean;
+  secondOpinion: boolean;
+  quality: string[];
+}
+
+export interface PickerSearch {
+  total: number;
+  from: number;
+  records: PickerRecord[];
+}

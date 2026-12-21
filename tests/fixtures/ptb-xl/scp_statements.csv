@@ -1,0 +1,5 @@
+,description,diagnostic,form,rhythm,diagnostic_class,diagnostic_subclass,Statement Category,SCP-ECG Statement Description,AHA code,aECG REFID,CDISC Code,DICOM Code
+NORM,normal ECG,1.0,,,NORM,NORM,Normal/abnormal,normal ECG,1,,,
+LVH,left ventricular hypertrophy,1.0,,,HYP,LVH,Hypertrophy,"left ventricular hypertrophy",142,,,
+AFIB,atrial fibrillation,,,1.0,,,Rhythm,atrial fibrillation,50,,,
+SR,sinus rhythm,,,1.0,,,Rhythm,sinus rhythm,21,,,

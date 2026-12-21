@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
+import { ecgPicker } from './lib/ecg-picker.ts';
 import { formatProblem } from './lib/problems.ts';
 
 export interface CasebookPluginOptions {
@@ -44,6 +45,8 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       server.watcher.on('add', reload);
       server.watcher.on('unlink', reload);
 
+      // The ECG picker's search and traces, from PTB-XL on this machine: drafts only, never built.
+      if (drafts) server.middlewares.use(ecgPicker(root, base));
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]!;
         if (url.startsWith(`${base}media/`)) {
@@ -106,6 +109,10 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
         for (const f of outputs) {
           if (readFileSync(f, 'utf8').includes(`"id":"${id}"`)) leaks.push(`${relative(out, f)} mentions ${id}`);
         }
+      }
+      // The ECG picker is for the drafts server: its page and its calls for data must not be in what deploys.
+      for (const f of listAll(out).filter((f) => f.endsWith('.js'))) {
+        if (readFileSync(f, 'utf8').includes('__ecg/')) leaks.push(`${relative(out, f)} has the ECG picker in it`);
       }
       if (leaks.length) throw new Error(`Withheld content leaked into the build:\n  ${leaks.join('\n  ')}`);
       config.logger.info(
