@@ -157,3 +157,7 @@ ouh-anticoagulant-protocols:
   title: "Oxford Haemophilia and Thrombosis Centre: protocols for out-patient oral anticoagulation with vitamin K antagonists (v4.1, 2017)"
   url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
   last_checked: 2026-12-21
+bnf-dabigatran:
+  title: "BNF: Dabigatran etexilate"
+  url: https://bnf.nice.org.uk/drugs/dabigatran-etexilate/
+  last_checked: 2026-12-21

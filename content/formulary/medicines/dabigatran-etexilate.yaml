@@ -1,0 +1,40 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:13568411000001103
+name: Dabigatran etexilate
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Dabigatran etexilate 150mg capsules
+  - Dabigatran etexilate 110mg capsules
+regimens:
+  - id: af
+    indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
+    sources:
+      - title: BNF, Dabigatran etexilate
+        url: https://bnf.nice.org.uk/drugs/dabigatran-etexilate/
+        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult by age; and renal impairment (creatinine clearance 30 to 50 mL/min, consider 110 to 150 mg twice daily; avoid under 30)
+        checked: 2026-12-21
+    rules:
+      # Twice a day: 150 mg to 74; 110 to 150 mg from 75 to 79; 110 mg from 80. A creatinine clearance of 30 to 50
+      # mL/min: consider 110 to 150 mg. Under 30, avoid: not modelled here, as no case has a patient there. With
+      # verapamil, 110 mg: not modelled either.
+      - when: { age: { at_least: 80 } }
+        dose: { min: 110, max: 110, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+      - when: { crcl: { at_least: 30, at_most: 50 } }
+        dose: { min: 110, max: 150, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+      - when: { age: { at_least: 75 } }
+        dose: { min: 110, max: 150, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+      - dose: { min: 150, max: 150, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+ready_made:
+  - { for: af, order: 150 mg oral twice a day }
+  - { for: af, order: 110 mg oral twice a day }
