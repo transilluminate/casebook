@@ -112,6 +112,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     prefix: (id, { file }) => <span class="speaker">{file.speakers[id] ?? id} </span>,
   },
   obs: {}, // shown in the case notes (Rail.tsx), derived by the game model
+  history: {}, // shown in the case notes (Rail.tsx), as obs
   labs: {}, // likewise
   widget: {
     after: (id, { file, worked, onWork }) => {

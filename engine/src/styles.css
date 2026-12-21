@@ -2702,7 +2702,24 @@ a.button {
   padding-left: var(--space-2);
   color: var(--ink);
 }
+/* History: a line for each thing found out, as the medicines are listed. */
+.rail__history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.rail__history li {
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--rule);
+}
+.rail__history--new {
+  position: relative;
+  padding-left: var(--space-2);
+  animation: vis-in calc(var(--duration) * 3) ease-out both;
+}
 /* What just changed: a short bar by its name, inset from the row's edges so it never reads as a box. */
+.rail__history--new::before,
 .meds__row--fresh::before,
 .readings__new th[scope='row']::before {
   content: '';

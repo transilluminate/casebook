@@ -137,6 +137,19 @@ describe('the game model', () => {
     g.undo();
     expect(deriveRail(g.passages).labs[0]!.value).toBe('90');
   });
+
+  it('notes each thing found out under History, once, in the order found', () => {
+    const said = (...history: string[]): Passage => ({
+      lines: [{ text: '', tags: history.map((arg) => ({ name: 'history' as const, arg })) }],
+      choices: [],
+      snapshot: '',
+    });
+    const rail = deriveRail([said('High blood pressure, for years'), said('No stroke', 'High blood pressure, for years')]);
+    expect(rail.history).toEqual([
+      { text: 'High blood pressure, for years', changedIn: 0 },
+      { text: 'No stroke', changedIn: 1 },
+    ]);
+  });
 });
 
 describe('the medicines list', () => {

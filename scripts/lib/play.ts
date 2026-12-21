@@ -515,6 +515,7 @@ function renderRecord(file: CaseFile): string[] {
     '[GP record: medicines]',
     ...file.medicines.map((m) => `      ${m.drug}: ${m.dose}${m.for ? `, for ${m.for}` : ''}${m.note ? ` (${m.note})` : ''}`),
     `    Allergies: ${allergies === undefined || allergies === null ? 'not recorded' : allergies.length ? allergies.join('; ') : 'none known'}`,
+    ...(file.patient?.problems?.length ? [`    Problems: ${file.patient.problems.join('; ')}`] : []),
   ];
 }
 
@@ -787,6 +788,8 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   const rail = deriveRail(game.passages, file.medicines);
   const notes = [
     rail.stage && `Stage: ${rail.stage}`,
+    (file.patient?.problems?.length || rail.history.length) &&
+      `History: ${[...(file.patient?.problems ?? []), ...rail.history.map((h) => h.text)].join('; ')}`,
     rail.obs.length && `Observations: ${rail.obs.map((o) => `${o.name} ${o.value}`).join('; ')}`,
     rail.labs.length && `Results: ${rail.labs.map((l) => `${l.name} ${l.value}`).join('; ')}`,
     rail.medicines.length &&

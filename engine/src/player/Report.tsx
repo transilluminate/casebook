@@ -187,6 +187,7 @@ export const medicinesReport = (file: CaseFile): Report => ({
   from: `${SITES.practice} · GP record`,
   items: file.medicines,
   allergies: file.patient?.allergies ?? null,
+  problems: file.patient?.problems ?? [],
 });
 
 /**
@@ -213,6 +214,17 @@ function Medicines({ report }: { report: Extract<Report, { kind: 'medicines' }> 
   return (
     <div class="report__meds">
       <Allergies allergies={report.allergies} />
+      {report.problems.length > 0 && (
+        <p class="allergies problems">
+          <span class="allergies__label">Problems</span>{' '}
+          {report.problems.map((p, i) => (
+            <span key={p} class="allergies__item">
+              {p}
+              {i < report.problems.length - 1 && <span class="allergies__sep">; </span>}
+            </span>
+          ))}
+        </p>
+      )}
       <div class="report__scroll" tabindex={0} role="region" aria-label="Medicines">
         <table class="report__table">
           <caption class="visually-hidden">Medicines</caption>

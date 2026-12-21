@@ -44,6 +44,8 @@ Her GP record lists her medicines. # medicines
 # speaker: patient
 “His GP is impossible to get hold of. The receptionist has a waiting list for the waiting list.” # quip
 She mentions, in passing, that the nurse dipped her urine this morning. # report: urine-dip
+// What the learner finds out and will need later goes in the case notes' History, so no one scrolls back for it.
+The knee has ached since the summer. There was no fall, and it is not hot or swollen. # history: Knee pain since the summer, no injury
 And the ibuprofen for her knee is not helping much anyway. You agree she should stop it. # stop: ibuprofen
 # stage: Decision
 Her knee still hurts.

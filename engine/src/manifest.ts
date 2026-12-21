@@ -515,6 +515,8 @@ export interface Patient {
   nhs?: string | undefined;
   /** An empty list means none known; absent means not recorded. */
   allergies?: string[] | undefined;
+  /** The GP record's problem list, as written there. */
+  problems?: string[] | undefined;
   /** As on the drug chart, for weight-based doses. */
   weight_kg?: number | undefined;
   crcl?: number | undefined;
@@ -577,6 +579,8 @@ export type Report =
       items: Medicine[];
       /** null: not recorded. */
       allergies: string[] | null;
+      /** The record's problem list: none, none shown. */
+      problems: string[];
     })
   | (ReportBase & {
       kind: 'text';

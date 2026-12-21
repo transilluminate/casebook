@@ -78,6 +78,14 @@ export const TAGS = {
     description: 'Updates the observations in the side rail.',
     example: '# obs: HR 118 irregular; BP 146/88',
   },
+  history: {
+    arg: { kind: 'text' },
+    placement: 'any',
+    description:
+      "Adds a line to History in the case notes: something found out, as the learner would note it, so a decision later needs no scrolling back. Lines stay, in the order found, under the GP record's problems (patient: problems: in case.yaml) once the record is seen.",
+    example:
+      'He has had high blood pressure for years, but no stroke or heart failure. # history: High blood pressure, for years',
+  },
   labs: {
     arg: { kind: 'pairs' },
     placement: 'any',

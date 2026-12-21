@@ -1,4 +1,4 @@
-/** The side rail: observations, results, medicines, reports, pearls and the case's settings. Beside the story when wide, a drawer when not. */
+/** The side rail: history, observations, results, medicines, reports, pearls and the case's settings. Beside the story when wide, a drawer when not. */
 import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { trend, type MedicineRow, type MedicineStatus, type Rail as RailData, type Reading } from './game.ts';
@@ -26,6 +26,11 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
   const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
+  // The record's problems once it is seen, then what the story found out.
+  const history = [
+    ...(rail.recordSeen ? (file.patient?.problems ?? []) : []).map((text) => ({ text, changedIn: -1 })),
+    ...rail.history,
+  ];
   const [shown, setShown] = useState<string | null>(null);
   const shownReport = shown ? file.reports[shown] : undefined;
   // What each section shows, in short: when it differs from when the section was folded, its header gets a dot.
@@ -59,6 +64,23 @@ export function Rail({ rail, latest, file, settings, folded, onFold }: Props) {
   };
   return (
     <div class="rail__inner">
+      {history.length > 0 &&
+        section(
+          'history',
+          'History',
+          latestIn(rail.history),
+          <ul class="rail__history">
+            {history.map((h) => {
+              const fresh = h.changedIn === latest && latest > 0;
+              return (
+                <li key={h.text} class={fresh ? 'rail__history--new' : undefined}>
+                  {h.text}
+                  {fresh && <span class="visually-hidden"> (just now)</span>}
+                </li>
+              );
+            })}
+          </ul>,
+        )}
       {rail.obs.length > 0 &&
         section('obs', 'Observations', latestIn(rail.obs), <Readings readings={rail.obs} latest={latest} label="Observations" />)}
       {rail.labs.length > 0 &&

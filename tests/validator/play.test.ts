@@ -24,6 +24,17 @@ describe('the text player', () => {
     expect(out).toContain('  3. Log a job with Estates (referral)');
   });
 
+  it('notes the GP record’s problems, then what the story finds out, under History', () => {
+    const { content } = checkContent(sandbox().root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'example-case')!,
+    );
+    const out = play(file, ['1']);
+    expect(out).toContain('    Problems: High blood pressure (2019)');
+    expect(out).toContain('  History: High blood pressure (2019); Knee pain since the summer, no injury');
+  });
+
   it('holds a report back until its guess, then says whether it was right', () => {
     const before = play(demo(), ['2']);
     expect(before).toContain('Before it unrolls: Before you look, has the limescale got better or worse since March?');

@@ -39,6 +39,11 @@ export const patientSchema = z.strictObject({
         ),
     )
     .optional(),
+  /**
+   * The GP record's problem list, as written there, e.g. [High blood pressure (2015), Type 2 diabetes]. Shown on the
+   * record (`# medicines`), then at the head of History in the case notes. What the story finds out: `# history:`.
+   */
+  problems: z.array(z.string().min(1)).optional(),
   /** Weight in kg, as on the drug chart: weight-based dose rules (a learner-formulary `when: weight_kg`) need it. */
   weight_kg: z.number().positive().max(400).optional(),
   /** Creatinine clearance, mL/min, for kidney-based dose rules (`when: crcl`). */

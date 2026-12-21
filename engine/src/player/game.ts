@@ -435,6 +435,8 @@ export interface MedicineRow {
 }
 
 export interface Rail {
+  /** What the story has found out (`# history:`), in the order found. */
+  history: { text: string; changedIn: number }[];
   obs: Reading[];
   labs: Reading[];
   pearls: string[];
@@ -463,6 +465,7 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
   const labs = new Map<string, Reading>();
   const pearls: string[] = [];
   const reports: string[] = [];
+  const history: Rail['history'] = [];
   const medicines = new MedicineList(gpRecord);
   let stage: string | null = null;
   const record = (into: Map<string, Reading>, arg: string, i: number) => {
@@ -488,6 +491,7 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
           }
         }
         if (t.name === 'stage' && t.arg) stage = t.arg;
+        if (t.name === 'history' && t.arg && !history.some((h) => h.text === t.arg)) history.push({ text: t.arg, changedIn: i });
         if (
           (t.name === 'start' || t.name === 'found' || t.name === 'stop' || t.name === 'hold' || t.name === 'change') &&
           t.arg
@@ -509,7 +513,7 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
   const recordSeen = !looked || looked.record;
   // Unopened, the record stays out of the notes: only what the learner (or the story) changed is there.
   const rows = medicines.rows().filter((m) => recordSeen || m.status !== 'record');
-  return { obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: rows, recordSeen, stage };
+  return { history, obs: [...obs.values()], labs: [...labs.values()], pearls, reports, medicines: rows, recordSeen, stage };
 }
 
 /** The medicines list as the story changes it. */
