@@ -129,3 +129,11 @@ nhse-pcc-delay:
   title: "NHS England: Delay in treatment with prothrombin complex concentrate (PCC)"
   url: https://www.england.nhs.uk/patient-safety/patient-safety-insight/learning-from-patient-safety-events/how-we-acted-on-patient-safety-issues-you-recorded/delay-in-treatment-with-prothrombin-complex-concentrate-pcc/
   last_checked: 2026-12-21
+bnf-apixaban:
+  title: "BNF: Apixaban"
+  url: https://bnf.nice.org.uk/drugs/apixaban/
+  last_checked: 2026-12-21
+bnf-warfarin:
+  title: "BNF: Warfarin"
+  url: https://bnf.nice.org.uk/drugs/warfarin/
+  last_checked: 2026-12-21
