@@ -17,6 +17,7 @@ cases:
   - a-fall-on-warfarin
   - before-the-ward-round
   - a-fall-on-the-ward
+  - a-new-irregular-pulse
 takeaways:
   - text: Look it up every time, even when you're sure. The BNF lists the interactions.
     refs: [bnf-interactions-warfarin, bnf-interactions-apixaban]

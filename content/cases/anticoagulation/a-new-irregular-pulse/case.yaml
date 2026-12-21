@@ -1,0 +1,128 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Advanced stretch, last in the pathway, and flagged as hard on purpose: new atrial fibrillation found at a blood
+# pressure check. Read the ECG, decide on rate control, score the risks, talk it through, choose the anticoagulant,
+# and write it: at 89 and 52 kg, apixaban is 2.5 mg twice a day. Written by Claude for the clinical lead, from the
+# clinical lead's idea (2026-12-21).
+id: a-new-irregular-pulse
+title: A new irregular pulse
+tier: advanced
+status: review
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: [T3, T7]
+competencies: [RPS-1.6, RPS-2.2, RPS-2.3, RPS-3.3]
+refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, bnf-apixaban, bnf-warfarin, smpc-apixaban]
+est_minutes: 15
+speakers:
+  patient: Mr Ashby
+  hca: Priya, the healthcare assistant
+patient:
+  name: Leonard Ashby
+  age: 89
+  sex: M
+  nhs: 999 000 0131
+  allergies: []
+  weight_kg: 52
+  creatinine: 90
+medicines:
+  - drug: Amlodipine
+    dose: 5 mg once a day
+    for: Blood pressure
+  - drug: Atorvastatin
+    dose: 20 mg at night
+    for: Cholesterol
+plan:
+  - drug: Apixaban 2.5mg tablets
+    do: start
+    dose: 2.5 mg oral twice a day
+    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. The dose halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over. He's 89 and 52 kg.
+  - drug: Amlodipine
+    do: keep
+    why: His blood pressure is fine on it.
+  - drug: Atorvastatin
+    do: keep
+    why: Nothing to change.
+picks:
+  chadsvasc:
+    title: CHA₂DS₂-VASc
+    ask: Score his stroke risk. Tick everything that applies to him.
+    options:
+      - text: Heart failure
+        expert: unneeded
+        points: 1
+        why: None in his notes, and he isn't breathless or swollen.
+      - text: High blood pressure
+        expert: essential
+        points: 1
+        why: On amlodipine for it.
+      - text: Aged 75 or over
+        expert: essential
+        points: 2
+        why: He's 89. Two points.
+      - text: Diabetes
+        expert: unneeded
+        points: 1
+        why: None; his notes say so.
+      - text: Previous stroke, TIA or clot
+        expert: unneeded
+        points: 2
+        why: None.
+      - text: Vascular disease (heart attack, peripheral arterial disease)
+        expert: unneeded
+        points: 1
+        why: None. A statin on its own isn't vascular disease.
+      - text: Aged 65 to 74
+        expert: unneeded
+        points: 1
+        why: He's over 74, which scores 2 instead.
+      - text: Female
+        expert: unneeded
+        points: 1
+        why: He's a man.
+  orbit:
+    title: ORBIT
+    ask: Score his bleeding risk. Tick everything that applies to him.
+    options:
+      - text: Low haemoglobin (under 130 g/L in a man)
+        expert: unneeded
+        points: 2
+        why: His is 138.
+      - text: Aged over 74
+        expert: essential
+        points: 1
+        why: He's 89.
+      - text: Previous bleed in the gut or the brain
+        expert: unneeded
+        points: 2
+        why: None.
+      - text: eGFR under 60
+        expert: unneeded
+        points: 1
+        why: His is 64.
+      - text: Taking an antiplatelet
+        expert: essential
+        points: 1
+        why: The aspirin from the shop counts, until it stops.
+  talk:
+    title: Talking it through
+    ask: Before you write anything, what do you make sure he understands? Tick all you would.
+    options:
+      - text: AF makes a stroke more likely, and an anticoagulant makes it much less likely, for a small rise in bleeding
+        expert: essential
+        why: The trade at the heart of it. For most people the benefit outweighs the bleeding risk, and it's his decision to make with you.
+      - text: Stop the aspirin from the shop
+        expert: essential
+        why: It doesn't prevent strokes from AF, and with an anticoagulant it only adds bleeding.
+      - text: What bleeding to come back about (black stools, blood in his water, a bad headache or a knock to the head)
+        expert: essential
+        why: So he knows when to act, and doesn't stop the tablets over a bruise.
+      - text: Carry an anticoagulant alert card, and tell the dentist and pharmacist
+        expert: useful
+        why: So anyone treating him knows.
+      - text: If he falls a lot, he should stop it
+        expert: harmful
+        why: NICE says don't withhold anticoagulation only because of age or falls. A fall with a head injury needs checking, not stopping on his own.
+      - text: He'll need regular INR blood tests
+        expert: unneeded
+        why: Only for warfarin. A DOAC needs his kidneys and blood count checked, not INRs.

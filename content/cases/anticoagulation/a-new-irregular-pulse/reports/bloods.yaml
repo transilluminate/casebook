@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+kind: results
+title: Bloods
+taken: Last week
+from: practice
+department: Pathology
+sections:
+  Full blood count:
+    hb: 138
+    platelets: 226
+  Urea and electrolytes:
+    sodium: 139
+    potassium: 4.4
+    creatinine: 90
+    egfr: 64
+  Liver:
+    alt: 18
+    bilirubin: 8
+  Thyroid:
+    tsh: 1.6
