@@ -226,9 +226,12 @@ export function findRoutes(
         if (explored.includes(to))
           return { routes: [{ knot: to, outcome: outcomeKnots.get(to) ?? null, moves }], searched, complete: true };
       } else if (run.game.choices.length === 0) {
-        // Ended: in the knot with an outcome its last move reached (else the last such knot on the way).
+        // Ended: in the knot with an outcome its last move reached (else the last such knot on the way). If it passed
+        // through more than one (outcome_settled diverting on to outcome_fell), the one it went on to, not from.
         const ends = explored.filter((k) => outcomeKnots.has(k));
-        const knot = ends.find((k) => !run.before.has(k)) ?? ends.pop();
+        const fresh = ends.filter((k) => !run.before.has(k));
+        const onward = (k: string) => fresh.some((o) => o !== k && file.map.edges.some(([a, b]) => a === k && b === o));
+        const knot = fresh.find((k) => !onward(k)) ?? fresh.at(-1) ?? ends.pop();
         // An ending knot can turn out more than one way ({ - rx == "good": # outcome: good … }): each its own ending.
         const outcome =
           run.game.passages

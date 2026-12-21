@@ -207,6 +207,20 @@ describe('routes', () => {
     for (const r of routes) expect(play(file, r.moves)).toContain(`ENDING: ${LABEL[r.outcome!]}`);
   });
 
+  it('credits an ending to the knot the story went on to, when one ending knot diverts to another', () => {
+    const box = sandbox();
+    box.edit('content/cases/demo/coffee-machine/case.ink', '=== vinegar ===\n', '=== vinegar ===\n-> foam\n');
+    const { content } = checkContent(box.root);
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'coffee-machine')!,
+    );
+    const { routes } = findRoutes(file);
+    // Through vinegar, but it ends in foam: never filed under vinegar.
+    expect(routes.map((r) => r.knot)).not.toContain('vinegar');
+    expect(routes.map((r) => r.knot)).toContain('foam');
+  });
+
   it('finds the way to a knot, through a chart that needs the expert’s decisions', () => {
     const { content } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
     const file = caseFile(
