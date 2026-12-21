@@ -1,0 +1,34 @@
+# PTB-XL ECG 14343: man, 74.
+# PTB-XL says: NDT (non-diagnostic T abnormalities, 100% likely); AFIB (atrial fibrillation).
+# Its report, as written: atrial fibrillation. borderline left axis deviation. no definite pathology.
+# Measured by the machine: rate 108, PR ?, QRS 74, QT 346, QTc 463.
+# A mark is on one lead, in seconds; on the 12-lead each lead shows only its quarter (I, II, III 0–2.5 s;
+# aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten. Each has one or more of:
+#   box: { from: 2.6, to: 4.6, mv: [-0.25, 0.25] }   a stretch (mv, optional, from and to so many millivolts)
+#   arrows: [{ at: 3.29, label: R }]                  arrows down at the trace (label optional)
+#   beats: { from: 0, to: 10, gaps: true }            an arrow over every beat (gaps: the time between, in ms)
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
+title: "An ECG, rate about 105"
+alt: "An ECG with a rate of about 105 a minute. The beats come at irregular intervals, and there are no P waves before them."
+file: ecg.json
+sha256: 97ea9434652b9e4365c5360c51e51e11142c6cc8416b80b123be87ec599a9d98
+source:
+  site: ptb-xl
+  record: 14343
+  saved: 2026-12-21
+licence: CC BY 4.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: irregular
+        label: Irregularly irregular
+        describe: An arrow over each beat, and the time between each pair in milliseconds underneath. No two gaps are the same and they follow no pattern, here anywhere from about 410 to 700 ms.
+        lead: II
+        beats: { from: 0, to: 10, gaps: true }
+      - id: no-p-waves
+        label: No P waves
+        describe: Before each beat there is no P wave, just a low, uneven wobble along the baseline.
+        lead: II
+        box: { from: 3.2, to: 4.5, mv: [-0.3, 0.3] }
