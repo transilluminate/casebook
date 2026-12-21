@@ -3546,7 +3546,7 @@ span.spot__pin {
 }
 @media (min-width: 60rem) {
   .picker__body {
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
   }
 }
 .picker__found {

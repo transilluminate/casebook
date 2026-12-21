@@ -36,11 +36,12 @@ const trace = (id: number) => {
 };
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** PTB-XL writes 300 for anyone 90 or over; the list, being narrow, says 90+. */
-const ageOf = (age: number | null, short = false) =>
-  age === null ? null : age >= 300 ? (short ? '90+' : '90 or over') : `${age}`;
-const who = (r: PickerRecord, short = false) =>
-  [r.sex === 'F' ? 'Woman' : r.sex === 'M' ? 'Man' : 'Sex not given', ageOf(r.age, short)].filter(Boolean).join(', ');
+/** PTB-XL writes 300 for anyone 90 or over. */
+const ageOf = (age: number | null) => (age === null ? null : age >= 300 ? '90 or over' : `${age}`);
+const who = (r: PickerRecord) =>
+  [r.sex === 'F' ? 'Woman' : r.sex === 'M' ? 'Man' : 'Sex not given', ageOf(r.age)].filter(Boolean).join(', ');
+/** The list's shorthand, as a clinician writes it: 64M, 90+F. */
+const brief = (r: PickerRecord) => `${r.age === null ? '' : r.age >= 300 ? '90+' : r.age}${r.sex ?? ''}` || 'Not given';
 
 export function EcgPicker() {
   const [statements, setStatements] = useState<PickerStatement[] | null>(null);
@@ -191,7 +192,7 @@ export function EcgPicker() {
                 >
                   <span class="picker__id">{r.id}</span>
                   <span class="picker__meta">
-                    {who(r, true)}
+                    {brief(r)}
                     {r.measures?.rate ? ` · ${r.measures.rate}/min` : ''}
                   </span>
                 </button>
