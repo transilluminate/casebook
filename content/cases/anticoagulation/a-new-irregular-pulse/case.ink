@@ -106,7 +106,7 @@ Last week's bloods, from his blood pressure review. # report: bloods
 {not ask_bloods:
     And last week's bloods. # report: bloods
 }
-NICE uses CHA₂DS₂-VASc for stroke risk and ORBIT for bleeding risk. Everything you need is in his notes. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
+NICE uses CHA₂DS₂-VASc for stroke risk and ORBIT for bleeding risk. He's 89; everything else you need is in his notes. # ref: nice-ng196 # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 His stroke risk first. # pick: chadsvasc
 * [Now his bleeding risk] -> score_orbit
 
@@ -208,7 +208,7 @@ This was a **stretch**. If you got most of it, well done; if not, here's the thi
 The rhythm: {rhythm == "af":you read it right, |}atrial fibrillation. No pattern to the beats, and no P waves.
 Rate control: {rate == "bisoprolol":rightly, |}bisoprolol. At about 105 at rest, NICE offers rate control, with a beta-blocker (or diltiazem or verapamil) first. It's off-label for AF, so the BNF gives no dose: start low at 89 and 52 kg, 1.25 or 2.5 mg once a day, and review within a week. # ref: nice-ng196 # ref: cks-atrial-fibrillation
 {rate == "none":His blood pressure is fine, but his rate isn't: at 105, with palpitations on the stairs, it needs slowing.}{rate == "digoxin":Digoxin is for someone who barely moves; he walks to the shops every day.}{rate == "admit":An emergency shock is for AF that makes someone dangerously unwell. His has been going on for months, well past the first 48 hours, so NICE offers rate control instead.}
-The scores: CHA₂DS₂-VASc 3 (aged 75 or over 2, high blood pressure 1); ORBIT 2 (aged over 74, and the aspirin). Bleeding scores are mainly a prompt to fix what can be fixed: here, stopping the aspirin. # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
+The scores: CHA₂DS₂-VASc 3 (aged 75 or over 2, high blood pressure 1); ORBIT 2 (aged over 74, and the aspirin, an antiplatelet). Bleeding scores are mainly a prompt to fix what can be fixed: stopping the aspirin takes his ORBIT down to 1. # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 {
 - agent == "doac":
     The choice: a DOAC, the best answer. NICE offers one to anyone with AF and a CHA₂DS₂-VASc of 2 or more.
@@ -223,7 +223,12 @@ The scores: CHA₂DS₂-VASc 3 (aged 75 or over 2, high blood pressure 1); ORBIT
 }
 NICE: a DOAC for a CHA₂DS₂-VASc of 2 or more; warfarin if a DOAC isn't suitable; never aspirin alone; and don't withhold it because of age or falls. A DOAC suited him: his AF isn't from a valve problem, and he has no replacement valve, either of which would mean warfarin. # ref: nice-ng196 # ref: smpc-apixaban
 {agent != "refer":
-    The dose, and the traps: each DOAC has its own reductions. Apixaban halves to 2.5 mg twice a day with two of: age 80 or over, weight 60 kg or less, creatinine 133 or over; he has two. Rivaroxaban drops to 15 mg once a day for a creatinine clearance under 50, edoxaban to 30 mg once a day for a creatinine clearance of 50 or less or a weight under 61 kg, and dabigatran is 110 mg twice a day from age 80. # ref: bnf-apixaban # ref: smpc-rivaroxaban # ref: smpc-edoxaban # ref: bnf-dabigatran
+    The doses: any DOAC at his dose was right. Each has its own reductions, and he meets them: # ref: bnf-apixaban # ref: smpc-rivaroxaban # ref: smpc-edoxaban # ref: bnf-dabigatran
+    • Apixaban 2.5 mg twice a day: with two of age 80 or over, weight 60 kg or less, creatinine 133 or over. He has the first two.
+    • Rivaroxaban 15 mg once a day: with a creatinine clearance under 50.
+    • Edoxaban 30 mg once a day: with a creatinine clearance of 50 or less, or a weight under 61 kg. He has both.
+    • Dabigatran 110 mg twice a day: from age 80.
+    Warfarin works too, but it isn't the best choice: NICE offers it only if a DOAC isn't suitable. # ref: nice-ng196
     His eGFR is 64, but his creatinine clearance is about 36: DOACs are dosed on creatinine clearance, not eGFR. # ref: mhra-dsu-2019-renal
 }
 His medicines as you left them, beside an expert's. # compare
