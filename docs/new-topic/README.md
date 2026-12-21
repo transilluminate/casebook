@@ -48,6 +48,7 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
     - page numbers that don't match the PDF's own page count.
   - If the text is poor, use a different tool or quote from the PDF by hand. Record the PDF page, not the printed page number, unless the two match.
   - **Web pages:** `pnpm source <url>` saves a page as text in `.sources/` (git ignores it), to check a claim against. It says who it is, follows each site's robots.txt and waits between requests, so it suits a handful of pages, not scraping. Never copy the text into `content/`: cite the page in `content/refs/<topic>.yaml`.
+  - **SmPCs:** a medicine authorised across the EU (most newer ones: the DOACs) is in the EMA's data. `pnpm ema apixaban` lists its brands and their SmPCs with when each last changed, and `pnpm ema eliquis --pi` saves one and says on which PDF page each strength's sections 4.1 and 4.2 start. Medicines licensed nationally (aspirin, warfarin) aren't there: read their SmPC on the eMC with `pnpm source`.
   - The BNF and CKS turn scripts away, and `pnpm source` says BLOCKED with the link. Then open the page in a browser and quote it, or ask the clinical lead to paste the passage. Don't guess what a page says.
 
 ### 1. Where it fits ✋ (ask every time)
