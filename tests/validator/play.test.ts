@@ -1,7 +1,10 @@
 /** The text player behind `pnpm play` (scripts/lib/play.ts): a case as a learner reads it, replayed from moves. */
+import { renameSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
+import { learnerSearch } from '../../scripts/lib/medicines.ts';
 import { play } from '../../scripts/lib/play.ts';
 import { FORMULARY, sandbox } from './helpers.ts';
 
@@ -93,6 +96,25 @@ describe('the text player', () => {
     expect(play(file, ['2', '1'])).toContain('there are 0 choices to take now');
     expect(play(file, ['2', 'guess:look'])).toContain('this guess is required');
     expect(play(file, ['2', 'guess:1'])).toContain('Choices:');
+  });
+
+  it('suggests a word from an order pad’s first product to search for, not its medicine id', () => {
+    const s = sandbox({ formulary: true });
+    // The medicine's file named for what it is for, not what it is called: the hint names the product.
+    const M = 'content/formulary/medicines';
+    renameSync(join(s.root, `${M}/paracetamol.yaml`), join(s.root, `${M}/pain-relief.yaml`));
+    s.edit('content/cases/poc/paracetamol-order/prescriptions/pain.yaml', 'medicine: paracetamol', 'medicine: pain-relief');
+    const { content } = checkContent(s.root, { today: '2027-01-01' });
+    const file = caseFile(
+      content,
+      content.cases.find((c) => c.id === 'paracetamol-order')!,
+    );
+    const learner = learnerSearch(content.medicines).names;
+    const out = play(file, ['1'], { medicines: 'search', formulary: content.formulary!.names, learner });
+    expect(out).toContain('search the learner formulary with find:<words>, e.g. find:paracetamol\n');
+    expect(
+      play(file, ['1', 'find:paracetamol'], { medicines: 'search', formulary: content.formulary!.names, learner }),
+    ).toContain('Paracetamol 500mg tablets');
   });
 
   it('searches all medicines when the pad is searched, and says there is no path for one off the pad', () => {

@@ -483,7 +483,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
     if (f.key === 'drug' && searched(s, pad) && pad.searchable) {
       out.push(
         pad.order
-          ? `    ${RX_LABEL[f.key]}: search the learner formulary with find:<words>, e.g. find:${Object.values(pad.order.products)[0] ?? 'paracetamol'}`
+          ? `    ${RX_LABEL[f.key]}: search the learner formulary with find:<words>, e.g. find:${Object.keys(pad.order.products)[0]?.split(' ')[0]!.toLowerCase() ?? 'paracetamol'}`
           : `    ${RX_LABEL[f.key]}: search all medicines with find:<words>, e.g. find:amoxicillin 500`,
       );
       continue;
