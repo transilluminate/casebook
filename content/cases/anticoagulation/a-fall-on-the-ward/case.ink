@@ -45,17 +45,18 @@ His INR this morning: # report: bloods
 
 === scan ===
 # stage: Decision
-The scan is done by 08:45, and the images are up before the report. You look at them yourself while you wait. # spot: ct-subdural
-* [Read the report] -> report
+The scan is done by 08:45. The images come up on the screen in the scanner's control room, long before any report. You look at them yourself. # spot: ct-subdural
+* [Show Dr Achebe] -> report
 
 === report ===
-The report comes through. # report: ct-head
+Dr Achebe comes down to look at them with you.
 {ct_subdural_found > 0:
-    You saw it before the report did: fresh blood over the right side, pushing the brain across.
+    You show her what you found: fresh blood over the right side, pushing the brain across. She nods.
 - else:
-    Dr Achebe points to the pale crescent on the right, and the midline pushed across.
+    She points to the pale crescent on the right, and the midline pushed across.
 }
 The scan with the findings marked: # image: ct-subdural
+The phone in the control room rings: the radiologist, who has seen it too. “Acute subdural on the right, with midline shift. Talk to neurosurgery. The written report will follow.”
 # speaker: spr
 “I'll ring neurosurgery. The first thing they'll ask is whether his warfarin is reversed. Before you look anything up: what do you think he needs?”
 One answer is best.
@@ -112,6 +113,7 @@ His drug chart. He weighs 70 kg. If the system can't find a medicine, the BNF li
 {rx == "fix":
     Dr Achebe reads your chart before the blood bank sends anything, and puts right what needs it.
 }
+The written CT report lands on the system while the blood bank is sending the prothrombin complex. # report: ct-head
 The prothrombin complex goes in at 09:30. Dr Achebe rechecks his INR twenty minutes later: 1.2.
 # timeskip: Ten days later
 Neurosurgery took him that afternoon and removed the clot. Mr Hartley is back on Ward 9, knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
