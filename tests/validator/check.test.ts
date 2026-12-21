@@ -42,6 +42,19 @@ describe('pnpm check', () => {
     expect(w!.fix).toContain('api**Xa**ban');
   });
 
+  it('warns when a # history: line is a negative: History holds what was found', () => {
+    const s = sandbox();
+    const EX = 'content/_examples/case/case.ink';
+    expect(s.check().warnings.filter((p) => p.code === 'history-negative')).toEqual([]);
+    for (const negative of ['No knee injury', 'Denies any fall', 'nil else of note']) {
+      s.write(EX, s.read(EX).replace(/# history: .*/, `# history: ${negative}`));
+      expect(s.check().warnings.find((p) => p.code === 'history-negative')?.message).toContain(negative);
+    }
+    // A word that only starts the same way is fine.
+    s.write(EX, s.read(EX).replace(/# history: .*/, '# history: Nocturia for a month'));
+    expect(s.check().warnings.filter((p) => p.code === 'history-negative')).toEqual([]);
+  });
+
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');

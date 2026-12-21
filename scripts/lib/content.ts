@@ -832,6 +832,15 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           });
         }
       }
+      // History is what was found: a pertinent negative belongs in the story, where it rules a choice in or out.
+      if (name === 'history' && arg && /^(no|not|nil|denies|never|without)\b/i.test(arg.trim())) {
+        problems.warn({
+          ...at,
+          code: 'history-negative',
+          message: `# history: "${arg.trim()}" is a negative; History in the notes holds what was found`,
+          fix: 'say it in the story, where it rules a choice in or out, and leave it out of # history:; or note the positive finding instead',
+        });
+      }
       if (spec.kind === 'medicine' && arg && meta) {
         const { drug, dose } = parseMedicineArg(arg);
         if (!((name === 'start' || name === 'found') && dose) && !knownMedicines.has(medicineKey(drug))) {

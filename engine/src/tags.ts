@@ -82,7 +82,7 @@ export const TAGS = {
     arg: { kind: 'text' },
     placement: 'any',
     description:
-      "Adds a line to History in the case notes: something found out, as the learner would note it, so a decision later needs no scrolling back. Lines stay, in the order found, under the GP record's problems (patient: problems: in case.yaml) once the record is seen.",
+      'Adds a line to History in the case notes: something found out, as the learner would note it, so a decision later needs no scrolling back. Positive findings only: a pertinent negative ("No bleeding") goes in the story, where it rules a choice in or out. Lines stay, in the order found, under the GP record\'s problems (patient: problems: in case.yaml) once the record is seen.',
     example:
       'He has had high blood pressure for years, but no stroke or heart failure. # history: High blood pressure, for years',
   },
