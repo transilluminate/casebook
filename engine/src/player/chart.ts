@@ -1,6 +1,6 @@
 /**
  * A medicines chart (`# prescribe: <id>` on a pad with chart:): a decision on each medicine on the chart now, and
- * blank lines to start one. Signed as a whole, then judged against the case's plan: the worst row picks the outcome.
+ * lines the learner adds to start one. Signed as a whole, then judged against the case's plan: the worst row picks the outcome.
  * No DOM, so it is unit-tested (tests/engine/chart.test.ts).
  */
 import type { PlanItem, Prescription } from '../manifest.ts';
@@ -54,7 +54,7 @@ export function chartProblem(pad: Prescription, rows: MedicineRow[], c: Charted)
     if (!dose || (offered && !offered.includes(dose))) return `Give the new dose for ${row.drug}, or choose another decision.`;
     if (sameDose(dose, row.dose)) return `${row.drug} is on ${row.dose} now: choose Continue, or another dose.`;
   }
-  if (c.started.length > pad.chart.lines) return 'There are no more lines to start a medicine on.';
+  if (c.started.length > pad.chart.most) return 'There are no more lines to start a medicine on.';
   for (const s of c.started) {
     if (listedAs(pad, s.drug) === undefined) return `Choose a medicine for each line you start, or clear it.`;
     if (rows.some((r) => medicineKey(r.drug) === medicineKey(s.drug)))

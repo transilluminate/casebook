@@ -340,7 +340,7 @@ export function resolveOrderPad(
 }
 
 /**
- * Turns a medicines chart into the pad the player shows. Its blank lines are an order pad's medicine and ready-made
+ * Turns a medicines chart into the pad the player shows. Its added lines are an order pad's medicine and ready-made
  * prescriptions (so resolved as one), and its outcomes come from the plan when it is signed, not from these.
  */
 export function resolveChartPad(
@@ -349,9 +349,10 @@ export function resolveChartPad(
   patient: PatientFactors,
 ): { prescription: Prescription | null; problems: RxProblem[] } {
   const c = raw.chart;
-  const chart = { lines: c.lines, doses: c.doses ?? {}, outcomes: c.outcomes };
+  const starts = Boolean(c.medicine || c.medicines);
+  const chart = { most: starts ? (c.most ?? 4) : 0, doses: c.doses ?? {}, outcomes: c.outcomes };
   const outcomes = c.outcomes.map((rx) => ({ rx, when: {} }));
-  if (c.lines === 0) {
+  if (!starts) {
     return {
       prescription: {
         title: raw.title,

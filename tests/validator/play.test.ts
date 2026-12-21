@@ -126,7 +126,8 @@ describe('the text player', () => {
     const shown = play(file, ['1']);
     expect(shown).toContain('1. Apixaban 5mg tablets, now 5 mg oral twice a day: continue | hold | stop | change=<new dose>');
     expect(shown).toContain('change=1 (1.25 mg oral once a day) or 2 (5 mg oral once a day)');
-    expect(shown).toContain('e.g. chart:continue,continue,continue;Paracetamol 500mg tablets=1');
+    // The example starts nothing: how many to start is the learner's to decide.
+    expect(shown).toContain('e.g. chart:continue,continue,continue\n');
     expect(play(file, ['1', 'chart:c,c'])).toContain('give a decision for each of the 3 medicines');
     expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/1'])).toContain('this is a medicines chart');
     const good = play(file, ['1', 'chart:continue,continue,stop;Paracetamol 500mg tablets=1']);

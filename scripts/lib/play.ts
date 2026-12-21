@@ -627,8 +627,8 @@ function renderChart(file: CaseFile, id: string, p: Passage, rows: ReturnType<ty
       .join(' | ');
     out.push(`    ${k + 1}. ${r.drug}, now ${r.dose}${r.status === 'held' ? ' (held)' : ''}: ${options}`);
   });
-  if (chart.lines && pad.order) {
-    out.push(`    Lines to start a medicine: ${chart.lines}`);
+  if (chart.most && pad.order) {
+    out.push('    Add a medicine to start one: ;<medicine>=<ready-made number> after the decisions, once per medicine');
     if (searched(s, pad) && pad.searchable)
       out.push(
         `      Medicine: search the learner formulary with find:<words>, e.g. find:${Object.keys(pad.order.products)[0]?.split(' ')[0]!.toLowerCase() ?? 'paracetamol'}`,
@@ -711,9 +711,8 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   const chart = pad ? file.prescriptions[pad]?.chart : undefined;
   if (pad && chart && !now.charted) {
     const rows = game.chartNow;
-    const product = Object.keys(file.prescriptions[pad]!.order?.products ?? {})[0];
     out.push(
-      `Write up the chart: chart:<a decision per row, in order>${chart.lines ? '[;<medicine>=<ready-made number>]' : ''}, e.g. chart:${rows.map(() => 'continue').join(',')}${chart.lines && product ? `;${product}=1` : ''}`,
+      `Write up the chart: chart:<a decision per row, in order>${chart.most ? '[;<medicine>=<ready-made number>]' : ''}, e.g. chart:${rows.map(() => 'continue').join(',')}`,
     );
   } else if (pad && !now.wrote && file.prescriptions[pad]) {
     const fields = file.prescriptions[pad].fields;

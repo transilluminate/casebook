@@ -475,6 +475,16 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         continue;
       }
       const pad = resolved.prescription;
+      // A chart that can start nothing tells the learner nothing new is needed: the Add row is the question.
+      if (pad.chart && pad.chart.most === 0) {
+        problems.warn({
+          code: 'chart-starts-nothing',
+          file,
+          message: 'this medicines chart has no way to start a medicine, which tells learners nothing new is needed',
+          fix: "give it medicines: (from the learner formulary) and indication:, even if the plan starts nothing: starting one it doesn't then leads to the second-worst outcome",
+          example: EXAMPLES.chart,
+        });
+      }
       // A local: medicine (one dm+d has no generic for) is named as in the BNF on purpose, and order pads search the
       // learner formulary, which has its products: so they count as found.
       const local = (d: string) => {

@@ -17,7 +17,7 @@ const PLAN: PlanItem[] = [
   { drug: 'Bisoprolol 2.5mg tablets', do: [], dose: null, why: null },
 ];
 
-/** A chart with no lines to start anything: its decisions alone. */
+/** A chart that starts nothing: its decisions alone. */
 const PAD: Prescription = {
   title: 'Going home',
   fields: [
@@ -32,7 +32,7 @@ const PAD: Prescription = {
   searchable: false,
   equivalents: {},
   chart: {
-    lines: 0,
+    most: 0,
     doses: { 'Bisoprolol 2.5mg tablets': ['1.25 mg oral once a day', '5 mg oral once a day'] },
     outcomes: ['harm', 'partial', 'good'],
   },
@@ -81,7 +81,7 @@ describe('the medicines chart', () => {
     expect(chartProblem(PAD, rows(), same)).toMatch(/is on 5 mg oral twice a day now/);
   });
 
-  it('has no lines to start on when the author gave none', () => {
+  it('has no lines to add when the author gave nothing to start', () => {
     const c = signed('continue', 'continue', 'stop');
     c.started = [{ drug: 'Paracetamol 500mg tablets', dose: '1 g oral four times a day when required' }];
     expect(chartProblem(PAD, rows(), c)).toMatch(/no more lines/);

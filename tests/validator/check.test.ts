@@ -328,17 +328,18 @@ describe('pnpm check', () => {
     s.write(`${POC}/case.yaml`, plan.replace(/^plan:[\s\S]*$/m, ''));
     expect(errors()).toContain('no-plan: medicines chart "chart" is judged against an expert\'s plan, but this case has no plan');
     s.write(`${POC}/case.yaml`, plan);
-    // Blank lines start medicines, so they need some to start.
+    // Added lines are judged by an indication, so medicines: and indication: go together.
     const chart = s.read(`${POC}/prescriptions/chart.yaml`);
     s.write(`${POC}/prescriptions/chart.yaml`, chart.replace(/^  medicines: .*\n/m, ''));
-    expect(errors()).toContainEqual(expect.stringContaining('blank lines start medicines'));
-    // Or none: decisions alone.
-    s.write(
-      `${POC}/prescriptions/chart.yaml`,
-      chart.replace(/^  lines: .*\n/m, '  lines: 0\n').replace(/^  (medicines|indication): .*\n/gm, ''),
+    expect(errors()).toContainEqual(
+      expect.stringContaining('give medicines: (from the learner formulary) and indication: together'),
     );
-    // Then the plan's paracetamol is a dose nothing on the chart can give.
+    // A chart that can start nothing gives the answer away: a warning, and the plan's paracetamol can't be reached.
+    s.write(`${POC}/prescriptions/chart.yaml`, chart.replace(/^  (medicines|indication): .*\n/gm, ''));
     expect(errors()).toEqual([expect.stringContaining('unreachable-dose: the plan\'s dose for "Paracetamol 500mg tablets"')]);
+    expect(
+      checkContent(s.root, { today: '2027-01-01' }).problems.list.find((p) => p.code === 'chart-starts-nothing')?.message,
+    ).toBe('this medicines chart has no way to start a medicine, which tells learners nothing new is needed');
   });
 
   it('order pads: several medicines on one pad, each with its own ready-mades and outcomes', () => {

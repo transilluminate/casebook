@@ -1,11 +1,12 @@
 /**
  * The medicines chart: an insert like the prescription pad (a tab, and a sheet joined to it). A row per medicine on the
  * chart now, each with a decision (a native select, so it works everywhere; on a narrow screen it shows as the
- * decision's icon) and a new dose, always in place and greyed until Change. Below, a fixed number of blank lines to
- * start a medicine, as on a paper chart: nothing is ever inserted. Signed as a whole, then confirmed; the story takes
+ * decision's icon) and a new dose, always in place and greyed until Change. Below, "Add a medicine" turns into a line
+ * to start one, where it is, and the next "Add" goes under it: the chart grows below what the learner is doing, and
+ * never says how many to start. Signed as a whole, then confirmed; the story takes
  * the outcome the plan gives the worst row.
  */
-import { Check, ChevronDown, CircleDashed, ClipboardList, PenLine, Pause, Pencil, Play, Undo2, X } from 'lucide-preact';
+import { Check, ChevronDown, CircleDashed, ClipboardList, PenLine, Pause, Pencil, Play, Plus, Undo2, X } from 'lucide-preact';
 import type { FunctionComponent } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { CaseFile, Prescription } from '../manifest.ts';
@@ -45,7 +46,7 @@ interface Line {
 }
 
 export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Props) {
-  const lines = pad.chart?.lines ?? 0;
+  const most = pad.chart?.most ?? 0;
   const [open, setOpen] = useState(true);
   const [decided, setDecided] = useState<{ decision: Decision | ''; dose: string }[]>(() =>
     rows.map((_, i) => {
@@ -53,14 +54,15 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
       return { decision: s?.decision ?? '', dose: s?.dose ?? '' };
     }),
   );
-  const [started, setStarted] = useState<Line[]>(() =>
-    Array.from({ length: lines }, (_, k) => ({ drug: signed?.started[k]?.drug, dose: signed?.started[k]?.dose })),
-  );
+  const [started, setStarted] = useState<Line[]>(() => signed?.started.map((l) => ({ ...l })) ?? []);
   const [problem, setProblem] = useState('');
   const [held, setHeld] = useState<{ drawing: boolean } | null>(null);
   const signButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
+  /** A line just added: its medicine takes focus. */
+  const added = useRef(false);
+  const startBody = useRef<HTMLTableSectionElement>(null);
   const sheet = useId();
   const live = Boolean(onSign) && !signed;
   const editable = live && held === null;
@@ -70,6 +72,13 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
     moved.current = false;
     (held ? confirmButton : signButton).current?.focus();
   }, [held]);
+
+  useEffect(() => {
+    if (!added.current) return;
+    added.current = false;
+    const last = `[data-line="${started.length - 1}"]`;
+    startBody.current?.querySelector<HTMLElement>(`${last} input, ${last} select`)?.focus();
+  }, [started.length]);
 
   const charted = (): Charted => ({
     rows: rows.map((r, i) => {
@@ -206,7 +215,7 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
             })}
           </tbody>
         </table>
-        {lines > 0 && (
+        {most > 0 && (
           <table class="chart__table chart__table--start">
             <caption class="chart__caption">Start</caption>
             <thead>
@@ -219,12 +228,12 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody ref={startBody}>
               {started.map((l, k) => {
-                const n = lines > 1 ? `, line ${k + 1}` : '';
+                const n = `, line ${k + 1}`;
                 const doses = l.drug ? readyMadeFor(pad, l.drug).map((r) => r.text) : [];
                 return (
-                  <tr key={k} class="chart__row">
+                  <tr key={k} class="chart__row" data-line={k}>
                     <td class="chart__drug">
                       {search && file.formulary ? (
                         <MedicineSearch
@@ -283,6 +292,33 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
                   </tr>
                 );
               })}
+              {live && started.length < most && (
+                // Turns into a line where it is; the next one goes under it.
+                <tr class="chart__row chart__add">
+                  <td colSpan={2}>
+                    <button
+                      type="button"
+                      class="icon-button chart__add-button"
+                      disabled={!editable}
+                      onClick={() => {
+                        added.current = true;
+                        setStarted([...started, {}]);
+                        setProblem('');
+                      }}
+                    >
+                      <Plus size={16} aria-hidden="true" />
+                      Add a medicine
+                    </button>
+                  </td>
+                </tr>
+              )}
+              {!live && started.length === 0 && (
+                <tr class="chart__row">
+                  <td colSpan={2} class="chart__none">
+                    Nothing started
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         )}

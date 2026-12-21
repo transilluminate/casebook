@@ -1027,13 +1027,16 @@ export const chartPadSchema = z.strictObject({
   title: z.string().min(1),
   chart: z
     .strictObject({
-      /** Blank lines for starting a medicine, as on a paper chart: a fixed number, so nothing is ever inserted. */
-      lines: z.int().min(0).max(4).default(0),
-      /** What the blank lines can start: learner-formulary medicines, as on an order pad. Needed with lines:. */
+      /**
+       * What the learner can start, on lines they add: learner-formulary medicines, as on an order pad. Give some on
+       * every chart, even where nothing new is needed: a chart with no way to start anything gives that away.
+       */
       medicine: id.optional(),
       medicines: z.array(id).min(1).optional(),
-      /** The regimen (indication) the new lines are judged by, by its id in each medicine. Needed with lines:. */
+      /** The regimen (indication) new lines are judged by, by its id in each medicine. Needed with medicines:. */
       indication: id.optional(),
+      /** The most lines a learner can add (4 if not given). Never shown, so it gives nothing away. */
+      most: z.int().min(1).max(8).optional(),
       /**
        * What Change offers for a medicine, by its name, e.g. { Bisoprolol 5mg tablets: [2.5 mg once a day, 10 mg once
        * a day] }. Left out, the learner writes the new dose, and it must match the plan's word for word.
@@ -1049,8 +1052,11 @@ export const chartPadSchema = z.strictObject({
         .refine((o) => new Set(o).size === o.length, 'each outcome once'),
     })
     .refine((c) => !(c.medicine && c.medicines), 'give medicine: or medicines:, not both')
-    .refine((c) => c.lines === 0 || ((c.medicine || c.medicines) && c.indication), {
-      message: 'blank lines start medicines: give medicines: (from the learner formulary) and indication:, or lines: 0',
+    .refine((c) => !(c.medicine || c.medicines) === !c.indication, {
+      message: 'new lines are judged by an indication: give medicines: (from the learner formulary) and indication: together',
+    })
+    .refine((c) => c.most === undefined || c.medicine || c.medicines, {
+      message: 'most: limits the lines to start a medicine on: give medicines: and indication: too',
     }),
 });
 export type ChartPadYaml = z.infer<typeof chartPadSchema>;

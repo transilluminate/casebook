@@ -81,8 +81,10 @@ than 30 days of a Schedule 2, 3 or 4 drug, they ring too. The annotated supply p
 A medicines chart (`chart:`, for admission or discharge; the annotated one is
 `content/cases/poc/going-home/prescriptions/chart.yaml`) shows a row for each medicine on the chart now, each with a
 decision (continue, hold, stop or change; a held one is restarted or left held) and a new dose, in place but greyed
-until Change. Below are a fixed number of blank lines (`lines:`) to start a medicine, each searched for and given a
-ready-made prescription, as on an order pad. It is signed as a whole, then judged against the case's `plan:`: a row
+until Change. Below, "Add a medicine" turns into a line to start one, searched for and given a ready-made
+prescription as on an order pad, with the next "Add" under it. How many to start is never shown (`most:`, 4 if left
+out, only caps it), and every chart should offer some `medicines:`, even where the plan starts nothing: a chart with
+no way to start anything gives that away, and `pnpm check` warns. It is signed as a whole, then judged against the case's `plan:`: a row
 that differs from the plan leads to that item's `else:` (the chart's second-worst outcome if none), and the worst
 row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
 an expert would sign.

@@ -315,13 +315,13 @@ export interface Prescription {
     outcomes: { rx: string; medicines: string[]; products: string[]; verdicts: Verdict[] }[];
   };
   /**
-   * A medicines chart: a decision on each medicine on the chart now (continue, hold, stop, change), and blank lines to
-   * start one from the learner formulary, as on an order pad (`order` holds its medicines, when it has lines). Signed
-   * as a whole, then judged against the case's plan: the worst row picks the outcome.
+   * A medicines chart: a decision on each medicine on the chart now (continue, hold, stop, change), and lines the
+   * learner adds to start one from the learner formulary, as on an order pad (`order` holds its medicines). Signed as a
+   * whole, then judged against the case's plan: the worst row picks the outcome.
    */
   chart?: {
-    /** How many blank lines for starting a medicine. */
-    lines: number;
+    /** The most lines the learner can add to start a medicine; 0 when it starts nothing. Never shown. */
+    most: number;
     /** What Change offers for a medicine, by its name; where none are given, the new dose is written in full. */
     doses: Record<string, string[]>;
     /** The story's `# rx:` choices, worst first. The last is for a chart every row of which is as an expert's. */

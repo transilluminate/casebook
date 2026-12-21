@@ -1762,6 +1762,25 @@ button.predict__option:hover {
 .chart__table--start .chart__drug {
   width: 50%;
 }
+/* The signing row's rule closes the last line. */
+.chart__table--start tbody tr:last-child > * {
+  border-bottom: 0;
+}
+/* As tall as the line it turns into, so adding one moves only what is below it. */
+.chart__add-button {
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border-style: dashed;
+  border-color: var(--rule-strong);
+}
+.chart__add-button:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+.chart__none {
+  color: var(--ink-muted);
+  font-style: italic;
+}
 /* The decision's icon sits inside its select, at the start. */
 .chart__decision .chart__icon {
   position: absolute;
@@ -1831,8 +1850,13 @@ button.predict__option:hover {
   .chart__table--start td.chart__drug,
   .chart__table--start td.chart__dose {
     width: auto;
+  }
+  .chart__table--start td {
     padding: 0;
     border: 0;
+  }
+  .chart__table--start tbody tr:last-child {
+    border-bottom: 0;
   }
 }
 /* After an order pad: everything wrong with the order as written. Quiet, below the outcome's story. */

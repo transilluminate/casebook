@@ -11,6 +11,9 @@ const open = async (page: Page) => {
 };
 const decide = (page: Page, drug: string, decision: string) => page.getByLabel(`Decision for ${drug}`).selectOption(decision);
 const start = async (page: Page, line: number, words: string, name: RegExp, dose: string) => {
+  await page.getByRole('button', { name: 'Add a medicine' }).click();
+  // The line it turns into takes focus, ready to search.
+  await expect(page.getByRole('combobox', { name: `Medicine to start, line ${line}` })).toBeFocused();
   await page.getByRole('combobox', { name: `Medicine to start, line ${line}` }).fill(words);
   await page.getByRole('option', { name }).click();
   await page.getByLabel(`Dose and directions, line ${line}`).selectOption(dose);
@@ -43,6 +46,20 @@ test('the ibuprofen left on is the worst row, however right the rest', async ({ 
   await start(page, 1, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
   await sign(page);
   await expect(page.getByText('Three weeks later he is back')).toBeVisible();
+});
+
+test('nothing to start shows no lines, only Add; signed, it says nothing was started', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('combobox', { name: /Medicine to start/ })).toHaveCount(0);
+  await decide(page, 'Apixaban 5mg tablets', 'continue');
+  await decide(page, 'Bisoprolol 2.5mg tablets', 'continue');
+  await decide(page, 'Ibuprofen 400mg tablets', 'stop');
+  // An added line left empty is ignored.
+  await page.getByRole('button', { name: 'Add a medicine' }).click();
+  await sign(page);
+  await expect(page.getByText('He gets home safely, but not with the chart an expert would have written')).toBeVisible();
+  await page.getByRole('button', { name: /^You chose: Signed the chart/ }).click();
+  await expect(page.getByText('Nothing started')).toBeVisible();
 });
 
 test('narrow: the decision shows as its icon, and choosing Change moves nothing', async ({ page }) => {
