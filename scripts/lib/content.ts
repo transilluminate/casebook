@@ -44,6 +44,7 @@ import { resolveList } from './lists.ts';
 import { loadEcgs, loadMedia, type LoadedEcg, type LoadedMedia } from './media.ts';
 import { loadMedicines, resolveChartPad, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
+import { parseOrder } from '../../engine/src/player/dosing.ts';
 import { allCodes, parseCompetency } from './competencies.ts';
 import { strayMarks } from '../../engine/src/player/markup.ts';
 import { practiceStart, stretchStart } from '../../engine/src/player/stretch.ts';
@@ -1249,16 +1250,30 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       }
       for (const p of planDrugs) {
         if (p.dose === null) continue;
-        // On a chart, a medicine's Change offers its doses:, or, with none, takes whatever is written.
-        if (
-          p.do.includes('change') &&
-          charts.some((ch) => !Object.keys(ch.doses).some((d) => medicineKey(d) === medicineKey(p.drug)))
-        )
+        // On a chart, a medicine changed, or started from its list, is written in the order pad's form: any order the
+        // form can write is reachable, so the plan's must read as one.
+        const onChart =
+          charts.length > 0 &&
+          (p.do.includes('change') ||
+            [...usedPads].some((n) => {
+              const pad = c.prescriptions.get(n)?.prescription;
+              return pad?.chart && optionsFor(pad, 'drug', undefined).some((d) => medicineKey(d) === medicineKey(p.drug));
+            }));
+        if (onChart) {
+          const order = parseOrder(p.dose);
+          if (typeof order !== 'string') continue;
+          const line = source.findIndex((l, i) => i > planAt && /^\s*dose:/.test(l) && l.includes(p.dose!));
+          problems.error({
+            code: 'unreachable-dose',
+            file: yamlFile,
+            line: line === -1 ? undefined : line + 1,
+            message: `the plan's dose for "${p.drug}", "${p.dose}", is not one the chart's form can write, so no learner can match it`,
+            fix: `${order}; e.g. "5 mg oral once a day"`,
+            example: EXAMPLES.chart,
+          });
           continue;
+        }
         const reachable = [
-          ...charts.flatMap((ch) =>
-            Object.entries(ch.doses).flatMap(([d, doses]) => (medicineKey(d) === medicineKey(p.drug) ? doses : [])),
-          ),
           ...[...c.prescriptions.values()].flatMap(({ prescription }) =>
             optionsFor(prescription, 'drug', undefined).some((d) => medicineKey(d) === medicineKey(p.drug))
               ? writableDoses(prescription, p.drug)

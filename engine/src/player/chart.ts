@@ -4,10 +4,10 @@
  * No DOM, so it is unit-tested (tests/engine/chart.test.ts).
  */
 import type { Difference, MedicineAction, PlanItem, Prescription } from '../manifest.ts';
-import type { Verdict } from './dosing.ts';
 import { medicineKey } from '../tags.ts';
 import type { Comparison, MedicineRow } from './game.ts';
-import { listedAs, readyMadeFor, sameDose } from './prescription.ts';
+import { parseOrder, type Verdict } from './dosing.ts';
+import { listedAs, sameDose } from './prescription.ts';
 
 export type Decision = 'continue' | 'restart' | 'hold' | 'stop' | 'change';
 
@@ -34,7 +34,7 @@ const LABEL: Record<Decision, string> = {
 export const decisionLabel = (d: Decision, row: MedicineRow): string =>
   d === 'continue' && row.status === 'held' ? 'Keep held' : LABEL[d];
 
-/** What Change offers for a medicine, if the author gave a list; otherwise the dose is written. */
+/** The ready-made doses Change's form offers for a medicine, if the author gave a list. */
 export const changeDoses = (pad: Prescription, drug: string): string[] | null => {
   const doses = pad.chart?.doses ?? {};
   const key = Object.keys(doses).find((d) => medicineKey(d) === medicineKey(drug));
@@ -51,16 +51,17 @@ export function chartProblem(pad: Prescription, rows: MedicineRow[], c: Charted)
     if (!decisionsFor(row).includes(r.decision)) return `Choose what to do with ${row.drug} first.`;
     if (r.decision !== 'change') continue;
     const dose = r.dose?.trim() ?? '';
-    const offered = changeDoses(pad, row.drug);
-    if (!dose || (offered && !offered.includes(dose))) return `Give the new dose for ${row.drug}, or choose another decision.`;
-    if (sameDose(dose, row.dose)) return `${row.drug} is on ${row.dose} now: choose Continue, or another dose.`;
+    if (!dose || typeof parseOrder(dose) === 'string')
+      return `Fill in the new dose for ${row.drug}: the dose, route and how often. Or choose another decision.`;
+    if (sameDose(dose, row.dose)) return `${row.drug} is on ${row.dose} now: choose Continue, or change the dose.`;
   }
-  if (c.started.length > pad.chart.most) return 'There are no more lines to start a medicine on.';
+  if (c.started.length > pad.chart.most) return 'There is no room on the chart for another medicine.';
   for (const s of c.started) {
-    if (listedAs(pad, s.drug) === undefined) return `Choose a medicine for each line you start, or clear it.`;
+    if (listedAs(pad, s.drug) === undefined) return 'Choose a medicine for each one you add, or remove it.';
     if (rows.some((r) => medicineKey(r.drug) === medicineKey(s.drug)))
       return `${s.drug} is on the chart already: decide on its row instead.`;
-    if (!readyMadeFor(pad, s.drug).some((r) => r.text === s.dose)) return `Choose the dose and directions for ${s.drug}.`;
+    if (typeof parseOrder(s.dose) === 'string')
+      return `Fill in the dose and directions for ${s.drug}: the dose, route and how often.`;
   }
   const drugs = c.started.map((s) => medicineKey(s.drug));
   if (new Set(drugs).size !== drugs.length) return 'Each medicine goes on one line.';

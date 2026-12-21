@@ -8,7 +8,8 @@
  *   rx:a/b/c       fill in the prescription pad shown, one option per part in order, then sign and issue it
  *   chart:continue,stop,change=5 mg oral once a day;Paracetamol 500mg tablets=1
  *                  write up the medicines chart shown: a decision per row, in order (continue, restart, hold, stop,
- *                  change=<new dose, or its number>), then any lines to start (<medicine>=<ready-made number>), and sign
+ *                  change=<new dose, or its number>), then any medication added (<medicine>=<ready-made number, or
+ *                  the dose written out>), and sign
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
  *   quiz:2,1,4     answer the quiz shown: option 2 to question 1, option 1 to question 2, and so on, then Submit
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
@@ -298,8 +299,9 @@ function chartMove(
     const medicine = pad.order?.products[listedAs(pad, drug)!];
     const doses = (pad.order?.readyMade ?? []).filter((r) => r.medicine === medicine).map((r) => r.text);
     const n = l.slice(at + 1).trim();
-    const dose = /^\d+$/.test(n) ? doses[Number(n) - 1] : doses.find((d) => d.toLowerCase() === n.toLowerCase());
-    if (!dose) return `${drug}: choose a ready-made prescription by number, 1 to ${doses.length}`;
+    // A ready-made by its number, or the dose and directions written out, as the form would write them.
+    const dose = /^\d+$/.test(n) ? doses[Number(n) - 1] : n;
+    if (!dose) return `${drug}: a ready-made prescription by number, 1 to ${doses.length}, or the dose written out`;
     out.started.push({ drug, dose });
   }
   return out;
@@ -628,7 +630,9 @@ function renderChart(file: CaseFile, id: string, p: Passage, rows: ReturnType<ty
     out.push(`    ${k + 1}. ${r.drug}, now ${r.dose}${r.status === 'held' ? ' (held)' : ''}: ${options}`);
   });
   if (chart.most && pad.order) {
-    out.push('    Add a medicine to start one: ;<medicine>=<ready-made number> after the decisions, once per medicine');
+    out.push(
+      '    Add medication: ;<medicine>=<ready-made number, or the dose written out> after the decisions, once per medicine',
+    );
     if (searched(s, pad) && pad.searchable)
       out.push(
         `      Medicine: search the learner formulary with find:<words>, e.g. find:${Object.keys(pad.order.products)[0]?.split(' ')[0]!.toLowerCase() ?? 'paracetamol'}`,

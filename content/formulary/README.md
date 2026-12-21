@@ -79,13 +79,16 @@ than 30 days of a Schedule 2, 3 or 4 drug, they ring too. The annotated supply p
 `content/cases/poc/morphine-supply/prescriptions/home.yaml`.
 
 A medicines chart (`chart:`, for admission or discharge; the annotated one is
-`content/cases/poc/going-home/prescriptions/chart.yaml`) shows a row for each medicine on the chart now, each with a
-decision (continue, hold, stop or change; a held one is restarted or left held) and a new dose, in place but greyed
-until Change. Below, "Add a medicine" turns into a line to start one, searched for and given a ready-made
-prescription as on an order pad, with the next "Add" under it. How many to start is never shown (`most:`, 4 if left
-out, only caps it), and every chart should offer some `medicines:`, even where the plan starts nothing: a chart with
-no way to start anything gives that away, and `pnpm check` warns. Where its medicines are for different indications,
-`indication:` is a list (`[af, af-rate]`), and each is judged by the first it has a regimen for.
+`content/cases/poc/going-home/prescriptions/chart.yaml`) is one list: a row for each medicine on the chart now, its
+dose under its name and a decision beside it (continue, hold, stop or change; a held one is restarted or left held),
+then the medicines the learner adds, then "New" with Add medication, always last. Change, or Add, unrolls the order
+pad's form under its row, one at a time; Change opens it at the dose the medicine is on now, with `doses:` as its
+ready-mades, and any order the form writes counts, so a plan's dose on a chart must read as one (`5 mg oral once a
+day`). An added line is searched for and given a ready-made prescription as on an order pad; Remove takes it off.
+How many to start is never shown (`most:`, 4 if left out, only caps it), and every chart should offer some
+`medicines:`, even where the plan starts nothing: a chart with no way to start anything gives that away, and `pnpm
+check` warns. Where its medicines are for different indications, `indication:` is a list (`[af, af-rate]`), and each
+is judged by the first it has a regimen for.
 
 An `else:` can split by how a row differs: `{ missing: stroke, over: bleed, other: partial }`. Missing is not on it
 at the end where an expert would be (never started, stopped or held); over and under, on it at a dose the rules judge

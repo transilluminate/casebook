@@ -124,6 +124,9 @@ export function OrderFields({
   disabled,
   waiting,
   onChange,
+  readyMade,
+  legend = 'Dose and directions',
+  untouched = false,
 }: {
   pad: Prescription;
   /** The medicine chosen: its ready-made prescriptions are offered. */
@@ -133,6 +136,11 @@ export function OrderFields({
   /** No medicine yet: in place, but plainly not yet. */
   waiting: boolean;
   onChange: (text: string | undefined) => void;
+  /** Ready-mades to offer instead of the pad's for the medicine (a chart's doses: for a medicine on it); none hides them. */
+  readyMade?: string[] | undefined;
+  legend?: string;
+  /** Filled in with what it is now, and not yet changed: it isn't "changed by hand". */
+  untouched?: boolean;
 }) {
   const [parts, setParts] = useState<Parts>(() => partsOf(value));
   const id = useId();
@@ -149,7 +157,7 @@ export function OrderFields({
     setParts(p);
     onChange(textOf(p, per));
   };
-  const ready = readyMadeFor(pad, drug);
+  const ready = readyMade ? readyMade.map((text) => ({ text })) : readyMadeFor(pad, drug);
   // What can't be read is said, in a line kept for it under the parts; otherwise that line says what each takes.
   const badDose = parts.amount.trim() !== '' && amountOf(parts.amount) === null;
   const badDays = daysOf(parts.days) === null;
@@ -160,8 +168,8 @@ export function OrderFields({
   const chosenReady = value !== undefined && ready.some((r) => r.text === directionsOf(value)) ? directionsOf(value) : '';
   return (
     <fieldset class={waiting ? 'rx__field rx__order rx__field--waiting' : 'rx__field rx__order'} disabled={disabled || waiting}>
-      <legend>Dose and directions</legend>
-      {(pad.order?.readyMade.length ?? 0) > 0 && (
+      <legend>{legend}</legend>
+      {(readyMade ? readyMade.length : (pad.order?.readyMade.length ?? 0)) > 0 && (
         <div class="rx__part rx__part--ready">
           <label class="rx__label" for={`${id}-ready`}>
             Ready-made
@@ -179,7 +187,15 @@ export function OrderFields({
             }}
           >
             <option value="">
-              {chosenReady ? '' : value ? 'Changed by hand' : drug ? 'Choose one, or fill in below' : 'Choose a medicine first'}
+              {chosenReady
+                ? ''
+                : untouched
+                  ? 'Choose one, or change it below'
+                  : value
+                    ? 'Changed by hand'
+                    : drug
+                      ? 'Choose one, or fill in below'
+                      : 'Choose a medicine first'}
             </option>
             {ready.map((r) => (
               <option key={r.text} value={r.text}>

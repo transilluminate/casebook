@@ -311,7 +311,7 @@ describe('pnpm check', () => {
       'plan-else: the plan\'s else: for "Ibuprofen 400mg tablets" leads to "bleed", which is not an outcome of the medicines chart',
     ]);
     s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('else: bleed', 'else: harm'));
-    // A plan's Change dose: one of the chart's doses: for it, where it has them.
+    // A plan's Change dose: any the chart's form can write, so it must read as an order.
     const plan = s.read(`${POC}/case.yaml`);
     s.write(
       `${POC}/case.yaml`,
@@ -320,8 +320,12 @@ describe('pnpm check', () => {
         '- drug: Bisoprolol 2.5mg tablets\n    do: change\n    dose: 10 mg oral once a day',
       ),
     );
+    expect(errors()).toEqual([]);
+    s.write(`${POC}/case.yaml`, s.read(`${POC}/case.yaml`).replace('dose: 10 mg oral once a day', 'dose: 10 mg once a day'));
     expect(errors()).toEqual([
-      expect.stringContaining('unreachable-dose: the plan\'s dose for "Bisoprolol 2.5mg tablets", "10 mg oral once a day"'),
+      expect.stringContaining(
+        'unreachable-dose: the plan\'s dose for "Bisoprolol 2.5mg tablets", "10 mg once a day", is not one the chart\'s form can write',
+      ),
     ]);
     s.write(`${POC}/case.yaml`, plan);
     // Without a plan there is nothing to judge it by.
@@ -334,6 +338,9 @@ describe('pnpm check', () => {
     expect(errors()).toContainEqual(
       expect.stringContaining('give medicines: (from the learner formulary) and indication: together'),
     );
+    // Change's ready-mades are orders as the form writes them.
+    s.write(`${POC}/prescriptions/chart.yaml`, chart.replace('1.25 mg oral once a day', '1.25 mg once a day'));
+    expect(errors()).toContainEqual(expect.stringContaining('"1.25 mg once a day": write it as:'));
     // A chart that can start nothing gives the answer away: a warning, and the plan's paracetamol can't be reached.
     s.write(`${POC}/prescriptions/chart.yaml`, chart.replace(/^  (medicines|indication): .*\n/gm, ''));
     expect(errors()).toEqual([expect.stringContaining('unreachable-dose: the plan\'s dose for "Paracetamol 500mg tablets"')]);

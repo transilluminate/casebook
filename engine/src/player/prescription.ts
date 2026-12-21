@@ -159,7 +159,12 @@ export const equivalentsIn = (pads: Record<string, Prescription>): Record<string
  * Doses match whatever the spacing or capitals ("1 g" is "1 G"), and in either form: "two capsules" is "two tablets"
  * (whether the medicine is the same is for whoever compares the medicines).
  */
-export const sameDose = (a: string, b: string) => doseKey(a) === doseKey(b);
+export const sameDose = (a: string, b: string) => doseKey(a) === doseKey(b) || orderKey(a) === orderKey(b);
+/** An order in its standard words, if it reads as one ("5mg oral daily"? no; "5 mg oral once a day", yes). */
+const orderKey = (dose: string) => {
+  const o = parseOrder(dose);
+  return typeof o === 'string' ? `\u0001${dose}` : doseKey(orderText({ ...o, supply: undefined }));
+};
 const doseKey = (dose: string) =>
   dose
     .trim()

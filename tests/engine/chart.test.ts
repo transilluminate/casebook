@@ -84,8 +84,12 @@ describe('the medicines chart', () => {
     );
     const c = signed('continue', 'change', 'stop');
     expect(chartProblem(PAD, rows(), c)).toMatch(/new dose for Bisoprolol/);
-    c.rows[1]!.dose = '10 mg oral once a day';
-    expect(chartProblem(PAD, rows(), c)).toMatch(/new dose for Bisoprolol/); // not one of its doses:
+    c.rows[1]!.dose = '10 mg once a day';
+    expect(chartProblem(PAD, rows(), c)).toMatch(/new dose for Bisoprolol/); // not an order: no route
+    c.rows[1]!.dose = '10 mg oral once a day'; // any order the form writes, not only its ready-mades
+    expect(chartProblem(PAD, rows(), c)).toBeNull();
+    c.rows[1]!.dose = '2.5 mg oral once a day';
+    expect(chartProblem(PAD, rows(), c)).toMatch(/is on 2.5 mg oral once a day now: choose Continue, or change the dose/);
     c.rows[1]!.dose = '5 mg oral once a day';
     expect(chartProblem(PAD, rows(), c)).toBeNull();
     const same = signed('change', 'continue', 'stop');
@@ -93,10 +97,10 @@ describe('the medicines chart', () => {
     expect(chartProblem(PAD, rows(), same)).toMatch(/is on 5 mg oral twice a day now/);
   });
 
-  it('has no lines to add when the author gave nothing to start', () => {
+  it('has no room for another medicine past most:', () => {
     const c = signed('continue', 'continue', 'stop');
     c.started = [{ drug: 'Paracetamol 500mg tablets', dose: '1 g oral four times a day when required' }];
-    expect(chartProblem(PAD, rows(), c)).toMatch(/no more lines/);
+    expect(chartProblem(PAD, rows(), c)).toMatch(/There is no room on the chart for another medicine/);
   });
 
   it('leads to the worst row’s outcome: its plan item’s else:, or the second-worst; the last when all are an expert’s', () => {

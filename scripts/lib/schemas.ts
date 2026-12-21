@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
 import { ECG_LEADS, LIST_FIELDS } from '../../engine/src/manifest.ts';
 import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
-import { HEPATIC, ROUTES, UNITS, VERDICTS } from '../../engine/src/player/dosing.ts';
+import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/dosing.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
@@ -1066,10 +1066,23 @@ export const chartPadSchema = z.strictObject({
       /** The most lines a learner can add (4 if not given). Never shown, so it gives nothing away. */
       most: z.int().min(1).max(8).optional(),
       /**
-       * What Change offers for a medicine, by its name, e.g. { Bisoprolol 5mg tablets: [2.5 mg once a day, 10 mg once
-       * a day] }. Left out, the learner writes the new dose, and it must match the plan's word for word.
+       * Change unrolls the order pad's form under the row, at the dose it is on now. These are its ready-mades, by
+       * medicine, e.g. { Bisoprolol 5mg tablets: [2.5 mg oral once a day, 10 mg oral once a day] }; each is an order
+       * as the form writes it. Left out, the form alone; any order it writes counts, so the plan's must read as one.
        */
-      doses: z.record(z.string().min(1), z.array(z.string().min(1)).min(2, 'offer at least two doses')).optional(),
+      doses: z
+        .record(
+          z.string().min(1),
+          z
+            .array(
+              z.string().superRefine((d, ctx) => {
+                const order = parseOrder(d);
+                if (typeof order === 'string') ctx.addIssue({ code: 'custom', message: `"${d}": ${order}` });
+              }),
+            )
+            .min(2, 'offer at least two doses'),
+        )
+        .optional(),
       /**
        * The story's # rx: choices, worst first, e.g. [harm, partial, good]. The worst row picks one: a row that differs
        * from the plan leads to its item's else:, or to the second-worst; the last is for every row as an expert's.

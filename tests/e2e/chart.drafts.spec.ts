@@ -1,6 +1,7 @@
 /**
- * The medicines chart, played in a browser: a decision on each row, a line started from the learner formulary, signed
- * as a whole, and the outcome the worst row picks. On the drafts server: only a proof-of-concept case uses it so far.
+ * The medicines chart, played in a browser: a decision on each row, a medicine added from the learner formulary, the
+ * order pad's form unrolled under the row it is for, signed as a whole, and the outcome the worst row picks. On the
+ * drafts server: only a proof-of-concept case uses it so far.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers.ts';
@@ -9,14 +10,16 @@ const open = async (page: Page) => {
   await page.goto('v1/drafts/all-cases/?case=going-home');
   await page.getByRole('button', { name: 'Write up his chart' }).click();
 };
+const chart = (page: Page) => page.locator('.chart');
 const decide = (page: Page, drug: string, decision: string) => page.getByLabel(`Decision for ${drug}`).selectOption(decision);
-const start = async (page: Page, line: number, words: string, name: RegExp, dose: string) => {
-  await page.getByRole('button', { name: 'Add a medicine' }).click();
-  // The line it turns into takes focus, ready to search.
-  await expect(page.getByRole('combobox', { name: `Medicine to start, line ${line}` })).toBeFocused();
-  await page.getByRole('combobox', { name: `Medicine to start, line ${line}` }).fill(words);
+const add = async (page: Page, words: string, name: RegExp, dose: string) => {
+  await page.getByRole('button', { name: 'Add medication' }).click();
+  // The form unrolls under the new line, ready to search.
+  const medicine = chart(page).getByRole('combobox', { name: 'Medicine', exact: true });
+  await expect(medicine).toBeFocused();
+  await medicine.fill(words);
   await page.getByRole('option', { name }).click();
-  await page.getByLabel(`Dose and directions, line ${line}`).selectOption(dose);
+  await chart(page).getByLabel('Ready-made').selectOption(dose);
 };
 const sign = async (page: Page) => {
   await page.getByRole('button', { name: 'Sign the chart' }).click();
@@ -25,13 +28,13 @@ const sign = async (page: Page) => {
 
 test('a decision on every row first; signed as an expert would, it goes well', async ({ page }) => {
   await open(page);
-  await expect(page.getByLabel('New dose for Ibuprofen 400mg tablets')).toBeDisabled();
   await decide(page, 'Apixaban 5mg tablets', 'continue');
   await page.getByRole('button', { name: 'Sign the chart' }).click();
   await expect(page.locator('.chart .rx__problem')).toHaveText('Choose what to do with each medicine first.');
   await decide(page, 'Bisoprolol 2.5mg tablets', 'continue');
   await decide(page, 'Ibuprofen 400mg tablets', 'stop');
-  await start(page, 1, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
+  await add(page, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
+  await expect(chart(page).locator('.chart__row--start .chart__new')).toHaveText('1 g oral four times a day when required');
   await expectNoAxeViolations(page);
   await sign(page);
   await expect(page.getByText('He goes home on paracetamol for his knee')).toBeVisible();
@@ -43,39 +46,64 @@ test('the ibuprofen left on is the worst row, however right the rest', async ({ 
   await decide(page, 'Apixaban 5mg tablets', 'continue');
   await decide(page, 'Bisoprolol 2.5mg tablets', 'continue');
   await decide(page, 'Ibuprofen 400mg tablets', 'continue');
-  await start(page, 1, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
+  await add(page, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
   await sign(page);
   await expect(page.getByText('Three weeks later he is back')).toBeVisible();
 });
 
-test('nothing to start shows no lines, only Add; signed, it says nothing was started', async ({ page }) => {
+test('Change unrolls the form at its current dose; one form is open at a time', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('combobox', { name: /Medicine to start/ })).toHaveCount(0);
+  // Focus stays on the decision, so arrowing through them is never pulled away.
+  await page.getByLabel('Decision for Bisoprolol 2.5mg tablets').focus();
+  await decide(page, 'Bisoprolol 2.5mg tablets', 'change');
+  await expect(page.getByLabel('Decision for Bisoprolol 2.5mg tablets')).toBeFocused();
+  // The chart's doses: are its ready-mades, and the fields start at the dose it is on now.
+  const ready = chart(page).getByLabel('Ready-made');
+  await expect(ready.locator('option').first()).toHaveText('Choose one, or change it below');
+  await expect(chart(page).getByRole('group', { name: 'New dose for Bisoprolol 2.5mg tablets' })).toBeVisible();
+  await ready.selectOption('5 mg oral once a day');
+  await expect(chart(page).locator('.chart__row').nth(1).locator('.chart__new')).toHaveText('New: 5 mg oral once a day');
+  // Adding a medicine rolls the change up and unrolls a form for the new line.
+  await page.getByRole('button', { name: 'Add medication' }).click();
+  await expect(chart(page).getByRole('group', { name: 'New dose for Bisoprolol 2.5mg tablets' })).toHaveCount(0);
+  await expect(chart(page).getByRole('combobox', { name: 'Medicine', exact: true })).toBeFocused();
+  // Its name unrolls it again, at the dose chosen, and takes focus into it.
+  await page.getByRole('button', { name: 'Bisoprolol 2.5mg tablets' }).click();
+  await expect(chart(page).getByLabel('Ready-made')).toHaveValue('5 mg oral once a day');
+  await expect(chart(page).getByLabel('Ready-made')).toBeFocused();
+});
+
+test('an added line must be filled in or removed; removed, nothing was started', async ({ page }) => {
+  await open(page);
   await decide(page, 'Apixaban 5mg tablets', 'continue');
   await decide(page, 'Bisoprolol 2.5mg tablets', 'continue');
   await decide(page, 'Ibuprofen 400mg tablets', 'stop');
-  // An added line left empty is ignored.
-  await page.getByRole('button', { name: 'Add a medicine' }).click();
+  await page.getByRole('button', { name: 'Add medication' }).click();
+  await page.getByRole('button', { name: 'Sign the chart' }).click();
+  await expect(page.locator('.chart .rx__problem')).toHaveText('Choose a medicine for each one you add, or remove it.');
+  await decide(page, 'New medicine', 'remove');
+  await expect(page.getByRole('button', { name: 'Add medication' })).toBeFocused();
   await sign(page);
   await expect(page.getByText('He gets home safely, but not with the chart an expert would have written')).toBeVisible();
   await page.getByRole('button', { name: /^You chose: Signed the chart/ }).click();
   await expect(page.getByText('Nothing started')).toBeVisible();
 });
 
-test('narrow: the decision shows as its icon, and choosing Change moves nothing', async ({ page }) => {
+test('narrow: the decision shows as its icon, and choosing Change moves nothing above the form', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page);
-  // Each row's size: the page may scroll as a select is used, but nothing on the chart grows or shrinks.
-  const sizes = () =>
-    page.locator('.chart__row').evaluateAll((rows) => rows.map((r) => [r.clientWidth, r.clientHeight].join('×')));
-  const before = await sizes();
+  // Where each decision sits in the chart: the page may scroll, but what is above the form stays put.
+  const tops = () =>
+    page
+      .locator('.chart__select')
+      .evaluateAll((s) => s.map((e) => e.getBoundingClientRect().top - e.closest('table')!.getBoundingClientRect().top));
+  const before = await tops();
   await decide(page, 'Bisoprolol 2.5mg tablets', 'change');
-  const dose = page.getByLabel('New dose for Bisoprolol 2.5mg tablets');
-  await expect(dose).toBeEnabled();
-  await dose.selectOption('5 mg oral once a day');
-  expect(await sizes()).toEqual(before);
+  await chart(page).getByLabel('Ready-made').selectOption('5 mg oral once a day');
+  expect((await tops()).slice(0, 2)).toEqual(before.slice(0, 2));
   // Only the icon is seen; the select still says what it is set to.
   await expect(page.getByLabel('Decision for Bisoprolol 2.5mg tablets')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
   await expect(page.getByLabel('Decision for Bisoprolol 2.5mg tablets')).toHaveValue('change');
+  await expect(page.getByRole('button', { name: 'Add medication' })).toBeVisible();
   await expectNoAxeViolations(page);
 });
