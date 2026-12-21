@@ -1,0 +1,39 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:775732007
+name: Edoxaban
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Edoxaban 60mg tablets
+  - Edoxaban 30mg tablets
+regimens:
+  - id: af
+    indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
+    sources:
+      - title: BNF, Edoxaban
+        url: https://bnf.nice.org.uk/drugs/edoxaban/
+        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult (body-weight up to 61 kg, 30 mg; 61 kg and above, 60 mg)
+        checked: 2026-12-21
+      - title: Lixiana 60 mg film-coated tablets, Summary of Product Characteristics (emc)
+        url: https://www.medicines.org.uk/emc/product/6905/smpc
+        where: section 4.2, special populations (creatinine clearance 15 to 50 mL/min, 30 mg once daily)
+        checked: 2026-12-21
+    rules:
+      # 60 mg once a day; 30 mg once a day if under 61 kg (the BNF's line), or creatinine clearance 15 to 50 mL/min
+      # (written as under 50.1, as the SmPC includes 50). Under 15, not recommended: not modelled here.
+      - when: { weight_kg: { under: 61 } }
+        dose: { min: 30, max: 30, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+      - when: { crcl: { at_least: 15, under: 50.1 } }
+        dose: { min: 30, max: 30, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+      - dose: { min: 60, max: 60, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+ready_made:
+  - { for: af, order: 60 mg oral once a day }
+  - { for: af, order: 30 mg oral once a day }

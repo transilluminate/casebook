@@ -1,0 +1,39 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Rate control in AF is off-label: the BNF gives no dose for it. The range below is the clinical lead's teaching
+# (2026-12-21): start low in an older, slight adult, as the BNF does for heart failure (1.25 mg), and review within a
+# week (CKS). Local guidelines vary.
+id: dmd:774880006
+name: Bisoprolol
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Bisoprolol 1.25mg tablets
+  - Bisoprolol 2.5mg tablets
+  - Bisoprolol 5mg tablets
+regimens:
+  - id: af-rate
+    indication: Slowing the heart rate in atrial fibrillation (off-label)
+    sources:
+      - title: NICE CKS, Atrial fibrillation
+        url: https://cks.nice.org.uk/topics/atrial-fibrillation/
+        where: management, rate control (a standard beta-blocker first line; review within one week of starting); pasted by the clinical lead
+        checked: 2026-12-21
+      - title: BNF, Bisoprolol fumarate
+        url: https://bnf.nice.org.uk/drugs/bisoprolol-fumarate/
+        where: indications and dose, adjunct in heart failure, by mouth, adult (initially 1.25 mg once daily); no AF dose is listed
+        checked: 2026-12-21
+    rules:
+      # 80 or over: 1.25 to 2.5 mg once a day to start. Otherwise 1.25 to 5 mg. Clinical lead's teaching, not a label.
+      - when: { age: { at_least: 80 } }
+        dose: { min: 1.25, max: 2.5, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+      - dose: { min: 1.25, max: 5, unit: mg }
+        times_a_day: { min: 1, max: 1 }
+        routes: [oral]
+ready_made:
+  - { for: af-rate, order: 1.25 mg oral once a day }
+  - { for: af-rate, order: 2.5 mg oral once a day }
+  - { for: af-rate, order: 5 mg oral once a day }
