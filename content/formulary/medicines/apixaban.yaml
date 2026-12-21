@@ -1,0 +1,40 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: local:apixaban
+name: Apixaban
+status: review
+reviewer: null
+reviewed_on: null
+products:
+  - Apixaban 5mg tablets
+  - Apixaban 2.5mg tablets
+regimens:
+  - id: af
+    indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
+    sources:
+      - title: BNF, Apixaban
+        url: https://bnf.nice.org.uk/drugs/apixaban/
+        where: indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation, by mouth, adult
+        checked: 2026-12-21
+    rules:
+      # Twice a day. Halved to 2.5 mg with at least two of: age 80 or over, weight 60 kg or less, serum creatinine
+      # 133 µmol/L or over. Every condition in a when: must hold, so one row per pair. "60 kg or less" is written as
+      # under 60.1, as weights are charted to the nearest 0.1 kg.
+      - when: { age: { at_least: 80 }, weight_kg: { under: 60.1 } }
+        dose: { min: 2.5, max: 2.5, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+      - when: { age: { at_least: 80 }, creatinine: { at_least: 133 } }
+        dose: { min: 2.5, max: 2.5, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+      - when: { weight_kg: { under: 60.1 }, creatinine: { at_least: 133 } }
+        dose: { min: 2.5, max: 2.5, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+      - dose: { min: 5, max: 5, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        routes: [oral]
+ready_made:
+  - { for: af, order: 5 mg oral twice a day }
+  - { for: af, order: 2.5 mg oral twice a day }
