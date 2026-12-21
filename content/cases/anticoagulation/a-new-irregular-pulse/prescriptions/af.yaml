@@ -1,10 +1,11 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # Shown with `# prescribe: af`. A free pad: whatever the learner writes is judged against the learner formulary for
-# atrial fibrillation, for his age, weight and creatinine. No doses here. Aspirin is on the pad on purpose, with no
-# AF regimen: it is judged as for another indication, and has its own ending.
+# atrial fibrillation, for his age, weight and creatinine clearance (36 mL/min; his eGFR of 64 is the trap). No
+# doses here. Aspirin is on the pad on purpose, with no AF regimen: it is judged as for another indication, and has
+# its own ending. Any DOAC at his dose is right.
 title: Stroke prevention in AF
 order:
-  medicines: [apixaban, warfarin, aspirin]
+  medicines: [apixaban, rivaroxaban, edoxaban, warfarin, aspirin]
   indication: af
   not_indicated: [aspirin]
 outcomes:
@@ -13,7 +14,7 @@ outcomes:
   - rx: warfarin
     when: { medicine: warfarin }
   - rx: right
-    when: { medicine: apixaban, verdict: right }
-  - rx: full-dose          # 5 mg twice a day: the dose he'd get without the 2-of-3 reduction
-    when: { medicine: apixaban, verdict: over }
+    when: { verdict: right }
+  - rx: full-dose          # a DOAC at the dose for someone without his age, weight or kidneys
+    when: { verdict: over }
   - rx: other
