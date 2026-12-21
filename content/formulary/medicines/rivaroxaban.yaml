@@ -20,6 +20,10 @@ regimens:
         url: https://www.medicines.org.uk/emc/product/2793/smpc
         where: section 4.2, renal impairment
         checked: 2026-12-21
+      - title: Xarelto, EMA product information
+        url: https://www.ema.europa.eu/en/documents/product-information/xarelto-epar-product-information_en.pdf
+        where: section 4.2, PDF page 86
+        checked: 2026-12-21
     rules:
       # 20 mg once a day with food; 15 mg once a day if creatinine clearance (Cockcroft–Gault, not eGFR) is 15 to 49
       # mL/min. Under 15, not recommended: not modelled here, as no case has a patient there.

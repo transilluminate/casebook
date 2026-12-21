@@ -20,6 +20,10 @@ regimens:
         url: https://www.medicines.org.uk/emc/product/2878/smpc
         where: section 4.2, dose reduction; renal impairment
         checked: 2026-12-21
+      - title: Eliquis, EMA product information
+        url: https://www.ema.europa.eu/en/documents/product-information/eliquis-epar-product-information_en.pdf
+        where: section 4.2, PDF page 36
+        checked: 2026-12-21
     rules:
       # Twice a day. Halved to 2.5 mg with at least two of: age 80 or over, weight 60 kg or less, serum creatinine
       # 133 µmol/L or over. Every condition in a when: must hold, so one row per pair.
