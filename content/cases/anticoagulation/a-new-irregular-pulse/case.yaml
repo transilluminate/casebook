@@ -13,7 +13,7 @@ reviewed_on: null
 review_interval_months: 12
 outcomes: [T3, T7]
 competencies: [RPS-1.6, RPS-2.2, RPS-2.3, RPS-3.3]
-refs: [nice-ng196, cks-atrial-fibrillation, bnf-bisoprolol, mdcalc-cha2ds2-vasc, mdcalc-orbit, mdcalc-crcl, mhra-dsu-2019-renal, bnf-apixaban, smpc-apixaban, bnf-rivaroxaban, smpc-rivaroxaban, bnf-edoxaban, smpc-edoxaban, bnf-warfarin, ouh-anticoagulant-protocols]
+refs: [nice-ng196, cks-atrial-fibrillation, bnf-bisoprolol, mdcalc-cha2ds2-vasc, mdcalc-orbit, mdcalc-crcl, mhra-dsu-2019-renal, bnf-apixaban, smpc-apixaban, bnf-rivaroxaban, smpc-rivaroxaban, bnf-edoxaban, smpc-edoxaban, bnf-dabigatran, bnf-warfarin, ouh-anticoagulant-protocols]
 est_minutes: 15
 speakers:
   patient: Mr Ashby
@@ -42,7 +42,7 @@ plan:
   - drug: Apixaban 2.5mg tablets
     do: start
     dose: 2.5 mg oral twice a day
-    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. Rivaroxaban 15 mg or edoxaban 30 mg once a day would do as well.
+    why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. Rivaroxaban 15 mg or edoxaban 30 mg once a day, or dabigatran 110 mg twice a day, would do as well.
   - drug: Amlodipine
     do: keep
     why: His blood pressure is fine on it.

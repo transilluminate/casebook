@@ -155,7 +155,7 @@ Which do you offer him? One answer is best.
 === write ===
 # stage: Prescribing
 Check the dose for his age, weight and kidneys. Kidneys first: work out his creatinine clearance, by hand or with an online calculator. # ref: mdcalc-crcl # widget: crcl
-Now write it. # ref: bnf-apixaban # ref: bnf-rivaroxaban # ref: bnf-edoxaban # ref: bnf-warfarin # prescribe: af
+Now write it. # ref: bnf-apixaban # ref: bnf-rivaroxaban # ref: bnf-edoxaban # ref: bnf-dabigatran # ref: bnf-warfarin # prescribe: af
 * [Issue it # rx: right]
     ~ rx = "right"
     -> outcome
@@ -232,7 +232,7 @@ The scores: CHA₂DS₂-VASc 3 (aged 75 or over 2, high blood pressure 1); ORBIT
 }
 NICE: a DOAC for a CHA₂DS₂-VASc of 2 or more; warfarin if a DOAC isn't suitable; never aspirin alone; and don't withhold it because of age or falls. A DOAC suited him: his AF isn't from a valve problem, and he has no replacement valve, either of which would mean warfarin. # ref: nice-ng196 # ref: smpc-apixaban
 {agent != "refer":
-    The dose, and the traps: each DOAC has its own reductions. Apixaban halves to 2.5 mg twice a day with two of: age 80 or over, weight 60 kg or less, creatinine 133 or over; he has two. Rivaroxaban drops to 15 mg once a day for a creatinine clearance under 50, and edoxaban to 30 mg once a day for a creatinine clearance of 50 or less or a weight under 61 kg. # ref: bnf-apixaban # ref: smpc-rivaroxaban # ref: smpc-edoxaban
+    The dose, and the traps: each DOAC has its own reductions. Apixaban halves to 2.5 mg twice a day with two of: age 80 or over, weight 60 kg or less, creatinine 133 or over; he has two. Rivaroxaban drops to 15 mg once a day for a creatinine clearance under 50, edoxaban to 30 mg once a day for a creatinine clearance of 50 or less or a weight under 61 kg, and dabigatran is 110 mg twice a day from age 80. # ref: bnf-apixaban # ref: smpc-rivaroxaban # ref: smpc-edoxaban # ref: bnf-dabigatran
     His eGFR is 64, but his creatinine clearance is about 36: DOACs are dosed on creatinine clearance, not eGFR. # ref: mhra-dsu-2019-renal
 }
 His medicines as you left them, beside an expert's. # compare

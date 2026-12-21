@@ -5,7 +5,7 @@
 # its own ending. Any DOAC at his dose is right.
 title: Stroke prevention in AF
 order:
-  medicines: [apixaban, rivaroxaban, edoxaban, warfarin, aspirin]
+  medicines: [apixaban, rivaroxaban, edoxaban, dabigatran-etexilate, warfarin, aspirin]
   indication: af
   not_indicated: [aspirin]
 outcomes:
