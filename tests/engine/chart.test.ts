@@ -306,3 +306,39 @@ describe('another medicine that does the job: an or: with rx:', () => {
     expect(rows.find((r) => r.drug === 'Warfarin 3mg tablets')).toMatchObject({ same: false, instead: null });
   });
 });
+
+describe('another decision an expert counts the same: an or: with do:', () => {
+  const CHART = { most: 4, doses: {}, outcomes: ['harm', 'fix', 'good'] };
+  const plan: PlanItem[] = [
+    {
+      drug: 'Apixaban 5mg tablets',
+      do: ['hold'],
+      dose: null,
+      or: [{ drug: 'Apixaban 5mg tablets', dose: null, do: ['stop'] }],
+      why: null,
+      else: { missing: 'fix', over: 'fix', under: 'fix', other: 'fix' },
+    },
+    { drug: 'Bisoprolol 2.5mg tablets', do: [], dose: null, why: null },
+    { drug: 'Ibuprofen 400mg tablets', do: ['stop'], dose: null, why: null },
+  ];
+  const lead = (decision: Charted['rows'][number]['decision']) => {
+    const c: Charted = {
+      rows: [
+        { drug: 'Apixaban 5mg tablets', decision },
+        { drug: 'Bisoprolol 2.5mg tablets', decision: 'continue' },
+        { drug: 'Ibuprofen 400mg tablets', decision: 'stop' },
+      ],
+      started: [],
+    };
+    const after = deriveRail([{ lines: [], choices: [], snapshot: '', charted: { pad: 'chart', ...c } }], RECORD).medicines;
+    const rows = compareWithPlan(after, plan);
+    return { rx: chartOutcome(CHART, plan, rows), row: rows.find((r) => r.drug === 'Apixaban 5mg tablets')! };
+  };
+
+  it('counts either decision the same, the expert’s column saying what was matched, the other as Or:', () => {
+    expect(lead('hold')).toMatchObject({ rx: 'good', row: { same: true, expert: ['hold'], or: ['stop'] } });
+    expect(lead('stop')).toMatchObject({ rx: 'good', row: { same: true, expert: ['stop'], or: ['hold'] } });
+    // Anything else differs, judged against the item's own decision.
+    expect(lead('continue')).toMatchObject({ rx: 'fix', row: { same: false, expert: ['hold'], or: ['stop'] } });
+  });
+});

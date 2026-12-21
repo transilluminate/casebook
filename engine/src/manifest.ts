@@ -351,8 +351,9 @@ export interface PlanItem {
   /**
    * Others an expert would count the same, done the same way (any one DOAC at its dose). One with `rx` does the item's
    * job but is not an expert's choice (warfarin in place of a DOAC): on a medicines chart it leads to that outcome.
+   * One with `do` is another decision an expert counts the same (hold where stop is as right); `drug` is then the item's.
    */
-  or?: { drug: string; dose: string | null; rx?: string | undefined }[] | undefined;
+  or?: { drug: string; dose: string | null; do?: MedicineAction[] | undefined; rx?: string | undefined }[] | undefined;
   why: string | null;
   /**
    * On a medicines chart, the outcome (`# rx:`) when the learner's row for it differs, by how it differs; one not given

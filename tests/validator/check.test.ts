@@ -349,6 +349,21 @@ describe('pnpm check', () => {
     ).toBe('this medicines chart has no way to start a medicine, which tells learners nothing new is needed');
   });
 
+  it('plan or: another decision on the same medicine, with do:', () => {
+    const POC = 'content/cases/poc/going-home';
+    const s = sandbox({ formulary: true });
+    const check = () => checkContent(s.root, { today: '2027-01-01' });
+    s.edit(`${POC}/case.yaml`, /(- drug: Ibuprofen 400mg tablets\n    do: stop\n)/, '$1    or: [{ do: hold }]\n');
+    expect(check().problems.list.filter((p) => p.level === 'error' && p.file.startsWith(POC))).toEqual([]);
+    const item = check()
+      .content.cases.find((c) => c.id === 'going-home')!
+      .meta!.plan.find((p) => p.drug.startsWith('Ibuprofen'))!;
+    expect(item.or).toEqual([{ drug: 'Ibuprofen 400mg tablets', dose: null, do: ['hold'] }]);
+    // An or: that differs in nothing says so.
+    s.edit(`${POC}/case.yaml`, 'or: [{ do: hold }]', 'or: [{ rx: partial }]');
+    expect(check().problems.list.map((p) => p.message)).toContainEqual(expect.stringContaining('say what differs'));
+  });
+
   it('the cast: a colleague by id, shown as the cast names them; no one else borrows their name', () => {
     const POC = 'content/cases/poc/going-home';
     const s = sandbox();

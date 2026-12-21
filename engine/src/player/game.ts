@@ -698,35 +698,53 @@ export function compareWithPlan(
   /** A dose an order pad judges right for this patient counts as the plan's, however it is worded. */
   right: (drug: string, dose: string) => boolean = () => false,
 ): Comparison[] {
-  // Each plan item's drug, and the others an expert would count the same (or:), each with its own dose.
-  const options = plan.flatMap((item) => [
-    { item, drug: item.drug, dose: item.dose, rx: undefined as string | undefined },
-    ...(item.or ?? []).map((o) => ({ item, drug: o.drug, dose: o.dose, rx: o.rx })),
+  // Each plan item's drug, and the others an expert would count the same (or:): another medicine, dose or decision.
+  type Option = { item: PlanItem; drug: string; dose: string | null; do: MedicineAction[]; rx: string | undefined };
+  const options: Option[] = plan.flatMap((item) => [
+    { item, drug: item.drug, dose: item.dose, do: item.do, rx: undefined },
+    ...(item.or ?? []).map((o) => ({ item, drug: o.drug, dose: o.dose, do: o.do ?? item.do, rx: o.rx })),
   ]);
-  const planned = new Map(options.map((o) => [medicineKey(o.drug), o]));
+  const planned = new Map<string, Option[]>();
+  for (const o of options) planned.set(medicineKey(o.drug), [...(planned.get(medicineKey(o.drug)) ?? []), o]);
   const used = new Set<PlanItem>();
-  // An expert's others: never one with rx:, which is not an expert's choice.
-  const others = (item: PlanItem, drug: string) =>
-    [item.drug, ...(item.or ?? []).filter((o) => !o.rx).map((o) => o.drug)].filter((d) => medicineKey(d) !== medicineKey(drug));
+  const said = (a: MedicineAction[]) => a.join(', then ') || 'keep';
+  // An expert's others, beside the one compared: never one with rx:, which is not an expert's choice. Another decision
+  // on the same medicine is said as the decision ("hold"); another medicine by its name.
+  const others = (chosen: Option) =>
+    options
+      .filter((x) => x.item === chosen.item && x !== chosen && !x.rx)
+      .map((x) =>
+        medicineKey(x.drug) === medicineKey(chosen.drug)
+          ? said(x.do)
+          : `${x.drug}${
+              sameActions(
+                x.do.map((kind) => ({ kind, dose: null })),
+                chosen.item.do,
+              )
+                ? ''
+                : ` (${said(x.do)})`
+            }`,
+      );
   const charted = new Set(chart.map((m) => medicineKey(m.drug)));
+  const open = (k: string) => (planned.get(k) ?? []).filter((o) => !used.has(o.item));
   // An expert's choice claims its item before one with rx: does, whichever was charted first.
-  const second = (m: MedicineRow) => Boolean(planned.get(medicineKey(equivalents[m.drug] ?? m.drug))?.rx);
+  const second = (m: MedicineRow) => (planned.get(medicineKey(equivalents[m.drug] ?? m.drug)) ?? []).every((o) => o.rx);
   const order = [...chart.keys()].sort((a, b) => Number(second(chart[a]!)) - Number(second(chart[b]!)));
   const rows: Comparison[] = [];
   for (const at of order) rows[at] = compare(chart[at]!);
   function compare(m: MedicineRow): Comparison {
     // The plan's line for it: by name (or the name of the form it is equivalent to), or failing that, the same
     // medicine at another strength or in another form. One medicine an item: a second of its options differs.
-    const free = (k: string) => !used.has(planned.get(k)!.item);
     const named = medicineKey(equivalents[m.drug] ?? m.drug);
-    const key =
-      planned.has(named) && free(named)
-        ? named
-        : [...planned.keys()].find((k) => free(k) && !charted.has(k) && baseName(k) === baseName(m.drug));
-    const o = key === undefined ? undefined : planned.get(key);
+    const key = open(named).length
+      ? named
+      : [...planned.keys()].find((k) => open(k).length && !charted.has(k) && baseName(k) === baseName(m.drug));
+    // Of its options for this medicine, the one done as the learner did it, if any.
+    const candidates = key === undefined ? [] : open(key);
+    const o = candidates.find((c) => sameActions(m.actions, c.do)) ?? candidates[0];
     if (o) used.add(o.item);
     // One with rx: is judged as the expert's medicine, with the learner's beside it.
-    const p = o && (o.rx ? o.item : { ...o.item, drug: o.drug, dose: o.dose });
+    const p = o && (o.rx ? o.item : { ...o.item, drug: o.drug, dose: o.dose, do: o.do });
     const yourDrug = p && medicineKey(p.drug) !== medicineKey(m.drug) ? m.drug : null;
     const other = !o?.rx && yourDrug !== null && named !== medicineKey(p!.drug) && /\d/.test(m.drug) && /\d/.test(p!.drug);
     const expert = p?.do ?? [];
@@ -755,7 +773,7 @@ export function compareWithPlan(
       otherStrength,
       otherForm,
       instead,
-      or: o ? others(o.item, p!.drug) : [],
+      or: o ? others(o.rx ? options.find((x) => x.item === o.item)! : o) : [],
     };
   }
   for (const p of plan.filter((item) => !used.has(item))) {
@@ -775,7 +793,7 @@ export function compareWithPlan(
       otherStrength: false,
       otherForm: false,
       instead: null,
-      or: others(p, p.drug),
+      or: others(options.find((x) => x.item === p)!),
     });
   }
   return rows;

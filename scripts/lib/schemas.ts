@@ -197,6 +197,24 @@ export const quizSchema = z
 const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change', 'avoid'] as const;
 const DIFFERENCES = ['missing', 'over', 'under', 'other'] as const;
 
+/**
+ * What an expert does, in order, e.g. "hold, restart". "keep" leaves it as it is. "avoid" is keep for a medicine the
+ * patient isn't on: one an expert wouldn't start (warfarin where a DOAC is right), so that starting it can lead
+ * somewhere (else:).
+ */
+const planActions = z.preprocess(
+  (v) => (Array.isArray(v) ? v.join(',') : v),
+  z
+    .string()
+    .transform((s) => s.split(',').map((t) => t.trim()))
+    .pipe(z.array(z.enum(PLAN_ACTIONS, { error: `write what an expert does as one or more of: ${PLAN_ACTIONS.join(', ')}` })))
+    .refine((a) => !a.includes('keep') || a.length === 1, '"keep" means no change, so it goes on its own')
+    .refine((a) => !a.includes('avoid') || a.length === 1, '"avoid" means not started, so it goes on its own'),
+);
+const doable = (a: (typeof PLAN_ACTIONS)[number][]) =>
+  a.filter((x): x is Exclude<(typeof PLAN_ACTIONS)[number], 'keep' | 'avoid'> => x !== 'keep' && x !== 'avoid');
+const dosed = (a: readonly string[]) => a.some((x) => x === 'start' || x === 'restart' || x === 'change');
+
 /** What an expert would do with one medicine, for `# compare`. */
 export const planItemSchema = z
   .strictObject({
@@ -204,19 +222,7 @@ export const planItemSchema = z
       .string()
       .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
       .min(1),
-    /**
-     * In order, e.g. "hold, restart". "keep" leaves it as it is. "avoid" is keep for a medicine the patient isn't on:
-     * one an expert wouldn't start (warfarin where a DOAC is right), so that starting it can lead somewhere (else:).
-     */
-    do: z.preprocess(
-      (v) => (Array.isArray(v) ? v.join(',') : v),
-      z
-        .string()
-        .transform((s) => s.split(',').map((t) => t.trim()))
-        .pipe(z.array(z.enum(PLAN_ACTIONS, { error: `write what an expert does as one or more of: ${PLAN_ACTIONS.join(', ')}` })))
-        .refine((a) => !a.includes('keep') || a.length === 1, '"keep" means no change, so it goes on its own')
-        .refine((a) => !a.includes('avoid') || a.length === 1, '"avoid" means not started, so it goes on its own'),
-    ),
+    do: planActions,
     /** The dose an expert would give, written as the learner would write it, e.g. "1 g up to four times a day". */
     dose: z.string().min(1).optional(),
     /**
@@ -224,17 +230,23 @@ export const planItemSchema = z
      * or: [{ drug: Rivaroxaban 15mg tablets, dose: 15 mg oral once a day }]. A learner who does two of them differs.
      * On a medicines chart, one with rx: does the item's job but is not an expert's choice, and leads to that outcome:
      * { drug: Warfarin 3mg tablets, rx: partial } in place of a DOAC is different, but not missing.
+     * One with do: is another decision an expert would count the same, on the same medicine unless it names another:
+     * or: [{ do: hold }] where stopping and holding are equally right.
      */
     or: z
       .array(
-        z.strictObject({
-          drug: z
-            .string()
-            .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
-            .min(1),
-          dose: z.string().min(1).optional(),
-          rx: id.optional(),
-        }),
+        z
+          .strictObject({
+            drug: z
+              .string()
+              .regex(/^[^,]+$/, "a medicine's name cannot contain a comma")
+              .min(1)
+              .optional(),
+            do: planActions.optional(),
+            dose: z.string().min(1).optional(),
+            rx: id.optional(),
+          })
+          .refine((o) => o.drug || o.do || o.dose, 'say what differs: another drug:, do: or dose:'),
       )
       .min(1)
       .optional(),
@@ -261,15 +273,23 @@ export const planItemSchema = z
       ])
       .optional(),
   })
-  .refine((p) => !(p.dose || p.or?.some((o) => o.dose)) || p.do.some((a) => a === 'start' || a === 'restart' || a === 'change'), {
+  .refine((p) => (!p.dose || dosed(p.do)) && (p.or ?? []).every((o) => !o.dose || dosed(o.do ?? p.do)), {
     message: 'a dose goes with start, restart or change',
     path: ['dose'],
   })
   .transform((p) => ({
     drug: p.drug,
-    do: p.do.filter((a): a is Exclude<(typeof PLAN_ACTIONS)[number], 'keep' | 'avoid'> => a !== 'keep' && a !== 'avoid'),
+    do: doable(p.do),
     dose: p.dose ?? null,
-    ...(p.or && { or: p.or.map((o) => ({ drug: o.drug, dose: o.dose ?? null, ...(o.rx && { rx: o.rx }) })) }),
+    ...(p.or && {
+      or: p.or.map((o) => ({
+        drug: o.drug ?? p.drug,
+        // The same medicine, done the same way at another dose, or done another way: its dose is the item's if dosed.
+        dose: o.dose ?? (!o.drug && dosed(o.do ?? p.do) ? (p.dose ?? null) : null),
+        ...(o.do && { do: doable(o.do) }),
+        ...(o.rx && { rx: o.rx }),
+      })),
+    }),
     why: p.why ?? null,
     ...(p.else && {
       else:

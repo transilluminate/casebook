@@ -1284,7 +1284,10 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       const source = read(yamlFile).split('\n');
       const planAt = source.findIndex((l) => /^plan:/.test(l));
       // Each item's drug, and the others it would count the same (or:), done the same way.
-      const planDrugs = meta.plan.flatMap((p) => [p, ...(p.or ?? []).map((o) => ({ ...p, drug: o.drug, dose: o.dose }))]);
+      const planDrugs = meta.plan.flatMap((p) => [
+        p,
+        ...(p.or ?? []).map((o) => ({ ...p, drug: o.drug, dose: o.dose, do: o.do ?? p.do })),
+      ]);
       for (const p of planDrugs) {
         // An expert may start something no branch of the story does; anything else must be on the chart.
         if (knownMedicines.has(medicineKey(p.drug)) || p.do[0] === 'start') continue;

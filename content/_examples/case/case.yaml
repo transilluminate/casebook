@@ -43,7 +43,7 @@ plan:                    # what an expert would do with each medicine; `# compar
   - drug: Paracetamol 500mg tablets
     do: start
     dose: two tablets up to four times a day   # optional: as the pad or a # start: tag writes it; "Same" then needs it too
-    # or: [{ drug: Co-codamol 8mg/500mg tablets, dose: two tablets up to four times a day }]   # optional: others an expert would count the same (any one DOAC at its dose)
+    # or: [{ drug: Co-codamol 8mg/500mg tablets, dose: two tablets up to four times a day }]   # optional: others an expert would count the same (any one DOAC at its dose; or another decision, { do: hold })
     why: Simple pain relief, and safe alongside her other medicines.
 picks:                   # lists the learner ticks, then sees beside an expert's view; shown with `# pick: <id>`
   knee-advice:

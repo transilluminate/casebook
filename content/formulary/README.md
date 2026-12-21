@@ -97,7 +97,7 @@ expert would not start, but a learner might, is a plan item with `do: avoid` (`-
 avoid, else: partial }`): starting it, at any strength, leads to its `else:`, and `# compare` shows it as not
 started. One that does an item's job, but is not an expert's choice, is an `or:` with `rx:` (`or: [{ drug: Warfarin
 3mg tablets, rx: partial }]` on the DOAC item): started in its place, it leads to that outcome, and `# compare` shows
-the item as a different medicine, not missing. A medicine he already takes that the story brings to light (a shop
+the item as a different medicine, not missing. Another decision an expert counts the same, on the same medicine, is an `or:` with `do:` (`do: hold, or: [{ do: stop }]` where stopping is as right as holding): either is Same, and `# compare` shows the other as Or:. A medicine he already takes that the story brings to light (a shop
 aspirin) joins with `# found:`, not `# start:`, so it counts as his, not the learner's. It is signed as a whole, then judged against the case's `plan:`: a row
 that differs from the plan leads to that item's `else:` (the chart's second-worst outcome if none), and the worst
 row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
