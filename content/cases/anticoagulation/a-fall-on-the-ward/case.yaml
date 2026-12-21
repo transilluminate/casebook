@@ -41,9 +41,9 @@ medicines:
     for: Pain
 plan:
   - drug: Warfarin
-    do: stop
+    do: hold
     else: fix
-    why: A bleed inside his head. Stopped now; whether and when to restart is for the neurosurgeons and his team, later.
+    why: A bleed inside his head. Held now, until his team and the neurosurgeons decide whether and when to restart it, perhaps weeks from now.
   - drug: Phytomenadione 10mg/1ml solution for injection ampoules
     do: start
     dose: 5 mg IV once only

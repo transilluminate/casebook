@@ -94,7 +94,7 @@ One answer is best.
     “You can, but don't wait for them. For a bleed in the head, the blood bank releases prothrombin complex straight away, without a haematologist's say-so first. I'll let them know as we go. It'll be prothrombin complex and vitamin K, now.”
 }
 # speaker: spr
-“Stop his warfarin. He needs vitamin K into a vein, and Beriplex: our guideline says 25 to 50 units/kg. Write them up on his chart, and I'll ring the blood bank.”
+“Hold his warfarin. He needs vitamin K into a vein, and Beriplex: our guideline says 25 to 50 units/kg. Write them up on his chart, and I'll ring the blood bank.”
 -> write
 
 === write ===
