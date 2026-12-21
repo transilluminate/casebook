@@ -464,9 +464,15 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         continue;
       }
       const pad = resolved.prescription;
-      // Searchable when every medicine on it is named as in dm+d: then a learner who searches can find it.
+      // A local: medicine (one dm+d has no generic for) is named as in the BNF on purpose, and order pads search the
+      // learner formulary, which has its products: so they count as found.
+      const local = (d: string) => {
+        const id = pad.order?.products[d];
+        return id !== undefined && Boolean(medicines.get(id)?.medicine.id.startsWith('local:'));
+      };
+      // Searchable when every medicine on it is named as in dm+d (or local:): then a learner who searches can find it.
       const drugs = pad.fields.find((f) => f.key === 'drug')?.options;
-      const unknown = Array.isArray(drugs) ? drugs.filter((d) => !inFormulary.has(d)) : [];
+      const unknown = Array.isArray(drugs) ? drugs.filter((d) => !inFormulary.has(d) && !local(d)) : [];
       pad.searchable = formulary !== null && Array.isArray(drugs) && unknown.length === 0;
       // Capsules for tablets, fizzy for plain: the same medicine to take, so the same path through the case.
       if (formulary && Array.isArray(drugs)) {
@@ -496,13 +502,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         }
         if (pad.searchable) pad.equivalents = equivalents;
       }
-      // A local: medicine (one dm+d has no generic for) is named as in the BNF on purpose: its pad is a list, and
-      // nothing to warn about.
-      const local = (d: string) => {
-        const id = pad.order?.products[d];
-        return id !== undefined && Boolean(medicines.get(id)?.medicine.id.startsWith('local:'));
-      };
-      const misnamed = unknown.filter((d) => !local(d));
+      const misnamed = unknown;
       if (formulary && misnamed.length && !NON_CLINICAL.has(topic)) {
         const lines = read(file).split('\n');
         problems.warn({
