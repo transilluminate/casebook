@@ -226,3 +226,21 @@ test('once seen, the ECG is in the case notes, to open again without scrolling b
   await dialog.getByRole('button', { name: 'Findings' }).click();
   await expect(big.locator('.ecg__arrow')).toHaveCount(16);
 });
+
+test('on a phone the rhythm strip is drawn big enough to see each beat, and scrolls sideways; on a wide screen it fits', async ({
+  page,
+}) => {
+  const scroll = async () => {
+    await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=core');
+    const frame = page.getByRole('region', { name: /The rhythm strip/ });
+    await expect(frame.locator('svg.ecg')).toBeVisible();
+    return frame.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phone = await scroll();
+  expect(phone.scroll).toBeGreaterThan(phone.client * 2);
+  await expectNoAxeViolations(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const wide = await scroll();
+  expect(wide.scroll).toBe(wide.client);
+});

@@ -3732,12 +3732,18 @@ span.spot__pin {
   overflow: hidden;
   background: var(--ecg-paper);
 }
-.ecg-slip__frame--twelve {
+.ecg-slip__frame {
   /* Wide enough to read: scroll sideways on a narrow screen rather than shrink the grid away. */
   overflow-x: auto;
 }
 .ecg-slip__frame--twelve > div {
   min-width: 32rem;
+}
+/* The rhythm strip, on a phone: big enough to see each beat (about 4 seconds across), the rest a scroll away. */
+@media (max-width: 40rem) {
+  .ecg-slip__frame:not(.ecg-slip__frame--twelve) > div {
+    min-width: 44rem;
+  }
 }
 .ecg-slip__bar {
   display: flex;

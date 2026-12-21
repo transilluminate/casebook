@@ -366,12 +366,12 @@ function EcgFigure({
       <div class="ecg-slip__body">
         {/* The stage: the frame, and the loupe, which may spill over its edge. */}
         <div class="ecg-slip__stage" ref={stage}>
-          {/* On a narrow screen the 12-lead scrolls sideways rather than shrink: reachable by keyboard to do so. */}
+          {/* On a narrow screen the ECG scrolls sideways rather than shrink: reachable by keyboard to do so. */}
           <div
             class={twelve ? 'ecg-slip__frame ecg-slip__frame--twelve' : 'ecg-slip__frame'}
-            {...(twelve
-              ? { tabIndex: 0, role: 'region', 'aria-label': 'The 12-lead (scrolls sideways on a narrow screen)' }
-              : {})}
+            tabIndex={0}
+            role="region"
+            aria-label={`The ${twelve ? '12-lead' : 'rhythm strip'} (scrolls sideways on a narrow screen)`}
           >
             {/* A click on the drawing enlarges it too (the button is the way by keyboard), unless it is being measured. */}
             <div
