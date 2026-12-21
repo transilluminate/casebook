@@ -5,6 +5,10 @@ Static, embeddable in Canvas, no accounts or tracking.
 
 **Live:** https://transilluminate.org/casebook/
 
+<img src="docs/images/case.webp" width="720" alt="A case mid-decision: a CT head with a subdural haematoma and midline shift outlined and explained, the registrar asking what the patient needs before anyone looks it up, five choices, and the case notes with his observations alongside">
+
+From _A fall on the ward_, a draft: read the CT before its report, then decide.
+
 > An educational simulation, not clinical guidance. All patients are fictional. Content marked `draft` has not been reviewed by a clinician.
 
 ## For humans
@@ -65,15 +69,15 @@ Real 12-lead ECGs from [PTB-XL](https://physionet.org/content/ptb-xl/) (21,799 o
 
 The picker runs only on your computer: the live site never contacts PhysioNet.
 
-![A rhythm strip in a case, irregularly irregular, with its marks turned on: arrowheads at each R wave, the gaps between them labelled, and a box where no P waves are seen](docs/images/ecg-strip.webp)
+<img src="docs/images/ecg-strip.webp" width="560" alt="A rhythm strip in a case, irregularly irregular, with its marks turned on: arrowheads at each R wave, the gaps between them labelled, and a box where no P waves are seen">
 
 _In a case: the rhythm strip, marks on._
 
-![An enlarged 12-lead with first-degree heart block: two caliper measurements, 836 ms between R waves and a 312 ms PR interval, and a loupe magnifying a P wave](docs/images/ecg-measure.webp)
+<img src="docs/images/ecg-measure.webp" width="720" alt="An enlarged 12-lead with first-degree heart block: two caliper measurements, 836 ms between R waves and a 312 ms PR interval, and a loupe magnifying a P wave">
 
 _Enlarged: measure with calipers, as on paper, and look closer with the loupe._
 
-![A patient monitor showing lead II at a heart rate of 170, its HIGH alarm lit](docs/images/monitor.webp)
+<img src="docs/images/monitor.webp" width="480" alt="A patient monitor showing lead II at a heart rate of 170, its HIGH alarm lit">
 
 _The same recordings, live on a monitor that alarms._
 
