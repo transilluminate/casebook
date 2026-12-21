@@ -974,16 +974,30 @@ const doseRuleSchema = z
     message: 'a dose given once only has no times_a_day:, days: or daily_max: (its dose: is the most)',
   });
 
-/** Where a regimen's numbers come from: a page, and the place on it (a section, a recommendation, a PDF page). */
-const doseSourceSchema = z.strictObject({
-  title: z.string().min(1),
-  /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
-  url: z.url().optional(),
-  /** Exactly where: "section 4.2", "rec 1.3.12", "p. 104". */
-  where: z.string().min(1),
-  /** When someone last checked these numbers against it; null until then. */
-  checked: isoDate.nullable(),
-});
+/** The longest a checked_against: where: may be: a locator, not a summary of what is there. */
+export const WHERE_MAX = 60;
+
+/**
+ * A page a regimen was checked against, and the place on it (a section, a recommendation, a PDF page). Not where its
+ * words come from: a regimen is the generally accepted indication and dose in our own words, checked against two or
+ * more publishers, never derived from one.
+ */
+const doseCheckSchema = (whereMax: number) =>
+  z.strictObject({
+    title: z.string().min(1),
+    /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
+    url: z.url().optional(),
+    /** Exactly where to look: "Indications and dose", "section 4.2", "rec 1.3.12", "p. 104". Not what it says. */
+    where: z
+      .string()
+      .min(1)
+      .max(
+        whereMax,
+        `where: says where to look (e.g. 'Indications and dose', 'section 4.2'), not what it says: ${whereMax} characters at most`,
+      ),
+    /** When someone last checked these numbers against it; null until then. */
+    checked: isoDate.nullable(),
+  });
 
 /**
  * A learner-formulary medicine: content/formulary/medicines/<name>.yaml. Selected indications, not a monograph: the
@@ -1015,26 +1029,44 @@ export const learnerMedicineSchema = z.strictObject({
   /** One per indication, each with its dose rules. */
   regimens: z
     .array(
-      z.strictObject({
-        id,
-        /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
-        indication: z.string().min(1),
-        sources: z.array(doseSourceSchema).min(1, 'every regimen needs a source for its numbers'),
-        rules: z.array(doseRuleSchema).min(1),
-        /**
-         * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
-         * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
-         */
-        usual: z
-          .strictObject({
-            days: z
-              .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
-              .optional(),
-          })
-          .optional(),
-      }),
+      z
+        .strictObject({
+          id,
+          /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
+          indication: z.string().min(1),
+          /**
+           * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
+           * pnpm check counts publishers by web address (bnf. and www.nice.org.uk are both NICE).
+           */
+          checked_against: z.array(doseCheckSchema(WHERE_MAX)).min(1, 'every regimen is checked against a source').optional(),
+          /** The old name for checked_against:, read until every medicine is renamed; pnpm check warns. */
+          sources: z.array(doseCheckSchema(Infinity)).min(1).optional(),
+          rules: z.array(doseRuleSchema).min(1),
+          /**
+           * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
+           * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
+           */
+          usual: z
+            .strictObject({
+              days: z
+                .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
+                .optional(),
+            })
+            .optional(),
+        })
+        .refine((r) => !r.checked_against !== !r.sources, {
+          path: ['checked_against'],
+          message:
+            'every regimen is checked against two or more sources: give checked_against: (sources: is its old name), not both',
+        })
+        .transform(({ sources, checked_against, ...r }) => ({
+          ...r,
+          checked_against: (checked_against ?? sources)!,
+          /** Written under the old name, sources:. */
+          renamed: !checked_against,
+        })),
     )
-    .min(1, 'add one per indication: copy a regimen from a medicine like it, then its numbers from your source'),
+    .min(1, 'add one per indication: copy a regimen from a medicine like it, then check its numbers against two sources'),
   /**
    * The ready-made prescriptions a learner picks from once they choose the medicine, as an e-prescribing system offers
    * them (Cerner calls them order sentences). Each names the regimen it was written for, so picking another

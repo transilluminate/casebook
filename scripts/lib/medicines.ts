@@ -31,6 +31,68 @@ export interface LearnerMedicine {
   readyMade: { for: string; text: string; order: Order; product?: string | undefined }[];
 }
 
+/** Second-level names under which each organisation registers its own: nhs.uk holds ouh.nhs.uk, gov.uk mhra.gov.uk. */
+const SHARED_SUFFIXES = new Set(['co.uk', 'org.uk', 'nhs.uk', 'gov.uk', 'ac.uk', 'com.au', 'org.au', 'gov.au']);
+
+/**
+ * Who published a page, by its web address: the organisation's own domain, so bnf.nice.org.uk and www.nice.org.uk are
+ * both NICE, www.medicines.org.uk (the eMC's SmPCs) is the eMC. A page with no url (a clinical lead's practice) is
+ * its own, by title.
+ */
+export function publisher(source: { title: string; url?: string | undefined }): string {
+  if (!source.url) return source.title.toLowerCase();
+  const labels = new URL(source.url).hostname.toLowerCase().split('.');
+  const two = labels.slice(-2).join('.');
+  return SHARED_SUFFIXES.has(two) ? labels.slice(-3).join('.') : two;
+}
+
+/** The fewest words in a row an indication may share with a where: before it reads as copied. */
+export const COPIED_WORDS = 6;
+
+const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+/** The first run of COPIED_WORDS or more words in a row that both texts have, if any. */
+function sharedRun(a: string, b: string): string | undefined {
+  const x = words(a);
+  const y = words(b);
+  const runs = new Set<string>();
+  for (let i = 0; i + COPIED_WORDS <= y.length; i++) runs.add(y.slice(i, i + COPIED_WORDS).join(' '));
+  for (let i = 0; i + COPIED_WORDS <= x.length; i++) {
+    const run = x.slice(i, i + COPIED_WORDS).join(' ');
+    if (runs.has(run)) return run;
+  }
+  return undefined;
+}
+
+/**
+ * A regimen is the generally accepted indication and dose in our own words, checked against two or more publishers,
+ * never derived from one (the repository is public: nothing in it may read as copied from the BNF or an SmPC).
+ */
+function checkedAgainst(r: LearnerMedicineYaml['regimens'][number], file: string, problems: Problems) {
+  if (!r.renamed) {
+    const publishers = new Set(r.checked_against.map(publisher));
+    if (publishers.size < 2) {
+      problems.error({
+        code: 'dose-one-publisher',
+        file,
+        message: `${r.id}: checked against ${publishers.size === 1 && r.checked_against.length > 1 ? 'one publisher only' : 'one source only'} (${[...publishers].join(', ')})`,
+        fix: 'check it against a second source, from another publisher (an SmPC, NICE, a trust guideline…)',
+      });
+    }
+  }
+  for (const s of r.checked_against) {
+    const run = sharedRun(r.indication, s.where);
+    if (run) {
+      problems.warn({
+        code: 'indication-copied',
+        file,
+        message: `${r.id}: its indication shares "${run}" with ${s.title}'s where:`,
+        fix: 'put the indication in our own words, and make where: only say where to look',
+      });
+    }
+  }
+}
+
 /** Where the learner formulary's medicines live, one file each. */
 export const MEDICINES = 'content/formulary/medicines/';
 
@@ -52,6 +114,15 @@ export function loadMedicines(
     const m = parseYaml(root, file, learnerMedicineSchema, problems, EXAMPLES.medicine);
     if (!m) continue;
     const error = (message: string, fix: string) => problems.error({ code: 'formulary-medicine', file, message, fix });
+    const renamed = m.regimens.filter((r) => r.renamed).map((r) => r.id);
+    if (renamed.length) {
+      problems.warn({
+        code: 'dose-sources-renamed',
+        file,
+        message: `${renamed.join(', ')}: sources: is now checked_against:, with two or more publishers and a short where:`,
+        fix: "rename it checked_against:, add a second source from another publisher, and make each where: a locator ('Indications and dose', 'section 4.2')",
+      });
+    }
     const regimens = new Set<string>();
     for (const r of m.regimens) {
       if (regimens.has(r.id)) error(`regimen "${r.id}" appears twice`, 'give each regimen its own id');
@@ -101,7 +172,8 @@ export function loadMedicines(
           'make it shorter than the rules allow, or leave usual: out',
         );
       }
-      for (const s of r.sources.filter((s) => !s.checked)) {
+      checkedAgainst(r, file, problems);
+      for (const s of r.checked_against.filter((s) => !s.checked)) {
         problems.warn({
           code: 'dose-source-unchecked',
           file,

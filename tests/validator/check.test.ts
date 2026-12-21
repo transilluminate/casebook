@@ -297,6 +297,61 @@ describe('pnpm check', () => {
     expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
   });
 
+  it('learner formulary: each regimen is checked against two publishers, where: only says where to look', () => {
+    const s = sandbox({ formulary: true });
+    const F = 'content/formulary/medicines/apixaban.yaml';
+    const problems = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === F);
+    const codes = () => problems().map((p) => p.code);
+    const against = (...entries: string[]) =>
+      s.write(F, s.read(F).replace(/    (sources|checked_against):\n(      .*\n)+/, `    checked_against:\n${entries.join('')}`));
+    const entry = (title: string, url: string | null, where = 'Indications and dose') =>
+      `      - title: ${title}\n${url ? `        url: ${url}\n` : ''}        where: ${where}\n        checked: 2026-12-21\n`;
+
+    // The old name is read, with a warning, until every medicine is renamed.
+    s.write(F, s.read(F).replace('checked_against:', 'sources:'));
+    expect(codes()).toContain('dose-sources-renamed');
+
+    // One source, or two from one publisher (the BNF and NICE are both NICE), is not enough.
+    against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'));
+    expect(problems().find((p) => p.code === 'dose-one-publisher')?.fix).toContain('a second source, from another publisher');
+    against(
+      entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'),
+      entry('NICE TA275', 'https://www.nice.org.uk/guidance/ta275', 'rec 1.1'),
+    );
+    expect(problems().find((p) => p.code === 'dose-one-publisher')?.message).toContain('one publisher only (nice.org.uk)');
+
+    // An SmPC, a trust's guideline or a clinical lead's practice is another.
+    for (const second of [
+      entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
+      entry('OUH anticoagulation protocol', 'https://www.ouh.nhs.uk/anticoagulation/apixaban.pdf', 'p. 3'),
+      entry("Clinical lead's practice", null),
+    ]) {
+      against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'), second);
+      expect(codes()).toEqual([]);
+    }
+
+    // where: is a locator, not what the page says.
+    against(
+      entry(
+        'BNF, Apixaban',
+        'https://bnf.nice.org.uk/drugs/apixaban/',
+        'indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation',
+      ),
+      entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
+    );
+    expect(problems()[0]?.message).toContain("where: says where to look (e.g. 'Indications and dose', 'section 4.2')");
+
+    // An indication sharing six words in a row with a where: reads as copied.
+    s.write(F, s.read(F).replace(/indication: .*/, 'indication: Prophylaxis of stroke and systemic embolism in AF'));
+    against(
+      entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/', 'prophylaxis of stroke and systemic embolism'),
+      entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
+    );
+    expect(problems().find((p) => p.code === 'indication-copied')?.message).toContain(
+      '"prophylaxis of stroke and systemic embolism"',
+    );
+  });
+
   it('medicines charts: judged against the plan, whose else: names one of the chart’s outcomes', () => {
     const POC = 'content/cases/poc/going-home';
     const s = sandbox({ formulary: true });

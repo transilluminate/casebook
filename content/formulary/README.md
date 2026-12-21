@@ -103,6 +103,12 @@ that differs from the plan leads to that item's `else:` (the chart's second-wors
 row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
 an expert would sign.
 
-Doses are clinical text: our own words, every regimen sourced to a place (`where:`), `checked:` once someone has
-checked the numbers there, and reviewed like a case. Never copied from the BNF or an SmPC. Until a review, every file
+Doses are clinical text: the generally accepted indication and dose, in our own words, and reviewed like a case.
+Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a
+trust guideline, the clinical lead's practice), never derived from one. `pnpm check` counts publishers by web address:
+bnf.nice.org.uk and www.nice.org.uk are both NICE. Each entry has a `title:`, a `url:` (left out only for practice with
+nothing published), a `where:` that only says where to look (`Indications and dose`, `section 4.2`, `rec 1.3.12`, at
+most 60 characters, never what the page says), and `checked:`, the date someone last checked the numbers there. An
+indication sharing six words in a row with a `where:` is flagged as copied. `sources:` is the old name for
+`checked_against:`. Never copied from the BNF or an SmPC. Until a review, every file
 here is `status: draft`.

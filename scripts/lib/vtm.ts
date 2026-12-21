@@ -119,7 +119,7 @@ export function newMedicine(root: string, words: string, fileName?: string): str
       '# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.',
       '# Started by pnpm new:medicine from dm+d. Next: keep only the products learners should choose from; copy',
       `# regimens and ready-made prescriptions from a medicine like it (e.g. ${EXAMPLES.medicine}),`,
-      '# every number from a source, with where: and checked:; then pnpm check.',
+      '# in our own words, each regimen checked_against: two publishers (where: and checked:); then pnpm check.',
       `id: dmd:${v.id}`,
       `name: ${v.name}`,
       'status: draft',
