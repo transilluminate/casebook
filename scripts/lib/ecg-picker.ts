@@ -4,13 +4,43 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { PickerRecord, PickerSearch, PickerStatement } from '../../engine/src/manifest.ts';
-import { QUALITY, downsample, loadPtbxl, ptbxlSignal, search, type Quality } from './ptbxl.ts';
+import {
+  MEASURES,
+  QUALITY,
+  downsample,
+  loadMeasures,
+  loadPtbxl,
+  ptbxlSignal,
+  search,
+  type Measure,
+  type Measures,
+  type Quality,
+} from './ptbxl.ts';
 
 /** At most this many records a page of results. */
 export const PAGE = 40;
 
+/** `40-60`, `-50` or `480-` → [low, high], either end open. */
+export function parseRange(text: string | null): [number | null, number | null] | null {
+  const m = /^(\d*)-(\d*)$/.exec(text ?? '');
+  if (!m || (!m[1] && !m[2])) return null;
+  return [m[1] ? Number(m[1]) : null, m[2] ? Number(m[2]) : null];
+}
+
 export function ecgPicker(root: string, base: string) {
   const prefix = `${base}__ecg/`;
+  // Measurements come from an 89 MB file, read once: started on the first request, waited for only by a search that
+  // filters on them.
+  let measures: Map<number, Measures> | null = null;
+  let measuring: Promise<Map<number, Measures>> | null = null;
+  const measure = () =>
+    (measuring ??= loadMeasures(root).then(
+      (m) => (measures = m),
+      (e: Error) => {
+        measuring = null;
+        throw e;
+      },
+    ));
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const url = new URL(req.url ?? '', 'http://localhost');
     if (!url.pathname.startsWith(prefix)) return next();
@@ -23,6 +53,7 @@ export function ecgPicker(root: string, base: string) {
     try {
       // The first request downloads the index (6.6 MB), so it can take a few seconds; after that it is in memory.
       const { records, statements } = await loadPtbxl(root);
+      void measure().catch(() => undefined);
       const path = url.pathname.slice(prefix.length);
       if (path === 'statements.json') {
         const count = new Map<string, number>();
@@ -33,12 +64,19 @@ export function ecgPicker(root: string, base: string) {
       if (path === 'search.json') {
         const q = url.searchParams;
         const clean = (q.get('clean') ?? '').split(',').filter((x): x is Quality => (QUALITY as readonly string[]).includes(x));
-        const found = search(records, statements, {
-          code: q.get('code') ?? '',
-          human: q.get('human') === '1',
-          certain: q.get('certain') === '1',
-          clean,
-        });
+        const ranges = Object.fromEntries(
+          (Object.keys(MEASURES) as Measure[]).flatMap((k) => {
+            const r = parseRange(q.get(k));
+            return r ? [[k, r]] : [];
+          }),
+        );
+        if (Object.keys(ranges).length) await measure();
+        const found = search(
+          records,
+          statements,
+          { code: q.get('code') ?? '', human: q.get('human') === '1', certain: q.get('certain') === '1', clean, ranges },
+          measures ?? undefined,
+        );
         const from = Math.max(0, Number(q.get('from') ?? 0) || 0);
         const page: PickerRecord[] = found.slice(from, from + PAGE).map((r) => ({
           id: r.id,
@@ -48,8 +86,10 @@ export function ecgPicker(root: string, base: string) {
           human: r.human,
           secondOpinion: r.secondOpinion,
           quality: r.quality,
+          measures: measures?.get(r.id) ?? null,
+          report: r.report,
         }));
-        const body: PickerSearch = { total: found.length, from, records: page };
+        const body: PickerSearch = { total: found.length, from, records: page, measured: measures !== null };
         return send(200, body);
       }
       const m = /^record\/(\d+)\.json$/.exec(path);

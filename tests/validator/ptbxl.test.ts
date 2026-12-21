@@ -7,6 +7,7 @@ import {
   leadName,
   parseCsv,
   parseIndex,
+  parseMeasures,
   parseStatementList,
   parseStatements,
   parseWfdb,
@@ -59,6 +60,35 @@ describe('searching it', () => {
     expect(search(records, statements, { code: 'AFIB', certain: true }).map((r) => r.id)).toEqual([2, 1]); // a rhythm
     expect(search(records, statements, { clean: ['baseline_drift'] }).map((r) => r.id)).toEqual([2, 1]);
     expect(search(records, statements, {}).map((r) => r.id)).toEqual([2, 1, 3]);
+  });
+});
+
+describe('its measurements (PTB-XL+)', () => {
+  it('keeps rate, PR, QRS, QT and QTc from the 12SL columns, null where none was measured', () => {
+    const csv = [
+      '\uFEFFP_Area_I,ecg_id,QRS_Dur_Global,QT_Int_Global,QT_IntBazett_Global,PR_Int_Global,HR_Ventr_Global',
+      '1.5,7,80.0,404.0,416.0,154.0,64.0',
+      '2.5,8,120.0,418.0,466.0,,131.0',
+    ].join('\n');
+    expect(Object.fromEntries(parseMeasures(csv))).toEqual({
+      7: { rate: 64, pr: 154, qrs: 80, qt: 404, qtc: 416 },
+      8: { rate: 131, pr: null, qrs: 120, qt: 418, qtc: 466 },
+    });
+  });
+
+  it('filters by a range, either end open, leaving out what wasn’t measured', () => {
+    const measures = new Map([
+      [1, { rate: 72, pr: null, qrs: 100, qt: 400, qtc: 440 }],
+      [2, { rate: 130, pr: null, qrs: 84, qt: 300, qtc: 442 }],
+      [3, { rate: 60, pr: 160, qrs: 90, qt: 400, qtc: 400 }],
+    ]);
+    const ids = (ranges: Parameters<typeof search>[2]['ranges']) =>
+      search(records, statements, { ranges }, measures).map((r) => r.id);
+    expect(ids({ rate: [100, null] })).toEqual([2]);
+    expect(ids({ rate: [null, 80] })).toEqual([1, 3]);
+    expect(ids({ pr: [100, 200] })).toEqual([3]); // AF has no PR
+    expect(ids({ qtc: [441, null], qrs: [null, 90] })).toEqual([2]);
+    expect(ids({ rate: [null, null] })).toEqual([2, 1, 3]);
   });
 });
 

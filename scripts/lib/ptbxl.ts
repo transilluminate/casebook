@@ -5,6 +5,10 @@
  *
  * Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T. PTB-XL, a large publicly available electrocardiography
  * dataset (version 1.0.3). PhysioNet, 2022. https://doi.org/10.13026/kfzx-aw45
+ *
+ * Its measurements (rate, intervals, QTc) come from PTB-XL+, also CC BY 4.0: what GE's 12SL program, as on many ECG
+ * machines, measured on each record. Strodthoff N, Mehari T, Nagel C, et al. PTB-XL+, a comprehensive electrocardiographic
+ * feature dataset (version 1.0.1). PhysioNet, 2023. https://doi.org/10.13026/g6h6-7g88
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,6 +22,24 @@ export const PTBXL = {
   doi: 'https://doi.org/10.13026/kfzx-aw45',
   licence: 'CC BY 4.0',
 } as const;
+
+export const PTBXL_PLUS = {
+  /** 89 MB: read once, and only the measurements below are kept, in measures.json. */
+  features: 'https://physionet.org/files/ptb-xl-plus/1.0.1/features/12sl_features.csv',
+  doi: 'https://doi.org/10.13026/g6h6-7g88',
+} as const;
+
+/** What 12SL measured, by PTB-XL+'s column: ventricular rate a minute; PR, QRS, QT and QTc (Bazett) in ms. */
+export const MEASURES = {
+  rate: 'HR_Ventr_Global',
+  pr: 'PR_Int_Global',
+  qrs: 'QRS_Dur_Global',
+  qt: 'QT_Int_Global',
+  qtc: 'QT_IntBazett_Global',
+} as const;
+export type Measure = keyof typeof MEASURES;
+/** Null where 12SL couldn't measure it, e.g. no PR in AF. */
+export type Measures = Record<Measure, number | null>;
 
 /** Quality notes in the index. Each is free text when present (e.g. which leads); empty when the trace had none. */
 export const QUALITY = [
@@ -43,6 +65,8 @@ export interface PtbRecord {
   quality: Quality[];
   /** Path of the 500 Hz record, without extension, e.g. records500/00000/00001_hr. */
   file: string;
+  /** The report as written, often in German or Swedish. */
+  report: string;
 }
 
 export interface Statement {
@@ -65,25 +89,65 @@ export function ptbxlDir(root: string): { dir: string; offline: boolean } {
   return fixed ? { dir: join(root, fixed), offline: true } : { dir: join(root, '.sources/ptb-xl'), offline: false };
 }
 
-/** A file from PTB-XL, downloaded the first time and kept. PhysioNet sometimes answers 502, so it tries again. */
+/** A file from PhysioNet, saying who we are. It sometimes answers 502, so it tries again. */
+async function download(url: string): Promise<Buffer> {
+  let last = '';
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 2000 * attempt));
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, redirect: 'follow' });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    last = `${res.status} ${res.statusText}`;
+  }
+  throw new Error(`PhysioNet would not give ${url}: ${last}. Try again in a minute.`);
+}
+
+const keep = (local: string, data: Buffer | string) => {
+  mkdirSync(dirname(local), { recursive: true });
+  writeFileSync(local, data);
+};
+
+/** A file from PTB-XL, downloaded the first time and kept. */
 export async function ptbxlFile(root: string, path: string): Promise<Buffer> {
   const { dir, offline } = ptbxlDir(root);
   const local = join(dir, path);
   if (existsSync(local)) return readFileSync(local);
   if (offline) throw new Error(`${path} is not in ${dir}`);
-  let last = '';
-  for (let attempt = 0; attempt < 4; attempt++) {
-    if (attempt) await new Promise((r) => setTimeout(r, 2000 * attempt));
-    const res = await fetch(PTBXL.files + path, { headers: { 'User-Agent': USER_AGENT }, redirect: 'follow' });
-    if (res.ok) {
-      const buf = Buffer.from(await res.arrayBuffer());
-      mkdirSync(dirname(local), { recursive: true });
-      writeFileSync(local, buf);
-      return buf;
-    }
-    last = `${res.status} ${res.statusText}`;
+  const buf = await download(PTBXL.files + path);
+  keep(local, buf);
+  return buf;
+}
+
+/** PTB-XL+'s 12SL features → each record's measurements. Read line by line: the file is large and has no quotes. */
+export function parseMeasures(text: string): Map<number, Measures> {
+  const lines = text.split(/\r?\n/);
+  const head = lines[0]!.replace(/^\uFEFF/, '').split(',');
+  const id = head.indexOf('ecg_id');
+  const at = Object.fromEntries(Object.entries(MEASURES).map(([k, col]) => [k, head.indexOf(col)])) as Record<Measure, number>;
+  const out = new Map<number, Measures>();
+  for (const line of lines.slice(1)) {
+    if (!line) continue;
+    const f = line.split(',');
+    const value = (i: number) => (i < 0 || f[i] === '' || f[i] === undefined ? null : Math.round(Number(f[i])));
+    out.set(Number(f[id]), Object.fromEntries(Object.entries(at).map(([k, i]) => [k, value(i)])) as Measures);
   }
-  throw new Error(`PhysioNet would not give ${path}: ${last}. Try again in a minute.`);
+  return out;
+}
+
+let measured: Map<number, Measures> | null = null;
+
+/** Each record's measurements: downloaded and boiled down to measures.json the first time (a minute), then read from it. */
+export async function loadMeasures(root: string): Promise<Map<number, Measures>> {
+  if (measured) return measured;
+  const { dir, offline } = ptbxlDir(root);
+  const local = join(dir, 'measures.json');
+  if (!existsSync(local)) {
+    if (offline) throw new Error(`measures.json is not in ${dir}`);
+    const all = parseMeasures((await download(PTBXL_PLUS.features)).toString('utf8'));
+    keep(local, JSON.stringify(Object.fromEntries(all)));
+  }
+  const json = JSON.parse(readFileSync(local, 'utf8')) as Record<string, Measures>;
+  measured = new Map(Object.entries(json).map(([k, v]) => [Number(k), v]));
+  return measured;
 }
 
 /** Split CSV into rows of fields: commas, and double quotes around fields that hold them. */
@@ -130,6 +194,7 @@ export function parseIndex(text: string): PtbRecord[] {
     secondOpinion: r.second_opinion === 'True',
     quality: QUALITY.filter((q) => r[q]!.trim() !== ''),
     file: r.filename_hr!,
+    report: r.report!.trim(),
   }));
 }
 
@@ -205,14 +270,29 @@ export interface Search {
   certain?: boolean;
   /** Only traces with none of these quality notes. */
   clean?: Quality[];
+  /** Only records measured within these, each end optional, e.g. { rate: [null, 50] } for 50 a minute or slower. */
+  ranges?: Partial<Record<Measure, [number | null, number | null]>>;
 }
 
 /** What matches, the plainest first: fewest other statements, so a clear example of one thing comes before a mixture. */
-export function search(records: PtbRecord[], statements: Statement[], s: Search): PtbRecord[] {
+export function search(
+  records: PtbRecord[],
+  statements: Statement[],
+  s: Search,
+  measures: Map<number, Measures> = new Map(),
+): PtbRecord[] {
   const rhythm = new Set(statements.filter((x) => x.kind === 'rhythm').map((x) => x.code));
+  const ranges = Object.entries(s.ranges ?? {}).filter(([, [lo, hi]]) => lo !== null || hi !== null) as [
+    Measure,
+    [number | null, number | null],
+  ][];
   const found = records.filter((r) => {
     if (s.human && !r.human) return false;
     if (s.clean?.some((q) => r.quality.includes(q))) return false;
+    for (const [k, [lo, hi]] of ranges) {
+      const v = measures.get(r.id)?.[k];
+      if (v === null || v === undefined || (lo !== null && v < lo) || (hi !== null && v > hi)) return false;
+    }
     if (!s.code) return true;
     const p = r.statements[s.code];
     if (p === undefined) return false;

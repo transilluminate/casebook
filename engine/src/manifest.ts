@@ -570,10 +570,16 @@ export interface PickerRecord {
   human: boolean;
   secondOpinion: boolean;
   quality: string[];
+  /** As GE's 12SL measured it (PTB-XL+): rate a minute; PR, QRS, QT, QTc (Bazett) in ms. Null until they're loaded. */
+  measures: Record<'rate' | 'pr' | 'qrs' | 'qt' | 'qtc', number | null> | null;
+  /** The report as written, often in German or Swedish. */
+  report: string;
 }
 
 export interface PickerSearch {
   total: number;
   from: number;
   records: PickerRecord[];
+  /** Whether the measurements were there to give. */
+  measured: boolean;
 }
