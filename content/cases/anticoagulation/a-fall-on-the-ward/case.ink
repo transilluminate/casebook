@@ -92,10 +92,10 @@ One answer is best.
     “Not plasma: it's slower and a lot of fluid. Prothrombin complex, with vitamin K.”
 - predict == "refer":
     # speaker: spr
-    “Fair: haematology signs off the prothrombin complex here anyway. I'll ring them as we go. They'll say what our guideline says: prothrombin complex and vitamin K, now.”
+    “You can, but don't wait for them. For a bleed in the head, the blood bank releases prothrombin complex straight away, without a haematologist's say-so first. I'll let them know as we go. It'll be prothrombin complex and vitamin K, now.”
 }
 # speaker: spr
-“Stop his warfarin. Then write up both: I'll ring the blood bank. Our guideline says Beriplex.” # hold: warfarin
+“Stop his warfarin. Then write up both, and I'll ring the blood bank: our guideline says Beriplex.” # hold: warfarin
 -> write_vk
 
 === write_vk ===
@@ -131,7 +131,7 @@ Now the prothrombin complex. It's dosed by weight: the drug chart says 70 kg. # 
 {pcc != "right" or vk != "right":
     Dr Achebe reads your prescriptions before the blood bank sends anything, and puts right what needs it.
 }
-The prothrombin complex goes in at 09:30. Twenty minutes later his INR is 1.2.
+The prothrombin complex goes in at 09:30. Dr Achebe rechecks his INR twenty minutes later: 1.2.
 # timeskip: Ten days later
 The neurosurgeons took the clot out that afternoon. Mr Hartley is back on Ward 9, knows the day, and is cross about the hospital food. Whether he goes back on an anticoagulant is for his team to weigh up, with him.
 {
@@ -159,9 +159,10 @@ The neurosurgeons took the clot out that afternoon. Mr Hartley is back on Ward 9
 - predict == "ffp":
     You predicted fresh frozen plasma.
 - predict == "refer":
-    You asked haematology: never wrong when you're unsure, and here they sign it off anyway. # pearl: referral-is-a-decision
+    You asked haematology first. Asking is never wrong, but don't let it hold up prothrombin complex: delays have harmed patients, and trusts now agree when the blood bank can release it without waiting for a haematologist. # ref: nhse-pcc-delay # pearl: referral-is-a-decision
 }
-A head injury with a bleed, on warfarin, needs prothrombin complex straight away, and vitamin K with it: **both**. Prothrombin complex works within minutes; vitamin K keeps it reversed, as the liver makes new clotting factors over the next hours. # ref: nice-ng24 # ref: bsh-warfarin-2011
+A head injury with a bleed, on warfarin, needs prothrombin complex straight away, and vitamin K with it: **both**. Prothrombin complex works within minutes, but some of the factors it gives last only hours (factor VII, about 6 hours). Vitamin K keeps the reversal going, as the liver makes new clotting factors over the next hours. # ref: nice-ng24 # ref: franchini-pcc-2010
+Then recheck the INR, to be sure it's reversed, and give more if it isn't.
 Not fresh frozen plasma: NICE advises against it for reversing warfarin.
 {
 - vk == "right":
