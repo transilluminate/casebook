@@ -34,4 +34,4 @@ regimens:
         routes: [oral]
 ready_made:
   - { for: af, order: 5 mg oral once a day for 1 day }
-  - { for: vte, order: 5 mg oral once a day for 1 day }
+  - { for: vte, order: 10 mg oral once a day for 1 day }
