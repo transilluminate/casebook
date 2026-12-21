@@ -58,10 +58,15 @@ export interface PatientFactors {
   hepatic?: Hepatic | undefined;
 }
 
-/** A band: at least one bound. `under` is strictly below; `at_least` includes the value. */
+/**
+ * A band: at least one bound, each side written as the source writes it. `under` is strictly below and `at_most`
+ * includes the value ("60 kg or less"); `at_least` includes it and `over` is strictly above.
+ */
 export interface Band {
   under?: number | undefined;
+  at_most?: number | undefined;
   at_least?: number | undefined;
+  over?: number | undefined;
 }
 
 export interface Condition {
@@ -167,7 +172,11 @@ export function unknownFactors(when: Condition | undefined, p: PatientFactors): 
   return (Object.keys(when ?? {}) as (keyof Condition)[]).filter((k) => p[k] === undefined);
 }
 
-const inBand = (v: number, b: Band) => (b.under === undefined || v < b.under) && (b.at_least === undefined || v >= b.at_least);
+const inBand = (v: number, b: Band) =>
+  (b.under === undefined || v < b.under) &&
+  (b.at_most === undefined || v <= b.at_most) &&
+  (b.at_least === undefined || v >= b.at_least) &&
+  (b.over === undefined || v > b.over);
 
 export function fits(when: Condition | undefined, p: PatientFactors): boolean {
   if (!when) return true;
@@ -200,7 +209,7 @@ export function closeCalls(r: Regimen, p: PatientFactors): { factor: NumberedFac
       const band = rule.when?.[factor];
       const value = p[factor];
       if (!band || value === undefined) continue;
-      for (const line of [band.under, band.at_least]) {
+      for (const line of [band.under, band.at_most, band.at_least, band.over]) {
         if (
           line !== undefined &&
           Math.abs(value - line) < clearOf(line) &&
@@ -361,7 +370,12 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
   if (!when) return '';
   const parts: string[] = [];
   const band = (b: Band, unit: string) =>
-    [b.at_least !== undefined ? `at least ${b.at_least}${unit}` : '', b.under !== undefined ? `under ${b.under}${unit}` : '']
+    [
+      b.at_least !== undefined ? `at least ${b.at_least}${unit}` : '',
+      b.over !== undefined ? `over ${b.over}${unit}` : '',
+      b.under !== undefined ? `under ${b.under}${unit}` : '',
+      b.at_most !== undefined ? `${b.at_most}${unit} or less` : '',
+    ]
       .filter(Boolean)
       .join(' and ');
   if (when.weight_kg) parts.push(`${p.weight_kg} kg, ${band(when.weight_kg, ' kg')}`);

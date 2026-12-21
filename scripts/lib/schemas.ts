@@ -812,10 +812,20 @@ export const prescriptionSchema = z.strictObject({
 });
 export type PrescriptionYaml = z.infer<typeof prescriptionSchema>;
 
-/** A band of a patient factor: `under` is strictly below, `at_least` includes the value. */
+/**
+ * A band of a patient factor, each side as the source words it: `under` is strictly below, `at_most` includes the value
+ * ("60 kg or less"); `at_least` includes it, `over` is strictly above. One upper and one lower bound at most.
+ */
 const band = z
-  .strictObject({ under: z.number().positive().optional(), at_least: z.number().min(0).optional() })
-  .refine((b) => b.under !== undefined || b.at_least !== undefined, 'give under:, at_least:, or both');
+  .strictObject({
+    under: z.number().positive().optional(),
+    at_most: z.number().min(0).optional(),
+    at_least: z.number().min(0).optional(),
+    over: z.number().min(0).optional(),
+  })
+  .refine((b) => Object.values(b).some((v) => v !== undefined), 'give under: or at_most:, at_least: or over:, or one of each')
+  .refine((b) => b.under === undefined || b.at_most === undefined, 'give under: or at_most:, not both')
+  .refine((b) => b.at_least === undefined || b.over === undefined, 'give at_least: or over:, not both');
 
 /** One row of a dose-range check: the first whose when: fits the patient applies. The last has no when:. */
 const doseRuleSchema = z

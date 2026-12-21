@@ -851,6 +851,15 @@ describe('pnpm check', () => {
     expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
   });
 
+  it('takes a band’s upper bound as under: or at_most:, not both', () => {
+    const s = sandbox({ formulary: true });
+    const M = 'content/formulary/medicines/paracetamol.yaml';
+    s.edit(M, 'weight_kg: { under: 51 }', 'weight_kg: { at_most: 50 }');
+    expect(s.check().errors.filter((p) => p.file === M)).toEqual([]);
+    s.edit(M, 'weight_kg: { at_most: 50 }', 'weight_kg: { under: 51, at_most: 50 }');
+    expect(s.check().errors.find((p) => p.file === M)?.message).toContain('give under: or at_most:, not both');
+  });
+
   it('searches an order pad’s local: medicine like any other, and doesn’t warn it isn’t named as in dm+d', () => {
     const s = sandbox({ formulary: true });
     // Paracetamol 500mg tablets, gone from dm+d: the paracetamol pad warns, as a misnamed medicine would, and is a list.

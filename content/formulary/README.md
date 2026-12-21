@@ -38,7 +38,8 @@ Contains public sector information licensed under the
 their neighbours. Each file is keyed by its dm+d VTM code (`dmd:777067000`, as in the prescribing scope builder), or `local:<name>` for
 a medicine dm+d has no generic for (it lists prothrombin complex by brand only), whose products are then named as in
 the BNF; order pads still search them, as they search every product here. Each holds, per indication (regimen), dose rules: the first whose `when:` fits the patient (weight, creatinine clearance,
-serum creatinine, liver, age) applies, as a dose-range check picks its row. Then its ready-made prescriptions (what Cerner calls order
+serum creatinine, liver, age) applies, as a dose-range check picks its row. A band takes its line as the source words it: `under` or `at_most` ("60 kg or less"), `at_least` or
+`over`. Then its ready-made prescriptions (what Cerner calls order
 sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
 
 An order pad (a case's `prescriptions/*.yaml` with `order: { medicines, indication }`; the annotated one is

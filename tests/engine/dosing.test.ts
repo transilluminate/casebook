@@ -510,6 +510,29 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
       'within the dose for this patient (creatinine 150 µmol/L, at least 133, aged 84, at least 80)',
     );
   });
+  // Invented numbers: a halving at "60 kg or less", and one "over 120", in the source's own words.
+  const byWeight: Regimen = {
+    id: 'by-weight',
+    indication: 'Stroke prevention in atrial fibrillation',
+    rules: [
+      { when: { weight_kg: { at_most: 60 } }, dose: { max: 1, unit: 'mg' }, routes: ['oral'] },
+      { when: { weight_kg: { over: 120 } }, dose: { max: 3, unit: 'mg' }, routes: ['oral'] },
+      { dose: { max: 2, unit: 'mg' }, routes: ['oral'] },
+    ],
+  };
+  it('takes "60 kg or less" as at_most, and "over 120 kg" as over, and says them that way', () => {
+    expect(ruleFor(byWeight, { weight_kg: 60 })).toBe(byWeight.rules[0]); // at_most includes the line
+    expect(ruleFor(byWeight, { weight_kg: 60.1 })).toBe(byWeight.rules[2]);
+    expect(ruleFor(byWeight, { weight_kg: 120 })).toBe(byWeight.rules[2]); // over is strictly over
+    expect(ruleFor(byWeight, { weight_kg: 120.1 })).toBe(byWeight.rules[1]);
+    expect(judge(byWeight, parseOrder('1 mg oral twice a day') as Order, { weight_kg: 52 }).why).toBe(
+      'within the dose for this patient (52 kg, 60 kg or less)',
+    );
+    expect(judge(byWeight, parseOrder('3 mg oral twice a day') as Order, { weight_kg: 130 }).why).toBe(
+      'within the dose for this patient (130 kg, over 120 kg)',
+    );
+    expect(closeCalls(byWeight, { weight_kg: 58 })).toEqual([{ factor: 'weight_kg', value: 58, line: 60 }]);
+  });
   it('flags a creatinine too close to the line to call', () => {
     expect(closeCalls(af, { age: 70, creatinine: 130 })).toEqual([{ factor: 'creatinine', value: 130, line: 133 }]);
     expect(closeCalls(af, { age: 70, creatinine: 100 })).toEqual([]);
