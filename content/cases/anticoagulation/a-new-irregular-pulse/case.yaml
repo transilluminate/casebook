@@ -12,6 +12,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [T3, T7]
+conditions: [atrial-fibrillation, hypertension]
 competencies: [RPS-1.6, RPS-2.2, RPS-2.3, RPS-3.3]
 refs: [nice-ng196, cks-atrial-fibrillation, bnf-bisoprolol, mdcalc-cha2ds2-vasc, mdcalc-orbit, mdcalc-crcl, mhra-dsu-2019-renal, bnf-apixaban, smpc-apixaban, bnf-rivaroxaban, smpc-rivaroxaban, bnf-edoxaban, smpc-edoxaban, bnf-dabigatran, bnf-warfarin, ouh-anticoagulant-protocols]
 est_minutes: 15

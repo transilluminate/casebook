@@ -8,6 +8,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [T7]
+conditions: [atrial-fibrillation, falls]
 competencies: [RPS-1.9, RPS-2.2, RPS-2.3, RPS-10.1]
 refs: [nice-ng196, mdcalc-cha2ds2-vasc, mdcalc-orbit, nice-ng249, bnf-zopiclone, bnf-doxazosin]
 est_minutes: 10

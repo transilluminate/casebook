@@ -8,6 +8,8 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 outcomes: [T4, T6, T8]
+conditions: [atrial-fibrillation]
+mentions: [Apixaban, Rivaroxaban, Warfarin, Aspirin]
 competencies: [RPS-2.7, RPS-4.1, RPS-10.4]
 refs: [mhra-dsu-2017-miconazole, cks-candida-oral, bnf-interactions-warfarin, bnf-interactions-apixaban, smpc-apixaban, nice-ng196, bnf-rivaroxaban, mhra-dsu-2019-rivaroxaban-food]
 est_minutes: 10
