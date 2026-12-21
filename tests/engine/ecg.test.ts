@@ -1,6 +1,6 @@
 /** Drawing an ECG (engine/src/player/Ecg.tsx): millimetres, as it prints. */
 import { expect, it } from 'vitest';
-import { MM_PER_MV, MM_PER_S, beatsIn, topNear, tracePath } from '../../engine/src/player/Ecg.tsx';
+import { ARROW_CLEAR, MM_PER_MV, MM_PER_S, arrowSpan, beatsIn, topNear, tracePath } from '../../engine/src/player/Ecg.tsx';
 
 it('draws at 25 mm a second and 10 mm a millivolt, upwards for positive', () => {
   expect([MM_PER_S, MM_PER_MV]).toEqual([25, 10]);
@@ -33,4 +33,16 @@ it('finds the beats in a stretch: the big swings, no two within 200 ms', () => {
 it('puts an arrow’s tip on the trace’s highest point within 40 ms, so a time near enough will do', () => {
   expect(topNear(spikes([120]), 100, 1.23)).toBe(1000);
   expect(topNear(spikes([120]), 100, 1.3)).toBe(0);
+});
+
+it('stops every arrow clear of the trace, even over a tall beat, shortening it instead', () => {
+  // A row with its baseline at 19 mm and its top at 5 mm.
+  for (const peak of [500, 1000, 1400]) {
+    const { tip, tail } = arrowSpan(19, 5, peak, false);
+    expect(+(19 - tip).toFixed(2)).toBe(peak / 100 + ARROW_CLEAR);
+    expect(tip - tail).toBeGreaterThanOrEqual(2);
+  }
+  expect(arrowSpan(19, 5, 500, false).tip - arrowSpan(19, 5, 500, false).tail).toBe(4);
+  // A label needs room above the arrow.
+  expect(arrowSpan(19, 5, 1000, true).tail).toBeGreaterThan(arrowSpan(19, 5, 1000, false).tail);
 });

@@ -152,6 +152,20 @@ export function Ecg({
   );
 }
 
+/** How far above the trace an arrow's tip stops, in mm. */
+export const ARROW_CLEAR = 1.5;
+
+/**
+ * An arrow over a point of the trace (`peak` µV, the row's baseline at `y` mm, its top at `top`): the tip clear of the
+ * trace, never on it. A tall beat shortens the arrow instead, into the gap above the row if it must, but it is always
+ * at least 2 mm long. Room is left above for a label.
+ */
+export function arrowSpan(y: number, top: number, peak: number, labelled: boolean) {
+  const tip = y - (peak / 1000) * MM_PER_MV - ARROW_CLEAR;
+  const tail = Math.min(tip - 2, Math.max(top - 1 + (labelled ? 2.6 : 0), tip - 4));
+  return { tip, tail };
+}
+
 /** Where a time falls on the page, in mm, given its stretch of the row starts at `from` seconds. */
 const xAt = (t: number) => LEAD_IN + t * MM_PER_S;
 
@@ -199,9 +213,7 @@ function MarkOn({
   const tips: [number, number][] = [];
   for (const a of arrows.filter((a) => inside(a.at))) {
     const x = xAt(a.at);
-    // Just above the trace, unless that is off the top of the row: then as high as the row allows.
-    const tip = Math.max(top + 3.5, y - (topNear(samples, rate, a.at) / 1000) * MM_PER_MV - 0.8);
-    const tail = Math.max(top + (a.label ? 3 : 0.5), tip - 4);
+    const { tip, tail } = arrowSpan(y, top, topNear(samples, rate, a.at), Boolean(a.label));
     tips.push([x, tail]);
     parts.push(
       <g key={`a${a.at}`} class={`ecg__arrow${lit}`}>
