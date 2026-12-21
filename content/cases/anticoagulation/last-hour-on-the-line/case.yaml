@@ -14,7 +14,7 @@ competencies: [RPS-2.7, RPS-4.1, RPS-10.4]
 refs: [mhra-dsu-2017-miconazole, cks-candida-oral, bnf-interactions-warfarin, bnf-interactions-apixaban, smpc-apixaban, nice-ng196, bnf-rivaroxaban, mhra-dsu-2019-rivaroxaban-food]
 est_minutes: 10
 speakers:
-  kemi: Kemi, anticoagulation nurse specialist
+  kemi: cast
   pharmacist: Community pharmacist
   patel: Mrs Patel
   daughter: Mr Brennan's daughter

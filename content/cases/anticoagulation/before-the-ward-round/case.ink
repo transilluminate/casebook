@@ -112,7 +112,7 @@ The decision about her anticoagulation is Dr Mensah's. But what do you think she
 === round ===
 # stage: Prescribing
 Ten o'clock. Dr Mensah listens to your summary, and looks at the clinic record.
-# speaker: consultant
+# speaker: mensah
 “Falls aren't a reason to stop. Her stroke risk is high and her bleeding risk is low. But her warfarin is all over the place: 4 of 10 in range, and 6.4 this week. Let's switch her to a DOAC. Can you work out the choice and dose with the ward pharmacist?”
 {
 - predict == "switch":
@@ -123,7 +123,7 @@ Ten o'clock. Dr Mensah listens to your summary, and looks at the clinic record.
     You predicted something else.
 }
 You stop the warfarin. # stop: warfarin
-# speaker: consultant
+# speaker: mensah
 “And the falls? What else is on her chart?” # pick: ward-round
 * [Finish the ward round] -> outcome
 
