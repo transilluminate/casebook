@@ -107,3 +107,20 @@ test('narrow: the decision shows as its icon, and choosing Change moves nothing 
   await expect(page.getByRole('button', { name: 'Add medication' })).toBeVisible();
   await expectNoAxeViolations(page);
 });
+
+test('on a phone, sign, the line, confirm and undo fit on one row: the buttons say less, but are heard in full', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  const row = chart(page).locator('.rx__sign');
+  const sign = row.getByRole('button', { name: 'Sign the chart' });
+  await expect(sign).toHaveText('Sign the chart'); // its text content; seen as "Sign"
+  expect((await sign.boundingBox())!.width).toBeLessThan(80);
+  const tops = await row
+    .locator(':scope > :not(.rx__problem)')
+    .evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  expect(tops).toBe(1);
+  await expect(row.getByRole('button', { name: 'Confirm it' })).toBeVisible();
+  await expectNoAxeViolations(page);
+});

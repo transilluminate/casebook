@@ -401,7 +401,7 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
             <>
               <button type="submit" class="button" ref={signButton} disabled={held !== null}>
                 <PenLine size={16} aria-hidden="true" />
-                Sign the chart
+                Sign<span class="rx__wide"> the chart</span>
               </button>
               <p class="rx__signed">
                 <span class="rx__line">{held && <Signature drawing={held.drawing} />}</span>
@@ -410,7 +410,7 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
               </p>
               <button type="submit" class="button" ref={confirmButton} disabled={held === null}>
                 <Check size={16} aria-hidden="true" />
-                Confirm it
+                Confirm<span class="rx__wide"> it</span>
               </button>
               <button
                 type="button"

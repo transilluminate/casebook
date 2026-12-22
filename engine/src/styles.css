@@ -1664,6 +1664,29 @@ button.predict__option:hover {
 .rx__waiting-step {
   visibility: hidden;
 }
+/* On a phone: sign, the line, confirm and undo on one row. The buttons say less ("Sign", "Confirm", no icon), but are
+   heard in full; the line is shorter, "Signed" beside it only heard, and the gaps closer. */
+@media (max-width: 30rem) {
+  .rx__sign .button svg {
+    display: none;
+  }
+  .rx__sign .button ~ .rx__signed > span:not(.rx__line),
+  .rx__wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rx__sign {
+    column-gap: var(--space-2);
+  }
+  .rx__line,
+  .rx__line .signature {
+    width: 3.5rem;
+  }
+}
 .rx__sign .button:disabled {
   color: var(--ink-muted);
   background: transparent;

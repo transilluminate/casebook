@@ -227,7 +227,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
             <>
               <button type="submit" class="button" ref={signButton} disabled={held !== null}>
                 <PenLine size={16} aria-hidden="true" />
-                Sign the prescription
+                Sign<span class="rx__wide"> the prescription</span>
               </button>
               <p class="rx__signed">
                 <span class="rx__line">{held && <Signature drawing={held.drawing} />}</span>
@@ -237,7 +237,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
               </p>
               <button type="submit" class="button" ref={issueButton} disabled={held === null || ringing}>
                 <Send size={16} aria-hidden="true" />
-                Issue it
+                Issue<span class="rx__wide"> it</span>
               </button>
               <button
                 type="button"
