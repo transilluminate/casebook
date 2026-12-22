@@ -3552,6 +3552,8 @@ a.button {
 .image__credit {
   margin-top: var(--space-1);
   color: var(--ink-muted);
+  font-size: var(--step--2);
+  line-height: 1.5;
 }
 .image__key {
   margin: var(--space-3) 0 0;

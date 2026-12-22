@@ -54,6 +54,8 @@
 
   --text-scale: 1;
   --leading: 1.6;
+  /* Credits under an image or ECG: there, as their licences ask, but out of the way. */
+  --step--2: calc(0.75rem * var(--text-scale));
   --step--1: calc(0.875rem * var(--text-scale));
   --step-0: calc(1rem * var(--text-scale));
   --step-1: calc(1.1875rem * var(--text-scale));

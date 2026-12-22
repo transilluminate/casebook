@@ -94,7 +94,9 @@ test('at Core, the scan beside its report, with marks to turn on and off', async
   await expect(img).toBeVisible();
   // Loaded, not just there: served from the site's base, whatever page the case is on.
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(386);
-  await expect(figure.locator('.image__credit')).toContainText('Case courtesy of Sadikun Nabi');
+  await expect(figure.locator('.image__credit')).toContainText(
+    'Image from a Radiopaedia.org case, courtesy of Sadikun Nabi. rID: 180386',
+  );
   // None drawn to start, nor named in words: those come with their layer.
   await expect(figure.locator('.image__key dt')).toHaveCount(0);
   await expect(figure.locator('.image__mark')).toHaveCount(0);

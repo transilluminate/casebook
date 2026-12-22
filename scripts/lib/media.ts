@@ -37,11 +37,12 @@ export const SOURCES: Record<
   radiopaedia: {
     host: 'radiopaedia.org',
     licences: ['CC BY-NC-SA 3.0'],
-    // As radiopaedia.org/licence asks, for online use.
+    // What radiopaedia.org/licence asks for online use (the author, a link to Radiopaedia.org, the case's rID), said of
+    // the image: "Case courtesy of" would read as if our case came from them.
     credit: (s) => [
-      { text: `Case courtesy of ${s.author}, ` },
+      { text: 'Image from a ' },
       { text: 'Radiopaedia.org', url: 'https://radiopaedia.org/?lang=gb' },
-      { text: '. From the case ' },
+      { text: ` case, courtesy of ${s.author}. ` },
       { text: `rID: ${s.rid}`, url: `https://radiopaedia.org/cases/${s.rid}?lang=gb` },
     ],
   },

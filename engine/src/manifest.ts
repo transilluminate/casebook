@@ -190,7 +190,7 @@ export interface CaseImage {
   height: number;
   /**
    * Shown under the image, always: who made it, where from, and its licence, worded as the source asks (some parts
-   * links: "Case courtesy of …, [Radiopaedia.org]. From the case [rID: 180386]").
+   * links: "Image from a [Radiopaedia.org] case, courtesy of …. [rID: 180386]").
    */
   credit: { parts: { text: string; url?: string | undefined }[]; licence: string; licenceUrl: string };
   layers: { id: string; label: string; marks: { id: string; label: string; describe: string; shape: Shape }[] }[];
