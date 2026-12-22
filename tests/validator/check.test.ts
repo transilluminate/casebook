@@ -55,6 +55,24 @@ describe('pnpm check', () => {
     expect(s.check().warnings.filter((p) => p.code === 'history-negative')).toEqual([]);
   });
 
+  it('warns when an image’s or ECG’s title or alt names one of its marks: both are there before the marks', () => {
+    const s = sandbox();
+    const CT = 'content/media/head/ct-subdural/media.yaml';
+    const mine = () => s.check().warnings.filter((p) => p.code === 'alt-names-mark' && p.file === CT);
+    expect(mine()).toEqual([]);
+    s.write(CT, s.read(CT).replace(/^alt: .*/m, 'alt: An axial CT slice of the head, with a midline shift'));
+    expect(mine().map((p) => p.message)).toEqual([expect.stringMatching(/^alt: .*"Midline shift"/)]);
+    // A word that only starts the same way is fine.
+    s.write(CT, s.read(CT).replace(/^alt: .*/m, 'alt: An axial CT slice of the head, the midline shifting'));
+    expect(mine()).toEqual([]);
+    // The ECGs' too: the poc ones say what is seen, not what it is.
+    const poc = ['ecg-af', 'ecg-first-degree-block'].map((id) => `content/media/ecg/${id}/media.yaml`);
+    expect(s.check().warnings.filter((p) => p.code === 'alt-names-mark' && poc.includes(p.file))).toEqual([]);
+    const AF = 'content/media/ecg/ecg-af/media.yaml';
+    s.write(AF, s.read(AF).replace(/^title: .*/m, 'title: "An ECG: no P waves"'));
+    expect(s.check().warnings.find((p) => p.code === 'alt-names-mark' && p.file === AF)?.message).toMatch(/^title: /);
+  });
+
   it('rejects a known tag with the wrong argument', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.ink`, '# outcome: partial', '# outcome: meh');

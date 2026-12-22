@@ -101,6 +101,28 @@ const shapeOf = (m: MediaYaml['layers'][number]['marks'][number]): Shape =>
 /** How many marks a spot allows unless media.yaml says: the same everywhere, so it gives nothing away. */
 export const SPOT_MARKS = 5;
 
+/**
+ * A warning if the title or alt names one of the marks ("No P waves"): both are there before the marks are, so a case
+ * that asks about the picture would have its answer in them. They say what is seen, not what it is.
+ */
+function namesMarks(
+  problems: Problems,
+  file: string,
+  m: { title: string; alt: string; layers: { marks: { label: string }[] }[] },
+) {
+  const words = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  for (const field of ['title', 'alt'] as const) {
+    const said = m.layers.flatMap((l) => l.marks.map((mk) => mk.label)).filter((label) => words(m[field]).includes(words(label)));
+    if (said.length)
+      problems.warn({
+        code: 'alt-names-mark',
+        file,
+        message: `${field}: names what its marks show (${said.map((s) => `"${s}"`).join(', ')}), before the learner has looked`,
+        fix: `say what is seen without naming the finding (the ${field === 'alt' ? 'alt' : 'title'} is there before the marks are, and a case may ask about it)`,
+      });
+  }
+}
+
 /** Every image in content/media/, by its folder's name (unique across subjects), checked. */
 export function loadMedia(root: string, problems: Problems): Map<string, LoadedMedia> {
   const out = new Map<string, LoadedMedia>();
@@ -159,6 +181,7 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
       if (m.source.site === 'radiopaedia' && m.source.rid === undefined) {
         error('a Radiopaedia image needs its rID, which its licence asks to be credited', 'add rid: from the case page');
       }
+      namesMarks(problems, file, m);
       const ids = new Set<string>();
       for (const layer of m.layers) {
         for (const mark of layer.marks) {
@@ -268,6 +291,7 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
       continue;
     }
     const seconds = Math.min(...ECG_LEADS.map((l) => signal.leads[l]!.length)) / signal.rate;
+    namesMarks(problems, file, m);
     const ids = new Set<string>();
     for (const layer of m.layers) {
       for (const mark of layer.marks) {

@@ -10,7 +10,7 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
 title: "A 12-lead ECG, rate about 70"
-alt: "A 12-lead ECG with a regular rate of about 70 a minute. Each beat has a P wave before it, a long way before it."
+alt: "A 12-lead ECG with a rate of about 70 a minute."
 file: ecg.json
 sha256: 366a1e1e4be394eebee34715cb8ca89db9980b6e241620f4675891124923e83b
 source:

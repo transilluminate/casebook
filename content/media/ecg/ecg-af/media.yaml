@@ -7,7 +7,7 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
 title: "An ECG, rate about 80"
-alt: "An ECG with a rate of about 80 a minute. The beats come at irregular intervals, and there are no P waves before them."
+alt: "An ECG with a rate of about 80 a minute."
 file: ecg.json
 sha256: 7e8fa0e371bf05db27b4d9c93917e651ff38f43408bd8a8a7388d89bcf0679f2
 source:
