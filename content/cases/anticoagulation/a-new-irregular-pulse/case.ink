@@ -53,7 +53,7 @@ What's the rhythm? One answer is best.
 
 === rate_q ===
 {rhythm != "af":
-    You look again with the marks on: the beats come at no pattern at all, and there's no P wave before any of them. Atrial fibrillation.
+    It's atrial fibrillation: the beats come at no pattern at all, and there's no P wave before any of them.
 }
 His heart rate is about 105 at rest. You pin down the funny dance: an uneven thumping in his chest, worse going up the stairs, there most days since the summer. It has never made him faint or dizzy. Otherwise he feels well: no chest pain, no breathlessness. # obs: HR 105 irregular # history: Palpitations since the summer, worse on the stairs
 What's your plan for his heart rate? You'll write any medicines up later, on his chart. One answer is best.
