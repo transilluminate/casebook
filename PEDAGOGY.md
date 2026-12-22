@@ -1,23 +1,22 @@
 # Why Casebook works the way it does
 
-**In short:** Casebook lets prescribers practise real decisions on made-up patients. A wrong choice costs nothing, but it still has consequences, and that is how the lesson lands.
+**In short:** Casebook lets clinicians practise real decisions on made-up patients. A wrong choice costs nothing, but it still has consequences, and that is how the lesson lands. It was built first for prescribing, but the approach suits any clinical reasoning.
 
 - **Decide first, learn after.** You commit to a choice before anything is explained. The consequence plays out, then a debrief tells you why. Guessing before being told makes things stick.
 - **Safe to get it wrong.** Wrong turns are expected. Once you reach an ending, you can go back to any choice and try another route.
-- **Plain on purpose.** Text, simple diagrams and a paper-like prescription pad, not a virtual ward. What helps people learn is doing the right thinking, not how real it looks.
-- **Open book, as in practice.** Decisions point to the BNF or the guideline. The skill is spotting the trap and knowing where to check, not memorising every fact.
+- **Plain on purpose.** Text, simple diagrams and paper-like forms (a prescription pad, a drug chart), not a virtual ward. What helps people learn is doing the right thinking, not how real it looks.
+- **Open book, as in practice.** Decisions point to what a clinician would check: the BNF, a guideline. The skill is spotting the trap and knowing where to check, not memorising every fact.
 - **Nothing to chase.** No points, streaks or leaderboards. It rewards exploring and reasoning.
 - **It adds to the classroom; it doesn't replace it.**
 
 Every feature has to map to evidence on how people learn. If it doesn't, it's cut. The rest of this page is for educators: the evidence, and the choices made once real cases were written.
 
-## The problem it answers
+## The problem it was built for
 
 Prescribing students come from many professions and backgrounds, some a long time after their first degree. Many lack the physiology and pharmacology that prescribing builds on, and a mechanism you can't picture is a rule you can't adapt when the patient doesn't fit. Competency frameworks say what a prescriber must do ([RPS, 2021](https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework)), not what they need to understand to do it safely.
 
 Usmaan Omer's research on prescribing education points the same way:
 
-- Across 13 prescribing guidelines, a model prescriber is **knowledgeable, safe, a good communicator and contemporary** (Omer et al., 2020).
 - Case scenarios and small-group teaching work, but most teaching is still paper cases and lectures. Curricula should let students "commit errors in a safe environment and learn from these" (Omer et al., 2021, p. 286).
 - Non-medical prescribing programmes should use simulation, which "can be low-fidelity" (Omer, 2022, p. 208), and consider a learning tool with "elements of gamification" that lets learners "fail in a safe environment and learn from their mistakes" (p. 221).
 
@@ -26,15 +25,6 @@ Usmaan Omer's research on prescribing education points the same way:
 In class, learners already discuss cases and practise prescribing together, following the WHO's six steps to good prescribing (de Vries et al., 1994). That works at the top of Miller's pyramid (1990): _knows how_ and _shows how_. Casebook adds what a classroom can't: each learner decides alone, lives with the consequence, and tries again, as often as they like, between sessions and after the course. It follows the same six steps, so the language carries over.
 
 Low fidelity is deliberate. Transfer depends on a task making people do the thinking that matters, far more than on how real it looks (Norman, Dore and Grierson, 2012). Casebook has most of what a systematic review found in simulation that works: feedback, repetition, a range of difficulty, clinical variation, a safe setting and clear outcomes (Issenberg et al., 2005).
-
-## How each quality of a model prescriber is practised
-
-| Quality             | In a case                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Knowledgeable       | Diagrams build the mechanism. "Why?" asides explain on request. Debriefs give the clinical reason for every answer.      |
-| Safe                | Calculations with the classic traps, a prescription pad to fill in and sign, what to monitor, and harm that comes later. |
-| A good communicator | Choosing what to explain and how to safety-net, then comparing with an expert. Referral is always on offer.              |
-| Contemporary        | Decisions point to the current BNF or guideline. Cases are clinically reviewed on a schedule, and come down if overdue.  |
 
 ## The evidence behind each feature
 
@@ -122,7 +112,6 @@ Each would need to earn its place:
 - Mayer RE (2009) _Multimedia learning_, 2nd edn. Cambridge University Press.
 - Miller GE (1990) The assessment of clinical skills/competence/performance. _Academic Medicine_ 65: S63–S67. [doi:10.1097/00001888-199009000-00045](https://doi.org/10.1097/00001888-199009000-00045)
 - Norman G, Dore K, Grierson L (2012) The minimal relationship between simulation fidelity and transfer of learning. _Medical Education_ 46: 636–647. [doi:10.1111/j.1365-2923.2012.04243.x](https://doi.org/10.1111/j.1365-2923.2012.04243.x)
-- Omer U, Veysey M, Crampton P, Finn G (2020) What makes a model prescriber? A documentary analysis. _Medical Teacher_ 43: 198–207. [doi:10.1080/0142159X.2020.1839031](https://doi.org/10.1080/0142159X.2020.1839031)
 - Omer U, Danopoulos E, Veysey M, Crampton P, Finn G (2021) A rapid review of prescribing education interventions. _Medical Science Educator_ 31: 273–289. [doi:10.1007/s40670-020-01131-8](https://doi.org/10.1007/s40670-020-01131-8)
 - Omer UN (2022) _Appraising the curricula of UK non-medical prescribing programmes and its role in producing high-level independent prescribers_. PhD thesis, Hull York Medical School, University of York. [Hull repository](https://hull-repository.worktribe.com/index.php/output/4224134/appraising-the-curricula-of-uk-non-medical-prescribing-programmes-and-its-role-in-producing-high-level-prescribers)
 - Paivio A (1971) _Imagery and verbal processes_. Holt, Rinehart and Winston.
