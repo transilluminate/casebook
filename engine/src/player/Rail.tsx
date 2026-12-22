@@ -27,9 +27,11 @@ interface Props {
   onFold: (id: string, mark: string | null) => void;
   /** ECGs and images (`ecg:<id>`, `image:<id>`) in a scene still asking its question: their marks wait. */
   held?: ReadonlySet<string>;
+  /** Images spotted (`# spot:`, Done): opened again, with what was to be found drawn. */
+  spotted?: string[];
 }
 
-export function Rail({ rail, latest, file, settings, tier, folded, onFold, held = new Set() }: Props) {
+export function Rail({ rail, latest, file, settings, tier, folded, onFold, held = new Set(), spotted = [] }: Props) {
   const pearls = rail.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
   const reports = rail.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
@@ -179,7 +181,14 @@ export function Rail({ rail, latest, file, settings, tier, folded, onFold, held 
         />
       )}
       <Dialog open={Boolean(openedImage)} onClose={() => setOpened(null)} title={openedImage?.title ?? ''}>
-        {openedImage && <ImageFigure key={opened!.id} image={openedImage} held={held.has(`image:${opened!.id}`)} />}
+        {openedImage && (
+          <ImageFigure
+            key={opened!.id}
+            image={openedImage}
+            held={held.has(`image:${opened!.id}`)}
+            spotted={spotted.includes(opened!.id)}
+          />
+        )}
       </Dialog>
     </div>
   );

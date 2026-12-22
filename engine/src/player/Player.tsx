@@ -500,6 +500,7 @@ function CasePlayer({
       tier={tier}
       folded={folded}
       held={held}
+      spotted={g.passages.flatMap((p) => (p.spotted ? [p.spotted.image] : []))}
       onFold={(id, mark) => setFolded(({ [id]: _, ...rest }) => (mark === null ? rest : { ...rest, [id]: mark }))}
     />
   );

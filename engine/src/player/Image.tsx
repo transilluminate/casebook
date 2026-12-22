@@ -106,7 +106,15 @@ export function Layers({
   );
 }
 
-export function ImageSlip({ image, held }: { image: CaseImage; held?: boolean | undefined }) {
+export function ImageSlip({
+  image,
+  held,
+  spotted,
+}: {
+  image: CaseImage;
+  held?: boolean | undefined;
+  spotted?: boolean | undefined;
+}) {
   const [open, setOpen] = useState(true);
   const sheet = useId();
   return (
@@ -117,16 +125,28 @@ export function ImageSlip({ image, held }: { image: CaseImage; held?: boolean | 
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        <ImageFigure image={image} held={held} />
+        <ImageFigure image={image} held={held} spotted={spotted} />
       </div>
     </div>
   );
 }
 
 /** An image with its layers of marks, the sentence on each, and its credit: in a slip, or opened from the case notes. */
-export function ImageFigure({ image, held }: { image: CaseImage; held?: boolean | undefined }) {
-  // Off to start: look first, then see what the marks say.
-  const [on, setOn] = useState<ReadonlySet<string>>(new Set());
+/** spotted: the learner has spotted it already, so it opens with the layers of what was to be found turned on. */
+export function ImageFigure({
+  image,
+  held,
+  spotted = false,
+}: {
+  image: CaseImage;
+  held?: boolean | undefined;
+  spotted?: boolean | undefined;
+}) {
+  // Off to start: look first, then see what the marks say. Once spotted, what was to be found is out already.
+  const [on, setOn] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(spotted ? image.layers.filter((l) => l.marks.some((m) => image.spot?.find.includes(m.id))).map((l) => l.id) : []),
+  );
   // The mark being pointed at, on the picture or by its sentence: drawn and lit up, even if its layer is off.
   const [hot, setHot] = useState<string | null>(null);
   const layers = numbered(image);

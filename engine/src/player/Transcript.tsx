@@ -73,6 +73,7 @@ export function Transcript({
     quizOrder: passages[i]?.quizOrder,
     worked: passages[i]?.worked,
     spotted: passages[i]?.spotted,
+    spottedImages: new Set(passages.slice(0, i + 1).flatMap((p) => (p.spotted ? [p.spotted.image] : []))),
   });
   const ctx: RenderContext = {
     ...at(passages.length - 1),

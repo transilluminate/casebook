@@ -69,6 +69,11 @@ test('at Advanced, marking what you would act on, then what you found and missed
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Read the report' }).click();
   await expect(page.getByText('The report: an acute subdural haematoma')).toBeVisible();
+  // Shown again once spotted: what was to be found is out already, so its layer is on; the rest is still off.
+  const figure = page.locator('.now figure.image');
+  await expect(figure.getByRole('button', { name: 'Findings' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(figure.getByRole('button', { name: 'The line of the falx' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(figure.locator('.image__mark')).toHaveCount(3);
 });
 
 test('pressing Done without marking says what was missed', async ({ page }) => {

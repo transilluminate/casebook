@@ -41,6 +41,8 @@ export interface RenderContext {
   tier?: Tier;
   /** ECGs and images (`ecg:<id>`, `image:<id>`) whose marks wait until the scene happening now is answered. */
   held?: ReadonlySet<string>;
+  /** Images spotted (`# spot:`, Done) by this passage: shown again, they open with what was to be found drawn. */
+  spottedImages?: ReadonlySet<string>;
   /** How pads offer medicines: their own list, or a search of all of them (where the pad allows). */
   medicines?: MedicineMode;
   /** The drug chart as it stood at the passage being drawn. */
@@ -188,9 +190,9 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   image: {
-    after: (id, { file, held }) => {
+    after: (id, { file, held, spottedImages }) => {
       const image = file.images[id];
-      return image ? <ImageSlip image={image} held={held?.has(`image:${id}`)} /> : null;
+      return image ? <ImageSlip image={image} held={held?.has(`image:${id}`)} spotted={spottedImages?.has(id)} /> : null;
     },
   },
   ecg: {
