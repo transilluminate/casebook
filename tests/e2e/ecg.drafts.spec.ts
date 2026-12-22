@@ -97,7 +97,7 @@ test('the loupe in the case too, its setting shared with the enlarged view', asy
 });
 
 test.describe('measuring a 12-lead (poc/long-pr)', () => {
-  /** The dialog's ECG, enlarged, Measure on from the start; and a way to put a point (in the drawing's mm) under the mouse. */
+  /** The dialog's ECG, enlarged, Measure turned on (off to start, so a finger pans); and a way to put a point (in the drawing's mm) under the mouse. */
   async function measuring(page: Page, { loupe = false } = {}) {
     await page.goto('v1/drafts/all-cases/?case=long-pr&tier=advanced');
     const slip = page.locator('.ecg-slip').first();
@@ -108,7 +108,11 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     const frame = dialog.locator('.ecg-slip__frame');
     // How far below the tools' bar the ECG sits: measuring moves nothing, the readout being in the bar.
     const gap = async () => (await frame.boundingBox())!.y - (await dialog.locator('.ecg-slip__bar').boundingBox())!.y;
-    await expect(dialog.getByRole('button', { name: 'Measure' })).toHaveAttribute('aria-pressed', 'true');
+    const measure = dialog.getByRole('button', { name: 'Measure' });
+    await expect(measure).toHaveAttribute('aria-pressed', 'false');
+    await expect(dialog.locator('.ecg-measure__target')).toHaveCount(0);
+    await measure.click();
+    await expect(measure).toHaveAttribute('aria-pressed', 'true');
     if (loupe) await dialog.getByRole('button', { name: 'Loupe' }).click();
     await frame.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     const box = (await dialog.locator('.ecg-measure__target').boundingBox())!;
@@ -195,8 +199,11 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
-    // Open again: measured, then closed by its button, the measurements put away.
+    // Open again, Measure off again (a drag pans): turned on, measured, then closed by its button, the measurements put
+    // away.
     await page.locator('.ecg-slip').first().getByRole('button', { name: 'Enlarge' }).click();
+    await expect(dialog.getByRole('button', { name: 'Measure' })).toHaveAttribute('aria-pressed', 'false');
+    await dialog.getByRole('button', { name: 'Measure' }).click();
     await dialog.locator('.ecg-slip__frame').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.mouse.click(...at(0.5));
     await page.mouse.click(...at(0.8));
@@ -212,7 +219,7 @@ test('once seen, the ECG is in the case notes, to open again without scrolling b
   const notes = page.locator('#case-notes');
   await notes.getByRole('button', { name: 'An ECG, rate about 80' }).click();
   const dialog = page.getByRole('dialog', { name: 'An ECG, rate about 80' });
-  // As the slip shows it at this level (the 12-lead), enlarged, ready to measure.
+  // As the slip shows it at this level (the 12-lead), enlarged, Measure there to turn on.
   const big = dialog.getByRole('img', { name: /An ECG with a rate of about 80/ });
   await expect(big).toBeVisible();
   await expect(big.locator('.ecg__lead')).toHaveCount(13);

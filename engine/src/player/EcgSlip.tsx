@@ -5,7 +5,7 @@
  * beats), named in a sentence beside it; pointing at either lights up the other. Nothing is scored.
  *
  * Tools, as on paper:
- * - Measure, on once enlarged: drag between two points (or click one, then the other; or by keyboard, a crosshair
+ * - Measure, in the enlarged view, turned on there (off to start, so a drag on a phone pans): drag between two points (or click one, then the other; or by keyboard, a crosshair
  *   and Enter) for a box, with the time between them along its top and, within a row, the height up its side; the
  *   latest also read out in the bar. As many as wanted: Escape takes away the latest, and closes once none are left.
  * - Loupe: a magnifier over wherever the pointer is, to check a mark or a caliper sits where it should.
@@ -127,7 +127,7 @@ function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false, held = false) {
   return { figure, tools, setTools };
 }
 
-/** Enlarged, as a report opens: as wide as the screen allows, measuring from the first click. */
+/** Enlarged, as a report opens: as wide as the screen allows, Measure there to turn on. */
 function Enlarged({
   ecg,
   open,
@@ -190,8 +190,8 @@ export function EcgSlip({
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
         {view.figure(() => {
           setBig(true);
-          // Enlarged to look closer: measuring from the first click.
-          view.setTools((t) => fresh(t));
+          // Enlarged to look closer: Measure off to start, so a finger pans and pinches rather than draws.
+          view.setTools((t) => ({ ...t, measuring: false, calipers: [] }));
         })}
       </div>
       <Enlarged ecg={ecg} open={big} onClose={() => setBig(false)} view={view} />
@@ -212,8 +212,6 @@ export function EcgDialog({
   onClose: () => void;
 }) {
   const view = useEcgView(ecg, tier, false, held);
-  const { setTools } = view;
-  useEffect(() => setTools((t) => fresh(t)), []);
   return <Enlarged ecg={ecg} open onClose={onClose} view={view} />;
 }
 
