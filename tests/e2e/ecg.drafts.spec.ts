@@ -5,11 +5,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers.ts';
 
-/** The case's question answered, then its step opened again: the ECG's marks wait until it is answered. */
+/** The case's question answered: the ECG, its marks held until then, shown again in the next scene, every mark on. */
 async function answered(page: Page, tier: string) {
   await page.goto(`v1/drafts/all-cases/?case=irregular-pulse&tier=${tier}`);
   await page.getByRole('button', { name: 'The rhythm looks irregular: ask a GP to see him today' }).click();
-  await page.getByRole('button', { name: /^You chose: The rhythm looks irregular/ }).click();
+  return page.locator('.now .ecg-slip:not(.ecg-slip--big)');
 }
 
 for (const [tier, leads] of [
@@ -28,18 +28,20 @@ for (const [tier, leads] of [
     await expect(slip.getByRole('link', { name: 'PTB-XL' })).toHaveAttribute('href', /physionet\.org/);
     await expect(slip.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
     // While the scene asks about it, the marks and the words on them wait: they would give the answer away.
-    await expect(slip.getByText('The marks show once you’ve answered.')).toBeVisible();
     await expect(slip.getByRole('button', { name: 'Findings' })).toHaveCount(0);
     await expect(slip.locator('.image__key')).toHaveCount(0);
     await expectNoAxeViolations(page);
-    // Answered, and looked at again: still no marks, nor words on them, until asked for.
-    await answered(page, tier);
-    slip = page.locator('.ecg-slip');
+    // Answered: shown again where the story is, its marks on, as promised, and the words on each; off and on again.
+    slip = await answered(page, tier);
+    await expect(page.locator('.now').getByText('Again, with its marks on:')).toBeVisible();
     ecg = slip.getByRole('img', { name: /An ECG with a rate of about 80/ });
+    const findings = slip.getByRole('button', { name: 'Findings' });
+    await expect(findings).toHaveAttribute('aria-pressed', 'true');
+    await expect(slip.getByText('Irregularly irregular')).toBeVisible();
+    await findings.click();
     await expect(ecg.locator('.ecg__band, .ecg__arrow')).toHaveCount(0);
     await expect(slip.getByText('Irregularly irregular')).toHaveCount(0);
-    await slip.getByRole('button', { name: 'Findings' }).click();
-    await expect(slip.getByText('Irregularly irregular')).toBeVisible();
+    await findings.click();
     // Each mark wherever its lead is drawn: an arrow over each of the 13 beats (at Advanced, lead II's quarter has
     // 3 more), the gaps between them in ms, and the box hugging the baseline.
     await expect(ecg.locator('.ecg__arrow')).toHaveCount(tier === 'core' ? 13 : 16);
@@ -53,11 +55,9 @@ for (const [tier, leads] of [
 }
 
 test('the ECG enlarges, as a report opens, with the same marks on', async ({ page }) => {
-  await answered(page, 'advanced');
-  // The one in the case, not its enlarged copy.
-  const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
+  // The one in the case, not its enlarged copy: shown again, its marks on.
+  const slip = await answered(page, 'advanced');
   await expect(slip.locator('svg.ecg')).toBeVisible();
-  await slip.getByRole('button', { name: 'Findings' }).click();
   const enlarge = slip.getByRole('button', { name: 'Enlarge' });
   // As tall as the chip beside it.
   const [chip, button] = await Promise.all([slip.getByRole('button', { name: 'Findings' }).boundingBox(), enlarge.boundingBox()]);
@@ -82,8 +82,7 @@ test('the ECG enlarges, as a report opens, with the same marks on', async ({ pag
 });
 
 test('the loupe in the case too, its setting shared with the enlarged view', async ({ page }) => {
-  await answered(page, 'core');
-  const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
+  const slip = await answered(page, 'core');
   const drawing = slip.locator('.ecg-slip__drawing');
   await expect(drawing.locator('svg.ecg')).toBeVisible();
   const loupe = slip.getByRole('button', { name: 'Loupe' });

@@ -40,6 +40,34 @@ export interface Line {
   tags: ParsedTag[];
 }
 
+/** The ECGs and images (`ecg:<id>`, `image:<id>`) a passage shows, a spot's as an image. */
+const mediaOf = (p: Passage) =>
+  p.lines.flatMap((l) =>
+    l.tags.flatMap((t) =>
+      (t.name === 'ecg' || t.name === 'image' || t.name === 'spot') && t.arg
+        ? [`${t.name === 'ecg' ? 'ecg' : 'image'}:${t.arg}`]
+        : [],
+    ),
+  );
+
+/** Those whose marks passage i held: shown there for the first time, its scene asking something (Game.held). */
+export function heldAt(passages: Passage[], i: number): ReadonlySet<string> {
+  const p = passages[i];
+  if (!p || p.choices.length < 2) return new Set();
+  const before = new Set(passages.slice(0, i).flatMap(mediaOf));
+  return new Set(mediaOf(p).filter((m) => !before.has(m)));
+}
+
+/**
+ * Those held in the passage before i, now answered: passage i opens with them again, every mark on, so the marks
+ * come where the learner is, once answered (unless the scene shows them itself).
+ */
+export function revealedAt(passages: Passage[], i: number): string[] {
+  if (i < 1) return [];
+  const here = new Set(mediaOf(passages[i]!));
+  return [...heldAt(passages, i - 1)].filter((m) => !here.has(m));
+}
+
 export interface Choice {
   index: number;
   text: string;
@@ -247,17 +275,7 @@ export class Game {
    * away. One seen before (shown, or spotted) isn't held: its findings are out already, and the scene may show them.
    */
   get held(): ReadonlySet<string> {
-    if (this.choices.length < 2) return new Set();
-    const media = (p: Passage) =>
-      p.lines.flatMap((l) =>
-        l.tags.flatMap((t) =>
-          (t.name === 'ecg' || t.name === 'image' || t.name === 'spot') && t.arg
-            ? [`${t.name === 'ecg' ? 'ecg' : 'image'}:${t.arg}`]
-            : [],
-        ),
-      );
-    const before = new Set(this.passages.slice(0, -1).flatMap(media));
-    return new Set(media(this.passages[this.passages.length - 1]!).filter((m) => !before.has(m)));
+    return heldAt(this.passages, this.passages.length - 1);
   }
 
   /** Rewind is open in `anytime` mode, or in `end` mode once any ending has been reached this session. */

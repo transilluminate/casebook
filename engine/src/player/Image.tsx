@@ -76,8 +76,8 @@ const numbered = (image: CaseImage) => {
 };
 
 /**
- * The chips that turn each layer of marks on and off, or, while the scene's question is open (held), a word that the
- * marks come once it is answered.
+ * The chips that turn each layer of marks on and off; none while the scene's question is open (held): the marks come
+ * once it is answered.
  */
 export function Layers({
   layers,
@@ -91,7 +91,7 @@ export function Layers({
   held?: boolean | undefined;
 }) {
   if (layers.length === 0) return null;
-  if (held) return <p class="image__layers image__layers--held">The marks show once you’ve answered.</p>;
+  if (held) return null;
   return (
     <p class="image__layers" role="group" aria-label="Marks to show">
       {layers.map((l) => (
@@ -110,10 +110,13 @@ export function ImageSlip({
   image,
   held,
   spotted,
+  marksOn,
 }: {
   image: CaseImage;
   held?: boolean | undefined;
   spotted?: boolean | undefined;
+  /** Every layer on from the start: shown again once its question was answered. */
+  marksOn?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(true);
   const sheet = useId();
@@ -125,7 +128,7 @@ export function ImageSlip({
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        <ImageFigure image={image} held={held} spotted={spotted} />
+        <ImageFigure image={image} held={held} spotted={spotted} marksOn={marksOn} />
       </div>
     </div>
   );
@@ -137,15 +140,24 @@ export function ImageFigure({
   image,
   held,
   spotted = false,
+  marksOn = false,
 }: {
   image: CaseImage;
   held?: boolean | undefined;
   spotted?: boolean | undefined;
+  /** Every layer on from the start. */
+  marksOn?: boolean | undefined;
 }) {
   // Off to start: look first, then see what the marks say. Once spotted, what was to be found is out already.
   const [on, setOn] = useState<ReadonlySet<string>>(
     () =>
-      new Set(spotted ? image.layers.filter((l) => l.marks.some((m) => image.spot?.find.includes(m.id))).map((l) => l.id) : []),
+      new Set(
+        marksOn
+          ? image.layers.map((l) => l.id)
+          : spotted
+            ? image.layers.filter((l) => l.marks.some((m) => image.spot?.find.includes(m.id))).map((l) => l.id)
+            : [],
+      ),
   );
   // The mark being pointed at, on the picture or by its sentence: drawn and lit up, even if its layer is off.
   const [hot, setHot] = useState<string | null>(null);

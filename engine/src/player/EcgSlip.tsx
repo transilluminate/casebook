@@ -171,7 +171,7 @@ export function EcgSlip({
 }: {
   ecg: CaseEcg;
   tier: Tier;
-  marksOn?: boolean;
+  marksOn?: boolean | undefined;
   /** The scene asks something: the marks wait until it is answered. */
   held?: boolean | undefined;
 }) {

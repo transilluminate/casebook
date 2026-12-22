@@ -1,7 +1,15 @@
 /** The game model: what the player does with a story, without a browser. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, MedicineAction } from '../../engine/src/manifest.ts';
-import { Game, compareWithPlan, deriveRail, trend, type GameOptions, type Passage } from '../../engine/src/player/game.ts';
+import {
+  Game,
+  compareWithPlan,
+  deriveRail,
+  revealedAt,
+  trend,
+  type GameOptions,
+  type Passage,
+} from '../../engine/src/player/game.ts';
 import { parseTag, type ParsedTag } from '../../engine/src/tags.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
@@ -421,10 +429,12 @@ His ECG again. # ecg: af
     const g = new Game(file(HELD), { tier: 'core', rewind: 'end' });
     expect([...g.held]).toEqual(['ecg:af']);
     g.choose(0);
-    // One way on: nothing to give away.
+    // One way on: nothing to give away. The ECG held before is shown again here, marked.
     expect([...g.held]).toEqual([]);
+    expect(revealedAt(g.passages, 1)).toEqual(['ecg:af']);
     g.choose(0);
-    // Spotted, and its ECG shown, already: their findings are out.
+    // Spotted, and its ECG shown, already: their findings are out. Nothing was held, so nothing shown again.
     expect([...g.held]).toEqual([]);
+    expect(revealedAt(g.passages, 2)).toEqual([]);
   });
 });

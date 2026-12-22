@@ -6,7 +6,7 @@
 import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useState } from 'preact/hooks';
-import { deriveRail, type Game, type Line, type Passage } from './game.ts';
+import { deriveRail, revealedAt, type Game, type Line, type Passage } from './game.ts';
 import { findingsWritten, type Written } from './prescription.ts';
 import type { Charted } from './chart.ts';
 import type { At, CaseFile } from '../manifest.ts';
@@ -74,7 +74,16 @@ export function Transcript({
     worked: passages[i]?.worked,
     spotted: passages[i]?.spotted,
     spottedImages: new Set(passages.slice(0, i + 1).flatMap((p) => (p.spotted ? [p.spotted.image] : []))),
+    revealed: new Set(revealedAt(passages, i)),
   });
+  /** A passage's lines, after any ECG or image its answered question held, shown again with its marks. */
+  const linesAt = (i: number): Line[] => [
+    ...revealedAt(passages, i).map((m) => {
+      const [kind, id] = m.split(':') as ['ecg' | 'image', string];
+      return { text: 'Again, with its marks on:', tags: [{ name: kind, arg: id }] };
+    }),
+    ...passages[i]!.lines,
+  ];
   const ctx: RenderContext = {
     ...at(passages.length - 1),
     held: game.held,
@@ -85,16 +94,17 @@ export function Transcript({
     onWork,
     onSpot,
   };
-  const current = passages[passages.length - 1]!;
   const shortcuts = ctx.settings.shortcuts;
 
   return (
     <>
-      {passages.length > 1 && <Receipt past={passages.slice(0, -1)} ctxAt={at} canRewind={canRewind} onRewind={onRewind} />}
+      {passages.length > 1 && (
+        <Receipt past={passages.slice(0, -1)} ctxAt={at} linesAt={linesAt} canRewind={canRewind} onRewind={onRewind} />
+      )}
 
       {/* Keyed by step, so each new moment is a fresh card (and animates in, unless motion is reduced). */}
       <div key={passages.length} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
-        <Lines lines={current.lines} ctx={ctx} />
+        <Lines lines={linesAt(passages.length - 1)} ctx={ctx} />
         <OrderNote file={base.file} wrote={passages[passages.length - 2]?.wrote} />
         {ended && (
           <ListNote
@@ -201,11 +211,13 @@ function OrderNote({ file, wrote }: { file: CaseFile; wrote: Passage['wrote'] })
 function Receipt({
   past,
   ctxAt,
+  linesAt,
   canRewind,
   onRewind,
 }: {
   past: Passage[];
   ctxAt: (i: number) => RenderContext;
+  linesAt: (i: number) => Line[];
   canRewind: boolean;
   onRewind: (passage: number) => void;
 }) {
@@ -253,7 +265,7 @@ function Receipt({
               )}
             </div>
             <div id={`step-${i + 1}`} class="receipt__detail" hidden={!open.has(i)}>
-              <Lines lines={p.lines} ctx={ctxAt(i)} />
+              <Lines lines={linesAt(i)} ctx={ctxAt(i)} />
             </div>
           </li>
         ))}

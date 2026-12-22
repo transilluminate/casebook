@@ -4327,8 +4327,3 @@ span.spot__pin {
   outline: 3px solid var(--monitor-text);
   outline-offset: 2px;
 }
-/* While the scene's question is open: where the chips will be, a word on when. */
-.image__layers--held {
-  color: var(--ink-muted);
-  font-size: var(--step--1);
-}
