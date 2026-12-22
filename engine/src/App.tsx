@@ -131,16 +131,17 @@ function About() {
 }
 
 /**
- * Where Casebook's data comes from, and the licence each is used under. Each is also credited where it is used (the
- * dm+d line under a case whose pad searches it, the credit under every ECG and image), as those licences ask. A test
+ * Where Casebook's data comes from, and the licence each is used under, linked from every page's footer: dm+d's
+ * attribution is here (the Open Government Licence allows linking to it); every ECG and image is credited under itself
+ * too, as their licences ask. A test
  * keeps the images section in step with the sources pnpm check allows (scripts/lib/media.ts).
  */
 function Sources() {
   return (
     <Page title="Sources and licences">
       <p>
-        Casebook uses other people's data only where its licence allows, and credits each where it is used. This page gathers them
-        in one place.
+        Casebook uses other people's data only where its licence allows, and credits it here, linked from every page. Every ECG
+        and image is credited under itself too.
       </p>
       <h2>Doses and indications</h2>
       <p>

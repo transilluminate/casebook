@@ -972,9 +972,9 @@ test('searching for the medicine: matches as you type, and no path for one the c
   const box = pad.getByRole('combobox', { name: 'Medicine' });
   await expect(pad.getByRole('radio', { name: 'White vinegar' })).toHaveCount(0); // no list to pick from
   await expect(pad.getByRole('group', { name: 'Dose' })).toHaveAttribute('disabled'); // waits for a medicine the case knows
-  // dm+d is credited in the page footer, out of the pad's way.
+  // dm+d is credited on the Sources and licences page, linked from every page's footer, out of the pad's way.
   await expect(pad).not.toContainText('Dictionary of Medicines');
-  await expect(page.locator('.site-footer')).toContainText('NHS Dictionary of Medicines and Devices (dm+d)');
+  await expect(page.locator('.site-footer').getByRole('link', { name: 'Sources and licences' })).toBeVisible();
 
   await box.fill('white');
   const matches = pad.getByRole('listbox', { name: 'Matching medicines' });
