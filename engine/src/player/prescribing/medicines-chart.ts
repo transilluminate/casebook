@@ -5,7 +5,7 @@
  */
 import type { Difference, MedicineAction, PlanItem, Prescription } from '../../manifest.ts';
 import { medicineKey } from '../../tags.ts';
-import type { Comparison } from './plan-comparison.ts';
+import { baseName, type Comparison } from './plan-comparison.ts';
 import type { MedicineRow } from '../case-notes.ts';
 import { parseOrder, type Verdict } from './dosing.ts';
 import { listedAs } from './equivalent-forms.ts';
@@ -107,11 +107,23 @@ export function chartOutcome(
   const fallback = outcomes[outcomes.length - 2]!;
   const itemOf = new Map<string, PlanItem>();
   for (const item of plan) for (const d of [item.drug, ...(item.or ?? []).map((o) => o.drug)]) itemOf.set(medicineKey(d), item);
+  // On two that do the same job, where an expert picks one: this, started as well as another of its item's.
+  const takes = (r: Comparison) =>
+    endsOn(
+      r.you.map((a) => a.kind),
+      r.onRecord,
+    );
+  const jobOf = (drug: string) => plan.find((i) => [i, ...(i.or ?? [])].some((o) => baseName(o.drug) === baseName(drug)));
+  const doubles = (r: Comparison) => {
+    const job = r.expert.length === 0 && !r.onRecord && takes(r) ? jobOf(r.drug) : undefined;
+    return job && rows.some((x) => x !== r && takes(x) && jobOf(x.drug) === job) ? job : undefined;
+  };
   let worst = outcomes.length - 1;
   for (const r of rows) {
     // Never found on this route: the chart could not have shown it.
     if (r.same || r.unfound) continue;
-    const e = itemOf.get(medicineKey(r.drug))?.else ?? {};
+    const doubled = doubles(r);
+    const e = (doubled ?? itemOf.get(medicineKey(r.drug)))?.else ?? {};
     const how = differenceOf(r, judge);
     const lead = (...to: (string | undefined)[]) => {
       const rx = to.find((x) => x !== undefined && outcomes.includes(x)) ?? fallback;
@@ -121,6 +133,7 @@ export function chartOutcome(
     // worse of that and the else:. Any other difference, by its else:.
     if (r.instead) lead(r.instead);
     if (!r.instead || how === 'over' || how === 'under') lead(e[how], e.other);
+    if (doubled) lead(e.doubled, e.other);
   }
   return outcomes[worst]!;
 }

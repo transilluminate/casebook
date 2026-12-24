@@ -310,7 +310,8 @@ describe('another medicine that does the job: an or: with rx:', () => {
   const record: Medicine[] = [{ drug: 'Bisoprolol 2.5mg tablets', dose: '2.5 mg oral once a day' }];
   // The rules, as an order pad would judge them: 100 mg of warfarin is far too much.
   const judge = (_: string, dose: string) => (dose.startsWith('100') ? 'over' : 'right');
-  const lead = (...started: Charted['started']) => {
+  const lead = (...started: Charted['started']) => leadWith(plan, ...started);
+  const leadWith = (plan: PlanItem[], ...started: Charted['started']) => {
     const c: Charted = { rows: [{ drug: 'Bisoprolol 2.5mg tablets', decision: 'continue' }], started };
     const after = deriveNotes([{ lines: [], choices: [], snapshot: '', charted: { pad: 'chart', ...c } }], record).medicines;
     const rows = compareWithPlan(after, plan);
@@ -347,6 +348,21 @@ describe('another medicine that does the job: an or: with rx:', () => {
     const { rows } = lead(warfarin, apixaban);
     expect(rows.find((r) => r.drug === 'Apixaban 5mg tablets')).toMatchObject({ same: true });
     expect(rows.find((r) => r.drug === 'Warfarin 3mg tablets')).toMatchObject({ same: false, instead: null });
+  });
+
+  it('two that do the same job lead to doubled:, whichever two and at whatever strength', () => {
+    const edoxaban = { drug: 'Edoxaban 60mg tablets', dose: '60 mg oral once a day' };
+    const doubled: PlanItem[] = [{ ...plan[0]!, else: { ...plan[0]!.else, doubled: 'bleed' } }];
+    expect(lead(apixaban, edoxaban).rx).toBe('partial'); // no doubled: given, so other:
+    expect(leadWith(doubled, apixaban, edoxaban).rx).toBe('bleed');
+    expect(leadWith(doubled, warfarin, apixaban).rx).toBe('bleed');
+    expect(leadWith(doubled, apixaban, { ...edoxaban, drug: 'Edoxaban 30mg tablets' }).rx).toBe('bleed');
+    expect(leadWith(doubled, apixaban).rx).toBe('good');
+    expect(leadWith(doubled, warfarin).rx).toBe('partial');
+    // Something else besides, which does another job, is not doubling up.
+    expect(leadWith(doubled, apixaban, { drug: 'Paracetamol 500mg tablets', dose: '1 g oral four times a day' }).rx).toBe(
+      'partial',
+    );
   });
 });
 

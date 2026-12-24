@@ -197,7 +197,7 @@ export const quizSchema = z
   }));
 
 const PLAN_ACTIONS = ['keep', 'start', 'restart', 'stop', 'hold', 'change', 'avoid'] as const;
-const DIFFERENCES = ['missing', 'over', 'under', 'other'] as const;
+const DIFFERENCES = ['missing', 'over', 'under', 'doubled', 'other'] as const;
 
 /**
  * What an expert does, in order, e.g. "hold, restart". "keep" leaves it as it is. "avoid" is keep for a medicine the
@@ -258,7 +258,8 @@ export const planItemSchema = z
      * On a medicines chart: the outcome (its `# rx:`) when the learner's row for this differs from the expert's, e.g.
      * else: harm for an anti-inflammatory left on. Or by how it differs: { missing: stroke, over: bleed, other: partial }.
      * missing: not on it at the end where an expert would have it on (never started, or stopped or held); over and
-     * under: on it at a dose the chart's rules judge too much or too little; other: any other difference. A way left
+     * under: on it at a dose the chart's rules judge too much or too little; doubled: started two of the item's own
+     * medicines (two DOACs); other: any other difference. A way left
      * out leads to other:, then to the chart's second-worst outcome.
      */
     else: z

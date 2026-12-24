@@ -147,6 +147,29 @@ describe('the debrief comparison', () => {
     });
   });
 
+  it('goes by the dose, not the strength of the tablets, when the dose is written in mg', () => {
+    const planned = (drug: string, dose: string) => [{ drug, do: ['start'] as MedicineAction[], dose, why: null }];
+    const row = (started: string, plan: ReturnType<typeof planned>) =>
+      compareWithPlan(deriveNotes(passages([`start: ${started}`]), []).medicines, plan).find((r) => r.yourDrug);
+    const apixaban = planned('Apixaban 2.5mg tablets', '2.5 mg oral twice a day');
+    expect(row('Apixaban 5mg tablets, 2.5 mg oral twice a day', apixaban)).toMatchObject({
+      same: true,
+      otherStrength: false,
+      otherForm: false,
+    });
+    expect(row('Apixaban 5mg tablets, 5 mg oral twice a day', apixaban)).toMatchObject({
+      same: false,
+      otherStrength: false,
+      otherDose: true,
+    });
+    const steroid = planned('Prednisolone 5mg tablets', '40 mg oral once a day');
+    expect(row('Prednisolone 20mg soluble tablets sugar free, 40 mg oral once a day', steroid)?.same).toBe(true);
+    // A form that is taken differently is still a difference, at any strength.
+    const morphine = planned('Morphine 10mg modified-release tablets', '10 mg oral twice a day');
+    expect(row('Morphine 5mg tablets, 10 mg oral twice a day', morphine)?.same).toBe(false);
+    expect(row('Morphine 5mg modified-release tablets, 10 mg oral twice a day', morphine)?.same).toBe(true);
+  });
+
   it('needs the dose too when the plan gives one, whatever its spacing or capitals', () => {
     const dosed = [{ drug: 'Apixaban', do: ['change'] as MedicineAction[], dose: '2.5 mg twice a day', why: null }];
     const row = (arg: string) =>
