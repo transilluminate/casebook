@@ -3,7 +3,7 @@
  * calculator its working). Without this, the browser's scroll anchoring holds some option further down still, and the
  * insert jumps up by whatever grew above it. Call before the change; call what it returns once the change is laid out.
  */
-export function holdPlace(el: HTMLElement | null): () => void {
+export function holdScrollPosition(el: HTMLElement | null): () => void {
   const top = el?.getBoundingClientRect().top;
   return () => {
     if (!el || top === undefined) return;

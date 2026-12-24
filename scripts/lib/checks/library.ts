@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { Visual } from '../../../engine/src/manifest.ts';
 import { loadFormulary } from '../formulary.ts';
-import type { LoadedAside } from '../loaded.ts';
+import type { LoadedAside } from '../loaded-content.ts';
 import { loadEcgs, loadMedia } from '../media.ts';
 import { loadMedicines } from '../medicines.ts';
 import { EXAMPLES, type Problems } from '../problems.ts';

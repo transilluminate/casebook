@@ -2,7 +2,7 @@
  * The little markup authored text allows: **bold** and *italic* (or _italic_), also inside a word for * and **, e.g.
  * api**Xa**ban to pick out a stem. Nothing else is markup: HTML and a stray * show as typed. In Ink, a line that
  * starts with * is a choice, so start a line in italics with _ instead. Pure, so it is tested
- * directly (tests/engine/markup.test.ts); Inline.tsx draws it.
+ * directly (tests/engine/markup.test.ts); Markup.tsx draws it.
  */
 // Each pair wraps something that neither starts nor ends with a space. _ only pairs at word edges, so snake_case and
 // a_b stay as typed.

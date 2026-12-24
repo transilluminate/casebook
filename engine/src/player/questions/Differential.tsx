@@ -36,9 +36,9 @@ import {
   type Stood,
   type Worth,
 } from './differential.ts';
-import { Inline } from '../Inline.tsx';
+import { Inline } from '../Markup.tsx';
 import { Select } from '../Select.tsx';
-import { holdPlace } from '../hold-place.ts';
+import { holdScrollPosition } from '../hold-scroll-position.ts';
 
 /** A case that draws its patient at random. */
 export interface Draw {
@@ -91,7 +91,7 @@ function useSettled(done: unknown) {
     }
     restore.current = null;
   }, [done]);
-  return { slip, summary, hold: () => (restore.current = holdPlace(slip.current)) };
+  return { slip, summary, hold: () => (restore.current = holdScrollPosition(slip.current)) };
 }
 
 /** A tab and the sheet joined to it, like every insert. */

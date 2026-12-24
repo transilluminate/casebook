@@ -6,7 +6,7 @@ import { Copy, FolderOpen } from 'lucide-preact';
 import { useRef, useState } from 'preact/hooks';
 import type { CaseFile } from '../manifest.ts';
 
-export function MakeOne({ make }: { make: NonNullable<CaseFile['make']> }) {
+export function ShowcaseRecipe({ make }: { make: NonNullable<CaseFile['make']> }) {
   const [copied, setCopied] = useState('');
   const ask = useRef<HTMLParagraphElement>(null);
   const copy = async () => {

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import type { LoadedCase, LoadedPathway } from '../loaded.ts';
+import type { LoadedCase, LoadedPathway } from '../loaded-content.ts';
 import { EXAMPLES } from '../problems.ts';
 import { pathwaySchema } from '../schemas.ts';
 import { parseYaml } from '../yaml.ts';

@@ -9,7 +9,7 @@ import { Calculator as CalcIcon, Check, ChevronDown } from 'lucide-preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Calculator } from '../../manifest.ts';
 import { FACTOR, caseValues, judge, readNumber, verdicts, working } from './calculator.ts';
-import { holdPlace } from '../hold-place.ts';
+import { holdScrollPosition } from '../hold-scroll-position.ts';
 
 interface Props {
   calc: Calculator;
@@ -43,7 +43,7 @@ export function CalculatorCard({ calc, done, onWork }: Props) {
       setProblem('Enter your answer as a number.');
       return;
     }
-    restore.current = holdPlace(slip.current);
+    restore.current = holdScrollPosition(slip.current);
     onWork?.(answer);
   };
   const verdict = done === null ? null : judge(calc, done);

@@ -1,4 +1,4 @@
-import type { LoadedCase, LoadedPathway } from '../loaded.ts';
+import type { LoadedCase, LoadedPathway } from '../loaded-content.ts';
 import { EXAMPLES } from '../problems.ts';
 import { idsSchema } from '../schemas.ts';
 import type { Library } from './context.ts';

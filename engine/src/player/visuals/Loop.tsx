@@ -2,7 +2,7 @@
 import { useId, useState } from 'preact/hooks';
 import type { LoopStep, Visual } from '../../manifest.ts';
 import { inSentence, travel, verdict, verdicts } from './loop.ts';
-import { Rich } from '../Inline.tsx';
+import { Rich } from '../Markup.tsx';
 import { wrap } from './wrap-label.ts';
 
 type Loop = Extract<Visual, { kind: 'loop' }>;

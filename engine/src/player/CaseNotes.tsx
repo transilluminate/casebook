@@ -11,7 +11,7 @@ import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './tag-handlers.tsx';
 import { Allergies, ReportView, reportIcon } from './Report.tsx';
-import { Inline, Rich } from './Inline.tsx';
+import { Inline, Rich } from './Markup.tsx';
 
 interface Props {
   notes: Notes;

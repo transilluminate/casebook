@@ -23,7 +23,7 @@ import { checkTags, checkTagPlacement } from './checks/tags.ts';
 import { checkUnused } from './checks/unused.ts';
 import { todayIso } from './dates.ts';
 import { compileInk } from './ink.ts';
-import type { LoadedCase, Content } from './loaded.ts';
+import type { LoadedCase, Content } from './loaded-content.ts';
 import { EXAMPLES, Problems } from './problems.ts';
 import { caseSchema, idsSchema } from './schemas.ts';
 import { parseYaml } from './yaml.ts';

@@ -2,7 +2,7 @@
 import { RotateCcw } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import type { TankStep, Visual } from '../../manifest.ts';
-import { Rich } from '../Inline.tsx';
+import { Rich } from '../Markup.tsx';
 import { filled } from './slider-fill.ts';
 import { LOW, HIGH, tankLevel, tankBand } from './tank.ts';
 

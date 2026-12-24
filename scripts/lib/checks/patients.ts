@@ -1,4 +1,4 @@
-import type { LoadedCase } from '../loaded.ts';
+import type { LoadedCase } from '../loaded-content.ts';
 import { type Library, NON_CLINICAL } from './context.ts';
 
 /**

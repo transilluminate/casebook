@@ -45,7 +45,7 @@ import { chartRows, type Charted } from './prescribing/medicines-chart.ts';
 import type { Written } from './prescribing/prescription-pad.ts';
 import { ReportSlip, medicinesReport } from './Report.tsx';
 import { VisualFigure } from './visuals/Visual.tsx';
-import { Inline, Rich } from './Inline.tsx';
+import { Inline, Rich } from './Markup.tsx';
 
 export interface RenderContext {
   file: CaseFile;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { markOf, summary } from '../../engine/src/player/questions/pick-list.ts';
 import { staleLines } from '../../engine/src/player/PatientList.tsx';
-import { resolveList } from '../../scripts/lib/lists.ts';
+import { resolvePatientList } from '../../scripts/lib/patient-lists.ts';
 import type { PatientListYaml } from '../../scripts/lib/schemas.ts';
 
 // Made-up patients: the shapes are what is tested.
@@ -25,7 +25,7 @@ const raw: PatientListYaml = {
 };
 
 describe('a patient list', () => {
-  const { list, pick, problems } = resolveList(raw, { name: 'Dot Hale', age: 81 });
+  const { list, pick, problems } = resolvePatientList(raw, { name: 'Dot Hale', age: 81 });
   it('takes the case patient’s name from case.yaml, and shows only the columns some row has', () => {
     expect(problems).toEqual([]);
     expect(list.rows[0]!.cells.patient).toBe('Dot Hale, 81');
