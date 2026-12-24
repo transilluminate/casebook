@@ -1,6 +1,6 @@
-/** A patient monitor (engine/src/player/monitor.ts): a seamless loop, and the rate as a monitor counts it. */
+/** A patient monitor (engine/src/player/ecg/monitor.ts): a seamless loop, and the rate as a monitor counts it. */
 import { describe, expect, it } from 'vitest';
-import { beatsBetween, loopOf, monitorRate } from '../../engine/src/player/monitor.ts';
+import { beatsBetween, loopOf, monitorRate } from '../../engine/src/player/ecg/monitor.ts';
 
 describe('the monitor', () => {
   it('loops whole beats, from just before the first to just before the last, so the join is a real gap', () => {

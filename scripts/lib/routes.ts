@@ -7,13 +7,14 @@
  * doesn't find may still exist through an answer it doesn't try; pnpm play can follow it by hand.
  */
 import type { CaseFile, MedicineAction, PlanItem, Prescription } from '../../engine/src/manifest.ts';
-import { PICKS, askable } from '../../engine/src/player/differential.ts';
-import { tries } from '../../engine/src/player/calc.ts';
-import { changeDoses, decisionsFor, type Decision } from '../../engine/src/player/chart.ts';
-import { Game, type MedicineRow } from '../../engine/src/player/game.ts';
+import { PICKS, askable } from '../../engine/src/player/questions/differential.ts';
+import { tries } from '../../engine/src/player/questions/calculator.ts';
+import { changeDoses, decisionsFor, type Decision } from '../../engine/src/player/prescribing/medicines-chart.ts';
+import { Game } from '../../engine/src/player/game.ts';
+import type { MedicineRow } from '../../engine/src/player/case-notes.ts';
 import { applyMove, newSession, reportsIn, tagArg, type Session } from '../../engine/src/player/moves.ts';
-import { optionsFor } from '../../engine/src/player/prescription.ts';
-import { middleOf } from '../../engine/src/player/spot.ts';
+import { optionsFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
+import { middleOf } from '../../engine/src/player/images/spot.ts';
 import { medicineKey, type Outcome, type Tier } from '../../engine/src/tags.ts';
 
 export interface Route {

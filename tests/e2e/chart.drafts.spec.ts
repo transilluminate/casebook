@@ -76,6 +76,20 @@ test('Change unrolls the form at its current dose; one form is open at a time', 
   await expect(chart(page).getByLabel('Ready-made')).toBeFocused();
 });
 
+test('focus follows two quick presses, however busy the browser: into the second form, not the first', async ({ page }) => {
+  await open(page);
+  // Add medication pressed once the first form is drawn, before the browser has a moment to spare after drawing it.
+  await page.evaluate(async () => {
+    const decision = document.querySelector<HTMLSelectElement>('[aria-label="Decision for Bisoprolol 2.5mg tablets"]')!;
+    decision.value = 'change';
+    decision.dispatchEvent(new Event('change', { bubbles: true }));
+    decision.dispatchEvent(new Event('input', { bubbles: true }));
+    while (!document.querySelector('.chart__form-row')) await Promise.resolve();
+    document.querySelector<HTMLButtonElement>('.chart__add')!.click();
+  });
+  await expect(chart(page).getByRole('combobox', { name: 'Medicine', exact: true })).toBeFocused();
+});
+
 test('an added medicine changed for one with no path, and back, keeps the dose it shows', async ({ page }) => {
   await open(page);
   await add(page, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');

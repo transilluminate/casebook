@@ -4,7 +4,7 @@
  */
 import { Check, ChevronDown, FileText, FlaskConical, Microscope, Pill } from 'lucide-preact';
 import { Fragment } from 'preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Ref } from 'preact';
 import { SITES, type CaseFile, type Flag, type Patient, type Prediction, type Report } from '../manifest.ts';
 
@@ -44,7 +44,7 @@ export function ReportSlip({ report, patient, guess, onGuess, onOpen }: SlipProp
   const outcome = useRef<HTMLDivElement>(null);
   const justGuessed = useRef(false);
   // The options stop being buttons, so keep the keyboard's place: on what the guess turned out to be.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (justGuessed.current) outcome.current?.focus({ preventScroll: true });
     justGuessed.current = false;
   }, [guess]);

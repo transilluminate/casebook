@@ -32,6 +32,29 @@ describe.each(docs)('%s', (file) => {
   });
 });
 
+describe('comments and docs', () => {
+  it('name only files that exist, so a file renamed is renamed everywhere', () => {
+    const listed = (...patterns: string[]) =>
+      execFileSync('git', ['ls-files', '-co', '--exclude-standard', ...patterns], { cwd: repo, encoding: 'utf8' })
+        .split('\n')
+        .filter((f) => f && existsSync(join(repo, f)));
+    const names = new Set(listed().map((f) => f.split('/').at(-1)!));
+    const readable = [...listed('engine', 'scripts', 'design', 'tests/**/*.ts', '*.config.ts'), ...docs];
+    const gone = readable
+      .filter((f) => /\.(tsx?|css|md)$/.test(f))
+      .flatMap((f) =>
+        // In words, not in code: an import that is wrong fails the typecheck.
+        [...read(f).matchAll(/^.*(?:\/\/|\/?\*|`).*$/gm)]
+          .flatMap(([line]) => [...line.matchAll(/(?<![\w<*.-])((?:[\w-]+\/)*)([\w-]+(?:\.[\w-]+)*\.(?:tsx?|css))\b/g)])
+          .filter(([path, folder, name]) =>
+            /^(engine|scripts|design|tests)\//.test(folder!) ? !existsSync(join(repo, path)) : !names.has(name!),
+          )
+          .map(([path]) => `${f}: ${path}`),
+      );
+    expect(gone).toEqual([]);
+  });
+});
+
 describe('package.json', () => {
   it('runs only scripts that exist', () => {
     const files = Object.values(scripts).flatMap((s) => [...s.matchAll(/\bscripts\/[\w/-]+\.ts/g)].map((m) => m[0]));

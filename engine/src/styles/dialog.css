@@ -57,6 +57,6 @@
 .dialog--centre .dialog__body {
   padding: var(--space-4);
 }
-.dialog--drawer .rail__inner {
+.dialog--drawer .notes__inner {
   padding-top: var(--space-4);
 }

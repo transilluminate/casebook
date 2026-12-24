@@ -10,7 +10,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { Blocked, politeFetch } from './polite.ts';
+import { Blocked, politeFetch } from './polite-fetch.ts';
 
 export const EMA_JSON = {
   medicines: 'https://www.ema.europa.eu/en/documents/report/medicines-output-medicines_json-report_en.json',

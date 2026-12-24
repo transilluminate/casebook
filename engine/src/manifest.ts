@@ -1,6 +1,6 @@
 /** The JSON contract between the build (scripts/lib/build-content.ts) and the player. */
 import type { CaseKind, Outcome, Tier } from './tags.ts';
-import type { PatientFactors, Regimen, Verdict } from './player/dosing.ts';
+import type { PatientFactors, Regimen, Verdict } from './player/prescribing/dosing.ts';
 
 export type CaseStatus = 'draft' | 'review' | 'published';
 

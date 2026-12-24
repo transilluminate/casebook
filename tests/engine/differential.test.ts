@@ -1,4 +1,4 @@
-/** The differential (engine/src/player/differential.ts): where they stand, what is asked and weighed, and how the story uses it. */
+/** The differential (engine/src/player/questions/differential.ts): where they stand, what is asked and weighed, and how the story uses it. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Differential, FindingShift } from '../../engine/src/manifest.ts';
 import {
@@ -26,8 +26,9 @@ import {
   trail,
   toWeigh,
   type Stood,
-} from '../../engine/src/player/differential.ts';
-import { Game, deriveRail, heldAt, revealedAt } from '../../engine/src/player/game.ts';
+} from '../../engine/src/player/questions/differential.ts';
+import { Game, heldAt, revealedAt } from '../../engine/src/player/game.ts';
+import { deriveNotes } from '../../engine/src/player/case-notes.ts';
 import { applyMove, newSession } from '../../engine/src/player/moves.ts';
 import { embedCode } from '../../engine/src/player/SettingsPanel.tsx';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
@@ -313,9 +314,9 @@ How it went. # trail: first
   it('tells the story what was asked, what they think and whether they’re certain; a change of mind on the way counts', () => {
     const g = new Game(file, { tier: 'core', rewind: 'anytime' });
     run(g, 'stand:2', '1', 'gather:2,1,~3', '1');
-    const rail = deriveRail(g.passages);
-    expect(rail.history.map((h) => h.text)).toEqual(['No light']);
-    expect(rail.obs.map((o) => `${o.name} ${o.value}`)).toEqual(['Noise 70 dB']);
+    const notes = deriveNotes(g.passages);
+    expect(notes.history.map((h) => h.text)).toEqual(['No light']);
+    expect(notes.obs.map((o) => `${o.name} ${o.value}`)).toEqual(['Noise 70 dB']);
     // The next sheet opens on what they last thought, and certain stays ticked.
     expect(g.passages[2]!.stood).toEqual(at('pump-gone'));
     run(g, 'stand:3c', '2');

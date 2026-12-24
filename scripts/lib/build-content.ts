@@ -13,13 +13,13 @@ import {
   type PathwayManifest,
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
-import { idealWeight } from '../../engine/src/player/calc.ts';
+import { idealWeight } from '../../engine/src/player/questions/calculator.ts';
 import { medicineKey, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './loaded.ts';
 import { catalogue } from './catalogue.ts';
 import { authoredHtml } from './markdown.ts';
 import { learnerSearch } from './medicines.ts';
-import { optionsFor } from '../../engine/src/player/prescription.ts';
+import { optionsFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
 import { ecgPath, mediaPath } from './media.ts';
 import { DIFFERENTIAL_TAGS, resolveDifferential } from './differentials.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';

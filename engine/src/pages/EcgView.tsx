@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { CaseEcg } from '../manifest.ts';
-import { EcgSlip } from '../player/EcgSlip.tsx';
+import { EcgSlip } from '../player/ecg/EcgSlip.tsx';
 import { getJson } from '../route.ts';
 import type { Tier } from '../tags.ts';
 

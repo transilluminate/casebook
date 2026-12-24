@@ -1,6 +1,6 @@
 /**
  * The player. Loads a pathway's manifest, picks a case from the URL, and plays it:
- * the story in the middle, the case notes (side rail) beside it or in a drawer, and the map and settings in dialogs.
+ * the story in the middle, the case notes beside it or in a drawer, and the map and settings in dialogs.
  */
 import { ArrowRight, Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookText, SlidersHorizontal, X } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
@@ -21,16 +21,16 @@ import {
   MEDICINE_MODES,
   REWIND_MODES,
   defaultMedicines,
-  deriveRail,
   type GameOptions,
   type MedicineMode,
   type RewindMode,
 } from './game.ts';
-import { draw } from './differential.ts';
+import { deriveNotes } from './case-notes.ts';
+import { draw } from './questions/differential.ts';
 import { applyMove, newSession, reportsIn } from './moves.ts';
-import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
-import { Rail } from './Rail.tsx';
-import { practiceStart, stretchStart } from './stretch.ts';
+import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './tag-handlers.tsx';
+import { CaseNotes } from './CaseNotes.tsx';
+import { practiceStart, stretchStart } from './pathway-parts.ts';
 import { SettingsPanel, type ReviewDate } from './SettingsPanel.tsx';
 import { revisitTarget, type RevisitTarget } from './Revisit.tsx';
 import { Transcript } from './Transcript.tsx';
@@ -382,7 +382,7 @@ function CasePlayer({
   const primer = file.kind === 'primer';
   /** A primer or exam practice: a page to read through, not a decision to play out, so no map and no endings. */
   const page = file.kind !== 'case';
-  const rail = deriveRail(g.passages, file.medicines, {
+  const notes = deriveNotes(g.passages, file.medicines, {
     record: seen.has(MEDICINES_SEEN),
     reports: seen,
     results: (id) => {
@@ -442,9 +442,9 @@ function CasePlayer({
   // Remember collected pearls on this device, for the pearl deck.
   useEffect(() => {
     const deck = loadList('pearls');
-    const fresh = rail.pearls.filter((id) => !deck.includes(id));
+    const fresh = notes.pearls.filter((id) => !deck.includes(id));
     if (fresh.length) save('pearls', [...deck, ...fresh]);
-  }, [rail.pearls.join()]);
+  }, [notes.pearls.join()]);
 
   // Remember the endings reached, for the list of the pathway's cases.
   useEffect(() => {
@@ -475,8 +475,8 @@ function CasePlayer({
   // While the notes are visible, the learner has seen every reading in them. One a rewind takes away is forgotten, so
   // it is news again if it comes back.
   const readings = [
-    ...[...rail.obs, ...rail.labs].map((r) => ({ key: `${r.name}: ${r.value}`, changedIn: r.changedIn })),
-    ...rail.medicines.map((m) => ({ key: JSON.stringify({ ...m, changedIn: undefined }), changedIn: m.changedIn })),
+    ...[...notes.obs, ...notes.labs].map((r) => ({ key: `${r.name}: ${r.value}`, changedIn: r.changedIn })),
+    ...notes.medicines.map((m) => ({ key: JSON.stringify({ ...m, changedIn: undefined }), changedIn: m.changedIn })),
   ];
   useEffect(() => {
     const now = readings.map((r) => r.key);
@@ -543,11 +543,11 @@ function CasePlayer({
       : undefined,
   };
   const notesUpdated = !docked && readings.some((r) => r.changedIn > 0 && !notesSeen.includes(r.key));
-  const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
+  const stageIndex = notes.stage ? file.stages.indexOf(notes.stage) : -1;
 
   const railView = (
-    <Rail
-      rail={rail}
+    <CaseNotes
+      notes={notes}
       latest={latest}
       file={file}
       settings={settings}
@@ -572,7 +572,7 @@ function CasePlayer({
             <span class="visually-hidden">
               Stage {stageIndex + 1} of {file.stages.length}:{' '}
             </span>
-            <span class="stages__name">{rail.stage}</span>
+            <span class="stages__name">{notes.stage}</span>
           </p>
         )}
         <div class="tools">
@@ -767,8 +767,8 @@ function CasePlayer({
           <MoreBelow />
         </div>
         {docked && (
-          <aside class="rail" id="case-notes" aria-label="Case notes">
-            <div class="rail__head">
+          <aside class="notes" id="case-notes" aria-label="Case notes">
+            <div class="notes__head">
               <button
                 type="button"
                 class="icon-button"

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { formularyScopeSchema } from './schemas.ts';
 import type { Problems } from './problems.ts';
 import { parseYaml } from './yaml.ts';
-import { words } from '../../engine/src/player/formulary.ts';
+import { words } from '../../engine/src/player/prescribing/medicine-search.ts';
 
 export const FORMULARY = {
   products: 'content/formulary/dmd.tsv',

@@ -6,12 +6,13 @@
 import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { deriveRail, revealedAt, type Game, type Line, type Passage } from './game.ts';
-import { findingsWritten, type Written } from './prescription.ts';
-import type { Charted } from './chart.ts';
-import { trail, type Gathered, type Stood } from './differential.ts';
+import { deriveNotes } from './case-notes.ts';
+import { revealedAt, type Game, type Line, type Passage } from './game.ts';
+import { findingsWritten, type Written } from './prescribing/prescription-pad.ts';
+import type { Charted } from './prescribing/medicines-chart.ts';
+import { trail, type Gathered, type Stood } from './questions/differential.ts';
 import type { At, CaseFile } from '../manifest.ts';
-import { HANDLERS, type RenderContext } from './handlers.tsx';
+import { HANDLERS, type RenderContext } from './tag-handlers.tsx';
 import { Inline } from './Inline.tsx';
 import { MakeOne } from './MakeOne.tsx';
 import { ListNote, listsShown } from './PatientList.tsx';
@@ -69,7 +70,7 @@ export function Transcript({
   /** Each passage is drawn with the drug chart as it stood then, worked out only if a line asks for it. */
   const at = (i: number): RenderContext => ({
     ...base,
-    chart: () => deriveRail(passages.slice(0, i + 1), base.file.medicines).medicines,
+    chart: () => deriveNotes(passages.slice(0, i + 1), base.file.medicines).medicines,
     wrote: passages[i]?.wrote,
     charted: passages[i]?.charted,
     picked: passages[i]?.picked,

@@ -1,7 +1,7 @@
 /**
  * The learner formulary: content/formulary/medicines/*.yaml, a few medicines with selected indications, their dose
  * rules and their ready-made prescriptions. Order pads (prescriptions/*.yaml with `order:`) draw on it, and each order is judged
- * against the case's patient (engine/src/player/dosing.ts). Pure apart from reading files.
+ * against the case's patient (engine/src/player/prescribing/dosing.ts). Pure apart from reading files.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ import {
   type Order,
   type PatientFactors,
   type Regimen,
-} from '../../engine/src/player/dosing.ts';
+} from '../../engine/src/player/prescribing/dosing.ts';
 import type { Prescription } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
 import { learnerMedicineSchema, type ChartPadYaml, type LearnerMedicineYaml, type OrderPadYaml } from './schemas.ts';

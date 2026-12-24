@@ -1,6 +1,14 @@
-/** The maths behind curve visuals (engine/src/player/curve.ts). */
+/** The maths behind curve visuals (engine/src/player/visuals/curve.ts). */
 import { describe, expect, it } from 'vitest';
-import { CURVE_PARAMS, bandOf, curveAt, curvePoints, doseTimes, niceTicks, shifted } from '../../engine/src/player/curve.ts';
+import {
+  CURVE_PARAMS,
+  bandOf,
+  curveAt,
+  curvePoints,
+  doseTimes,
+  niceTicks,
+  shifted,
+} from '../../engine/src/player/visuals/curve.ts';
 
 describe('curveAt', () => {
   it('starts an exponential at `from` and heads for `to`', () => {

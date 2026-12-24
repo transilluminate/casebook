@@ -6,7 +6,7 @@
 import { ArrowLeft, ArrowRight, BookmarkCheck, Check, Copy, X } from 'lucide-preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { EcgSignal, PickerRecord, PickerSearch, PickerStatement } from '../manifest.ts';
-import { Ecg } from '../player/Ecg.tsx';
+import { Ecg } from '../player/ecg/Ecg.tsx';
 import { BASE, getJson } from '../route.ts';
 
 /** The quality notes that make a trace hard to read. Extra beats and pacemakers are findings, so they aren't here. */

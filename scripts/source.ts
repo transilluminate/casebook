@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { politeFetch } from './lib/polite.ts';
+import { politeFetch } from './lib/polite-fetch.ts';
 import { blockedReason, htmlToText, savePath, titleOf } from './lib/source.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

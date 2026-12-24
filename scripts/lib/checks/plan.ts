@@ -1,5 +1,5 @@
-import { parseOrder } from '../../../engine/src/player/dosing.ts';
-import { optionsFor, sameDose, writableDoses } from '../../../engine/src/player/prescription.ts';
+import { parseOrder } from '../../../engine/src/player/prescribing/dosing.ts';
+import { optionsFor, sameDose, writableDoses } from '../../../engine/src/player/prescribing/prescription-pad.ts';
 import { medicineKey, parseMedicineArg, parseTag } from '../../../engine/src/tags.ts';
 import { collectTags } from '../ink.ts';
 import { EXAMPLES } from '../problems.ts';

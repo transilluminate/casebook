@@ -4,7 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { search } from '../../engine/src/player/formulary.ts';
+import { search } from '../../engine/src/player/prescribing/medicine-search.ts';
 import { FORMULARY, loadFormulary, loadVtms } from './formulary.ts';
 import { MEDICINES } from './medicines.ts';
 import { EXAMPLES, Problems } from './problems.ts';
