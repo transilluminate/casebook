@@ -232,7 +232,7 @@ NICE: a DOAC for a CHA₂DS₂-VASc of 2 or more; warfarin if a DOAC isn't suita
     The doses: any DOAC at his dose was right. Each has its own reductions, and he meets them: # ref: bnf-apixaban # ref: smpc-rivaroxaban # ref: smpc-edoxaban # ref: bnf-dabigatran
     • Apixaban 2.5 mg twice a day: with two of age 80 or over, weight 60 kg or less, creatinine 133 or over. He has the first two.
     • Rivaroxaban 15 mg once a day: with a creatinine clearance under 50.
-    • Edoxaban 30 mg once a day: with a creatinine clearance of 50 or less, or a weight under 61 kg. He has both.
+    • Edoxaban 30 mg once a day: with a creatinine clearance of 50 or less, or a weight of 60 kg or less. He has both.
     • Dabigatran 110 mg twice a day: from age 80.
     Warfarin works too, but it isn't the best choice: NICE offers it only if a DOAC isn't suitable. # ref: nice-ng196
     His eGFR is 64, but his creatinine clearance is about 36: DOACs are dosed on creatinine clearance, not eGFR. # ref: mhra-dsu-2019-renal

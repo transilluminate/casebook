@@ -152,7 +152,7 @@ You ask the duty GP to see her this afternoon, and explain why: she's on apixaba
 === outcome_bleed ===
 Mrs Fenwick was admitted on Saturday with black, tarry stools. # report: bloods-later
 A camera test found a bleeding stomach ulcer: the blood she digested is why her urea climbed. She was short of breath and dizzy when she stood, and needed a blood transfusion.
-Her apixaban is paused while the ulcer heals, and her stroke protection with it. # outcome: harm
+Her apixaban was paused for a week or so, and her stroke protection with it. # ref: bsg-esge-antithrombotics-2021 # outcome: harm
 -> debrief
 
 === outcome_shop ===
