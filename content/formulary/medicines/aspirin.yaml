@@ -25,6 +25,7 @@ regimens:
     rules:
       - dose: { min: 75, max: 75, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         routes: [oral]
   - id: pain
     indication: Mild to moderate pain, or fever, in an adult
@@ -62,6 +63,7 @@ regimens:
     rules:
       - dose: { min: 300, max: 300, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         routes: [oral]
   - id: stroke-in-af
     indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
@@ -81,6 +83,7 @@ regimens:
     rules:
       - dose: { min: 300, max: 300, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         routes: [oral]
   - id: acs
     indication: Unstable angina, NSTEMI or STEMI in an adult, the first dose

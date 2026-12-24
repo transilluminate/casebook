@@ -10,6 +10,6 @@ chart:
   # already a row, to stop.
   medicines: [bisoprolol, apixaban, rivaroxaban, edoxaban, dabigatran-etexilate, warfarin]
   indication: [af, af-rate]
-  # Worst first. stroke: no anticoagulant. bleed: a DOAC at a full dose, or the aspirin left on. slow: too much
+  # Worst first. stroke: no anticoagulant. double: two anticoagulants at once. bleed: a DOAC at a full dose, or the aspirin left on. slow: too much
   # bisoprolol. partial: anything else an expert wouldn't sign (warfarin, no bisoprolol). good: an expert's chart.
-  outcomes: [stroke, bleed, slow, partial, good]
+  outcomes: [stroke, double, bleed, slow, partial, good]

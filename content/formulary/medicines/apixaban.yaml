@@ -31,21 +31,26 @@ regimens:
       - when: { crcl: { at_least: 15, under: 30 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - when: { age: { at_least: 80 }, weight_kg: { at_most: 60 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - when: { age: { at_least: 80 }, creatinine: { at_least: 133 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - when: { weight_kg: { at_most: 60 }, creatinine: { at_least: 133 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - dose: { min: 5, max: 5, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
 ready_made:
   - { for: af, order: 5 mg oral twice a day }

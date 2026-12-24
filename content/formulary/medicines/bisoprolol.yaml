@@ -36,9 +36,11 @@ regimens:
       - when: { age: { at_least: 80 } }
         dose: { min: 1.25, max: 2.5, unit: mg }
         times_a_day: { min: 1, max: 1 }
+        regular: true
         routes: [oral]
       - dose: { min: 1.25, max: 5, unit: mg }
         times_a_day: { min: 1, max: 1 }
+        regular: true
         routes: [oral]
 ready_made:
   - { for: af-rate, order: 1.25 mg oral once a day }

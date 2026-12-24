@@ -42,7 +42,8 @@ regimens:
       - products: [Morphine 10mg modified-release tablets]
         dose: { min: 10, max: 15, unit: mg }
         daily_max: { amount: 30, unit: mg }
-        times_a_day: { max: 2 }
+        times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
 ready_made:
   - { for: palliative-pain, product: Morphine sulfate 10mg/5ml oral solution, order: 5 mg oral every 4 hours when required }

@@ -27,6 +27,7 @@ regimens:
       # INR, usually 3 to 9 mg a day, once a day at the same time. Held to 10 mg a dose, once a day.
       - dose: { max: 10, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         routes: [oral]
   - id: vte
     indication: Preventing or treating deep-vein thrombosis or pulmonary embolism in an adult
@@ -34,6 +35,7 @@ regimens:
     rules:
       - dose: { max: 10, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         routes: [oral]
 ready_made:
   - { for: af, order: 5 mg oral once a day for 1 day }
