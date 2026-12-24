@@ -7,7 +7,7 @@
 # from content/findings.yaml). The patients are invented; what is true of each never depends on what is asked.
 title: Chest pain since this morning
 tier: core
-status: draft
+status: review
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
