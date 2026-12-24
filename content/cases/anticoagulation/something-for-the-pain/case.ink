@@ -17,7 +17,7 @@ VAR safety_net_harmful = 0 // set by the player after the safety-net pick
 A ten-minute slot at Elm Road surgery. Your next patient, 78, lowers herself into the chair, very carefully.
 Kemi on the advice line would know her: Mrs Fenwick, she of the new pill organiser. # quip
 # speaker: patient
-“It's my back. I turned the mattress on Sunday, and it's been murder ever since.”
+“It's my back. I was lifting a bag of compost out of the car on Sunday, and I twisted. It's been murder ever since.”
 Her GP record lists her medicines. # medicines
 # speaker: patient
 “Could I have the ibuprofen I had last time? It worked a treat.”
@@ -41,7 +41,7 @@ Her GP record lists her medicines. # medicines
 -> ask
 
 === ask_flags ===
-No numbness between her legs, no trouble with her bladder or bowels, no fever, no weight loss, no history of cancer, no fall. It started the moment she lifted the mattress.
+No numbness between her legs, no trouble with her bladder or bowels, no fever, no weight loss, no history of cancer, no fall. It started the moment she twisted with the compost.
 You press along her spine: sore muscles either side, but no tenderness over the bones themselves.
 At 78, and on apixaban, your threshold for worrying is lower: a heavy lift can crack a thinning spine, and rarely there's a bleed. With no bony tenderness, normal legs and no fall, a strain is most likely. If it doesn't settle, think again.
 -> ask
@@ -169,7 +169,7 @@ Her daughter spotted the box and rang the surgery before any harm was done. # ou
 - cc == "not-quite":
     Her back settled within a fortnight, though the first few days were harder than they needed to be.
 - else:
-    Her back settled within a fortnight. The lowest strength was enough, and she was a bit sheepish about the mattress. # quip
+    Her back settled within a fortnight. The lowest strength was enough, and she was a bit sheepish about the compost. # quip
 }
 {
 - lax == "if-needed":
