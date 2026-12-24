@@ -1,12 +1,13 @@
 /**
  * `# monitor:`: lead II of an ECG sweeping live across a patient monitor, the rate over it alarming outside 55–110,
- * and a pause in the corner. On the drafts server, since only a proof-of-concept case uses one.
+ * and a pause in the corner. On the drafts server, since only a draft uses one.
  */
 import { expect } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 test('the monitor sweeps, alarms high at about 170, and pauses', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('fast-and-regular').id}`);
   const monitor = page.locator('.monitor-slip');
   await expect(monitor.getByRole('img', { name: /A patient monitor, lead II, live: .*about 170/ })).toBeVisible();
   // The rate comes in as the beats do, and it is fast: red, saying HIGH, and saying so to a screen reader.
@@ -30,7 +31,7 @@ test('the monitor sweeps, alarms high at about 170, and pauses', async ({ page }
 
 test('with reduced motion, the monitor starts paused, the screen full and the rate there', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('fast-and-regular').id}`);
   const monitor = page.locator('.monitor-slip');
   await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
   await expect(monitor.locator('.monitor__number')).toHaveText(/^1[5-8]\d$/);
@@ -46,7 +47,7 @@ test('with reduced motion, the monitor starts paused, the screen full and the ra
 });
 
 test('the reader’s own setting for less movement stops the monitor, even one already running', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('fast-and-regular').id}`);
   const monitor = page.locator('.monitor-slip');
   await expect(monitor.getByRole('button', { name: 'Pause the monitor' })).toBeVisible();
   await page.getByRole('button', { name: 'Settings' }).click();

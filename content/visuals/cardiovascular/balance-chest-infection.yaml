@@ -1,5 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# A balance for just-a-chest-infection: his old DVT against warfarin, with clarithromycin to try. Weights teach; they aren't a risk score.
+# A balance for 7600-just-a-chest-infection: his old DVT against warfarin, with clarithromycin to try. Weights teach; they aren't a risk score.
 kind: balance
 title: Clotting against bleeding
 left: Clotting

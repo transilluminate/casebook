@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { GUIDE, stagesOf, topicReport, topicsList } from '../../scripts/lib/topic.ts';
 import { repo, sandbox } from './helpers.ts';
+import { COFFEE, DECAF } from '../cases.ts';
 
 const guide = readFileSync(join(repo, GUIDE), 'utf8');
 const report = (root: string, name: string) => {
@@ -19,7 +20,7 @@ describe('pnpm topic', () => {
   });
 
   it('starts a new topic at stage 1, the questions about where it fits', () => {
-    const out = report(sandbox().root, 'asthma');
+    const out = report(sandbox().root, 'gout');
     expect(out).toContain('Nothing in the repo yet');
     expect(out).toContain('── Stage 1. Where it fits');
     expect(out).toContain('Will most of them prescribe these drugs');
@@ -29,8 +30,8 @@ describe('pnpm topic', () => {
   it('keeps a topic at stage 4 while a case is in no pathway, or pnpm check finds errors', () => {
     const s = sandbox();
     expect(report(s.root, 'demo')).toContain('Building: 1 case(s) in no pathway.');
-    s.write('pathways/demo/try.yaml', 'title: Try\nsummary: To try.\nstatus: draft\ncases:\n  - decaf\n');
-    s.edit('content/cases/demo/decaf/case.ink', /-> END/, '-> nowhere');
+    s.write('pathways/demo/try.yaml', `title: Try\nsummary: To try.\nstatus: draft\ncases:\n  - ${DECAF.folder}\n`);
+    s.edit(`${DECAF.dir}/case.ink`, /-> END/, '-> nowhere');
     const out = report(s.root, 'demo');
     expect(out).toMatch(/Building: pnpm check finds \d+ error\(s\) in this topic\./);
     expect(out).toMatch(/decaf\s+core\s+draft\s+\d+ error\(s\)/);
@@ -40,7 +41,7 @@ describe('pnpm topic', () => {
   it('lists each topic outcome with the cases that serve it, or asks for outcomes if there are none', () => {
     const s = sandbox();
     expect(report(s.root, 'demo')).toContain(
-      '    T1  Report a fault through the proper channel, rather than fix it yourself.\n        coffee-machine',
+      `    T1  Report a fault through the proper channel, rather than fix it yourself.\n        ${COFFEE.folder}`,
     );
     s.edit('pathways/demo/hello.yaml', /\noutcomes:[\s\S]*$/, '\n');
     expect(report(s.root, 'demo')).toContain('Topic outcomes: none yet, which is fine early on.');
@@ -48,7 +49,7 @@ describe('pnpm topic', () => {
 
   it('sends clean drafts on to the claims list, then review, then says when it is published', () => {
     const s = sandbox();
-    s.write('pathways/demo/try.yaml', 'title: Try\nsummary: To try.\nstatus: draft\ncases:\n  - decaf\n');
+    s.write('pathways/demo/try.yaml', `title: Try\nsummary: To try.\nstatus: draft\ncases:\n  - ${DECAF.folder}\n`);
     let out = report(s.root, 'demo');
     expect(out).toContain('Drafts that pass pnpm check.');
     expect(out).toContain('── Stage 5. Claims list');
@@ -56,7 +57,7 @@ describe('pnpm topic', () => {
 
     // In review: a published case, in a pathway sent out for peer review by link.
     rmSync(join(s.root, 'pathways/demo/try.yaml'));
-    rmSync(join(s.root, 'content/cases/demo/decaf'), { recursive: true });
+    rmSync(join(s.root, DECAF.dir), { recursive: true });
     s.edit('pathways/demo/hello.yaml', /^status: published/m, 'status: review\npeer_review:\n  - { by: AB, on: 2027-01-02 }');
     out = report(s.root, 'demo');
     expect(out).toContain('In review');

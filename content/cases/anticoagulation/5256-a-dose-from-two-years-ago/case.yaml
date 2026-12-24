@@ -1,0 +1,45 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Core: a medication review. Rivaroxaban 20 mg was right two years ago; he's older, lighter, and his creatinine has crept up. Written by Claude for the clinical lead.
+title: A dose from two years ago
+tier: core
+status: review
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [atrial-fibrillation]
+competencies: [RPS-1.13, RPS-2.4, RPS-4.5, RPS-6.3]
+refs: [mhra-dsu-2019-renal, smpc-rivaroxaban, bnf-rivaroxaban, bnf-renal-impairment, mdcalc-crcl]
+est_minutes: 6
+speakers:
+  patient: Mr Whitlow
+patient:
+  name: Stanley Whitlow
+  age: 84
+  sex: M
+  nhs: 999 000 0050
+  allergies: []
+medicines:
+  - drug: Rivaroxaban
+    dose: 20 mg once a day, with his evening meal
+    for: Stroke prevention (AF)
+    note: Started two years ago. No metal heart valve
+  - drug: Bisoprolol
+    dose: 2.5 mg once a day
+    for: Heart rate (AF)
+  - drug: Atorvastatin
+    dose: 20 mg at night
+    for: Cholesterol
+plan:
+  - drug: Rivaroxaban
+    do: change
+    dose: 15 mg once a day, with his evening meal
+    why: His creatinine clearance is about 45 mL/min. In AF, the label gives 15 mg once a day from 15 to 49. Two years ago, 20 mg was right.
+calculators:
+  crcl:
+    formula: cockcroft-gault
+    weight: 68
+    height: 172
+    creatinine: 105
+    egfr: 56
+    use: actual
+    why: His weight is healthy for his height, so use his actual weight. The BNF suggests ideal body weight where fat makes up much of the weight.

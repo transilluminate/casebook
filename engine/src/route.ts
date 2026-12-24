@@ -1,4 +1,6 @@
 /** Which page an address is (App.tsx shows it). Everything is relative to the site base (/casebook/ in production). */
+import { casePagePath, pathwayPath } from './manifest.ts';
+
 export const BASE = import.meta.env.BASE_URL;
 
 export type Route =
@@ -6,8 +8,8 @@ export type Route =
   | { page: 'accessibility' }
   | { page: 'about' }
   | { page: 'sources' }
-  | { page: 'pathway'; course: string; topic: string }
-  | { page: 'summary'; course: string; topic: string }
+  /** A pathway (v1/<course>/<topic>/), or one case at its own address (its number). `path` is its page, for its files. */
+  | { page: 'pathway' | 'case' | 'summary'; path: string }
   /** Drafts only: choosing an ECG from PTB-XL (pages/EcgPicker.tsx). */
   | { page: 'ecg-picker' }
   /** Drafts only: one ECG drawn with all its marks on, for pnpm ecg --png (pages/EcgView.tsx). */
@@ -23,10 +25,10 @@ export function route(pathname = location.pathname): Route {
   // Only on the dev server: its data comes from there, and the built site never has it.
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/?$/.test(path)) return { page: 'ecg-picker' };
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/view\/?$/.test(path)) return { page: 'ecg-view' };
-  const s = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/summary\/?(index\.html)?$/.exec(path);
-  if (s) return { page: 'summary', course: s[1]!, topic: s[2]! };
-  const m = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/?(index\.html)?$/.exec(path);
-  if (m) return { page: 'pathway', course: m[1]!, topic: m[2]! };
+  const n = /^(\d{4,5})\/?(index\.html)?$/.exec(path);
+  if (n) return { page: 'case', path: casePagePath(n[1]!) };
+  const m = /^v1\/([a-z0-9-]+)\/([a-z0-9-]+)\/?(summary\/?)?(index\.html)?$/.exec(path);
+  if (m) return { page: m[3] ? 'summary' : 'pathway', path: pathwayPath(m[1]!, m[2]!) };
   return { page: 'not-found' };
 }
 

@@ -1,20 +1,20 @@
 # The building blocks, one at a time: a minute each, non-clinical, each naming what made it. Its URL is
-# /v1/demo/showcase/. Copy any of them for your own case: content/cases/showcase/show-*/.
+# /v1/demo/showcase/. Copy any of them for your own case: content/cases/showcase/.
 title: "Showcase: the building blocks"
 summary: Every building block a case can use, one at a time, a minute each, in a non-clinical setting.
 status: draft
 cases:
-  - show-choices
-  - show-notes
-  - show-voices
-  - show-medicines
-  - show-pad
-  - show-pick
-  - show-list
-  - show-visuals
-  - show-image
-  - show-tiers
-  - show-quiz
+  - 7572-show-choices: [T1]
+  - 2433-show-notes: [T1]
+  - 3979-show-voices: [T1]
+  - 4664-show-medicines: [T1]
+  - 5207-show-pad: [T1]
+  - 6650-show-pick: [T1]
+  - 6066-show-list: [T1]
+  - 1079-show-visuals: [T1]
+  - 1689-show-image: [T1]
+  - 5511-show-tiers: [T1]
+  - 8450-show-quiz: [T1]
 outcomes:
   - id: T1
     text: Recognise each building block a case can use, and what makes it.

@@ -1,6 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # Copy me with `pnpm new:case <topic>/<id> --practice`. Field rules live in scripts/lib/schemas.ts.
-id: example-practice
 title: Ramipril, exam practice
 kind: practice           # exam practice: single-best-answer questions, last in its pathway, offered after the takeaways
 tier: core
@@ -8,7 +7,6 @@ status: draft            # draft (local) | review (deployed for peer review) | p
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [T1, T2]
 conditions: [hypertension]
 mentions: [Ramipril]
 competencies: [RPS-2]

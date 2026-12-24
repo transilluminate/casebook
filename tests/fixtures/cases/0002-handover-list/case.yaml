@@ -1,0 +1,18 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: a patient list (a night handover), who to see first, and an entry that is out of date.
+title: 'Patient list: the night handover'
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: [RPS-1.1]
+refs: []
+est_minutes: 3
+patient:
+  name: Dorothy Hale
+  age: 81
+  sex: F
+  nhs: 999 000 0085
+  allergies: []
+  weight_kg: 60

@@ -71,31 +71,41 @@ export function loadPathways(lib: Library, cases: LoadedCase[]): LoadedPathway[]
         fix: 'keep the 5–7 that matter most',
       });
     }
-    const lineOf = (caseId: string) => {
-      const i = lines.findIndex((l) => new RegExp(`(^|[\\s\\[,-])${caseId}([\\s\\],]|$)`).test(l));
+    const lineOf = (name: string) => {
+      const i = lines.findIndex((l) => new RegExp(`(^|[\\s\\[,"'-])${name}([\\s\\],:"']|$)`).test(l));
       return i === -1 ? undefined : i + 1;
     };
     const listed = new Set<string>();
     const targets: LoadedCase[] = []; // the cases that exist, in play order
     let caseBefore: string | null = null; // the first case listed, as against a primer
     let practiceBefore: string | null = null; // the first exam practice listed: only more practice may follow it
-    for (const caseId of meta.cases) {
-      const line = lineOf(caseId);
-      if (listed.has(caseId)) {
-        problems.error({ code: 'duplicate-case', file, line, message: `"${caseId}" is listed twice`, fix: 'remove one' });
+    for (const { id, name } of meta.cases) {
+      const line = lineOf(name);
+      if (listed.has(id)) {
+        problems.error({ code: 'duplicate-case', file, line, message: `"${name}" is listed twice`, fix: 'remove one' });
       }
-      listed.add(caseId);
-      const target = isExample ? cases.find((c) => c.isExample && c.id === caseId) : byId.get(caseId);
+      listed.add(id);
+      const target = isExample ? cases.find((c) => c.isExample && c.id === id) : byId.get(id);
       if (!target) {
         problems.error({
           code: 'unknown-case',
           file,
           line,
-          message: `case "${caseId}" does not exist`,
-          fix: `create it with \`pnpm new:case <topic>/${caseId}\`, or fix the spelling`,
+          message: `there is no case "${name}"`,
+          fix: 'list a case by its folder name, e.g. 4271-a-fall-on-warfarin; `pnpm new:case <topic>/<words>` makes a new one',
           example: EXAMPLES.pathway,
         });
         continue;
+      }
+      // The number is what counts; the words are for whoever reads the list, so they had better be right.
+      if (name !== target.folder) {
+        problems.error({
+          code: 'case-words',
+          file,
+          line,
+          message: `case ${id} is listed as "${name}", but its folder is ${target.folder}`,
+          fix: `list it as ${target.folder}, if that is the case you mean`,
+        });
       }
       targets.push(target);
       if (target.meta?.kind === 'primer' && caseBefore) {
@@ -103,28 +113,28 @@ export function loadPathways(lib: Library, cases: LoadedCase[]): LoadedPathway[]
           code: 'primer-not-first',
           file,
           line,
-          message: `"${caseId}" is a primer, the basics before the cases, but it comes after "${caseBefore}"`,
-          fix: `move "${caseId}" to the top of the list`,
+          message: `"${name}" is a primer, the basics before the cases, but it comes after "${caseBefore}"`,
+          fix: `move "${name}" to the top of the list`,
         });
       }
-      if (target.meta?.kind === 'case') caseBefore ??= caseId;
+      if (target.meta?.kind === 'case') caseBefore ??= name;
       if (target.meta?.kind !== 'practice' && practiceBefore) {
         problems.error({
           code: 'practice-not-last',
           file,
           line,
-          message: `"${caseId}" comes after "${practiceBefore}", which is exam practice, offered once the cases are done`,
+          message: `"${name}" comes after "${practiceBefore}", which is exam practice, offered once the cases are done`,
           fix: `move "${practiceBefore}" to the end of the list`,
         });
       }
-      if (target.meta?.kind === 'practice') practiceBefore ??= caseId;
+      if (target.meta?.kind === 'practice') practiceBefore ??= name;
       if (meta.status === 'review' && target.meta?.status === 'draft') {
         problems.error({
           code: 'pathway-draft-case',
           file,
           line,
-          message: `this pathway is in review, so it deploys, but case "${caseId}" is a draft, which never does`,
-          fix: `set "${caseId}" to status: review once it is ready for colleagues to try, or remove it from the list`,
+          message: `this pathway is in review, so it deploys, but case "${name}" is a draft, which never does`,
+          fix: `set "${name}" to status: review once it is ready for colleagues to try, or remove it from the list`,
         });
       }
       if (meta.status === 'published' && target.meta && target.meta.status !== 'published') {
@@ -132,12 +142,12 @@ export function loadPathways(lib: Library, cases: LoadedCase[]): LoadedPathway[]
           code: 'pathway-unpublished-case',
           file,
           line,
-          message: `this pathway is published but case "${caseId}" is ${target.meta.status}`,
-          fix: `get "${caseId}" clinically reviewed and set status: published, or remove it from the list, or set this pathway to status: review (deployed by link, for peer review) or draft`,
+          message: `this pathway is published but case "${name}" is ${target.meta.status}`,
+          fix: `get "${name}" clinically reviewed and set status: published, or remove it from the list, or set this pathway to status: review (deployed by link, for peer review) or draft`,
         });
       }
     }
-    checkTopicOutcomes(file, lines, meta, targets, lineOf, problems, read);
+    checkTopicOutcomes(file, lines, meta, targets, lineOf, problems);
   }
   return pathways;
 }

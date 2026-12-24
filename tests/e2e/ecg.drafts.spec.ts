@@ -1,13 +1,14 @@
 /**
  * An ECG in a case (`# ecg:`), drawn from its samples: the rhythm strip at Core, the 12-lead at Advanced, its marks
- * turned on by the learner, and its credit. On the drafts server, since only a proof-of-concept case uses one.
+ * turned on by the learner, and its credit. On the drafts server, since only a draft uses one.
  */
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 /** The case's question answered: the ECG, its marks held until then, shown again in the next scene, every mark on. */
 async function answered(page: Page, tier: string) {
-  await page.goto(`v1/drafts/all-cases/?case=irregular-pulse&tier=${tier}`);
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('irregular-pulse').id}&tier=${tier}`);
   await page.getByRole('button', { name: 'The rhythm looks irregular: ask a GP to see him today' }).click();
   return page.locator('.now .ecg-slip:not(.ecg-slip--big)');
 }
@@ -19,7 +20,7 @@ for (const [tier, leads] of [
   test(`at ${tier}, the ECG as ${tier === 'core' ? 'the rhythm strip' : 'the 12-lead'}, with marks to turn on`, async ({
     page,
   }) => {
-    await page.goto(`v1/drafts/all-cases/?case=irregular-pulse&tier=${tier}`);
+    await page.goto(`v1/drafts/all-cases/?case=${theCase('irregular-pulse').id}&tier=${tier}`);
     let slip = page.locator('.ecg-slip');
     let ecg = slip.getByRole('img', { name: /An ECG with a rate of about 80/ });
     await expect(ecg).toBeVisible();
@@ -95,10 +96,10 @@ test('the loupe in the case too, its setting shared with the enlarged view', asy
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Loupe' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test.describe('measuring a 12-lead (poc/long-pr)', () => {
+test.describe('measuring a 12-lead ', () => {
   /** The dialog's ECG, enlarged, Measure turned on (off to start, so a finger pans); and a way to put a point (in the drawing's mm) under the mouse. */
   async function measuring(page: Page, { loupe = false } = {}) {
-    await page.goto('v1/drafts/all-cases/?case=long-pr&tier=advanced');
+    await page.goto(`v1/drafts/all-cases/?case=${theCase('long-pr').id}&tier=advanced`);
     const slip = page.locator('.ecg-slip').first();
     // In the case, no tools: only Enlarge.
     await expect(slip.getByRole('button', { name: 'Measure' })).toHaveCount(0);
@@ -214,7 +215,7 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
 });
 
 test('once seen, the ECG is in the case notes, to open again without scrolling back', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=advanced');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('irregular-pulse').id}&tier=advanced`);
   const notes = page.locator('#case-notes');
   await notes.getByRole('button', { name: 'An ECG, rate about 80' }).click();
   const dialog = page.getByRole('dialog', { name: 'An ECG, rate about 80' });
@@ -237,7 +238,7 @@ test('on a phone the rhythm strip is drawn big enough to see each beat, and scro
   page,
 }) => {
   const scroll = async () => {
-    await page.goto('v1/drafts/all-cases/?case=irregular-pulse&tier=core');
+    await page.goto(`v1/drafts/all-cases/?case=${theCase('irregular-pulse').id}&tier=core`);
     const frame = page.getByRole('region', { name: /The rhythm strip/ });
     await expect(frame.locator('svg.ecg')).toBeVisible();
     return frame.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
@@ -254,7 +255,7 @@ test('on a phone the rhythm strip is drawn big enough to see each beat, and scro
 test('an ECG that didn’t load is tried again in place, without losing the story', async ({ page }) => {
   let down = true;
   await page.route(/ecg.*\.json/, (r) => (down ? r.abort() : r.continue()));
-  await page.goto('v1/drafts/all-cases/?case=irregular-pulse');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('irregular-pulse').id}`);
   const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
   await expect(slip.getByRole('alert')).toContainText('The ECG didn’t load.');
   await expectNoAxeViolations(page);

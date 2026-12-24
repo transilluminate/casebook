@@ -12,8 +12,8 @@ import { BASE, route } from './route.ts';
 
 export function App() {
   const r = route();
-  if (r.page === 'pathway') return <Player course={r.course} topic={r.topic} />;
-  if (r.page === 'summary') return <Summary course={r.course} topic={r.topic} />;
+  if (r.page === 'pathway' || r.page === 'case') return <Player path={r.path} />;
+  if (r.page === 'summary') return <Summary path={r.path} />;
   if (r.page === 'accessibility') return <Accessibility />;
   if (r.page === 'about') return <About />;
   if (r.page === 'sources') return <Sources />;

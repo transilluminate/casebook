@@ -30,9 +30,10 @@ export default defineConfig({
     },
     // Drafts, for engine features no published case uses yet (*.drafts.spec.ts). Never what deploys.
     {
-      // PTB-XL is an invented three-record stand-in here, so the ECG picker never reaches PhysioNet.
+      // PTB-XL is an invented three-record stand-in here, so the ECG picker never reaches PhysioNet; and the cases kept
+      // only for tests are played beside the library's.
       command: `pnpm exec vite --port ${own + 1} --strictPort`,
-      env: { CASEBOOK_DRAFTS: '1', CASEBOOK_PTBXL: 'tests/fixtures/ptb-xl' },
+      env: { CASEBOOK_DRAFTS: '1', CASEBOOK_PTBXL: 'tests/fixtures/ptb-xl', CASEBOOK_TEST_CASES: 'tests/fixtures/cases' },
       url: DRAFTS,
       reuseExistingServer: !process.env.CI,
     },

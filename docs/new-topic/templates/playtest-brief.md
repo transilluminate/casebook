@@ -12,12 +12,12 @@ You are playtesting short branching clinical teaching cases. Work alone. Don't e
 
 ## How to play
 
-In the repo folder, run `pnpm play <case-id> [moves…]`. Each run replays your moves from the start and prints what a learner sees, then the moves open now. Moves: `3` takes the 3rd choice shown; `pick:1,3` ticks a list; `guess:2` answers a prediction (`guess:look` skips it); `rx:a/b/c` fills a prescription pad. `--last` prints only the current scene.
+In the repo folder, run `pnpm play <number> [moves…]`. Each run replays your moves from the start and prints what a learner sees, then the moves open now. Moves: `3` takes the 3rd choice shown; `pick:1,3` ticks a list; `guess:2` answers a prediction (`guess:look` skips it); `rx:a/b/c` fills a prescription pad. `--last` prints only the current scene.
 
 - Play only through `pnpm play`. **Don't open or read anything under `content/`, or the case source.** You're playing blind, as a learner would.
 - For a tick-list or a prediction, decide your answer before you read the expert view.
 - Reference chips link to the BNF or NICE. Say whether you'd have clicked, and what you hoped to find.
-- Play, in order: <case-id-1>, <case-id-2>, <case-id-3>.
+- Play, in order: <number-1>, <number-2>, <number-3>.
 - Play each case once as the persona really would, not trying to win. Then replay it once with a different important choice.
 
 ## Record, per case

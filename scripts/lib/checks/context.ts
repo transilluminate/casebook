@@ -41,12 +41,12 @@ export interface CaseCheck {
  * A published case shows only what a clinician has reviewed: an error if this file of content/ still says it hasn't been.
  * Everything a case brings in from a file of its own goes through here.
  */
-export function mustBeReviewed({ meta, lib }: CaseCheck, file: string | undefined) {
+export function mustBeReviewed({ c, meta, lib }: CaseCheck, file: string | undefined) {
   if (meta?.status !== 'published' || file === undefined || !lib.read(file).includes('UNREVIEWED')) return;
   lib.problems.error({
     code: 'unreviewed-in-published',
     file,
-    message: `the published case "${meta.id}" shows this, and it still says it is unreviewed`,
+    message: `the published case "${c.folder}" shows this, and it still says it is unreviewed`,
     fix: 'have the clinical lead review it, then delete the UNREVIEWED line; or take it out of the case',
   });
 }

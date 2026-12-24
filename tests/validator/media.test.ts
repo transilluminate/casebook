@@ -4,6 +4,7 @@ import { cpSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { sandbox } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 it('warns when an image’s or ECG’s title or alt names one of its marks: both are there before the marks', () => {
   const s = sandbox();
@@ -60,7 +61,7 @@ it('keeps marks on the image: fractions from 0 to 1, one shape each', () => {
 
 it('says when a case shows an image that isn’t there, or asks what to find on one with nothing to find', () => {
   const s = sandbox();
-  const C = 'content/cases/poc/handover-list/';
+  const C = `${theCase('handover-list').dir}/`;
   s.edit(`${C}case.ink`, '# image: ct-subdural', '# image: ct-subdurl');
   s.edit('content/media/head/ct-subdural/media.yaml', /\nspot:[\s\S]*$/, '\n');
   const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file.startsWith(C));
@@ -104,7 +105,7 @@ it('checks an ECG: its samples, checksum, leads and marks, and its name against 
 
 it('says when a case shows an ECG that isn’t there, or an ECG is named like an image', () => {
   const s = sandbox();
-  const C = 'content/cases/poc/irregular-pulse/';
+  const C = `${theCase('irregular-pulse').dir}/`;
   s.edit(`${C}case.ink`, '# ecg: ecg-af', '# ecg: ecg-fa');
   const found = checkContent(s.root, { today: '2027-01-01' }).problems.list;
   expect(found.filter((p) => p.file.startsWith(C)).map((p) => `${p.code}: ${p.message}`)).toEqual([

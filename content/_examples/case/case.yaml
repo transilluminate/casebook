@@ -1,13 +1,11 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# Copy me with `pnpm new:case <topic>/<id>`. Field rules live in scripts/lib/schemas.ts.
-id: example-case
+# Copy me with `pnpm new:case <topic>/<words>`, which gives it a number. Field rules live in scripts/lib/schemas.ts.
 title: The example case
 tier: core               # foundation | core | advanced
 status: draft            # draft (local) | review (deployed for peer review) | published
 reviewer: null           # GitHub handle of the clinical reviewer, once reviewed
 reviewed_on: null        # YYYY-MM-DD
 review_interval_months: 12
-outcomes: [T3]           # the topic outcomes it serves, by id from its pathway's outcomes:
 conditions: [hypertension, knee-pain]   # what it is about, by id from content/conditions.yaml
 # mentions: [Warfarin]  # optional: medicines it is about but never lists (dm+d names); the rest are read from it
 competencies: [RPS-9]    # RPS-1 to RPS-10, or a numbered statement (RPS-9.2), named on the pathway's printable summary

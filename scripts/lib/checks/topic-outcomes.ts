@@ -17,17 +17,15 @@ const VERB_ACTIVITY: { verb: RegExp; tag: RegExp; doing: string; building: strin
 
 /**
  * A pathway's topic outcomes against its cases: each outcome served by a case, each case serving an outcome, and each
- * worded as something a learner does. A pathway without any yet is left alone (pnpm topic asks for them), and its
- * cases may keep module codes.
+ * worded as something a learner does. A pathway without any yet is left alone (pnpm topic asks for them).
  */
 export function checkTopicOutcomes(
   file: string,
   lines: string[],
   meta: PathwayYaml,
   targets: LoadedCase[],
-  lineOf: (caseId: string) => number | undefined,
+  lineOf: (name: string) => number | undefined,
   problems: Problems,
-  read: (file: string) => string,
 ) {
   const start = lines.findIndex((l) => /^outcomes:/.test(l));
   if (!meta.outcomes.length) return; // pnpm topic asks for them
@@ -75,33 +73,29 @@ export function checkTopicOutcomes(
   const main = stretchStart(targets.slice(0, practice).map((t) => ({ tier: t.meta?.tier ?? 'core' })));
   const servedBy = new Map<string, number[]>(ids.map((id) => [id, []]));
   targets.forEach((t, i) => {
-    if (!t.meta) return;
-    const yamlFile = `${t.dir}/case.yaml`;
-    const line =
-      read(yamlFile)
-        .split('\n')
-        .findIndex((l) => /^outcomes:/.test(l)) + 1 || undefined;
-    for (const code of t.meta.outcomes) {
+    const { name, outcomes } = meta.cases.find((c) => c.id === t.id)!;
+    const line = lineOf(name);
+    for (const code of outcomes) {
       if (servedBy.has(code)) servedBy.get(code)!.push(i);
       else {
         problems.error({
           code: 'unknown-topic-outcome',
-          file: yamlFile,
+          file,
           line,
-          message: `"${code}" is not one of the topic outcomes in ${file} (${ids.join(', ')})`,
+          message: `"${code}" is not one of this pathway's outcomes (${ids.join(', ')})`,
           fix: /^LO/i.test(code)
-            ? `module codes now go on the pathway's topic outcomes, under serves:; here, cite the topic outcomes this case serves, e.g. outcomes: [${ids.slice(0, 2).join(', ')}]`
-            : `use one of ${ids.join(', ')}, or add it to the pathway's outcomes:`,
+            ? `module codes go on the outcomes below, under serves:; here, cite the ones the case serves, e.g. ${name}: [${ids.slice(0, 2).join(', ')}]`
+            : `use one of ${ids.join(', ')}, or add it under outcomes:`,
         });
       }
     }
-    if (!t.meta.outcomes.some((c) => servedBy.has(c))) {
+    if (!outcomes.some((c) => servedBy.has(c))) {
       problems.error({
         code: 'case-no-outcome',
         file,
-        line: lineOf(t.id),
-        message: `"${t.id}" serves none of this topic's outcomes`,
-        fix: `cite the ones it serves in ${yamlFile}, outcomes: [${ids[0]}]; if it serves none, ask whether it belongs in this topic, or whether the outcomes have fallen behind the cases`,
+        line,
+        message: `"${name}" serves none of this pathway's outcomes`,
+        fix: `put the ones it serves after it, ${name}: [${ids[0]}]; if it serves none, ask whether it belongs in this topic, or whether the outcomes have fallen behind the cases`,
       });
     }
   });
@@ -124,7 +118,7 @@ export function checkTopicOutcomes(
         file,
         line: outcomeLine(id),
         message: `no case serves ${id}`,
-        fix: `cite ${id} in the outcomes: of each case that teaches it; if none does, write one, or drop the outcome`,
+        fix: `add ${id} after each case that teaches it, under cases:; if none does, write one, or drop the outcome`,
       });
     } else if (served.every((i) => i >= main)) {
       problems.warn({

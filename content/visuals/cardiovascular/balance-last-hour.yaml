@@ -1,5 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# A balance for last-hour-on-the-line: not everything tips towards bleeding. Weights teach; they aren't a risk score.
+# A balance for 1569-last-hour-on-the-line: not everything tips towards bleeding. Weights teach; they aren't a risk score.
 kind: balance
 title: Clotting against bleeding
 left: Clotting

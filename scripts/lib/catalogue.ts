@@ -14,7 +14,7 @@ export interface CatalogueEntry {
   kind: Visual['kind'];
   title: string;
   steps: string[];
-  /** Case ids that show it, the example's included. */
+  /** The cases that show it, by folder name, the example's included. */
   usedBy: string[];
 }
 
@@ -27,7 +27,7 @@ export function catalogue(content: Content, search = ''): CatalogueEntry[] {
       if (!p.ok || p.tag.name !== 'visual' || !p.tag.arg) continue;
       const { id } = parseVisualArg(p.tag.arg);
       if (!usedBy.has(id)) usedBy.set(id, new Set());
-      usedBy.get(id)!.add(c.id);
+      usedBy.get(id)!.add(c.folder);
     }
   }
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);

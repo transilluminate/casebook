@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: a list someone else wrote, choosing who to see first, and finding out what was out of date. Copy it for your own.
+title: "Showcase: a list, and who first"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Add a handover list to my case, written by a colleague, where the learner picks who to see first and one entry turns out to be out of date.'
+patient:
+  name: Coffee machine, staff room
+  allergies: [Vinegar (perished its seals in 2023)]

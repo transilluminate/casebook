@@ -1,11 +1,12 @@
 /**
- * `pnpm play <case-id> [moves…] [--tier=core] [--version=id] [--last] [--routes | --to=<knot>]`, or `pnpm play --help`: a case as text, for AI playtesters and quick
+ * `pnpm play <case> [moves…] [--tier=core] [--version=id] [--last] [--routes | --to=<knot>]`, or `pnpm play --help`: a case as text, for AI playtesters and quick
  * reading. Every run replays its moves from the start; the end of the output says what moves are open now.
  * Moves: 3 (the 3rd choice), rx:a/b/c (the pad, one option per part), pick:1,3 (a pick list), quiz:2,1,4 (a quiz), guess:2 (a prediction), calc:30 (a calculator's answer), spot:0.2,0.4 (marks on an image).
  * Drafts and the example case play too.
  */
 import { fileURLToPath } from 'node:url';
 import { caseFile } from './lib/build-content.ts';
+import { findCase } from './lib/case-ids.ts';
 import { checkContent } from './lib/content.ts';
 import { play } from './lib/play.ts';
 import { findRoutes } from './lib/routes.ts';
@@ -16,13 +17,13 @@ import { TIERS, type Tier } from '../engine/src/tags.ts';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const flag = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
-const [id, ...moves] = args.filter((a) => !a.startsWith('--'));
+const [said, ...moves] = args.filter((a) => !a.startsWith('--'));
 
 const { content } = checkContent(root);
 const playable = content.cases.filter((c) => c.meta && c.ink.json);
-const usage = `Usage: pnpm play <case-id> [moves…] [--last] [--tier=${TIERS.join('|')}] [--version=<id>]
+const usage = `Usage: pnpm play <case> [moves…] [--last] [--tier=${TIERS.join('|')}] [--version=<id>]
 
-Plays a case as text. Every run replays its moves from the start, and the end says what you can do next.
+Plays a case as text. Say which by its number (4271), its folder's name, or its words if no other case has them. Every run replays its moves from the start, and the end says what you can do next.
 
 Moves, in order:
   3            take the 3rd choice; it starts a new scene
@@ -47,20 +48,20 @@ Moves, in order:
 
 Cases: ${playable
   .filter((c) => !c.isExample && c.topic !== 'demo')
-  .map((c) => c.id)
+  .map((c) => c.folder)
   .join(', ')}
 Examples: ${playable
   .filter((c) => c.isExample || c.topic === 'demo')
-  .map((c) => c.id)
+  .map((c) => c.folder)
   .join(', ')}`;
 
-if (args.includes('--help') || args.includes('-h') || !id) {
+if (args.includes('--help') || args.includes('-h') || !said) {
   console.log(usage);
   process.exit(0);
 }
-const found = content.cases.find((c) => c.id === id);
-if (!found?.meta || !found.ink.json) {
-  console.log(found ? `"${id}" has problems: run pnpm check.` : `No case "${id}".\n\n${usage}`);
+const found = findCase(content.cases, said);
+if (typeof found === 'string' || !found.meta || !found.ink.json) {
+  console.log(typeof found === 'string' ? `${found}\n\n${usage}` : `${found.folder} has problems: run pnpm check.`);
   process.exit(1);
 }
 
@@ -83,11 +84,12 @@ if (args.includes('--routes') || flag('to')) {
     version: flag('version'),
     to,
   });
-  const command = (moves: string[]) => ['pnpm play', id, ...moves.map(quote), ...(tier ? [`--tier=${tier}`] : [])].join(' ');
+  const command = (moves: string[]) =>
+    ['pnpm play', found.id, ...moves.map(quote), ...(tier ? [`--tier=${tier}`] : [])].join(' ');
   if (to) {
     console.log(routes[0] ? command(routes[0].moves) : `No route to ${to} found (${searched} places looked at).`);
   } else {
-    console.log(`Shortest route to each ending of ${id}, at ${tier ?? 'core'}:\n`);
+    console.log(`Shortest route to each ending of ${found.folder}, at ${tier ?? 'core'}:\n`);
     for (const r of routes)
       console.log(`${ending[r.outcome ?? ''] ?? '?'}, in ${r.knot} (${r.moves.length} moves):\n  ${command(r.moves)}\n`);
     const missed = file.map.nodes.flatMap((n) =>

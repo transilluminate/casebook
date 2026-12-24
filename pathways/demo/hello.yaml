@@ -3,7 +3,7 @@ title: Hello, Casebook
 summary: A two-minute, non-clinical demo that proves the player, the build and the embed work.
 status: published
 cases:
-  - coffee-machine
+  - 5781-coffee-machine: [T1]
 outcomes:
   - id: T1
     text: Report a fault through the proper channel, rather than fix it yourself.

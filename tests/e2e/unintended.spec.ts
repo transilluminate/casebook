@@ -1,6 +1,7 @@
 /** What nobody meant: double clicks, held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere, garbled or blocked. */
 import { expect, type Page } from '@playwright/test';
 import { PATHWAY, open, passage, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 /** The demo pathway with a second case, and the first one's review lapsed. */
 async function firstCaseLapsed(page: Page) {
@@ -14,7 +15,7 @@ async function firstCaseLapsed(page: Page) {
     await route.fulfill({ json: manifest });
   });
   await page.route('**/cases/decaf.json', async (route) => {
-    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', COFFEE.id) })).json();
     await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
   });
 }
@@ -75,11 +76,11 @@ test('a pathway whose first case is being re-reviewed opens at the next one', as
 
 test('a link to a case being re-reviewed says so and offers the others, unless it keeps to the one case', async ({ page }) => {
   await firstCaseLapsed(page);
-  await page.goto(`${PATHWAY}?case=coffee-machine&rewind=off`);
+  await page.goto(`${PATHWAY}?case=${COFFEE.id}&rewind=off`);
   await expect(page.getByText('This case is being re-reviewed')).toBeVisible();
   await expect(page.getByRole('main').or(page.locator('#main')).getByRole('listitem')).toHaveText(['Decaf']);
   await expect(page.getByRole('link', { name: 'Decaf' })).toHaveAttribute('href', '?case=decaf&rewind=off');
-  await page.goto(`${PATHWAY}?case=coffee-machine&scope=case`);
+  await page.goto(`${PATHWAY}?case=${COFFEE.id}&scope=case`);
   await expect(page.getByText('This case is being re-reviewed')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Decaf' })).toHaveCount(0);
 });

@@ -3,11 +3,12 @@
 title: Example pathway
 summary: One line that tells a tutor what this pathway covers.
 status: draft            # draft (local only) | review (deployed by link, for peer review) | published
-cases:                   # in play order; tiers come from each case.yaml. A primer (kind: primer) comes first;
-                         # exam practice (kind: practice) comes last, offered after the takeaways
-  - example-primer
-  - example-case
-  - example-practice
+cases:                   # in play order, each by its folder's name (4271-a-fall-on-warfarin), then the outcomes below
+                         # that it serves. A primer (kind: primer) comes first; exam practice (kind: practice) comes
+                         # last, offered after the takeaways
+  - example-primer: [T1, T2]
+  - example-case: [T3]
+  - example-practice: [T1, T2]
 peer_review: []          # e.g. - { by: AB, on: 2027-01-10, note: tried all seven } (initials or a role, never a name)
 takeaways:               # the unit's rules to remember, one line each (5–7): shown at the end of the last case,
                          # in the list of cases, and on the printable summary (/v1/<course>/<topic>/summary/)
@@ -15,7 +16,7 @@ takeaways:               # the unit's rules to remember, one line each (5–7): 
     refs: [rps-prescribing-framework]   # optional, ids from content/refs/
 outcomes:                # for authors and reviewers, never shown to learners: what a learner can do after the
                          # topic, 4–8, each starting with a verb you could assess (identify, interpret, calculate,
-                         # select, explain, counsel, weigh up). Each case cites the ones it serves in its case.yaml.
+                         # select, explain, counsel, weigh up). Each case under cases: is followed by the ones it serves.
   - id: T1
     text: Explain how ramipril lowers blood pressure, and why it can cause a dry cough.
     serves: [LO2]        # the course's outcome codes, neutral in public files (LO2, not a module code)

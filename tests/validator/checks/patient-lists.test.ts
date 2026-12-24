@@ -2,9 +2,10 @@
 import { checkContent } from '../../../scripts/lib/content.ts';
 import { expect, it } from 'vitest';
 import { sandbox } from '../helpers.ts';
+import { theCase } from '../../cases.ts';
 
 it('checks a patient list: one case patient, names, stale fields it has, and who first marked for everyone', () => {
-  const L = 'content/cases/poc/handover-list/sources/handover.yaml';
+  const L = `${theCase('handover-list').dir}/sources/handover.yaml`;
   const s = sandbox();
   const found = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === L);
   expect(found()).toEqual([]);
@@ -22,7 +23,7 @@ it('checks a patient list: one case patient, names, stale fields it has, and who
 });
 
 it('warns when a list’s beds are out of number order', () => {
-  const L = 'content/cases/poc/handover-list/sources/handover.yaml';
+  const L = `${theCase('handover-list').dir}/sources/handover.yaml`;
   const s = sandbox();
   s.edit(L, '  - where: Bed 6', '  - where: Bed 3');
   s.edit(L, '    Bed 6:\n', '    Bed 3:\n');
@@ -34,7 +35,7 @@ it('warns when a list’s beds are out of number order', () => {
 
 it('says when a case shows a list that isn’t there, or asks who first of one without first:', () => {
   const s = sandbox();
-  const C = 'content/cases/poc/handover-list/';
+  const C = `${theCase('handover-list').dir}/`;
   s.edit(`${C}case.ink`, '# list: handover', '# list: handovr');
   s.edit(`${C}sources/handover.yaml`, /# Who to see first[\s\S]*$/, '');
   const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file.startsWith(C));

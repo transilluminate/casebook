@@ -66,6 +66,8 @@ export interface LinkSettings {
 export interface EmbedSetup {
   page: string;
   caseId: string;
+  /** The case's own address (…/4271/), where it plays alone; null if it has none (the examples). */
+  own: string | null;
   tier: Tier;
   /** The case's own level: the code names one only if the link set another, or it would hold for every case after it. */
   ownTier: Tier;
@@ -88,6 +90,7 @@ export interface EmbedSetup {
 export function embedCode({
   page,
   caseId,
+  own,
   tier,
   ownTier,
   version,
@@ -96,21 +99,22 @@ export function embedCode({
   search,
   versions,
   random,
-  pathway,
   alone,
 }: EmbedSetup) {
+  // Alone, a case is embedded by its number: that works whatever becomes of the pathway.
+  const byNumber = own !== null && (alone || page === own);
   const query = new URLSearchParams({
-    case: caseId,
+    ...(byNumber ? {} : { case: caseId }),
     ...(tier !== ownTier ? { tier } : {}),
     ...(version && (random || version !== versions[0]?.id) ? { version } : {}),
     ...(rewind !== 'end' ? { rewind } : {}),
     // The tier sets it unless the tutor chose otherwise.
     ...(search && medicines !== defaultMedicines(tier) ? { medicines } : {}),
-    ...(pathway && alone ? { scope: 'case' } : {}),
   });
+  const params = query.size ? `?${query.toString()}` : '';
   return [
     '<iframe',
-    `  src="${page}?${query.toString()}"`,
+    `  src="${byNumber ? own : page}${params}"`,
     '  title="Casebook"',
     '  style="width:100%;height:640px;border:0"',
     '  allow="fullscreen; clipboard-write"',
@@ -145,7 +149,7 @@ function Embed({ setup }: { setup: EmbedSetup }) {
       </button>
       <div id={sheet} class="sheet" hidden={!open}>
         <p class="field__hint">Paste into a Canvas page with the HTML editor. It opens this case, at this level.</p>
-        {setup.pathway && (
+        {setup.pathway && setup.own && (
           <fieldset class="field">
             <legend>Cases learners can reach</legend>
             <div class="field__options">
@@ -358,6 +362,11 @@ export function SettingsPanel({
           <h3 id="settings-tools" class="settings__tools-heading">
             For tutors and authors
           </h3>
+          {embed?.own && (
+            <p class="field__hint">
+              This is case {embed.caseId}. Its own address, for this case alone: <a href={embed.own}>{embed.own}</a>
+            </p>
+          )}
           {embed && <Embed setup={embed} />}
           {reviews && reviews.dates.length > 0 && <ReviewReminder {...reviews} />}
         </section>

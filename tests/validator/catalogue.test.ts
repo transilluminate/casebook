@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../../scripts/lib/catalogue.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
+import { COFFEE } from '../cases.ts';
 import { sandbox } from './helpers.ts';
 
 describe('the visuals catalogue', () => {
@@ -13,7 +14,7 @@ describe('the visuals catalogue', () => {
       file: 'content/visuals/demo/thermostat.yaml',
       kind: 'loop',
       steps: ['working', 'scaled'],
-      usedBy: ['coffee-machine'],
+      usedBy: [COFFEE.folder],
     });
   });
 

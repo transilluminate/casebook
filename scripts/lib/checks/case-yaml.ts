@@ -6,21 +6,11 @@ import { type CaseCheck, mustBeReviewed } from './context.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
 
-/** What case.yaml says of the case: its id, its header, and the names it uses from content/. */
+/** What case.yaml says of the case: its header, and the names it uses from content/. */
 export function checkCaseYaml(k: CaseCheck) {
   const { c, meta, yamlFile, inkFile, lib, cite } = k;
   const { problems, read, conditions, cast, formulary, checkRef } = lib;
-  const { id, topic, isExample, inkSource } = c;
-  if (meta && meta.id !== id) {
-    problems.error({
-      code: 'id-folder',
-      file: yamlFile,
-      line: 1,
-      message: `id "${meta.id}" does not match its folder name "${id}"`,
-      fix: `set id: ${id} (ids are permanent; to rename a published case, add an alias in content/ids.yaml)`,
-    });
-  }
-
+  const { topic, isExample, inkSource } = c;
   // Draft header: nobody should mistake an unreviewed file for guidance.
   if (meta) {
     const reviewed = meta.status === 'published';

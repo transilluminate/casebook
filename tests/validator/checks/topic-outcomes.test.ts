@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { DEMO, codes, sandbox } from '../helpers.ts';
+import { COFFEE } from '../../cases.ts';
+import { codes, sandbox } from '../helpers.ts';
 
 it('keeps a pathway’s topic outcomes and its cases in step', () => {
   const P = 'pathways/demo/hello.yaml';
@@ -15,18 +16,19 @@ it('keeps a pathway’s topic outcomes and its cases in step', () => {
   expect(p.errors).toMatchObject([{ code: 'outcome-unserved', file: P, line: t2 }]);
   expect(p.warnings.filter((w) => w.code === 'outcome-vague')).toMatchObject([{ file: P, line: t2 }]);
 
-  // A module code left behind in a case: it says where module codes go now, and the case serves nothing.
-  s.edit(`${DEMO}/case.yaml`, 'outcomes: [T1]', 'outcomes: [LO2]');
+  // A module code beside a case: it says where module codes go, and the case serves nothing.
+  s.edit(P, `${COFFEE.folder}: [T1]`, `${COFFEE.folder}: [LO2]`);
   p = s.check();
   expect(codes(p).sort()).toEqual(['case-no-outcome', 'outcome-unserved', 'outcome-unserved', 'unknown-topic-outcome']);
   expect(p.errors.find((e) => e.code === 'unknown-topic-outcome')).toMatchObject({
-    file: `${DEMO}/case.yaml`,
+    file: P,
+    line: s.line(P, COFFEE.folder),
     fix: expect.stringContaining('serves:'),
   });
 
   // Served only by what a learner can skip: here, exam practice.
   const t = sandbox();
-  t.edit('content/_examples/primer/case.yaml', 'outcomes: [T1, T2]', 'outcomes: [T1]');
+  t.edit('content/_examples/pathway.yaml', 'example-primer: [T1, T2]', 'example-primer: [T1]');
   expect(t.check().warnings.filter((w) => w.code === 'outcome-only-optional')).toMatchObject([
     { file: 'content/_examples/pathway.yaml', message: expect.stringContaining('T2') },
   ]);
@@ -44,9 +46,15 @@ it('keeps a pathway’s topic outcomes and its cases in step', () => {
   v.edit(P, 'text: Calculate the descaler dose.', 'text: Prescribe the descaler.'); // the demo has a pad: in line
   expect(v.check().warnings.filter((w) => w.code === 'outcome-not-practised')).toEqual([]);
 
-  // No outcomes yet: left alone (pnpm topic asks for them), and the cases may keep their module codes meanwhile.
+  // No outcomes yet: left alone (pnpm topic asks for them), and its cases are listed bare.
   const u = sandbox();
   u.edit(P, /\noutcomes:[\s\S]*$/, '\n');
-  u.edit(`${DEMO}/case.yaml`, 'outcomes: [T1]', 'outcomes: [LO2]');
+  u.edit(P, ': [T1]', '');
   expect(u.check().list).toEqual([]);
+
+  // They were in case.yaml once: it says where they go now.
+  u.edit(`${COFFEE.dir}/case.yaml`, /^tier:/m, 'outcomes: [T1]\ntier:');
+  expect(u.check().errors).toMatchObject([
+    { code: 'schema', file: `${COFFEE.dir}/case.yaml`, message: expect.stringContaining('now go beside it in the pathway') },
+  ]);
 });

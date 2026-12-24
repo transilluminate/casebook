@@ -2,6 +2,7 @@
 import { checkContent } from '../../../scripts/lib/content.ts';
 import { expect, it } from 'vitest';
 import { DEMO, sandbox } from '../helpers.ts';
+import { theCase } from '../../cases.ts';
 
 it('needs a plan for # compare, and warns of a plan never shown', () => {
   const s = sandbox();
@@ -58,13 +59,13 @@ it('holds a plan item’s alternatives (or:) to the same rules as its drug', () 
 });
 
 it('plan or: another decision on the same medicine, with do:', () => {
-  const POC = 'content/cases/poc/going-home';
+  const POC = theCase('going-home').dir;
   const s = sandbox({ formulary: true });
   const check = () => checkContent(s.root, { today: '2027-01-01' });
   s.edit(`${POC}/case.yaml`, /(- drug: Ibuprofen 400mg tablets\n    do: stop\n)/, '$1    or: [{ do: hold }]\n');
   expect(check().problems.list.filter((p) => p.level === 'error' && p.file.startsWith(POC))).toEqual([]);
   const item = check()
-    .content.cases.find((c) => c.id === 'going-home')!
+    .content.cases.find((c) => c.id === theCase('going-home').id)!
     .meta!.plan.find((p) => p.drug.startsWith('Ibuprofen'))!;
   expect(item.or).toEqual([{ drug: 'Ibuprofen 400mg tablets', dose: null, do: ['hold'] }]);
   // An or: that differs in nothing says so.

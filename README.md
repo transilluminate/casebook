@@ -87,7 +87,7 @@ ECGs 2758, 9619 and 3476 from PTB-XL (Wagner et al.), PhysioNet, CC BY 4.0; mark
 
 ```html
 <iframe
-  src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=<id>"
+  src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=4271"
   title="Casebook"
   style="width:100%;height:640px;border:0"
   allow="fullscreen; clipboard-write"
@@ -96,12 +96,14 @@ ECGs 2758, 9619 and 3476 from PTB-XL (Wagner et al.), PhysioNet, CC BY 4.0; mark
 
 | Parameter   | Values                                                                                                       | Default                                                                    |
 | ----------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `case`      | a case id in the pathway                                                                                     | the first case for the tier                                                |
+| `case`      | a case's number                                                                                              | the first case for the tier                                                |
 | `tier`      | `foundation`, `core`, `advanced`                                                                             | the case's own tier                                                        |
 | `version`   | an id from the case's `versions:` (a setting or patient)                                                     | the case's first version, or one at random if the case says `random: true` |
 | `rewind`    | `end` (once an ending is reached), `anytime` (live group work), `off`                                        | `end`                                                                      |
 | `medicines` | `list` (pick from the pad's own list), `search` (find it among all medicines, as on an e-prescribing system) | `list` at foundation, `search` from core                                   |
 | `scope`     | `pathway` ("Case 2 of 7", the list of cases, and "Next case" at the end), `case` (this case alone)           | `pathway`                                                                  |
+
+A case also plays alone at its own address, `https://transilluminate.org/casebook/4271/`, with the same parameters bar `case` and `scope`. That address holds whatever happens to the pathways it is in.
 
 Or let the player write it: open a case, then Settings → For tutors and authors → Embed this case. The same place has a review reminder: a calendar file that reminds you to start a case's clinical review a month before it lapses (after which the case is withheld until it is re-reviewed).
 
@@ -115,19 +117,19 @@ Read [CLAUDE.md](CLAUDE.md) first (Codex and others: [AGENTS.md](AGENTS.md) poin
 Asked to set someone up with this repo: they may not be technical, so explain each step plainly and ask before installing anything. Do "Set up once" above: Git, Node (the version in `.node-version`), `npm install -g pnpm`, clone, `pnpm install`, `pnpm check`. Then run `pnpm dev --drafts`, open the address it prints, and point them to "Build a topic".
 A topic follows [docs/new-topic/README.md](docs/new-topic/README.md): start with `pnpm topic <name>`, which prints the stage to do next. Log problems with the tools in [docs/FRICTION.md](docs/FRICTION.md).
 
-| Command                       | What it does                                                                                                                                                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm topic [name]`           | where a topic is up to, and its next stage of the guide                                                                                                                                      |
-| `pnpm new:case <topic>/<id>`  | starts a case by copying `content/_examples/case/`; `--primer` copies `content/_examples/primer/`, the basics taught first; `--practice` copies `content/_examples/practice/`, exam practice |
-| `pnpm check`                  | the validator; each error says how to fix it                                                                                                                                                 |
-| `pnpm source <url>`           | a source page as text in `.sources/` (not committed), to check a citation; BLOCKED and the link if the site refuses scripts                                                                  |
-| `pnpm play <case-id> [moves]` | the case as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`, `quiz:2,1`, `guess:2`, `calc:30`)                                                                                        |
-| `pnpm tags`                   | every Ink tag the player understands                                                                                                                                                         |
-| `pnpm visuals [words]`        | every visual; look before making one                                                                                                                                                         |
-| `pnpm dmd <zip> <bonus zip>`  | refreshes the searchable medicines from NHS dm+d (content/formulary/)                                                                                                                        |
-| `pnpm vtm <words>`            | a medicine's dm+d code (the id of its learner-formulary file) and products                                                                                                                   |
-| `pnpm new:medicine <words>`   | starts a learner-formulary file from dm+d: its id, name and products                                                                                                                         |
-| `pnpm dev --drafts`           | the site with drafts, watermarked                                                                                                                                                            |
-| `pnpm ecg`                    | the drafts preview, opened at the ECG picker (PTB-XL)                                                                                                                                        |
-| `pnpm test` · `pnpm test:e2e` | unit tests · build, Playwright and accessibility checks                                                                                                                                      |
-| `pnpm typecheck`              | TypeScript                                                                                                                                                                                   |
+| Command                         | What it does                                                                                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm topic [name]`             | where a topic is up to, and its next stage of the guide                                                                                                                                                                 |
+| `pnpm new:case <topic>/<words>` | starts a case, with a number of its own, by copying `content/_examples/case/`; `--primer` copies `content/_examples/primer/`, the basics taught first; `--practice` copies `content/_examples/practice/`, exam practice |
+| `pnpm check`                    | the validator; each error says how to fix it                                                                                                                                                                            |
+| `pnpm source <url>`             | a source page as text in `.sources/` (not committed), to check a citation; BLOCKED and the link if the site refuses scripts                                                                                             |
+| `pnpm play <case> [moves]`      | the case (its number, or its words) as text, replayed from moves (`3`, `rx:a/b/c`, `pick:1,3`, `quiz:2,1`, `guess:2`, `calc:30`)                                                                                        |
+| `pnpm tags`                     | every Ink tag the player understands                                                                                                                                                                                    |
+| `pnpm visuals [words]`          | every visual; look before making one                                                                                                                                                                                    |
+| `pnpm dmd <zip> <bonus zip>`    | refreshes the searchable medicines from NHS dm+d (content/formulary/)                                                                                                                                                   |
+| `pnpm vtm <words>`              | a medicine's dm+d code (the id of its learner-formulary file) and products                                                                                                                                              |
+| `pnpm new:medicine <words>`     | starts a learner-formulary file from dm+d: its id, name and products                                                                                                                                                    |
+| `pnpm dev --drafts`             | the site with drafts, watermarked                                                                                                                                                                                       |
+| `pnpm ecg`                      | the drafts preview, opened at the ECG picker (PTB-XL)                                                                                                                                                                   |
+| `pnpm test` · `pnpm test:e2e`   | unit tests · build, Playwright and accessibility checks                                                                                                                                                                 |
+| `pnpm typecheck`                | TypeScript                                                                                                                                                                                                              |

@@ -1,6 +1,7 @@
 /** Going back: rewind, when it is offered, and the map of scenes found so far. */
 import { expect } from '@playwright/test';
 import { expectNoAxeViolations, open, passage, tapeNote, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('by default, rewind opens only once an ending is reached', async ({ page }) => {
   await open(page);
@@ -61,7 +62,7 @@ test('the map reveals scenes as they are explored, opens with M and closes with 
 
 test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
   // The demo's map with six more scenes off the start: wider than the usual dialog.
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     for (let i = 1; i <= 6; i++) {
       file.map.nodes.push({ id: `extra-${i}`, label: `Extra ${i}`, outcomes: [] });

@@ -274,7 +274,7 @@ function UsedIn({ use }: { use: NonNullable<PickerRecord['casebook']> }) {
       <ul>
         {use.cases.map((c) => (
           <li key={c.id}>
-            <a href={`${BASE}v1/drafts/all-cases/?case=${c.id}`}>{c.title}</a>
+            <a href={`${BASE}${c.id}/`}>{c.title}</a>
           </li>
         ))}
       </ul>

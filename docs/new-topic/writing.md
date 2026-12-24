@@ -25,7 +25,7 @@ place: a score, their answer beside the best, and why for every option, with har
 and practice, never inside a case, where one decision per moment stays:
 
 - **A primer's check-yourself**, at its end: see [content/_examples/primer/](../../content/_examples/primer/).
-- **Exam practice**, a page of its own (`kind: practice`, `pnpm new:case <topic>/<id> --practice`). It's last in
+- **Exam practice**, a page of its own (`kind: practice`, `pnpm new:case <topic>/<words> --practice`). It's last in
   the pathway, and the player offers it after the takeaways: see
   [content/_examples/practice/](../../content/_examples/practice/).
 
@@ -35,12 +35,12 @@ and **every option has a `why:`**, sourced like the cases. Wrong options need a 
 up, e.g. `"warfarin: interactions"`, so they practise finding it; `refs:` show under the question once it's marked.
 The quiz's scene needs a choice after it, which appears once they submit (`* [On to the summary] -> done`). The story
 can read the score: declare `VAR <id>_score` (best answers) or `VAR <id>_harmful`. Play it with
-`pnpm play <id> quiz:2,1,4` (an option number per question, in order).
+`pnpm play <number> quiz:2,1,4` (an option number per question, in order).
 
 ## Differentials
 
 A differential works in the order a clinician does. See
-[content/cases/poc/chest-pain-this-morning/](../../content/cases/poc/chest-pain-this-morning/).
+[content/cases/chest-pain/3175-chest-pain-this-morning/](../../content/cases/chest-pain/3175-chest-pain-this-morning/).
 
 | Tag                 | The learner                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -95,7 +95,7 @@ marked: the evidence says what each answer is worth, and the story says what it 
 - The story can respond: `VAR <id>_<question>` is 1 if they asked it, `VAR <id>_top` is what they think it is,
   `VAR <id>_certain` is 1 if they ticked it, `VAR <id>_open` is how many they left possible, and
   `VAR <id>_open_<condition>` is 1 for each of those, with `_` for `-` in each name. Tell them anything the next decision needs that they didn't find.
-- Play it with `pnpm play <id> 1 'gather:2,17,~11' 1`: numbers from the lists it prints (`~11`: now they think it's
+- Play it with `pnpm play <number> 1 'gather:2,17,~11' 1`: numbers from the lists it prints (`~11`: now they think it's
   diagnosis 11; `~11c`: and are certain). To commit: `stand:11c,3+5` (3 and 5 still possible; or `all`, or `none`),
   then `weigh:1,4` (what matters most).
 - **Never make them press the same thing twice.** A sheet opens on what they last said, "Not sure what it is" is an answer

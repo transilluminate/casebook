@@ -1,6 +1,7 @@
 /** The prescription pad: finding the medicine, writing it up, signing it, and the debrief beside an expert’s plan. */
 import { expect } from '@playwright/test';
 import { VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('the prescription pad: its own scene, every option in view, signed then issued to take the matching branch', async ({
   page,
@@ -75,7 +76,7 @@ test('the prescription pad: its own scene, every option in view, signed then iss
 
 test('searching for the medicine: matches as you type, and no path for one the case does not cover', async ({ page }) => {
   // The demo's pad, made searchable, with a stand-in list of medicines: no real case needs to be published for this.
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     file.prescriptions.descale.searchable = true;
     file.prescriptions.descale.equivalents = { 'White vinegar capsules': 'White vinegar' };
@@ -139,7 +140,7 @@ test('searching for the medicine: matches as you type, and no path for one the c
 });
 
 test('at foundation, or with medicines=list, the pad keeps its own list', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     file.prescriptions.descale.searchable = true;
     file.formulary = 'formulary/test.json';

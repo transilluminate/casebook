@@ -2,9 +2,10 @@
 import { expect } from '@playwright/test';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 import { PATHWAY, expectNoAxeViolations, open, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('a quiz: every question on one page, Submit once all are answered, then marks in place without a jump', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     file.refs.manual = { title: 'The manual', url: 'https://example.org/manual' };
     const options = (best: string, other: string, harm: string) => [
@@ -110,7 +111,7 @@ test('a calculator: the learner gives their answer, sees the working and the tra
     '  -> END',
   ].join('\n');
   const ink = compileInk(source, 'test.ink').json!;
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     await route.fulfill({
       json: {

@@ -1,0 +1,11 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Demo draft: exists to prove that draft cases never reach the deployed site.
+title: Decaf (draft that must never deploy)
+tier: core
+status: draft            # draft | review | published
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 1
