@@ -33,6 +33,14 @@ export function sandbox({ formulary = false } = {}) {
       if (next === text) throw new Error(`edit did not apply to ${file}: ${from}`);
       writeFileSync(join(root, file), next);
     },
+    /** The number of the one line holding `text`: write this, never a number, or adding a line to the demo breaks the test. */
+    line: (file: string, text: string) => {
+      const at = readFileSync(join(root, file), 'utf8')
+        .split('\n')
+        .flatMap((l, i) => (l.includes(text) ? [i + 1] : []));
+      if (at.length !== 1) throw new Error(`${at.length} lines of ${file} hold "${text}": give text that only one does`);
+      return at[0]!;
+    },
     check: (today = '2027-01-01') => {
       // Only what the demo and the examples raise: other topics are content in progress, checked by pnpm check itself.
       const problems = checkContent(root, { today }).problems;
