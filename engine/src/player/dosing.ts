@@ -259,6 +259,12 @@ export function dailyMaxCompares(rule: DoseRule, product?: string): boolean {
     measure({ amount: 1, unit: rule.dose.unit }, patient, strength).count
   );
 }
+/** Whether a day's most has room for one dose at the most. One per kg against one that isn't turns on the patient. */
+export function dailyMaxCoversADose({ dose, daily_max }: DoseRule, product?: string): boolean {
+  if (!daily_max || Boolean(daily_max.per_kg) !== Boolean(dose.per_kg)) return true;
+  const most = (amount: number, unit: Unit) => measure({ amount, unit }, {}, strengthOf(product)).value;
+  return most(daily_max.amount, daily_max.unit) >= most(dose.max, dose.unit);
+}
 /** The patient factors a rule needs: those its when: asks about, and the weight if any amount is per kg. */
 export function factorsNeeded(rule: DoseRule): (keyof Condition)[] {
   const asked = Object.keys(rule.when ?? {}) as (keyof Condition)[];

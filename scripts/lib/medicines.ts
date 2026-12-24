@@ -11,6 +11,7 @@ import {
   clearOf,
   closeCalls,
   dailyMaxCompares,
+  dailyMaxCoversADose,
   factorsNeeded,
   judge,
   orderText,
@@ -155,14 +156,21 @@ export function loadMedicines(
         });
       }
       r.rules.forEach((rule, i) => {
-        if (rule.dose.min !== undefined && rule.dose.min > rule.dose.max) {
-          error(`${r.id}: rule ${i + 1}'s dose min is more than its max`, 'swap them, or fix the numbers');
+        for (const what of ['dose', 'times_a_day', 'days'] as const) {
+          const range = rule[what];
+          if (range?.min !== undefined && range.max !== undefined && range.min > range.max)
+            error(`${r.id}: rule ${i + 1}'s ${what} min is more than its max`, 'swap them, or fix the numbers');
         }
         const uneven = (rule.products ?? m.products).find((p) => !dailyMaxCompares(rule, p));
         if (uneven !== undefined) {
           error(
             `${r.id}: rule ${i + 1}'s daily_max is in ${rule.daily_max!.unit}, which can't be compared with a dose in ${rule.dose.unit} of ${uneven}, so it would never apply`,
             `write daily_max: in ${rule.dose.unit} too`,
+          );
+        } else if (!(rule.products ?? m.products).every((p) => dailyMaxCoversADose(rule, p))) {
+          error(
+            `${r.id}: rule ${i + 1}'s daily_max (${rule.daily_max!.amount} ${rule.daily_max!.unit}) is less than one dose at its max (${rule.dose.max} ${rule.dose.unit})`,
+            'fix whichever number is wrong: check it against the sources',
           );
         }
         for (const p of (rule.products ?? []).filter((p) => !m.products.includes(p))) {

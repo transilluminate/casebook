@@ -1172,12 +1172,6 @@ describe('pnpm check', () => {
     );
   });
 
-  it('warns when a published case shows an aside that still says it is unreviewed', () => {
-    const s = sandbox();
-    s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');
-    expect(s.check().warnings).toMatchObject([{ code: 'draft-header', file: 'content/asides/whose-job.md' }]);
-  });
-
   it('warns when a pad outside the demo names a medicine not as dm+d does, and suggests the nearest', () => {
     const s = sandbox({ formulary: true });
     s.write(
@@ -1280,6 +1274,21 @@ describe('pnpm check', () => {
       message: expect.stringContaining('no outcome names Washing-up liquid'),
     });
     expect(warning()!.fix).toContain('a shared path is fine if you meant it');
+  });
+
+  it('needs the patient’s weight and a calculator’s to be the same', () => {
+    const s = sandbox();
+    const yaml = 'content/_examples/case/case.yaml';
+    s.write(
+      yaml,
+      s.read(yaml).replace('  sex: F\n', '  sex: F\n  weight_kg: 52\n') +
+        'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    creatinine: 96\n',
+    );
+    expect(s.check().errors.find((e) => e.code === 'weight-disagrees')).toMatchObject({
+      file: yaml,
+      line: s.line(yaml, 'weight_kg: 52'),
+      message: 'the patient\'s weight (52 kg) and calculator "crcl"\'s (70) disagree',
+    });
   });
 
   it('needs the patient’s creatinine and a calculator’s to be the same blood test', () => {

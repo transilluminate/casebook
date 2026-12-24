@@ -44,8 +44,6 @@ export interface LoadedAside {
   refs: string[];
   /** Markdown body, without HTML comments: they are notes for authors, and the player would print them as text. */
   body: string;
-  /** Opens with the UNREVIEWED draft comment. */
-  unreviewed: boolean;
 }
 
 export interface Content {

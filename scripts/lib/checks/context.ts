@@ -38,6 +38,20 @@ export interface CaseCheck {
 }
 
 /**
+ * A published case shows only what a clinician has reviewed: an error if this file of content/ still says it hasn't been.
+ * Everything a case brings in from a file of its own goes through here.
+ */
+export function mustBeReviewed({ meta, lib }: CaseCheck, file: string | undefined) {
+  if (meta?.status !== 'published' || file === undefined || !lib.read(file).includes('UNREVIEWED')) return;
+  lib.problems.error({
+    code: 'unreviewed-in-published',
+    file,
+    message: `the published case "${meta.id}" shows this, and it still says it is unreviewed`,
+    fix: 'have the clinical lead review it, then delete the UNREVIEWED line; or take it out of the case',
+  });
+}
+
+/**
  * Topics with nothing clinical in them: the coffee machine demo, and the showcase of building blocks. Rules that keep
  * clinical cases honest (sources cited, observations said aloud, pads named as in dm+d) don't apply.
  */
