@@ -8,12 +8,12 @@ and how to build a diagram step by step. `pnpm check` checks all of it and says 
 
 Story lines and choices (Ink), visual captions, pearls and pathway takeaways all take the same small markup:
 
-| Write | Shows | Notes |
-| --- | --- | --- |
-| `**bold**` | **bold** | Works inside a word, to pick out a stem: `api**xa**ban`. |
-| `*italic*` or `_italic_` | *italic* | Start a line with `_`: in Ink a line starting with `*` is a choice, and in YAML a value starting with `*` is an alias (or quote the value). |
-| `- item` lines | a list | In a caption or a pearl's fact, use a YAML block (`caption: \|`, then indented lines). In Ink, write `\- item`: a bare `-` there is a gather. |
-| a line break | a line break | In a YAML block. A blank line starts a new paragraph. |
+| Write                    | Shows        | Notes                                                                                                                                         |
+| ------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `**bold**`               | **bold**     | Works inside a word, to pick out a stem: `api**xa**ban`.                                                                                      |
+| `*italic*` or `_italic_` | _italic_     | Start a line with `_`: in Ink a line starting with `*` is a choice, and in YAML a value starting with `*` is an alias (or quote the value).   |
+| `- item` lines           | a list       | In a caption or a pearl's fact, use a YAML block (`caption: \|`, then indented lines). In Ink, write `\- item`: a bare `-` there is a gather. |
+| a line break             | a line break | In a YAML block. A blank line starts a new paragraph.                                                                                         |
 
 Nothing else is markup: HTML, and stars with spaces (`2 * 3`), show as typed. `pnpm check` warns about a `**` left
 open. Use bold sparingly, for what the learner must notice.
@@ -106,14 +106,14 @@ marked: the evidence says what each answer is worth, and the story says what it 
 
 Six kinds, each with one job, so learners come to recognise them (`pnpm visuals <kind>` lists the ones that exist):
 
-| Kind | Shows | Example |
-| --- | --- | --- |
-| pathway | a chain of steps, and where a drug acts on it | `cardiovascular/coag-cascade` |
-| loop | a feedback loop that steadies itself, or runs away | `cardiovascular/baroreflex` |
-| tank | a level set by what goes in and what clears | `principles/renal-clearance` |
-| curve | one thing against another; doses building up over time | `demo/caffeine` |
-| counts | 100 people: how many are harmed, with and without | `demo/machines` |
-| balance | weights on a beam: what tips it, e.g. clot against bleed | `demo/extraction` |
+| Kind    | Shows                                                    | Example                       |
+| ------- | -------------------------------------------------------- | ----------------------------- |
+| pathway | a chain of steps, and where a drug acts on it            | `cardiovascular/coag-cascade` |
+| loop    | a feedback loop that steadies itself, or runs away       | `cardiovascular/baroreflex`   |
+| tank    | a level set by what goes in and what clears              | `principles/renal-clearance`  |
+| curve   | one thing against another; doses building up over time   | `demo/caffeine`               |
+| counts  | 100 people: how many are harmed, with and without        | `demo/machines`               |
+| balance | weights on a beam: what tips it, e.g. clot against bleed | `demo/extraction`             |
 
 Look before you make one: reuse an existing diagram at a new step rather than drawing a near copy. The rules for
 each kind are in `scripts/lib/schemas.ts` (search for `kind: z.literal`), with a comment on every field.
@@ -140,7 +140,7 @@ longer reach fades. The learner can turn it off and on.
 
 **4. Comparisons and toggles.** `compare:` adds another drug, off to start, labelled "Compare …"; `toggle:` is the
 same with a plain label, in the order written (write them down the chain). By default they add up (warfarin beside
-apixaban). `toggles: one` makes them a choice of one at a time ("where does *this* one work"); then at most one
+apixaban). `toggles: one` makes them a choice of one at a time ("where does _this_ one work"); then at most one
 goes under `block:`, as the one shown first.
 
 **5. A side node.** `side: [kettle]` puts a node beside the one its single arrow points at, with the arrow coming
