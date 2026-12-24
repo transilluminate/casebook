@@ -1,5 +1,6 @@
 /** The debrief: what the learner did with each medicine, beside an expert's plan (PlanComparison.tsx shows it). */
 import type { MedicineAction, PlanItem } from '../../manifest.ts';
+import { IN_MG, parseOrder } from './dosing.ts';
 import { sameDose } from './prescription-pad.ts';
 import { medicineKey } from '../../tags.ts';
 import type { MedicineRow } from '../case-notes.ts';
@@ -21,7 +22,10 @@ export interface Comparison {
   unfound: boolean;
   /** The learner's name for it, when it differs from the plan's: another strength or form of the same medicine. */
   yourDrug: string | null;
-  /** Both name a strength, and they differ: "Co-codamol 30/500 tablets" against the plan's 8/500. */
+  /**
+   * Both name a strength, and they differ: "Co-codamol 30/500 tablets" against the plan's 8/500. Never where the dose
+   * is written in mg: a prescriber gives the dose, and whoever dispenses it finds the tablets (2.5 mg from 5 mg ones).
+   */
   otherStrength: boolean;
   /** The others an expert would count the same (the plan's or:, and its own drug if the learner chose another). */
   or: string[];
@@ -94,12 +98,13 @@ export function compareWithPlan(
     const expert = p?.do ?? [];
     const expertDose = p?.dose ?? null;
     const actions = sameActions(m.actions, expert);
-    // Another strength or form is the difference only when what was done is the same: starting one an expert would
-    // not start at all differs by that, whatever its strength.
-    const otherStrength = other && actions && strength(m.drug) !== strength(p!.drug);
-    const otherForm = other && actions && !otherStrength;
     // The dose the learner left it on: the last one the story gave.
     const yours = m.actions.findLast((a) => a.dose)?.dose;
+    // Another strength or form is the difference only when what was done is the same: starting one an expert would
+    // not start at all differs by that, whatever its strength.
+    const byDose = expertDose !== null && inMass(yours) && sameForm(m.drug, p!.drug);
+    const otherStrength = other && actions && !byDose && strength(m.drug) !== strength(p!.drug);
+    const otherForm = other && actions && !byDose && !otherStrength;
     const instead = o?.rx && actions ? o.rx : null;
     const otherDose =
       !instead && actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));
@@ -144,10 +149,30 @@ export function compareWithPlan(
 }
 
 /** A medicine's name without its strength and form: "Co-codamol 8/500 tablets" → "co-codamol". */
-const baseName = (drug: string) => medicineKey(drug).replace(/\s*\d.*$/, '');
+export const baseName = (drug: string) => medicineKey(drug).replace(/\s*\d.*$/, '');
 
 /** Its strength, as numbers: "Co-codamol 8mg/500mg tablets" → "8/500". */
 const strength = (drug: string) => (drug.match(/\d+(?:\.\d+)?/g) ?? []).join('/');
+
+/** A dose written as an amount of the medicine ("2.5 mg …"), not a number of tablets. */
+const inMass = (dose: string | null | undefined): boolean => {
+  const order = dose ? parseOrder(dose) : '';
+  return typeof order !== 'string' && IN_MG[order.dose.unit] !== undefined;
+};
+
+/**
+ * Whether two products are taken the same way, whatever their strength: ordinary tablets and capsules (soluble,
+ * dispersible, chewable) are; modified-release, gastro-resistant and liquid forms are each their own. As in
+ * scripts/lib/dmd.ts, which has dm+d's word for the form; here there is only the name.
+ */
+const sameForm = (a: string, b: string) => formOf(a) === formOf(b);
+const formOf = (drug: string) => {
+  const form = medicineKey(drug)
+    .slice(baseName(drug).length)
+    .replace(/\d+(?:\.\d+)?\s?(?:mg|g|micrograms?|ml|units?)?|\//g, ' ')
+    .replace(/\b(?:effervescent|soluble|dispersible|orodispersible|chewable|sugar free)\b/g, ' ');
+  return (/release|resistant/.test(form) ? form : form.replace(/\b(?:tablet|capsule)s?\b/, 'solid')).replace(/\s+/g, ' ').trim();
+};
 
 const sameActions = (you: MedicineRow['actions'], expert: MedicineAction[]) =>
   you.length === expert.length && you.every((a, i) => a.kind === expert[i]);

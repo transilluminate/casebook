@@ -421,9 +421,10 @@ export type MedicineAction = 'start' | 'restart' | 'stop' | 'hold' | 'change';
 
 /**
  * How a learner's medicine differs from an expert's. missing: not on it where an expert would be; over or under: on it
- * at a dose the rules judge too much or too little; other: anything else.
+ * at a dose the rules judge too much or too little; doubled: on two that do the same job (two DOACs); other: anything
+ * else.
  */
-export type Difference = 'missing' | 'over' | 'under' | 'other';
+export type Difference = 'missing' | 'over' | 'under' | 'doubled' | 'other';
 
 export interface PlanItem {
   drug: string;
