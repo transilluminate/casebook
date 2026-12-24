@@ -12,7 +12,7 @@ Where the topic is up to, from the repo (`pnpm topic $ARGUMENTS`), with the stag
 The stages are in `docs/new-topic/README.md`, with templates in `docs/new-topic/templates/`. How to mark up text and build diagrams: `docs/new-topic/writing.md`. Read the guide's "For agents" introduction, then work from the stage above. Run `pnpm topic <name>` again after each stage, or `pnpm topic --stage <n>` for any one stage. If no topic name was given, ask which topic, as a folder name.
 
 - **A new topic starts at stage 1: ask the "where it fits" questions every time**, even if an earlier topic or your memory has answers. Course plans change. Stop at every ✋ and wait for the clinical lead.
-- Ask for outcomes gently at stage 2 ("what should learners be able to *do* by the end?"). Rough ones, or none, are fine: redraft them from the storyboards, and re-read them at playtest and review. Nudge weak verbs; never block on them.
+- Ask for outcomes gently at stage 2 ("what should learners be able to _do_ by the end?"). Rough ones, or none, are fine: redraft them from the storyboards, and re-read them at playtest and review. Nudge weak verbs; never block on them.
 - The topic plan, claims list and playtest reports aren't in the repo, so `pnpm topic` can't see them. Ask the clinical lead where they're kept before you assume a stage is done.
 - Don't assume the operating system, a local PDF library or any particular PDF tool. Install what's missing, and check extraction quality as stage 0 describes.
 - Keep anything internal to a course or institution out of the repo. It's public.

@@ -29,12 +29,9 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm check
-      - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
-      - name: End to end and accessibility (builds the site)
-        run: pnpm test:e2e --project=e2e
+      # Every gate, exactly as anyone runs them before pushing (package.json). Playwright builds the site into dist/.
+      - run: pnpm verify
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

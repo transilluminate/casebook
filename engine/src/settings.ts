@@ -39,10 +39,6 @@ export function applySettings(s: Settings = current) {
   else root.dataset['theme'] = s.theme;
 }
 
-export function getSettings(): Settings {
-  return current;
-}
-
 export function updateSettings(patch: Partial<Settings>) {
   current = { ...current, ...patch };
   save('settings', current);
