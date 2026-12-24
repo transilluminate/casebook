@@ -24,6 +24,7 @@ regimens:
     rules:                 # the first whose when: fits the patient applies; the last has no when:
       - dose: { min: 40, max: 50, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         days: { min: 5 }
         routes: [oral]
   - id: copd-exacerbation
@@ -40,6 +41,7 @@ regimens:
     rules:
       - dose: { min: 30, max: 30, unit: mg }
         times_a_day: { max: 1 }
+        regular: true
         days: { min: 5, max: 5 }
         routes: [oral]
 ready_made:                # as an e-prescribing system offers them once the medicine is chosen; each names its regimen

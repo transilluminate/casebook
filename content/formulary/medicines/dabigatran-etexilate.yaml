@@ -31,17 +31,21 @@ regimens:
       - when: { age: { at_least: 80 } }
         dose: { min: 110, max: 110, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - when: { crcl: { at_least: 30, at_most: 50 } }
         dose: { min: 110, max: 150, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - when: { age: { at_least: 75 } }
         dose: { min: 110, max: 150, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
       - dose: { min: 150, max: 150, unit: mg }
         times_a_day: { min: 2, max: 2 }
+        regular: true
         routes: [oral]
 ready_made:
   - { for: af, order: 150 mg oral twice a day }

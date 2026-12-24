@@ -61,6 +61,9 @@ are read too). A regular order for a once-only rule is too long; once only for a
 list a medicine on purpose with no regimen for its indication (`not_indicated: [aspirin]`, on a pad for stroke
 prevention in AF): whatever is ordered for it is judged other-indication, and `{ medicine: aspirin }` routes its outcome.
 
+A medicine that has to be taken every time (an anticoagulant, a steroid course) has `regular: true` on its rules: an
+order for it "when required" is then too little. Leave it off where either is good practice, as for most pain relief.
+
 A regimen can also say what is `usual:` (`usual: { days: { max: 14 } }`): past it, the order isn't wrong, but on issuing
 it the dispensing pharmacist rings to ask "is that what you meant?", and the learner can change it or keep it. Anything
 over a year rings for every medicine. The pharmacist never rings about what the rules judge (that is the case's to
