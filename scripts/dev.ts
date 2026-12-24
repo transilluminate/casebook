@@ -2,13 +2,14 @@
  * `pnpm dev` previews the site as it will deploy. `pnpm dev --drafts` shows every case, watermarked DRAFT, and the ECG
  * picker. `pnpm ecg` is the drafts preview opened at the picker, for finding an ECG to put in a case.
  */
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const ecg = process.argv.includes('--ecg');
 const drafts = ecg || process.argv.includes('--drafts');
 if (drafts) process.env.CASEBOOK_DRAFTS = '1';
 
-const server = await createServer({ configFile: new URL('../vite.config.ts', import.meta.url).pathname });
+const server = await createServer({ configFile: fileURLToPath(new URL('../vite.config.ts', import.meta.url)) });
 await server.listen();
 server.printUrls();
 if (drafts) {

@@ -4,7 +4,7 @@ Thank you for helping. Casebook is public: anyone can read what you commit, so k
 
 ## Set up
 
-Follow "Set up once" in the [README](README.md): Git, Node (the version in `.node-version`), `corepack enable`, `pnpm install`, `pnpm check`.
+Follow "Set up once" in the [README](README.md): Git, Node (the version in `.node-version`), `npm install -g pnpm`, `pnpm install`, `pnpm check`.
 
 ## Make a change
 

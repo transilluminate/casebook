@@ -2,7 +2,7 @@
  * Turns a report's YAML into what the player shows: names, units, ranges and flags, all worked out here
  * so the player only lays them out. Pure, so it is tested directly (tests/validator/reports.test.ts).
  */
-import { micromark } from 'micromark';
+import { authoredHtml } from './markdown.ts';
 import { SITES, type Flag, type Report, type ResultRow } from '../../engine/src/manifest.ts';
 import type { RangesYaml, ReportYaml } from './schemas.ts';
 
@@ -28,8 +28,7 @@ export function resolveReport(raw: ReportYaml, ranges: RangesYaml): Resolved {
   const unknownTests: string[] = [];
 
   if (raw.kind === 'text') {
-    // micromark escapes raw HTML by default, so a report cannot inject markup.
-    return { report: { ...base, kind: 'text', html: micromark(raw.body) }, unknownTests };
+    return { report: { ...base, kind: 'text', html: authoredHtml(raw.body) }, unknownTests };
   }
 
   if (raw.kind === 'micro') {

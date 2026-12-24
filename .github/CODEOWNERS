@@ -1,8 +1,9 @@
+# The last line that matches a file wins, so the catch-all comes first.
 # Clinical lead: content and pathways. Technical lead: engine, design, scripts.
 # Both are @transilluminate for now; split when a co-maintainer joins.
+*           @transilluminate
 /content/   @transilluminate
 /pathways/  @transilluminate
 /engine/    @transilluminate
 /design/    @transilluminate
 /scripts/   @transilluminate
-*           @transilluminate

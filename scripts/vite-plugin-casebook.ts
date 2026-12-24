@@ -2,14 +2,16 @@
  * Vite plugin: serves content on the fly in dev, and writes it into dist/ at build time.
  * Both paths go through the same check and the same gate (scripts/lib/build-content.ts).
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
 import { ecgPicker, ecgUsage } from './lib/ecg-picker.ts';
+import { leaksIn } from './lib/leaks.ts';
 import { ecgPath } from './lib/media.ts';
 import { formatProblem } from './lib/problems.ts';
+import { pretendToday } from './lib/today.ts';
 
 export interface CasebookPluginOptions {
   root: string;
@@ -23,7 +25,7 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
   let config: ResolvedConfig;
 
   const load = () => {
-    const { content, problems } = checkContent(root);
+    const { content, problems } = checkContent(root, { today: pretendToday() });
     return { built: buildContent(content, { drafts }), problems };
   };
 
@@ -116,29 +118,11 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
         );
       }
 
-      // Belt and braces: prove nothing withheld leaked into the output.
-      const leaks: string[] = [];
-      const outputs = listAll(out).filter((f) => f.endsWith('.json'));
-      for (const { id } of built.withheld) {
-        if (existsSync(join(out, 'cases', `${id}.json`))) leaks.push(`cases/${id}.json`);
-        for (const f of outputs) {
-          if (readFileSync(f, 'utf8').includes(`"id":"${id}"`)) leaks.push(`${relative(out, f)} mentions ${id}`);
-        }
-      }
-      // The ECG picker is for the drafts server: its page and its calls for data must not be in what deploys.
-      for (const f of listAll(out).filter((f) => f.endsWith('.js'))) {
-        if (readFileSync(f, 'utf8').includes('__ecg/')) leaks.push(`${relative(out, f)} has the ECG picker in it`);
-      }
+      const leaks = leaksIn(out, built.withheld);
       if (leaks.length) throw new Error(`Withheld content leaked into the build:\n  ${leaks.join('\n  ')}`);
       config.logger.info(
         `casebook: ${built.pages.length} pathway(s), ${[...built.files.keys()].filter((k) => k.startsWith('cases/')).length} case(s) deployed; ${built.withheld.length} withheld.`,
       );
     },
   };
-}
-
-function listAll(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? listAll(join(dir, d.name)) : [join(dir, d.name)],
-  );
 }

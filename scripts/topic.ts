@@ -8,10 +8,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkContent } from './lib/content.ts';
+import { pretendToday } from './lib/today.ts';
 import { GUIDE, isTopicName, stageText, topicReport, topicsList } from './lib/topic.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const guide = readFileSync(join(root, GUIDE), 'utf8');
+const guide = readFileSync(join(root, GUIDE), 'utf8').replaceAll('\r\n', '\n');
 const args = process.argv.slice(2);
 
 if (args.includes('--help') || args.includes('-h')) {
@@ -28,7 +29,7 @@ if (at >= 0) {
   process.exit(0);
 }
 
-const { content, problems } = checkContent(root, { today: process.env.CASEBOOK_TODAY });
+const { content, problems } = checkContent(root, { today: pretendToday() });
 const [name, ...rest] = args;
 if (!name) {
   console.log(topicsList(content, problems.list));
