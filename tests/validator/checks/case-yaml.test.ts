@@ -1,0 +1,129 @@
+/** What case.yaml says of the case, its patient and its cast. */
+import { checkContent } from '../../../scripts/lib/content.ts';
+import { caseFile } from '../../../scripts/lib/build-content.ts';
+import { expect, it } from 'vitest';
+import { DEMO, codes, sandbox } from '../helpers.ts';
+
+it('needs allergies recorded, and a list to show, for medicines', () => {
+  const s = sandbox();
+  s.edit('content/_examples/case/case.yaml', /  allergies: .*\n/, '');
+  expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('allergies: []') }]);
+  const t = sandbox();
+  t.edit(`${DEMO}/case.yaml`, /medicines:[\s\S]*(?=picks:)/, '');
+  expect(t.check().errors.map((p) => p.code)).toEqual(['no-medicines', 'no-plan']);
+});
+
+it('the cast: a colleague by id, shown as the cast names them; no one else borrows their name', () => {
+  const POC = 'content/cases/poc/going-home';
+  const s = sandbox();
+  const problems = () =>
+    checkContent(s.root, { today: '2027-01-01' })
+      .problems.list.filter((p) => p.file.startsWith(POC) && p.code.includes('cast'))
+      .map((p) => `${p.code}: ${p.message}`);
+  s.edit(`${POC}/case.yaml`, /^patient:/m, 'speakers:\n  kemi: cast\n  sister: Kemi, the ward sister\n  nobody: cast\npatient:');
+  expect(problems()).toEqual([
+    'cast-clash: "Kemi" is in the cast: Kemi Adebayo, anticoagulation nurse specialist',
+    'unknown-cast: "nobody: cast", but there is no "nobody" in content/cast.yaml',
+  ]);
+  s.edit(`${POC}/case.yaml`, /  sister: .*\n  nobody: cast\n/, '');
+  const { content } = checkContent(s.root, { today: '2027-01-01' });
+  const file = caseFile(
+    content,
+    content.cases.find((c) => c.id === 'going-home')!,
+  );
+  expect(file.speakers.kemi).toBe('Kemi, anticoagulation nurse specialist');
+});
+
+it('conditions: by id from content/conditions.yaml, and mentions: by dm+d medicine name', () => {
+  const POC = 'content/cases/poc/going-home';
+  const s = sandbox({ formulary: true });
+  const problems = () =>
+    checkContent(s.root, { today: '2027-01-01' })
+      .problems.list.filter((p) => p.file.startsWith(POC))
+      .map((p) => `${p.code}: ${p.message}`);
+  s.edit(`${POC}/case.yaml`, 'conditions: [knee-pain, atrial-fibrillation]', 'conditions: [knee-pain, af]\nmentions: [Warfarn]');
+  expect(problems()).toEqual([
+    'unknown-condition: condition "af" is not in content/conditions.yaml',
+    'unknown-mention: "Warfarn" in mentions: is not a dm+d medicine',
+  ]);
+  // Once out of draft, a case that names none can't be found by what it is about.
+  s.edit(`${POC}/case.yaml`, /^conditions: .*\nmentions: .*\n/m, '');
+  s.edit(`${POC}/case.yaml`, /^status: draft/m, 'status: review');
+  expect(problems()).toContain('no-conditions: this case names no conditions, so no one can find it by what it is about');
+});
+
+it('keeps every case to the same stage names, shown in their shared order', () => {
+  const s = sandbox();
+  s.edit(`${DEMO}/case.ink`, '# stage: History', '# stage: Assessment');
+  expect(s.check().errors[0]!.message).toContain('is not one of: History, Decision, Prescribing, Safety-netting');
+});
+
+it('needs a prediction’s answer to be one of its options', () => {
+  const s = sandbox();
+  s.edit(`${DEMO}/reports/water-test.yaml`, 'answer: Worse', 'answer: worse');
+  expect(s.check().errors).toMatchObject([
+    { code: 'schema', file: `${DEMO}/reports/water-test.yaml`, message: expect.stringContaining('word for word') },
+  ]);
+});
+
+it('explains a comma that split an allergy in two', () => {
+  const s = sandbox();
+  s.edit('content/_examples/case/case.yaml', '[Penicillin (rash)]', '[Penicillin (rash, 2019)]');
+  expect(s.check().errors[0]!.message).toContain('comma inside [ ]');
+});
+
+it('rejects an NHS number outside the 999 test range', () => {
+  const s = sandbox();
+  s.edit('content/_examples/case/case.yaml', 'nhs: 999 000 0018', 'nhs: 943 476 5919');
+  expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('patient.nhs') }]);
+});
+
+it('needs the patient’s weight and a calculator’s to be the same', () => {
+  const s = sandbox();
+  const yaml = 'content/_examples/case/case.yaml';
+  s.write(
+    yaml,
+    s.read(yaml).replace('  sex: F\n', '  sex: F\n  weight_kg: 52\n') +
+      'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    creatinine: 96\n',
+  );
+  expect(s.check().errors.find((e) => e.code === 'weight-disagrees')).toMatchObject({
+    file: yaml,
+    line: s.line(yaml, 'weight_kg: 52'),
+    message: 'the patient\'s weight (52 kg) and calculator "crcl"\'s (70) disagree',
+  });
+});
+
+it('needs the patient’s creatinine and a calculator’s to be the same blood test', () => {
+  const s = sandbox();
+  const yaml = 'content/_examples/case/case.yaml';
+  s.write(
+    yaml,
+    s.read(yaml).replace('  sex: F\n', '  sex: F\n  creatinine: 140\n') +
+      'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    creatinine: 96\n',
+  );
+  expect(s.check().errors.find((e) => e.code === 'creatinine-disagrees')).toMatchObject({
+    file: yaml,
+    message: 'the patient\'s creatinine (140 µmol/L) and calculator "crcl"\'s (96) disagree',
+  });
+  s.edit(yaml, '  creatinine: 140\n', '  creatinine: 96\n');
+  expect(s.check().errors.filter((e) => e.code === 'creatinine-disagrees')).toEqual([]);
+});
+
+it('warns on a competency code no framework has, since the summary can’t name it', () => {
+  const s = sandbox();
+  s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
+  const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');
+  // Competency 7 has six statements, 7.1 to 7.6.
+  expect(w.map((p) => p.message)).toEqual([expect.stringContaining('"RPS-11"'), expect.stringContaining('"RPS-7.7"')]);
+  expect(w[0]).toMatchObject({
+    file: 'content/cases/demo/decaf/case.yaml',
+    line: s.line('content/cases/demo/decaf/case.yaml', 'RPS-11'),
+  });
+  expect(w[0]!.fix).toContain('RPS-7 Prescribe safely (7.1 to 7.6)');
+});
+
+it('rejects a case whose id does not match its folder', () => {
+  const s = sandbox();
+  s.edit('content/cases/demo/decaf/case.yaml', 'id: decaf', 'id: decaff');
+  expect(codes(s.check())).toEqual(['id-folder']);
+});

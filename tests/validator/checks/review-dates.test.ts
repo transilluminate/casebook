@@ -1,6 +1,6 @@
 /** Nothing a clinician hasn't reviewed reaches learners as if one had. */
 import { describe, expect, it } from 'vitest';
-import { codes, sandbox } from '../helpers.ts';
+import { DEMO, codes, sandbox } from '../helpers.ts';
 
 const INK = 'content/cases/demo/coffee-machine/case.ink';
 const YAML = 'content/cases/demo/coffee-machine/case.yaml';
@@ -71,4 +71,31 @@ describe('a learner-formulary medicine', () => {
     s.edit(MEDICINE, HEADER, '');
     expect(codes(s.check())).toEqual([]);
   });
+});
+
+it("wants the unreviewed header on a draft case's reports", () => {
+  const s = sandbox();
+  const file = 'content/_examples/case/reports/ecg.yaml';
+  s.write(file, s.read(file).split('\n').slice(1).join('\n'));
+  expect(s.check().errors).toMatchObject([{ code: 'draft-header', file }]);
+});
+
+it('rejects a published case with no reviewer', () => {
+  const s = sandbox();
+  s.edit(`${DEMO}/case.yaml`, 'reviewer: transilluminate', 'reviewer: null');
+  expect(codes(s.check())).toEqual(['schema']);
+});
+
+it('requires the unreviewed warning on draft files', () => {
+  const s = sandbox();
+  s.edit('content/cases/demo/decaf/case.ink', /^\/\/ UNREVIEWED.*\n/, '');
+  expect(s.check().errors).toMatchObject([{ code: 'draft-header', file: 'content/cases/demo/decaf/case.ink', line: 1 }]);
+});
+
+it('warns when a review is due, and withholds (without failing) once it lapses', () => {
+  const s = sandbox();
+  expect(codes(s.check('2027-12-01'), 'warning')).toContain('review-due');
+  const lapsed = s.check('2028-01-01');
+  expect(codes(lapsed)).toEqual([]);
+  expect(codes(lapsed, 'warning')).toContain('review-lapsed');
 });

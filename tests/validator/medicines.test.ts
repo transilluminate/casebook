@@ -1,0 +1,214 @@
+/** The learner formulary: dose rules in order, that can't contradict themselves, checked against two publishers. */
+import { checkContent } from '../../scripts/lib/content.ts';
+import { expect, it } from 'vitest';
+import { sandbox } from './helpers.ts';
+
+const MEDICINE = 'content/formulary/medicines/paracetamol.yaml';
+
+it.each([
+  [
+    'a day’s most below one dose, in other units',
+    'daily_max: { amount: 4, unit: g }',
+    'daily_max: { amount: 400, unit: mg }',
+    'less than one dose',
+  ],
+  [
+    'a day’s most below one dose, per kg',
+    'daily_max: { amount: 60, unit: mg',
+    'daily_max: { amount: 6, unit: mg',
+    'less than one dose',
+  ],
+  [
+    'a dose that starts above its end',
+    'dose: { min: 500, max: 1000',
+    'dose: { min: 1000, max: 500',
+    'dose min is more than its max',
+  ],
+  [
+    'times a day that start above their end',
+    'times_a_day: { max: 6 }',
+    'times_a_day: { min: 7, max: 6 }',
+    'times_a_day min is more',
+  ],
+  ['days that start above their end', 'times_a_day: { max: 6 }', 'days: { min: 7, max: 6 }', 'days min is more'],
+])('catches %s', (_, from, to, message) => {
+  const s = sandbox({ formulary: true });
+  s.edit(MEDICINE, from, to);
+  expect(s.check().errors).toContainEqual(
+    expect.objectContaining({ code: 'formulary-medicine', file: MEDICINE, message: expect.stringContaining(message) }),
+  );
+});
+
+it('learner formulary: a daily_max that could never apply, and a dose per kg for a patient with no weight', () => {
+  const s = sandbox({ formulary: true });
+  s.edit(
+    'content/formulary/medicines/co-codamol.yaml',
+    'daily_max: { amount: 8, unit: tablet }',
+    'daily_max: { amount: 4, unit: g }',
+  );
+  const uneven = checkContent(s.root, { today: '2027-01-01' }).problems.errors;
+  expect(uneven).toMatchObject([
+    { code: 'formulary-medicine', message: expect.stringContaining("can't be compared with a dose in tablet of Co-codamol") },
+  ]);
+  // Prothrombin complex is dosed per kg, with no when: to ask for the weight.
+  const WARD = 'content/cases/anticoagulation/a-fall-on-the-ward/case.yaml';
+  s.write(WARD, s.read(WARD).replace(/^ {2}weight_kg: .*\n/m, ''));
+  const missing = checkContent(s.root, { today: '2027-01-01' }).problems.errors;
+  expect(missing.map((p) => p.message).join('\n')).toContain("turn on weight_kg, which the case's patient doesn't give");
+});
+
+it('learner formulary: each regimen is checked against two publishers, where: only says where to look', () => {
+  const s = sandbox({ formulary: true });
+  const F = 'content/formulary/medicines/apixaban.yaml';
+  const problems = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === F);
+  const codes = () => problems().map((p) => p.code);
+  const against = (...entries: string[]) =>
+    s.write(F, s.read(F).replace(/    checked_against:\n(      .*\n)+/, `    checked_against:\n${entries.join('')}`));
+  const entry = (title: string, url: string | null, where = 'Indications and dose') =>
+    `      - title: ${title}\n${url ? `        url: ${url}\n` : ''}        where: ${where}\n        checked: 2026-12-21\n`;
+
+  // One source, or two from one publisher (a NICE guideline and CKS are both NICE), is not enough.
+  against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'));
+  expect(problems().find((p) => p.code === 'dose-one-publisher')?.fix).toContain('a second source, from another publisher');
+  against(
+    entry('NICE TA275', 'https://www.nice.org.uk/guidance/ta275', 'rec 1.1'),
+    entry('CKS, Atrial fibrillation', 'https://cks.nice.org.uk/topics/atrial-fibrillation/', 'Prescribing information'),
+  );
+  expect(problems().find((p) => p.code === 'dose-one-publisher')?.message).toContain('one publisher only (nice.org.uk)');
+
+  // An SmPC, a NICE guideline (the BNF is not NICE's), a trust's guideline or a clinical lead's practice is another.
+  for (const second of [
+    entry('NICE TA275', 'https://www.nice.org.uk/guidance/ta275', 'rec 1.1'),
+    entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
+    entry('OUH anticoagulation protocol', 'https://www.ouh.nhs.uk/anticoagulation/apixaban.pdf', 'p. 3'),
+    entry("Clinical lead's practice", null),
+  ]) {
+    against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'), second);
+    expect(codes()).toEqual([]);
+  }
+
+  // where: is a locator, not what the page says.
+  against(
+    entry(
+      'BNF, Apixaban',
+      'https://bnf.nice.org.uk/drugs/apixaban/',
+      'indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation',
+    ),
+    entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
+  );
+  expect(problems()[0]?.message).toContain("where: says where to look (e.g. 'Indications and dose', 'section 4.2')");
+
+  // An indication sharing six words in a row with a where: reads as copied.
+  s.write(F, s.read(F).replace(/indication: .*/, 'indication: Prophylaxis of stroke and systemic embolism in AF'));
+  against(
+    entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/', 'prophylaxis of stroke and systemic embolism'),
+    entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
+  );
+  expect(problems().find((p) => p.code === 'indication-copied')?.message).toContain(
+    '"prophylaxis of stroke and systemic embolism"',
+  );
+});
+
+it('a once-only dose rule has no frequency or duration: its dose is the most', () => {
+  const M = 'content/formulary/medicines/prednisolone.yaml';
+  const s = sandbox({ formulary: true });
+  s.edit(
+    M,
+    '      - dose: { min: 40, max: 50, unit: mg }\n',
+    '      - dose: { min: 40, max: 50, unit: mg }\n        once: true\n',
+  );
+  expect(
+    checkContent(s.root, { today: '2027-01-01' })
+      .problems.list.filter((p) => p.file === M)
+      .map((p) => p.message)
+      .join(),
+  ).toContain('a dose given once only has no times_a_day:, days: or daily_max:');
+});
+
+it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
+  const M = 'content/formulary/medicines/paracetamol.yaml';
+  const s = sandbox({ formulary: true });
+  // Numbers not yet checked against their source: a warning until someone has.
+  s.edit(M, 'checked: 2026-12-20', 'checked: null');
+  expect(
+    s
+      .check()
+      .warnings.filter((w) => w.code === 'dose-source-unchecked')
+      .map((w) => w.file),
+  ).toContain(M);
+  s.edit(
+    M,
+    '  - { for: pain, order: 500 mg oral four times a day when required }',
+    '  - { for: pain, order: 500 mg by mouth four times a day }\n  - { for: fever, order: 1 g oral once a day }',
+  );
+  s.edit(
+    M,
+    '      - dose: { min: 500, max: 1000, unit: mg }',
+    '      - when: { age: { at_least: 18 } }\n        dose: { min: 1000, max: 500, unit: mg }',
+  );
+  s.edit(M, '  - Paracetamol 500mg tablets', '  - Paracetamol 500 mg tablets');
+  const errors = s.check().errors.filter((p) => p.file === M);
+  expect(errors.map((p) => p.message)).toEqual([
+    'pain: its last dose rule has a when:, so some patients would have no rule',
+    "pain: rule 2's dose min is more than its max",
+    'product "Paracetamol 500 mg tablets" is not named as in dm+d',
+    'order "500 mg by mouth four times a day" can\'t be read',
+    'order "1 g oral once a day" is for "fever", which is not a regimen here',
+  ]);
+  // A medicine dm+d has no generic for is local:, its products named as in the BNF.
+  s.edit(M, /^id: .*$/m, 'id: local:paracetamol-as-in-the-bnf');
+  expect(
+    s
+      .check()
+      .errors.filter((p) => p.file === M)
+      .map((p) => p.message),
+  ).not.toContain('product "Paracetamol 500 mg tablets" is not named as in dm+d');
+});
+
+it('checks a controlled drug’s products and each product’s own rules', () => {
+  const M = 'content/formulary/medicines/morphine.yaml';
+  const s = sandbox({ formulary: true });
+  expect(s.check().errors.filter((p) => p.file === M)).toEqual([]);
+  s.edit(M, '    Morphine sulfate 10mg/5ml oral solution: 5', '    Morphine sulfate 20mg/5ml oral solution: 5');
+  // The tablets lose their rule; the solution's rule names a product that isn't here.
+  s.edit(
+    M,
+    '      - products: [Morphine 10mg modified-release tablets]',
+    '      - products: [Morphine 30mg modified-release tablets]',
+  );
+  expect(
+    s
+      .check()
+      .errors.filter((p) => p.file === M)
+      .map((p) => p.message),
+  ).toEqual([
+    'palliative-pain, for Morphine 10mg modified-release tablets: no dose rule applies',
+    'palliative-pain: rule 2 is for "Morphine 30mg modified-release tablets", which is not a product here',
+    'controlled: "Morphine sulfate 20mg/5ml oral solution" is not a product here',
+  ]);
+});
+
+it('checks usual ranges could bring a call', () => {
+  const M = 'content/formulary/medicines/ibuprofen.yaml';
+  const s = sandbox({ formulary: true });
+  s.edit(M, 'usual: { days: { max: 14 } }', 'usual: { days: { min: 20, max: 14 } }');
+  s.edit(M, '        routes: [oral]\n', '        days: { max: 10 }\n        routes: [oral]\n');
+  expect(
+    s
+      .check()
+      .errors.filter((p) => p.file === M)
+      .map((p) => p.message),
+  ).toEqual([
+    'pain: its usual days min is more than its max',
+    "pain: its usual days max (14) is past every rule's days max, so the pharmacist would never call",
+  ]);
+});
+
+it('takes a band’s upper bound as under: or at_most:, not both', () => {
+  const s = sandbox({ formulary: true });
+  const M = 'content/formulary/medicines/paracetamol.yaml';
+  s.write(M, s.read(M).replace(/weight_kg: \{[^}]*\}/, 'weight_kg: { at_most: 50 }'));
+  expect(s.check().errors.filter((p) => p.file === M)).toEqual([]);
+  s.edit(M, 'weight_kg: { at_most: 50 }', 'weight_kg: { under: 51, at_most: 50 }');
+  expect(s.check().errors.find((p) => p.file === M)?.message).toContain('give under: or at_most:, not both');
+});

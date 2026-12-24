@@ -64,3 +64,14 @@ export const FORMULARY = [
   '15010100\tPropofol 200mg/20ml emulsion for injection ampoules',
   '',
 ].join('\n');
+
+/** The published demo case, which most tests break on purpose. */
+export const DEMO = 'content/cases/demo/coffee-machine';
+/** The line of a file holding `text` (plus `after` lines), so editing the demo or example doesn't break these. */
+export const lineIn = (file: string, text: string, after = 0) =>
+  readFileSync(join(repo, file), 'utf8')
+    .split('\n')
+    .findIndex((l) => l.includes(text)) +
+  1 +
+  after;
+export const demoLine = (text: string, after = 0) => lineIn(`${DEMO}/case.ink`, text, after);

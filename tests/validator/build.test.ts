@@ -1,7 +1,8 @@
 /** The build is the gate: only published, in-date cases in published pathways are emitted. */
 import { describe, expect, it } from 'vitest';
-import { buildContent } from '../../scripts/lib/build-content.ts';
+import { buildContent, caseFile } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
+import { play } from '../../scripts/lib/play.ts';
 import { FORMULARY, sandbox } from './helpers.ts';
 
 const build = (root: string, today: string, drafts = false) => buildContent(checkContent(root, { today }).content, { drafts });
@@ -229,4 +230,33 @@ describe('build gate', () => {
     expect(Object.keys(gallery.visuals)).toContain('coag-cascade');
     expect(gallery.map.nodes.map((n: { id: string }) => n.id)).toContain('v_coag_cascade');
   });
+});
+
+it('builds the calculator with ideal weight from height, and plays it as text', () => {
+  const s = sandbox();
+  s.write(
+    'content/_examples/case/case.yaml',
+    s.read('content/_examples/case/case.yaml') +
+      'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    height: 160\n    creatinine: 96\n    egfr: 64\n',
+  );
+  s.edit('content/_examples/case/case.ink', '# visual: raas ace-inhibitor', '# visual: raas ace-inhibitor # widget: crcl');
+  const { content } = checkContent(s.root, { today: '2027-01-01' });
+  const file = caseFile(
+    content,
+    content.cases.find((c) => c.isExample)!,
+  );
+  expect(file.calculators.crcl).toMatchObject({
+    age: 68,
+    sex: 'F',
+    weight: 70,
+    ideal: 52.4,
+    creatinine: 96,
+    egfr: 64,
+    use: 'actual',
+  });
+  expect(play(file, [])).toContain('Work it out from the case, your own way, and answer: calc:');
+  const worked = play(file, ['calc:64']);
+  expect(worked).toContain('Your answer: 64 mL/min. That is the eGFR (64), not the creatinine clearance.');
+  expect(worked).toContain("With the case's values: (140 − 68) × 70 × 1.04 ÷ 96 = 55 mL/min");
+  expect(play(file, ['calc:55'])).toContain('Your answer: 55 mL/min. That matches.');
 });
