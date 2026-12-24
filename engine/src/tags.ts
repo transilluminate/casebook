@@ -212,7 +212,7 @@ export const TAGS = {
     arg: { kind: 'id', resolves: 'differential' },
     placement: 'line-end',
     description:
-      "As # stand:, and for each diagnosis that can't be missed (dangerous: in case.yaml), whether it is unlikely enough to leave, or possible. Each is possible until they say otherwise. Use it before they decide what to do, and again if they looked again: it opens on what they marked before. Someone can be certain and still call something else possible: have the story ask about it. The story can respond after the choice: VAR <id>_top, VAR <id>_certain (1 or 0), VAR <id>_open (how many are still possible) and VAR <id>_open_<condition> (1 or 0; - becomes _).",
+      "As # stand:, and for each diagnosis that can't be missed (dangerous: in case.yaml), whether it is unlikely enough to leave, or possible. Each is possible until they say otherwise. Use it before they decide what to do, and again if they looked again: it opens on what they marked before. They also say what matters most, one to three of the answers, observations and tests they have seen, and can't go on without: a plan has to rest on something. Someone can be certain and still call something else possible: have the story ask about it. The story can respond after the choice: VAR <id>_top, VAR <id>_certain (1 or 0), VAR <id>_open (how many are still possible) and VAR <id>_open_<condition> (1 or 0; - becomes _); and of what they said matters most, VAR <id>_counts (how many are in this patient's model:), VAR <id>_best (the name of the first that is) and VAR <id>_against (one that points away from what they think it is, or an empty string).",
     example: 'She’s on her way over. Where do you stand? # commit: first',
   },
   trail: {
@@ -226,7 +226,7 @@ export const TAGS = {
     arg: { kind: 'id', resolves: 'differential' },
     placement: 'line-end',
     description:
-      'After # commit: everything there was to find, asked or not. First one good way to spend the questions (model: in case.yaml): what backs up what it was, and what makes the key one unlikely. Then, for what it was, the key one to exclude and what they thought, what settled it (settled: in case.yaml) and every answer as a bar as long as its likelihood ratio: what points towards it, what points away, and what hardly helps. The other dangerous ones follow, folded, and the numbers with their sources.',
+      'After # commit: what there was to find, asked or not. First one good way to spend the questions (model: in case.yaml): what backs up what it was, and what makes the key one unlikely. Then how the answers that count add up, each a step from where the last ended. Then what settled each of the dangerous ones (settled: in case.yaml), with every answer folded under it as a bar as long as its likelihood ratio, and the numbers with their sources.',
     example: 'And here’s what each answer is worth. # reasoning: first',
   },
   quiz: {
@@ -289,10 +289,11 @@ export const TAGS = {
     example: '# pearl: cg-actual-weight',
   },
   test: {
-    arg: { kind: 'none' },
+    arg: { kind: 'id' },
     placement: 'choice',
-    description: 'Marks a choice as asking for a test, so # trail: lists it among the steps they took.',
-    example: '* [Ask for a chest X-ray # test]',
+    description:
+      'Marks a choice as asking for a test, by its id under tests: in a differential in case.yaml: # trail: lists it among the steps they took, and at # commit: they can say it mattered most.',
+    example: '* [Ask for a chest X-ray # test: film]',
   },
   scope: {
     arg: { kind: 'enum', values: ['refer'] },

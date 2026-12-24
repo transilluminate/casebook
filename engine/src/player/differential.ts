@@ -26,7 +26,11 @@ export interface Stood extends Stand {
   differential: string;
   /** On # commit only: each dangerous diagnosis, possible until they say it is unlikely enough. */
   marks: Record<string, Mark> | null;
+  /** On # commit only: what matters most of all they know, by question or test. At least one, before they go on. */
+  picks?: string[];
 }
+/** The most they can say matter most: few enough that they have to choose. */
+export const PICKS = 3;
 
 /** Where everyone starts: not sure what it is. */
 export const startOf = (d: Differential): Stand => ({ top: d.unsure, certain: false });
@@ -81,6 +85,45 @@ export function gatherProblem(d: Differential, asked: string[]): string | null {
   return null;
 }
 
+/** Something they know that could matter most: an answer, by what it said, or a test, by its name alone. */
+export interface Known {
+  id: string;
+  name: string;
+}
+/** All they know by now: what they asked, what the story told them, then the tests they have seen. */
+export function knownBy(d: Differential, version: string | undefined, asked: string[], tested: string[]): Known[] {
+  const answers = answersOf(d, version);
+  const told = d.questions.filter((q) => q.given).map((q) => q.id);
+  return [
+    ...[...asked, ...told].flatMap((id) => answers.find((f) => f.id === id) ?? []),
+    ...d.tests.filter((t) => t.given || tested.includes(t.id)),
+  ].map(({ id, name }) => ({ id, name }));
+}
+/** The tests asked for on the way here, by the id on their choice (`# test: film`). */
+export const testedIn = (passages: Passage[]) =>
+  passages.flatMap((p) => p.chose?.tags.flatMap((t) => (t.name === 'test' && t.arg ? [t.arg] : [])) ?? []);
+
+/**
+ * What the story can say of what they said matters most. counts: how many of them do, for this patient (model:): the
+ * right plan for no good reason isn't the same as a good decision. against: one that pushes away from what they think it
+ * is, hard enough to be worth asking about.
+ */
+export function judged(d: Differential, version: string | undefined, picks: string[], top: string) {
+  const model = version ? d.model[version] : undefined;
+  const useful = model ? [...model.back, ...model.clear, ...model.also] : [];
+  const answers = answersOf(d, version);
+  const names = new Map([...answers, ...d.tests].map((x) => [x.id, x.name]));
+  const counting = picks.filter((id) => useful.includes(id));
+  const against = answers
+    .filter((f) => picks.includes(f.id))
+    .flatMap((f) => {
+      const shift = f.shifts[top];
+      return shift && shift.lr < 1 && !['unclear', 'tiny'].includes(pushOf(shift)) ? [{ name: f.name, lr: shift.lr }] : [];
+    })
+    .sort((a, b) => a.lr - b.lr)[0];
+  return { counts: counting.length, best: names.get(counting[0] ?? '') ?? '', against: against?.name ?? '' };
+}
+
 /** Whether what is chosen on a sheet is on the lists. Nobody is certain that they're not sure. */
 export function standOk(d: Differential, s: Omit<Stood, 'differential'>): boolean {
   const listed = d.diagnoses.some((x) => x.id === s.top);
@@ -110,15 +153,25 @@ export interface Step {
   stand: Stand | null;
   /** At a commit, the dangerous ones they said were still open; null anywhere else. */
   open: string[] | null;
+  /** At a commit, what they said mattered most, by name. */
+  picked: string[];
   /** What moved since they last said: their mind, or only whether they're certain. first: from not sure, to an idea. */
   moved: 'first' | 'mind' | 'certain' | 'less' | null;
 }
 
 /** The whole way, in order: every question, every test, each change of mind, and what they committed to. */
-export function trail(d: Differential, id: string, passages: Passage[]): Step[] {
+export function trail(d: Differential, id: string, passages: Passage[], version?: string): Step[] {
   const steps: Step[] = [];
   let last = startOf(d);
-  const add = (kind: Step['kind'], what: string, found: string | null, stand: Stand | null, open: string[] | null = null) => {
+  const names = new Map([...answersOf(d, version), ...d.tests].map((x) => [x.id, x.name]));
+  const add = (
+    kind: Step['kind'],
+    what: string,
+    found: string | null,
+    stand: Stand | null,
+    open: string[] | null = null,
+    picks: string[] = [],
+  ) => {
     const moved = !stand
       ? null
       : stand.top !== last.top
@@ -132,7 +185,7 @@ export function trail(d: Differential, id: string, passages: Passage[]): Step[] 
             : 'less';
     // A sheet that changed nothing is no step.
     if (kind === 'gut' && !moved) return;
-    steps.push({ kind, what, found, stand, open, moved });
+    steps.push({ kind, what, found, stand, open, moved, picked: picks.flatMap((x) => names.get(x) ?? []) });
     last = stand ?? last;
   };
   passages.forEach((p, i) => {
@@ -149,7 +202,8 @@ export function trail(d: Differential, id: string, passages: Passage[]): Step[] 
     if (tested) add('test', tested, null, said?.marks ? null : stand);
     if (said?.marks) {
       const open = Object.keys(said.marks).filter((x) => said.marks![x] === 'open');
-      add('commit', steps.some((s) => s.kind === 'commit') ? 'Where you stood in the end' : 'Where you stood', null, stand, open);
+      const again = steps.some((s) => s.kind === 'commit');
+      add('commit', again ? 'Where you stood in the end' : 'Where you stood', null, stand, open, said.picks);
     } else if (stand && !tested) add('gut', from?.text ?? 'Your gut feeling', null, stand);
   });
   return steps;
@@ -180,6 +234,9 @@ export const PUSH_WORD: Record<Push, string> = {
 export const stillOpen = (stood: Stood[]) =>
   Object.entries(stood.findLast((s) => s.marks)?.marks ?? {}).flatMap(([id, m]) => (m === 'open' ? [id] : []));
 
+/** What they said mattered most, when they last committed. */
+export const pickedLast = (stood: Stood[]) => stood.findLast((s) => s.marks)?.picks ?? [];
+
 /** The diagnoses still in play at the last: what they thought it was, then the dangerous ones they said were still open. */
 export function named(stood: Stood[]): string[] {
   const { top = null, marks = null } = stood.findLast((s) => s.marks) ?? stood.at(-1) ?? {};
@@ -200,7 +257,7 @@ export interface Worth {
 export interface Evidence {
   towards: Worth[];
   away: Worth[];
-  /** Under a small push, or one that could go either way: often the surprise. */
+  /** Under a small push, or one that could go either way: not much on its own, which isn't the same as no use. */
   hardly: Worth[];
   /** By question: no figure for this diagnosis in our sources. */
   unknown: { question: string; name: string }[];
@@ -225,6 +282,41 @@ export function evidence(d: Differential, version: string | undefined, id: strin
   const strength = (w: Worth) => (w.push === 'unclear' ? 0 : Math.abs(Math.log(w.shift.lr)));
   for (const list of [e.towards, e.away, e.hardly]) list.sort((a, b) => strength(b) - strength(a));
   return e;
+}
+
+/** The line answers add up along: the same for every patient, so how far each gets can be compared. */
+const FAR = Math.log(100);
+const along = (x: number) => Math.min(1, Math.max(0, x / FAR));
+/** Where a small, a moderate and a big push start on it (Jaeschke, JAMA 1994). */
+export const PUSH_AT = (
+  [
+    ['small', 2],
+    ['moderate', 5],
+    ['big', 10],
+  ] as const
+).map(([word, lr]) => ({ word, at: along(Math.log(lr)) }));
+/** One step of the way answers add up: from where the last ended to where this one does, as shares of the line. */
+export interface AddedUp {
+  name: string;
+  from: number;
+  to: number;
+}
+/**
+ * How the answers that count add up towards what it was: each drawn from where the last one ended, on a log scale, the
+ * hardest first. Drawn, never totalled as a number: answers often come together, so the end is further than they would
+ * really go. Null when fewer than two have a figure.
+ */
+export function addUp(d: Differential, version: string | undefined): AddedUp[] | null {
+  const model = version ? d.model[version] : undefined;
+  if (!model) return null;
+  const mine = [...model.back, ...model.clear, ...model.also];
+  const e = evidence(d, version, model.had);
+  const counted = [...e.towards, ...e.away, ...e.hardly]
+    .filter((w) => mine.includes(w.question) && w.push !== 'unclear')
+    .sort((a, b) => b.shift.lr - a.shift.lr);
+  if (counted.length < 2) return null;
+  const ends = counted.reduce<number[]>((at, w) => [...at, at.at(-1)! + Math.log(w.shift.lr)], [0]);
+  return counted.map((w, i) => ({ name: w.name, from: along(ends[i]!), to: along(ends[i + 1]!) }));
 }
 
 /**

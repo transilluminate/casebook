@@ -53,9 +53,6 @@
     "import/no-duplicates": "error"
   },
   "overrides": [
-    // Until the chest-pain branch merges with these fixed: then delete this entry.
-    { "files": ["scripts/lib/play.ts"], "rules": { "eslint/no-duplicate-case": "off" } },
-    { "files": ["scripts/lib/routes.ts"], "rules": { "import/no-duplicates": "off" } },
     {
       "files": ["tests/**"],
       "rules": {

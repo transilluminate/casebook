@@ -89,7 +89,7 @@ test('the loupe in the case too, its setting shared with the enlarged view', asy
   await loupe.click();
   await expect(loupe).toHaveAttribute('aria-pressed', 'true');
   await drawing.hover();
-  await expect(slip.locator('.ecg-loupe svg.ecg')).toBeVisible();
+  await expect(slip.locator('.loupe svg.ecg')).toBeVisible();
   await expectNoAxeViolations(page);
   await slip.getByRole('button', { name: 'Enlarge' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Loupe' })).toHaveAttribute('aria-pressed', 'true');
@@ -157,7 +157,7 @@ test.describe('measuring a 12-lead (poc/long-pr)', () => {
     await expect(said).toHaveText(/^3[01]\d ms across \(8 small squares\)$/);
     // Near the top edge: the loupe goes over it, not cut off by it.
     await page.mouse.move(...at(1.812, 8));
-    const loupe = dialog.locator('.ecg-loupe');
+    const loupe = dialog.locator('.loupe');
     await expect(loupe.locator('svg.ecg')).toBeVisible();
     const [l, f] = [(await loupe.boundingBox())!, (await dialog.locator('.ecg-slip__frame').boundingBox())!];
     expect(l.y).toBeLessThan(f.y);

@@ -13,6 +13,7 @@
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
  *   gather:1,4,7   ask and examine: questions 1, 4 and 7, in that order, then done
  *                  ~9 among them: now you think it is diagnosis 9 (~9c: and you're certain)
+ *   weigh:1,3      what matters most of all you know (one to three), when you commit: then the story goes on
  *   stand:4        where you stand: diagnosis 4 (4c: certain); to commit, stand:4c,3+4 (which of the dangerous ones are still possible: all or none too)
  *   quiz:2,1,4     answer the quiz shown: option 2 to question 1, option 1 to question 2, and so on, then Submit
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
@@ -36,8 +37,10 @@ import { travel, verdict } from '../../engine/src/player/loop.ts';
 import {
   PUSH_WORD,
   answersOf,
+  addUp,
   figure,
   named,
+  pickedLast,
   noFigure,
   stillOpen,
   sayName,
@@ -208,7 +211,7 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'stand':
         case 'commit':
-          after.push(...renderStand(file, arg, p, t.name === 'commit'));
+          after.push(...renderStand(file, arg, game, i, t.name === 'commit'));
           break;
         case 'trail':
           after.push(...renderTrail(file, arg, game, i));
@@ -251,9 +254,6 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           after.push(`[Case notes: ${word}: ${arg}]`);
           break;
         }
-        case 'widget':
-          after.push(`[Widget: ${arg}]`);
-          break;
         default:
           break; // tier, quip, scope and the like change nothing a reader sees here
       }
@@ -520,7 +520,8 @@ function renderGather(file: CaseFile, id: string, p: Passage): string[] {
   return out;
 }
 
-function renderStand(file: CaseFile, id: string, p: Passage, commit: boolean): string[] {
+function renderStand(file: CaseFile, id: string, game: Game, i: number, commit: boolean): string[] {
+  const p = game.passages[i]!;
   const d = file.differentials?.[id];
   if (!d) return [];
   const s = p.stood;
@@ -537,6 +538,10 @@ function renderStand(file: CaseFile, id: string, p: Passage, commit: boolean): s
                 `    The ones you can’t miss, each unlikely enough or possible: ${dangerous(d)
                   .map((x) => `${d.diagnoses.indexOf(x) + 1} ${x.name}`)
                   .join('; ')}`,
+                '    What matters most (weigh:1,3):',
+                ...game
+                  .knownNow(id, game.passages.slice(0, i + 1))
+                  .map((x, k) => `      ${k + 1}. ${x.name}${s.picks?.includes(x.id) ? ' [picked]' : ''}`),
               ]
             : []),
         ]),
@@ -547,10 +552,10 @@ function renderTrail(file: CaseFile, id: string, game: Game, i: number): string[
   const d = file.differentials?.[id];
   if (!d) return [];
   const name = (x: string) => d.diagnoses.find((y) => y.id === x)?.name ?? x;
-  const mine = trail(d, id, game.passages.slice(0, i + 1)).map((s) => {
+  const mine = trail(d, id, game.passages.slice(0, i + 1), game.version).map((s) => {
     const says = s.stand && (s.moved || s.kind === 'gut' || s.kind === 'commit') ? s.stand : null;
     const turn = s.moved === 'mind' ? ' CHANGED YOUR MIND:' : s.moved === 'first' ? ' YOUR FIRST IDEA:' : '';
-    return `      ${s.what}${s.found ? ` ${s.found}` : ''}${says ? ` →${turn} ${sayName(d, says.top)}${says.certain ? ', certain' : ''}` : ''}${s.open ? `; possible: ${s.open.map(name).join('; ') || 'none'}` : ''}`;
+    return `      ${s.what}${s.found ? ` ${s.found}` : ''}${says ? ` →${turn} ${sayName(d, says.top)}${says.certain ? ', certain' : ''}` : ''}${s.open ? `; possible: ${s.open.map(name).join('; ') || 'none'}` : ''}${s.picked.length ? `; mattered most: ${s.picked.join('; ')}` : ''}`;
   });
   return ['[Your way]', ...mine];
 }
@@ -566,7 +571,9 @@ function renderReasoning(file: CaseFile, id: string, game: Game, i: number): str
   const { version } = game;
   const answers = answersOf(d, version);
   const told = known(d, []);
-  const knew = (q: string) => (asked.includes(q) ? 'you asked' : told.includes(q) ? 'from triage' : 'not asked');
+  const picks = pickedLast(stood);
+  const knew = (q: string) =>
+    picks.includes(q) ? 'mattered most to you' : asked.includes(q) ? 'you asked' : told.includes(q) ? 'from triage' : 'not asked';
   const name = (x: string) => d.diagnoses.find((y) => y.id === x)?.name ?? x;
   const model = version ? d.model[version] : undefined;
   const out: string[] = [];
@@ -579,7 +586,12 @@ function renderReasoning(file: CaseFile, id: string, game: Game, i: number): str
     out.push('[One good way to ask]', `    To back up: ${name(model.had)}`, ...way(model.back));
     out.push(`    To exclude: ${name(model.exclude)}`, ...way(model.clear));
   }
-  out.push('[What there was to find, asked or not]');
+  const steps = addUp(d, version);
+  if (steps && model) {
+    out.push(`[How it adds up: ${name(model.had)}]`);
+    for (const s of steps) out.push(`      ${s.name}: ${Math.round(s.from * 100)}% to ${Math.round(s.to * 100)}% of the line`);
+  }
+  out.push('[What settled each, and everything there was to find, asked or not]');
   const { first, rest } = toWeigh(d, version, order);
   for (const x of [...first, ...rest]) {
     const label =
@@ -600,7 +612,7 @@ function renderReasoning(file: CaseFile, id: string, game: Game, i: number): str
     for (const [title, list] of [
       ['Points towards it', e.towards],
       ['Points away', e.away],
-      ['Hardly helps', e.hardly],
+      ['Not much on its own', e.hardly],
     ] as const) {
       if (list.length) out.push(`      ${title}:`);
       for (const w of list)
@@ -689,7 +701,7 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   if (game.standShown && !now.chose)
     out.push(
       game.standShown.commit
-        ? 'If it has changed, say where you stand: stand:4,3+4 (diagnosis, 4c if certain; those still possible, or all or none). Or go on.'
+        ? `${now.stood?.picks?.length || !game.knownNow(game.standShown.id).length ? '' : 'Say what matters most: weigh:1,3 (one to three), then the story goes on. '}If it has changed, say where you stand: stand:4,3+4 (diagnosis, 4c if certain; those still possible, or all or none).`
         : 'If you’ve changed your mind, say so: stand:4 (diagnosis, 4c if certain). Or go on.',
     );
   const quizId = game.quizShown;

@@ -22,7 +22,17 @@ import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
 import { ListSlip } from './PatientList.tsx';
 import { GatherSheet, PatientDraw, ReasoningView, StandSheet, TrailView, type Draw } from './Differential.tsx';
-import { named, startOf, stillOpen, type Gathered, type Stand, type Step, type Stood } from './differential.ts';
+import {
+  named,
+  pickedLast,
+  startOf,
+  stillOpen,
+  type Gathered,
+  type Known,
+  type Stand,
+  type Step,
+  type Stood,
+} from './differential.ts';
 import { ImageSlip, SpotImage } from './Image.tsx';
 import { EcgSlip } from './EcgSlip.tsx';
 import { Monitor } from './Monitor.tsx';
@@ -74,6 +84,8 @@ export interface RenderContext {
   /** Where they stood before this passage, and the whole way to it, by differential. */
   standBefore?: (differential: string) => Stand;
   trail?: (differential: string) => Step[];
+  /** All they know by this passage, by differential: what they can say matters most. */
+  knownNow?: (differential: string) => Known[];
   onGather?: (g: Gathered) => boolean;
   onStand?: (s: Stood) => boolean;
   /** Which patient was drawn, in a case that draws one at random. */
@@ -125,7 +137,8 @@ const OUTCOME_ICON: Record<Outcome, ComponentChild> = {
 function StandHere({ id, ctx, commit = false }: { id: string; ctx: RenderContext; commit?: boolean }) {
   const d = ctx.file.differentials?.[id];
   const stood = ctx.stood?.findLast((s) => s.differential === id) ?? null;
-  return d ? <StandSheet id={id} d={d} commit={commit} stood={stood} onStand={ctx.onStand} /> : null;
+  const known = commit ? (ctx.knownNow?.(id) ?? []) : [];
+  return d ? <StandSheet id={id} d={d} commit={commit} known={known} stood={stood} onStand={ctx.onStand} /> : null;
 }
 
 /** What `onSeen` is called with when the GP record is opened: not a report id (those have no #). */
@@ -311,6 +324,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           asked={asked}
           order={order}
           open={stillOpen(stood!.filter((s) => s.differential === id))}
+          picks={pickedLast(stood!.filter((s) => s.differential === id))}
           cite={(r) => <RefChip id={r} file={file} />}
         />
       ) : null;

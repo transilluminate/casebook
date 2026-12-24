@@ -1002,6 +1002,18 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           example: EXAMPLES.differential,
         });
       }
+      if (name === 'test' && arg && meta && !Object.values(meta.differentials).some((d) => Object.hasOwn(d.tests, arg))) {
+        const known = Object.values(meta.differentials).flatMap((d) => Object.keys(d.tests));
+        problems.error({
+          ...at,
+          code: 'missing-test',
+          message: `test "${arg}" is not under tests: in a differential`,
+          fix: known.length
+            ? `use one of: ${known.join(', ')}; or add it in ${yamlFile}`
+            : `add tests: to the differential in ${yamlFile}`,
+          example: EXAMPLES.differential,
+        });
+      }
       if (DIFFERENTIAL_TAGS.has(name) && arg && meta) {
         (usedDifferentials[name] ??= new Set()).add(arg);
         const mine = meta.differentials[arg];
@@ -1448,6 +1460,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           ...asks.filter((q) => !questions.includes(q)).map((q) => `asks "${q}", which can't be asked`),
           ...(new Set(asks).size < asks.length ? ['asks something twice'] : []),
           ...(asks.length > d.looks ? [`asks ${asks.length} things, with time for ${d.looks}`] : []),
+          ...m.also
+            .filter((x) => !d.given.includes(x) && !Object.hasOwn(d.tests, x))
+            .map((x) => `also: has "${x}", which is in neither given: nor tests:`),
         ];
         return bad.map((x) => `${p} ${x}`);
       });
@@ -1458,6 +1473,16 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           code: 'differential-model',
           message: off.length ? `model: ${off.join('; ')}` : `model: says nothing about: ${unmodelled.join(', ')}`,
           fix: 'for every patient, give had:, back:, exclude: and clear:, using questions they could ask and no more than looks: allows; or leave model: out',
+        });
+      }
+      // What mattered most is chosen from questions and tests together, so an id is one or the other.
+      const both = Object.keys(d.tests).filter((t) => listed.includes(t));
+      if (both.length) {
+        problems.error({
+          ...where,
+          code: 'differential-tests',
+          message: `tests: has ${both.join(', ')}, which is a question too`,
+          fix: 'give the test an id of its own',
         });
       }
       for (const q of listed) {

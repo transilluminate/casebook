@@ -2,17 +2,21 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Differential, FindingShift } from '../../engine/src/manifest.ts';
 import {
+  addUp,
   answersOf,
   changeMind,
   draw,
   evidence,
   figure,
+  judged,
   known,
+  knownBy,
   marksWith,
   noFigure,
   gatherProblem,
   inSentence,
   named,
+  PUSH_AT,
   pushOf,
   reach,
   sayName,
@@ -35,7 +39,8 @@ const says = (answer: string, history: string | null = null, obs: string | null 
 const d: Differential = {
   ...{ title: 'What could it be?', looks: 2, unsure: 'no-idea' },
   settled: { one: { 'live-case': 'Touching it did nothing.' } },
-  model: { one: { had: 'fuse', back: ['light'], exclude: 'live-case', clear: ['tingle'] } },
+  model: { one: { had: 'fuse', back: ['light'], exclude: 'live-case', clear: ['tingle'], also: ['meter'] } },
+  tests: [{ id: 'meter', name: 'The meter', given: false }],
   diagnoses: [
     { id: 'no-idea', name: 'Never found out', dangerous: false },
     { id: 'fuse', name: 'Fuse', dangerous: false },
@@ -165,6 +170,38 @@ describe('what there was to find', () => {
   });
 });
 
+describe('what matters most', () => {
+  it('can be anything they know: an answer by what it said, a test by its name alone, and nothing they didn’t find', () => {
+    expect(knownBy(d, 'one', ['noise'], [])).toEqual([{ id: 'noise', name: 'A hum' }]);
+    expect(knownBy(d, 'one', ['light'], ['meter']).map((k) => k.name)).toEqual(['No light', 'The meter']);
+    const told = structuredClone(d);
+    told.questions[2]!.given = true;
+    told.tests[0]!.given = true;
+    expect(knownBy(told, 'two', [], []).map((k) => k.id)).toEqual(['tingle', 'meter']);
+  });
+  it('counts what does matter for this patient, and finds one that points away from what they think', () => {
+    expect(judged(d, 'one', ['noise'], 'fuse')).toEqual({ counts: 0, best: '', against: '' });
+    expect(judged(d, 'one', ['noise', 'light', 'meter'], 'fuse')).toEqual({ counts: 2, best: 'No light', against: '' });
+    expect(judged(d, 'one', ['light'], 'pump-gone').against).toBe('No light');
+    // A push that could be either way is no argument against anything.
+    expect(judged(d, 'one', ['noise'], 'fuse').against).toBe('');
+  });
+  it('adds up step by step, the hardest first, each from where the last one ended', () => {
+    expect(addUp(d, 'one')).toBeNull();
+    const more = structuredClone(d);
+    more.questions[2]!.answers.no!.shifts.fuse = shift(2, 1.5, 3);
+    const steps = addUp(more, 'one')!;
+    expect(steps.map((s) => s.name)).toEqual(['No light', 'Nothing']);
+    expect(steps[0]!.from).toBe(0);
+    expect(steps[1]!.from).toBe(steps[0]!.to);
+    // 6 then 2 is a big push together, though neither is alone.
+    expect(steps[0]!.to).toBeLessThan(PUSH_AT[2]!.at);
+    expect(steps[1]!.to).toBeGreaterThan(PUSH_AT[2]!.at);
+    // Nobody's way to compare with: nothing to draw.
+    expect(addUp(d, 'two')).toBeNull();
+  });
+});
+
 describe('drawing a patient', () => {
   const ids = ['one', 'two', 'three'];
   it('is any of them but the one just played', () => {
@@ -190,6 +227,9 @@ VAR first_open = 9
 VAR first_open_live_case = 9
 VAR first_light = 0
 VAR first_noise = 0
+VAR first_counts = 9
+VAR first_best = "unset"
+VAR first_against = "unset"
 -> start
 === start ===
 It won’t start. # stand: first
@@ -201,13 +241,14 @@ What is wrong with it? # gather: first
 Its insides. # ecg: insides
 Changed your mind? # stand: first
 + [Another look] -> bench
-* [Another meter # test] -> decide
+* [Another meter # test: meter] -> decide
 === decide ===
 Well? # commit: first
 * [Mend it] -> mend
 * [Bin it] -> mend
 === mend ===
 {version}: {first_top}, {first_certain}, open {first_open}, live {first_open_live_case}. Light {first_light}, noise {first_noise}.
+Counts {first_counts}, best {first_best}, against {first_against}.
 * [Look back] -> back
 === back ===
 How it went. # trail: first
@@ -225,7 +266,7 @@ How it went. # trail: first
     ],
   } as CaseFile;
   const at = (top: string, certain = false, marks: Stood['marks'] = null): Stood => ({
-    ...{ differential: 'first', top, certain, marks },
+    ...{ differential: 'first', top, certain, marks, picks: [] },
   });
   const run = (g: Game, ...moves: string[]) => {
     const s = newSession();
@@ -238,7 +279,7 @@ How it went. # trail: first
     expect(g.visibleChoices).toHaveLength(1);
     run(g, '1', 'gather:none', '1', '2');
     expect(g.passages.at(-1)!.stood).toEqual(at('no-idea', false, { 'live-case': 'open' }));
-    run(g, '1');
+    run(g, 'weigh:1', '1');
     expect(g.passages.at(-1)!.lines[0]!.text).toBe('one: no-idea, 0, open 1, live 1. Light 0, noise 0.');
     // Nothing changed, so nothing is said of it but where they stood.
     expect(trail(d, 'first', g.passages).map((s) => [s.kind, s.moved])).toEqual([
@@ -277,7 +318,7 @@ How it went. # trail: first
     expect(applyMove(g, newSession(), 'stand:3c,2')).toMatch(/of 4 still possible/);
     run(g, 'stand:3c,none');
     expect(named(g.passages.flatMap((p) => p.stood ?? []))).toEqual(['pump-gone']);
-    run(g, 'stand:3c,4', '1');
+    run(g, 'stand:3c,4', 'weigh:2', '1');
     expect(g.passages.at(-1)!.lines[0]!.text).toBe('one: pump-gone, 1, open 1, live 1. Light 1, noise 1.');
     g.choose(0);
     expect(trail(d, 'first', g.passages).map((s) => [s.kind, s.what, s.stand?.top, s.moved])).toEqual([
@@ -291,6 +332,28 @@ How it went. # trail: first
     expect(trail(d, 'first', g.passages).at(-1)!.open).toEqual(['live-case']);
     expect(named(g.passages.flatMap((p) => p.stood ?? []))).toEqual(['pump-gone', 'live-case']);
     expect(stillOpen(g.passages.flatMap((p) => p.stood ?? []))).toEqual(['live-case']);
+  });
+
+  it('waits to go on until they say what matters most, one to three things they know, and tells the story', () => {
+    const g = new Game(file, { tier: 'core', rewind: 'anytime' });
+    run(g, '1', 'gather:1,2', '1', '2', 'stand:2,none');
+    expect(g.visibleChoices).toHaveLength(0);
+    expect(g.knownNow('first').map((k) => k.name)).toEqual(['No light', 'A hum', 'The meter']);
+    for (const wrong of ['weigh:', 'weigh:4', 'weigh:1,1']) expect(applyMove(g, newSession(), wrong)).toMatch(/1 to 3/);
+    run(g, 'weigh:2,1');
+    expect(g.visibleChoices).toHaveLength(2);
+    // Thinking again about the rest keeps what they picked.
+    run(g, 'stand:3,none', '1');
+    expect(g.passages.at(-1)!.lines[1]!.text).toBe('Counts 1, best No light, against No light.');
+    g.choose(0);
+    expect(trail(d, 'first', g.passages, 'one').at(-1)!.picked).toEqual(['A hum', 'No light']);
+  });
+
+  it('asks nothing of someone who was told nothing and found nothing', () => {
+    const src = source.replace('# test: meter', '# test');
+    const g = new Game({ ...file, ink: compileInk(src, 'test.ink').json } as CaseFile, { tier: 'core', rewind: 'off' });
+    run(g, '1', 'gather:none', '1', '2');
+    expect(g.visibleChoices).toHaveLength(2);
   });
 
   it('holds the marks on what comes before the question too', () => {
@@ -310,15 +373,16 @@ How it went. # trail: first
       run(g, 'stand:2', '1', 'gather:1', '1', '2', ...moves);
       return g;
     };
-    const g = again('stand:2,none', '1');
-    expect(g.passages.at(-1)!.stood).toEqual(at('fuse', false, { 'live-case': 'unlikely' }));
+    const g = again('stand:2,none', 'weigh:1', '1');
+    // What mattered most is kept too.
+    expect(g.passages.at(-1)!.stood).toEqual({ ...at('fuse', false, { 'live-case': 'unlikely' }), picks: ['light'] });
     run(g, 'stand:2c,none', '1');
     expect(
       trail(d, 'first', g.passages)
         .map((s) => s.what)
         .slice(-2),
     ).toEqual(['Where you stood', 'Where you stood in the end']);
-    expect(again('stand:4,4', '1').passages.at(-1)!.stood).toEqual(at('live-case', false, { 'live-case': 'open' }));
+    expect(again('stand:4,4', 'weigh:1', '1').passages.at(-1)!.stood?.marks).toEqual({ 'live-case': 'open' });
   });
 
   it('keeps the marks on what they are shown while they work it out until the story ends', () => {
@@ -327,7 +391,7 @@ How it went. # trail: first
     expect([...g.held]).toEqual(['ecg:insides']);
     run(g, '2');
     expect([...g.held]).toEqual(['ecg:insides']);
-    run(g, 'stand:2,4', '1');
+    run(g, 'stand:2,4', 'weigh:1', '1');
     expect([...heldAt(g.passages, 4)]).toEqual(['ecg:insides']);
     expect(revealedAt(g.passages, 4)).toEqual([]);
     g.choose(0);

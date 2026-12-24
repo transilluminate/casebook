@@ -10,7 +10,10 @@ import type { ComponentChild, ComponentChildren, RefObject } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { LOOK_HOW, LOOK_LABEL, type Differential } from '../manifest.ts';
 import {
+  PICKS,
+  PUSH_AT,
   PUSH_WORD,
+  addUp,
   answersOf,
   changeMind,
   dangerous,
@@ -23,8 +26,10 @@ import {
   sayName,
   startOf,
   toWeigh,
+  type AddedUp,
   type Evidence,
   type Gathered,
+  type Known,
   type Mark,
   type Stand,
   type Step,
@@ -292,17 +297,21 @@ function Certain({ d, now, live, onChange }: { d: Differential; now: Stand; live
  * Where they stand: what it most likely is, whether they are certain and, when they commit, whether each one they can't
  * miss is unlikely enough to leave. It opens on what they last said, so only a change of mind needs a press. Being
  * certain and calling something else possible is allowed: the story can ask about it, rather than a box unticking itself.
+ * What matters most is the one thing they have to say, once: without it, the right plan could rest on nothing.
  */
 export function StandSheet({
   id,
   d,
   commit,
+  known,
   stood,
   onStand,
 }: {
   id: string;
   d: Differential;
   commit: boolean;
+  /** What they can say matters most: only when they commit, and none if they know nothing yet. */
+  known: Known[];
   stood: Stood | null;
   onStand?: ((s: Stood) => boolean) | undefined;
 }) {
@@ -368,6 +377,34 @@ export function StandSheet({
               <Certain d={d} now={now} live={Boolean(onStand)} onChange={(certain) => say({ certain })} />
             </div>
           </div>
+          {known.length > 0 && (
+            <div class="stand__part" role="group" aria-labelledby={`${name}-most`}>
+              <p id={`${name}-most`} class="stand__ask">
+                What matters most? <span class="stand__how">Pick one to {inWords(PICKS)}, then go on.</span>
+              </p>
+              <div class="most">
+                {known.map((x) => {
+                  const picks = now.picks ?? [];
+                  const mine = picks.includes(x.id);
+                  const full = !mine && picks.length >= PICKS;
+                  return (
+                    <label
+                      key={x.id}
+                      class={`most__chip${mine ? ' most__chip--on' : ''}${full || !onStand ? ' most__chip--off' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={mine}
+                        disabled={full || !onStand}
+                        onChange={() => say({ picks: mine ? picks.filter((p) => p !== x.id) : [...picks, x.id] })}
+                      />
+                      {x.name}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </Slip>
@@ -419,6 +456,11 @@ export function TrailView({ d, steps }: { d: Differential; steps: Step[] }) {
                   </p>
                 )}
                 {s.open && s.stand && <p class="trail__stand">{alsoPossible(d, s.open, s.stand.top)}</p>}
+                {s.picked.length > 0 && (
+                  <p class="trail__stand">
+                    What mattered most: <strong>{s.picked.map((x, k) => (k ? inSentence(x) : x)).join('; ')}</strong>
+                  </p>
+                )}
               </div>
             </li>
           );
@@ -429,17 +471,23 @@ export function TrailView({ d, steps }: { d: Differential; steps: Step[] }) {
 }
 
 /** Whether they knew it: a tick and a word, so neither has to be read alone. */
-const Knew = ({ how }: { how: 'asked' | 'told' | null }) => (
+type How = 'picked' | 'asked' | 'told' | null;
+const HOW: Record<Exclude<How, null>, string> = {
+  picked: 'mattered most to you',
+  asked: 'you asked',
+  told: 'from triage',
+};
+const Knew = ({ how }: { how: How }) => (
   <span class={how ? 'knew knew--yes' : 'knew'}>
     {how ? <Check size={14} aria-hidden="true" /> : <Minus size={14} aria-hidden="true" />}
-    {how === 'asked' ? 'you asked' : how === 'told' ? 'from triage' : 'not asked'}
+    {how ? HOW[how] : 'not asked'}
   </span>
 );
 
 const KINDS: readonly { key: 'towards' | 'away' | 'hardly'; title: string }[] = [
   { key: 'towards', title: 'Points towards it' },
   { key: 'away', title: 'Points away' },
-  { key: 'hardly', title: 'Hardly helps' },
+  { key: 'hardly', title: 'Not much on its own' },
 ];
 
 function Bar({ w }: { w: Worth }) {
@@ -452,8 +500,43 @@ function Bar({ w }: { w: Worth }) {
   );
 }
 
-/** Everything there was to find, for one diagnosis: what points to it, what points away, and what hardly helps. */
-function Lanes({ e, knew, ask }: { e: Evidence; knew: (question: string) => 'asked' | 'told' | null; ask: string[] }) {
+/**
+ * How the answers that count add up: each step starts where the last ended, so small ones can be seen to go a long way
+ * together. Drawn and never given as a number, since answers that come together would be counted twice.
+ */
+function Steps({ steps }: { steps: AddedUp[] }) {
+  return (
+    <ol class="steps">
+      <li class="steps__row steps__row--scale" aria-hidden="true">
+        <span />
+        <span class="steps__track">
+          {PUSH_AT.map((p) => (
+            <span key={p.word} class="steps__at" style={{ left: `${p.at * 100}%` }}>
+              {p.word}
+            </span>
+          ))}
+        </span>
+      </li>
+      {steps.map((s) => (
+        <li key={s.name} class="steps__row">
+          <span>{s.name}</span>
+          <span class="steps__track" aria-hidden="true">
+            {PUSH_AT.map((p) => (
+              <span key={p.word} class="steps__line" style={{ left: `${p.at * 100}%` }} />
+            ))}
+            <span
+              class={s.to < s.from ? 'steps__step steps__step--back' : 'steps__step'}
+              style={{ left: `${Math.min(s.from, s.to) * 100}%`, width: `${Math.abs(s.to - s.from) * 100}%` }}
+            />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Everything there was to find, for one diagnosis: what points to it, what points away, and what does little alone. */
+function Lanes({ e, knew, ask }: { e: Evidence; knew: (question: string) => How; ask: string[] }) {
   const unknown = noFigure(e, ask);
   return (
     <>
@@ -522,8 +605,8 @@ function More({ label, open: from = false, children }: { label: string; open?: b
 }
 
 /**
- * What there was to find, whether they asked or not: one good way to spend the questions, then every answer weighed for
- * what it was and for the one to exclude first, then the rest of those they can't miss.
+ * Looking back, whether they asked or not: one good way to spend the questions, how the answers that count add up, then
+ * what settled each of those they can't miss. Every answer weighed on its own is there to open, not in the way.
  */
 export function ReasoningView({
   d,
@@ -531,21 +614,26 @@ export function ReasoningView({
   asked,
   order,
   open,
+  picks,
   cite,
 }: Omit<SheetProps, 'id'> & {
   asked: string[];
   /** What they thought it was, then those they left open. */
   order: string[];
   open: string[];
+  /** What they said mattered most. */
+  picks: string[];
   cite: (ref: string) => ComponentChild;
 }) {
   const model = version ? d.model[version] : undefined;
   const settled = (version && d.settled[version]) || {};
   const answers = answersOf(d, version);
   const told = known(d, []);
-  const knew = (q: string) => (asked.includes(q) ? 'asked' : told.includes(q) ? 'told' : null);
+  const knew = (q: string): How =>
+    picks.includes(q) ? 'picked' : asked.includes(q) ? 'asked' : told.includes(q) ? 'told' : null;
   const { first, rest } = toWeigh(d, version, order);
-  const card = (id: string, shown: boolean) => {
+  const steps = addUp(d, version);
+  const card = (id: string) => {
     const e = evidence(d, version, id);
     const label =
       id === model?.had
@@ -577,7 +665,7 @@ export function ReasoningView({
         {dangerous(d).some((x) => x.id === id) && (
           <p class="lane__note">You said: {open.includes(id) ? 'possibly' : 'unlikely enough'}.</p>
         )}
-        {shown ? lanes : <More label="What points each way">{lanes}</More>}
+        <More label="What each answer is worth">{lanes}</More>
       </section>
     );
   };
@@ -607,16 +695,20 @@ export function ReasoningView({
           </div>
         </div>
       )}
-      <p>
-        Now everything there was to find, asked or not. A bar to the right makes the diagnosis more likely, and one to the left
-        less. The longer it is, the harder it pushes.
-      </p>
-      {first.map((id) => card(id, true))}
-      {rest.map((id) => card(id, false))}
+      {model && steps && (
+        <div class="lanes__model">
+          <h3 class="lane__title">How it adds up: {inSentence(nameOf(d, model.had))}</h3>
+          <p>Each answer starts where the last one ended. Few get far alone, so see how far they get together.</p>
+          <Steps steps={steps} />
+          <p class="lane__note">Answers often come together, so the real distance is shorter. Tests come on top.</p>
+        </div>
+      )}
+      <h3 class="lane__title">What settled each one</h3>
+      {[...first, ...rest].map(card)}
       <p class="lane__note">
-        Tests aren’t drawn: they come on top. Several small pushes the same way can add up, but answers often come together, so
-        don’t count each in full. No figure found doesn’t mean no use: it means we have no study that measured it. The numbers are
-        likelihood ratios: over 1 makes it more likely, under 1 less, and a range that includes 1 could point either way.
+        Open one to see how hard each answer pushes, asked or not. A bar to the right makes it more likely, to the left less. The
+        numbers are likelihood ratios: over 1 is more likely, under 1 less, and a range that includes 1 could be either. No figure
+        found doesn’t mean no use: we have no study that measured it.
       </p>
     </section>
   );

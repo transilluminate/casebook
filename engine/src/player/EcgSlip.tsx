@@ -14,13 +14,14 @@
  *
  * The frame holds the drawing's proportions from the start, so nothing moves when the samples arrive.
  */
-import { Activity, ChevronDown, Maximize2, Ruler, ZoomIn } from 'lucide-preact';
+import { Activity, ChevronDown, Maximize2, Ruler } from 'lucide-preact';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { CaseEcg, EcgMark, EcgSignal } from '../manifest.ts';
 import { BASE } from '../route.ts';
 import type { Tier } from '../tags.ts';
 import { Dialog } from './Dialog.tsx';
 import { Layers } from './Image.tsx';
+import { Loupe, LoupeChip } from './Loupe.tsx';
 import { Ecg, ROW, TOP, ecgHeight, ecgWidth, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
 import { measure, measureText, type Pt } from './measure.ts';
 
@@ -306,12 +307,7 @@ function EcgFigure({
     [signal, layout.kind, marking, tools.measuring, tools.calipers],
   );
   // The loupe, in the case and enlarged alike: one setting for both.
-  const loupeChip = (
-    <button type="button" class="chip" aria-pressed={tools.loupe} onClick={() => setTools({ ...tools, loupe: !tools.loupe })}>
-      <ZoomIn size={16} aria-hidden="true" />
-      Loupe
-    </button>
-  );
+  const loupeChip = <LoupeChip on={tools.loupe} toggle={() => setTools({ ...tools, loupe: !tools.loupe })} />;
   const toPeek = (e: PointerEvent) => {
     const r = drawing.current!.getBoundingClientRect();
     setPeek([((e.clientX - r.left) / r.width) * size.width, ((e.clientY - r.top) / r.height) * size.height]);
@@ -436,7 +432,9 @@ function EcgFigure({
             </div>
           </div>
           {tools.loupe && peek && magnified && (
-            <Loupe at={peek} size={size} drawing={drawing} stage={stage} content={magnified} />
+            <Loupe at={[peek[0] / size.width, peek[1] / size.height]} drawing={drawing} stage={stage}>
+              {magnified}
+            </Loupe>
           )}
         </div>
         <figcaption class="image__credit">
@@ -478,46 +476,6 @@ function EcgFigure({
         )}
       </div>
     </figure>
-  );
-}
-
-/** How much the loupe magnifies what is on screen. */
-const LOUPE_ZOOM = 3;
-
-/**
- * A magnifier, as in photo software: a circle over the point looked at, showing it larger, a cross at its centre.
- * Seen only, never in the way: the pointer goes through it.
- */
-function Loupe({
-  at,
-  size,
-  drawing,
-  stage,
-  content,
-}: {
-  at: Pt;
-  size: { width: number; height: number };
-  drawing: { current: HTMLDivElement | null };
-  stage: { current: HTMLDivElement | null };
-  content: preact.JSX.Element;
-}) {
-  const box = drawing.current?.getBoundingClientRect();
-  const room = stage.current?.getBoundingClientRect();
-  if (!box || !room) return null;
-  const [fx, fy] = [at[0] / size.width, at[1] / size.height];
-  const [w, h] = [box.width * LOUPE_ZOOM, box.height * LOUPE_ZOOM];
-  // Placed in the stage, outside the frame's clipping: the drawing's point, wherever the frame has scrolled it.
-  const left = box.left - room.left + fx * box.width;
-  const top = box.top - room.top + fy * box.height;
-  return (
-    <div class="ecg-loupe" style={{ left: `${left}px`, top: `${top}px` }} aria-hidden="true">
-      <div
-        class="ecg-loupe__view"
-        style={{ width: `${w}px`, height: `${h}px`, transform: `translate(${-fx * w}px, ${-fy * h}px)` }}
-      >
-        {content}
-      </div>
-    </div>
   );
 }
 

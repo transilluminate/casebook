@@ -7,15 +7,14 @@
  * doesn't find may still exist through an answer it doesn't try; pnpm play can follow it by hand.
  */
 import type { CaseFile, MedicineAction, PlanItem, Prescription } from '../../engine/src/manifest.ts';
-import { askable } from '../../engine/src/player/differential.ts';
+import { PICKS, askable } from '../../engine/src/player/differential.ts';
 import { tries } from '../../engine/src/player/calc.ts';
 import { changeDoses, decisionsFor, type Decision } from '../../engine/src/player/chart.ts';
 import { Game, type MedicineRow } from '../../engine/src/player/game.ts';
 import { applyMove, newSession, reportsIn, tagArg, type Session } from '../../engine/src/player/moves.ts';
 import { optionsFor } from '../../engine/src/player/prescription.ts';
 import { middleOf } from '../../engine/src/player/spot.ts';
-import { medicineKey, type Tier } from '../../engine/src/tags.ts';
-import type { Outcome } from '../../engine/src/tags.ts';
+import { medicineKey, type Outcome, type Tier } from '../../engine/src/tags.ts';
 
 export interface Route {
   /** The knot it ends in (or reaches, for --to). */
@@ -137,6 +136,21 @@ function candidates(game: Game, s: Session): string[] {
   // of it possible, not certain); or certain, of what they think or of something else, with nothing else possible. Every
   // diagnosis would multiply the paths by a dozen, and it is how certain they are, and what is still possible, that a
   // story turns on.
+  // What matters most, once: what counts for this patient, or the first thing that doesn't.
+  if (asks?.commit && standing && !now.stood?.picks?.length) {
+    const known = game.knownNow(asks.id).map((x) => x.id);
+    const model = game.version ? standing.model[game.version] : undefined;
+    const useful = known.filter((x) => [...(model?.back ?? []), ...(model?.clear ?? []), ...(model?.also ?? [])].includes(x));
+    const other = known.find((x) => !useful.includes(x));
+    if (useful.length)
+      out.push(
+        `weigh:${useful
+          .slice(0, PICKS)
+          .map((x) => known.indexOf(x) + 1)
+          .join(',')}`,
+      );
+    if (other) out.push(`weigh:${known.indexOf(other) + 1}`);
+  }
   if (asks?.commit && standing && !now.stood?.certain) {
     const ids = standing.diagnoses.map((x) => x.id);
     const at = Math.max(1, ids.indexOf(now.stood?.top ?? ''));

@@ -2533,6 +2533,45 @@ button.predict__option:hover {
   color: var(--ink-muted);
   cursor: default;
 }
+/* What matters most: every answer they have, as a box to tick, in rows as they fit. */
+.stand__how {
+  font-weight: 400;
+}
+.most {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.most__chip {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.most__chip input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.most__chip--on {
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.most__chip--off {
+  cursor: default;
+}
+.most__chip--off:not(.most__chip--on) {
+  color: var(--ink-muted);
+  background: none;
+  border-style: dashed;
+}
 /* The ones they can't miss, a row each: the name, then its two marks, always in the same place. */
 .marks {
   display: grid;
@@ -2736,6 +2775,61 @@ button.predict__option:hover {
 .lane__stretch--away {
   right: 50%;
   color: var(--caution);
+}
+/* How they add up: each step starts where the last one ended. */
+.steps {
+  display: grid;
+  padding: var(--space-3) 0 0;
+  margin: 0;
+  list-style: none;
+}
+.steps__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 var(--space-3);
+  align-items: center;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+.steps__track {
+  position: relative;
+  align-self: stretch;
+  min-height: 2rem;
+  border-left: 1px solid var(--rule-strong);
+}
+/* Where a small, a moderate and a big push start: named once, above, and a line down through every step. */
+.steps__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--rule-strong);
+}
+.steps__at {
+  position: absolute;
+  bottom: 0;
+  padding-left: var(--space-1);
+  line-height: 1.35;
+  color: var(--ink-muted);
+  border-left: 1px dashed var(--rule-strong);
+}
+/* The middle word a line up: on a phone the three don't fit side by side. */
+.steps__at:nth-child(2) {
+  padding-bottom: 1.35em;
+}
+.steps__row--scale .steps__track {
+  min-height: 2.8em;
+  border-left-color: transparent;
+}
+.steps__step {
+  position: absolute;
+  top: calc(50% - 6px);
+  /* A push too small to draw is still a step. */
+  min-width: 3px;
+  height: 12px;
+  background: var(--accent);
+}
+.steps__step--back {
+  background: var(--caution);
 }
 @container (max-width: 30rem) {
   .lane__row {
@@ -3962,16 +4056,39 @@ a.button {
 /* The sentences beside the picture when there is room, below it when there isn't. */
 .image__body {
   display: grid;
+  /* Never wider than there is room for: an enlarged picture scrolls inside it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 @container (min-width: 36rem) {
-  .image__body {
+  .image__body--worded {
     grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr);
     align-items: start;
   }
   .image__body .image__key {
     margin-top: 0;
   }
+}
+.image__stage {
+  position: relative;
+}
+/* Enlarged, on a phone: bigger than the screen, to scroll about in. */
+.image__scroll {
+  overflow-x: auto;
+}
+.image__look {
+  width: 100%;
+}
+@media (max-width: 40rem) {
+  .image--big .image__look {
+    min-width: 44rem;
+  }
+}
+.image__look--zoom {
+  cursor: zoom-in;
+}
+.image__look--loupe {
+  cursor: none;
 }
 .image__frame {
   position: relative;
@@ -4362,7 +4479,7 @@ span.spot__pin {
 .ecg-slip__drawing--loupe .ecg-measure__target {
   cursor: none;
 }
-.ecg-loupe {
+.loupe {
   position: absolute;
   z-index: 1;
   width: 15rem;
@@ -4375,7 +4492,7 @@ span.spot__pin {
   box-shadow: 0 4px 16px var(--ecg-loupe-shadow);
   transform: translate(-50%, -50%);
 }
-.ecg-loupe::after {
+.loupe::after {
   position: absolute;
   inset: calc(50% - 0.6rem);
   content: '';
@@ -4384,13 +4501,13 @@ span.spot__pin {
     linear-gradient(var(--ecg-mark), var(--ecg-mark)) center / 100% 1px no-repeat;
 }
 /* Magnified, the pen stays as fine as on paper: only the trace's detail grows. */
-.ecg-loupe .ecg__trace,
-.ecg-loupe .ecg-measure__box rect,
-.ecg-loupe .ecg-measure__box path,
-.ecg-loupe .ecg__arrowhead {
+.loupe .ecg__trace,
+.loupe .ecg-measure__box rect,
+.loupe .ecg-measure__box path,
+.loupe .ecg__arrowhead {
   stroke-width: 0.15;
 }
-.ecg-loupe__view {
+.loupe__view {
   position: absolute;
   top: 50%;
   left: 50%;

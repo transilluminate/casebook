@@ -4,17 +4,20 @@
  *
  * `# image:` shows it with layers the learner turns on and off (anatomy, findings, lines), each mark named in a
  * sentence beside it (below, on a narrow screen), so the words of a report meet the picture. Pointing at a mark or its
- * sentence lights up the other. Nothing is scored.
+ * sentence lights up the other. Nothing is scored. A loupe magnifies wherever the pointer is, and Enlarge shows it as
+ * big as it was saved.
  *
  * `# spot:` asks what they would act on now. They tap to place numbered pins (or move a crosshair with the arrow keys
  * and press Enter), drag a pin to move it, then Done: what they found and missed is drawn and named, and the scene's
  * choices follow.
  */
-import { Check, ChevronDown, Crosshair, Image as ImageIcon } from 'lucide-preact';
+import { Check, ChevronDown, Crosshair, Image as ImageIcon, Maximize2 } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { At, CaseImage, Shape } from '../manifest.ts';
 import { BASE } from '../route.ts';
+import { Dialog } from './Dialog.tsx';
+import { Loupe, LoupeChip } from './Loupe.tsx';
 import { found, marksOf, middleOf, spotSummary } from './spot.ts';
 import { holdPlace } from './steady.ts';
 
@@ -56,12 +59,16 @@ function Credit({ image }: { image: CaseImage }) {
  * The picture, in a frame of exactly its proportions (never letterboxed, so a fraction of the frame is a fraction of
  * the image), no taller than most of the screen.
  */
-function Picture({ image, children }: { image: CaseImage; children?: ComponentChildren }) {
+function Picture({ image, big = false, children }: { image: CaseImage; big?: boolean; children?: ComponentChildren }) {
   const ratio = (image.width / image.height).toFixed(4);
   return (
     <div
       class="image__frame"
-      style={{ aspectRatio: `${image.width} / ${image.height}`, width: `min(100%, calc(80vh * ${ratio}))` }}
+      style={{
+        aspectRatio: `${image.width} / ${image.height}`,
+        // Enlarged: as wide as there is room for; on a phone wider still (styles.css), to scroll about in.
+        width: big ? '100%' : `min(100%, calc(80vh * ${ratio}))`,
+      }}
     >
       <img class="image__img" src={BASE + image.src} alt={image.alt} width={image.width} height={image.height} />
       {children}
@@ -119,6 +126,7 @@ export function ImageSlip({
   marksOn?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(true);
+  const [big, setBig] = useState(false);
   const sheet = useId();
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
@@ -128,9 +136,29 @@ export function ImageSlip({
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
       <div id={sheet} class="sheet slip__sheet" hidden={!open}>
-        <ImageFigure image={image} held={held} spotted={spotted} marksOn={marksOn} />
+        <ImageFigure image={image} held={held} spotted={spotted} marksOn={marksOn} enlarge={() => setBig(true)} />
       </div>
+      <ImageDialog image={image} open={big} onClose={() => setBig(false)} held={held} spotted={spotted} marksOn={marksOn} />
     </div>
+  );
+}
+
+/** Room is kept beside it for the marks' sentences only when they can be turned on: otherwise the picture has it all. */
+const worded = ({ image, held }: { image: CaseImage; held?: boolean | undefined }) =>
+  !held && image.layers.some((l) => l.marks.length > 0);
+
+/** Enlarged, as an ECG or a report opens: from its slip, or from the case notes. */
+export function ImageDialog({
+  open,
+  onClose,
+  ...figure
+}: Omit<Parameters<typeof ImageFigure>[0], 'enlarge'> & { open: boolean; onClose: () => void }) {
+  // The picture at the size it was saved, and the marks' sentences beside it: two fifths of the width (styles.css).
+  const picture = Math.max(figure.image.width, 720);
+  return (
+    <Dialog open={open} onClose={onClose} title={figure.image.title} fit={worded(figure) ? (picture * 5) / 3 : picture}>
+      <ImageFigure {...figure} />
+    </Dialog>
   );
 }
 
@@ -141,13 +169,21 @@ export function ImageFigure({
   held,
   spotted = false,
   marksOn = false,
+  enlarge,
 }: {
   image: CaseImage;
   held?: boolean | undefined;
   spotted?: boolean | undefined;
   /** Every layer on from the start. */
   marksOn?: boolean | undefined;
+  /** In the case: how to open it enlarged. Absent once it is. */
+  enlarge?: (() => void) | undefined;
 }) {
+  const [loupe, setLoupe] = useState(false);
+  // Where the loupe looks, as fractions of the picture.
+  const [peek, setPeek] = useState<At | null>(null);
+  const drawing = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   // Off to start: look first, then see what the marks say. Once spotted, what was to be found is out already.
   const [on, setOn] = useState<ReadonlySet<string>>(
     () =>
@@ -175,32 +211,76 @@ export function ImageFigure({
     onMouseLeave: () => setHot((was) => (was === id ? null : was)),
   });
   return (
-    <figure class="image">
-      <Layers layers={layers} on={on} toggle={toggle} held={held} />
-      <div class="image__body">
+    <figure class={enlarge ? 'image' : 'image image--big'}>
+      <div class="ecg-slip__bar">
+        <Layers layers={layers} on={on} toggle={toggle} held={held} />
+        <p class="ecg-slip__tools" role="group" aria-label="Tools">
+          <LoupeChip on={loupe} toggle={() => setLoupe(!loupe)} />
+        </p>
+        {enlarge && (
+          <button type="button" class="button button--quiet ecg-slip__enlarge" onClick={enlarge}>
+            <Maximize2 size={16} aria-hidden="true" />
+            Enlarge
+          </button>
+        )}
+      </div>
+      <div class={worded({ image, held }) ? 'image__body image__body--worded' : 'image__body'}>
         <div class="image__picture">
-          <Picture image={image}>
-            <svg class="image__marks" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-              {layers.flatMap((l) =>
-                l.marks
-                  .filter((m) => on.has(l.id) || hot === m.id)
-                  .map((m) => {
-                    const [x, y] = middleOf(m.shape);
-                    const lit = hot === m.id;
-                    return (
-                      <g key={m.id} {...point(m.id)}>
-                        {/* A wider, invisible copy: something to point at, not just a 3px line. */}
-                        <MarkShape shape={m.shape} w={w} h={h} class="image__hit" />
-                        <MarkShape shape={m.shape} w={w} h={h} class={lit ? 'image__mark image__mark--lit' : 'image__mark'} />
-                        <text class="image__number" x={x * w} y={y * h} style={{ fontSize: `${Math.max(w, h) * 0.035}px` }}>
-                          {m.n}
-                        </text>
-                      </g>
-                    );
-                  }),
-              )}
-            </svg>
-          </Picture>
+          <div class="image__stage" ref={stage}>
+            {/* Enlarged, it can be wider than a phone: then the arrow keys scroll it. */}
+            <div
+              class="image__scroll"
+              {...(enlarge ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${image.title}: scroll to see it all` })}
+            >
+              <div
+                ref={drawing}
+                class={loupe ? 'image__look image__look--loupe' : enlarge ? 'image__look image__look--zoom' : 'image__look'}
+                onClick={enlarge}
+                onPointerMove={
+                  loupe
+                    ? (e) => {
+                        const r = drawing.current!.getBoundingClientRect();
+                        setPeek([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]);
+                      }
+                    : undefined
+                }
+                onPointerLeave={() => setPeek(null)}
+              >
+                <Picture image={image} big={!enlarge}>
+                  <svg class="image__marks" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+                    {layers.flatMap((l) =>
+                      l.marks
+                        .filter((m) => on.has(l.id) || hot === m.id)
+                        .map((m) => {
+                          const [x, y] = middleOf(m.shape);
+                          const lit = hot === m.id;
+                          return (
+                            <g key={m.id} {...point(m.id)}>
+                              {/* A wider, invisible copy: something to point at, not just a 3px line. */}
+                              <MarkShape shape={m.shape} w={w} h={h} class="image__hit" />
+                              <MarkShape
+                                shape={m.shape}
+                                w={w}
+                                h={h}
+                                class={lit ? 'image__mark image__mark--lit' : 'image__mark'}
+                              />
+                              <text class="image__number" x={x * w} y={y * h} style={{ fontSize: `${Math.max(w, h) * 0.035}px` }}>
+                                {m.n}
+                              </text>
+                            </g>
+                          );
+                        }),
+                    )}
+                  </svg>
+                </Picture>
+              </div>
+            </div>
+            {loupe && peek && (
+              <Loupe at={peek} drawing={drawing} stage={stage}>
+                <img class="image__img" src={BASE + image.src} alt="" />
+              </Loupe>
+            )}
+          </div>
           <Credit image={image} />
         </div>
         {/* What each mark is, in words, while its layer is on (not before: the words would give it away). Pointing at
