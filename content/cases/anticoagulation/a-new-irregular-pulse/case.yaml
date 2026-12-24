@@ -14,7 +14,7 @@ review_interval_months: 12
 outcomes: [T3, T7]
 conditions: [atrial-fibrillation, hypertension]
 competencies: [RPS-1.6, RPS-2.2, RPS-2.3, RPS-3.3]
-refs: [nice-ng196, cks-atrial-fibrillation, bnf-bisoprolol, mdcalc-cha2ds2-vasc, mdcalc-orbit, mdcalc-crcl, mhra-dsu-2019-renal, bnf-apixaban, smpc-apixaban, bnf-rivaroxaban, smpc-rivaroxaban, bnf-edoxaban, smpc-edoxaban, bnf-dabigatran, bnf-warfarin, ouh-anticoagulant-protocols]
+refs: [nice-ng196, cks-atrial-fibrillation, bnf-bisoprolol, mdcalc-cha2ds2-vasc, mdcalc-orbit, mdcalc-crcl, mhra-dsu-2019-renal, bnf-apixaban, smpc-apixaban, bnf-rivaroxaban, smpc-rivaroxaban, bnf-edoxaban, smpc-edoxaban, bnf-dabigatran, bnf-warfarin, ouh-anticoagulant-protocols, olesen-2011]
 est_minutes: 15
 speakers:
   patient: Mr Ashby
@@ -52,7 +52,7 @@ plan:
       - { drug: Edoxaban 30mg tablets, dose: 30 mg oral once a day }
       - { drug: Dabigatran etexilate 110mg capsules, dose: 110 mg oral twice a day }
       - { drug: Warfarin 3mg tablets, rx: partial }
-    else: { missing: stroke, over: bleed, other: partial }
+    else: { missing: stroke, doubled: double, over: bleed, other: partial }
     why: NICE offers a DOAC to anyone with AF and a CHA₂DS₂-VASc of 2 or more; his is 3. Apixaban halves to 2.5 mg twice a day with two of age 80 or over, weight 60 kg or less, creatinine 133 or over; he's 89 and 52 kg. The others, at his dose, are as good. Warfarin works too, but NICE offers it only if a DOAC isn't suitable.
   - drug: Aspirin 75mg dispersible tablets
     do: stop

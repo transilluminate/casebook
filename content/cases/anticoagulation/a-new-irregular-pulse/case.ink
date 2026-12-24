@@ -10,7 +10,7 @@ VAR tier_level = 3        // set by the player: 1, 2 or 3
 VAR rhythm = ""           // af | flutter | ectopics | sinus
 VAR rate = ""             // none | bisoprolol | digoxin | admit
 VAR agent = ""            // doac | warfarin | warfarin-heparin | aspirin | refer
-VAR rx = ""               // the chart: stroke | bleed | slow | partial | good
+VAR rx = ""               // the chart: stroke | double | bleed | slow | partial | good
 VAR chadsvasc_points = 0  // set by the pick
 VAR orbit_points = 0      // set by the pick
 VAR discuss_harmful = 0   // set by the picks
@@ -151,6 +151,9 @@ Now write up his chart: decide on each medicine he takes, and start what he need
 * [Sign it # rx: stroke]
     ~ rx = "stroke"
     -> counsel
+* [Sign it # rx: double]
+    ~ rx = "double"
+    -> counsel
 * [Sign it # rx: bleed]
     ~ rx = "bleed"
     -> counsel
@@ -178,10 +181,13 @@ You write to the AF clinic, with his ECG, his bloods and his scores.
 # timeskip: Three months later
 {
 - agent == "refer":
-    The AF clinic saw him five weeks later, slowed his heart and started apixaban, 2.5 mg twice a day. Nothing happened in the wait, this time.
+    The AF clinic saw him five weeks later, slowed his heart and started apixaban, 2.5 mg twice a day. Nothing happened in the wait. In a few weeks, it seldom does.
     # outcome: referred
 - rx == "stroke":
     Six weeks later his wife found him at breakfast unable to find his words, his right hand useless. A stroke, from a clot made in his heart. Nothing on his chart was preventing those.
+    # outcome: harm
+- rx == "double":
+    Ten days later he was in hospital, breathless and grey, with black stools. He needed a blood transfusion. There were two anticoagulants on his chart, each doing the other's job.
     # outcome: harm
 - rx == "bleed":
     At his first review he'd had two nosebleeds and a bruise the size of a hand. The practice pharmacist found why on his chart, and sorted it that day.
@@ -219,7 +225,7 @@ The scores: CHA₂DS₂-VASc 3 (aged 75 or over 2, high blood pressure 1); ORBIT
 - agent == "aspirin":
     The choice: aspirin doesn't prevent strokes from AF: NICE says not to offer it for that alone.
 - agent == "refer":
-    The choice: you referred him. Never wrong when you're unsure, but this is a decision a prescriber in primary care can often make: NICE offers a DOAC, and every week without one is a week unprotected.
+    The choice: you referred him, and a few weeks' wait for the clinic is usually fine: an anticoagulant for AF prevents strokes over years. In one large study, about 6 in 100 people with his score and no anticoagulant had a stroke or another clot within a year, or roughly 1 in 900 for each week of waiting. Months of delay do add up, and AF with a recent stroke or TIA is urgent. Otherwise, a prescriber in primary care who is confident with DOACs can often start one. # ref: olesen-2011
 }
 NICE: a DOAC for a CHA₂DS₂-VASc of 2 or more; warfarin if a DOAC isn't suitable; never aspirin alone; and don't withhold it because of age or falls. A DOAC suited him: his AF isn't from a valve problem, and he has no replacement valve, either of which would mean warfarin. # ref: nice-ng196 # ref: smpc-apixaban
 {agent != "refer":
@@ -230,6 +236,9 @@ NICE: a DOAC for a CHA₂DS₂-VASc of 2 or more; warfarin if a DOAC isn't suita
     • Dabigatran 110 mg twice a day: from age 80.
     Warfarin works too, but it isn't the best choice: NICE offers it only if a DOAC isn't suitable. # ref: nice-ng196
     His eGFR is 64, but his creatinine clearance is about 36: DOACs are dosed on creatinine clearance, not eGFR. # ref: mhra-dsu-2019-renal
+}
+{rx == "double":
+    Two anticoagulants together: he needed one. A second adds bleeding and very little else, so before you start one, check for another, and stop it.
 }
 His medicines as you left them, beside an expert's. # compare
 -> END

@@ -93,9 +93,9 @@ How many to start is never shown (`most:`, 4 if left out, only caps it), and eve
 check` warns. Where its medicines are for different indications, `indication:` is a list (`[af, af-rate]`), and each
 is judged by the first it has a regimen for.
 
-An `else:` can split by how a row differs: `{ missing: stroke, over: bleed, other: partial }`. Missing is not on it
+An `else:` can split by how a row differs: `{ missing: stroke, over: bleed, doubled: double, other: partial }`. Missing is not on it
 at the end where an expert would be (never started, stopped or held); over and under, on it at a dose the rules judge
-so; other, any other difference. A way left out goes to `other:`, then to the second-worst outcome. A medicine an
+so; doubled, started two of the item's own medicines (two DOACs); other, any other difference. A way left out goes to `other:`, then to the second-worst outcome. A medicine an
 expert would not start, but a learner might, is a plan item with `do: avoid` (`- { drug: Warfarin 1mg tablets, do:
 avoid, else: partial }`): starting it, at any strength, leads to its `else:`, and `# compare` shows it as not
 started. One that does an item's job, but is not an expert's choice, is an `or:` with `rx:` (`or: [{ drug: Warfarin

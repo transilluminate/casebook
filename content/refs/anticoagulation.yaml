@@ -165,3 +165,7 @@ btf-subdural:
   title: "Bullock MR et al. Surgical management of acute subdural hematomas. Neurosurgery 2006 (Brain Trauma Foundation guidelines)"
   url: https://braintrauma.org/coma/guidelines/surgical
   last_checked: 2026-12-21
+olesen-2011: # Table 2: 5.92 per 100 person-years at a CHA2DS2-VASc of 3, in the first year; stroke, pulmonary or peripheral embolism
+  title: "Olesen JB et al. Validation of risk stratification schemes for predicting stroke and thromboembolism in patients with atrial fibrillation: nationwide cohort study. BMJ 2011;342:d124"
+  url: https://doi.org/10.1136/bmj.d124
+  last_checked: null
