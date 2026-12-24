@@ -1,5 +1,6 @@
 /** The build is the gate: only published, in-date cases in published pathways are emitted. */
 import { describe, expect, it } from 'vitest';
+import type { InReview } from '../../engine/src/manifest.ts';
 import { buildContent, caseFile } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { play } from '../../scripts/lib/play.ts';
@@ -153,6 +154,27 @@ describe('build gate', () => {
     ]);
     // Off the home page: what it lists is ready for teaching.
     expect(JSON.parse(files.get('pathways.json')!).pathways.map((p: { path: string }) => p.path)).toEqual(['v1/demo/hello/']);
+  });
+
+  it('lists what is out for review from each case’s status: pathways in review, then the cases none of them lists', () => {
+    const s = sandbox();
+    const listed = () => {
+      const { pathways, cases } = JSON.parse(build(s.root, '2027-01-01').files.get('in-review.json')!) as InReview;
+      // The library's own are in progress: only the demo's here.
+      return {
+        pathways: pathways.filter((p) => p.path.includes('/demo/')).map((p) => [p.title, p.cases.map((c) => c.id)]),
+        alone: cases.some((c) => c.id === DECAF.id),
+      };
+    };
+    expect(listed()).toEqual({ pathways: [], alone: false }); // a draft is not out for review
+    s.edit(`${DECAF.dir}/case.yaml`, 'status: draft ', 'status: review');
+    expect(listed()).toEqual({ pathways: [], alone: true });
+    s.write(
+      'pathways/demo/try.yaml',
+      `title: Try these\nsummary: For colleagues.\nstatus: review\ncases:\n  - ${COFFEE.folder}\n  - ${DECAF.folder}\n`,
+    );
+    // The coffee machine is published: it needs no review.
+    expect(listed()).toEqual({ pathways: [['Try these', [DECAF.id]]], alone: false });
   });
 
   it('shows everything, including drafts, only in drafts preview', () => {

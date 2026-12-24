@@ -430,8 +430,8 @@ export const caseSchema = z
     /** case (the default), or primer: the basics before the cases, taught first. See CASE_KINDS in engine/src/tags.ts. */
     kind: z.enum(CASE_KINDS).default('case'),
     /**
-     * draft → review → published. Drafts stay local. Review deploys, bannered for peer review, in a review pathway
-     * only. Published deploys in published pathways, and only the clinical lead publishes.
+     * draft → review → published. Drafts stay local. Review deploys, bannered, and is listed at /in-review/ for
+     * colleagues to try. Published deploys as ready for teaching, and only the clinical lead publishes.
      */
     status: z.enum(['draft', 'review', 'published']),
     peer_review: peerReviewSchema,

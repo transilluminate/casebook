@@ -10,6 +10,7 @@ import {
   FRAMEWORK_IDS,
   pathwayPath,
   type CaseFile,
+  type InReview,
   type ManifestCase,
   type PathwayManifest,
   type SiteIndex,
@@ -241,6 +242,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   if (uses(learner.path)) files.set(learner.path, json(learner.names));
 
   files.set('pathways.json', json(index));
+  files.set('in-review.json', json(inReview(content)));
 
   const redirects = [
     ...Object.entries(content.aliases.pathways).map(([from, to]) => ({ from: `v1/${from}/`, to: `v1/${to}/` })),
@@ -266,6 +268,26 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   }
 
   return { files, media, pages, casePages, redirects, withheld };
+}
+
+/** What is out for review: pathways in review with their cases, then the cases in review that none of those lists. */
+function inReview(content: Content): InReview {
+  const byId = new Map(content.cases.filter((c) => !c.isExample && c.meta?.status === 'review').map((c) => [c.id, c.meta!]));
+  const entry = (id: string) => {
+    const meta = byId.get(id);
+    return meta ? [{ id, title: meta.title, tier: meta.tier, est_minutes: meta.est_minutes }] : [];
+  };
+  const pathways = content.pathways
+    .filter((p) => !p.isExample && p.meta?.status === 'review')
+    .map((p) => ({
+      title: p.meta!.title,
+      summary: p.meta!.summary,
+      path: pathwayPath(p.course, p.topic),
+      cases: p.meta!.cases.flatMap((c) => entry(c.id)),
+    }));
+  const listed = new Set(pathways.flatMap((p) => p.cases.map((c) => c.id)));
+  const others = [...byId.keys()].filter((id) => !listed.has(id)).flatMap(entry);
+  return { schema: 1, pathways, cases: others.sort((a, b) => a.title.localeCompare(b.title)) };
 }
 
 /** One case, bundled with only the asides, pearls and references it uses. */

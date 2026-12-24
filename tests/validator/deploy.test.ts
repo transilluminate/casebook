@@ -48,6 +48,10 @@ describe('pnpm build', () => {
     const manifest = JSON.parse(readFileSync(join(out, 'v1/demo/hello/manifest.json'), 'utf8'));
     expect(manifest.cases).toEqual([expect.objectContaining({ id: COFFEE.id, status: 'under-review' })]);
     expect(() => readFileSync(join(out, `cases/${COFFEE.id}.json`))).toThrow('ENOENT');
+    // Search engines are asked to pass over what is out for review, and only that.
+    const page = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
+    expect(page('in-review')).toContain('content="noindex"');
+    expect(page(COFFEE.id)).not.toContain('noindex');
   });
 });
 

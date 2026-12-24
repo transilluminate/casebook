@@ -53,7 +53,7 @@ What happens next:
 1. **Plan.** It asks where the topic fits in your course, then drafts outcomes, the real-world errors to target, and a storyboard per case. It stops for your approval at each ✋.
 2. **Build.** It writes draft cases. Play them with `pnpm dev --drafts`; drafts are watermarked and never reach the live site.
 3. **Check.** It lists every clinical claim with its source and page, and blind AI playtesters play every case. You review the claims and answer the questions no source settles.
-4. **Peer review.** Set the cases and pathway to `status: review`. The pathway then goes live by its link alone, bannered "Unreviewed: not for teaching use yet", for colleagues to try.
+4. **Peer review.** Set the cases and pathway to `status: review`. They then go live at `/casebook/in-review/`, by link alone, bannered "Unreviewed: not for teaching use yet", for colleagues to try.
 5. **Publish.** Only the clinical lead sets `status: published`. The topic then appears on the home page.
 
 Behind step 3 is **`pnpm topic x`**, which says where a topic is up to and what to do next. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you send changes.
