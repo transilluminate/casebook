@@ -8,6 +8,15 @@ it('rejects a reference that is not in content/refs/', () => {
   expect(codes(s.check())).toEqual(['missing-ref']);
 });
 
+it('takes only a web page as a link, never a script or a file', () => {
+  const REFS = 'content/refs/general.yaml';
+  for (const url of ['javascript:alert(1)', 'file:///etc/hosts', 'data:text/html,hello', 'www.example.org']) {
+    const s = sandbox();
+    s.edit(REFS, /url: .*/, `url: "${url}"`);
+    expect(s.check().errors.find((p) => p.file === REFS)?.message, url).toContain('use a web address, starting https://');
+  }
+});
+
 it('keeps reference ids unique across content/refs/, and turns away the old single file', () => {
   const s = sandbox();
   s.write('content/refs/kitchen.yaml', s.read('content/refs/general.yaml'));
