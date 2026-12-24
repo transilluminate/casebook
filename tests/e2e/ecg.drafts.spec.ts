@@ -250,3 +250,15 @@ test('on a phone the rhythm strip is drawn big enough to see each beat, and scro
   const wide = await scroll();
   expect(wide.scroll).toBe(wide.client);
 });
+
+test('an ECG that didn’t load is tried again in place, without losing the story', async ({ page }) => {
+  let down = true;
+  await page.route(/ecg.*\.json/, (r) => (down ? r.abort() : r.continue()));
+  await page.goto('v1/drafts/all-cases/?case=irregular-pulse');
+  const slip = page.locator('.ecg-slip:not(.ecg-slip--big)');
+  await expect(slip.getByRole('alert')).toContainText('The ECG didn’t load.');
+  await expectNoAxeViolations(page);
+  down = false;
+  await slip.getByRole('button', { name: 'Try again' }).click();
+  await expect(slip.getByRole('img', { name: /An ECG with a rate of about 80/ })).toBeVisible();
+});

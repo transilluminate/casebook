@@ -39,6 +39,37 @@ export const loadSignal = (src: string) => {
   return p;
 };
 
+/** An ECG's samples; if they don't arrive, trying again is a button, since reloading the page would lose their place. */
+export function useSignal(src: string) {
+  const [signal, setSignal] = useState<EcgSignal | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setFailed(false);
+    loadSignal(src).then(
+      (s) => live && setSignal(s),
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [src, tries]);
+  return { signal, failed, retry: () => setTries((n) => n + 1) };
+}
+
+/** What shows in place of an ECG that didn't arrive. */
+export function NotLoaded({ what, retry }: { what: string; retry: () => void }) {
+  return (
+    <>
+      {what} didn’t load. Check your connection, then:{' '}
+      <button type="button" class="link-button" onClick={retry}>
+        Try again
+      </button>
+    </>
+  );
+}
+
 /** The rhythm strip is lead II, as on most printouts. */
 const RHYTHM = 'II';
 
@@ -66,25 +97,13 @@ const latest = (t: Tools) => t.calipers.findLast((c) => c.b) as { a: Pt; b: Pt }
 
 /** An ECG's view: its samples, the marks turned on, the one pointed at, and the tools; shared by a slip and a dialog. */
 function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false, held = false) {
-  const [signal, setSignal] = useState<EcgSignal | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { signal, failed, retry } = useSignal(ecg.src);
   // Off to start: look first, then see what the marks say.
   const [on, setOn] = useState<ReadonlySet<string>>(() => new Set(marksOn ? ecg.layers.map((l) => l.id) : []));
   const [hot, setHot] = useState<string | null>(null);
   const [tools, setTools] = useState<Tools>(NO_TOOLS);
   const layout: EcgLayout = tier === 'advanced' ? { kind: 'twelve', rhythm: RHYTHM } : { kind: 'strip', lead: RHYTHM };
   const twelve = layout.kind === 'twelve';
-
-  useEffect(() => {
-    let live = true;
-    loadSignal(ecg.src).then(
-      (s) => live && setSignal(s),
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [ecg.src]);
 
   let n = 0;
   const layers = ecg.layers.map((l) => ({ ...l, marks: l.marks.map((m) => ({ ...m, n: ++n })) }));
@@ -110,6 +129,7 @@ function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false, held = false) {
       layout={layout}
       signal={signal}
       failed={failed}
+      retry={retry}
       layers={layers}
       marks={marks}
       marking={`${[...on].join()}|${hot ?? ''}`}
@@ -225,6 +245,7 @@ function EcgFigure({
   layout,
   signal,
   failed,
+  retry,
   layers,
   marks,
   marking,
@@ -242,6 +263,7 @@ function EcgFigure({
   layout: EcgLayout;
   signal: EcgSignal | null;
   failed: boolean;
+  retry: () => void;
   layers: Numbered[];
   marks: EcgDrawn[];
   /** Which marks are drawn and lit, as a string: what the loupe's copy redraws for. */
@@ -392,7 +414,13 @@ function EcgFigure({
                 </Ecg>
               ) : (
                 <p class="ecg-slip__loading" role={failed ? 'alert' : undefined}>
-                  {failed ? 'The ECG didn’t load. Check your connection, then reload the page.' : 'Loading the ECG…'}
+                  {failed ? (
+                    <span>
+                      <NotLoaded what="The ECG" retry={retry} />
+                    </span>
+                  ) : (
+                    'Loading the ECG…'
+                  )}
                 </p>
               )}
               {tools.measuring && signal && (

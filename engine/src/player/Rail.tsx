@@ -175,7 +175,7 @@ export function Rail({ rail, latest, file, settings, tier, folded, onFold, held 
         <EcgDialog
           key={opened!.id}
           ecg={openedEcg}
-          tier={tier}
+          tier={file.twelveLead ? 'advanced' : tier}
           held={held.has(`ecg:${opened!.id}`)}
           onClose={() => setOpened(null)}
         />

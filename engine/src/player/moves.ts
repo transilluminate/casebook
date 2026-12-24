@@ -3,11 +3,12 @@
  * the same game model (game.ts), so a route found in text opens in the browser at the same place. See scripts/lib/play.ts
  * for the list of moves.
  */
-import type { At, Prescription } from '../manifest.ts';
+import type { At, Differential, Prescription } from '../manifest.ts';
 import { RX_LABEL } from '../manifest.ts';
 import { readNumber } from './calc.ts';
 import { changeDoses, chartProblem, decisionsFor, type chartRows, type Charted, type Decision } from './chart.ts';
 import { search } from './formulary.ts';
+import { askable, changeMind, dangerous, gatherProblem, type Gathered, type Stand } from './differential.ts';
 import type { Game, Passage } from './game.ts';
 import { listedAs, offPisteHint, optionsFor, pharmacistFor } from './prescription.ts';
 import { medicineKey } from '../tags.ts';
@@ -31,6 +32,13 @@ export const newSession = (names: string[] | null = null, learner: string[] | nu
   learner,
   found: [],
 });
+
+/** "9" is diagnosis 9, "9c" the same and certain. Nobody is certain that they're not sure. */
+function standOf(d: Differential, said: string): Stand | null {
+  const [, n, certain] = /^(\d+)(c?)$/.exec(said.trim()) ?? [];
+  const top = d.diagnoses[Number(n) - 1]?.id;
+  return top && !(certain && top === d.unsure) ? { top, certain: Boolean(certain) } : null;
+}
 
 /** One move; true if it was made, or why not. */
 export function applyMove(game: Game, s: Session, move: string): true | string {
@@ -85,6 +93,51 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     if (ticked.some((t) => !t)) return `tick options by number, 1 to ${pick.options.length}`;
     return game.pick(id, ticked as string[]) || (pick.choose ? `tick 1 to ${pick.choose}, once` : 'tick at least one, once');
   }
+  if (kind === 'gather') {
+    const id = game.gatherShown;
+    const d = id ? file.differentials?.[id] : undefined;
+    if (!id || !d) return 'nothing to ask or examine in this scene';
+    const asked: string[] = [];
+    let minds: NonNullable<Gathered['minds']> = [];
+    const before = game.standBefore(id);
+    for (const said of rest.split(',')) {
+      if (said === 'none') continue;
+      // ~9: now they think it is diagnosis 9. ~9c: and are certain.
+      if (!said.startsWith('~')) {
+        const q = askable(d)[Number(said) - 1];
+        if (!q) return `choose by number, 1 to ${askable(d).length}`;
+        asked.push(q.id);
+        continue;
+      }
+      const now = standOf(d, said.slice(1));
+      if (!now) return `a change of mind is ~ and a diagnosis, 1 to ${d.diagnoses.length}, with c if certain: ~9 or ~9c`;
+      minds = changeMind(minds, before, now, asked.length);
+    }
+    return gatherProblem(d, asked) ?? (game.gather({ differential: id, asked, minds }) || 'done once only');
+  }
+  if (kind === 'stand') {
+    const asks = game.standShown;
+    const d = asks ? file.differentials?.[asks.id] : undefined;
+    if (!asks || !d) return 'this scene does not ask where you stand';
+    const [t, open] = rest.split(',');
+    const at = (id: string) => d.diagnoses.findIndex((x) => x.id === id) + 1;
+    const how = `stand:<diagnosis, 1 to ${d.diagnoses.length}, with c if certain>${
+      asks.commit
+        ? `,<those of ${dangerous(d)
+            .map((x) => at(x.id))
+            .join(', ')} still possible: 3+5, all or none>`
+        : ''
+    }`;
+    const named = (n: number | undefined) => d.diagnoses[(n ?? 0) - 1]?.id ?? null;
+    const now = standOf(d, t ?? '');
+    if (!now) return how;
+    if (!asks.commit) return game.stand({ differential: asks.id, ...now, marks: null }) || how;
+    const ids = dangerous(d).map((x) => x.id);
+    const still = open === 'all' ? ids : open === 'none' ? [] : (open ?? '').split('+').map((n) => named(Number(n)) ?? '');
+    if (still.some((id) => !ids.includes(id))) return how;
+    const marks = Object.fromEntries(ids.map((id) => [id, still.includes(id) ? ('open' as const) : ('unlikely' as const)]));
+    return game.stand({ differential: asks.id, ...now, marks }) || how;
+  }
   if (kind === 'spot') {
     const id = game.spotShown;
     const image = id ? file.images[id] : undefined;
@@ -127,7 +180,7 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     }
     return true;
   }
-  return 'moves are a choice number, rx:a/b/c, chart:continue,stop, pick:1,3, quiz:2,1,4, guess:2 or calc:30';
+  return 'moves are a choice number, rx:a/b/c, chart:continue,stop, pick:1,3, gather:1,4, stand:4c, quiz:2,1,4, guess:2 or calc:30';
 }
 
 const DECISION_WORDS: Record<string, Decision> = {

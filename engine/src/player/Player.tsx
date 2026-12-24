@@ -26,6 +26,7 @@ import {
   type MedicineMode,
   type RewindMode,
 } from './game.ts';
+import { draw } from './differential.ts';
 import { applyMove, newSession, reportsIn } from './moves.ts';
 import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './handlers.tsx';
 import { Rail } from './Rail.tsx';
@@ -55,6 +56,7 @@ function caseHref(id: string) {
 
 /** The endings reached in each case, on this device only: what the list of a pathway's cases ticks off. */
 const DONE = 'done';
+
 const loadDone = () => load<Record<string, Outcome[]>>(DONE, {});
 
 /** Where a case sits in its pathway, when the learner can move between its cases. */
@@ -136,7 +138,8 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   }, [manifest, selected]);
 
   if (caseFile && selected) {
-    const version = caseFile.versions.find((v) => v.id === p.version) ?? caseFile.versions[0];
+    const named = caseFile.versions.find((v) => v.id === p.version);
+    const version = named ?? (caseFile.random ? undefined : caseFile.versions[0]);
     const at = manifest!.cases.indexOf(selected);
     const takeaways = manifest!.takeaways ?? [];
     const inPathway =
@@ -262,9 +265,13 @@ function Bar({ title, children }: { title?: string; children?: ComponentChildren
  * in the author's order as pnpm play shows it, so a route found in text opens here at the same place, every report on
  * the way read and the GP record looked at. A move that can't be made stops there, and says why in the console.
  */
-function startGame(file: CaseFile, options: GameOptions) {
+function startGame(file: CaseFile, options: GameOptions, drawPatient?: () => string | undefined) {
   const moves = import.meta.env.DEV ? new URLSearchParams(location.search).getAll('move') : [];
-  const game = new Game(file, moves.length ? { ...options, shuffle: false } : options);
+  // Moves replay the default version, unless the link names one: a patient drawn at random might not take them.
+  const game = new Game(
+    file,
+    moves.length ? { ...options, shuffle: false } : { ...options, version: options.version ?? drawPatient?.() },
+  );
   const s = newSession();
   for (const move of moves) {
     const done = applyMove(game, s, move);
@@ -317,6 +324,7 @@ function CasePlayer({
   scope: Scope;
   file: CaseFile;
   tier: Tier;
+  /** None in a case that draws a patient at random, unless the link names one. */
   version?: { id: string; label: string } | undefined;
   rewind: RewindMode;
   medicines: MedicineMode;
@@ -332,7 +340,13 @@ function CasePlayer({
   // References start folded: useful, but long, and in places they give the answer away.
   const [folded, setFolded] = useState<Record<string, string>>({ refs: '' });
   // The drafts preview may start part-way through, from ?move=… (startGame).
-  const [start] = useState(() => startGame(file, { tier, version: version?.id, rewind }));
+  const drawsPatient = Boolean(file.random) && !version;
+  const nextPatient = (last?: string) =>
+    draw(
+      file.versions.map((v) => v.id),
+      last,
+    );
+  const [start] = useState(() => startGame(file, { tier, version: version?.id, rewind }, drawsPatient ? nextPatient : undefined));
   /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
   const [guesses, setGuesses] = useState<Record<string, string>>(start.guesses);
   /** Reports, and the GP record, the learner has opened: only these reach the case notes. Playing again clears them. */
@@ -378,8 +392,8 @@ function CasePlayer({
   };
   const choose = (i: number) => after(game.current!.choose(i));
   const rewindTo = (i: number) => after(game.current!.rewindTo(i));
-  const restart = () => {
-    game.current!.restart();
+  const restart = (patient?: string) => {
+    game.current!.restart(patient);
     setGuesses({});
     setSeen(new Set());
     after(true);
@@ -487,6 +501,18 @@ function CasePlayer({
       see(id);
     },
     onSeen: see,
+    // Drawing another starts again, so it is offered only in the first scene.
+    draw: drawsPatient
+      ? {
+          onDraw:
+            g.passages.length === 1
+              ? () => {
+                  game.current!.redraw(nextPatient(g.version));
+                  rerender(0);
+                }
+              : undefined,
+        }
+      : undefined,
   };
   const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
@@ -629,6 +655,18 @@ function CasePlayer({
                 if (done) rerender(0);
                 return done;
               }}
+              onGather={(asked) => {
+                // As with a pick list: the answers hold still, the summary takes focus; the choices follow it.
+                const done = game.current!.gather(asked);
+                if (done) rerender(0);
+                return done;
+              }}
+              onStand={(s) => {
+                // Nothing to finish: what they choose is kept, and the choices follow once it is all said.
+                const done = game.current!.stand(s);
+                if (done) rerender(0);
+                return done;
+              }}
               onQuiz={(quiz, answers) => {
                 // As with a pick list: the marks show, the score takes focus; the choices follow it.
                 const done = game.current!.quiz(quiz, answers);
@@ -642,7 +680,7 @@ function CasePlayer({
                 return done;
               }}
               onRewind={rewindTo}
-              onRestart={restart}
+              onRestart={() => restart(drawsPatient ? nextPatient(g.version) : undefined)}
               onOpenMap={page ? undefined : () => setPanel('map')}
               page={page}
               previous={previous && { title: previous.title, href: caseHref(previous.id) }}
@@ -736,7 +774,7 @@ function CasePlayer({
         <SettingsPanel
           link={{
             tier,
-            version: version?.label,
+            version: drawsPatient ? 'drawn at random' : version?.label,
             rewind: REWIND_LABEL[rewind],
             medicines: hasSearch(file) ? MEDICINES_LABEL[medicines] : undefined,
           }}
@@ -749,6 +787,7 @@ function CasePlayer({
             medicines,
             search: hasSearch(file),
             versions: file.versions,
+            random: Boolean(file.random),
             pathway: inPathway && inPathway.cases.length > 1 ? { title: inPathway.title, count: inPathway.cases.length } : null,
             alone: scope === 'case',
           }}

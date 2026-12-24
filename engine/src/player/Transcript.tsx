@@ -9,6 +9,7 @@ import { useState } from 'preact/hooks';
 import { deriveRail, revealedAt, type Game, type Line, type Passage } from './game.ts';
 import { findingsWritten, type Written } from './prescription.ts';
 import type { Charted } from './chart.ts';
+import { trail, type Gathered, type Stood } from './differential.ts';
 import type { At, CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './handlers.tsx';
 import { Inline } from './Inline.tsx';
@@ -26,6 +27,8 @@ interface Props {
   onPick: (pick: string, chosen: string[]) => boolean;
   onSpot: (image: string, taps: At[]) => boolean;
   onQuiz: (quiz: string, answers: number[]) => boolean;
+  onGather: (g: Gathered) => boolean;
+  onStand: (s: Stood) => boolean;
   onWork: (widget: string, answer: number) => boolean;
   onRewind: (passage: number) => void;
   onRestart: () => void;
@@ -51,6 +54,8 @@ export function Transcript({
   onPick,
   onSpot,
   onQuiz,
+  onGather,
+  onStand,
   onWork,
   onRewind,
   onRestart,
@@ -72,25 +77,44 @@ export function Transcript({
     quizzed: passages[i]?.quizzed,
     quizOrder: passages[i]?.quizOrder,
     worked: passages[i]?.worked,
+    version: game.version,
+    gathered: passages.slice(0, i + 1).flatMap((p) => p.gathered ?? []),
+    stood: passages.slice(0, i + 1).flatMap((p) => p.stood ?? []),
+    standBefore: (id) => game.standBefore(id, passages.slice(0, i)),
+    trail: (id) => trail(base.file.differentials![id]!, id, passages.slice(0, i + 1)),
+    held: game.held,
     spotted: passages[i]?.spotted,
     spottedImages: new Set(passages.slice(0, i + 1).flatMap((p) => (p.spotted ? [p.spotted.image] : []))),
     revealed: new Set(revealedAt(passages, i)),
   });
-  /** A passage's lines, after any ECG or image its answered question held, shown again with its marks. */
-  const linesAt = (i: number): Line[] => [
-    ...revealedAt(passages, i).map((m) => {
-      const [kind, id] = m.split(':') as ['ecg' | 'image', string];
-      return { text: 'Again, with its marks on:', tags: [{ name: kind, arg: id }] };
-    }),
-    ...passages[i]!.lines,
-  ];
+  /** An ECG or image with something marked on it: only those are worth showing again. */
+  const marked = (m: string) => {
+    const [kind, id] = m.split(':') as ['ecg' | 'image', string];
+    const it = kind === 'ecg' ? base.file.ecgs?.[id] : base.file.images[id];
+    return Boolean(it?.layers.some((l) => l.marks.length > 0));
+  };
+  /**
+   * A passage's lines, after any ECG or image its answered question held, shown again with its marks. At the end of the
+   * story they come last: it has its own way of saying how it went.
+   */
+  const linesAt = (i: number): Line[] => {
+    const again = revealedAt(passages, i)
+      .filter(marked)
+      .map((m) => {
+        const [kind, id] = m.split(':') as ['ecg' | 'image', string];
+        return { text: 'Again, with its marks on:', tags: [{ name: kind, arg: id }] };
+      });
+    const { lines, choices } = passages[i]!;
+    return choices.length ? [...again, ...lines] : [...lines, ...again];
+  };
   const ctx: RenderContext = {
     ...at(passages.length - 1),
-    held: game.held,
     onPrescribe,
     onChart,
     onPick,
     onQuiz,
+    onGather,
+    onStand,
     onWork,
     onSpot,
   };
@@ -103,7 +127,7 @@ export function Transcript({
       )}
 
       {/* Keyed by step, so each new moment is a fresh card (and animates in, unless motion is reduced). */}
-      <div key={passages.length} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
+      <div key={`${game.plays}-${passages.length}`} class="now" tabindex={-1} ref={now} data-passage={passages.length}>
         <Lines lines={linesAt(passages.length - 1)} ctx={ctx} />
         <OrderNote file={base.file} wrote={passages[passages.length - 2]?.wrote} />
         {ended && (

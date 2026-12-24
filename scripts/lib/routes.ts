@@ -2,10 +2,12 @@
  * Routes through a case: the shortest moves (as pnpm play takes them) to each ending, or to a knot. A breadth-first
  * search over the engine's own game model, trying every choice shown and, for each widget, the answers worth trying:
  * the expert's chart and each one-row change from it, every pad option, the right calculator answer and each trap, a
- * pick list's expert set and each option alone, the quiz's best answers, a spot on each finding or none. A route it
+ * pick list's expert set and each option alone, the quiz's best answers, a spot on each finding or none, the first questions
+ * or the last, each diagnosis put first. A route it
  * doesn't find may still exist through an answer it doesn't try; pnpm play can follow it by hand.
  */
 import type { CaseFile, MedicineAction, PlanItem, Prescription } from '../../engine/src/manifest.ts';
+import { askable } from '../../engine/src/player/differential.ts';
 import { tries } from '../../engine/src/player/calc.ts';
 import { changeDoses, decisionsFor, type Decision } from '../../engine/src/player/chart.ts';
 import { Game, type MedicineRow } from '../../engine/src/player/game.ts';
@@ -124,6 +126,22 @@ function candidates(game: Game, s: Session): string[] {
     for (const set of [expert, essential, ...n.map((i) => [i]), pick.choose === null ? n : []])
       if (set.length) out.push(`pick:${set.join(',')}`);
   }
+  const taking = game.gatherShown ? file.differentials?.[game.gatherShown] : undefined;
+  if (taking && !now.gathered) {
+    const n = askable(taking).map((_, i) => i + 1);
+    for (const some of [n.slice(0, taking.looks), n.slice(-taking.looks)]) out.push(`gather:${some.join(',')},~2`);
+  }
+  const asks = game.standShown;
+  const standing = asks ? file.differentials?.[asks.id] : undefined;
+  // On the way, going on as they were will do: what the story turns on is what they commit to. There, as it opens (all
+  // of it possible, not certain); or certain, of what they think or of something else, with nothing else possible. Every
+  // diagnosis would multiply the paths by a dozen, and it is how certain they are, and what is still possible, that a
+  // story turns on.
+  if (asks?.commit && standing && !now.stood?.certain) {
+    const ids = standing.diagnoses.map((x) => x.id);
+    const at = Math.max(1, ids.indexOf(now.stood?.top ?? ''));
+    out.push(`stand:${at + 1}c,none`, `stand:${at + 1 < ids.length ? at + 2 : 2}c,none`);
+  }
   const quiz = game.quizShown ? file.quizzes[game.quizShown] : undefined;
   if (quiz && !now.quizzed) {
     out.push(`quiz:${quiz.questions.map((q) => q.options.findIndex((o) => o.best) + 1).join(',')}`);
@@ -167,6 +185,8 @@ function stateKey(game: Game, s: Session): { screen: string; full: string; value
     Boolean(now.quizzed),
     Boolean(now.worked),
     Boolean(now.spotted),
+    Boolean(now.gathered),
+    now.stood,
     [...s.guesses.keys()].sort(),
   ]);
   const vars = (JSON.parse(game.story.state.toJson()) as { variablesState?: Record<string, unknown> }).variablesState ?? {};
@@ -213,9 +233,11 @@ export function findRoutes(
       if (!run) continue;
       if (searched >= MOST) break;
       const key = stateKey(run.game, run.s);
-      if (seen.has(key.full)) continue;
+      // An ending is always looked at: several can close on the same words, with the same variables (a debrief they share).
+      const ended = run.game.choices.length === 0;
+      if (!ended && seen.has(key.full)) continue;
       const here = variants.get(key.screen) ?? { n: 0, values: new Set<string>() };
-      if (here.n >= VARIANTS && key.values.every((v) => here.values.has(v))) continue;
+      if (!ended && here.n >= VARIANTS && key.values.every((v) => here.values.has(v))) continue;
       seen.add(key.full);
       here.n++;
       for (const v of key.values) here.values.add(v);
@@ -225,7 +247,7 @@ export function findRoutes(
       if (to) {
         if (explored.includes(to))
           return { routes: [{ knot: to, outcome: outcomeKnots.get(to) ?? null, moves }], searched, complete: true };
-      } else if (run.game.choices.length === 0) {
+      } else if (ended) {
         // Ended: in the knot with an outcome its last move reached (else the last such knot on the way). If it passed
         // through more than one (outcome_settled diverting on to outcome_fell), the one it went on to, not from.
         const ends = explored.filter((k) => outcomeKnots.has(k));

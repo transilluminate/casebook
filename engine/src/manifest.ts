@@ -95,6 +95,10 @@ export interface CaseFile {
   prescriptions: Record<string, Prescription>;
   /** Versions by setting or patient, the default first; empty if the case has one version. */
   versions: { id: string; label: string }[];
+  /** Its versions are different patients behind the same opening line: one is drawn at random unless the link names one. */
+  random?: true;
+  /** Every ECG here is the 12-lead, at every level. */
+  twelveLead?: true;
   /** Only the pick lists this case shows: case.yaml's, and a patient list's "who first?" under the list's own name. */
   picks: Record<string, Pick>;
   /** Only the patient lists this case shows, from its sources/ folder. */
@@ -106,6 +110,8 @@ export interface CaseFile {
   /** Only the quizzes this case shows. */
   quizzes: Record<string, Quiz>;
   calculators: Record<string, Calculator>;
+  /** Only the differentials this case shows, with every patient's answers. */
+  differentials?: Record<string, Differential>;
   /** A showcase case's "make one like this": what to ask Claude for, and the case's files on GitHub. */
   make?: { ask: string; files: string };
 }
@@ -244,6 +250,79 @@ export interface Pick {
   choose: number | null;
   /** points: what ticking it adds to a score; null on every option if the list is not a score. */
   options: { text: string; expert: PickExpert; why: string | null; points: number | null }[];
+}
+
+/** What a question is part of, in the order a clinician works. */
+export const LOOK_HOW = ['symptom', 'background', 'examine'] as const;
+export type LookHow = (typeof LOOK_HOW)[number];
+export const LOOK_LABEL: Record<LookHow, string> = {
+  symptom: 'Ask about the problem',
+  background: 'Ask about the background',
+  examine: 'Examine',
+};
+
+/** What one answer does to one diagnosis: a likelihood ratio, from a paper. */
+export interface FindingShift {
+  /** Over 1 makes the diagnosis more likely, under 1 less. Where studies only gave a range, its end nearer 1. */
+  lr: number;
+  low: number;
+  high: number;
+  /** What low to high is: a 95% confidence interval, or the lowest and highest across studies. */
+  spread: 'ci' | 'range';
+  /** A reference's id, and where in it. */
+  ref: string;
+  where: string;
+}
+
+/**
+ * Something to ask or examine, and the answers it can have, from content/findings.yaml. A diagnosis with no shift for an
+ * answer has no figure in our sources.
+ */
+export interface Question {
+  id: string;
+  how: LookHow;
+  /** On its button: "How did it start?" */
+  ask: string;
+  /** The story tells it from the start, so it can't be asked; what it is worth still counts. */
+  given: boolean;
+  answers: Record<string, { name: string; shifts: Record<string, FindingShift> }>;
+}
+
+/** What one patient says, or shows, to one question. */
+export interface PatientAnswer {
+  answer: string;
+  result: string;
+  /** For the case notes: a line of History, and observations ("HR 110"). */
+  history: string | null;
+  obs: string | null;
+}
+
+/** A differential: say what it could be (`# stand:`), ask and examine (`# gather:`), commit, then see how it went. */
+export interface Differential {
+  title: string;
+  /** How many questions the learner has time for. */
+  looks: number;
+  /** dangerous: missing it can't be put right later, so at # commit each is marked unlikely enough, or possible. */
+  diagnoses: { id: string; name: string; dangerous: boolean }[];
+  /** The one that stands for "Not sure what it is": first on the list, and where everyone starts. */
+  unsure: string;
+  questions: Question[];
+  /** Each patient's answers, by version id; one patient if the case has no versions. */
+  patients: Record<string, Record<string, PatientAnswer>>;
+  /** By patient, what settled each dangerous diagnosis, by its id: with the evidence (`# reasoning:`). */
+  settled: Record<string, Record<string, string>>;
+  /** By patient, one good way to spend the questions, for looking back (`# reasoning:`). */
+  model: Record<string, ModelWay>;
+}
+
+/** What to ask to back up what it was, and to make the one most worth excluding unlikely. */
+export interface ModelWay {
+  /** What this patient has, and the questions that point to it. */
+  had: string;
+  back: string[];
+  /** The dangerous one to exclude first, and the questions that do it. */
+  exclude: string;
+  clear: string[];
 }
 
 /** Single-best-answer questions on one page, answered together, then marked (`# quiz:`). */

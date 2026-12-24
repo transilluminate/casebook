@@ -3,12 +3,11 @@
  * when required, how long. A ready-made prescription fills them in, and any can be changed after. What they make
  * is written as one order ("500 mg oral four times a day when required") and judged when the pad is signed.
  */
-import { ChevronDown } from 'lucide-preact';
-import type { ComponentProps } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import type { Prescription } from '../manifest.ts';
 import { ROUTES, UNITS, dosageUnit, orderText, parseOrder, type Order, type Route, type Unit } from './dosing.ts';
 import { directionsOf, listedAs, readyMadeFor, scheduleOf } from './prescription.ts';
+import { Select } from './Select.tsx';
 
 const HOW_OFTEN: [number, string][] = [
   [1, 'Once a day'],
@@ -105,16 +104,6 @@ function textOf(p: Parts, per: Unit | undefined): string | undefined {
     ? { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false, supply }
     : { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days: days ?? undefined, supply };
   return orderText(order);
-}
-
-/** A select with its own chevron, set in from the edge: the browser's sits tight against it. */
-function Select(props: ComponentProps<'select'>) {
-  return (
-    <span class="rx__select">
-      <select {...props} class="rx__input" />
-      <ChevronDown class="rx__chevron" size={16} aria-hidden="true" />
-    </span>
-  );
 }
 
 export function OrderFields({

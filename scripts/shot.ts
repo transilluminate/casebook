@@ -1,7 +1,7 @@
 /**
- * `pnpm shot <case-id> [moves…] [--notes] [--full] [--tier=core]`: the case as it renders, after the moves, as PNGs.
+ * `pnpm shot <case-id> [moves…] [--notes] [--full] [--tier=core] [--version=two]`: the case as it renders, after the moves, as PNGs.
  *
- * The moves are pnpm play's (3, rx:a/b/c, chart:…, pick:1,3, quiz:2,1, guess:2, calc:30, spot:0.2,0.4), replayed in
+ * The moves are pnpm play's (3, rx:a/b/c, chart:…, pick:1,3, gather:1,4, stand:4c, quiz:2,1, guess:2, calc:30, spot:0.2,0.4), replayed in
  * the drafts preview, so a layout problem `pnpm play` can't show turns up here. It saves, in .shots/ (git ignores it):
  *   <case>-desktop.png   1280 wide, the case notes docked beside the story, as on a laptop
  *   <case>-phone.png     390 wide, the notes closed
@@ -44,8 +44,11 @@ if (!found?.meta || !found.ink.json) {
   console.log(found ? `"${id}" has problems: run pnpm check.` : `No case "${id}": pnpm play lists them.`);
   process.exit(1);
 }
+// Named, or a case that draws its patient would show another one here.
+const version = flag('version') ?? Object.keys(found.meta.versions ?? {})[0];
 const text = play(caseFile(content, found), moves, {
   tier,
+  version,
   last: true,
   formulary: content.formulary?.names,
   learner: learnerSearch(content.medicines).names,
@@ -66,6 +69,7 @@ const server = await createServer({
 await server.listen();
 const base = server.resolvedUrls!.local[0]!.replace(/\/$/, '');
 const q = new URLSearchParams({ case: id, tier });
+if (version) q.set('version', version);
 for (const m of moves) q.append('move', m);
 const path = `/v1/drafts/all-cases/?${q.toString()}`;
 

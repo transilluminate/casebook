@@ -28,12 +28,14 @@ Moves, in order:
   3            take the 3rd choice; it starts a new scene
   rx:a/b/c     write the scene's prescription, one option per part; it starts a new scene too
   pick:1,3     tick options 1 and 3 on the scene's pick list
+  gather:1,4,7 ask and examine: the scene's questions 1, 4 and 7
+  stand:4      where you stand: diagnosis 4 (4c: certain); to commit, stand:4c,3+4 (those still possible, all or none)
   quiz:2,1,4   answer the scene's quiz: option 2 to question 1, option 1 to question 2, option 4 to question 3
   find:words   search all medicines, when a pad is searched (e.g. find:codamol 8/500)
   guess:2      guess option 2 for a report that asks first (guess:look to just look)
   calc:30      answer the calculator shown, worked out your own way (30 mL/min)
   spot:0.2,0.4;0.5,0.4  mark places on the scene's image, as fractions across and down (spot:none: nothing)
-  pick:, quiz:, find:, guess:, calc: and spot: happen within a scene, so the scene number stays the same.
+  pick:, gather:, stand:, quiz:, find:, guess:, calc: and spot: happen within a scene, so the scene number stays the same.
 
   --routes     instead of playing: the shortest moves to each ending, to copy
   --to=<knot>  instead of playing: the shortest moves to reach that knot
