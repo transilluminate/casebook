@@ -1,0 +1,108 @@
+/* The plain pages (pages/): home, about, sources, accessibility. */
+.page {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.page__main {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--space-4));
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+}
+.wordmark {
+  font-family: var(--font-story);
+  font-weight: 600;
+  font-size: var(--step-1);
+  letter-spacing: 0.01em;
+  margin: 0 0 var(--space-6);
+}
+.wordmark a,
+.page__brand,
+a.player__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.wordmark a {
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The mark: the book in the theme's ink, the story's fork in its accent. */
+.logo {
+  flex: none;
+}
+.logo__book {
+  fill: var(--paper-raised);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.logo__fork {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo__end {
+  fill: var(--accent);
+}
+.lede {
+  font-family: var(--font-story);
+  font-size: var(--step-1);
+  color: var(--ink);
+}
+.pathway-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.pathway-list li {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.pathway-list a {
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+.pathway-list p {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--step--1);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+.badge--draft {
+  color: var(--draft);
+}
+
+.site-footer {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--space-4));
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-6);
+  color: var(--ink-muted);
+}
+.site-footer p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--1);
+}
+.site-footer p:first-child {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-4);
+}
+.site-footer a {
+  color: inherit;
+}

@@ -1,0 +1,55 @@
+/* The branch map. */
+.map__summary {
+  margin: 0 0 var(--space-3);
+}
+.map__scroll {
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+.map__svg {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+.map__node rect {
+  fill: var(--paper-raised);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.map__node text {
+  fill: var(--ink);
+}
+.map__node .map__ending {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.map__node--fog rect {
+  fill: none;
+  stroke-dasharray: 4 3;
+}
+.map__node--fog text {
+  fill: var(--ink-muted);
+  font-style: italic;
+}
+.map__edge {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.map__edge--fog {
+  stroke-dasharray: 4 3;
+}
+.map__list {
+  margin-top: var(--space-3);
+  font-size: var(--step--1);
+}
+.map__list summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.map__list ul {
+  padding-left: var(--space-5);
+}

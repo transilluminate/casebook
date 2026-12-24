@@ -1,0 +1,110 @@
+/* The learner's medicines beside an expert's (# compare). */
+/* The debrief comparison: one entry per medicine, You above Expert, so it reads the same on a phone. */
+.compare {
+  margin-top: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.compare p {
+  margin: 0;
+}
+.compare__summary {
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+.compare__untouched {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+}
+
+.compare {
+  container-type: inline-size;
+}
+.compare__table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  /* You and Expert share what Medicine leaves, equally, so the two read as a pair. */
+  table-layout: fixed;
+}
+.compare__table th,
+.compare__table td {
+  padding: var(--space-2) var(--space-3) 0 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.compare__table thead th {
+  padding-bottom: var(--space-1);
+  color: var(--ink-muted);
+}
+.compare__table th:first-child {
+  width: 34%;
+}
+.compare__item {
+  border-top: 1px solid var(--rule);
+}
+.compare__item > tr:last-child > * {
+  padding-bottom: var(--space-2);
+}
+.compare__table .compare__drug {
+  font-weight: 700;
+}
+.compare__mark {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+.compare__item--differs .compare__mark {
+  color: var(--caution);
+}
+.compare__table .compare__why {
+  padding-top: var(--space-1);
+  color: var(--ink-muted);
+}
+/* The others an expert would count the same: under the expert's choice, smaller. */
+.compare__or {
+  display: block;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+/* Too narrow for three columns: each medicine stacks, its cells labelled You and Expert. */
+@container (max-width: 30rem) {
+  .compare__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .compare__table tr,
+  .compare__table th,
+  .compare__table td {
+    display: block;
+  }
+  .compare__table th:first-child {
+    width: auto;
+  }
+  .compare__table td {
+    padding-top: var(--space-1);
+  }
+  .compare__table td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 4.5rem;
+    color: var(--ink-muted);
+  }
+  .compare__table .compare__why {
+    padding-left: 4.5rem;
+  }
+}

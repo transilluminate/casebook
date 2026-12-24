@@ -1,0 +1,173 @@
+/* The case notes: beside the story, or in a drawer. */
+.rail {
+  position: relative;
+  flex: none;
+  /* A little wider on wide screens, so names and doses wrap less. */
+  width: clamp(19rem, 24vw, 25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+.rail__head {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-1) var(--space-2) 0;
+}
+.rail__head + .rail__inner {
+  padding-top: 0;
+}
+.rail__inner {
+  padding: var(--space-3) var(--space-4) var(--space-6);
+  font-size: var(--step--1);
+}
+.rail__inner section + section {
+  margin-top: var(--space-5);
+}
+.rail__inner h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+}
+/* Each heading folds its section away, by a chevron on the left (clear of the close button above). The heading never moves; a dot says when a folded section has something new. */
+.rail__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2.75rem;
+  margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1));
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.rail__title {
+  text-underline-offset: 0.18em;
+}
+.rail__toggle:hover .rail__title {
+  text-decoration: underline;
+}
+.rail__chevron {
+  flex: none;
+  /* Hung slightly into the margin, so the chevron sits clear of the close button and the titles stay near the edge. */
+  margin-left: calc(-1 * var(--space-1));
+  color: var(--ink-muted);
+  transition: transform var(--duration);
+}
+.rail__toggle[aria-expanded='false'] .rail__chevron {
+  transform: rotate(-90deg);
+}
+.rail__inner h2:has(.rail__toggle[aria-expanded='false']) {
+  margin-bottom: 0;
+}
+/* Folded headings sit closer together, as a short list. */
+.rail__inner section:has(.rail__toggle[aria-expanded='false']) + section {
+  margin-top: var(--space-3);
+}
+.readings {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.readings th,
+.readings td {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+.readings tbody tr:first-child th,
+.readings tbody tr:first-child td {
+  border-top: 1px solid var(--rule-strong);
+}
+.readings th[scope='row'] {
+  width: 38%;
+  padding-right: var(--space-3);
+  font-weight: 400;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.readings__new th[scope='row'] {
+  position: relative;
+  padding-left: var(--space-2);
+  color: var(--ink);
+}
+/* History: a line for each thing found out, as the medicines are listed. */
+.rail__history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.rail__history li {
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--rule);
+}
+.rail__history--new {
+  position: relative;
+  padding-left: var(--space-2);
+  animation: vis-in calc(var(--duration) * 3) ease-out both;
+}
+/* What just changed: a short bar by its name, inset from the row's edges so it never reads as a box. */
+.rail__history--new::before,
+.meds__row--fresh::before,
+.readings__new th[scope='row']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent-line);
+}
+.readings__value {
+  font-family: var(--font-data);
+  font-weight: 700;
+}
+.readings__was {
+  display: block;
+  color: var(--ink-muted);
+}
+.rail__reports {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.rail__reports .link-button {
+  gap: var(--space-2);
+  text-align: left;
+}
+/* Only the title is the link's underlined text; the time beside it is plain. */
+.rail__reports .link-button {
+  text-decoration: none;
+}
+.rail__report-title {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.rail__reports .link-button:hover .rail__report-title {
+  text-decoration-thickness: 2px;
+}
+.rail__taken {
+  color: var(--ink-muted);
+}
+.rail__pearls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rail__pearls li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule);
+}
+.rail__pearls em {
+  color: var(--ink-muted);
+}

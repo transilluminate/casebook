@@ -1,0 +1,323 @@
+/* A pathway: its takeaways, its list of cases, its printable summary, and reminders. */
+/* ── Takeaways ── */
+.takeaways {
+  margin-top: var(--space-5);
+}
+.now .takeaways {
+  padding: var(--space-4) var(--space-5);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+}
+.takeaways__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-1);
+}
+.takeaways__list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+.takeaways__list li + li {
+  margin-top: var(--space-3);
+}
+.takeaways__text {
+  display: block;
+  font-weight: 600;
+}
+/* In the list of cases: a heading, one tab that opens the takeaways beneath it, and the printable summary. */
+.takeaways--folded {
+  margin-top: 0;
+}
+.takeaways__row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.takeaways__refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+}
+/* After the takeaways: the stretch cases, offered quietly, never as "Next case". */
+.further {
+  margin-top: var(--space-5);
+}
+.make {
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+}
+.make p {
+  margin: 0 0 var(--space-3);
+}
+.make__ask {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--accent);
+}
+.make__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+/* Its line is kept from the start, so the box doesn't grow when the note appears. */
+.make p.make__copied {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.further__heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-1);
+}
+.further p {
+  margin: 0 0 var(--space-3);
+}
+.case-list__further {
+  margin: var(--space-5) 0 0;
+  font-size: var(--step-0);
+}
+
+.case-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.case-list__item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.case-list__mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+}
+.case-list__item--done .case-list__mark {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.case-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.case-list__body a {
+  font-weight: 700;
+}
+.case-list__body a[aria-current] {
+  color: var(--ink);
+}
+.case-list__here,
+.case-list__meta {
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+/* ── A pathway's printable summary (Summary.tsx) ───────────────────────── */
+.summary h2 {
+  margin-top: var(--space-6);
+}
+.summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+.summary__note {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.summary__takeaways {
+  padding-left: var(--space-5);
+}
+.summary__takeaways > li + li {
+  margin-top: var(--space-3);
+}
+.summary__takeaway {
+  margin: 0;
+  font-weight: 600;
+}
+.summary__refs {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.summary__competencies {
+  padding: 0;
+  list-style: none;
+}
+.summary__competencies li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.summary__cases {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.summary__reflect {
+  margin-top: var(--space-4);
+}
+.summary__prompt {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+.summary__answer {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  line-height: var(--leading);
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+.summary__printed {
+  display: none;
+}
+.summary__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-weight: 600;
+}
+.summary__name {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.summary__printed-name {
+  display: none;
+}
+.summary__date {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.summary__made {
+  margin-top: var(--space-6);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+/* p. as well, to outrank .now p, which takes the top margin off story paragraphs and left the button against the last
+   reference. */
+.takeaways p.takeaways__print {
+  margin: var(--space-4) 0 0;
+}
+.takeaways--folded p.takeaways__print {
+  margin-top: var(--space-3);
+}
+
+/* Remind me to come back to this: after the takeaways, and at the end of the summary. */
+.revisit {
+  margin: var(--space-3) 0 0;
+}
+.summary .revisit {
+  margin: 0 0 var(--space-5);
+}
+.revisit__why {
+  margin: 0;
+}
+.revisit__gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+/* Room for two lines of message, so nothing moves when it appears, even on a phone. */
+.revisit__status {
+  min-height: 3em;
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.revisit .field__hint {
+  margin: 0;
+}
+
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  .summary .summary__actions,
+  .summary .screen-only,
+  .summary .site-footer,
+  .summary__answer,
+  .summary__name {
+    display: none;
+  }
+  /* The name on a line: theirs, or room to write it. */
+  .summary__printed-name {
+    display: inline-block;
+    min-width: 18rem;
+    padding: 0 var(--space-1);
+    font-weight: 400;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .summary__date {
+    margin-left: auto;
+    color: var(--ink);
+  }
+  .summary .page__main {
+    max-width: none;
+    padding: 0;
+  }
+  .summary .wordmark {
+    margin: var(--space-4) 0;
+    font-size: var(--step-1);
+  }
+  .summary h2 {
+    margin-top: var(--space-5);
+    break-after: avoid;
+  }
+  .summary__competencies li,
+  .summary__takeaways > li,
+  .summary__reflect {
+    break-inside: avoid;
+  }
+  /* The learner's words, as a paragraph on ruled space: room to write by hand if they left it blank. */
+  .summary__printed {
+    display: block;
+    min-height: 5lh;
+    margin: 0;
+    padding: var(--space-1) 0;
+    white-space: pre-wrap;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .summary a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .draft-banner {
+    border: 1px solid var(--draft);
+  }
+}

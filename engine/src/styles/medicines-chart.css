@@ -1,0 +1,154 @@
+/* The medicines chart: a pad with a row for each medicine. */
+/* The medicines chart: one list, a row per medicine with its decision, then those added, then New. Changing or adding
+   one unrolls the order pad's form under its row; one at a time. */
+.chart {
+  container-type: inline-size;
+}
+.chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.chart__table th,
+.chart__table td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  text-align: left;
+  vertical-align: top; /* a row that grows (New: under the name) never moves its decision */
+  border-bottom: 1px solid var(--rule);
+}
+.chart__table thead th {
+  padding-top: 0;
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.chart__table tbody th {
+  font-weight: 700;
+}
+.chart__table td:last-child,
+.chart__table th:last-child {
+  padding-right: 0;
+}
+.chart__decide {
+  width: 10.5rem;
+}
+.chart__now,
+.chart__new {
+  display: block;
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.chart__new {
+  color: var(--accent);
+  font-weight: 700;
+}
+/* A name that unrolls its form: plain text to read, with a chevron to say it opens. */
+.chart__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.chart__name:hover span {
+  text-decoration: underline;
+}
+.chart__name-chevron {
+  flex: none;
+  color: var(--ink-muted);
+  transition: rotate 150ms ease;
+}
+.chart__name[aria-expanded='true'] .chart__name-chevron {
+  rotate: 180deg;
+}
+/* The form under its row: marked off by a line down its side, not a box in a box. */
+.chart__form-row > td {
+  padding: 0 0 var(--space-3);
+}
+.chart__form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-1) var(--space-3);
+  border-left: 3px solid var(--accent-line);
+}
+.chart__done {
+  justify-self: start;
+  min-height: 2.75rem;
+}
+.chart__row--new th,
+.chart__row--new td {
+  border-bottom: 0;
+}
+.chart__new-label,
+.chart__none {
+  color: var(--ink-muted);
+}
+.chart__add {
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: center;
+  border-style: dashed;
+  border-color: var(--rule-strong);
+}
+.chart__add:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+/* The decision's icon sits inside its select, at the start. */
+.chart__decision .chart__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.chart__decision .chart__select {
+  padding-left: calc(var(--space-2) + 18px + var(--space-2));
+}
+.chart__row--stop .chart__icon,
+.chart__row--hold .chart__icon {
+  color: var(--caution);
+}
+.chart__row--change .chart__icon,
+.chart__row--restart .chart__icon,
+.chart__row--continue .chart__icon,
+.chart__row--start .chart__icon {
+  color: var(--accent);
+}
+.chart .rx__input:disabled {
+  border-color: var(--rule);
+}
+/* Narrow: the decision shows as its icon. The select is still a select: opened, it lists the decisions in words, and
+   a screen reader hears its value. */
+@container (max-width: 30rem) {
+  .chart__decide {
+    width: 4.75rem;
+  }
+  .chart__decision .chart__select {
+    color: transparent;
+    padding-right: var(--space-4);
+  }
+  .chart__decision .chart__select option {
+    color: var(--ink);
+  }
+  .chart__decision .rx__chevron {
+    right: var(--space-1);
+  }
+  /* "New" says what it is; the button keeps its words for screen readers, and shows its +. */
+  .chart__add-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

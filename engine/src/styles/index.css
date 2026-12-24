@@ -1,0 +1,30 @@
+/* Every style, one file for each part of the player. Colours come only from design/tokens.css. Later files win over
+   earlier ones where both apply, so the order matters: add a new file at the end. */
+@import './base.css';
+@import './pages.css';
+@import './player.css';
+@import './story.css';
+@import './visuals.css';
+@import './slips.css';
+@import './prescription-pad.css';
+@import './medicines-chart.css';
+@import './pharmacist.css';
+@import './reports.css';
+@import './medicines.css';
+@import './pick.css';
+@import './differential.css';
+@import './quiz.css';
+@import './calculator.css';
+@import './debrief.css';
+@import './pearl.css';
+@import './choices.css';
+@import './case-notes.css';
+@import './dialog.css';
+@import './map.css';
+@import './settings.css';
+@import './pathway.css';
+@import './patient-list.css';
+@import './images.css';
+@import './ecg.css';
+@import './ecg-picker.css';
+@import './monitor.css';

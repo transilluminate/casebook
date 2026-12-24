@@ -66,7 +66,7 @@ function Picture({ image, big = false, children }: { image: CaseImage; big?: boo
       class="image__frame"
       style={{
         aspectRatio: `${image.width} / ${image.height}`,
-        // Enlarged: as wide as there is room for; on a phone wider still (styles.css), to scroll about in.
+        // Enlarged: as wide as there is room for; on a phone wider still (styles/images.css), to scroll about in.
         width: big ? '100%' : `min(100%, calc(80vh * ${ratio}))`,
       }}
     >
@@ -153,7 +153,7 @@ export function ImageDialog({
   onClose,
   ...figure
 }: Omit<Parameters<typeof ImageFigure>[0], 'enlarge'> & { open: boolean; onClose: () => void }) {
-  // The picture at the size it was saved, and the marks' sentences beside it: two fifths of the width (styles.css).
+  // The picture at the size it was saved, and the marks' sentences beside it: two fifths of the width (styles/images.css).
   const picture = Math.max(figure.image.width, 720);
   return (
     <Dialog open={open} onClose={onClose} title={figure.image.title} fit={worded(figure) ? (picture * 5) / 3 : picture}>

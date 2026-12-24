@@ -1,0 +1,29 @@
+/* Pearls (# pearl:). */
+.pearl {
+  margin-top: var(--space-2);
+}
+.pearl p {
+  margin: 0 0 var(--space-1);
+}
+.pearl__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+.pearl__fact {
+  font-size: var(--step-0);
+}
+.pearl__flavour {
+  font-family: var(--font-story);
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.pearl svg {
+  flex: none;
+  color: var(--accent);
+}

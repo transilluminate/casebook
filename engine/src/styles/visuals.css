@@ -1,0 +1,554 @@
+/* Diagrams (# visual:): pathways, counts, loops, curves and balances. */
+/* Visual building blocks: same shapes, same colours, same motion every time, so they become familiar. */
+.visual {
+  /* Room kept on screen beside a diagram: the top bar, its title, a caption of a few lines, and its buttons. */
+  --visual-room: 15rem;
+  flex-basis: 100%;
+  min-width: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  padding-bottom: var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.visual p {
+  margin: 0;
+}
+.visual__title {
+  color: var(--ink-muted);
+  margin-bottom: var(--space-2) !important;
+}
+.visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The whole diagram on screen at once, with room for its caption and buttons: a tall one scales down to fit.
+     Small viewport units (svh) don't change as a phone's browser bars come and go, so nothing jumps. */
+  max-height: max(16rem, calc(100vh - var(--visual-room)));
+  max-height: max(16rem, calc(100svh - var(--visual-room)));
+  margin: 0 auto;
+  overflow: visible;
+}
+.visual__caption {
+  margin-top: var(--space-3);
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+  line-height: var(--leading);
+}
+.visual__caption--stack {
+  display: grid;
+}
+.visual__caption--stack > span {
+  grid-area: 1 / 1;
+}
+.visual__unseen {
+  visibility: hidden;
+}
+.visual__controls,
+.visual__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3) !important;
+}
+.visual__toggle {
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.visual__toggle[aria-pressed='true'],
+.visual__toggle[aria-checked='true'] {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  /* A heavier outline, not heavier words: a button must keep its size when pressed, or it moves the rest. */
+  box-shadow: inset 0 0 0 1px;
+}
+/* Room for "off", so "on" takes the same. */
+.visual__state {
+  display: inline-block;
+  min-width: 3ch;
+}
+.vis-in {
+  animation: vis-in calc(var(--duration) * 5) ease-out both;
+}
+@keyframes vis-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pathway {
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.pathway__node rect {
+  fill: var(--paper-raised);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  transition:
+    opacity calc(var(--duration) * 4),
+    stroke calc(var(--duration) * 4);
+}
+.pathway__node text {
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.pathway__node--weak rect {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 4 3;
+}
+.pathway__node--weak text {
+  fill: var(--ink-muted);
+}
+.pathway__node--focus rect {
+  stroke: var(--accent-line);
+  stroke-width: 3;
+}
+.pathway__node--faded {
+  opacity: 0.4;
+}
+.pathway__node--faded rect {
+  stroke-dasharray: 4 3;
+}
+.pathway__node,
+.pathway__edge {
+  transition: opacity calc(var(--duration) * 4);
+}
+.pathway__edge path {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.pathway__head {
+  fill: var(--ink-muted);
+}
+.pathway__edge--off {
+  opacity: 0.4;
+}
+.pathway__edge--off path {
+  stroke-dasharray: 4 3;
+}
+/* A brake (-|): a flat head. At rest, faint, as the body's own brake is: there, but slow. Boosted, it stands out,
+   in the block's colour: a drug that boosts a brake holds its target back, as a block does. */
+.pathway__bar-head {
+  stroke: var(--ink-muted);
+  stroke-width: 3;
+}
+.pathway__edge--brake path {
+  stroke-dasharray: 5 4;
+  opacity: 0.6;
+}
+.pathway__edge--boosted path {
+  stroke: var(--danger);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.pathway__bar-head--on {
+  stroke: var(--danger);
+}
+.pathway__node--resting {
+  opacity: 0.6;
+}
+.pathway__boost {
+  fill: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pathway__edge-label {
+  fill: var(--ink-muted);
+  font-size: 12px;
+}
+.pathway__measure path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.pathway__measure text {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: end;
+}
+.pathway__block line {
+  stroke: var(--danger);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pathway__block text {
+  fill: var(--danger);
+  font-weight: 700;
+}
+
+.tank {
+  max-width: 22rem;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.tank__label,
+.tank__band-label {
+  fill: var(--ink-muted);
+}
+.tank__band-label--on {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.tank__wall,
+.tank__pipe {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.tank__pipe {
+  stroke: var(--rule-strong);
+  stroke-width: 8;
+  transition: stroke-width calc(var(--duration) * 4);
+}
+.tank__band--0 {
+  fill: var(--paper-sunk);
+}
+.tank__band--1 {
+  fill: var(--paper-raised);
+}
+.tank__band--2 {
+  fill: var(--caution-bg);
+}
+.tank__divider {
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.tank__water {
+  fill: var(--accent-line);
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform calc(var(--duration) * 8) ease-in-out;
+}
+.tank__stream {
+  fill: var(--accent-line);
+  opacity: 0.55;
+}
+/* Counts: 100 small figures; colour only where something happens, an outline where it no longer does. */
+.counts {
+  max-width: 15rem;
+  margin: var(--space-2) 0 !important;
+}
+.counts__person {
+  fill: var(--rule);
+  transition:
+    fill calc(var(--duration) * 3),
+    stroke calc(var(--duration) * 3);
+}
+.counts__person--harm {
+  fill: var(--danger);
+  color: var(--danger);
+}
+.counts__person--caution {
+  fill: var(--caution);
+  color: var(--caution);
+}
+.counts__person--good {
+  fill: var(--accent-line);
+  color: var(--accent-line);
+}
+.counts__person--spared {
+  fill: var(--paper-sunk);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 1.5;
+}
+.counts__of {
+  margin-top: var(--space-2) !important;
+}
+.counts__switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.counts__unused {
+  visibility: hidden;
+}
+/* Choosing which situation to see is not switching a drug on: no red. */
+.counts__switch .visual__toggle[aria-pressed='true'] {
+  color: var(--ink);
+  border: 1px solid var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.counts__legend {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.counts__legend li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.counts__swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.counts__swatch--spared {
+  color: var(--ink-muted);
+  background: none;
+  border: 1.5px dashed currentColor;
+}
+/* Loop: boxes round a circle like a clock; each arc says + or −; a nudge travels round, one box at a time. */
+.loop {
+  max-width: 26rem;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.loop__link path {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.loop__link--blocked path {
+  stroke-dasharray: 4 3;
+  opacity: 0.5;
+}
+.loop__sign circle {
+  fill: var(--paper-sunk);
+  stroke: var(--ink-muted);
+}
+.loop__sign line {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.loop__moved {
+  fill: var(--accent);
+  font-weight: 700;
+  text-anchor: middle;
+  animation: vis-in calc(var(--duration) * 4) ease-out both;
+}
+.visual__verdict {
+  margin-top: var(--space-2) !important;
+  font-weight: 700;
+}
+.loop__key {
+  margin-top: var(--space-2) !important;
+  color: var(--ink-muted);
+}
+/* Curve: the line is the one strong mark; the band, grid and guides stay quiet behind it. */
+.curve__axis {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.curve__grid {
+  stroke: var(--rule);
+}
+.curve__tick,
+.curve__name,
+.curve__band-label {
+  fill: var(--ink-muted);
+  font-size: 13px;
+}
+.curve__band-label {
+  fill: var(--accent);
+  font-weight: 700;
+}
+.curve__band {
+  fill: var(--accent-line);
+  opacity: 0.16;
+}
+.curve__line,
+.curve__ghost,
+.curve__trail {
+  fill: none;
+  stroke-linecap: round;
+}
+.curve__line {
+  stroke: var(--accent-line);
+  stroke-width: 3;
+}
+.curve__ghost {
+  stroke: var(--rule-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.curve__trail {
+  stroke: var(--ink-muted);
+  stroke-width: 7;
+  opacity: 0.25;
+}
+.curve__was {
+  fill: var(--paper-sunk);
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.curve__marker {
+  transition: transform var(--duration);
+}
+.curve__guide {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 2 4;
+}
+.curve__dot {
+  fill: var(--accent-line);
+  stroke: var(--paper-sunk);
+  stroke-width: 3;
+}
+.curve__value {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.visual__band {
+  padding: 0 var(--space-3);
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.visual__band--0 {
+  color: var(--ink-muted);
+}
+.visual__band--1 {
+  color: var(--accent);
+}
+.visual__band--2 {
+  color: var(--caution);
+}
+.visual__sliders {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 16rem);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+}
+.visual__sliders input {
+  width: 100%;
+}
+/* A slider drawn plainly: the track solid on either side of the thumb (filled up to it), and the thumb edged, so
+   neither fades into the page. --fill is set where it is rendered (Visual.tsx). */
+input[type='range'] {
+  --track: 0.375rem;
+  --thumb: 1.25rem;
+  height: var(--thumb);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: var(--track);
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--rule-strong) var(--fill, 0%));
+}
+input[type='range']::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((var(--track) - var(--thumb)) / 2);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  appearance: none;
+}
+input[type='range']::-moz-range-track {
+  height: var(--track);
+  border-radius: 999px;
+  background: var(--rule-strong);
+}
+input[type='range']::-moz-range-progress {
+  height: var(--track);
+  border-radius: 999px;
+  background: var(--accent);
+}
+input[type='range']::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper-raised);
+}
+input[type='range']:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.visual__status {
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A slider's current value, beside its name, so the number is readable without hovering. */
+.visual__slider-value {
+  margin-left: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-weight: 700;
+}
+/* Balance: a beam on a post, two pans hanging from it; the beam turns and the pans follow, together. */
+.balance {
+  font-family: var(--font-ui);
+}
+.balance__post,
+.balance__string {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.balance__post {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.balance__bar,
+.balance__plate {
+  stroke: var(--ink-muted);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.balance__pointer {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.balance__pivot {
+  fill: var(--paper-sunk);
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+}
+.balance__beam,
+.balance__pan {
+  transition: transform calc(var(--duration) * 4) ease-in-out;
+}
+.balance__block {
+  fill: var(--paper-raised);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+.balance__label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.balance__label--two {
+  font-size: 10.5px;
+}
+.balance__name {
+  fill: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.balance__side {
+  align-items: center;
+}
+/* On the beam, a weight is neither good nor bad: pressed is plain ink, not a drug's red. */
+.balance__side .visual__toggle[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+.balance__side-name {
+  min-width: 6rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}

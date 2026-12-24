@@ -20,7 +20,7 @@ import { inSentence, travel, verdict, verdicts } from './loop.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
 import { Rich } from './Inline.tsx';
 
-/** How far along a slider is, for its track to show the part behind the thumb filled in (styles.css, input[type=range]). */
+/** How far along a slider is, for its track to show the part behind the thumb filled in (styles/visuals.css, input[type=range]). */
 const filled = (v: number, min: number, max: number) => ({ '--fill': `${max > min ? ((v - min) / (max - min)) * 100 : 0}%` });
 
 type Pathway = Extract<Visual, { kind: 'pathway' }>;
