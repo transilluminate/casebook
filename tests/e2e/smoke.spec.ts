@@ -72,6 +72,11 @@ test('URL parameters choose the case, tier and version', async ({ page }) => {
   await expect(code).toHaveValue(/case=coffee-machine&tier=advanced&version=night"/);
   await settings.getByRole('radio', { name: 'Day shift' }).check();
   await expect(code).toHaveValue(/case=coffee-machine&tier=advanced"/);
+  // Nor does the case's own level, which would hold for every case after it.
+  await page.goto(`${PATHWAY}?case=coffee-machine&version=night`);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await settings.getByRole('button', { name: 'Embed this case' }).click();
+  await expect(code).toHaveValue(/case=coffee-machine&version=night"/);
   await page.keyboard.press('Escape');
   await expect(page.getByText('It is three in the morning')).toBeVisible();
 });

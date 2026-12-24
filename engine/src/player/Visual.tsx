@@ -16,7 +16,7 @@ import type { BalanceStep, CountsStep, CurveShape, CurveStep, LoopStep, PathwayS
 import { balanceSentence, mixCaption, weigh } from './balance.ts';
 import { weightLines, wrap as wrapAt } from './wrap.ts';
 import { describe, figures } from './counts.ts';
-import { inSentence, travel, verdict } from './loop.ts';
+import { inSentence, travel, verdict, verdicts } from './loop.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
 import { Rich } from './Inline.tsx';
 
@@ -917,6 +917,7 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
     };
   });
   const t = step.push ? travel(loop, step.push, blocks) : null;
+  const said = t && step.push ? verdict(loop, step.push, t) : null;
   const went = new Map(t?.path.map((p, i) => [p.node, { dir: p.dir, i }]) ?? []);
   const label = (id: string) => loop.nodes.find((n) => n.id === id)!.label;
 
@@ -992,9 +993,14 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
           );
         })}
       </svg>
-      {t && step.push && (
-        <p class="visual__verdict" aria-live="polite">
-          {verdict(loop, step.push, t)}
+      {said && (
+        <p class="visual__verdict visual__caption--stack" aria-live="polite">
+          {/* Every verdict this step could reach, stacked in one place, so turning a blocker off never moves its button. */}
+          {verdicts(loop, step).map((v) => (
+            <span key={v} class={v === said ? undefined : 'visual__unseen'} aria-hidden={v === said ? undefined : 'true'}>
+              {v}
+            </span>
+          ))}
         </p>
       )}
       <p class="visually-hidden">

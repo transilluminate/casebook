@@ -448,6 +448,10 @@ test('Settings: tutors and authors can save a reminder before a case’s clinica
   expect(all.name).toBe('casebook-reviews.ics');
   expect(all.ics).toContain('DTSTART;VALUE=DATE:20280131');
   await expect(tools.getByRole('status')).toHaveText('Saved. Open the file to add 2 reminders to your calendar.');
+  // With less than a month to go, the time to start is today.
+  await page.clock.setFixedTime(new Date('2027-12-10T12:00:00'));
+  await tools.getByRole('radio', { name: 'This case' }).check();
+  expect((await save()).ics).toContain('DTSTART;VALUE=DATE:20271210');
   await expectNoAxeViolations(page);
 });
 
@@ -552,7 +556,20 @@ test('on a narrow screen the case notes are a drawer, and a dot says when readin
   await page.getByRole('button', { name: /Notes/ }).click();
   await expect(notes.getByRole('row', { name: /Water 71 °C.*updated.*up from 62 °C/ })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Notes' })).toBeVisible(); // seen: the dot has gone
+  await expect(page.getByRole('button', { name: 'Notes', exact: true })).toBeVisible(); // seen: the dot has gone
+
+  // Take that step back, and the same reading is news again when it returns.
+  await open(page, '?rewind=anytime');
+  await page.keyboard.press('1');
+  await page.getByRole('button', { name: /Notes/ }).click();
+  await expect(notes).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dialog__body *')).toHaveCount(0); // keys are the story's again
+  await page.keyboard.press('r');
+  await expect(passage(page, 2)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Notes', exact: true })).toBeVisible();
+  await page.keyboard.press('1');
+  await expect(page.getByRole('button', { name: /Notes\s*,\s*updated/ })).toBeVisible();
 });
 
 test('on a wide screen the case notes sit beside the story, show trends, and can be closed', async ({ page }) => {
@@ -1187,14 +1204,17 @@ test('a loop follows a nudge round, and a block stops it pushing back', async ({
   await page.keyboard.press('1'); // press it again: SERVICE
   const figure = passage(page, 3).getByRole('figure');
   await expect(figure.getByText('How the machine keeps its water hot')).toBeVisible();
-  await expect(figure.locator('.visual__verdict')).toHaveText(
+  const verdict = figure.locator('.visual__verdict > span:not([aria-hidden])');
+  await expect(verdict).toHaveText(
     'Water temperature goes down, but Limescale cuts the link from water temperature to thermostat reading: nothing pushes it back.',
   );
   await expectNoAxeViolations(page);
-  await figure.getByRole('button', { name: 'Limescale: on' }).click();
-  await expect(figure.locator('.visual__verdict')).toHaveText(
-    'Water temperature goes down, and the loop pushes it back up: it steadies itself.',
-  );
+  // The shorter verdict takes the same room, so the button stays under the pointer.
+  const button = figure.getByRole('button', { name: /Limescale/ });
+  const before = await button.evaluate((b) => (b as HTMLElement).offsetTop);
+  await button.click();
+  await expect(verdict).toHaveText('Water temperature goes down, and the loop pushes it back up: it steadies itself.');
+  expect(await button.evaluate((b) => (b as HTMLElement).offsetTop)).toBe(before);
 });
 
 test('a pick list: tick up to three, Done, and each option sits beside an expert’s view before the story goes on', async ({

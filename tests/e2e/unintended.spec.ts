@@ -1,0 +1,87 @@
+/** What nobody meant: held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere or garbled. */
+import { expect, test, type Page } from '@playwright/test';
+import { PATHWAY, open, passage } from './helpers.ts';
+
+/** The demo pathway with a second case, and the first one's review lapsed. */
+async function firstCaseLapsed(page: Page) {
+  await page.route('**/v1/demo/hello/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    const [first] = manifest.cases;
+    manifest.cases = [
+      { ...first, status: 'under-review' },
+      { ...first, id: 'decaf', title: 'Decaf' },
+    ];
+    await route.fulfill({ json: manifest });
+  });
+  await page.route('**/cases/decaf.json', async (route) => {
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
+  });
+}
+
+test('holding a number key makes one choice', async ({ page }) => {
+  await open(page);
+  await page.keyboard.down('1');
+  await page.keyboard.down('1'); // Playwright sends a second down as a repeat
+  await page.keyboard.down('1');
+  await page.keyboard.up('1');
+  await expect(passage(page, 2)).toBeFocused();
+  await expect(passage(page, 3)).toHaveCount(0);
+});
+
+test('keys do nothing to the story behind an open dialog, whatever opened it', async ({ page }) => {
+  await open(page);
+  // The panels, reports and enlarged ECGs are all native dialogs.
+  await page.evaluate(() => {
+    const dialog = document.body.appendChild(document.createElement('dialog'));
+    dialog.append(Object.assign(document.createElement('button'), { textContent: 'Inside' }));
+    dialog.showModal();
+  });
+  await page.keyboard.press('1');
+  await page.keyboard.press('m');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await expect(passage(page, 2)).toHaveCount(0);
+});
+
+test('a pathway whose first case is being re-reviewed opens at the next one', async ({ page }) => {
+  await firstCaseLapsed(page);
+  await page.goto(PATHWAY);
+  await expect(page.locator('.story__title')).toHaveText('Decaf');
+});
+
+test('a link to a case being re-reviewed says so and offers the others, unless it keeps to the one case', async ({ page }) => {
+  await firstCaseLapsed(page);
+  await page.goto(`${PATHWAY}?case=coffee-machine&rewind=off`);
+  await expect(page.getByText('This case is being re-reviewed')).toBeVisible();
+  await expect(page.getByRole('main').or(page.locator('#main')).getByRole('listitem')).toHaveText(['Decaf']);
+  await expect(page.getByRole('link', { name: 'Decaf' })).toHaveAttribute('href', '?case=decaf&rewind=off');
+  await page.goto(`${PATHWAY}?case=coffee-machine&scope=case`);
+  await expect(page.getByText('This case is being re-reviewed')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Decaf' })).toHaveCount(0);
+});
+
+test('two players on one page keep each other’s settings', async ({ page, context }) => {
+  await open(page);
+  const other = await context.newPage();
+  await open(other);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Larger', exact: true }).check();
+  await other.getByRole('button', { name: 'Settings' }).click();
+  await other.getByRole('radio', { name: 'Dark' }).check();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('casebook:settings')!));
+  expect(saved).toMatchObject({ textSize: 'larger', theme: 'dark' });
+});
+
+test('garbled saved data is ignored, not shown', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('casebook:settings', '{"textSize":"enormous","spacing":"wide"}');
+    localStorage.setItem('casebook:done', '{"coffee-machine":"good"}');
+  });
+  await firstCaseLapsed(page);
+  await page.goto(PATHWAY);
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-spacing', 'wide');
+  expect(await root.evaluate((r) => r.style.getPropertyValue('--text-scale'))).toBe('1');
+  await page.getByRole('button', { name: 'Case 2 of 2' }).click();
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(2);
+});

@@ -46,18 +46,23 @@ function params() {
 
 export type Scope = 'pathway' | 'case';
 
-/** This page with another case of the pathway: the same settings, bar the version, which belongs to one case. */
+/** This page with another case of the pathway: the same settings, bar the version and moves, which belong to one case. */
 function caseHref(id: string) {
   const q = new URLSearchParams(location.search);
   q.set('case', id);
   q.delete('version');
+  q.delete('move');
   return `?${q.toString()}`;
 }
 
 /** The endings reached in each case, on this device only: what the list of a pathway's cases ticks off. */
 const DONE = 'done';
 
-const loadDone = () => load<Record<string, Outcome[]>>(DONE, {});
+const loadDone = () =>
+  Object.fromEntries(Object.entries(load<Record<string, Outcome[]>>(DONE, {})).filter(([, endings]) => Array.isArray(endings)));
+
+/** Withheld until its clinical review is done again, a case keeps its place in the pathway but can't be played. */
+const isOpen = (c: ManifestCase) => c.status !== 'under-review';
 
 /** Where a case sits in its pathway, when the learner can move between its cases. */
 interface InPathway {
@@ -102,13 +107,18 @@ const REWIND_LABEL: Record<RewindMode, string> = {
 export function Player({ course, topic }: { course: string; topic: string }) {
   const [manifest, setManifest] = useState<PathwayManifest | null>(null);
   const [caseFile, setCaseFile] = useState<CaseFile | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ title: string; message: string } | null>(null);
   const p = useMemo(params, []);
 
   useEffect(() => {
     getJson<PathwayManifest>(`${pathwayPath(course, topic)}manifest.json`)
       .then(setManifest)
-      .catch(() => setError('This pathway could not be found. Check the link, or let your module team know.'));
+      .catch(() =>
+        setError({
+          title: 'Pathway not found',
+          message: 'This pathway could not be found. Check the link, or let your module team know.',
+        }),
+      );
   }, [course, topic]);
 
   const selected: ManifestCase | undefined = useMemo(() => {
@@ -116,19 +126,23 @@ export function Player({ course, topic }: { course: string; topic: string }) {
     const wanted = p.caseId ? (manifest.aliases[p.caseId] ?? p.caseId) : null;
     if (wanted) return manifest.cases.find((c) => c.id === wanted);
     const tier = TIERS.find((t) => t === p.tier);
-    return (tier && manifest.cases.find((c) => c.tier === tier)) ?? manifest.cases[0];
+    const open = manifest.cases.filter(isOpen);
+    return (tier && open.find((c) => c.tier === tier)) ?? open[0] ?? manifest.cases[0];
   }, [manifest, p]);
 
   useEffect(() => {
     if (!manifest) return;
     if (!selected) {
-      setError(p.caseId ? `There is no case called "${p.caseId}" in this pathway.` : 'This pathway has no cases yet.');
+      setError({
+        title: 'Case not found',
+        message: p.caseId ? `There is no case called "${p.caseId}" in this pathway.` : 'This pathway has no cases yet.',
+      });
       return;
     }
-    if (selected.status === 'under-review') return;
+    if (!isOpen(selected)) return;
     getJson<CaseFile>(casePath(selected.id))
       .then(setCaseFile)
-      .catch(() => setError('This case could not be loaded. Try refreshing the page.'));
+      .catch(() => setError({ title: selected.title, message: 'This case could not be loaded. Try refreshing the page.' }));
   }, [manifest, selected]);
 
   const tier: Tier = TIERS.find((t) => t === p.tier) ?? selected?.tier ?? 'core';
@@ -162,6 +176,7 @@ export function Player({ course, topic }: { course: string; topic: string }) {
         scope={p.scope}
         file={caseFile}
         tier={tier}
+        ownTier={selected.tier}
         version={version}
         rewind={p.rewind}
         medicines={p.medicines ?? defaultMedicines(tier)}
@@ -181,20 +196,42 @@ export function Player({ course, topic }: { course: string; topic: string }) {
     );
   }
 
+  const problem =
+    error ??
+    (selected && !isOpen(selected)
+      ? {
+          title: selected.title,
+          message: 'This case is being re-reviewed against current guidance, and will be back once that is done.',
+        }
+      : null);
+  // A way on, unless the link keeps to one case.
+  const others = p.scope === 'case' ? [] : (manifest?.cases ?? []).filter((c) => isOpen(c) && c !== selected);
   return (
     <div class="player">
       <Bar />
       <div class="player__body">
         <div class="player__scroll" id="main" tabindex={-1}>
           <article class="story">
-            {error && <Problem message={error} manifest={manifest} />}
-            {selected?.status === 'under-review' && (
+            {problem ? (
               <>
-                <h1>{selected.title}</h1>
-                <p>This case is being re-reviewed against current guidance, and will be back once that is done.</p>
+                <h1>{problem.title}</h1>
+                <p>{problem.message}</p>
+                {others.length > 0 && (
+                  <>
+                    <p>Cases in this pathway:</p>
+                    <ul>
+                      {others.map((c) => (
+                        <li key={c.id}>
+                          <a href={caseHref(c.id)}>{c.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </>
+            ) : (
+              <p class="loading">Loading…</p>
             )}
-            {!error && selected?.status !== 'under-review' && <p class="loading">Loading…</p>}
           </article>
           <Footer />
         </div>
@@ -287,27 +324,6 @@ function startGame(file: CaseFile, options: GameOptions, drawPatient?: () => str
   };
 }
 
-function Problem({ message, manifest }: { message: string; manifest: PathwayManifest | null }) {
-  return (
-    <>
-      <h1>Case not found</h1>
-      <p>{message}</p>
-      {manifest && manifest.cases.length > 0 && (
-        <>
-          <p>Cases in this pathway:</p>
-          <ul>
-            {manifest.cases.map((c) => (
-              <li key={c.id}>
-                <a href={`?case=${c.id}`}>{c.title}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </>
-  );
-}
-
 type Panel = 'notes' | 'map' | 'settings' | 'cases' | null;
 
 function CasePlayer({
@@ -315,6 +331,7 @@ function CasePlayer({
   scope,
   file,
   tier,
+  ownTier,
   version,
   rewind,
   medicines,
@@ -324,6 +341,8 @@ function CasePlayer({
   scope: Scope;
   file: CaseFile;
   tier: Tier;
+  /** The case's, whatever the link says. */
+  ownTier: Tier;
   /** None in a case that draws a patient at random, unless the link names one. */
   version?: { id: string; label: string } | undefined;
   rewind: RewindMode;
@@ -336,7 +355,8 @@ function CasePlayer({
   /** The pathway the learner can move around in: none when the link keeps to this case. */
   const pathway = scope === 'pathway' ? inPathway : null;
   const [panel, setPanel] = useState<Panel>(null);
-  const [notesSeen, setNotesSeen] = useState(0);
+  /** The readings the learner has seen in the notes, of those there now. */
+  const [notesSeen, setNotesSeen] = useState<string[]>([]);
   // References start folded: useful, but long, and in places they give the answer away.
   const [folded, setFolded] = useState<Record<string, string>>({ refs: '' });
   // The drafts preview may start part-way through, from ?move=… (startGame).
@@ -440,22 +460,28 @@ function CasePlayer({
     const done = loadDone();
     if (!(file.id in done)) save(DONE, { ...done, [file.id]: [] });
   }, [g.ended]);
-  const open = (c: ManifestCase) => c.status !== 'under-review';
-  const previous = pathway?.cases.slice(0, pathway.at).findLast(open);
+  const previous = pathway?.cases.slice(0, pathway.at).findLast(isOpen);
   // The main cases lead on to each other; the last of them ends with the takeaways and quiet offers of the stretch
   // and exam practice. The stretch leads on to exam practice.
   const inPractice = !!pathway && pathway.at >= pathway.practice;
   const inStretch = !!pathway && !inPractice && pathway.at >= pathway.stretch;
   const end = !pathway ? 0 : inPractice ? pathway.cases.length : inStretch ? pathway.practice : pathway.stretch;
-  const practice = pathway ? pathway.cases.slice(pathway.practice).filter(open) : [];
-  const next = pathway?.cases.slice(pathway.at + 1, end).find(open) ?? (inStretch ? practice[0] : undefined);
-  const further = pathway && !inStretch && !inPractice ? pathway.cases.slice(pathway.stretch, pathway.practice).filter(open) : [];
-  const skipTo = pathway?.cases.slice(pathway.at + 1).find((c) => open(c) && c.kind === 'case');
+  const practice = pathway ? pathway.cases.slice(pathway.practice).filter(isOpen) : [];
+  const next = pathway?.cases.slice(pathway.at + 1, end).find(isOpen) ?? (inStretch ? practice[0] : undefined);
+  const further =
+    pathway && !inStretch && !inPractice ? pathway.cases.slice(pathway.stretch, pathway.practice).filter(isOpen) : [];
+  const skipTo = pathway?.cases.slice(pathway.at + 1).find((c) => isOpen(c) && c.kind === 'case');
 
-  // While the notes are visible, the learner has seen every reading in them.
+  // While the notes are visible, the learner has seen every reading in them. One a rewind takes away is forgotten, so
+  // it is news again if it comes back.
+  const readings = [
+    ...[...rail.obs, ...rail.labs].map((r) => ({ key: `${r.name}: ${r.value}`, changedIn: r.changedIn })),
+    ...rail.medicines.map((m) => ({ key: JSON.stringify({ ...m, changedIn: undefined }), changedIn: m.changedIn })),
+  ];
   useEffect(() => {
-    if (docked || panel === 'notes') setNotesSeen(latest);
-  }, [docked, panel, latest]);
+    const now = readings.map((r) => r.key);
+    setNotesSeen((had) => (docked || panel === 'notes' ? now : had.filter((key) => now.includes(key))));
+  }, [docked, panel, readings.map((r) => r.key).join('\n')]);
 
   const toggleNotes = () => {
     if (wide) updateSettings({ notes: !settings.notes });
@@ -468,7 +494,9 @@ function CasePlayer({
   shortcutsOn.current = settings.shortcuts;
   useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!shortcutsOn.current || panelRef.current || e.altKey || e.ctrlKey || e.metaKey) return;
+      // A held key repeats: one press, one choice. And with something open over the story, keys are for that.
+      if (!shortcutsOn.current || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (panelRef.current || document.querySelector('dialog[open]')) return;
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
       const n = Number(e.key);
       const shown = game.current!.visibleChoices[n - 1];
@@ -514,7 +542,7 @@ function CasePlayer({
         }
       : undefined,
   };
-  const notesUpdated = !docked && [...rail.obs, ...rail.labs, ...rail.medicines].some((r) => r.changedIn > notesSeen);
+  const notesUpdated = !docked && readings.some((r) => r.changedIn > 0 && !notesSeen.includes(r.key));
   const stageIndex = rail.stage ? file.stages.indexOf(rail.stage) : -1;
 
   const railView = (
@@ -782,6 +810,7 @@ function CasePlayer({
             page: location.origin + location.pathname,
             caseId: file.id,
             tier,
+            ownTier,
             version: version?.id,
             rewind,
             medicines,
