@@ -17,6 +17,7 @@ cases:
   - 8286    # something-for-the-pain
   - 9188    # anticoagulants-the-basics
   - 9428    # can-we-double-it
+  - 3175 # chest-pain-this-morning
   - 5781    # coffee-machine
 pathways:
   - demo/hello
