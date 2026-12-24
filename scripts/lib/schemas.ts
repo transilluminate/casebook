@@ -354,6 +354,11 @@ export const differentialSchema = z
     /** Questions whose answers the story tells everyone from the start (e.g. their observations), so they can't be asked. */
     given: z.array(id).default([]),
     /**
+     * The tests they can have, by the id on their choice (`# test: film`), for saying what mattered most at # commit:.
+     * name: what it is called there, never its result. given: everyone has it before they start.
+     */
+    tests: z.record(id, z.strictObject({ name: z.string().min(1), given: z.boolean().default(false) })).default({}),
+    /**
      * Each patient's answers, by the case's version ids (or one, by any name, if it has none). Every patient answers the
      * same questions, by id from content/findings.yaml, in the order the first one gives.
      */
@@ -380,12 +385,19 @@ export const differentialSchema = z
     /**
      * By patient, one good way to spend the questions, shown when they look back (# reasoning): what she had and the
      * questions that back it up, then the dangerous one most worth excluding and the questions that make it unlikely.
+     * also: what else counts, from given: and tests:. Someone who says none of these mattered most had no good reason.
      */
     model: z
       .record(
         id,
         z
-          .strictObject({ had: id, back: z.array(id).min(1), exclude: id, clear: z.array(id).min(1) })
+          .strictObject({
+            had: id,
+            back: z.array(id).min(1),
+            exclude: id,
+            clear: z.array(id).min(1),
+            also: z.array(id).default([]),
+          })
           .refine((m) => m.had !== m.exclude, {
             path: ['exclude'],
             message: 'exclude something other than what she had',

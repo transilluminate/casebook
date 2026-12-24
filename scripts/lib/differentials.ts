@@ -49,6 +49,7 @@ export function resolveDifferential(
       }));
       return [{ id, how: q.how, ask: q.ask, given: d.given.includes(id), answers }];
     }),
+    tests: Object.entries(d.tests).map(([id, t]) => ({ id, ...t })),
     patients: mapValues(d.patients, (p) =>
       mapValues(p, (a): PatientAnswer => ({
         answer: a.answer,

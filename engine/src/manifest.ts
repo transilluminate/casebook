@@ -307,6 +307,8 @@ export interface Differential {
   /** The one that stands for "Not sure what it is": first on the list, and where everyone starts. */
   unsure: string;
   questions: Question[];
+  /** What a test is called when they say what mattered most: never its result. given: done before they start. */
+  tests: { id: string; name: string; given: boolean }[];
   /** Each patient's answers, by version id; one patient if the case has no versions. */
   patients: Record<string, Record<string, PatientAnswer>>;
   /** By patient, what settled each dangerous diagnosis, by its id: with the evidence (`# reasoning:`). */
@@ -323,6 +325,8 @@ export interface ModelWay {
   /** The dangerous one to exclude first, and the questions that do it. */
   exclude: string;
   clear: string[];
+  /** What else counts, besides those questions: what the story tells everyone (given), and tests. */
+  also: string[];
 }
 
 /** Single-best-answer questions on one page, answered together, then marked (`# quiz:`). */

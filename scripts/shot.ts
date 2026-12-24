@@ -1,7 +1,7 @@
 /**
  * `pnpm shot <case-id> [moves…] [--notes] [--full] [--tier=core] [--version=two]`: the case as it renders, after the moves, as PNGs.
  *
- * The moves are pnpm play's (3, rx:a/b/c, chart:…, pick:1,3, gather:1,4, stand:4c, quiz:2,1, guess:2, calc:30, spot:0.2,0.4), replayed in
+ * The moves are pnpm play's (3, rx:a/b/c, chart:…, pick:1,3, gather:1,4, stand:4c, weigh:1,3, quiz:2,1, guess:2, calc:30, spot:0.2,0.4), replayed in
  * the drafts preview, so a layout problem `pnpm play` can't show turns up here. It saves, in .shots/ (git ignores it):
  *   <case>-desktop.png   1280 wide, the case notes docked beside the story, as on a laptop
  *   <case>-phone.png     390 wide, the notes closed

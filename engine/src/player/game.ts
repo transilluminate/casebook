@@ -9,10 +9,15 @@ import {
   answersOf,
   askable,
   gatherProblem,
+  judged,
+  knownBy,
   marksWith,
   standOk,
   startOf,
+  testedIn,
+  PICKS,
   type Found,
+  type Known,
   type Gathered,
   type Stand,
   type Stood,
@@ -221,6 +226,10 @@ export class Game {
     if (this.quizShown && !this.passages[this.passages.length - 1]!.quizzed) return [];
     if (this.spotShown && !this.passages[this.passages.length - 1]!.spotted) return [];
     if (this.gatherShown && !this.passages[this.passages.length - 1]!.gathered) return [];
+    // What they do next has to rest on something: they say what matters most before going on.
+    const asks = this.standShown;
+    if (asks?.commit && !this.passages[this.passages.length - 1]!.stood?.picks?.length && this.knownNow(asks.id).length)
+      return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
   }
 
@@ -334,22 +343,36 @@ export class Game {
     const d = this.file.differentials?.[s.differential];
     const last = this.passages[this.passages.length - 1]!;
     if (!d) return false;
-    const now = { ...s, marks: this.standShown?.commit ? marksWith(d, s.marks, s.top) : null };
+    const commit = this.standShown?.commit;
+    const now: Stood = { ...s, marks: commit ? marksWith(d, s.marks, s.top) : null, picks: commit ? (s.picks ?? []) : [] };
     if (this.standShown?.id !== s.differential || !standOk(d, now)) return false;
+    const known = this.knownNow(s.differential).map((x) => x.id);
+    const picks = now.picks!;
+    if (picks.length > PICKS || new Set(picks).size < picks.length || picks.some((x) => !known.includes(x))) return false;
     this.passages = [...this.passages.slice(0, -1), { ...last, stood: now }];
     this.tell(s.differential, now);
     return true;
   }
   /**
    * For the story to respond to, if it declares them: VAR <id>_top, <id>_certain (1 or 0), <id>_open (how many of the
-   * dangerous ones are still possible) and <id>_open_<condition> (1 or 0).
+   * dangerous ones are still possible) and <id>_open_<condition> (1 or 0); and of what they said matters most,
+   * <id>_counts (how many do), <id>_best (the first that does) and <id>_against (one that points away from <id>_top).
    */
-  private tell(id: string, s: Stand & { marks?: Stood['marks'] }) {
+  private tell(id: string, s: Stand & { marks?: Stood['marks']; picks?: string[] }) {
     this.set(inkName(`${id}_top`), s.top);
     this.set(inkName(`${id}_certain`), s.certain ? 1 : 0);
     if (!s.marks) return;
     this.set(inkName(`${id}_open`), Object.values(s.marks).filter((m) => m === 'open').length);
     for (const [c, m] of Object.entries(s.marks)) this.set(inkName(`${id}_open_${c}`), m === 'open' ? 1 : 0);
+    const { counts, best, against } = judged(this.file.differentials![id]!, this.version, s.picks ?? [], s.top);
+    this.set(inkName(`${id}_counts`), counts);
+    this.set(inkName(`${id}_best`), best);
+    this.set(inkName(`${id}_against`), against);
+  }
+  /** All they know at passage i (the last, unless given): what they can say matters most. */
+  knownNow(id: string, passages = this.passages): Known[] {
+    const asked = passages.flatMap((p) => (p.gathered?.differential === id ? p.gathered.asked : []));
+    return knownBy(this.file.differentials![id]!, this.version, asked, testedIn(passages));
   }
 
   /** The quiz in the scene happening now, if there is one. */
@@ -576,7 +599,7 @@ export class Game {
     const was = this.standBefore(asks.id, before);
     const last = before.findLast((p) => p.stood?.differential === asks.id && p.stood.marks)?.stood;
     const marks = asks.commit ? marksWith(this.file.differentials![asks.id]!, last?.marks ?? null, was.top) : null;
-    return { differential: asks.id, ...was, marks };
+    return { differential: asks.id, ...was, marks, picks: asks.commit ? (last?.picks ?? []) : [] };
   }
 
   /** 0…n-1 in a random order, unlike `before` where it can be; in order if shuffling is off. */

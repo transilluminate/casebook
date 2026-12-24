@@ -8,7 +8,7 @@ import { RX_LABEL } from '../manifest.ts';
 import { readNumber } from './calc.ts';
 import { changeDoses, chartProblem, decisionsFor, type chartRows, type Charted, type Decision } from './chart.ts';
 import { search } from './formulary.ts';
-import { askable, changeMind, dangerous, gatherProblem, type Gathered, type Stand } from './differential.ts';
+import { PICKS, askable, changeMind, dangerous, gatherProblem, type Gathered, type Stand } from './differential.ts';
 import type { Game, Passage } from './game.ts';
 import { listedAs, offPisteHint, optionsFor, pharmacistFor } from './prescription.ts';
 import { medicineKey } from '../tags.ts';
@@ -115,6 +115,16 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     }
     return gatherProblem(d, asked) ?? (game.gather({ differential: id, asked, minds }) || 'done once only');
   }
+  if (kind === 'weigh') {
+    const asks = game.standShown;
+    const now = game.passages[game.passages.length - 1]!.stood;
+    if (!asks?.commit || !now) return 'this scene does not ask what matters most';
+    const known = game.knownNow(asks.id);
+    const picks = rest.split(',').flatMap((n) => known[Number(n) - 1]?.id ?? []);
+    const how = `weigh:<one to ${PICKS} numbers, 1 to ${known.length}>`;
+    if (!picks.length || picks.length < rest.split(',').length) return how;
+    return game.stand({ ...now, picks }) || how;
+  }
   if (kind === 'stand') {
     const asks = game.standShown;
     const d = asks ? file.differentials?.[asks.id] : undefined;
@@ -136,7 +146,8 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     const still = open === 'all' ? ids : open === 'none' ? [] : (open ?? '').split('+').map((n) => named(Number(n)) ?? '');
     if (still.some((id) => !ids.includes(id))) return how;
     const marks = Object.fromEntries(ids.map((id) => [id, still.includes(id) ? ('open' as const) : ('unlikely' as const)]));
-    return game.stand({ differential: asks.id, ...now, marks }) || how;
+    const { picks = [] } = game.passages[game.passages.length - 1]!.stood ?? {};
+    return game.stand({ differential: asks.id, ...now, marks, picks }) || how;
   }
   if (kind === 'spot') {
     const id = game.spotShown;
@@ -180,7 +191,7 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     }
     return true;
   }
-  return 'moves are a choice number, rx:a/b/c, chart:continue,stop, pick:1,3, gather:1,4, stand:4c, quiz:2,1,4, guess:2 or calc:30';
+  return 'moves are a choice number, rx:a/b/c, chart:continue,stop, pick:1,3, gather:1,4, stand:4c, weigh:1,3, quiz:2,1,4, guess:2 or calc:30';
 }
 
 const DECISION_WORDS: Record<string, Decision> = {

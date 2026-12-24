@@ -128,4 +128,16 @@ test('once seen, the scan is in the case notes, to open again with its marks', a
   await dialog.getByRole('button', { name: 'Findings' }).click();
   await expect(dialog.locator('.image__mark')).toHaveCount(3);
   await expectNoAxeViolations(page);
+  // On a wide screen it fits. On a phone it is wider than the screen, and the arrow keys scroll it.
+  const scroll = dialog.getByRole('region', { name: /scroll to see it all/ });
+  const spare = () => scroll.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(await spare()).toBe(0);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.now').getByRole('button', { name: 'Enlarge' }).click();
+  expect(await spare()).toBeGreaterThan(200);
+  await scroll.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await expectNoAxeViolations(page);
 });

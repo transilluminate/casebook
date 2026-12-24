@@ -6,7 +6,7 @@ import type { ComponentChildren } from 'preact';
 import { Activity, ChevronDown, Image as ImageIcon } from 'lucide-preact';
 import type { Tier } from '../tags.ts';
 import { EcgDialog } from './EcgSlip.tsx';
-import { ImageFigure } from './Image.tsx';
+import { ImageDialog } from './Image.tsx';
 import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './handlers.tsx';
@@ -180,16 +180,16 @@ export function Rail({ rail, latest, file, settings, tier, folded, onFold, held 
           onClose={() => setOpened(null)}
         />
       )}
-      <Dialog open={Boolean(openedImage)} onClose={() => setOpened(null)} title={openedImage?.title ?? ''}>
-        {openedImage && (
-          <ImageFigure
-            key={opened!.id}
-            image={openedImage}
-            held={held.has(`image:${opened!.id}`)}
-            spotted={spotted.includes(opened!.id)}
-          />
-        )}
-      </Dialog>
+      {openedImage && (
+        <ImageDialog
+          key={opened!.id}
+          image={openedImage}
+          open
+          held={held.has(`image:${opened!.id}`)}
+          spotted={spotted.includes(opened!.id)}
+          onClose={() => setOpened(null)}
+        />
+      )}
     </div>
   );
 }
