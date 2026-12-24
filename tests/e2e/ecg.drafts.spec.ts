@@ -2,8 +2,8 @@
  * An ECG in a case (`# ecg:`), drawn from its samples: the rhythm strip at Core, the 12-lead at Advanced, its marks
  * turned on by the learner, and its credit. On the drafts server, since only a proof-of-concept case uses one.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect, type Page } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 /** The case's question answered: the ECG, its marks held until then, shown again in the next scene, every mark on. */
 async function answered(page: Page, tier: string) {

@@ -1,6 +1,6 @@
-/** What nobody meant: double clicks, held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere or garbled. */
-import { expect, test, type Page } from '@playwright/test';
-import { PATHWAY, open, passage } from './helpers.ts';
+/** What nobody meant: double clicks, held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere, garbled or blocked. */
+import { expect, type Page } from '@playwright/test';
+import { PATHWAY, open, passage, test } from './helpers.ts';
 
 /** The demo pathway with a second case, and the first one's review lapsed. */
 async function firstCaseLapsed(page: Page) {
@@ -94,6 +94,23 @@ test('two players on one page keep each other’s settings', async ({ page, cont
   await other.getByRole('radio', { name: 'Dark' }).check();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('casebook:settings')!));
   expect(saved).toMatchObject({ textSize: 'larger', theme: 'dark' });
+});
+
+test('with storage blocked, as some browsers do in an iframe, the case still plays', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('The operation is insecure.', 'SecurityError');
+      },
+    }),
+  );
+  await open(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Reduce' }).check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dialog__body *')).toHaveCount(0);
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await expect(passage(page, 2)).toBeFocused();
 });
 
 test('garbled saved data is ignored, not shown', async ({ page }) => {

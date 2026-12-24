@@ -1,6 +1,6 @@
 /** `pnpm screenshots`: every milestone is reviewed against the design rules at these sizes. Output: screenshots/ */
-import { test, type Page } from '@playwright/test';
-import { VINEGAR, prescribe, tapeNote } from './helpers.ts';
+import { type Page } from '@playwright/test';
+import { VINEGAR, prescribe, tapeNote, test } from './helpers.ts';
 
 const WIDTHS = [375, 768, 1280];
 const CASE = 'v1/demo/hello/';

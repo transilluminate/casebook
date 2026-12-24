@@ -322,7 +322,7 @@
 }
 .signature--drawing path {
   stroke-dasharray: 1;
-  animation: sign 700ms ease-out both;
+  animation: sign calc(var(--duration) * 5) ease-out both;
 }
 @keyframes sign {
   from {

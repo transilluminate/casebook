@@ -2,8 +2,8 @@
  * `# monitor:`: lead II of an ECG sweeping live across a patient monitor, the rate over it alarming outside 55–110,
  * and a pause in the corner. On the drafts server, since only a proof-of-concept case uses one.
  */
-import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 test('the monitor sweeps, alarms high at about 170, and pauses', async ({ page }) => {
   await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
@@ -55,5 +55,5 @@ test('the reader’s own setting for less movement stops the monitor, even one a
   await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
   await page.reload();
   await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
-  await expect(monitor.locator('.monitor__heart')).toHaveCSS('animation-name', 'none');
+  await expect(monitor.locator('.monitor__heart')).toHaveCSS('animation-duration', '0s');
 });

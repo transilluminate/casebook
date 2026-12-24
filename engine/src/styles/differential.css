@@ -18,7 +18,7 @@
   font-size: var(--step--1);
 }
 .draw__icon--flip {
-  animation: draw-flip 450ms ease-out;
+  animation: draw-flip calc(var(--duration) * 3) ease-out;
 }
 /* Over the way its arrows run, top to bottom, not round. */
 @keyframes draw-flip {
@@ -27,11 +27,6 @@
   }
   to {
     transform: perspective(6rem) rotateX(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .draw__icon--flip {
-    animation: none;
   }
 }
 

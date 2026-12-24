@@ -3,8 +3,8 @@
  * pharmacist's call, and the note on the order as written. On the drafts server, since only proof-of-concept cases
  * (content/cases/poc/) use them so far.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect, type Page } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 const open = async (page: Page, id: string) => {
   await page.goto(`v1/drafts/all-cases/?case=${id}`);

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
 export const PATHWAY = 'v1/demo/hello/';
 
@@ -16,16 +16,29 @@ export async function expectNoAxeViolations(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 }
 
-/** Every request must stay on the site's own origin: no CDNs, fonts, analytics or trackers. */
-export function trackOrigins(page: Page) {
-  const offsite: string[] = [];
-  const own = new URL(test.info().project.use.baseURL!).origin;
-  page.on('request', (req) => {
-    const url = new URL(req.url());
-    if (![own, 'null'].includes(url.origin) && !url.protocol.startsWith('data')) offsite.push(req.url());
-  });
-  return offsite;
-}
+/**
+ * Playwright's test, which also fails if a page it opened threw an error, or asked for anything off the site: no CDNs,
+ * fonts, analytics or trackers. The page's Content-Security-Policy (engine/index.html) refuses those and says so.
+ */
+export const test = base.extend<{ wellBehaved: void }>({
+  wellBehaved: [
+    async ({ context, baseURL }, use) => {
+      const wrong: string[] = [];
+      const own = new URL(baseURL!).origin;
+      context.on('request', (req) => {
+        const { origin, protocol } = new URL(req.url());
+        if (origin !== own && !['data:', 'blob:'].includes(protocol)) wrong.push(`asked for ${req.url()}`);
+      });
+      context.on('weberror', (e) => wrong.push(`threw ${e.error().message}`));
+      context.on('console', (m) => {
+        if (m.text().includes('Content Security Policy')) wrong.push(m.text());
+      });
+      await use();
+      expect(wrong).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 /** The passage the player has just added (and focused). */
 export const passage = (page: Page, n: number) => page.locator(`[data-passage="${n}"]`);

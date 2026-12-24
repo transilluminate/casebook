@@ -111,6 +111,18 @@ describe('judge', () => {
     expect(v('1 g oral once a day').verdict).toBe('too-short');
     expect(v('1 g oral once a day for 10 days').verdict).toBe('too-long');
   });
+  it('compares micrograms with a rule in mg', () => {
+    const small: Regimen = {
+      id: 'small',
+      indication: 'Small',
+      rules: [{ dose: { min: 2.5, max: 2.5, unit: 'mg' }, routes: ['oral'] }],
+    };
+    const verdict = (text: string) => judge(small, order(text), {}).verdict;
+    expect(verdict('2500 micrograms oral once a day')).toBe('right');
+    expect(verdict('2501 micrograms oral once a day')).toBe('over');
+    expect(verdict('250 micrograms oral once a day')).toBe('under');
+  });
+
   it('limits how often', () => {
     expect(v('500 mg oral three times a day', { weight_kg: 70, crcl: 20 } as never).why).toMatch(
       /three times a day is more often than twice a day for this patient \(creatinine clearance 20 mL\/min, under 30\)/,
@@ -478,6 +490,12 @@ describe('controlled drugs on a pad a pharmacy dispenses', () => {
     expect(dispensing(order('5 mg oral every 4 hours, supply 500 (five hundred) ml'), LIQUID, 4).asks).toEqual([
       '500 ml is 33 days’ supply of a Schedule 4 controlled drug, more than the 30 days recommended.',
     ]);
+  });
+  it('counts the days’ supply whatever unit the dose is written in', () => {
+    for (const dose of ['10 mg', '0.01 g', '10000 micrograms', '1 tablet'])
+      expect(dispensing(order(`${dose} oral twice a day, supply 62 (sixty-two) tablets`), MR, 2).asks).toEqual([
+        '62 tablets is 31 days’ supply of a Schedule 2 controlled drug, more than the 30 days recommended.',
+      ]);
   });
   it('blocks and asks only on a pad a pharmacy dispenses; a ward chart directs giving, not supply', () => {
     const w = { drug: MR, dose: '10 mg oral twice a day' };

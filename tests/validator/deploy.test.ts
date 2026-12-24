@@ -19,21 +19,31 @@ afterEach(() => {
   outs.splice(0).forEach((out) => rmSync(out, { recursive: true, force: true }));
 });
 
+/** A real build of the player over a copy of the content, in a folder of its own. */
+async function buildSite(drafts: boolean): Promise<string> {
+  vi.stubEnv('NODE_ENV', 'production'); // Vitest says test, which would build the drafts server's pages in
+  const out = outDir();
+  await build({
+    configFile: false,
+    logLevel: 'silent',
+    root: join(repo, 'engine'),
+    base: '/casebook/',
+    publicDir: false,
+    build: { outDir: out, emptyOutDir: true },
+    oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
+    plugins: [casebook({ root: sandbox({ formulary: true }).root, drafts })],
+  });
+  return out;
+}
+
 describe('pnpm build', () => {
+  it('refuses to build with drafts on: they are for this machine only', async () => {
+    await expect(buildSite(true)).rejects.toThrow('Refusing to build with drafts');
+  });
+
   it('still deploys on the day a review lapses: the case is withheld, and its place says so', async () => {
-    vi.stubEnv('NODE_ENV', 'production'); // Vitest says test, which would build the drafts server's pages in
     vi.stubEnv('CASEBOOK_TODAY', '2028-01-01');
-    const out = outDir();
-    await build({
-      configFile: false,
-      logLevel: 'silent',
-      root: join(repo, 'engine'),
-      base: '/casebook/',
-      publicDir: false,
-      build: { outDir: out, emptyOutDir: true },
-      oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-      plugins: [casebook({ root: sandbox({ formulary: true }).root, drafts: false })],
-    });
+    const out = await buildSite(false);
     const manifest = JSON.parse(readFileSync(join(out, 'v1/demo/hello/manifest.json'), 'utf8'));
     expect(manifest.cases).toEqual([expect.objectContaining({ id: 'coffee-machine', status: 'under-review' })]);
     expect(() => readFileSync(join(out, 'cases/coffee-machine.json'))).toThrow('ENOENT');
@@ -67,5 +77,13 @@ describe('the check for leaks', () => {
 
   it('finds the ECG picker in what deploys', () => {
     expect(site({ 'assets/index.js': 'fetch("/__ecg/find")' })).toEqual(['assets/index.js has the ECG picker in it']);
+  });
+
+  it('finds a draft, or the drafts’ own pages', () => {
+    expect(site({ 'cases/clot.json': { status: 'draft' } })).toEqual(['cases/clot.json is a draft']);
+    expect(site({ 'v1/a/b/manifest.json': { cases: [{ id: 'clot', status: 'draft' }] } })).toEqual([
+      'v1/a/b/manifest.json lists clot, a draft',
+    ]);
+    expect(site({ 'v1/drafts/all-cases/index.html': '' })).toEqual(['v1/drafts/all-cases/index.html is a drafts page']);
   });
 });

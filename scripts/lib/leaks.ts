@@ -1,9 +1,14 @@
 /**
- * Belt and braces on the gate (build-content.ts): reads what a build wrote, and lists anything withheld that is in it.
+ * Belt and braces on the gate (build-content.ts): reads what a build wrote, and lists anything withheld that is in it, and any draft.
  * A lapsed case's placeholder is meant to be there: its title, marked under-review, with no case behind it.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
+interface Listed {
+  id: string;
+  status: string;
+}
 
 export function leaksIn(out: string, withheld: { id: string }[]): string[] {
   const ids = new Set(withheld.map((c) => c.id));
@@ -13,9 +18,14 @@ export function leaksIn(out: string, withheld: { id: string }[]): string[] {
     if (name.endsWith('.json')) {
       const caseId = /^cases\/(.+)\.json$/.exec(name)?.[1];
       if (caseId !== undefined && ids.has(caseId)) leaks.push(name);
-      const { cases = [] } = JSON.parse(readFileSync(file, 'utf8')) as { cases?: { id: string; status: string }[] };
-      for (const c of cases) if (ids.has(c.id) && c.status !== 'under-review') leaks.push(`${name} mentions ${c.id}`);
+      const { status, cases = [] } = JSON.parse(readFileSync(file, 'utf8')) as Partial<Listed> & { cases?: Listed[] };
+      if (status === 'draft') leaks.push(`${name} is a draft`);
+      for (const c of cases) {
+        if (ids.has(c.id) && c.status !== 'under-review') leaks.push(`${name} mentions ${c.id}`);
+        else if (c.status === 'draft') leaks.push(`${name} lists ${c.id}, a draft`);
+      }
     }
+    if (name.startsWith('v1/drafts/')) leaks.push(`${name} is a drafts page`);
     // The ECG picker is for the drafts server: its page and its calls for data must not be in what deploys.
     if (name.endsWith('.js') && readFileSync(file, 'utf8').includes('__ecg/')) leaks.push(`${name} has the ECG picker in it`);
   }

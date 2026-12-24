@@ -2,8 +2,8 @@
  * The ECG picker (drafts only), over the invented stand-in for PTB-XL in tests/fixtures/ptb-xl/: filter, flick through,
  * see each drawn, copy its number. Nothing reaches PhysioNet.
  */
-import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 test('the ECG picker: filter by what an ECG shows, flick through the plainest first, copy a number', async ({
   page,

@@ -1,20 +1,17 @@
 /** End to end, against the production build. */
-import { expect, test } from '@playwright/test';
-import { PATHWAY, expectNoAxeViolations, passage, trackOrigins } from './helpers.ts';
+import { expect } from '@playwright/test';
+import { PATHWAY, expectNoAxeViolations, passage, test } from './helpers.ts';
 
 test('the home page lists the published pathway', async ({ page }) => {
-  const offsite = trackOrigins(page);
   await page.goto('./');
   await expect(page.getByRole('link', { name: 'Hello, Casebook' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Not clinical guidance' })).toBeVisible();
   await expectNoAxeViolations(page);
-  expect(offsite).toEqual([]);
 });
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`the demo case plays to the end by keyboard alone (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    const offsite = trackOrigins(page);
     await page.goto(PATHWAY);
     await expect(page.getByRole('heading', { level: 1, name: 'The coffee machine' })).toBeVisible();
     await expectNoAxeViolations(page);
@@ -47,7 +44,6 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'Play again' }).press('Enter');
     await expect(passage(page, 2)).toHaveCount(0);
     await expect(passage(page, 1)).toBeFocused();
-    expect(offsite).toEqual([]);
   });
 }
 

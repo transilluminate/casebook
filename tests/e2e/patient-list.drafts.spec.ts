@@ -2,8 +2,8 @@
  * Patient lists, played in a browser: the list with who wrote it and when, who to see first, and the note at the end
  * on what was out of date. On the drafts server, since only a proof-of-concept case (content/cases/poc/) uses one.
  */
-import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 test('a handover list, who to see first, and what it had out of date named at the end', async ({ page }) => {
   await page.goto('v1/drafts/all-cases/?case=handover-list');

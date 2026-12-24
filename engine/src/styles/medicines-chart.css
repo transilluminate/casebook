@@ -63,7 +63,7 @@
 .chart__name-chevron {
   flex: none;
   color: var(--ink-muted);
-  transition: rotate 150ms ease;
+  transition: rotate var(--duration) ease;
 }
 .chart__name[aria-expanded='true'] .chart__name-chevron {
   rotate: 180deg;

@@ -171,6 +171,45 @@ describe('signing the pad in a story', () => {
   });
 });
 
+describe('a controlled drug on a pad a pharmacy dispenses', () => {
+  it('is never issued without its total: the game refuses it, whatever the pad on screen lets through', () => {
+    const MR = 'Morphine 10mg modified-release tablets';
+    const pad: Prescription = {
+      title: 'Home',
+      fields: [
+        { key: 'drug', options: [MR] },
+        { key: 'dose', options: {} },
+      ],
+      outcomes: [],
+      searchable: false,
+      equivalents: {},
+      order: {
+        products: { [MR]: 'morphine' },
+        // A made-up number: what is tested is the refusal, not the dose.
+        regimens: {
+          morphine: {
+            id: 'pain',
+            indication: 'Pain',
+            rules: [{ dose: { max: 10, unit: 'mg' }, times_a_day: { max: 2 }, routes: ['oral'] }],
+          },
+        },
+        patient: {},
+        readyMade: [],
+        supply: true,
+        schedules: { [MR]: 2 },
+        outcomes: [
+          { rx: 'right', medicines: [], products: [], verdicts: ['right'] },
+          { rx: 'other', medicines: [], products: [], verdicts: [] },
+        ],
+      },
+    };
+    const g = new Game({ ...file(), prescriptions: { anticoag: pad } }, { tier: 'core', rewind: 'anytime' });
+    expect(g.prescribe('anticoag', { drug: MR, dose: '10 mg oral twice a day' })).toBe(false);
+    expect(g.passages).toHaveLength(1);
+    expect(g.prescribe('anticoag', { drug: MR, dose: '10 mg oral twice a day, supply 14 (fourteen) tablets' })).toBe(true);
+  });
+});
+
 describe('a search that lands off the pad', () => {
   it('hints at the medicine the case has a path for, without its strength', () => {
     const one = {

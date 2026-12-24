@@ -2,8 +2,8 @@
  * The showcase (pathways/demo/showcase.yaml): every building block, one case each. Each opens, shows its block, and
  * passes axe, so a change to a block shows up here first. On the drafts server until the showcase is published.
  */
-import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 // Each case, and something its block puts on the page as it opens.
 const CASES: [string, string][] = [
