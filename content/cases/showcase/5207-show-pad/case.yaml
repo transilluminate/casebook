@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: a pad to write on, whose outcomes the story follows. Copy it for your own.
+title: "Showcase: a prescription pad"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Add a prescription pad to my case, with an ending for each thing the learner might write.'
+patient:
+  name: Coffee machine, staff room
+  allergies: [Vinegar (perished its seals in 2023)]

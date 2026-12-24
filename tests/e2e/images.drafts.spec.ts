@@ -1,14 +1,15 @@
 /**
  * Images, played in a browser: "anything here you would act on?" by mouse and by keyboard, what was found and missed,
- * and the image beside its report with marks to turn on and off. On the drafts server, since only a proof-of-concept
- * case (content/cases/poc/) uses one.
+ * and the image beside its report with marks to turn on and off. On the drafts server, since only a case kept for
+ * tests (tests/fixtures/cases/) uses one.
  */
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 /** Bed 4 first, her chart, then to the scan. */
 async function toTheScan(page: Page, tier: string) {
-  await page.goto(`v1/drafts/all-cases/?case=handover-list&tier=${tier}`);
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('handover-list').id}&tier=${tier}`);
   await page.getByLabel('Bed 4: Dorothy Hale, 81').check();
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Go and see Dorothy Hale' }).click();

@@ -1,13 +1,14 @@
 /**
  * The medicines chart, played in a browser: a decision on each row, a medicine added from the learner formulary, the
  * order pad's form unrolled under the row it is for, signed as a whole, and the outcome the worst row picks. On the
- * drafts server: only a proof-of-concept case uses it so far.
+ * drafts server: only a draft uses it so far.
  */
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 const open = async (page: Page) => {
-  await page.goto('v1/drafts/all-cases/?case=going-home');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('going-home').id}`);
   await page.getByRole('button', { name: 'Write up his chart' }).click();
 };
 const chart = (page: Page) => page.locator('.chart');

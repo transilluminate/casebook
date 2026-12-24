@@ -2,6 +2,7 @@
 import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PATHWAY, expectNoAxeViolations, open, tapeNote, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('in a pathway of several: which case of how many, a list of them ticked off, and the next one at the end', async ({
   page,
@@ -13,7 +14,7 @@ test('in a pathway of several: which case of how many, a list of them ticked off
     await route.fulfill({ json: manifest });
   });
   await page.route('**/cases/decaf.json', async (route) => {
-    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', COFFEE.id) })).json();
     await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
   });
   await open(page, '?medicines=list&rewind=anytime&version=none&move=');
@@ -41,7 +42,7 @@ test('in a pathway of several: which case of how many, a list of them ticked off
   await expect(page.getByRole('link', { name: /Next case/ })).toHaveCount(0); // the last has none
   await expect(page.getByRole('link', { name: 'Previous case: The coffee machine' })).toHaveAttribute(
     'href',
-    /case=coffee-machine/,
+    new RegExp(`case=${COFFEE.id}`),
   );
 });
 
@@ -53,14 +54,14 @@ test('a primer: the basics before the cases, with a way past it, no map, and “
     await route.fulfill({ json: manifest });
   });
   await page.route('**/cases/basics.json', async (route) => {
-    const file = await (await route.fetch({ url: route.request().url().replace('basics', 'coffee-machine') })).json();
+    const file = await (await route.fetch({ url: route.request().url().replace('basics', COFFEE.id) })).json();
     await route.fulfill({ json: { ...file, id: 'basics', title: 'The basics', kind: 'primer' } });
   });
   await page.goto(`${PATHWAY}?case=basics`);
   await expect(page.locator('.story__title')).toHaveText('The basics');
   await expect(page.getByRole('link', { name: 'Already know this? Skip to the cases' })).toHaveAttribute(
     'href',
-    /case=coffee-machine/,
+    new RegExp(`case=${COFFEE.id}`),
   );
   await expect(page.getByRole('button', { name: 'Map' })).toHaveCount(0);
   await expectNoAxeViolations(page);
@@ -88,7 +89,7 @@ test('a pathway’s takeaways: in its list of cases, and after the ending of its
     await route.fulfill({ json: { ...manifest, takeaways } });
   });
   await page.route('**/cases/decaf.json', async (route) => {
-    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', COFFEE.id) })).json();
     await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
   });
   await open(page);
@@ -135,7 +136,7 @@ test('Advanced cases at a pathway’s end: the takeaways first, then a quiet off
     await route.fulfill({ json: { ...manifest, takeaways: [{ text: 'Read the sign first.', refs: [] }] } });
   });
   await page.route('**/cases/decaf.json', async (route) => {
-    const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
+    const file = await (await route.fetch({ url: route.request().url().replace('decaf', COFFEE.id) })).json();
     await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
   });
   await open(page);
@@ -177,7 +178,7 @@ test('exam practice comes after the takeaways and the stretch, and the stretch l
     ['drill', 'Drill', 'practice'],
   ]) {
     await page.route(`**/cases/${id}.json`, async (route) => {
-      const file = await (await route.fetch({ url: route.request().url().replace(id!, 'coffee-machine') })).json();
+      const file = await (await route.fetch({ url: route.request().url().replace(id!, COFFEE.id) })).json();
       await route.fulfill({ json: { ...file, id, title, kind } });
     });
   }
@@ -312,14 +313,14 @@ test('?scope=case keeps to the one case, and an ending offers no next one', asyn
   });
   await open(page, '?scope=case');
   await expect(page.getByRole('button', { name: /^Case \d of/ })).toHaveCount(0);
-  // The embed code keeps to it too, unless the tutor opens it up.
+  // The embed code keeps to it too, by the case's own address, unless the tutor opens it up.
   await page.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByRole('button', { name: 'Embed this case' }).click();
   const code = settings.getByRole('textbox', { name: 'Embed code' });
-  await expect(code).toHaveValue(/&scope=case"/);
+  await expect(code).toHaveValue(new RegExp(`/casebook/${COFFEE.id}/"`));
   await settings.getByRole('radio', { name: 'All 2 in Hello, Casebook, starting here' }).check();
-  await expect(code).not.toHaveValue(/scope=/);
+  await expect(code).toHaveValue(new RegExp(`/v1/demo/hello/\\?case=${COFFEE.id}"`));
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Log a job with Estates' }).click();
   await tapeNote(page);

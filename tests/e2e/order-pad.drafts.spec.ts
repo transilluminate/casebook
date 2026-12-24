@@ -1,10 +1,11 @@
 /**
  * Order pads, played in a browser: the learner formulary's search, the dose and directions in parts, the dispensing
- * pharmacist's call, and the note on the order as written. On the drafts server, since only proof-of-concept cases
- * (content/cases/poc/) use them so far.
+ * pharmacist's call, and the note on the order as written. On the drafts server, since only drafts, and cases kept
+ * for tests (tests/fixtures/cases/), use them so far.
  */
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 const open = async (page: Page, id: string) => {
   await page.goto(`v1/drafts/all-cases/?case=${id}`);
@@ -20,7 +21,7 @@ const sign = async (page: Page) => {
 };
 
 test('searches the learner formulary only: "co" finds co-codamol, not coal tar', async ({ page }) => {
-  await open(page, 'analgesia-order');
+  await open(page, theCase('analgesia-order').id);
   await page.getByRole('combobox', { name: 'Medicine' }).fill('co');
   await expect(page.getByRole('listbox', { name: 'Matching medicines' }).getByRole('option')).toHaveText([
     'Co-codamol 8mg/500mg tablets',
@@ -30,7 +31,7 @@ test('searches the learner formulary only: "co" finds co-codamol, not coal tar',
 });
 
 test('a medicine edited in its box is no longer chosen: what is signed is always what is shown', async ({ page }) => {
-  await open(page, 'analgesia-order');
+  await open(page, theCase('analgesia-order').id);
   await choose(page, 'para', /Paracetamol 500mg tablets/);
   await page.getByLabel('Ready-made').selectOption('500 mg oral four times a day when required');
   for (const text of ['Ibuprofen 400mg tablets', '']) {
@@ -50,7 +51,7 @@ test('a medicine edited in its box is no longer chosen: what is signed is always
 test('a ready-made fills in the parts; an odd duration gets the pharmacist’s call, and the learner can change it', async ({
   page,
 }) => {
-  await open(page, 'analgesia-order');
+  await open(page, theCase('analgesia-order').id);
   await choose(page, 'para', /Paracetamol 500mg tablets/);
   await page.getByLabel('Ready-made').selectOption('500 mg oral four times a day when required');
   await expect(page.getByLabel('Dose', { exact: true })).toHaveValue('500');
@@ -70,7 +71,7 @@ test('a ready-made fills in the parts; an odd duration gets the pharmacist’s c
 });
 
 test('a kept call says so; the note names everything wrong with the order', async ({ page }) => {
-  await open(page, 'analgesia-order');
+  await open(page, theCase('analgesia-order').id);
   await choose(page, 'para', /Paracetamol 500mg tablets/);
   await page.getByLabel('Ready-made').selectOption('1 g oral four times a day when required');
   await page.getByLabel('Dose', { exact: true }).fill('1.5');
@@ -86,7 +87,7 @@ test('a kept call says so; the note names everything wrong with the order', asyn
 });
 
 test('a dose in ml is worked out from the liquid’s strength', async ({ page }) => {
-  await open(page, 'paracetamol-order');
+  await open(page, theCase('paracetamol-order').id);
   // 25 ml of 250mg/5ml is 1.25 g: more than her 660 mg.
   await choose(page, '250mg/5ml', /Paracetamol 250mg\/5ml oral suspension sugar free/);
   await page.getByLabel('Dose', { exact: true }).fill('25');
@@ -101,7 +102,7 @@ test('a dose in ml is worked out from the liquid’s strength', async ({ page })
 });
 
 test('says what the dose and how long take, and what it can’t read, without moving anything', async ({ page }) => {
-  await open(page, 'analgesia-order');
+  await open(page, theCase('analgesia-order').id);
   await choose(page, 'co 8', /Co-codamol 8mg\/500mg tablets/);
   await page.getByLabel('Ready-made').selectOption('1 to 2 tablets oral four times a day when required');
   const format = page.locator('.rx__format');
@@ -125,7 +126,7 @@ test('says what the dose and how long take, and what it can’t read, without mo
 });
 
 test('a Schedule 2 controlled drug with no total can’t be dispensed: change it is the only answer', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=morphine-supply');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('morphine-supply').id}`);
   await page.getByRole('button', { name: 'Write her prescription to take home' }).click();
   await choose(page, 'morphine 10mg mod', /Morphine 10mg modified-release tablets/);
   // Only the tablets' own ready-made; the total is counted in tablets, and the law is named.
@@ -154,7 +155,7 @@ test('a Schedule 2 controlled drug with no total can’t be dispensed: change it
 test('once only: when required and how long greyed out in place, and a regular medicine given once is too short', async ({
   page,
 }) => {
-  await open(page, 'analgesia-order');
+  await open(page, theCase('analgesia-order').id);
   await choose(page, 'para', /Paracetamol 500mg tablets/);
   await page.getByLabel('Ready-made').selectOption('500 mg oral four times a day when required');
   const days = page.getByLabel('How long');

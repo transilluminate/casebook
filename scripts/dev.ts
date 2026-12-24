@@ -14,7 +14,7 @@ await server.listen();
 server.printUrls();
 if (drafts) {
   const base = server.config.base;
-  console.log(`\n  Drafts preview: every case is listed at ${base}v1/drafts/all-cases/ (append ?case=<id>)`);
+  console.log(`\n  Drafts preview: every case is listed at ${base}v1/drafts/all-cases/, and plays at ${base}<number>/`);
   console.log(`  ECG picker: ${base}v1/drafts/ecg/ (PTB-XL, downloaded from PhysioNet as you look)\n`);
   if (ecg) {
     // Opened at the picker, in the browser: server.open is read when the browser opens.

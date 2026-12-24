@@ -1,0 +1,68 @@
+# Demo case: deliberately non-clinical. It proves the publish path end to end.
+title: The coffee machine
+tier: core
+status: published
+reviewer: transilluminate
+reviewed_on: 2026-12-16
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 2
+versions:
+  day: Day shift
+  night: Night shift
+speakers:
+  colleague: A colleague
+patient:
+  name: Coffee machine, staff room
+  allergies: [Vinegar (perished its seals in 2023)]
+medicines:
+  - drug: Descaler tablets
+    dose: 1 tablet every month
+    for: Limescale
+    note: Last given in March
+  - drug: Water filter
+    dose: Change every 2 months
+    for: Hard water
+  - drug: Milk system cleaner
+    dose: Daily, after the last cup
+plan:
+  - drug: Descaler tablets
+    do: keep
+    why: Estates descale it on their visit. Nobody else needs to.
+  - drug: White vinegar
+    do: keep
+    why: It is on the allergy list.
+  - drug: Washing-up liquid
+    do: keep
+    why: Not for anything you want to drink from.
+  - drug: Service visit
+    do: start
+    why: Reported through the proper channel, Estates take it from there.
+picks:
+  note:
+    title: A note for the machine
+    ask: What goes on the note? Choose the three that matter most.
+    choose: 3
+    options:
+      - text: 'Out of order: please do not use'
+        expert: essential
+        why: The one thing everyone must see, before they press anything.
+      - text: Press the big button firmly
+        expert: harmful
+        why: That is how the SERVICE light came on.
+      - text: Reported to Estates, job 4471, due Thursday
+        expert: essential
+        why: It stops five more people logging the same job, or giving up on it.
+      - text: The kettle in the seminar room works
+        expert: useful
+        why: Kind, and it stops people trying the machine anyway.
+      - text: Descale it with vinegar if it is slow
+        expert: harmful
+        why: Vinegar is on its allergy list.
+      - text: Your name and the date
+        expert: essential
+        why: Anyone with a question knows who to ask, and how old the note is.
+      - text: Coffee is bad for you anyway
+        expert: unneeded
+        why: True or not, it is not what the note is for.

@@ -45,7 +45,7 @@ serum creatinine, liver, age) applies, as a dose-range check picks its row. A ba
 sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
 
 An order pad (a case's `prescriptions/*.yaml` with `order: { medicines, indication }`; the annotated one is
-`content/cases/poc/analgesia-order/prescriptions/pain.yaml`) offers its medicines' products, searched among the learner
+`tests/fixtures/cases/0001-analgesia-order/prescriptions/pain.yaml`) offers its medicines' products, searched among the learner
 formulary only, then the dose and directions in parts, as on a ward system: dose and unit, route, how often, when
 required, how long. A ready-made prescription fills them in, and any part can be changed. Doses can be written in mg,
 g or micrograms, or in tablets, capsules or ml, worked out from the product's strength (25 ml of 120mg/5ml is
@@ -79,10 +79,10 @@ For a Schedule 2 or 3 controlled drug, the law needs that total in words and fig
 figures that disagree, the pharmacist can't dispense, and rings every time with only "Change it" (each call counts
 towards the near-miss report). Only words or only figures, the pharmacist may add the other, and rings to say so; more
 than 30 days of a Schedule 2, 3 or 4 drug, they ring too. The annotated supply pad is
-`content/cases/poc/morphine-supply/prescriptions/home.yaml`.
+`content/cases/pain-relief/6604-morphine-supply/prescriptions/home.yaml`.
 
 A medicines chart (`chart:`, for admission or discharge; the annotated one is
-`content/cases/poc/going-home/prescriptions/chart.yaml`) is one list: a row for each medicine on the chart now, its
+`content/cases/discharge/5498-going-home/prescriptions/chart.yaml`) is one list: a row for each medicine on the chart now, its
 dose under its name and a decision beside it (continue, hold, stop or change; a held one is restarted or left held),
 then the medicines the learner adds, then "New" with Add medication, always last. Change, or Add, unrolls the order
 pad's form under its row, one at a time; Change opens it at the dose the medicine is on now, with `doses:` as its

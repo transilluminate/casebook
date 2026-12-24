@@ -3,6 +3,7 @@ import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { DEMO, codes, sandbox } from '../helpers.ts';
+import { COFFEE } from '../../cases.ts';
 
 it('requires a refer route in every case that is beyond draft', () => {
   const s = sandbox();
@@ -17,7 +18,7 @@ it('lets a primer go without a refer route, but keeps it foundation, free of out
   expect(codes(s.check())).toEqual([]); // no # scope: refer, and none needed
   s.edit(`${primer}/case.yaml`, /^tier: foundation/m, 'tier: core');
   s.edit(`${primer}/case.ink`, '-> END', 'Done. # outcome: good\n-> END');
-  s.edit('content/_examples/pathway.yaml', /  - example-primer\n  - example-case/, '  - example-case\n  - example-primer');
+  s.edit('content/_examples/pathway.yaml', /(  - example-primer.*\n)(  - example-case.*\n)/, '$2$1');
   expect(codes(s.check()).sort()).toEqual(['primer-not-first', 'primer-outcome', 'primer-tier']);
 });
 
@@ -28,7 +29,7 @@ it('keeps exam practice built round a quiz, free of outcomes, and last in its pa
   expect(codes(s.check())).toEqual([]); // no # scope: refer, and none needed
   s.edit(`${practice}/case.ink`, ' # quiz: practice', '');
   s.edit(`${practice}/case.ink`, '-> END', 'Done. # outcome: good\n-> END');
-  s.edit('content/_examples/pathway.yaml', /  - example-case\n  - example-practice/, '  - example-practice\n  - example-case');
+  s.edit('content/_examples/pathway.yaml', /(  - example-case.*\n)(  - example-practice.*\n)/, '$2$1');
   expect(codes(s.check()).sort()).toEqual(['practice-not-last', 'practice-outcome', 'practice-quiz']);
 });
 
@@ -36,15 +37,15 @@ it('requires a reference in every clinical case beyond draft; the demo is exempt
   const s = sandbox();
   expect(codes(s.check())).toEqual([]); // the demo cites nothing
   renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
-  expect(s.check().errors).toMatchObject([{ code: 'no-refs', file: 'content/cases/kitchen/coffee-machine/case.yaml' }]);
+  expect(s.check().errors).toMatchObject([{ code: 'no-refs', file: `content/cases/kitchen/${COFFEE.folder}/case.yaml` }]);
 });
 
 it('keeps make: to the showcase and the demo, so learners never see it', () => {
   const s = sandbox();
-  s.edit('content/cases/demo/coffee-machine/case.yaml', /^est_minutes:.*$/m, '$&\nmake: Start a case like this one.');
+  s.edit(`${COFFEE.dir}/case.yaml`, /^est_minutes:.*$/m, '$&\nmake: Start a case like this one.');
   expect(codes(s.check())).toEqual([]);
   renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
   expect(s.check().errors).toContainEqual(
-    expect.objectContaining({ code: 'make-not-showcase', file: 'content/cases/kitchen/coffee-machine/case.yaml' }),
+    expect.objectContaining({ code: 'make-not-showcase', file: `content/cases/kitchen/${COFFEE.folder}/case.yaml` }),
   );
 });

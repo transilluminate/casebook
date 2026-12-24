@@ -59,7 +59,7 @@ jobs:
         run: |
           for i in 1 2 3 4 5 6; do curl -fsS "${SITE}v1/demo/hello/manifest.json" > /dev/null && break; sleep 10; done
           curl -fsS "${SITE}v1/demo/hello/manifest.json" > /dev/null
-          code=$(curl -s -o /dev/null -w '%{http_code}' "${SITE}cases/decaf.json")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${SITE}cases/6980.json") # 6980-decaf, a draft kept for this
           if [ "$code" != 404 ]; then echo "Draft case is reachable on the live site ($code)"; exit 1; fi
 
   reviews:

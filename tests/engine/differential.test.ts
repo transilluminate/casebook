@@ -216,6 +216,7 @@ describe('drawing a patient', () => {
     const setup = {
       page: 'p',
       caseId: 'c',
+      own: null,
       tier: 'core',
       ownTier: 'core',
       rewind: 'end',

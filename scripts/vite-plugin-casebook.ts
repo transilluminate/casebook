@@ -105,7 +105,7 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
         mkdirSync(dirname(join(out, path)), { recursive: true });
         copyFileSync(join(root, from), join(out, path));
       }
-      for (const page of [...built.pages, ...STATIC_PAGES]) write(`${page}index.html`, shell);
+      for (const page of [...built.pages, ...built.casePages, ...STATIC_PAGES]) write(`${page}index.html`, shell);
       // Each pathway's printable summary.
       for (const page of built.pages) write(`${page}summary/index.html`, shell);
       write('404.html', shell);
@@ -114,7 +114,7 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
           `${from}index.html`,
           `<!doctype html><meta charset="utf-8"><title>Moved</title>` +
             `<script>location.replace(${JSON.stringify(config.base + to)} + location.search + location.hash)</script>` +
-            `<a href="${config.base}${to}">This pathway has moved.</a>`,
+            `<a href="${config.base}${to}">This has moved.</a>`,
         );
       }
 

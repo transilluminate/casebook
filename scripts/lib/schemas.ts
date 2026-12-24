@@ -6,6 +6,10 @@ import { WEIGHT_LINE, weightLines } from '../../engine/src/player/visuals/wrap-l
 import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/prescribing/dosing.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
+/** A case's number, as YAML reads it (4271) or as text; or an example's name. */
+const caseId = z.preprocess((v) => (typeof v === 'number' ? String(v) : v), id);
+/** A field that has moved: says where to. */
+const moved = (to: string) => z.never({ error: to }).optional();
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
 /** A link a learner can open: a page on the web, never a script or a file on someone's machine. */
 const webAddress = z.url({ protocol: /^https?$/, error: 'use a web address, starting https://' });
@@ -420,8 +424,7 @@ export const differentialSchema = z
 
 export const caseSchema = z
   .strictObject({
-    /** Permanent. Must match the folder name. */
-    id,
+    id: moved("the folder's number is the case's id: delete this line"),
     title: z.string().min(1),
     tier: z.enum(TIERS),
     /** case (the default), or primer: the basics before the cases, taught first. See CASE_KINDS in engine/src/tags.ts. */
@@ -436,11 +439,9 @@ export const caseSchema = z
     reviewer: z.string().min(1).nullable(),
     reviewed_on: isoDate.nullable(),
     review_interval_months: z.int().min(1).max(36).default(12),
-    /**
-     * The topic outcomes this case serves, by id from its pathway's `outcomes:` (T1, T3). A pathway with none yet may
-     * still list module codes here (LO3); once it has topic outcomes, the module codes go on those, under `serves:`.
-     */
-    outcomes: z.array(z.string()).default([]),
+    outcomes: moved(
+      'the outcomes a case serves now go beside it in the pathway, since another pathway may use it for others: under cases:, 4271-its-words: [T1, T3]',
+    ),
     /**
      * What the case is about, by id from content/conditions.yaml (atrial-fibrillation): for finding cases by condition.
      * Its medicines need no list: the build reads them from its record, plan, pads and story, by their dm+d medicine.
@@ -532,6 +533,17 @@ export const caseSchema = z
   });
 export type CaseYaml = z.infer<typeof caseSchema>;
 
+/** `4271-a-fall-on-warfarin`, or `4271-a-fall-on-warfarin: [T1, T3]`. */
+const pathwayCase = z
+  .union([caseId.transform((name) => ({ [name]: [] as string[] })), z.record(id, z.array(z.string()))], {
+    error: "a case's folder name, with the outcomes it serves if any: 4271-a-fall-on-warfarin: [T1, T3]",
+  })
+  .refine((entry) => Object.keys(entry).length === 1, 'one case to a line: start each with "- "')
+  .transform((entry) => {
+    const [name, outcomes] = Object.entries(entry)[0]!;
+    return { id: /^\d+(?=-|$)/.exec(name)?.[0] ?? name, name, outcomes };
+  });
+
 export const pathwaySchema = z.strictObject({
   title: z.string().min(1),
   summary: z.string().min(1),
@@ -541,8 +553,11 @@ export const pathwaySchema = z.strictObject({
    */
   status: z.enum(['draft', 'review', 'published']),
   peer_review: peerReviewSchema,
-  /** Case ids in play order. Tiers come from each case's case.yaml. */
-  cases: z.array(id).min(1),
+  /**
+   * Its cases, in play order, each by its folder's name (4271-a-fall-on-warfarin); with outcomes, the ones it serves
+   * here, `4271-a-fall-on-warfarin: [T1, T3]`. The number finds the case; the words are for whoever reads this file.
+   */
+  cases: z.array(pathwayCase).min(1),
   /**
    * The unit's rules to remember, one line each (5–7 is plenty), with their references: shown at the end of the last
    * case, in the list of cases, and on the pathway's printable summary (/v1/<course>/<topic>/summary/).
@@ -550,7 +565,7 @@ export const pathwaySchema = z.strictObject({
   takeaways: z.array(z.strictObject({ text: z.string().min(1), refs: z.array(id).default([]) })).default([]),
   /**
    * What a learner should be able to do after the topic, 4–8 of them, for authors and reviewers: never shown to
-   * learners. Each case cites the ones it serves in its case.yaml `outcomes:`, and the check keeps the two in step.
+   * learners. Each case under `cases:` is followed by the ones it serves, and the check keeps the two in step.
    * `serves:` names the course's outcome codes, neutral in public files (LO2, not a module code).
    */
   outcomes: z
@@ -578,9 +593,9 @@ export const refsSchema = z.record(
 const pathwayId = z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'use course/topic');
 
 export const idsSchema = z.strictObject({
-  /** Every case id ever published. Never delete one. */
+  /** Every case id ever deployed, for review or published. Never delete one. */
   cases: z
-    .array(id)
+    .array(caseId)
     .nullish()
     .transform((v) => v ?? []),
   /** Every pathway ever published, as course/topic. Never delete one. */
@@ -590,7 +605,7 @@ export const idsSchema = z.strictObject({
     .transform((v) => v ?? []),
   aliases: z
     .strictObject({
-      cases: z.record(id, id).default({}),
+      cases: z.record(id, caseId).default({}),
       pathways: z.record(pathwayId, pathwayId).default({}),
     })
     .default({ cases: {}, pathways: {} }),

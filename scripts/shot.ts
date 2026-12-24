@@ -1,5 +1,5 @@
 /**
- * `pnpm shot <case-id> [moves…] [--notes] [--full] [--tier=core] [--version=two]`: the case as it renders, after the moves, as PNGs.
+ * `pnpm shot <case> [moves…] [--notes] [--full] [--tier=core] [--version=two]`: the case as it renders, after the moves, as PNGs.
  *
  * The moves are pnpm play's (3, rx:a/b/c, chart:…, pick:1,3, gather:1,4, stand:4c, weigh:1,3, quiz:2,1, guess:2, calc:30, spot:0.2,0.4), replayed in
  * the drafts preview, so a layout problem `pnpm play` can't show turns up here. It saves, in .shots/ (git ignores it):
@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
 import { caseFile } from './lib/build-content.ts';
+import { findCase } from './lib/case-ids.ts';
 import { checkContent } from './lib/content.ts';
 import { learnerSearch } from './lib/medicines.ts';
 import { play } from './lib/play.ts';
@@ -22,14 +23,14 @@ import { TIERS, type Tier } from '../engine/src/tags.ts';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const flag = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
-const [id, ...moves] = args.filter((a) => !a.startsWith('--'));
-if (!id || args.includes('--help') || args.includes('-h')) {
+const [said, ...moves] = args.filter((a) => !a.startsWith('--'));
+if (!said || args.includes('--help') || args.includes('-h')) {
   console.log(
     readFileSync(fileURLToPath(import.meta.url), 'utf8')
       .split('*/')[0]!
       .replace(/^\/\*\*|^ \* ?/gm, ''),
   );
-  process.exit(id ? 0 : 1);
+  process.exit(said ? 0 : 1);
 }
 const tier = (flag('tier') ?? 'core') as Tier;
 if (!TIERS.includes(tier)) {
@@ -39,11 +40,12 @@ if (!TIERS.includes(tier)) {
 
 // The moves first, as text: a move that can't be made is clearer said here than found missing in a picture.
 const { content } = checkContent(root);
-const found = content.cases.find((c) => c.id === id);
-if (!found?.meta || !found.ink.json) {
-  console.log(found ? `"${id}" has problems: run pnpm check.` : `No case "${id}": pnpm play lists them.`);
+const found = findCase(content.cases, said);
+if (typeof found === 'string' || !found.meta || !found.ink.json) {
+  console.log(typeof found === 'string' ? `${found} pnpm play lists them.` : `${found.folder} has problems: run pnpm check.`);
   process.exit(1);
 }
+const { folder } = found;
 // Named, or a case that draws its patient would show another one here.
 const version = flag('version') ?? Object.keys(found.meta.versions ?? {})[0];
 const text = play(caseFile(content, found), moves, {
@@ -68,10 +70,10 @@ const server = await createServer({
 });
 await server.listen();
 const base = server.resolvedUrls!.local[0]!.replace(/\/$/, '');
-const q = new URLSearchParams({ case: id, tier });
+const q = new URLSearchParams({ tier });
 if (version) q.set('version', version);
 for (const m of moves) q.append('move', m);
-const path = `/v1/drafts/all-cases/?${q.toString()}`;
+const path = `/${found.id}/?${q.toString()}`;
 
 const out = join(root, '.shots');
 mkdirSync(out, { recursive: true });
@@ -90,7 +92,7 @@ async function shoot(name: string, width: number, height: number, then?: (page: 
   // The latest scene at the top of the screen, below the bars, as a learner arriving at it would see it.
   await latest.evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(300);
-  const file = join(out, `${id}-${name}.png`);
+  const file = join(out, `${folder}-${name}.png`);
   await page.screenshot({ path: file, fullPage: args.includes('--full') });
   saved.push(file);
   await page.close();

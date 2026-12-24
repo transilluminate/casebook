@@ -34,7 +34,7 @@ export function checkPatients(lib: Library, cases: LoadedCase[]) {
           code: 'patient-mismatch',
           file,
           line: nameLine(file),
-          message: `NHS number ${p.nhs} is ${q.name}${q.sex ? ` (${q.sex})` : ''} in ${o.id}, but ${p.name}${p.sex ? ` (${p.sex})` : ''} here`,
+          message: `NHS number ${p.nhs} is ${q.name}${q.sex ? ` (${q.sex})` : ''} in ${o.folder}, but ${p.name}${p.sex ? ` (${p.sex})` : ''} here`,
           fix: `the same number is the same person: if it is them, use their name and sex; if not, give a new 999 test NHS number`,
         });
         break;
@@ -44,7 +44,7 @@ export function checkPatients(lib: Library, cases: LoadedCase[]) {
           code: 'patient-name-reused',
           file,
           line: nameLine(file),
-          message: `${p.name} is also the patient in ${o.id}, with ${q.nhs ? `NHS number ${q.nhs}` : 'no NHS number'}`,
+          message: `${p.name} is also the patient in ${o.folder}, with ${q.nhs ? `NHS number ${q.nhs}` : 'no NHS number'}`,
           fix: `if it is the same person, give the same NHS number (${q.nhs ?? 'and one there'}); if not, choose another name`,
         });
         break;

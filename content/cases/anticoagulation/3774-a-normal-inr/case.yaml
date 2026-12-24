@@ -1,0 +1,39 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Foundation 2 of 3 on the advice line: the INR is for warfarin; for a DOAC, check kidneys, blood count and adherence. Written by Claude for the clinical lead.
+title: "The advice line: a normal INR"
+tier: foundation
+status: review
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [atrial-fibrillation]
+mentions: [Warfarin, Apixaban]
+competencies: [RPS-1.10, RPS-6.2, RPS-10.4]
+refs: [smpc-apixaban, cks-anticoagulation-oral]
+est_minutes: 4
+speakers:
+  kemi: cast
+  practice: Practice nurse
+picks:
+  apixaban-checks:
+    title: Monitoring apixaban
+    ask: Which of these tell you something useful about how her apixaban is going?
+    options:
+      - text: Her INR
+        expert: unneeded
+        why: The INR was built for warfarin. A normal INR on apixaban means nothing either way.
+      - text: Her kidney function
+        expert: essential
+        why: Her kidneys clear part of her apixaban. If they slow down, it builds up. Whether she needs a lower dose depends on her kidney function, her age and her weight.
+      - text: Her full blood count
+        expert: essential
+        why: A falling haemoglobin can be the first sign of slow, hidden bleeding.
+      - text: Asking her how she takes it, and whether she misses doses
+        expert: essential
+        why: There is no routine blood test for whether a DOAC is being taken. It wears off within a day or so, so missed doses matter.
+      - text: Her liver function
+        expert: useful
+        why: Checked at the start and from time to time, because the liver handles some of it too.
+      - text: A routine anti-Xa level
+        expert: unneeded
+        why: A specialist test for emergencies, such as a major bleed or urgent surgery. Not for routine checks.

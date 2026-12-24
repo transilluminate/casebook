@@ -1,6 +1,7 @@
 /** End to end, against the production build. */
 import { expect } from '@playwright/test';
 import { PATHWAY, expectNoAxeViolations, passage, test } from './helpers.ts';
+import { COFFEE, DECAF } from '../cases.ts';
 
 test('the home page lists the published pathway', async ({ page }) => {
   await page.goto('./');
@@ -58,27 +59,47 @@ test('fast key presses record the choices actually made', async ({ page }) => {
 });
 
 test('URL parameters choose the case, tier and version', async ({ page }) => {
-  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&version=night`);
+  await page.goto(`${PATHWAY}?case=${COFFEE.id}&tier=advanced&version=night`);
   await page.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings).toContainText('Set by the link: level advanced, version Night shift, rewind after an ending.');
   // The embed code keeps the version, and the tutor can pick another; the default needs no parameter.
   await settings.getByRole('button', { name: 'Embed this case' }).click();
   const code = settings.getByRole('textbox', { name: 'Embed code' });
-  await expect(code).toHaveValue(/case=coffee-machine&tier=advanced&version=night"/);
+  await expect(code).toHaveValue(new RegExp(`case=${COFFEE.id}&tier=advanced&version=night"`));
   await settings.getByRole('radio', { name: 'Day shift' }).check();
-  await expect(code).toHaveValue(/case=coffee-machine&tier=advanced"/);
+  await expect(code).toHaveValue(new RegExp(`case=${COFFEE.id}&tier=advanced"`));
   // Nor does the case's own level, which would hold for every case after it.
-  await page.goto(`${PATHWAY}?case=coffee-machine&version=night`);
+  await page.goto(`${PATHWAY}?case=${COFFEE.id}&version=night`);
   await page.getByRole('button', { name: 'Settings' }).click();
   await settings.getByRole('button', { name: 'Embed this case' }).click();
-  await expect(code).toHaveValue(/case=coffee-machine&version=night"/);
+  await expect(code).toHaveValue(new RegExp(`case=${COFFEE.id}&version=night"`));
   await page.keyboard.press('Escape');
   await expect(page.getByText('It is three in the morning')).toBeVisible();
 });
 
+test('a case plays alone at its own address, whatever pathway lists it, and that is what embeds it', async ({ page }) => {
+  await page.goto(`${COFFEE.id}/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'The coffee machine' })).toBeVisible();
+  await expect(page).toHaveTitle('The coffee machine · Casebook');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings).toContainText(`This is case ${COFFEE.id}.`);
+  await settings.getByRole('button', { name: 'Embed this case' }).click();
+  await expect(settings.getByRole('textbox', { name: 'Embed code' })).toHaveValue(new RegExp(`/casebook/${COFFEE.id}/"`));
+  await expectNoAxeViolations(page);
+  // An address no case has.
+  await page.goto('1000/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Case not found' })).toBeVisible();
+});
+
+test('a link from before cases had numbers still opens the case', async ({ page }) => {
+  await page.goto(`${PATHWAY}?case=coffee-machine`);
+  await expect(page.getByRole('heading', { level: 1, name: 'The coffee machine' })).toBeVisible();
+});
+
 test('settings unroll the embed code for this case, as the link set it up', async ({ page }) => {
-  await page.goto(`${PATHWAY}?case=coffee-machine&tier=advanced&version=night&rewind=anytime`);
+  await page.goto(`${PATHWAY}?case=${COFFEE.id}&tier=advanced&version=night&rewind=anytime`);
   await page.getByRole('button', { name: 'Settings' }).click();
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   const tab = dialog.getByRole('button', { name: 'Embed this case' });
@@ -86,7 +107,9 @@ test('settings unroll the embed code for this case, as the link set it up', asyn
   await tab.click();
   const code = dialog.getByRole('textbox', { name: 'Embed code' });
   await expect(code).toHaveValue(
-    /^<iframe\n {2}src="http:\/\/localhost:\d+\/casebook\/v1\/demo\/hello\/\?case=coffee-machine&tier=advanced&version=night&rewind=anytime"\n/,
+    new RegExp(
+      `^<iframe\\n  src="http://localhost:\\d+/casebook/v1/demo/hello/\\?case=${COFFEE.id}&tier=advanced&version=night&rewind=anytime"\\n`,
+    ),
   );
   await expectNoAxeViolations(page);
   await dialog.getByRole('button', { name: 'Copy' }).click();
@@ -94,7 +117,7 @@ test('settings unroll the embed code for this case, as the link set it up', asyn
 });
 
 test('a case in review says so in a banner, and is not for teaching yet', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     await route.fulfill({ json: { ...file, status: 'review' } });
   });
@@ -116,10 +139,11 @@ async function expectMissing(request: import('@playwright/test').APIRequestConte
 }
 
 test('draft content is never deployed', async ({ page, request }) => {
-  await expectMissing(request, 'cases/decaf.json');
+  await expectMissing(request, `cases/${DECAF.id}.json`);
+  await expectMissing(request, `${DECAF.id}/manifest.json`);
   await expectMissing(request, 'v1/drafts/all-cases/manifest.json');
   const index = await (await request.get('pathways.json')).text();
-  expect(index).not.toContain('decaf');
+  expect(index).not.toContain(DECAF.id);
   await page.goto(PATHWAY);
   await expect(page.getByText('DRAFT')).toHaveCount(0);
 });

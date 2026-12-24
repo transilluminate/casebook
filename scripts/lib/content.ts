@@ -4,6 +4,7 @@
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { caseFolder, unusedNumber } from './case-ids.ts';
 import { checkCaseYaml } from './checks/case-yaml.ts';
 import { type CaseCheck, type Library, listDirs } from './checks/context.ts';
 import { checkDifferentials } from './checks/differentials.ts';
@@ -39,7 +40,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   checkMedicineReviews(lib);
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids);
 
-  const cases = caseFolders(root).flatMap((folder) => loadCase(folder, lib) ?? []);
+  const cases = caseFolders(root, problems).flatMap((folder) => loadCase(folder, lib) ?? []);
   checkIdsUnique(lib, cases);
   checkPatients(lib, cases);
   const pathways = loadPathways(lib, cases);
@@ -76,31 +77,42 @@ interface CaseFolder {
   dir: string;
   topic: string;
   id: string;
+  folder: string;
   isExample: boolean;
 }
 
-/** Every case's folder: content/cases/<topic>/<id>/, then the examples. */
-function caseFolders(root: string): CaseFolder[] {
+/** Every case's folder: content/cases/<topic>/<number>-<words>/, then the examples. */
+function caseFolders(root: string, problems: Problems): CaseFolder[] {
   const caseDirs: CaseFolder[] = [];
-  for (const topic of listDirs(join(root, 'content/cases'))) {
-    for (const id of listDirs(join(root, 'content/cases', topic))) {
-      caseDirs.push({ dir: `content/cases/${topic}/${id}`, topic, id, isExample: false });
+  const add = (parent: string, topic: string) => {
+    for (const folder of listDirs(join(root, parent))) {
+      const dir = `${parent}/${folder}`;
+      const id = caseFolder(folder)?.id;
+      if (id) caseDirs.push({ dir, topic, id, folder, isExample: false });
+      else {
+        const words = folder.replace(/^\d+-?/, '') || 'a-few-words';
+        problems.error({
+          code: 'case-folder',
+          file: dir,
+          message: `"${folder}" is not a case folder's name: a number, then a few words`,
+          fix: `rename it ${unusedNumber(root)}-${words}: that number is not in use. \`pnpm new:case\` picks one too`,
+        });
+      }
     }
-  }
-  if (existsSync(join(root, EXAMPLES.case))) {
-    caseDirs.push({ dir: 'content/_examples/case', topic: '_examples', id: 'example-case', isExample: true });
-  }
-  if (existsSync(join(root, EXAMPLES.practice))) {
-    caseDirs.push({ dir: 'content/_examples/practice', topic: '_examples', id: 'example-practice', isExample: true });
-  }
-  if (existsSync(join(root, EXAMPLES.primer))) {
-    caseDirs.push({ dir: 'content/_examples/primer', topic: '_examples', id: 'example-primer', isExample: true });
+  };
+  for (const topic of listDirs(join(root, 'content/cases'))) add(`content/cases/${topic}`, topic);
+  // The cases only the tests play (tests/fixtures/cases/), when the browser tests ask for them.
+  if (process.env.CASEBOOK_TEST_CASES) add(process.env.CASEBOOK_TEST_CASES, 'fixtures');
+  for (const kind of ['case', 'practice', 'primer'] as const) {
+    if (!existsSync(join(root, EXAMPLES[kind]))) continue;
+    const id = `example-${kind}`;
+    caseDirs.push({ dir: `content/_examples/${kind}`, topic: '_examples', id, folder: id, isExample: true });
   }
   return caseDirs;
 }
 
 /** One case, read and checked. Null without both its files. */
-function loadCase({ dir, topic, id, isExample }: CaseFolder, lib: Library): LoadedCase | null {
+function loadCase({ dir, topic, id, folder, isExample }: CaseFolder, lib: Library): LoadedCase | null {
   const { root, problems, read } = lib;
   const yamlFile = `${dir}/case.yaml`;
   const inkFile = `${dir}/case.ink`;
@@ -109,7 +121,7 @@ function loadCase({ dir, topic, id, isExample }: CaseFolder, lib: Library): Load
       code: 'case-files',
       file: dir,
       message: 'a case folder needs both case.yaml and case.ink',
-      fix: `create it with \`pnpm new:case ${topic}/${id}\`, or delete the folder`,
+      fix: 'copy the one it lacks from the example, or delete the folder',
       example: EXAMPLES.case,
     });
     return null;
@@ -119,6 +131,7 @@ function loadCase({ dir, topic, id, isExample }: CaseFolder, lib: Library): Load
   const ink = compileInk(inkSource, 'case.ink');
   const c: LoadedCase = {
     id,
+    folder,
     topic,
     dir,
     isExample,

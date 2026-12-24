@@ -1,11 +1,12 @@
 /** The visuals a learner can work: pathways, tanks, curves, loops, counts and balances. */
 import { expect } from '@playwright/test';
 import { VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('a pathway step can list in its caption, toggle each blocker on in order, and show a helper beside the chain', async ({
   page,
 }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     const brew = file.visuals.brew;
     brew.nodes.push({ id: 'filter', label: 'Water filter', side: true });
@@ -34,7 +35,7 @@ test('a pathway step can list in its caption, toggle each blocker on in order, a
 });
 
 test('a pathway step can show one drug at a time, as a radio group the arrow keys move through', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     const scaled = file.visuals.brew.steps.find((s: { id: string }) => s.id === 'scaled');
     scaled.toggles = 'one';
@@ -78,7 +79,7 @@ test('a pathway shows what a blocker does downstream; switching it off brings th
 });
 
 test('a brake sits faint at rest; a drug that boosts it holds its target back, and everything after fades', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     const brew = file.visuals.brew;
     brew.nodes.push({ id: 'filter', label: 'Water filter', side: true });
@@ -111,7 +112,7 @@ test('a brake sits faint at rest; a drug that boosts it holds its target back, a
 test('a tall diagram scales down to fit the screen, its buttons right under it, and holds its size when they are pressed', async ({
   page,
 }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     const scaled = file.visuals.brew.steps.find((s: { id: string }) => s.id === 'scaled');
     scaled.toggles = 'one';

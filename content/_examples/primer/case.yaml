@@ -1,6 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # Copy me with `pnpm new:case <topic>/<id> --primer`. Field rules live in scripts/lib/schemas.ts.
-id: example-primer
 title: Ramipril in five minutes
 kind: primer             # a primer teaches the basics before the cases: no outcome, no referral route, first in its pathway
 tier: foundation         # always foundation
@@ -8,7 +7,6 @@ status: draft            # draft (local) | review (deployed for peer review) | p
 reviewer: null
 reviewed_on: null
 review_interval_months: 12
-outcomes: [T1, T2]
 conditions: [hypertension]
 mentions: [Ramipril]
 competencies: [RPS-2]

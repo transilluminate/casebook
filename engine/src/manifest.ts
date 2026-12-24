@@ -21,10 +21,11 @@ export interface ManifestCase {
   medicines: { code: string; name: string }[];
 }
 
+/** A pathway, or one case at its own address: then only that case, and no takeaways. */
 export interface PathwayManifest {
   schema: 1;
-  course: string;
-  topic: string;
+  /** Its page, from the site base: v1/demo/hello/, or a case's own, 4271/. */
+  path: string;
   title: string;
   summary: string;
   status: CaseStatus;
@@ -709,6 +710,9 @@ export interface SiteIndex {
 
 /** URL path (relative to the site base) for a pathway. `v1` versions the URL schema, not the content. */
 export const pathwayPath = (course: string, topic: string) => `v1/${course}/${topic}/`;
+/** A case's own address, for ever: its number. It plays alone there, whatever pathways list it. */
+export const casePagePath = (id: string) => `${id}/`;
+/** The case's file. */
 export const casePath = (id: string) => `cases/${id}.json`;
 
 /** An ECG's trace: samples in microvolts, by lead (I, II, III, aVR, aVL, aVF, V1–V6), at `rate` a second. */

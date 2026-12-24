@@ -1,16 +1,17 @@
 /** Nothing a clinician hasn't reviewed reaches learners as if one had. */
 import { describe, expect, it } from 'vitest';
 import { DEMO, codes, sandbox } from '../helpers.ts';
+import { COFFEE, DECAF } from '../../cases.ts';
 
-const INK = 'content/cases/demo/coffee-machine/case.ink';
-const YAML = 'content/cases/demo/coffee-machine/case.yaml';
+const INK = `${COFFEE.dir}/case.ink`;
+const YAML = `${COFFEE.dir}/case.yaml`;
 const MEDICINE = 'content/formulary/medicines/paracetamol.yaml';
 const HEADER = '# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.\n';
 
 describe('a published case', () => {
   it.each([
     ['its own story', INK, `//${HEADER.slice(1)}`],
-    ['a report', 'content/cases/demo/coffee-machine/reports/engineer.yaml', HEADER],
+    ['a report', `${COFFEE.dir}/reports/engineer.yaml`, HEADER],
     ['a pearl', 'content/pearls/proper-channel.yaml', HEADER],
     ['a visual', 'content/visuals/demo/heater.yaml', HEADER],
   ])('can’t show what still says it is unreviewed: %s', (_, file, header) => {
@@ -88,8 +89,8 @@ it('rejects a published case with no reviewer', () => {
 
 it('requires the unreviewed warning on draft files', () => {
   const s = sandbox();
-  s.edit('content/cases/demo/decaf/case.ink', /^\/\/ UNREVIEWED.*\n/, '');
-  expect(s.check().errors).toMatchObject([{ code: 'draft-header', file: 'content/cases/demo/decaf/case.ink', line: 1 }]);
+  s.edit(`${DECAF.dir}/case.ink`, /^\/\/ UNREVIEWED.*\n/, '');
+  expect(s.check().errors).toMatchObject([{ code: 'draft-header', file: `${DECAF.dir}/case.ink`, line: 1 }]);
 });
 
 it('warns when a review is due, and withholds (without failing) once it lapses', () => {

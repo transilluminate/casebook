@@ -1,6 +1,6 @@
 # Storyboard: <case title> (<tier>)
 
-Case id: `<id>` · Errors targeted: <from the plan> · About <N> minutes
+Folder: `<words>` · Errors targeted: <from the plan> · About <N> minutes
 
 **Patient and setting:** who, where, why they've come. A fictional name, a test NHS number (999…), and one detail with some personality that points at a teaching point.
 

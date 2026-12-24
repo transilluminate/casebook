@@ -6,7 +6,7 @@ import { ArrowRight, Check, ExternalLink, ListOrdered, Map as MapIcon, NotebookT
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { Footer } from '../Footer.tsx';
-import { casePath, pathwayPath, type CaseFile, type ManifestCase, type PathwayManifest, type Takeaway } from '../manifest.ts';
+import { casePagePath, casePath, type CaseFile, type ManifestCase, type PathwayManifest, type Takeaway } from '../manifest.ts';
 import { Logo } from '../Logo.tsx';
 import { FoldedTakeaways, Takeaways } from './Takeaways.tsx';
 import { BASE, framed, getJson } from '../route.ts';
@@ -46,6 +46,9 @@ function params() {
 
 export type Scope = 'pathway' | 'case';
 
+/** A case's own address, in full. None for the examples and the gallery, which have no number and never deploy. */
+const ownPage = (id: string) => (/^\d+$/.test(id) ? `${location.origin}${BASE}${casePagePath(id)}` : null);
+
 /** This page with another case of the pathway: the same settings, bar the version and moves, which belong to one case. */
 function caseHref(id: string) {
   const q = new URLSearchParams(location.search);
@@ -60,6 +63,19 @@ const DONE = 'done';
 
 const loadDone = () =>
   Object.fromEntries(Object.entries(load<Record<string, Outcome[]>>(DONE, {})).filter(([, endings]) => Array.isArray(endings)));
+
+/** Cases had names before they had numbers: what was finished under an old id counts under the new one. */
+function renameDone(aliases: Record<string, string>) {
+  const done = loadDone();
+  const old = Object.keys(done).filter((id) => aliases[id]);
+  if (!old.length) return;
+  for (const id of old) {
+    const now = aliases[id]!;
+    done[now] = [...new Set([...(done[now] ?? []), ...done[id]!])];
+    delete done[id];
+  }
+  save(DONE, done);
+}
 
 /** Withheld until its clinical review is done again, a case keeps its place in the pathway but can't be played. */
 const isOpen = (c: ManifestCase) => c.status !== 'under-review';
@@ -104,22 +120,27 @@ const REWIND_LABEL: Record<RewindMode, string> = {
   off: 'off',
 };
 
-export function Player({ course, topic }: { course: string; topic: string }) {
+/** `path`: the pathway's page, or a case's own (v1/demo/hello/, 4271/), where its manifest is. */
+export function Player({ path }: { path: string }) {
   const [manifest, setManifest] = useState<PathwayManifest | null>(null);
   const [caseFile, setCaseFile] = useState<CaseFile | null>(null);
   const [error, setError] = useState<{ title: string; message: string } | null>(null);
   const p = useMemo(params, []);
 
   useEffect(() => {
-    getJson<PathwayManifest>(`${pathwayPath(course, topic)}manifest.json`)
-      .then(setManifest)
-      .catch(() =>
+    getJson<PathwayManifest>(`${path}manifest.json`)
+      .then((m) => {
+        renameDone(m.aliases);
+        setManifest(m);
+      })
+      .catch(() => {
+        const what = path.startsWith('v1/') ? 'pathway' : 'case';
         setError({
-          title: 'Pathway not found',
-          message: 'This pathway could not be found. Check the link, or let your module team know.',
-        }),
-      );
-  }, [course, topic]);
+          title: `${what === 'case' ? 'Case' : 'Pathway'} not found`,
+          message: `This ${what} could not be found. Check the link, or let your module team know.`,
+        });
+      });
+  }, [path]);
 
   const selected: ManifestCase | undefined = useMemo(() => {
     if (!manifest) return undefined;
@@ -148,7 +169,7 @@ export function Player({ course, topic }: { course: string; topic: string }) {
   const tier: Tier = TIERS.find((t) => t === p.tier) ?? selected?.tier ?? 'core';
 
   useEffect(() => {
-    if (manifest) document.title = `${selected?.title ?? manifest.title} · ${manifest.title} · Casebook`;
+    if (manifest) document.title = [...new Set([selected?.title ?? manifest.title, manifest.title, 'Casebook'])].join(' · ');
   }, [manifest, selected]);
 
   if (caseFile && selected) {
@@ -163,8 +184,8 @@ export function Player({ course, topic }: { course: string; topic: string }) {
             cases: manifest!.cases,
             at,
             takeaways,
-            summary: `${BASE}${pathwayPath(course, topic)}summary/`,
-            revisit: revisitTarget(course, topic, manifest!.title, manifest!.cases),
+            summary: `${BASE}${path}summary/`,
+            revisit: revisitTarget(path, manifest!.title, manifest!.cases),
             stretch: stretchStart(manifest!.cases.slice(0, practiceStart(manifest!.cases))),
             practice: practiceStart(manifest!.cases),
           }
@@ -187,7 +208,7 @@ export function Player({ course, topic }: { course: string; topic: string }) {
                   id: c.id,
                   title: c.title,
                   due: c.review_due,
-                  url: `${location.origin}${BASE}${pathwayPath(course, topic)}?case=${c.id}`,
+                  url: `${location.origin}${BASE}${path}?case=${c.id}`,
                 },
               ]
             : [],
@@ -809,6 +830,7 @@ function CasePlayer({
           embed={{
             page: location.origin + location.pathname,
             caseId: file.id,
+            own: ownPage(file.id),
             tier,
             ownTier,
             version: version?.id,

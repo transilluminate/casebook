@@ -1,6 +1,7 @@
 /** The story as it is told: its tags, its text, the scenes already played, and playing again. */
 import { expect } from '@playwright/test';
 import { VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
@@ -42,7 +43,7 @@ test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and end
 });
 
 test('story text can be bold, even inside a word, or italic; anything else shows as typed', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const text = JSON.stringify(await (await route.fetch()).json());
     await route.fulfill({
       contentType: 'application/json',
@@ -58,7 +59,7 @@ test('story text can be bold, even inside a word, or italic; anything else shows
 });
 
 test('lines written "\\- " in Ink show as one list, a ref chip below its own item', async ({ page }) => {
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     file.refs.manual = { title: 'The manual', url: 'https://example.org/manual' };
     // Two neighbouring lines, turned into list items as Ink gives them ("\- " comes out as "- "); the second cites a ref.
@@ -147,11 +148,16 @@ test('playing again starts afresh: nothing opened stays in the notes, and every 
   await expect(passage(page, 2)).toBeFocused();
   await expect(meds).toHaveCount(0);
 
+  // What was finished before cases had numbers was saved by name: it still counts, under the number.
+  await page.evaluate((id) => {
+    const { [id]: endings } = JSON.parse(localStorage.getItem('casebook:done')!);
+    localStorage.setItem('casebook:done', JSON.stringify({ 'coffee-machine': endings }));
+  }, COFFEE.id);
   await page.reload(); // another day, another ending
   await page.getByRole('button', { name: /Log a job/ }).click();
   await tapeNote(page);
-  const done = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook:done')!)['coffee-machine']);
-  await expect.poll(done).toHaveLength(2);
+  const done = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook:done')!));
+  await expect.poll(done).toEqual({ [COFFEE.id]: [expect.any(String), expect.any(String)] });
 });
 
 test('printing a case prints all of it, not the first screen of it', async ({ page }) => {

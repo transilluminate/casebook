@@ -1,0 +1,14 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: an image to mark what you would act on now, then the same image with its layers to turn on and off. Copy it for your own.
+title: "Showcase: an image, and what you would act on"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Add an image to my case: the learner marks what they would act on now, then sees it again with labelled layers to turn on and off. Record where the image comes from and its licence.'
+speakers:
+  estates: Estates

@@ -5,7 +5,7 @@
 import { CalendarPlus, ChevronDown } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import { isoDate, later, saveCalendar } from '../calendar.ts';
-import { pathwayPath, type ManifestCase } from '../manifest.ts';
+import type { ManifestCase } from '../manifest.ts';
 import { BASE } from '../route.ts';
 import { practiceStart } from './pathway-parts.ts';
 
@@ -25,13 +25,13 @@ export interface RevisitTarget {
   file: string;
 }
 
-export function revisitTarget(course: string, topic: string, title: string, cases: ManifestCase[]): RevisitTarget {
+export function revisitTarget(path: string, title: string, cases: ManifestCase[]): RevisitTarget {
   const first = cases[practiceStart(cases)];
   return {
     title,
-    url: `${location.origin}${BASE}${pathwayPath(course, topic)}${first ? `?case=${encodeURIComponent(first.id)}` : ''}`,
+    url: `${location.origin}${BASE}${path}${first ? `?case=${encodeURIComponent(first.id)}` : ''}`,
     practice: first !== undefined,
-    file: `casebook-${topic}`,
+    file: `casebook-${path.split('/').at(-2)}`,
   };
 }
 

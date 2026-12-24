@@ -1,10 +1,11 @@
 /**
  * The gate. Turns checked content into the JSON the player loads.
- * Only published and review pathways are ever emitted, with the published, in-date cases they list; a review pathway
- * also emits its review cases (bannered in the player), and stays off the home page: colleagues get its link.
+ * Published, in-date cases deploy, and cases in review (bannered in the player): each at its own address (4271/), and in
+ * the pathways that list it. Drafts never do. A review pathway stays off the home page: colleagues get its link.
  */
 import { FRAMEWORKS, parseCompetency } from './competencies.ts';
 import {
+  casePagePath,
   casePath,
   FRAMEWORK_IDS,
   pathwayPath,
@@ -15,6 +16,7 @@ import {
 } from '../../engine/src/manifest.ts';
 import { idealWeight } from '../../engine/src/player/questions/calculator.ts';
 import { medicineKey, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
+import { CASE_ID } from './case-ids.ts';
 import type { Content, LoadedCase } from './loaded-content.ts';
 import { catalogue } from './catalogue.ts';
 import { authoredHtml } from './markdown.ts';
@@ -36,6 +38,8 @@ export interface BuiltContent {
   media: Map<string, string>;
   /** Pathway page paths, e.g. v1/demo/hello/ */
   pages: string[];
+  /** Each case's own page, e.g. 4271/ */
+  casePages: string[];
   redirects: { from: string; to: string }[];
   /** Case ids that exist in the repo but were not deployed. */
   withheld: { id: string; title: string }[];
@@ -124,12 +128,13 @@ export function caseMedicines(content: Pick<Content, 'formulary'>, c: LoadedCase
 export function buildContent(content: Content, { drafts }: BuildOptions): BuiltContent {
   const files = new Map<string, string>();
   const pages: string[] = [];
+  const casePages: string[] = [];
   const deployed = new Set<string>();
   const json = (value: unknown) => JSON.stringify(value);
 
   const byId = new Map(content.cases.filter((c) => !c.isExample).map((c) => [c.id, c]));
-  const deployable = (c: LoadedCase, pathway: string) =>
-    drafts || (c.meta?.status === 'published' && !c.review?.lapsed) || (c.meta?.status === 'review' && pathway === 'review');
+  const deployable = (c: LoadedCase) =>
+    drafts || (c.meta?.status === 'published' && !c.review?.lapsed) || c.meta?.status === 'review';
 
   const entry = (c: LoadedCase): ManifestCase => ({
     id: c.id,
@@ -143,16 +148,33 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     medicines: caseMedicines(content, c),
   });
 
-  const emitCase = (c: LoadedCase, pathway = 'published') => {
-    if (!deployable(c, pathway) || !c.meta || !c.ink.json || deployed.has(c.id)) return;
-    deployed.add(c.id);
-    files.set(casePath(c.id), json(caseFile(content, c)));
-  };
+  for (const c of byId.values()) {
+    if (!c.meta || !c.ink.json || (c.meta.status === 'draft' && !drafts)) continue;
+    if (deployable(c)) {
+      deployed.add(c.id);
+      files.set(casePath(c.id), json(caseFile(content, c)));
+    }
+    // A case whose review has lapsed keeps its page, which says so: a Canvas page may be showing it.
+    const path = casePagePath(c.id);
+    const alone: PathwayManifest = {
+      schema: 1,
+      path,
+      title: c.meta.title,
+      summary: '',
+      status: c.meta.status,
+      cases: [entry(c)],
+      takeaways: [],
+      frameworks: [],
+      aliases: content.aliases.cases,
+    };
+    files.set(`${path}manifest.json`, json(alone));
+    casePages.push(path);
+  }
 
   const index: SiteIndex = { schema: 1, pathways: [] };
-  const emitPathway = (course: string, topic: string, meta: Omit<PathwayManifest, 'schema' | 'course' | 'topic' | 'aliases'>) => {
+  const emitPathway = (course: string, topic: string, meta: Omit<PathwayManifest, 'schema' | 'path' | 'aliases'>) => {
     const path = pathwayPath(course, topic);
-    const manifest: PathwayManifest = { schema: 1, course, topic, aliases: content.aliases.cases, ...meta };
+    const manifest: PathwayManifest = { schema: 1, path, aliases: content.aliases.cases, ...meta };
     files.set(`${path}manifest.json`, json(manifest));
     pages.push(path);
     // In review, it is reached by its link alone: the home page lists what is ready for teaching.
@@ -164,9 +186,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     if (p.isExample || !p.meta) continue;
     if (!drafts && p.meta.status === 'draft') continue;
     const listed = p.meta.cases
-      .map((id) => byId.get(id))
+      .map(({ id }) => byId.get(id))
       .filter((c): c is LoadedCase => !!c?.meta && (drafts || c.meta.status !== 'draft'));
-    listed.forEach((c) => emitCase(c, p.meta!.status));
     emitPathway(p.course, p.topic, {
       title: p.meta.title,
       summary: p.meta.summary,
@@ -182,10 +203,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
 
   if (drafts) {
     const all = content.cases.filter((c) => c.meta && c.ink.json);
-    all.forEach((c) => {
-      if (c.isExample) files.set(casePath(c.id), json(caseFile(content, c)));
-      else emitCase(c);
-    });
+    for (const c of all) if (c.isExample) files.set(casePath(c.id), json(caseFile(content, c)));
     const gallery = galleryFile(content);
     if (gallery) files.set(casePath(GALLERY_ID), json(gallery));
     emitPathway(ALL_CASES.course, ALL_CASES.topic, {
@@ -224,14 +242,17 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
 
   files.set('pathways.json', json(index));
 
-  const redirects = Object.entries(content.aliases.pathways).map(([from, to]) => ({
-    from: `v1/${from}/`,
-    to: `v1/${to}/`,
-  }));
+  const redirects = [
+    ...Object.entries(content.aliases.pathways).map(([from, to]) => ({ from: `v1/${from}/`, to: `v1/${to}/` })),
+    // A retired case's number leads to what replaced it, if that has a page. The names cases had before never had one.
+    ...Object.entries(content.aliases.cases)
+      .map(([from, to]) => ({ from: casePagePath(from), to: casePagePath(to) }))
+      .filter(({ from, to }) => CASE_ID.test(from.slice(0, -1)) && casePages.includes(to)),
+  ];
 
   const withheld = content.cases
     .filter((c) => !c.isExample && !deployed.has(c.id))
-    .map((c) => ({ id: c.id, title: c.meta?.title ?? c.id }));
+    .map((c) => ({ id: c.id, title: c.meta?.title ?? c.folder }));
 
   // The images deployed cases show, and nothing else.
   const media = new Map<string, string>();
@@ -244,7 +265,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, e.path);
   }
 
-  return { files, media, pages, redirects, withheld };
+  return { files, media, pages, casePages, redirects, withheld };
 }
 
 /** One case, bundled with only the asides, pearls and references it uses. */

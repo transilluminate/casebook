@@ -114,7 +114,11 @@ execFileSync('pnpm', ['install', '--frozen-lockfile', '--prefer-offline', '--sil
 
 // The cases it changes, to link first.
 const changed = [
-  ...new Set(changedFiles.map((f) => /^content\/cases\/[^/]+\/([^/]+)\//.exec(f)?.[1]).filter((id): id is string => Boolean(id))),
+  ...new Set(
+    changedFiles
+      .map((f) => /^content\/cases\/[^/]+\/(\d{4,5}-[^/]+)\//.exec(f)?.[1])
+      .filter((folder): folder is string => Boolean(folder)),
+  ),
 ];
 
 server = spawn('pnpm', ['exec', 'tsx', 'scripts/dev.ts', '--drafts'], { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -128,7 +132,7 @@ server.stdout!.on('data', (chunk: Buffer) => {
   console.log(`\nEvery case: ${drafts}`);
   if (changed.length) {
     console.log('What it changes:');
-    for (const id of changed) console.log(`  ${id}: ${drafts}?case=${id}`);
+    for (const folder of changed) console.log(`  ${folder}: ${url.replace(/\/$/, '')}/${folder.split('-')[0]}/`);
   } else console.log('It changes no case (engine or other content): try the cases it affects.');
   console.log('\nCtrl-C to stop; the folder is removed then.');
 });

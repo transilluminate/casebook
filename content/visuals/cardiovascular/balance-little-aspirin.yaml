@@ -1,5 +1,5 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
-# A balance for only-my-little-aspirin: AF against apixaban, then shop aspirin on the bleeding side. Weights teach; they aren't a risk score.
+# A balance for 6944-only-my-little-aspirin: AF against apixaban, then shop aspirin on the bleeding side. Weights teach; they aren't a risk score.
 kind: balance
 title: Clotting against bleeding
 left: Clotting

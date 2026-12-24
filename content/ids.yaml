@@ -1,9 +1,40 @@
-# Every id ever published. Never delete one: old links and Canvas embeds depend on them.
-# To rename, keep the old id here and add an alias pointing at the new one.
+# Every id ever deployed. Never delete one, or use its number again: old links and Canvas embeds depend on them.
+# A case's id is its folder's number. The words after it can change; the number never does.
+# One that goes (retired, or merged into another) stays here, with an alias to what replaced it.
 cases:
-  - coffee-machine
+  - coffee-machine    # a word: from before cases had numbers
+  - 1251    # no-penicillin-this-time
+  - 1569    # last-hour-on-the-line
+  - 1927    # before-the-ward-round
+  - 2329    # a-new-irregular-pulse
+  - 3774    # a-normal-inr
+  - 4294    # a-fall-on-warfarin
+  - 5005    # a-fall-on-the-ward
+  - 5256    # a-dose-from-two-years-ago
+  - 6152    # does-he-need-an-inr
+  - 6944    # only-my-little-aspirin
+  - 7600    # just-a-chest-infection
+  - 8286    # something-for-the-pain
+  - 9188    # anticoagulants-the-basics
+  - 9428    # can-we-double-it
+  - 5781    # coffee-machine
 pathways:
   - demo/hello
 aliases:
-  cases: {}       # old-case-id: new-case-id
-  pathways: {}    # old-course/old-topic: new-course/new-topic
+  cases: # old id: new id
+    no-penicillin-this-time: 1251
+    last-hour-on-the-line: 1569
+    before-the-ward-round: 1927
+    a-new-irregular-pulse: 2329
+    a-normal-inr: 3774
+    a-fall-on-warfarin: 4294
+    a-fall-on-the-ward: 5005
+    a-dose-from-two-years-ago: 5256
+    does-he-need-an-inr: 6152
+    only-my-little-aspirin: 6944
+    just-a-chest-infection: 7600
+    something-for-the-pain: 8286
+    anticoagulants-the-basics: 9188
+    can-we-double-it: 9428
+    coffee-machine: 5781
+  pathways: {} # old-course/old-topic: new-course/new-topic

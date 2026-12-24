@@ -1,12 +1,13 @@
 /**
  * Patient lists, played in a browser: the list with who wrote it and when, who to see first, and the note at the end
- * on what was out of date. On the drafts server, since only a proof-of-concept case (content/cases/poc/) uses one.
+ * on what was out of date. On the drafts server, since only a case kept for tests (tests/fixtures/cases/) uses one.
  */
 import { expect } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 test('a handover list, who to see first, and what it had out of date named at the end', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=handover-list');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('handover-list').id}`);
   await expect(page.getByText('Written by Night FY1 at 07:40')).toBeVisible();
   await expect(page.getByRole('row', { name: /Bed 4/ })).toContainText('No anticoagulants');
   // Nothing on the list says what is out of date.

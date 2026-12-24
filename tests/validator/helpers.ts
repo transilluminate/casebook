@@ -3,15 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach } from 'vitest';
 import { checkContent } from '../../scripts/lib/content.ts';
+import { COFFEE, TEST_CASES } from '../cases.ts';
 
 export const repo = join(import.meta.dirname, '../..');
 const roots: string[] = [];
 /** The repo's own topics, bar the demo: content in progress, which tests leave to pnpm check. */
-const TOPICS = readdirSync(join(repo, 'content/cases')).filter((t) => t !== 'demo' && !t.startsWith('.'));
+const TOPICS = [...readdirSync(join(repo, 'content/cases')).filter((t) => t !== 'demo' && !t.startsWith('.')), 'fixtures'];
 afterEach(() => roots.splice(0).forEach((r) => rmSync(r, { recursive: true, force: true })));
 
 /**
- * A throwaway copy of the repo's content and pathways, to break on purpose. Without the dm+d formulary unless asked:
+ * A throwaway copy of the repo's content and pathways, and the cases only tests play, to break on purpose. Without the dm+d formulary unless asked:
  * pads are then simply lists, and what other cases' pads are named doesn't reach a test.
  */
 export function sandbox({ formulary = false } = {}) {
@@ -22,6 +23,7 @@ export function sandbox({ formulary = false } = {}) {
     recursive: true,
     filter: (src) => formulary || !src.startsWith(leaveOut),
   });
+  cpSync(join(repo, TEST_CASES), join(root, 'content/cases/fixtures'), { recursive: true });
   cpSync(join(repo, 'pathways'), join(root, 'pathways'), { recursive: true });
   return {
     root,
@@ -66,7 +68,7 @@ export const FORMULARY = [
 ].join('\n');
 
 /** The published demo case, which most tests break on purpose. */
-export const DEMO = 'content/cases/demo/coffee-machine';
+export const DEMO = COFFEE.dir;
 /** The line of a file holding `text` (plus `after` lines), so editing the demo or example doesn't break these. */
 export const lineIn = (file: string, text: string, after = 0) =>
   readFileSync(join(repo, file), 'utf8')

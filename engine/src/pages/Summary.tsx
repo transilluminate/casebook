@@ -8,7 +8,7 @@ import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { Footer } from '../Footer.tsx';
 import { Logo } from '../Logo.tsx';
-import { pathwayPath, type PathwayManifest } from '../manifest.ts';
+import type { PathwayManifest } from '../manifest.ts';
 import { BASE, getJson } from '../route.ts';
 import { Inline } from '../player/Markup.tsx';
 import { RevisitReminder, revisitTarget } from '../player/RevisitReminder.tsx';
@@ -31,10 +31,9 @@ export function learningTime(minutes: number): string {
 
 const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export function Summary({ course, topic }: { course: string; topic: string }) {
+export function Summary({ path }: { path: string }) {
   const [manifest, setManifest] = useState<PathwayManifest | null>(null);
   const [error, setError] = useState(false);
-  const path = pathwayPath(course, topic);
   useEffect(() => {
     getJson<PathwayManifest>(`${path}manifest.json`).then(setManifest, () => setError(true));
   }, [path]);
@@ -155,7 +154,7 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                 Back to the cases
               </a>
             </div>
-            <RevisitReminder target={revisitTarget(course, topic, manifest.title, manifest.cases)} />
+            <RevisitReminder target={revisitTarget(path, manifest.title, manifest.cases)} />
 
             <p class="summary__made">
               From Casebook ({`${location.origin}${BASE}${path}`}). An educational simulation, not clinical guidance: check the

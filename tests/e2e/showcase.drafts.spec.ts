@@ -4,6 +4,7 @@
  */
 import { expect } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 // Each case, and something its block puts on the page as it opens.
 const CASES: [string, string][] = [
@@ -20,23 +21,23 @@ const CASES: [string, string][] = [
   ['show-quiz', 'The machine says DESCALE. Whose job is it?'],
 ];
 
-for (const [id, shows] of CASES) {
-  test(`showcase: ${id} opens with its building block`, async ({ page }) => {
-    await page.goto(`v1/drafts/all-cases/?case=${id}`);
+for (const [words, shows] of CASES) {
+  test(`showcase: ${words} opens with its building block`, async ({ page }) => {
+    await page.goto(`v1/drafts/all-cases/?case=${theCase(words).id}`);
     await expect(page.getByText(shows).first()).toBeVisible();
     await expectNoAxeViolations(page);
   });
 }
 
 test('showcase: the end says what to ask Claude for, with a copy button and the case’s files', async ({ page }) => {
-  await page.goto('v1/drafts/all-cases/?case=show-tiers');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-tiers').id}`);
   await page.getByRole('button', { name: /Log a job with Estates/ }).click();
   const make = page.getByRole('region', { name: 'Make one like this' });
   await expect(make).toContainText('Mark the lines in my case that are for Advanced only');
-  await expect(make).toContainText('Follow how content/cases/showcase/show-tiers/ does it.');
+  await expect(make).toContainText(`Follow how ${theCase('show-tiers').dir}/ does it.`);
   await expect(make.getByRole('link', { name: /See this case’s files/ })).toHaveAttribute(
     'href',
-    'https://github.com/transilluminate/casebook/tree/main/content/cases/showcase/show-tiers',
+    `https://github.com/transilluminate/casebook/tree/main/${theCase('show-tiers').dir}`,
   );
   const box = await make.boundingBox();
   await make.getByRole('button', { name: 'Copy the request' }).click();
@@ -48,5 +49,5 @@ test('showcase: the end says what to ask Claude for, with a copy button and the 
 
 test('showcase: the pathway lists every case, in order', async ({ request }) => {
   const manifest = await (await request.get('v1/demo/showcase/manifest.json')).json();
-  expect(manifest.cases.map((c: { id: string }) => c.id)).toEqual(CASES.map(([id]) => id));
+  expect(manifest.cases.map((c: { id: string }) => c.id)).toEqual(CASES.map(([words]) => theCase(words).id));
 });

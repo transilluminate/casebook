@@ -8,12 +8,13 @@ import { learnerSearch } from '../../scripts/lib/medicines.ts';
 import { play } from '../../scripts/lib/play.ts';
 import { findRoutes } from '../../scripts/lib/routes.ts';
 import { FORMULARY, sandbox } from './helpers.ts';
+import { COFFEE, theCase } from '../cases.ts';
 
 const demo = () => {
   const { content } = checkContent(sandbox().root);
   return caseFile(
     content,
-    content.cases.find((c) => c.id === 'coffee-machine')!,
+    content.cases.find((c) => c.id === COFFEE.id)!,
   );
 };
 
@@ -81,11 +82,11 @@ describe('the text player', () => {
 
   it('writes a prescription whose options have a "/" in them, such as a strength', () => {
     const s = sandbox();
-    s.edit(`content/cases/demo/coffee-machine/prescriptions/descale.yaml`, /Descaler tablets/g, 'Descaler 5/10 tablets');
+    s.edit(`${COFFEE.dir}/prescriptions/descale.yaml`, /Descaler tablets/g, 'Descaler 5/10 tablets');
     const { content } = checkContent(s.root);
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'coffee-machine')!,
+      content.cases.find((c) => c.id === COFFEE.id)!,
     );
     expect(play(file, ['2', '2', 'rx:Descaler 5/10 tablets/1 tablet/once'])).toContain(
       'You chose: prescribed Descaler 5/10 tablets 1 tablet once',
@@ -94,15 +95,11 @@ describe('the text player', () => {
 
   it('waits for a required guess before the story goes on, and will not skip it', () => {
     const s = sandbox();
-    s.edit(
-      'content/cases/demo/coffee-machine/reports/water-test.yaml',
-      'why: The water is hard',
-      'required: true\n  why: The water is hard',
-    );
+    s.edit(`${COFFEE.dir}/reports/water-test.yaml`, 'why: The water is hard', 'required: true\n  why: The water is hard');
     const { content } = checkContent(s.root);
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'coffee-machine')!,
+      content.cases.find((c) => c.id === COFFEE.id)!,
     );
     expect(play(file, ['2'])).toContain('A report needs your guess before the story goes on');
     expect(play(file, ['2', '1'])).toContain('there are 0 choices to take now');
@@ -115,11 +112,11 @@ describe('the text player', () => {
     // The medicine's file named for what it is for, not what it is called: the hint names the product.
     const M = 'content/formulary/medicines';
     renameSync(join(s.root, `${M}/paracetamol.yaml`), join(s.root, `${M}/pain-relief.yaml`));
-    s.edit('content/cases/poc/paracetamol-order/prescriptions/pain.yaml', 'medicine: paracetamol', 'medicine: pain-relief');
+    s.edit(`${theCase('paracetamol-order').dir}/prescriptions/pain.yaml`, 'medicine: paracetamol', 'medicine: pain-relief');
     const { content } = checkContent(s.root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'paracetamol-order')!,
+      content.cases.find((c) => c.id === theCase('paracetamol-order').id)!,
     );
     const learner = learnerSearch(content.medicines).names;
     const out = play(file, ['1'], { medicines: 'search', formulary: content.formulary!.names, learner });
@@ -133,7 +130,7 @@ describe('the text player', () => {
     const { content } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'going-home')!,
+      content.cases.find((c) => c.id === theCase('going-home').id)!,
     );
     const shown = play(file, ['1']);
     expect(shown).toContain('1. Apixaban 5mg tablets, now 5 mg oral twice a day: continue | hold | stop | change=<new dose>');
@@ -168,7 +165,7 @@ describe('the text player', () => {
     const { content } = checkContent(s.root);
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'coffee-machine')!,
+      content.cases.find((c) => c.id === COFFEE.id)!,
     );
     const search = { medicines: 'search' as const, formulary: content.formulary!.names };
     const pad = play(file, ['2', '2'], search);
@@ -209,11 +206,11 @@ describe('routes', () => {
 
   it('credits an ending to the knot the story went on to, when one ending knot diverts to another', () => {
     const box = sandbox();
-    box.edit('content/cases/demo/coffee-machine/case.ink', '=== vinegar ===\n', '=== vinegar ===\n-> foam\n');
+    box.edit(`${COFFEE.dir}/case.ink`, '=== vinegar ===\n', '=== vinegar ===\n-> foam\n');
     const { content } = checkContent(box.root);
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'coffee-machine')!,
+      content.cases.find((c) => c.id === COFFEE.id)!,
     );
     const { routes } = findRoutes(file);
     // Through vinegar, but it ends in foam: never filed under vinegar.
@@ -225,7 +222,7 @@ describe('routes', () => {
     const { content } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'going-home')!,
+      content.cases.find((c) => c.id === theCase('going-home').id)!,
     );
     const { routes } = findRoutes(file);
     expect(routes.find((r) => r.outcome === 'good')?.moves.some((m) => m.startsWith('chart:'))).toBe(true);

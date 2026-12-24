@@ -4,20 +4,20 @@ title: Anticoagulation
 summary: Where anticoagulants act and which test tells you what, then the gotchas when you prescribe something else for a patient on one. One decision per case.
 status: review
 cases:
-  - anticoagulants-the-basics
-  - can-we-double-it
-  - a-normal-inr
-  - does-he-need-an-inr
-  - only-my-little-aspirin
-  - something-for-the-pain
-  - just-a-chest-infection
-  - no-penicillin-this-time
-  - a-dose-from-two-years-ago
-  - last-hour-on-the-line
-  - a-fall-on-warfarin
-  - before-the-ward-round
-  - a-fall-on-the-ward
-  - a-new-irregular-pulse
+  - 9188-anticoagulants-the-basics: [T1, T2]
+  - 9428-can-we-double-it: [T1, T6]
+  - 3774-a-normal-inr: [T2]
+  - 6152-does-he-need-an-inr: [T2]
+  - 6944-only-my-little-aspirin: [T3, T4, T7]
+  - 8286-something-for-the-pain: [T3, T4, T8]
+  - 7600-just-a-chest-infection: [T4, T8]
+  - 1251-no-penicillin-this-time: [T4, T8]
+  - 5256-a-dose-from-two-years-ago: [T5]
+  - 1569-last-hour-on-the-line: [T4, T6, T8]
+  - 4294-a-fall-on-warfarin: [T6]
+  - 1927-before-the-ward-round: [T7]
+  - 5005-a-fall-on-the-ward: [T6]
+  - 2329-a-new-irregular-pulse: [T3, T7]
 takeaways:
   - text: Look it up every time, even when you're sure. The BNF lists the interactions.
     refs: [bnf-interactions-warfarin, bnf-interactions-apixaban]

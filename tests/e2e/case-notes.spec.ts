@@ -1,6 +1,7 @@
 /** The case notes beside the story, or in a drawer on a narrow screen. */
 import { expect } from '@playwright/test';
 import { VINEGAR, expectNoAxeViolations, open, passage, prescribe, test } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 test('a case notes section folds away, and its heading shows a dot when something in it changes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -108,7 +109,7 @@ test('the GP record reaches the case notes once opened; they keep the drug chart
 
 test('the case notes’ references start folded: long, and in places they give the answer away', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.route('**/cases/coffee-machine.json', async (route) => {
+  await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
     const file = await (await route.fetch()).json();
     await route.fulfill({
       json: { ...file, caseRefs: ['manual'], refs: { manual: { title: 'The machine’s manual', url: 'https://example.org/' } } },

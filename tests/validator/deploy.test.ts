@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { leaksIn } from '../../scripts/lib/draft-leaks.ts';
 import { casebook } from '../../scripts/vite-plugin-casebook.ts';
 import { repo, sandbox } from './helpers.ts';
+import { COFFEE } from '../cases.ts';
 
 const outs: string[] = [];
 const outDir = () => {
@@ -45,8 +46,8 @@ describe('pnpm build', () => {
     vi.stubEnv('CASEBOOK_TODAY', '2028-01-01');
     const out = await buildSite(false);
     const manifest = JSON.parse(readFileSync(join(out, 'v1/demo/hello/manifest.json'), 'utf8'));
-    expect(manifest.cases).toEqual([expect.objectContaining({ id: 'coffee-machine', status: 'under-review' })]);
-    expect(() => readFileSync(join(out, 'cases/coffee-machine.json'))).toThrow('ENOENT');
+    expect(manifest.cases).toEqual([expect.objectContaining({ id: COFFEE.id, status: 'under-review' })]);
+    expect(() => readFileSync(join(out, `cases/${COFFEE.id}.json`))).toThrow('ENOENT');
   });
 });
 

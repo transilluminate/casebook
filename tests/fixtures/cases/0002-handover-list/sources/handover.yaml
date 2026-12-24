@@ -1,0 +1,37 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A patient list, shown with `# list: handover`; who to see first asked with `# pick: handover`. The look is a
+# template (handover, community or bedboard); the data is the same. Who wrote it and when is what to trust it by.
+# Patients in bed order, as a ward list has them (pnpm check warns otherwise): position should teach nothing.
+kind: patient-list
+look: handover
+title: Night handover, Ward 7
+written: { by: Night FY1, at: '07:40' }
+patients:
+  - where: Bed 2
+    patient: Tom Ellis, 64
+    problem: Cellulitis, left leg, settling
+    plan: Switch to oral antibiotics?
+  - where: Bed 4
+    case: true # the case's own patient: name and age from case.yaml
+    problem: Fall at 05:00, found on the floor by her bed. More muddled than yesterday.
+    plan: Review this morning
+    meds: No anticoagulants
+    # Out of date: nothing on the list says so. The case shows the truth; the ending names it, with who wrote it when.
+    stale:
+      meds: She started apixaban for new atrial fibrillation on yesterday's ward round. The night list was copied forward from the day before.
+  - where: Bed 6
+    patient: Margaret Shaw, 79
+    problem: Pneumonia, day 2 of antibiotics. NEWS up from 1 to 3 overnight.
+    plan: Repeat obs, chase bloods
+# Who to see first: every patient marked, by where. Exactly one first.
+first:
+  expert:
+    Bed 2:
+      mark: can-wait
+      why: He is improving, and the switch to oral can wait for the ward round.
+    Bed 4:
+      mark: first
+      why: A fall overnight with new confusion needs seeing now, whatever else is on the list.
+    Bed 6:
+      mark: reasonable
+      why: Her NEWS is rising, so she is next, but she is not yet as worrying.

@@ -1,6 +1,9 @@
 /** Aliases for renamed pathways: an old link leads somewhere, and never takes a live page's place. */
+import { cpSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { codes, sandbox } from '../helpers.ts';
+import { COFFEE, DECAF } from '../../cases.ts';
 
 const alias = (from: string, to: string) => {
   const s = sandbox();
@@ -26,12 +29,30 @@ it('can’t replace a live pathway, or be written as anything but course/topic',
 
 it('rejects a published id missing from ids.yaml, and a published id that disappears', () => {
   const s = sandbox();
-  s.edit('content/ids.yaml', '  - coffee-machine\n', '');
+  s.edit('content/ids.yaml', new RegExp(`  - ${COFFEE.id} .*\\n`), '');
   expect(codes(s.check())).toEqual(['id-not-locked']);
 
   const t = sandbox();
-  t.edit('content/ids.yaml', '  - coffee-machine\n', '  - coffee-machine\n  - old-kettle\n');
+  t.edit('content/ids.yaml', 'cases:\n', 'cases:\n  - 1234\n');
   expect(codes(t.check())).toEqual(['id-removed']);
-  t.edit('content/ids.yaml', 'cases: {}', 'cases: { old-kettle: coffee-machine }');
+  t.edit('content/ids.yaml', '  cases: #', `  cases:\n    1234: ${COFFEE.id} #`);
   expect(codes(t.check())).toEqual([]);
+});
+
+it('keeps the number of a case in review too, since colleagues have its link', () => {
+  const s = sandbox();
+  s.edit(`${DECAF.dir}/case.yaml`, 'status: draft ', 'status: review');
+  expect(s.check().errors).toContainEqual(
+    expect.objectContaining({ code: 'id-not-locked', message: expect.stringContaining(`${DECAF.folder} is in review`) }),
+  );
+});
+
+it('lets two cases have the same words, never the same number', () => {
+  const s = sandbox();
+  const copy = (folder: string) =>
+    cpSync(join(s.root, DECAF.dir), join(s.root, `content/cases/demo/${folder}`), { recursive: true });
+  copy('1234-decaf');
+  expect(codes(s.check())).toEqual([]);
+  copy('1234-tea');
+  expect(s.check().errors).toMatchObject([{ code: 'duplicate-id', message: expect.stringContaining('1234-decaf') }]);
 });

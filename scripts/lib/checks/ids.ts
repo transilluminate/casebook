@@ -1,10 +1,11 @@
 import type { LoadedCase, LoadedPathway } from '../loaded-content.ts';
 import { EXAMPLES } from '../problems.ts';
 import { idsSchema } from '../schemas.ts';
+import { unusedNumber } from '../case-ids.ts';
 import type { Library } from './context.ts';
 import type { z } from 'zod';
 
-/** Case ids are unique across all topics. */
+/** No two cases have the same number, whatever their topic. */
 export function checkIdsUnique(lib: Library, cases: LoadedCase[]) {
   const { problems } = lib;
   const realCases = cases.filter((c) => !c.isExample);
@@ -15,15 +16,15 @@ export function checkIdsUnique(lib: Library, cases: LoadedCase[]) {
       problems.error({
         code: 'duplicate-id',
         file: c.dir,
-        message: `case id "${c.id}" is also used by ${other}`,
-        fix: 'case ids are unique across all topics: rename one of the folders',
+        message: `${c.id} is also the number of ${other}`,
+        fix: `give the newer one another number: ${unusedNumber(lib.root)} is not in use`,
       });
     }
     seen.set(c.id, c.dir);
   }
 }
 
-/** Once published, an id is permanent (content/ids.yaml): a case or pathway that goes leaves an alias. */
+/** Once deployed, for review or published, an id is permanent (content/ids.yaml): a case or pathway that goes leaves an alias. */
 export function checkIdsPermanent(lib: Library, ids: z.infer<typeof idsSchema>, cases: LoadedCase[], pathways: LoadedPathway[]) {
   const { problems } = lib;
   const realCases = cases.filter((c) => !c.isExample);
@@ -34,12 +35,12 @@ export function checkIdsPermanent(lib: Library, ids: z.infer<typeof idsSchema>, 
   const pathwayKeys = new Set(realPathways.map((p) => `${p.course}/${p.topic}`));
 
   for (const c of realCases) {
-    if (c.meta?.status === 'published' && !lockedCases.has(c.id)) {
+    if (c.meta && c.meta.status !== 'draft' && !lockedCases.has(c.id)) {
       problems.error({
         code: 'id-not-locked',
         file: `${c.dir}/case.yaml`,
-        message: `published case "${c.id}" is not recorded in content/ids.yaml`,
-        fix: `add "- ${c.id}" under cases: in content/ids.yaml. Once published, an id is permanent`,
+        message: `${c.folder} is ${c.meta.status === 'review' ? 'in review' : 'published'}, so people have links to it, but it is not in content/ids.yaml`,
+        fix: `add "- ${c.id}" under cases: in content/ids.yaml. Once deployed, a number is permanent`,
         example: EXAMPLES.ids,
       });
     }
@@ -61,7 +62,7 @@ export function checkIdsPermanent(lib: Library, ids: z.infer<typeof idsSchema>, 
       problems.error({
         code: 'id-removed',
         file: EXAMPLES.ids,
-        message: `case "${caseId}" was published but no longer exists, so old links to it would break`,
+        message: `case "${caseId}" was deployed but no longer exists, so old links to it would break`,
         fix: `restore the case, or add "${caseId}: <new-id>" under aliases.cases in content/ids.yaml`,
       });
     }

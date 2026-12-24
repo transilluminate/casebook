@@ -1,8 +1,11 @@
 /** What case.yaml says of the case, its patient and its cast. */
+import { renameSync } from 'node:fs';
+import { join } from 'node:path';
 import { checkContent } from '../../../scripts/lib/content.ts';
 import { caseFile } from '../../../scripts/lib/build-content.ts';
 import { expect, it } from 'vitest';
-import { DEMO, codes, sandbox } from '../helpers.ts';
+import { DEMO, sandbox } from '../helpers.ts';
+import { DECAF, theCase } from '../../cases.ts';
 
 it('needs allergies recorded, and a list to show, for medicines', () => {
   const s = sandbox();
@@ -14,7 +17,7 @@ it('needs allergies recorded, and a list to show, for medicines', () => {
 });
 
 it('the cast: a colleague by id, shown as the cast names them; no one else borrows their name', () => {
-  const POC = 'content/cases/poc/going-home';
+  const POC = theCase('going-home').dir;
   const s = sandbox();
   const problems = () =>
     checkContent(s.root, { today: '2027-01-01' })
@@ -29,13 +32,13 @@ it('the cast: a colleague by id, shown as the cast names them; no one else borro
   const { content } = checkContent(s.root, { today: '2027-01-01' });
   const file = caseFile(
     content,
-    content.cases.find((c) => c.id === 'going-home')!,
+    content.cases.find((c) => c.id === theCase('going-home').id)!,
   );
   expect(file.speakers.kemi).toBe('Kemi, anticoagulation nurse specialist');
 });
 
 it('conditions: by id from content/conditions.yaml, and mentions: by dm+d medicine name', () => {
-  const POC = 'content/cases/poc/going-home';
+  const POC = theCase('going-home').dir;
   const s = sandbox({ formulary: true });
   const problems = () =>
     checkContent(s.root, { today: '2027-01-01' })
@@ -111,19 +114,25 @@ it('needs the patient’s creatinine and a calculator’s to be the same blood t
 
 it('warns on a competency code no framework has, since the summary can’t name it', () => {
   const s = sandbox();
-  s.edit('content/cases/demo/decaf/case.yaml', 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
+  s.edit(`${DECAF.dir}/case.yaml`, 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
   const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');
   // Competency 7 has six statements, 7.1 to 7.6.
   expect(w.map((p) => p.message)).toEqual([expect.stringContaining('"RPS-11"'), expect.stringContaining('"RPS-7.7"')]);
   expect(w[0]).toMatchObject({
-    file: 'content/cases/demo/decaf/case.yaml',
-    line: s.line('content/cases/demo/decaf/case.yaml', 'RPS-11'),
+    file: `${DECAF.dir}/case.yaml`,
+    line: s.line(`${DECAF.dir}/case.yaml`, 'RPS-11'),
   });
   expect(w[0]!.fix).toContain('RPS-7 Prescribe safely (7.1 to 7.6)');
 });
 
-it('rejects a case whose id does not match its folder', () => {
+it('takes a case’s id from its folder, which has to be a number and words, and says so if it isn’t', () => {
   const s = sandbox();
-  s.edit('content/cases/demo/decaf/case.yaml', 'id: decaf', 'id: decaff');
-  expect(codes(s.check())).toEqual(['id-folder']);
+  s.edit(`${DECAF.dir}/case.yaml`, /^tier:/m, 'id: decaf\ntier:');
+  expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('delete this line') }]);
+  const t = sandbox();
+  renameSync(join(t.root, DECAF.dir), join(t.root, 'content/cases/demo/decaf'));
+  const [p, ...others] = t.check().errors;
+  expect(others).toEqual([]);
+  expect(p).toMatchObject({ code: 'case-folder', file: 'content/cases/demo/decaf' });
+  expect(p!.fix).toMatch(/^rename it [1-9]\d{3}-decaf: that number is not in use/);
 });

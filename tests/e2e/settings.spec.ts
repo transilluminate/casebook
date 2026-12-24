@@ -1,6 +1,7 @@
 /** Settings and the keyboard: what the reader can change, and that focus can always be seen. */
 import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { COFFEE } from '../cases.ts';
 import { expectNoAxeViolations, open, passage, test } from './helpers.ts';
 
 test('Settings: tutors and authors can save a reminder before a case’s clinical review lapses', async ({ page }) => {
@@ -24,10 +25,10 @@ test('Settings: tutors and authors can save a reminder before a case’s clinica
   };
   // A month ahead, so there is time to do it.
   const one = await save();
-  expect(one.name).toBe('casebook-review-coffee-machine.ics');
+  expect(one.name).toBe(`casebook-review-${COFFEE.id}.ics`);
   expect(one.ics).toContain('DTSTART;VALUE=DATE:20271116');
   expect(one.ics).toContain('SUMMARY:Start the clinical review of The coffee machine (Casebook)');
-  expect(one.ics).toContain('UID:review-coffee-machine-2027-12-16@casebook');
+  expect(one.ics).toContain(`UID:review-${COFFEE.id}-2027-12-16@casebook`);
   await tools.getByRole('radio', { name: 'All 2 reviewed cases in Hello, Casebook' }).check();
   const all = await save();
   expect(all.name).toBe('casebook-reviews.ics');

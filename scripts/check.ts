@@ -24,7 +24,7 @@ if (process.argv.includes('--json')) {
   console.log('| Case | Review due | State |\n| --- | --- | --- |');
   for (const c of due) {
     const state = c.review!.lapsed ? '**Lapsed: withheld from the site**' : 'Due within 30 days';
-    console.log(`| \`${c.id}\` ${c.meta!.title} | ${c.review!.due} | ${state} |`);
+    console.log(`| \`${c.folder}\` ${c.meta!.title} | ${c.review!.due} | ${state} |`);
   }
 } else {
   const color = process.stdout.isTTY;

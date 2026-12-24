@@ -8,9 +8,12 @@ import type { CastYaml, CaseYaml, FindingsYaml, PathwayYaml, pearlSchema, Ranges
 import type { z } from 'zod';
 
 export interface LoadedCase {
+  /** Its number (4271), for ever: scripts/lib/case-ids.ts. An example's is its name (example-case). */
   id: string;
+  /** Its folder's name, the number and its words (4271-a-fall-on-warfarin): what to call it to an author. */
+  folder: string;
   topic: string;
-  /** Repo-relative folder, e.g. content/cases/demo/coffee-machine */
+  /** Repo-relative folder, e.g. content/cases/demo/5781-coffee-machine */
   dir: string;
   isExample: boolean;
   meta: CaseYaml | null;

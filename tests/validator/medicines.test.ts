@@ -2,6 +2,7 @@
 import { checkContent } from '../../scripts/lib/content.ts';
 import { expect, it } from 'vitest';
 import { sandbox } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
 const MEDICINE = 'content/formulary/medicines/paracetamol.yaml';
 
@@ -51,7 +52,7 @@ it('learner formulary: a daily_max that could never apply, and a dose per kg for
     { code: 'formulary-medicine', message: expect.stringContaining("can't be compared with a dose in tablet of Co-codamol") },
   ]);
   // Prothrombin complex is dosed per kg, with no when: to ask for the weight.
-  const WARD = 'content/cases/anticoagulation/a-fall-on-the-ward/case.yaml';
+  const WARD = `${theCase('a-fall-on-the-ward').dir}/case.yaml`;
   s.write(WARD, s.read(WARD).replace(/^ {2}weight_kg: .*\n/m, ''));
   const missing = checkContent(s.root, { today: '2027-01-01' }).problems.errors;
   expect(missing.map((p) => p.message).join('\n')).toContain("turn on weight_kg, which the case's patient doesn't give");

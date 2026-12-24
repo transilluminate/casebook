@@ -8,9 +8,10 @@ import { shiftOf } from '../../../scripts/lib/differentials.ts';
 import { play } from '../../../scripts/lib/play.ts';
 import { findRoutes } from '../../../scripts/lib/routes.ts';
 import { codes, sandbox } from '../helpers.ts';
+import { DECAF, theCase } from '../../cases.ts';
 
-const YAML = 'content/cases/demo/decaf/case.yaml';
-const INK = 'content/cases/demo/decaf/case.ink';
+const YAML = `${DECAF.dir}/case.yaml`;
+const INK = `${DECAF.dir}/case.ink`;
 
 /** Findings and conditions about a kettle: made up, so nothing here reads as clinical. */
 const FINDINGS = `
@@ -77,7 +78,7 @@ function kettle(...edits: [from: string, to: string][]) {
   }
   s.write(YAML, yaml);
   s.write(INK, ink);
-  return s.check().list.filter((p) => p.file.startsWith('content/cases/demo/decaf/'));
+  return s.check().list.filter((p) => p.file.startsWith(`${DECAF.dir}/`));
 }
 
 it('passes one that holds together', () => {
@@ -119,7 +120,7 @@ it.each<[what: string, code: string, says: string, edits: [string, string][]]>([
   expect(kettle(...edits)).toContainEqual(expect.objectContaining({ code, file: YAML, message: expect.stringContaining(says) }));
 });
 
-const CASE = 'content/cases/poc/chest-pain-this-morning';
+const CASE = theCase('chest-pain-this-morning').dir;
 const LIBRARY = 'content/findings.yaml';
 
 /** What this case and the library raise: sandbox().check() leaves proof-of-concept cases out. */
@@ -237,7 +238,7 @@ describe('the chest pain case', () => {
     const { content } = checkContent(sandbox().root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'chest-pain-this-morning')!,
+      content.cases.find((c) => c.id === theCase('chest-pain-this-morning').id)!,
     );
     const at = (version: string, ...moves: string[]) => play(file, ['1', '1', ...moves], { version, last: true });
     // What can be asked, what it could be and what can be done are the same for everyone, so they give nothing away.
@@ -312,7 +313,7 @@ describe('the chest pain case', () => {
     const { content } = checkContent(sandbox().root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'chest-pain-this-morning')!,
+      content.cases.find((c) => c.id === theCase('chest-pain-this-morning').id)!,
     );
     const at = (version: string, moves: string[]) => play(file, cheap(version, moves), { version });
     for (const [version, way] of Object.entries(WAYS)) {
@@ -341,7 +342,7 @@ describe('the chest pain case', () => {
     const { content } = checkContent(sandbox().root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'chest-pain-this-morning')!,
+      content.cases.find((c) => c.id === theCase('chest-pain-this-morning').id)!,
     );
     const looked = ['5', 'stand:5,none', '1', '6', '1', '1'];
     const home = play(file, cheap('ten', [...looked, '4', 'stand:1,none', '1', '6']), { version: 'ten' });
@@ -356,7 +357,7 @@ describe('the chest pain case', () => {
     const { content } = checkContent(sandbox().root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'chest-pain-this-morning')!,
+      content.cases.find((c) => c.id === theCase('chest-pain-this-morning').id)!,
     );
     const at = (version: string, asked: string, ...moves: string[]) =>
       play(file, ['1', '1', asked, '1', '5', ...picking(1, moves)], { version });
@@ -376,7 +377,7 @@ describe('the chest pain case', () => {
     const { content } = checkContent(sandbox().root, { today: '2027-01-01' });
     const file = caseFile(
       content,
-      content.cases.find((c) => c.id === 'chest-pain-this-morning')!,
+      content.cases.find((c) => c.id === theCase('chest-pain-this-morning').id)!,
     );
     const { routes, complete } = findRoutes(file, { version: 'four' });
     expect(complete).toBe(true);

@@ -7,9 +7,10 @@ import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { DEMO, FORMULARY, sandbox } from '../helpers.ts';
+import { COFFEE, theCase } from '../../cases.ts';
 
 it('order pads: orders from the learner formulary, judged for the case’s patient', () => {
-  const POC = 'content/cases/poc/paracetamol-order';
+  const POC = theCase('paracetamol-order').dir;
   const s = sandbox({ formulary: true });
   // Its weight line pinned here, however the live file words it, so the numbers below hold.
   const PARACETAMOL = 'content/formulary/medicines/paracetamol.yaml';
@@ -18,7 +19,7 @@ it('order pads: orders from the learner formulary, judged for the case’s patie
   expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
   const file = caseFile(
     content,
-    content.cases.find((c) => c.id === 'paracetamol-order')!,
+    content.cases.find((c) => c.id === theCase('paracetamol-order').id)!,
   );
   // The same ready-made prescriptions, judged for a 44 kg patient: the usual adult order is too much for her.
   expect(file.prescriptions.pain!.orders!.map((o) => [o.text, o.verdict])).toEqual([
@@ -58,13 +59,13 @@ it('order pads: orders from the learner formulary, judged for the case’s patie
   const { content: heavier } = checkContent(s.root, { today: '2027-01-01' });
   const pad = caseFile(
     heavier,
-    heavier.cases.find((c) => c.id === 'paracetamol-order')!,
+    heavier.cases.find((c) => c.id === theCase('paracetamol-order').id)!,
   ).prescriptions.pain!;
   expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
 });
 
 it('medicines charts: judged against the plan, whose else: names one of the chart’s outcomes', () => {
-  const POC = 'content/cases/poc/going-home';
+  const POC = theCase('going-home').dir;
   const s = sandbox({ formulary: true });
   const errors = () =>
     checkContent(s.root, { today: '2027-01-01' })
@@ -116,7 +117,7 @@ it('medicines charts: judged against the plan, whose else: names one of the char
 });
 
 it('medicines charts: else: by how a row differs, avoid:, and an indication per medicine', () => {
-  const POC = 'content/cases/poc/going-home';
+  const POC = theCase('going-home').dir;
   const s = sandbox({ formulary: true });
   const check = () => checkContent(s.root, { today: '2027-01-01' });
   const errors = () =>
@@ -137,7 +138,7 @@ it('medicines charts: else: by how a row differs, avoid:, and an indication per 
   expect(errors()).toEqual([]);
   const plan = (id: string) =>
     check()
-      .content.cases.find((c) => c.id === 'going-home')!
+      .content.cases.find((c) => c.id === theCase('going-home').id)!
       .meta!.plan.find((p) => p.drug.startsWith(id));
   expect(plan('Apixaban')!.else).toEqual({ missing: 'harm', over: 'partial' });
   expect(plan('Co-codamol')).toMatchObject({ do: [], else: { missing: 'harm', over: 'harm', under: 'harm', other: 'harm' } });
@@ -153,7 +154,7 @@ it('medicines charts: else: by how a row differs, avoid:, and an indication per 
   const { content } = check();
   const pad = caseFile(
     content,
-    content.cases.find((c) => c.id === 'going-home')!,
+    content.cases.find((c) => c.id === theCase('going-home').id)!,
   ).prescriptions.chart!;
   expect(Object.fromEntries(Object.entries(pad.order!.regimens).map(([m, r]) => [m, r.id]))).toEqual({
     paracetamol: 'pain',
@@ -186,7 +187,7 @@ it('order pads: several medicines on one pad, each with its own ready-mades and 
   expect(problems.list.filter((p) => p.level === 'error')).toEqual([]);
   const file = caseFile(
     content,
-    content.cases.find((c) => c.id === 'analgesia-order')!,
+    content.cases.find((c) => c.id === theCase('analgesia-order').id)!,
   );
   const pad = file.prescriptions.pain!;
   // The search looks through the learner formulary only: "co" finds co-codamol, not coal tar.
@@ -223,7 +224,7 @@ it('order pads: several medicines on one pad, each with its own ready-mades and 
 });
 
 it('order pads: a medicine on the pad on purpose with no dose for its indication, judged other-indication', () => {
-  const PAD = 'content/cases/poc/analgesia-order/prescriptions/pain.yaml';
+  const PAD = `${theCase('analgesia-order').dir}/prescriptions/pain.yaml`;
   const s = sandbox({ formulary: true });
   const errorsIn = () =>
     checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((e) => e.level === 'error' && e.file === PAD);
@@ -240,7 +241,7 @@ it('order pads: a medicine on the pad on purpose with no dose for its indication
   const { content } = checkContent(s.root, { today: '2027-01-01' });
   const file = caseFile(
     content,
-    content.cases.find((c) => c.id === 'analgesia-order')!,
+    content.cases.find((c) => c.id === theCase('analgesia-order').id)!,
   );
   // Its ready-mades are offered as written for their own indications, and each is for something else here.
   expect(file.prescriptions.pain!.orders!.filter((o) => o.text.includes('oral once a day')).map((o) => o.verdict)).toContain(
@@ -259,7 +260,7 @@ it('order pads: a medicine on the pad on purpose with no dose for its indication
 
 it('keeps draft doses out of cases further along than they are', () => {
   const s = sandbox({ formulary: true });
-  s.edit('content/cases/poc/analgesia-order/case.yaml', 'status: draft', 'status: review');
+  s.edit(`${theCase('analgesia-order').dir}/case.yaml`, 'status: draft', 'status: review');
   const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.code === 'medicine-status');
   expect(found.map((p) => p.message)).toEqual([
     'this review case uses Paracetamol, whose doses are still draft',
@@ -312,13 +313,13 @@ it('warns when a pad outside the demo names a medicine not as dm+d does, and sug
     'content/formulary/dmd.tsv',
     FORMULARY.replace('01010101\tWashing-up liquid\n', '01010101\tWashing-up liquid concentrate\n'),
   );
-  const padWarning = () => s.check().warnings.find((w) => w.code === 'pad-not-in-dmd' && w.file.includes('/coffee-machine/'));
+  const padWarning = () => s.check().warnings.find((w) => w.code === 'pad-not-in-dmd' && w.file.includes(COFFEE.folder));
   expect(padWarning()).toBeUndefined(); // the demo is exempt
   renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
   const warning = padWarning()!;
   expect(warning).toMatchObject({
-    file: 'content/cases/kitchen/coffee-machine/prescriptions/descale.yaml',
-    line: s.line('content/cases/kitchen/coffee-machine/prescriptions/descale.yaml', 'drug: ['),
+    file: `content/cases/kitchen/${COFFEE.folder}/prescriptions/descale.yaml`,
+    line: s.line(`content/cases/kitchen/${COFFEE.folder}/prescriptions/descale.yaml`, 'drug: ['),
   });
   expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
 });
@@ -331,7 +332,7 @@ it('searches an order pad’s local: medicine like any other, and doesn’t warn
     const { problems, content } = checkContent(s.root, { today: '2027-01-01' });
     const pads = content.cases.flatMap((c) => [...c.prescriptions.values()]);
     return {
-      warned: problems.list.filter((p) => p.code === 'pad-not-in-dmd' && p.file.includes('/paracetamol-order/')),
+      warned: problems.list.filter((p) => p.code === 'pad-not-in-dmd' && p.file.includes('paracetamol-order')),
       searchable: pads.find((p) => p.prescription.order?.products['Paracetamol 500mg tablets'])!.prescription.searchable,
     };
   };
@@ -347,7 +348,7 @@ it('maps equivalent forms to the medicine a pad lists, and warns when a pad list
   s.write('content/formulary/dmd.tsv', FORMULARY);
   const pad = `${DEMO}/prescriptions/descale.yaml`;
   const descale = checkContent(s.root, { today: '2027-01-01' })
-    .content.cases.find((c) => c.id === 'coffee-machine')!
+    .content.cases.find((c) => c.id === COFFEE.id)!
     .prescriptions.get('descale')!;
   expect(descale.prescription.equivalents).toEqual({ 'White vinegar capsules': 'White vinegar' });
   const twin = () => s.check().warnings.find((w) => w.code === 'pad-equivalent-forms');

@@ -14,7 +14,7 @@ const out: string[] = [];
 
 out.push('Cast (content/cast.yaml): bring one in with `<id>: cast` under speakers:');
 for (const [id, m] of Object.entries(content.cast)) {
-  const using = real.filter((c) => c.meta!.speakers[id] === 'cast').map((c) => c.id);
+  const using = real.filter((c) => c.meta!.speakers[id] === 'cast').map((c) => c.folder);
   out.push(`  ${id}: ${m.name} (${m.pronouns}), ${m.role}, ${m.at}${using.length ? `: ${using.join(', ')}` : ''}`);
 }
 
@@ -26,7 +26,7 @@ for (const c of cases) {
   const key = p.nhs ?? `(no NHS number) ${p.name}`;
   const person = people.get(key) ?? { name: p.name, sex: p.sex, ages: new Set<number>(), cases: [] };
   if (p.age !== undefined) person.ages.add(p.age);
-  person.cases.push(c.isExample ? `${c.id} (the example: not to reuse)` : c.id);
+  person.cases.push(c.isExample ? `${c.folder} (the example: not to reuse)` : c.folder);
   people.set(key, person);
 }
 for (const [key, p] of [...people].sort(([a], [b]) => a.localeCompare(b))) {
@@ -36,7 +36,7 @@ for (const [key, p] of [...people].sort(([a], [b]) => a.localeCompare(b))) {
 
 const listed = real.flatMap((c) =>
   [...c.lists.values()].flatMap(({ list }) =>
-    list.rows.flatMap((r) => (!r.case && r.cells.patient ? [{ who: r.cells.patient, case: c.id }] : [])),
+    list.rows.flatMap((r) => (!r.case && r.cells.patient ? [{ who: r.cells.patient, case: c.folder }] : [])),
   ),
 );
 if (listed.length) {
@@ -46,7 +46,9 @@ if (listed.length) {
 
 const others = real.flatMap((c) =>
   Object.entries(c.meta!.speakers).flatMap(([id, label]) =>
-    label !== 'cast' && id !== 'patient' && !label.startsWith('Mr') && !label.startsWith('Mrs') ? [{ label, case: c.id }] : [],
+    label !== 'cast' && id !== 'patient' && !label.startsWith('Mr') && !label.startsWith('Mrs')
+      ? [{ label, case: c.folder }]
+      : [],
   ),
 );
 if (others.length) {

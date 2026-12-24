@@ -1,11 +1,12 @@
 /**
  * `# patients:`, `# stand:`, `# gather:`, `# commit:`, `# trail:` and `# reasoning:`: a patient drawn at random, worked up
- * without anything moving, then looked back on. On the drafts server, since only a proof-of-concept case uses them.
+ * without anything moving, then looked back on. On the drafts server, since only a draft uses them.
  */
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, test } from './helpers.ts';
+import { theCase } from '../cases.ts';
 
-const CASE = 'v1/drafts/all-cases/?case=chest-pain-this-morning';
+const CASE = `v1/drafts/all-cases/?case=${theCase('chest-pain-this-morning').id}`;
 const stand = (page: Page) => page.locator('.now .stand');
 const likely = (page: Page) => stand(page).getByRole('combobox', { name: /most likely/i });
 const certain = (page: Page) => page.locator('.now').getByRole('checkbox', { name: 'I’m certain' });

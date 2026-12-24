@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: an order pad with four analgesics to choose between, for a patient on a DOAC.
+title: 'Order pad: pain relief on a DOAC'
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [osteoarthritis, atrial-fibrillation]
+mentions: [Apixaban]
+competencies: [RPS-7.2]
+refs: []
+est_minutes: 3
+patient:
+  name: Malcolm Hurst
+  age: 76
+  sex: M
+  nhs: 999 000 0026
+  allergies: []
+  weight_kg: 68

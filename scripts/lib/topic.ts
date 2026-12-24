@@ -42,7 +42,7 @@ function topicOf(content: Content, problems: Problem[], name: string): Topic {
   const cases = content.cases.filter((c) => !c.isExample && c.topic === name);
   const ids = new Set(cases.map((c) => c.id));
   const pathways = content.pathways.filter(
-    (p) => !p.isExample && (p.topic === name || (p.meta?.cases ?? []).some((id) => ids.has(id))),
+    (p) => !p.isExample && (p.topic === name || (p.meta?.cases ?? []).some(({ id }) => ids.has(id))),
   );
   const files = new Set(pathways.map((p) => p.file));
   return {
@@ -58,7 +58,7 @@ const statusOf = (c: LoadedCase) => c.meta?.status ?? 'unreadable';
 /** The stage a topic has reached, from what the repo shows, and why. */
 export function whereItIs(t: Topic): { stage: number | null; why: string } {
   const errors = t.problems.filter((p) => p.level === 'error').length;
-  const listed = new Set(t.pathways.flatMap((p) => p.meta?.cases ?? []));
+  const listed = new Set(t.pathways.flatMap((p) => p.meta?.cases.map((c) => c.id) ?? []));
   const unlisted = t.cases.filter((c) => !listed.has(c.id));
   if (!t.cases.length && !t.pathways.length)
     return {
@@ -104,17 +104,16 @@ function uncheckedRefs(content: Content, cases: LoadedCase[]): { cited: number; 
 }
 
 /** A pathway's topic outcomes, each with the cases that serve it: for an author or reviewer to see the coverage. */
-function outcomesOf(content: Content, p: LoadedPathway): string[] {
+function outcomesOf(p: LoadedPathway): string[] {
   const outcomes = p.meta?.outcomes ?? [];
   if (!outcomes.length)
     return [
-      `  Topic outcomes: none yet, which is fine early on. What should learners be able to do by the end? Rough ones are enough: add them to ${p.file} (see content/_examples/pathway.yaml), cite their ids in each case.yaml outcomes:, and redraft them from the storyboards.`,
+      `  Topic outcomes: none yet, which is fine early on. What should learners be able to do by the end? Rough ones are enough: add them to ${p.file} (see content/_examples/pathway.yaml), put their ids after each case that serves them, and redraft them from the storyboards.`,
     ];
-  const cases = (p.meta?.cases ?? []).map((id) => content.cases.find((c) => c.id === id && !c.isExample));
   return [
     '  Topic outcomes (for authors and reviewers; learners never see them), and the cases that serve each:',
     ...outcomes.map((o) => {
-      const by = cases.filter((c) => c?.meta?.outcomes.includes(o.id)).map((c) => c!.id);
+      const by = p.meta!.cases.filter((c) => c.outcomes.includes(o.id)).map((c) => c.name);
       return `    ${o.id}  ${o.text}${o.serves.length ? ` [${o.serves.join(', ')}]` : ''}\n        ${by.length ? by.join(', ') : 'NO CASE YET'}`;
     }),
     '  When the topic grows, check these still say what the cases teach.',
@@ -134,14 +133,14 @@ export function topicReport(content: Content, problems: Problem[], name: string,
     const peers = p.meta?.peer_review ?? [];
     if (status !== 'draft')
       out.push(`  Peer reviews recorded: ${peers.length ? peers.map((r) => `${r.by} (${r.on})`).join(', ') : 'none yet'}`);
-    out.push(...outcomesOf(content, p));
+    out.push(...outcomesOf(p));
     out.push('');
   }
 
   if (t.cases.length) {
-    const order = t.pathways.flatMap((p) => p.meta?.cases ?? []);
+    const order = t.pathways.flatMap((p) => p.meta?.cases.map((c) => c.id) ?? []);
     const rank = (c: LoadedCase) => (order.includes(c.id) ? order.indexOf(c.id) : order.length);
-    const cases = [...t.cases].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+    const cases = [...t.cases].sort((a, b) => rank(a) - rank(b) || a.folder.localeCompare(b.folder));
     const rows = [['Case', 'Tier', 'Status', 'pnpm check', 'Review']];
     for (const c of cases) {
       const mine = t.problems.filter((p) => p.file.startsWith(`${c.dir}/`));
@@ -153,10 +152,10 @@ export function topicReport(content: Content, problems: Problem[], name: string,
         : order.includes(c.id)
           ? ''
           : 'in no pathway';
-      rows.push([c.id, c.meta?.tier ?? '?', statusOf(c), check, review]);
+      rows.push([c.folder, c.meta?.tier ?? '?', statusOf(c), check, review]);
     }
     out.push(...table(rows), '');
-    out.push(`  Each case: pnpm play <case-id>, or /casebook/v1/drafts/all-cases/?case=<case-id> with pnpm dev --drafts`);
+    out.push('  Each case: pnpm play <number>, or /casebook/<number>/ with pnpm dev --drafts');
     const refs = uncheckedRefs(content, t.cases);
     if (refs.unchecked.length)
       out.push(
