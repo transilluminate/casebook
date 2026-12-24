@@ -11,6 +11,9 @@ nodes:
   fibrin: Fibrin mesh
   plug: Platelet plug
   clot: Clot
+# Each half adds to the clot: lose one and it's weaker, lose both and it's off.
+gates:
+  clot: adds
 edges:
   - xa -> thrombin
   - thrombin -> fibrin
@@ -31,7 +34,7 @@ steps:
       - **Platelets** stick together into a plug. Aspirin, clopidogrel and ticagrelor work here.
       - **Fibrin** knits the plug into a firm mesh. Apixaban and warfarin work on this chain.
 
-      Turn on aspirin: now both halves are weaker.
+      With apixaban alone, a clot still forms, but a weaker one. Turn on aspirin as well: now both halves are held back, and bleeding is harder to stop.
     block:
       Apixaban: xa -> thrombin
     toggle:
