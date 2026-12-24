@@ -77,6 +77,20 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
       });
     }
   }
+  // A gate only matters where arrows meet: one arrow in, and any, all and adds all say the same thing.
+  const feeds = new Map<string, number>();
+  for (const e of edges) if (!e.inhibits) feeds.set(e.to, (feeds.get(e.to) ?? 0) + 1);
+  for (const [n, gate] of Object.entries(raw.gates)) {
+    known(n, 'gates:');
+    const into = feeds.get(n) ?? 0;
+    if (nodeIds.has(n) && into < 2) {
+      problems.push({
+        message: `gates: sets "${gate}" on "${n}", which has ${into === 1 ? '1 arrow' : `${into} arrows`} in`,
+        fix: 'a gate says how two or more arrows in combine: drop it, or point another arrow at this node',
+        near: n,
+      });
+    }
+  }
   if (hasCycle(edges.filter((e) => !e.inhibits))) {
     problems.push({
       message: 'the arrows go round in a loop',
@@ -163,7 +177,7 @@ export function resolveVisual(raw: VisualYaml): { visual: Visual; problems: Visu
     visual: {
       kind: 'pathway',
       title: raw.title,
-      nodes: Object.entries(raw.nodes).map(([id, label]) => ({ id, label, side: side.has(id) })),
+      nodes: Object.entries(raw.nodes).map(([id, label]) => ({ id, label, side: side.has(id), gate: raw.gates[id] ?? 'any' })),
       edges,
       steps,
     },

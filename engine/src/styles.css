@@ -769,6 +769,13 @@ span.player__brand {
   fill: var(--ink);
   text-anchor: middle;
 }
+.pathway__node--weak rect {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 4 3;
+}
+.pathway__node--weak text {
+  fill: var(--ink-muted);
+}
 .pathway__node--focus rect {
   stroke: var(--accent-line);
   stroke-width: 3;

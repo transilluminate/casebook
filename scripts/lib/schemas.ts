@@ -686,6 +686,12 @@ export const visualSchema = z.discriminatedUnion('kind', [
      * Xa. Each has one arrow, out to its neighbour, drawn from the side. It acts on the chain; it doesn't feed it.
      */
     side: z.array(id).optional(),
+    /**
+     * Node id → how it combines its arrows in, where two or more meet: `any` (the default) one live arrow in is
+     * enough, at full strength; `all` every one is needed, so losing any turns it off, e.g. prothrombinase needs Xa
+     * and Va; `adds` losing some makes it weaker, losing all turns it off, e.g. a clot with one half blocked.
+     */
+    gates: z.record(id, z.enum(['any', 'all', 'adds'])).default({}),
     /** In story order. Each step is one state of the picture. */
     steps: z.record(
       id,

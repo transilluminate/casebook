@@ -826,10 +826,10 @@ test('a pathway step can list in its caption, toggle each blocker on in order, a
   const toggles = figure.locator('.visual__toggle');
   await expect(toggles).toHaveText(['Scale: off', 'Wear: off']); // as written, no "Compare", starting off
   await expect(figure.getByText(/Water filter softens Heater, from beside it\./)).toBeAttached();
-  await expect(figure.getByText(/Reduced:/)).toHaveCount(0);
+  await expect(figure.getByText(/Weaker:|Off:/)).toHaveCount(0);
   await expectNoAxeViolations(page);
   await figure.getByRole('button', { name: 'Scale: off' }).click();
-  await expect(figure.getByText(/Reduced: Hot water, Pump, Coffee\./)).toBeAttached(); // the filter doesn't keep it going
+  await expect(figure.getByText(/Off: Hot water, Pump, Coffee\./)).toBeAttached(); // the filter doesn't keep it going
 });
 
 test('a pathway step can show one drug at a time, as a radio group the arrow keys move through', async ({ page }) => {
@@ -918,7 +918,7 @@ test('a brake sits faint at rest; a drug that boosts it holds its target back, a
   await expect(figure.locator('.pathway__block')).toHaveCount(0); // a boost, not a block
   await expect(figure.locator('.pathway__node--resting')).toHaveCount(0);
   await expect(figure.getByText(/Timer boosts Water filter, which holds back Heater\./)).toBeAttached();
-  await expect(figure.getByText(/Reduced: Hot water, Pump, Coffee\./)).toBeAttached();
+  await expect(figure.getByText(/Off: Hot water, Pump, Coffee\./)).toBeAttached();
 });
 
 test('a wide map gets a wider dialog where the screen has room, and scrolls sideways only where it has not', async ({ page }) => {
@@ -1260,14 +1260,14 @@ test('a pathway shows what a blocker does downstream; switching it off brings th
   await page.keyboard.press('1'); // press the button: limescale blocks the heater
   const figure = passage(page, 2).getByRole('figure');
   await expect(figure.getByText('Limescale coats the heater')).toBeVisible();
-  await expect(figure.getByText(/Limescale blocks Heater to Hot water\. Reduced: Hot water, Pump, Coffee\./)).toBeAttached();
+  await expect(figure.getByText(/Limescale blocks Heater to Hot water\. Off: Hot water, Pump, Coffee\./)).toBeAttached();
   await expectNoAxeViolations(page);
 
   const toggle = figure.getByRole('button', { name: 'Limescale: on' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await toggle.click();
   await expect(figure.getByRole('button', { name: 'Limescale: off' })).toHaveAttribute('aria-pressed', 'false');
-  await expect(figure.getByText(/Reduced:/)).toHaveCount(0);
+  await expect(figure.getByText(/Weaker:|Off:/)).toHaveCount(0);
 });
 
 test('a tank settles where dose and clearance balance, and the learner can try it', async ({ page }) => {

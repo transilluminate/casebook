@@ -1,7 +1,7 @@
 /** Visual building blocks: content/visuals/*.yaml → what the player draws (scripts/lib/visuals.ts, Visual.tsx). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { layoutPathway, measureSpan, reduced, tankBand, tankLevel, wrap } from '../../engine/src/player/Visual.tsx';
+import { layoutPathway, measureSpan, strengths, tankBand, tankLevel, wrap } from '../../engine/src/player/Visual.tsx';
 import { weightLines } from '../../engine/src/player/wrap.ts';
 import { visualSchema } from '../../scripts/lib/schemas.ts';
 import { resolveVisual } from '../../scripts/lib/visuals.ts';
@@ -21,6 +21,13 @@ const pathway = (extra: Record<string, unknown> = {}) =>
       ...extra,
     }),
   );
+
+/** The visible nodes at a given strength, sorted: what the picture fades, or draws weaker. */
+const at = (p: Extract<Visual, { kind: 'pathway' }>, visible: string[], blocked: string[], want: string) =>
+  [...strengths(p, new Set(visible), new Set(blocked))]
+    .filter(([, s]) => s === want)
+    .map(([n]) => n)
+    .sort();
 
 describe('resolveVisual: pathways', () => {
   it('reads arrows written plainly or with a label, as YAML gives them', () => {
@@ -167,7 +174,7 @@ describe('resolveVisual: pathways', () => {
     }).visual as Extract<Visual, { kind: 'pathway' }>;
     const { boxes } = layoutPathway(p);
     expect(boxes.get('b')!.y).toBeLessThan(boxes.get('c')!.y); // the brake back up doesn't push b below d
-    expect([...reduced(p, new Set(['a', 'b', 'c', 'd']), new Set(['a->b']))].sort()).toEqual(['b', 'c', 'd']);
+    expect(at(p, ['a', 'b', 'c', 'd'], ['a->b'], 'off')).toEqual(['b', 'c', 'd']);
   });
 
   it('lets a side node feed the chain past a block (given vitamin K), but never a brake', () => {
@@ -176,9 +183,9 @@ describe('resolveVisual: pathways', () => {
       edges: ['a -> b', 'b -> c', 'c -> d', 'k -> b', 'at -| c'],
       side: ['k', 'at'],
     }).visual as Extract<Visual, { kind: 'pathway' }>;
-    const blocked = new Set(['a->b']);
-    expect([...reduced(p, new Set(['a', 'b', 'c', 'd', 'at']), blocked)].sort()).toEqual(['b', 'c', 'd']);
-    expect([...reduced(p, new Set(['a', 'b', 'c', 'd', 'at', 'k']), blocked)]).toEqual([]); // given: lit again
+    const blocked = ['a->b'];
+    expect(at(p, ['a', 'b', 'c', 'd', 'at'], blocked, 'off')).toEqual(['b', 'c', 'd']);
+    expect(at(p, ['a', 'b', 'c', 'd', 'at', 'k'], blocked, 'off')).toEqual([]); // given: lit again
   });
 
   it('makes room between a side node and its neighbour for the arrow’s label', () => {
@@ -192,6 +199,47 @@ describe('resolveVisual: pathways', () => {
       return boxes.get('at')!.x - boxes.get('b')!.x;
     };
     expect(side('inactivates, slowly, at rest')).toBeGreaterThan(side('stops'));
+  });
+
+  it('combines two arrows in as the node says: one is enough, all are needed, or they add up', () => {
+    const halves = (gates: Record<string, string>) =>
+      resolveVisual(
+        visualSchema.parse({
+          kind: 'pathway',
+          title: 'Two halves',
+          nodes: { xa: 'Factor Xa', platelets: 'Platelets', fibrin: 'Fibrin', plug: 'Plug', clot: 'Clot', firm: 'Firm clot' },
+          edges: ['xa -> fibrin', 'platelets -> plug', 'fibrin -> clot', 'plug -> clot', 'clot -> firm'],
+          gates,
+          steps: { s: { caption: 'S' } },
+        }),
+      ).visual as Extract<Visual, { kind: 'pathway' }>;
+    const all = ['xa', 'platelets', 'fibrin', 'plug', 'clot', 'firm'];
+    const apixaban = ['xa->fibrin'];
+    const both = ['xa->fibrin', 'platelets->plug'];
+
+    // any (the default): one half is enough, so the clot still forms in full. This is what every pathway did before.
+    expect(at(halves({}), all, apixaban, 'off')).toEqual(['fibrin']);
+    expect(at(halves({}), all, apixaban, 'weak')).toEqual([]);
+
+    // adds: one half gone makes the clot weaker, and the weakness carries on down to the firm clot.
+    const adds = halves({ clot: 'adds' });
+    expect(at(adds, all, apixaban, 'weak')).toEqual(['clot', 'firm']);
+    expect(at(adds, all, apixaban, 'off')).toEqual(['fibrin']);
+    expect(at(adds, all, both, 'off')).toEqual(['clot', 'fibrin', 'firm', 'plug']);
+    expect(at(adds, all, [], 'weak')).toEqual([]);
+
+    // all: every input is needed, so losing one half turns the clot off, and everything after it.
+    expect(at(halves({ clot: 'all' }), all, apixaban, 'off')).toEqual(['clot', 'fibrin', 'firm']);
+  });
+
+  it('refuses a gate on a node that has fewer than two arrows in', () => {
+    expect(pathway({ gates: { b: 'adds' } }).problems.map((x) => x.message)).toEqual([
+      'gates: sets "adds" on "b", which has 1 arrow in',
+    ]);
+    // A gate on a node that doesn't exist is named once, as an unknown node: nothing is said about its arrows.
+    expect(pathway({ gates: { nope: 'all' } }).problems.map((x) => x.message)).toEqual([
+      'gates: names "nope", which is not a node',
+    ]);
   });
 
   it('refuses arrows that loop back', () => {
@@ -225,9 +273,9 @@ describe('drawing a pathway', () => {
   });
 
   it('fades everything downstream of a blocked arrow', () => {
-    const all = new Set(['a', 'b', 'c', 'd']);
-    expect([...reduced(p, all, new Set(['a->b']))]).toEqual(['b', 'c', 'd']);
-    expect([...reduced(p, all, new Set())]).toEqual([]);
+    const all = ['a', 'b', 'c', 'd'];
+    expect(at(p, all, ['a->b'], 'off')).toEqual(['b', 'c', 'd']);
+    expect(at(p, all, [], 'off')).toEqual([]);
   });
 
   it('wraps long labels at spaces', () => {

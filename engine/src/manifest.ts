@@ -494,8 +494,11 @@ export type Visual =
   | {
       kind: 'pathway';
       title: string;
-      /** `side`: sits beside the node it acts on (its one arrow), not in the chain. */
-      nodes: { id: string; label: string; side: boolean }[];
+      /**
+       * `side`: sits beside the node it acts on (its one arrow), not in the chain. `gate`: how it combines its arrows
+       * in, where two or more meet — any (one is enough), all (every one needed), adds (losing some weakens it).
+       */
+      nodes: { id: string; label: string; side: boolean; gate: 'any' | 'all' | 'adds' }[];
       /** `inhibits`: written -|, a brake on its target. At rest it changes nothing; a drug can boost it. */
       edges: { from: string; to: string; label: string | null; inhibits: boolean }[];
       steps: PathwayStep[];

@@ -139,24 +139,40 @@ export function measureSpan(boxes: Map<string, Box>, nodes: string[], visible: S
   return { x, top: Math.min(...shown.map((b) => b.y)), bottom: Math.max(...shown.map((b) => b.y + b.h)) };
 }
 
-/** Visible nodes that can't be reached from a visible root without crossing a blocked arrow. */
-export function reduced(p: Pathway, visible: Set<string>, blocked: Set<string>): Set<string> {
+/** How hard a node is running: on, weaker (some of what feeds it is gone), or off (nothing feeds it any more). */
+export type Strength = 'on' | 'weak' | 'off';
+
+/**
+ * How strongly each visible node runs. A node with no arrow in is where the chain starts, so it is always on. Any
+ * other node goes by its gate: `any` takes one live arrow in, `all` needs every one, `adds` weakens as they are lost.
+ * Weakness carries on down the chain: a node fed only by weaker nodes is weaker itself.
+ */
+export function strengths(p: Pathway, visible: Set<string>, blocked: Set<string>): Map<string, Strength> {
   // A brake (-|) holds its target back; it never keeps a node going. A side node's -> arrow feeds the chain like any
   // other: IV vitamin K beside the liver lights it back up past warfarin's block.
-  const edges = p.edges.filter((e) => !e.inhibits);
-  const hasIn = new Set(edges.filter((e) => visible.has(e.from)).map((e) => e.to));
-  const reached = new Set([...visible].filter((n) => !hasIn.has(n)));
-  let grew = true;
-  while (grew) {
-    grew = false;
-    for (const e of edges) {
-      if (reached.has(e.from) && visible.has(e.to) && !reached.has(e.to) && !blocked.has(`${e.from}->${e.to}`)) {
-        reached.add(e.to);
-        grew = true;
-      }
-    }
-  }
-  return new Set([...visible].filter((n) => !reached.has(n)));
+  const into = new Map<string, { from: string; to: string }[]>();
+  for (const e of p.edges) if (!e.inhibits && visible.has(e.from)) into.set(e.to, [...(into.get(e.to) ?? []), e]);
+  const gate = new Map(p.nodes.map((n) => [n.id, n.gate]));
+  const found = new Map<string, Strength>();
+  // Arrows run one way (the validator refuses a loop), so this ends; `walking` is a belt and braces against one.
+  const strength = (id: string, walking: Set<string>): Strength => {
+    const already = found.get(id);
+    if (already) return already;
+    if (walking.has(id)) return 'on';
+    walking.add(id);
+    const inputs = into.get(id) ?? [];
+    const live = inputs.map((e) => (blocked.has(`${e.from}->${e.to}`) ? 'off' : strength(e.from, walking)));
+    const lost = live.filter((x) => x === 'off').length;
+    const weaker = live.some((x) => x === 'weak');
+    let answer: Strength = 'on';
+    if (!live.length) answer = 'on';
+    else if (gate.get(id) === 'all') answer = lost > 0 ? 'off' : weaker ? 'weak' : 'on';
+    else if (lost === live.length) answer = 'off';
+    else if (weaker || (gate.get(id) === 'adds' && lost > 0)) answer = 'weak';
+    found.set(id, answer);
+    return answer;
+  };
+  return new Map([...visible].map((n) => [n, strength(n, new Set())]));
 }
 
 function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep }) {
@@ -187,7 +203,9 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
       return out.every((e) => e.inhibits) && !out.some((e) => boosted.has(`${e.from}-|${e.to}`));
     }),
   );
-  const faded = reduced(pathway, visible, blocked);
+  const running = strengths(pathway, visible, blocked);
+  const faded = new Set([...visible].filter((n) => running.get(n) === 'off'));
+  const weak = new Set([...visible].filter((n) => running.get(n) === 'weak'));
   const label = new Map(pathway.nodes.map((n) => [n.id, n.label]));
   const edges = pathway.edges.filter((e) => visible.has(e.from) && visible.has(e.to));
 
@@ -278,6 +296,7 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
             const cls = [
               'pathway__node',
               faded.has(n.id) ? 'pathway__node--faded' : '',
+              weak.has(n.id) ? 'pathway__node--weak' : '',
               resting.has(n.id) ? 'pathway__node--resting' : '',
               step.focus.includes(n.id) ? 'pathway__node--focus' : '',
               step.added.includes(n.id) ? 'vis-in' : '',
@@ -373,7 +392,8 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
           )
           .join('')}
         {step.measures.map((m) => `${m.label} measures: ${m.nodes.map((n) => label.get(n)).join(', ')}. `).join('')}
-        {faded.size > 0 && `Reduced: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
+        {weak.size > 0 && `Weaker: ${[...weak].map((n) => label.get(n)).join(', ')}. `}
+        {faded.size > 0 && `Off: ${[...faded].map((n) => label.get(n)).join(', ')}.`}
       </p>
       {drugs.length > 0 && step.toggles === 'one' && (
         <p
