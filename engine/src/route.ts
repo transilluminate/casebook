@@ -1,4 +1,4 @@
-/** Where am I? Everything is relative to the site base (/casebook/ in production). */
+/** Which page an address is (App.tsx shows it). Everything is relative to the site base (/casebook/ in production). */
 export const BASE = import.meta.env.BASE_URL;
 
 export type Route =
@@ -8,9 +8,9 @@ export type Route =
   | { page: 'sources' }
   | { page: 'pathway'; course: string; topic: string }
   | { page: 'summary'; course: string; topic: string }
-  /** Drafts only: choosing an ECG from PTB-XL (EcgPicker.tsx). */
+  /** Drafts only: choosing an ECG from PTB-XL (pages/EcgPicker.tsx). */
   | { page: 'ecg-picker' }
-  /** Drafts only: one ECG drawn with all its marks on, for pnpm ecg --png (EcgView.tsx). */
+  /** Drafts only: one ECG drawn with all its marks on, for pnpm ecg --png (pages/EcgView.tsx). */
   | { page: 'ecg-view' }
   | { page: 'not-found' };
 

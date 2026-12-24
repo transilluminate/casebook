@@ -1,0 +1,66 @@
+/**
+ * Where Casebook's data comes from, and the licence each is used under, linked from every page's footer: dm+d's
+ * attribution is here (the Open Government Licence allows linking to it); every ECG and image is credited under itself
+ * too, as their licences ask. A test
+ * keeps the images section in step with the sources pnpm check allows (scripts/lib/media.ts).
+ */
+import type { ComponentChildren } from 'preact';
+import { Page } from './Page.tsx';
+
+export function Sources() {
+  return (
+    <Page title="Sources and licences">
+      <p>
+        Casebook uses other people's data only where its licence allows, and credits it here, linked from every page. Every ECG
+        and image is credited under itself too.
+      </p>
+      <h2>Doses and indications</h2>
+      <p>
+        Doses and indications are the generally accepted practice, in our own words, each checked against two or more sources from
+        different publishers (the BNF, SmPCs, NICE, trust guidelines), or against our clinical lead's practice where little is
+        published, such as an off-label use. Each case lists its references. Not clinical guidance: check the BNF and local
+        guidance before prescribing.
+      </p>
+      <h2>Medicine names</h2>
+      <p>
+        Medicine names from the NHS Dictionary of Medicines and Devices (dm+d). Contains public sector information licensed under
+        the{' '}
+        <External href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">
+          Open Government Licence v3.0
+        </External>
+        .
+      </p>
+      <h2>ECGs</h2>
+      <p>
+        ECGs are drawn from real recordings in <External href="https://physionet.org/content/ptb-xl/1.0.3/">PTB-XL</External>{' '}
+        (Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T), with measurements from PTB-XL+ (Strodthoff N, Mehari T,
+        Nagel C, et al.), both on PhysioNet under{' '}
+        <External href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</External>. Each ECG names its record.
+      </p>
+      <h2>Images</h2>
+      <p>
+        Images come only from sources whose licences allow teaching use and marking up. None carries a NoDerivatives licence,
+        since the marks drawn over an image adapt it. Each is credited beneath it, with its licence.
+      </p>
+      <ul>
+        <li>
+          <External href="https://radiopaedia.org/licence">Radiopaedia</External>: CC BY-NC-SA 3.0, with the case it comes from.
+        </li>
+        <li>Wikimedia Commons: CC0 1.0, CC BY 4.0 or CC BY-SA 4.0, as each image gives.</li>
+        <li>Drawn for Casebook: MIT, as the code.</li>
+      </ul>
+      <h2>Patients and staff</h2>
+      <p>Every patient, record, result and member of staff is fictional.</p>
+    </Page>
+  );
+}
+
+/** A link that opens in a new tab, and says so to a screen reader. */
+function External({ href, children }: { href: string; children: ComponentChildren }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <span class="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  );
+}

@@ -4,10 +4,10 @@
  * ?tier=core draws the rhythm strip; otherwise the 12-lead.
  */
 import { useEffect, useState } from 'preact/hooks';
-import type { CaseEcg } from './manifest.ts';
-import { EcgSlip } from './player/EcgSlip.tsx';
-import { getJson } from './route.ts';
-import type { Tier } from './tags.ts';
+import type { CaseEcg } from '../manifest.ts';
+import { EcgSlip } from '../player/EcgSlip.tsx';
+import { getJson } from '../route.ts';
+import type { Tier } from '../tags.ts';
 
 export function EcgView() {
   const q = new URLSearchParams(location.search);

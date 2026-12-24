@@ -1,11 +1,11 @@
-/** The Sources and licences page (engine/src/App.tsx), kept in step with what pnpm check allows; and who publishes what. */
+/** The Sources and licences page (engine/src/pages/Sources.tsx), kept in step with what pnpm check allows; and who publishes what. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../../scripts/lib/media.ts';
 import { publisher } from '../../scripts/lib/medicines.ts';
 import { PTBXL } from '../../scripts/lib/ptbxl.ts';
 
-const page = readFileSync(new URL('../../engine/src/App.tsx', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8');
 
 describe('the Sources and licences page', () => {
   it('names every image source pnpm check allows, and each licence it may carry', () => {

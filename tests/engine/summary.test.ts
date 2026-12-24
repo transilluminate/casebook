@@ -1,6 +1,6 @@
 /** The pathway summary's learning time, as a CPD record gives it. */
 import { describe, expect, it } from 'vitest';
-import { learningTime } from '../../engine/src/Summary.tsx';
+import { learningTime } from '../../engine/src/pages/Summary.tsx';
 
 describe('learning time', () => {
   it('rounds to the nearest 5 minutes, never below 5, then in hours and minutes', () => {
