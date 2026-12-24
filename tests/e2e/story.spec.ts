@@ -153,3 +153,20 @@ test('playing again starts afresh: nothing opened stays in the notes, and every 
   const done = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook:done')!)['coffee-machine']);
   await expect.poll(done).toHaveLength(2);
 });
+
+test('printing a case prints all of it, not the first screen of it', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 500 });
+  await open(page);
+  await page.getByRole('button', { name: /Press the big button/ }).click();
+  await expect(passage(page, 2)).toBeVisible();
+  const cut = () =>
+    page.locator('.player__scroll').evaluate((el) => ({
+      story: el.scrollHeight - el.clientHeight > 1,
+      page: el.getBoundingClientRect().bottom + scrollY > document.documentElement.scrollHeight + 1,
+    }));
+  expect((await cut()).story).toBe(true);
+  await page.emulateMedia({ media: 'print' });
+  expect(await cut()).toEqual({ story: false, page: false });
+  await expect(page.locator('.player__bar')).toBeHidden();
+  await expect(page.locator('.more')).toBeHidden();
+});

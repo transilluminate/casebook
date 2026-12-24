@@ -1,0 +1,30 @@
+/* A case on paper: the whole story, then the case notes if they are open. On screen the frame keeps to the window and
+   the story scrolls inside it, which would print the first screen and nothing after. The summary's own print rules
+   are in pathway.css. */
+@media print {
+  html,
+  body,
+  #app,
+  .player {
+    height: auto;
+  }
+  .player,
+  .player__body {
+    display: block;
+  }
+  .player,
+  .player__scroll {
+    overflow: visible;
+  }
+  .player__bar,
+  .more {
+    display: none;
+  }
+  .player .notes {
+    position: static;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+}
