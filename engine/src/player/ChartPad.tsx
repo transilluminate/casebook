@@ -309,9 +309,9 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
                               disabled={!editable}
                               onChoose={(found) => {
                                 const onPad = listedAs(pad, found) !== undefined;
-                                line(k, onPad ? { drug: found, dose: l.dose } : { offPiste: found });
+                                line(k, onPad ? { drug: found, dose: l.dose } : { offPiste: found, dose: l.dose });
                               }}
-                              onClear={() => line(k, {})}
+                              onClear={() => line(k, { dose: l.dose })}
                             />
                           ) : (
                             <div class="rx__field">
@@ -324,9 +324,7 @@ export function ChartPad({ pad, file, rows, signed, onSign, search = false }: Pr
                                   class="rx__input"
                                   value={l.drug ?? ''}
                                   disabled={!editable}
-                                  onChange={(e) =>
-                                    line(k, e.currentTarget.value ? { drug: e.currentTarget.value, dose: l.dose } : {})
-                                  }
+                                  onChange={(e) => line(k, { drug: e.currentTarget.value || undefined, dose: l.dose })}
                                 >
                                   <option value="">Choose a medicine</option>
                                   {optionsFor(pad, 'drug', undefined).map((x) => (

@@ -118,6 +118,26 @@ describe('judge', () => {
   });
 });
 
+describe('a dose exactly at the limit, where decimals don’t add up exactly', () => {
+  const at = (dose: Regimen['rules'][number]['dose'], daily_max?: Regimen['rules'][number]['daily_max']): Regimen => ({
+    id: 'x',
+    indication: 'X',
+    rules: [{ dose, daily_max, routes: ['oral'] }],
+  });
+  it('is right, not over or under', () => {
+    const daily = at({ max: 100, unit: 'microgram' }, { amount: 300, unit: 'microgram' });
+    expect(judge(daily, order('100 micrograms oral three times a day'), {}).verdict).toBe('right');
+    const perKg = at({ min: 0.6, max: 0.6, unit: 'mg', per_kg: true });
+    expect(judge(perKg, order('34.2 mg oral once a day'), { weight_kg: 57 }).verdict).toBe('right');
+    const liquid = at({ max: 1.2, unit: 'mg' });
+    expect(judge(liquid, order('3 ml oral once a day'), {}, undefined, 'Thing 2mg/5ml oral solution').verdict).toBe('right');
+  });
+  it('is still over just past it', () => {
+    const daily = at({ max: 101, unit: 'microgram' }, { amount: 300, unit: 'microgram' });
+    expect(judge(daily, order('100.1 micrograms oral three times a day'), {}).verdict).toBe('over');
+  });
+});
+
 describe('mass', () => {
   it('writes amounts as a prescriber would', () => {
     expect(mass(660)).toBe('660 mg');
@@ -194,6 +214,10 @@ describe('an order pad, judged when signed', () => {
     expect(strengthOf('Paracetamol 120mg/5ml oral suspension paediatric sugar free')).toEqual({ mg: 24, per: 'ml' });
     expect(strengthOf('Co-codamol 30mg/500mg tablets')).toBeUndefined();
     expect(strengthOf('Co-codamol 30mg/500mg/5ml oral solution')).toBeUndefined();
+  });
+  it('reads a liquid’s strength per single ml, and none from a pack of two strengths', () => {
+    expect(strengthOf('Digoxin 50micrograms/ml oral solution')).toEqual({ mg: 0.05, per: 'ml' });
+    expect(strengthOf('Aprepitant 125mg capsules and Aprepitant 80mg capsules')).toBeUndefined();
   });
   it('turns ml of a liquid into mg, as a drug calculation does', () => {
     const syrup = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
@@ -563,6 +587,11 @@ describe('once only: a single dose, as the BNF’s "for 1 dose" and a drug chart
       verdict: 'too-long',
       why: 'this is given once only, not once a day',
     });
+  });
+  it('takes once a day for 1 day as the single dose it is, but not when required', () => {
+    expect(judge(reverse, order('5 mg IV once a day for 1 day'), {}).verdict).toBe('right');
+    expect(judge(reverse, order('5 mg IV twice a day for 1 day'), {}).verdict).toBe('too-long');
+    expect(judge(reverse, order('5 mg IV once a day when required for 1 day'), {}).verdict).toBe('too-long');
   });
   it('counts once only as too short for a medicine given regularly, with no "no end date" besides', () => {
     expect(findings(pain, parseOrder('500 mg oral once only') as Order, { weight_kg: 70 })).toEqual([

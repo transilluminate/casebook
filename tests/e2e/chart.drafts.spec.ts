@@ -73,6 +73,21 @@ test('Change unrolls the form at its current dose; one form is open at a time', 
   await expect(chart(page).getByLabel('Ready-made')).toBeFocused();
 });
 
+test('an added medicine changed for one with no path, and back, keeps the dose it shows', async ({ page }) => {
+  await open(page);
+  await add(page, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
+  const medicine = chart(page).getByRole('combobox', { name: 'Medicine', exact: true });
+  await medicine.fill('naproxen');
+  await page
+    .getByRole('option', { name: /Naproxen/ })
+    .first()
+    .click();
+  await medicine.fill('para');
+  await page.getByRole('option', { name: /Paracetamol 500mg tablets/ }).click();
+  await expect(chart(page).getByLabel('Dose', { exact: true })).toHaveValue('1');
+  await expect(chart(page).locator('.chart__row--start .chart__new')).toHaveText('1 g oral four times a day when required');
+});
+
 test('an added line must be filled in or removed; removed, nothing was started', async ({ page }) => {
   await open(page);
   await decide(page, 'Apixaban 5mg tablets', 'continue');

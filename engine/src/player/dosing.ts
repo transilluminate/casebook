@@ -19,6 +19,9 @@ export type Unit = (typeof UNITS)[number];
 const IN_MG: Partial<Record<Unit, number>> = { mg: 1, g: 1000, microgram: 0.001 };
 const isMass = (u: Unit) => IN_MG[u] !== undefined;
 
+/** More than, but for the last decimals a computer's sums get wrong: 3 × 0.1 mg is not more than 0.3 mg. */
+const moreThan = (a: number, b: number) => a > b + Math.abs(b) * 1e-9;
+
 /** How much a product holds: mg in each tablet or capsule, or in each ml of a liquid. */
 export interface Strength {
   mg: number;
@@ -28,13 +31,15 @@ export interface Strength {
 /**
  * A single-ingredient product's strength, from its dm+d name: "Paracetamol 500mg tablets" → 500 mg a tablet;
  * "Paracetamol 120mg/5ml oral suspension" → 24 mg an ml. Undefined for a combination ("Co-codamol 30mg/500mg
- * tablets") or anything else.
+ * tablets"), a pack of two strengths, or anything else.
  */
 export function strengthOf(product: string | undefined): Strength | undefined {
   if (!product) return undefined;
-  const liquid = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\/(\d+(?:\.\d+)?)ml\b/.exec(product);
+  if ((product.match(/\d(?:mg|g|micrograms?)\b/g) ?? []).length > 1) return undefined;
+  // "10mg/5ml", or "50micrograms/ml" for each single ml.
+  const liquid = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\/(\d+(?:\.\d+)?)?ml\b/.exec(product);
   if (liquid && product.split('/').length === 2) {
-    return { mg: (Number(liquid[1]) * IN_MG[liquid[2] as Unit]!) / Number(liquid[3]), per: 'ml' };
+    return { mg: (Number(liquid[1]) * IN_MG[liquid[2] as Unit]!) / Number(liquid[3] ?? 1), per: 'ml' };
   }
   if (product.includes('/')) return undefined;
   const solid = /(\d+(?:\.\d+)?)(mg|g|microgram)s?\b.*\b(tablet|capsule)s\b/.exec(product);
@@ -244,6 +249,23 @@ function measure(
   if (isMass(q.unit)) return { value: n * IN_MG[q.unit]!, count: null };
   return strength?.per === q.unit ? { value: n * strength.mg, count: null } : { value: n, count: q.unit };
 }
+/** Whether a rule's most in 24 hours can be compared with its dose, for a product: 4 g can't, with a dose in tablets of two medicines. */
+export function dailyMaxCompares(rule: DoseRule, product?: string): boolean {
+  if (!rule.daily_max) return true;
+  const strength = strengthOf(product);
+  const patient = { weight_kg: 1 };
+  return (
+    measure({ amount: 1, unit: rule.daily_max.unit }, patient, strength).count ===
+    measure({ amount: 1, unit: rule.dose.unit }, patient, strength).count
+  );
+}
+/** The patient factors a rule needs: those its when: asks about, and the weight if any amount is per kg. */
+export function factorsNeeded(rule: DoseRule): (keyof Condition)[] {
+  const asked = Object.keys(rule.when ?? {}) as (keyof Condition)[];
+  const perKg = rule.dose.per_kg || rule.daily_max?.per_kg;
+  return [...new Set([...asked, ...(perKg ? (['weight_kg'] as const) : [])])];
+}
+
 const show = (m: Measure) => (m.count ? `${Math.round(m.value * 100) / 100} ${unitText(m.value, m.count)}` : mass(m.value));
 
 /** A mass, written as a prescriber would: "690 mg", "2.76 g", "500 micrograms". */
@@ -263,6 +285,17 @@ const FREQUENCIES: [number, string][] = [
 const timesText = (n: number) => FREQUENCIES.find(([t]) => t === n)?.[1] ?? `${n} times a day`;
 const unitText = (amount: number, unit: Unit) =>
   (isMass(unit) && unit !== 'microgram') || unit === 'ml' || amount === 1 ? unit : `${unit}s`;
+
+/** An order with its dose in mg where it is a mass, so the same dose in other units reads the same. */
+export function inMg(o: Order): Order {
+  const mg = IN_MG[o.dose.unit];
+  if (mg === undefined) return o;
+  const to = (n: number) => Number((n * mg).toPrecision(12));
+  return {
+    ...o,
+    dose: { amount: to(o.dose.amount), up_to: o.dose.up_to === undefined ? undefined : to(o.dose.up_to), unit: 'mg' },
+  };
+}
 
 /** An order in words, the way it is written on a chart: "40 mg oral once a day for 5 days". */
 export function orderText(o: Order): string {
@@ -387,12 +420,10 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
 }
 
 /**
- * Judges an order for this patient. `regimen` is the indication the case is about; `meant` is the regimen the order
- * was written for (a ready-made prescription's), if known. Harm first: too much is said before anything else.
- */
-/**
- * Everything wrong with an order, in the order an e-prescribing system checks it; empty when it is right. An order in
- * the wrong kind of unit, or with no rule for the patient, gets that one finding alone: its numbers can't be compared.
+ * Everything wrong with an order for this patient, harm first (too much, before anything else); empty when it is right.
+ * `regimen` is the indication the case is about; `meant` is the regimen the order was written for (a ready-made
+ * prescription's), if known. An order in the wrong kind of unit, or with no rule for the patient, gets that one finding
+ * alone: its numbers can't be compared.
  */
 export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, product?: string): Judgement[] {
   // A medicine on the pad on purpose, with no dose for what the case is about (aspirin, for stroke prevention in AF).
@@ -416,7 +447,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   const out: Judgement[] = [];
   const max = maxM.value;
   const perKg = (n: number) => (rule.dose.per_kg ? ` (${n} ${unitText(2, rule.dose.unit)}/kg)` : '');
-  if (dose > max) {
+  if (moreThan(dose, max)) {
     out.push({
       verdict: 'over',
       why: `${show(doseM)} a dose is more than the ${show(maxM)}${perKg(rule.dose.max)} allowed${forThem}`,
@@ -429,7 +460,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (rule.daily_max) {
     const daily = { value: dose * times, count: doseM.count };
     const most = at(rule.daily_max.amount, rule.daily_max.unit, rule.daily_max.per_kg);
-    if (most.count === daily.count && daily.value > most.value) {
+    if (most.count === daily.count && moreThan(daily.value, most.value)) {
       const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${unitText(2, rule.daily_max.unit)}/kg)` : '';
       out.push({ verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` });
     }
@@ -441,23 +472,25 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
     out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
   }
   const minM = rule.dose.min === undefined ? undefined : at(rule.dose.min, rule.dose.unit, rule.dose.per_kg);
-  if (minM && lowM.value < minM.value) {
+  if (minM && moreThan(minM.value, lowM.value)) {
     out.push({
       verdict: 'under',
       why: `${show(lowM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
     });
   }
-  if (rule.once && !order.once) {
+  // Once a day for 1 day is one dose, however it is written.
+  const single = order.once || (times === 1 && order.days === 1 && !order.prn);
+  if (rule.once && single) return out;
+  if (rule.once) {
     out.push({
       verdict: 'too-long',
       why: `this is given once only, not ${timesText(times)}${order.prn ? ' when required' : ''}`,
     });
   }
-  if (order.once && !rule.once) {
-    out.push({ verdict: 'too-short', why: 'once only, but this is given regularly' });
+  if (order.once) {
+    if (!rule.once) out.push({ verdict: 'too-short', why: 'once only, but this is given regularly' });
     return out;
   }
-  if (order.once) return out;
   if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
     out.push({ verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` });
   }

@@ -97,6 +97,17 @@ describe('the medicines chart', () => {
     expect(chartProblem(PAD, rows(), same)).toMatch(/is on 5 mg oral twice a day now/);
   });
 
+  it('knows Change to the dose it is on now, in other units or where the record gives no route', () => {
+    const now = (dose: string, to: string) => {
+      const record = chartRows(deriveRail([], [{ drug: 'Bisoprolol 2.5mg tablets', dose }]).medicines);
+      return chartProblem(PAD, record, { rows: [{ drug: record[0]!.drug, decision: 'change', dose: to }], started: [] });
+    };
+    expect(now('2.5 mg once a day', '2.5 mg oral once a day')).toContain('choose Continue');
+    expect(now('2.5 mg oral once a day', '2500 micrograms oral once a day')).toContain('choose Continue');
+    expect(now('2.5 mg once a day', '5 mg oral once a day')).toBeNull();
+    expect(now('2.5 mg oral once a day', '2.5 mg IV once a day')).toBeNull();
+  });
+
   it('has no room for another medicine past most:', () => {
     const c = signed('continue', 'continue', 'stop');
     c.started = [{ drug: 'Paracetamol 500mg tablets', dose: '1 g oral four times a day when required' }];
@@ -271,11 +282,13 @@ describe('another medicine that does the job: an or: with rx:', () => {
     },
   ];
   const record: Medicine[] = [{ drug: 'Bisoprolol 2.5mg tablets', dose: '2.5 mg oral once a day' }];
+  // The rules, as an order pad would judge them: 100 mg of warfarin is far too much.
+  const judge = (_: string, dose: string) => (dose.startsWith('100') ? 'over' : 'right');
   const lead = (...started: Charted['started']) => {
     const c: Charted = { rows: [{ drug: 'Bisoprolol 2.5mg tablets', decision: 'continue' }], started };
     const after = deriveRail([{ lines: [], choices: [], snapshot: '', charted: { pad: 'chart', ...c } }], record).medicines;
     const rows = compareWithPlan(after, plan);
-    return { rx: chartOutcome(CHART, plan, rows), rows };
+    return { rx: chartOutcome(CHART, plan, rows, judge), rows };
   };
   const warfarin = { drug: 'Warfarin 3mg tablets', dose: '3 mg oral once a day' };
   const apixaban = { drug: 'Apixaban 5mg tablets', dose: '5 mg oral twice a day' };
@@ -292,6 +305,10 @@ describe('another medicine that does the job: an or: with rx:', () => {
       otherDose: false,
       or: ['Edoxaban 60mg tablets'], // never warfarin: not an expert's choice
     });
+  });
+
+  it('at a dose the rules call too much, leads to the worse of its rx: and over:', () => {
+    expect(lead({ drug: 'Warfarin 3mg tablets', dose: '100 mg oral once a day' }).rx).toBe('bleed');
   });
 
   it('is never missing for want of it, and an expert’s choice still counts the same', () => {

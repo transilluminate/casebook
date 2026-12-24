@@ -24,6 +24,10 @@ const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 /** The line in place of Submit: "3 of 4. You chose the best answer to three of the four questions." */
 export function summary(quiz: Quiz, answers: number[]): string {
   const { best, harmful, of } = score(quiz, answers);
+  if (of === 1) {
+    if (best) return '1 of 1. You chose the best answer.';
+    return `0 of 1. You didn’t choose the best answer${harmful ? ', and yours would do harm' : ''}.`;
+  }
   const n = WORDS[of] ?? String(of);
   const head =
     best === of

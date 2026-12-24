@@ -29,6 +29,24 @@ test('searches the learner formulary only: "co" finds co-codamol, not coal tar',
   ]);
 });
 
+test('a medicine edited in its box is no longer chosen: what is signed is always what is shown', async ({ page }) => {
+  await open(page, 'analgesia-order');
+  await choose(page, 'para', /Paracetamol 500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('500 mg oral four times a day when required');
+  for (const text of ['Ibuprofen 400mg tablets', '']) {
+    await page.getByRole('combobox', { name: 'Medicine' }).fill(text);
+    await page.getByRole('combobox', { name: 'Medicine' }).press('Escape');
+    await page.getByRole('button', { name: 'Sign the prescription' }).click();
+    await expect(page.locator('.rx__problem')).toContainText('medicine');
+    await expect(page.getByRole('button', { name: 'Issue it' })).toBeDisabled();
+  }
+  // Chosen again, the dose is still there.
+  await choose(page, 'para', /Paracetamol 500mg tablets/);
+  await expect(page.getByLabel('Dose', { exact: true })).toHaveValue('500');
+  await sign(page);
+  await expect(page.getByText('The pain eases enough for him to walk to the shops')).toBeVisible();
+});
+
 test('a ready-made fills in the parts; an odd duration gets the pharmacist’s call, and the learner can change it', async ({
   page,
 }) => {
