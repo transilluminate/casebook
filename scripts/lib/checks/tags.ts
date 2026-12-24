@@ -9,7 +9,7 @@ import {
 } from '../../../engine/src/tags.ts';
 import { collectTags, linesOfTag, tagContext } from '../ink.ts';
 import { EXAMPLES } from '../problems.ts';
-import { type CaseCheck, medicinesOf } from './context.ts';
+import { type CaseCheck, medicinesOf, mustBeReviewed } from './context.ts';
 
 /** What the story shows, by name: what is never shown is then a warning (unused.ts). */
 export interface Used {
@@ -105,6 +105,7 @@ const visual: TagCheck = ({ arg, at, k }) => {
   const { problems, visuals } = lib;
   const v = parseVisualArg(arg);
   const found = visuals.get(v.id);
+  mustBeReviewed(k, found?.file);
   if (!found) {
     problems.error({
       ...at,
@@ -191,6 +192,7 @@ const image: TagCheck = ({ name, arg, at, k }) => {
   const { lib } = k;
   const { problems, media } = lib;
   const m = media.get(arg);
+  mustBeReviewed(k, m?.file);
   if (!m) {
     problems.error({
       ...at,
@@ -214,6 +216,7 @@ const image: TagCheck = ({ name, arg, at, k }) => {
 const ecg: TagCheck = ({ arg, at, k }) => {
   const { lib } = k;
   const { problems, ecgs } = lib;
+  mustBeReviewed(k, ecgs.get(arg)?.file);
   if (!ecgs.has(arg)) {
     problems.error({
       ...at,
@@ -430,17 +433,10 @@ const report: TagCheck = ({ arg, at, k, used }) => {
 
 /** An aside, from content/asides/. */
 const aside: TagCheck = ({ arg, at, k }) => {
-  const { meta, lib, cite } = k;
+  const { lib, cite } = k;
   const { problems, asides } = lib;
   asides.get(arg)?.refs.forEach(cite);
-  if (meta?.status === 'published' && asides.get(arg)?.unreviewed) {
-    problems.warn({
-      code: 'draft-header',
-      file: `content/asides/${arg}.md`,
-      message: `this aside is shown in a published case (${meta.id}) but still says it is unreviewed`,
-      fix: 'once a clinician has reviewed it, delete the <!-- UNREVIEWED ... --> line',
-    });
-  }
+  if (asides.has(arg)) mustBeReviewed(k, `content/asides/${arg}.md`);
   if (!asides.has(arg)) {
     problems.error({
       ...at,
@@ -457,6 +453,7 @@ const pearl: TagCheck = ({ arg, at, k }) => {
   const { lib, cite } = k;
   const { problems, pearls } = lib;
   pearls.get(arg)?.refs.forEach(cite);
+  if (pearls.has(arg)) mustBeReviewed(k, `content/pearls/${arg}.yaml`);
   if (!pearls.has(arg)) {
     problems.error({
       ...at,

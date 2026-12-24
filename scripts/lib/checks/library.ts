@@ -240,8 +240,7 @@ export function loadLibrary(root: string, today: string, problems: Problems): Li
     const meta = parseYaml(root, file, asideFrontmatter, problems, EXAMPLES.aside, parts.frontmatter);
     meta?.refs.forEach((r) => checkRef(r, file));
     if (!meta) return null;
-    const unreviewed = /<!--[^]*?UNREVIEWED[^]*?-->/.test(parts.body);
-    return { ...meta, body: parts.body.replace(/<!--[^]*?-->\s*/g, ''), unreviewed };
+    return { ...meta, body: parts.body.replace(/<!--[^]*?-->\s*/g, '') };
   }
 
   function checkRef(refId: string, file: string, line?: number) {

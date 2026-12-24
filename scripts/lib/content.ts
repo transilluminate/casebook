@@ -17,7 +17,7 @@ import { loadPatientLists } from './checks/patient-lists.ts';
 import { checkPatients } from './checks/patients.ts';
 import { checkPlan } from './checks/plan.ts';
 import { loadReports } from './checks/reports.ts';
-import { checkReviewDate } from './checks/review-dates.ts';
+import { checkMedicineReviews, checkReviewDate } from './checks/review-dates.ts';
 import { checkInkErrors, checkVersions, checkChoicesWait, checkObservationsSaid, checkKnotsReached } from './checks/story.ts';
 import { checkTags, checkTagPlacement } from './checks/tags.ts';
 import { checkUnused } from './checks/unused.ts';
@@ -36,18 +36,15 @@ export interface CheckOptions {
 export function checkContent(root: string, options: CheckOptions = {}): { content: Content; problems: Problems } {
   const problems = new Problems();
   const lib = loadLibrary(root, options.today ?? todayIso(), problems);
-  const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids) ?? {
-    cases: [],
-    pathways: [],
-    aliases: { cases: {}, pathways: {} },
-  };
+  checkMedicineReviews(lib);
+  const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids);
 
   const cases = caseFolders(root).flatMap((folder) => loadCase(folder, lib) ?? []);
   checkIdsUnique(lib, cases);
   checkPatients(lib, cases);
   const pathways = loadPathways(lib, cases);
   checkRefsChecked(lib);
-  checkIdsPermanent(lib, ids, cases, pathways);
+  if (ids) checkIdsPermanent(lib, ids, cases, pathways);
   checkMarkup(lib);
 
   const { refs, ranges, conditions, findings, cast, formulary, medicines, asides, pearls, visuals, media, ecgs } = lib;
@@ -69,7 +66,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       media,
       ecgs,
       pathways,
-      aliases: ids.aliases,
+      aliases: ids?.aliases ?? { cases: {}, pathways: {} },
     },
     problems,
   };

@@ -2,7 +2,7 @@ import { medicineKey } from '../../../engine/src/tags.ts';
 import { allCodes, parseCompetency } from '../competencies.ts';
 import { nearest } from '../formulary.ts';
 import { EXAMPLES } from '../problems.ts';
-import type { CaseCheck } from './context.ts';
+import { type CaseCheck, mustBeReviewed } from './context.ts';
 
 export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.';
 
@@ -27,7 +27,9 @@ export function checkCaseYaml(k: CaseCheck) {
     for (const [file, text, comment] of [
       [inkFile, inkSource, '//'],
       [yamlFile, read(yamlFile), '#'],
-      ...[...c.reports.values(), ...c.prescriptions.values()].map(({ file }) => [file, read(file), '#'] as const),
+      ...[...c.reports.values(), ...c.prescriptions.values(), ...c.lists.values()].map(
+        ({ file }) => [file, read(file), '#'] as const,
+      ),
     ] as const) {
       const hasHeader = (text.split('\n')[0] ?? '').includes('UNREVIEWED');
       if (!reviewed && !hasHeader) {
@@ -39,15 +41,8 @@ export function checkCaseYaml(k: CaseCheck) {
           fix: `make the first line: ${comment} ${DRAFT_HEADER}`,
           example: EXAMPLES.case,
         });
-      } else if (reviewed && hasHeader) {
-        problems.warn({
-          code: 'draft-header',
-          file,
-          line: 1,
-          message: 'this case is published but still opens with the unreviewed warning',
-          fix: 'delete the first line',
-        });
       }
+      mustBeReviewed(k, file);
     }
   }
 
@@ -138,19 +133,20 @@ export function checkCaseYaml(k: CaseCheck) {
   meta?.refs.forEach(cite);
   quizRefs.forEach(cite);
 
-  // One patient, one creatinine: the dose rules and the calculator read the same blood test.
+  // One patient, one weight and one creatinine: the dose rules and the calculator read the same chart.
   for (const [name, calc] of Object.entries(meta?.calculators ?? {})) {
-    const theirs = meta?.patient?.creatinine;
-    if (theirs !== undefined && theirs !== calc.creatinine) {
-      const line = read(yamlFile)
-        .split('\n')
-        .findIndex((l) => /^\s+creatinine:/.test(l));
+    for (const [what, theirs, its, unit, fix] of [
+      ['weight', meta?.patient?.weight_kg, calc.weight, 'kg', "make weight: the patient's weight_kg:"],
+      ['creatinine', meta?.patient?.creatinine, calc.creatinine, 'µmol/L', 'make them the same blood test: one number in both'],
+    ] as const) {
+      if (theirs === undefined || theirs === its) continue;
+      const line = caseSource.findIndex((l) => new RegExp(`^\\s+${what}(_kg)?:`).test(l));
       problems.error({
-        code: 'creatinine-disagrees',
+        code: `${what}-disagrees`,
         file: yamlFile,
         line: line === -1 ? undefined : line + 1,
-        message: `the patient's creatinine (${theirs} µmol/L) and calculator "${name}"'s (${calc.creatinine}) disagree`,
-        fix: 'make them the same blood test: one number in both',
+        message: `the patient's ${what} (${theirs} ${unit}) and calculator "${name}"'s (${its}) disagree`,
+        fix,
       });
     }
   }

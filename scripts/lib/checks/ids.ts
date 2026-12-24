@@ -102,6 +102,21 @@ export function checkIdsPermanent(lib: Library, ids: z.infer<typeof idsSchema>, 
         message: `alias ${from} → ${to}: "${to}" does not exist`,
         fix: 'point the alias at an existing pathway',
       });
+    } else if (realPathways.find((p) => `${p.course}/${p.topic}` === to)?.meta?.status === 'draft') {
+      problems.error({
+        code: 'alias',
+        file: EXAMPLES.ids,
+        message: `alias ${from} → ${to}: "${to}" is a draft, so the old link would lead to a page that is not there`,
+        fix: 'point the alias at a published pathway, or publish this one',
+      });
+    }
+    if (pathwayKeys.has(from)) {
+      problems.error({
+        code: 'alias',
+        file: EXAMPLES.ids,
+        message: `alias source "${from}" is still a pathway, whose page the alias would replace`,
+        fix: 'an alias is only for ids that no longer exist',
+      });
     }
   }
 }

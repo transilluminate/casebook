@@ -7,6 +7,8 @@ import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/p
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
+/** A link a learner can open: a page on the web, never a script or a file on someone's machine. */
+const webAddress = z.url({ protocol: /^https?$/, error: 'use a web address, starting https://' });
 
 /** NHS numbers from 999 000 0000 upwards are reserved for testing and never issued, so a fake one can't be anyone's. */
 export function isTestNhsNumber(nhs: string): boolean {
@@ -566,11 +568,13 @@ export const refsSchema = z.record(
   id,
   z.strictObject({
     title: z.string().min(1),
-    url: z.url(),
+    url: webAddress,
     /** When a person last opened the link and checked it still says what we cite it for. */
     last_checked: isoDate.nullable(),
   }),
 );
+
+const pathwayId = z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'use course/topic');
 
 export const idsSchema = z.strictObject({
   /** Every case id ever published. Never delete one. */
@@ -580,13 +584,13 @@ export const idsSchema = z.strictObject({
     .transform((v) => v ?? []),
   /** Every pathway ever published, as course/topic. Never delete one. */
   pathways: z
-    .array(z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'use course/topic'))
+    .array(pathwayId)
     .nullish()
     .transform((v) => v ?? []),
   aliases: z
     .strictObject({
       cases: z.record(id, id).default({}),
-      pathways: z.record(z.string(), z.string()).default({}),
+      pathways: z.record(pathwayId, pathwayId).default({}),
     })
     .default({ cases: {}, pathways: {} }),
 });
@@ -1132,7 +1136,7 @@ export const WHERE_MAX = 60;
 const doseCheckSchema = z.strictObject({
   title: z.string().min(1),
   /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
-  url: z.url().optional(),
+  url: webAddress.optional(),
   /** Exactly where to look: "Indications and dose", "section 4.2", "rec 1.3.12", "p. 104". Not what it says. */
   where: z
     .string()
@@ -1149,75 +1153,80 @@ const doseCheckSchema = z.strictObject({
  * A learner-formulary medicine: content/formulary/medicines/<name>.yaml. Selected indications, not a monograph: the
  * ones our cases use, and their neighbours. Written in our own words, every number sourced, reviewed like a case.
  */
-export const learnerMedicineSchema = z.strictObject({
-  /**
-   * The dm+d VTM code ("dmd:777309005"), as in the prescribing scope builder; local:<id> where dm+d has none (it lists
-   * prothrombin complex by brand only), whose products are then named as in the BNF.
-   */
-  id: z.string().regex(/^(dmd:\d+|local:[a-z0-9-]+)$/, 'use dmd:<VTM code>, e.g. dmd:777067000 for paracetamol'),
-  name: z.string().min(1),
-  status: z.enum(['draft', 'review', 'published']),
-  reviewer: z.string().min(1).nullable(),
-  reviewed_on: isoDate.nullable(),
-  /** The products learners can choose, named as in dm+d (as in the BNF for a local: medicine). */
-  products: z.array(z.string().min(1)).min(1),
-  /**
-   * Its Misuse of Drugs Regulations 2001 schedule, if a controlled drug (the BNF marks each preparation): 2 and 3 carry
-   * the prescription requirements, such as the total quantity in words and figures. products: for any that differ,
-   * e.g. { schedule: 2, products: { Morphine sulfate 10mg/5ml oral solution: 5 } }.
-   */
-  controlled: z
-    .strictObject({
-      schedule: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
-      products: z.record(z.string(), z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)])).optional(),
-    })
-    .optional(),
-  /** One per indication, each with its dose rules. */
-  regimens: z
-    .array(
-      z.strictObject({
-        id,
-        /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
-        indication: z.string().min(1),
-        /**
-         * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
-         * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE; the BNF is its own).
-         */
-        checked_against: z
-          .array(doseCheckSchema)
-          .min(1, 'every regimen is checked against two or more sources, from different publishers'),
-        rules: z.array(doseRuleSchema).min(1),
-        /**
-         * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
-         * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
-         */
-        usual: z
-          .strictObject({
-            days: z
-              .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
-              .optional(),
-          })
-          .optional(),
-      }),
-    )
-    .min(1, 'add one per indication: copy a regimen from a medicine like it, then check its numbers against two sources'),
-  /**
-   * The ready-made prescriptions a learner picks from once they choose the medicine, as an e-prescribing system offers
-   * them (Cerner calls them order sentences). Each names the regimen it was written for, so picking another
-   * indication's is the realistic slip it is. Written as "40 mg oral once a day for 5 days" or "500 mg oral every 6
-   * hours when required".
-   */
-  ready_made: z
-    .array(
-      z.strictObject({
-        for: id,
-        order: z.string().min(1),
-        /** Only for this product, when the order fits one form (a modified-release tablet, a liquid in ml). */
-        product: z.string().min(1).optional(),
-      }),
-    )
-    .min(2, 'offer at least two ready-made prescriptions'),
-});
+export const learnerMedicineSchema = z
+  .strictObject({
+    /**
+     * The dm+d VTM code ("dmd:777309005"), as in the prescribing scope builder; local:<id> where dm+d has none (it lists
+     * prothrombin complex by brand only), whose products are then named as in the BNF.
+     */
+    id: z.string().regex(/^(dmd:\d+|local:[a-z0-9-]+)$/, 'use dmd:<VTM code>, e.g. dmd:777067000 for paracetamol'),
+    name: z.string().min(1),
+    status: z.enum(['draft', 'review', 'published']),
+    reviewer: z.string().min(1).nullable(),
+    reviewed_on: isoDate.nullable(),
+    /** The products learners can choose, named as in dm+d (as in the BNF for a local: medicine). */
+    products: z.array(z.string().min(1)).min(1),
+    /**
+     * Its Misuse of Drugs Regulations 2001 schedule, if a controlled drug (the BNF marks each preparation): 2 and 3 carry
+     * the prescription requirements, such as the total quantity in words and figures. products: for any that differ,
+     * e.g. { schedule: 2, products: { Morphine sulfate 10mg/5ml oral solution: 5 } }.
+     */
+    controlled: z
+      .strictObject({
+        schedule: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+        products: z.record(z.string(), z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)])).optional(),
+      })
+      .optional(),
+    /** One per indication, each with its dose rules. */
+    regimens: z
+      .array(
+        z.strictObject({
+          id,
+          /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
+          indication: z.string().min(1),
+          /**
+           * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
+           * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE; the BNF is its own).
+           */
+          checked_against: z
+            .array(doseCheckSchema)
+            .min(1, 'every regimen is checked against two or more sources, from different publishers'),
+          rules: z.array(doseRuleSchema).min(1),
+          /**
+           * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
+           * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }
+           */
+          usual: z
+            .strictObject({
+              days: z
+                .strictObject({ min: z.number().int().positive().optional(), max: z.number().int().positive().optional() })
+                .optional(),
+            })
+            .optional(),
+        }),
+      )
+      .min(1, 'add one per indication: copy a regimen from a medicine like it, then check its numbers against two sources'),
+    /**
+     * The ready-made prescriptions a learner picks from once they choose the medicine, as an e-prescribing system offers
+     * them (Cerner calls them order sentences). Each names the regimen it was written for, so picking another
+     * indication's is the realistic slip it is. Written as "40 mg oral once a day for 5 days" or "500 mg oral every 6
+     * hours when required".
+     */
+    ready_made: z
+      .array(
+        z.strictObject({
+          for: id,
+          order: z.string().min(1),
+          /** Only for this product, when the order fits one form (a modified-release tablet, a liquid in ml). */
+          product: z.string().min(1).optional(),
+        }),
+      )
+      .min(2, 'offer at least two ready-made prescriptions'),
+  })
+  .refine((m) => m.status !== 'published' || (m.reviewer !== null && m.reviewed_on !== null), {
+    path: ['reviewer'],
+    message: 'a published medicine needs a reviewer and a reviewed_on date',
+  });
 export type LearnerMedicineYaml = z.infer<typeof learnerMedicineSchema>;
 
 /**
@@ -1398,7 +1407,7 @@ export const mediaSchema = z.strictObject({
   source: z.strictObject({
     /** Which allowlisted source: radiopaedia, wikimedia-commons, or own (drawn for Casebook). */
     site: z.enum(['radiopaedia', 'wikimedia-commons', 'own']),
-    url: z.url().optional(),
+    url: webAddress.optional(),
     /** As the source credits them. */
     author: z.string().min(1),
     /** Radiopaedia's case id, which its licence asks to be cited. */
