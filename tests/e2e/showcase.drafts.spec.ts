@@ -39,6 +39,8 @@ test('showcase: the end says what to ask Claude for, with a copy button and the 
     'href',
     `https://github.com/transilluminate/casebook/tree/main/${theCase('show-tiers').dir}`,
   );
+  // Measured in its own fonts: one arriving between the two measurements re-wraps the words, and the box with them.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const box = await make.boundingBox();
   await make.getByRole('button', { name: 'Copy the request' }).click();
   await expect(make.getByRole('status')).not.toBeEmpty();
