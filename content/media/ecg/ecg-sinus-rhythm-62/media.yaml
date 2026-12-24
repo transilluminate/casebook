@@ -1,0 +1,44 @@
+# PTB-XL ECG 16030: woman, 53.
+# PTB-XL says: INJAL (subendocardial injury in anterolateral leads, 100% likely); INVT (inverted T-waves); SR (sinus rhythm).
+# Its report, as written: sinus rhythm. t waves are inverted in i, ii, avl, v4,5,6. this may be due to lv strain or ischaemia. lateral subendocardial infarction of uncertain age cannot be excluded. Edit: INJAL, Sokolow 2,5(INJAL)
+# Measured by the machine: rate 62, PR 136, QRS 106, QT 408, QTc 414.
+# A mark is on one lead, in seconds; on the 12-lead each lead shows only its quarter (I, II, III 0–2.5 s;
+# aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten. Each has one or more of:
+#   box: { from: 2.6, to: 4.6, mv: [-0.25, 0.25] }   a stretch (mv, optional, from and to so many millivolts)
+#   arrows: [{ at: 3.29, label: R }]                  arrows down at the trace (label optional)
+#   beats: { from: 0, to: 10, gaps: true }            an arrow over every beat (gaps: the time between, in ms)
+# UNREVIEWED DRAFT: marks placed by eye, not yet checked by a clinician. Not for clinical use.
+# The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
+title: "A 12-lead ECG, rate about 62"
+alt: "A 12-lead ECG with a rate of about 62 a minute."
+file: ecg.json
+sha256: 1c23c0bf912747bfd5f15c0c303a520f0d3cb272dfd5b4d76cda06de40d1f367
+source:
+  site: ptb-xl
+  record: 16030
+  saved: 2026-12-24
+licence: CC BY 4.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: t-v4
+        label: T wave dips in V4
+        describe: After each spike, the T wave should be a small hill. Here it dips instead.
+        lead: V4
+        box: { from: 8.14, to: 8.36, mv: [-0.25, 0.35] }
+      - id: t-v5
+        label: T wave upside down in V5
+        describe: Fully upside down. V4, V5 and V6 look at the side of the heart. On her first ECG, these were all hills.
+        lead: V5
+        box: { from: 8.14, to: 8.36, mv: [-0.4, 0.15] }
+      - id: t-v6
+        label: T wave upside down in V6
+        describe: The same in V6. Neighbouring leads that agree make a real change more likely.
+        lead: V6
+        box: { from: 8.14, to: 8.36, mv: [-0.4, 0.15] }
+      - id: t-avl
+        label: T wave upside down in aVL
+        describe: aVL looks at the side of the heart too, and it agrees.
+        lead: aVL
+        box: { from: 3.18, to: 3.4, mv: [-0.25, 0.15] }

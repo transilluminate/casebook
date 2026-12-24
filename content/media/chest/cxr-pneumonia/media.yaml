@@ -1,0 +1,35 @@
+# UNREVIEWED DRAFT: marks placed by eye, not yet checked by a clinician. Not for clinical use.
+# Saved by hand from Radiopaedia (it turns scripts away) and imported with pnpm media add. Credited as its licence page
+# asks; any marks drawn over it are an adaptation, so this file shares its licence (CC BY-NC-SA 3.0).
+title: Chest X-ray, AP, erect, taken on a mobile machine
+alt: A frontal chest X-ray of an adult, taken from the front, so the patient's right is on the image's left
+file: image.png
+sha256: 27e6e725de1f349479fd214944aaf0d32523ec38f111107b6f347a3530e4b4ff
+source:
+  site: radiopaedia
+  url: https://radiopaedia.org/cases/11009?lang=gb
+  author: Frank Gaillard
+  rid: 11009
+  saved: 2026-12-23
+licence: CC BY-NC-SA 3.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: right
+        label: White patches in the right lung
+        describe: Most of the right lung (the image's left) is hazy and white, down to the bottom, where the edge of the diaphragm is lost. The air spaces are full of fluid and pus.
+        polygon:
+          - [0.24, 0.24]
+          - [0.33, 0.27]
+          - [0.39, 0.36]
+          - [0.45, 0.44]
+          - [0.45, 0.62]
+          - [0.4, 0.68]
+          - [0.14, 0.76]
+          - [0.12, 0.6]
+          - [0.17, 0.38]
+      - id: left
+        label: Patches in the left lung too
+        describe: Fainter white patches spread out across the middle of the left lung. Both lungs are affected.
+        ellipse: { at: [0.76, 0.42], r: [0.13, 0.1] }

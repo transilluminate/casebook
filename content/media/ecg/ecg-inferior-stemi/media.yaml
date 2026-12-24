@@ -1,0 +1,44 @@
+# PTB-XL ECG 8075: man, 51.
+# PTB-XL says: IMI (inferior myocardial infarction, 100% likely); STD_ (non-specific ST depression); SR (sinus rhythm).
+# Its report, as written: sinus rhythm. st segments are elevated in ii, iii, avf. st segments are depressed in i, avl. t waves are flat in i and inverted in avl. appearances are consistent with early inferior myocardial infarction. suggest enzyme studies and repeat.
+# Measured by the machine: rate 91, PR 128, QRS 84, QT 340, QTc 418.
+# A mark is on one lead, in seconds; on the 12-lead each lead shows only its quarter (I, II, III 0–2.5 s;
+# aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten. Each has one or more of:
+#   box: { from: 2.6, to: 4.6, mv: [-0.25, 0.25] }   a stretch (mv, optional, from and to so many millivolts)
+#   arrows: [{ at: 3.29, label: R }]                  arrows down at the trace (label optional)
+#   beats: { from: 0, to: 10, gaps: true }            an arrow over every beat (gaps: the time between, in ms)
+# UNREVIEWED DRAFT: marks placed by eye, not yet checked by a clinician. Not for clinical use.
+# The title and alt say what is seen, not what it is: a case may ask the learner to decide that.
+title: "A 12-lead ECG, rate about 90"
+alt: "A 12-lead ECG with a rate of about 90 a minute."
+file: ecg.json
+sha256: 980a24fbc1823210ad4d2875dc0c1cc5a6f9457831be432982865eb1202f764d
+source:
+  site: ptb-xl
+  record: 8075
+  saved: 2026-12-23
+licence: CC BY 4.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: st-ii
+        label: ST elevation in II
+        describe: After the spike, the line doesn't drop back to the baseline. It stays up and runs into the T wave.
+        lead: II
+        box: { from: 1.37, to: 1.72, mv: [-0.2, 0.4] }
+      - id: st-iii
+        label: ST elevation in III
+        describe: The same in III, where it is clearest. II, III and aVF all look at the bottom of the heart.
+        lead: III
+        box: { from: 1.37, to: 1.72, mv: [-0.1, 0.45] }
+      - id: st-avf
+        label: ST elevation in aVF
+        describe: And in aVF, the third of the leads that look at the bottom of the heart.
+        lead: aVF
+        box: { from: 3.38, to: 3.68, mv: [-0.1, 0.45] }
+      - id: st-avl
+        label: ST depression in aVL
+        describe: aVL looks from the opposite side, so there the ST segment dips. That mirror image makes a heart attack more likely.
+        lead: aVL
+        box: { from: 3.38, to: 3.68, mv: [-0.4, 0.1] }

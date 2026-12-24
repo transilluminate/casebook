@@ -1,4 +1,4 @@
-# Writing text, quizzes and diagrams
+# Writing text, quizzes, differentials and diagrams
 
 What the player can do with words and pictures, for whoever writes a topic's cases. `pnpm tags` lists every Ink tag
 and `pnpm visuals` every diagram; this page covers what they don't: how text is marked up, how a quiz is written,
@@ -36,6 +36,71 @@ up, e.g. `"warfarin: interactions"`, so they practise finding it; `refs:` show u
 The quiz's scene needs a choice after it, which appears once they submit (`* [On to the summary] -> done`). The story
 can read the score: declare `VAR <id>_score` (best answers) or `VAR <id>_harmful`. Play it with
 `pnpm play <id> quiz:2,1,4` (an option number per question, in order).
+
+## Differentials
+
+A differential works in the order a clinician does. See
+[content/cases/poc/chest-pain-this-morning/](../../content/cases/poc/chest-pain-this-morning/).
+
+| Tag                 | The learner                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `# patients`        | is told the patient was picked at random, never which, and can pick again                                     |
+| `# stand: <id>`     | says what it most likely is (or not sure), and ticks a box if they're certain: beside each test               |
+| `# gather: <id>`    | chooses what to ask and examine, with only so many looks, saying what they think as soon as they have an idea |
+| `# commit: <id>`    | says it once more, marks each one they can't miss (unlikely enough, or possibly), and says what matters most  |
+| `# trail: <id>`     | sees their own way, with where their mind changed: no count and no score                                      |
+| `# reasoning: <id>` | sees everything there was to find, asked or not: one good way to ask, how it adds up, what settled each one   |
+
+`# stand`, `# gather` and `# commit` each need a choice after them (or a divert to a menu of choices). Nothing is
+marked: the evidence says what each answer is worth, and the story says what it was.
+
+- **What an answer is worth** is in [content/findings.yaml](../../content/findings.yaml), once for every case: each
+  question's possible answers, and a likelihood ratio for each diagnosis it moves, with its paper (`ref:`) and its
+  place in it (`where:`). Never estimate one. With no figure, leave the diagnosis out, and the learner is told.
+- **What's true of each patient** is under `differentials:` in case.yaml. It's fixed when they're drawn and never
+  depends on what's asked. Every patient answers every question, so what can be asked gives nothing away.
+- **What settled each one they can't miss** (`settled:`) is a sentence or two for every patient: everything that made it
+  unlikely enough, taken together, or what gave it away. It's what they'd write in the notes, not the quickest route.
+  It's an opinion, so the clinical lead checks it.
+- **One good way to spend the questions** (`model:`) for every patient: what she had and the questions that back it up,
+  then the dangerous one most worth excluding and the questions that make it unlikely. Also the clinical lead's to check.
+- **What matters most.** At `# commit` they pick one to three of all they know: answers, observations and tests. They
+  can't go on without, because the right plan can rest on nothing. List each test under `tests:` with a name that never
+  gives its result, and the same id on its choice (`# test: film`). What counts for a patient is `model:`, plus `also:`
+  for observations and tests. Have the senior respond: `VAR <id>_counts` is how many of theirs count, `VAR <id>_best`
+  names the first, and `VAR <id>_against` names one that points away from what they think it is.
+- **Say how common each cause really is**, near the end. A replayable case is full of rare things, so learners need the
+  real numbers, with their source.
+- **Don't reward the quickest guess.** Someone may know from the first ECG. What are the questions for, then? To exclude
+  the thing that looks the same. So before anything risky, have someone ask "what makes a tear unlikely?". Whoever asked
+  can answer; whoever didn't goes back and finds out. Ask it because of the plan, never because of the patient.
+- **A senior mostly hears the story at the desk**, and leaves it for someone frightening. How the learner tells it matters.
+- **Patients are versions**: list them under `versions:` with `random: true`, and give each its answers. The story
+  reads `{version}`. `?version=<id>` plays one on purpose, for a class or a check.
+- **Give nothing away before they commit**: the same story, lists and choices for every patient. Let safe and dangerous
+  patients share an ECG, or people learn the trace. Marks on an ECG or image wait for the end of the story.
+- **Start with what everyone gets**, as triage does: her observations and a first ECG, then how she looks. List those questions under `given:`,
+  so they can't be asked but still count at the end.
+- **Say what a normal test can't rule out.** Have one patient whose tests are all normal and who still can't go home.
+- **The basics are done**: pain relief, and oxygen if it's low. A learner notices when nobody has.
+- **Mix in people who can safely go home**, and one nobody can explain. If everyone is seriously ill, "home" is always
+  wrong. How the patient looks has to agree: nobody goes home looking ill, whatever the tests say.
+- **`# commit` twice is fine**: once before a plan, and again after another look. It opens on what they marked before.
+- **Stop at the safe next step.** Treatment belongs in that topic's own cases.
+- **Don't ask what they think before there's something to go on.** If every patient opens the same way, it's a coin toss.
+- **Other tests have to be asked for**, and only so many. Put `# test: <id>` on each choice that asks for one, so
+  `# trail` lists it.
+- **Someone always steps in** before a dangerous treatment reaches the patient: a nurse, a pharmacist, a phone call.
+  A near miss, with why, teaches more than a death. Nobody dies.
+- The story can respond: `VAR <id>_<question>` is 1 if they asked it, `VAR <id>_top` is what they think it is,
+  `VAR <id>_certain` is 1 if they ticked it, `VAR <id>_open` is how many they left possible, and
+  `VAR <id>_open_<condition>` is 1 for each of those, with `_` for `-` in each name. Tell them anything the next decision needs that they didn't find.
+- Play it with `pnpm play <id> 1 'gather:2,17,~11' 1`: numbers from the lists it prints (`~11`: now they think it's
+  diagnosis 11; `~11c`: and are certain). To commit: `stand:11c,3+5` (3 and 5 still possible; or `all`, or `none`),
+  then `weigh:1,4` (what matters most).
+- **Never make them press the same thing twice.** A sheet opens on what they last said, "Not sure what it is" is an answer
+  from the start (`unsure:`), and each one they can't miss is possible until they say it's unlikely enough. People replay
+  these, and what's fair once is a chore the fifth time.
 
 ## Diagrams
 
