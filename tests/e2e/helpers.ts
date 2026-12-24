@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 export const PATHWAY = 'v1/demo/hello/';
 
@@ -19,9 +19,10 @@ export async function expectNoAxeViolations(page: Page) {
 /** Every request must stay on the site's own origin: no CDNs, fonts, analytics or trackers. */
 export function trackOrigins(page: Page) {
   const offsite: string[] = [];
+  const own = new URL(test.info().project.use.baseURL!).origin;
   page.on('request', (req) => {
     const url = new URL(req.url());
-    if (!['http://localhost:4173', 'null'].includes(url.origin) && !url.protocol.startsWith('data')) offsite.push(req.url());
+    if (![own, 'null'].includes(url.origin) && !url.protocol.startsWith('data')) offsite.push(req.url());
   });
   return offsite;
 }
