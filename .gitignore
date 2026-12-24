@@ -8,3 +8,4 @@ playwright-report/
 .sources/
 # pnpm shot: screenshots of a case, for checking layout
 .shots/
+.vitest/

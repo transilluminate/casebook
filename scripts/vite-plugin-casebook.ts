@@ -50,15 +50,15 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       server.watcher.on('unlink', reload);
 
       // The ECG picker's search and traces, from PTB-XL on this machine: drafts only, never built.
-      if (drafts)
-        server.middlewares.use(
-          ecgPicker(
-            root,
-            base,
-            () => (usage ??= ecgUsage(checkContent(root).content)),
-            () => new Map([...checkContent(root).content.ecgs].map(([id, e]) => [id, { ...e.ecg, src: ecgPath(id, e) }])),
-          ),
+      if (drafts) {
+        const picker = ecgPicker(
+          root,
+          base,
+          () => (usage ??= ecgUsage(checkContent(root).content)),
+          () => new Map([...checkContent(root).content.ecgs].map(([id, e]) => [id, { ...e.ecg, src: ecgPath(id, e) }])),
         );
+        server.middlewares.use((req, res, next) => void picker(req, res, next).catch(next));
+      }
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]!;
         if (url.startsWith(`${base}media/`)) {

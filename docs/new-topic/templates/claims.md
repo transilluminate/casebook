@@ -13,9 +13,9 @@ The ❌ and ⚠️ items, and **every dose**.
 
 ## Claims
 
-| # | Claim (as the learner reads it) | Where (file:line or knot) | Source | URL / DOI | Location (rec or section, PDF page) | Quote (up to 2 sentences) | Verdict |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | | |
+| #   | Claim (as the learner reads it) | Where (file:line or knot) | Source | URL / DOI | Location (rec or section, PDF page) | Quote (up to 2 sentences) | Verdict |
+| --- | ------------------------------- | ------------------------- | ------ | --------- | ----------------------------------- | ------------------------- | ------- |
+| 1   |                                 |                           |        |           |                                     |                           |         |
 
 ## Clinical questions
 
@@ -26,7 +26,7 @@ Only what no source settles, or where sources differ or there is equipoise. Ask 
 - **The case says:**
 - **The sources say:** (quote and link each; say where they differ)
 - **Options:** a) … b) … c) something else
-- **Decided** (date): 
+- **Decided** (date):
 
 ## Not in the case, on purpose
 

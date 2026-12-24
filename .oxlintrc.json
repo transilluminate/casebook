@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Each rule here stops a real mistake, and is an error: nothing only warns. Style is Prettier's job.
+  "plugins": ["typescript", "react", "import", "jsx-a11y", "vitest"],
+  "categories": { "correctness": "off" },
+  "ignorePatterns": ["dist", "content", "pathways", "screenshots", ".shots", ".sources"],
+  "rules": {
+    // Code that can't mean what it says
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/no-constant-condition": "error",
+    "eslint/no-debugger": "error",
+    "eslint/no-dupe-else-if": "error",
+    "eslint/no-dupe-keys": "error",
+    "eslint/no-duplicate-case": "error",
+    "eslint/no-empty-pattern": "error",
+    "eslint/no-fallthrough": "error",
+    "eslint/no-self-assign": "error",
+    "eslint/no-self-compare": "error",
+    "eslint/no-sparse-arrays": "error",
+    "eslint/no-unreachable": "error",
+    "eslint/no-unsafe-negation": "error",
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+    "eslint/use-isnan": "error",
+    "eslint/valid-typeof": "error",
+    // Types stay honest
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-for-in-array": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
+    // Components
+    "react/rules-of-hooks": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/no-danger-with-children": "error",
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/aria-proptypes": "error",
+    "jsx-a11y/aria-role": "error",
+    "jsx-a11y/aria-unsupported-elements": "error",
+    "jsx-a11y/iframe-has-title": "error",
+    "jsx-a11y/no-redundant-roles": "error",
+    "jsx-a11y/role-has-required-aria-props": "error",
+    "jsx-a11y/tabindex-no-positive": "error",
+    // Modules
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "import/no-duplicates": "error"
+  },
+  "overrides": [
+    // Until the chest-pain branch merges with these fixed: then delete this entry.
+    { "files": ["scripts/lib/play.ts"], "rules": { "eslint/no-duplicate-case": "off" } },
+    { "files": ["scripts/lib/routes.ts"], "rules": { "import/no-duplicates": "off" } },
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/expect-expect": "off"
+      }
+    },
+    {
+      // The player runs in a learner's browser: nothing from Node, the build or the tests.
+      "files": ["engine/**"],
+      "rules": {
+        "eslint/no-console": ["error", { "allow": ["error"] }],
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["node:*", "**/scripts/**", "**/tests/**"],
+                "message": "engine/ is what a learner's browser loads. The build (scripts/) may import from engine/, never the other way round: pass data through engine/src/manifest.ts."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

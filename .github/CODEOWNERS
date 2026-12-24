@@ -1,9 +1,8 @@
-# Clinical lead: content and pathways. Technical lead: engine, widgets, design, scripts.
+# Clinical lead: content and pathways. Technical lead: engine, design, scripts.
 # Both are @transilluminate for now; split when a co-maintainer joins.
 /content/   @transilluminate
 /pathways/  @transilluminate
 /engine/    @transilluminate
-/widgets/   @transilluminate
 /design/    @transilluminate
 /scripts/   @transilluminate
 *           @transilluminate

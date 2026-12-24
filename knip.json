@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["engine/src/main.tsx", "scripts/*.ts", "tests/**/*.{test,spec}.ts"],
+  "project": ["engine/**/*.{ts,tsx}", "scripts/**/*.ts", "tests/**/*.ts"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["@fontsource/.*"],
+  "exclude": ["types"],
+  "ignoreBinaries": ["pdftotext"]
+}

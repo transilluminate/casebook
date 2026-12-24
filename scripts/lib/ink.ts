@@ -24,7 +24,20 @@ function parseMessage(raw: string): InkMessage {
   return m ? { line: m[1] ? Number(m[1]) : undefined, message: m[2]!.trim() } : { line: undefined, message: raw };
 }
 
+const compiled = new Map<string, CompiledInk>();
+
+/**
+ * Compiles a story. The same source gives the same result, so it is compiled once: the preview and the tests check
+ * every case again after each change. Each caller gets its own copy, to change as it likes.
+ */
 export function compileInk(source: string, filename: string): CompiledInk {
+  const key = `${filename}\n${source}`;
+  let result = compiled.get(key);
+  if (!result) compiled.set(key, (result = compile(source, filename)));
+  return structuredClone(result);
+}
+
+function compile(source: string, filename: string): CompiledInk {
   const errors: InkMessage[] = [];
   const warnings: InkMessage[] = [];
   const options = new CompilerOptions(

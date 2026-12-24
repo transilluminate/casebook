@@ -4,7 +4,7 @@
 
 ## Checks
 
-- [ ] `pnpm check` and `pnpm test` pass
+- [ ] `pnpm verify` passes
 - [ ] Nothing internal to a university or trust (module documents, names, feedback)
 
 <!-- If this touches content/ or pathways/, the clinical lead ticks this before it merges. -->
