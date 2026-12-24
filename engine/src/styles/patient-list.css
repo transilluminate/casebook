@@ -1,0 +1,60 @@
+/* Patient lists (# list:). */
+/* A patient list (# list:): a typed handover note for now; the community list and the bedboard are looks to come. A
+   table on a wide screen; on a narrow one, each patient a block of labelled lines, so nothing scrolls sideways. */
+.plist {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.plist__written {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-muted);
+}
+.plist__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper-raised);
+}
+.plist__table th,
+.plist__table td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  text-align: left;
+  vertical-align: top;
+}
+.plist__table thead th {
+  background: var(--paper-sunk);
+}
+.plist__table tbody th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .plist__table thead {
+    display: none;
+  }
+  .plist__table,
+  .plist__table tbody,
+  .plist__table tr,
+  .plist__table th,
+  .plist__table td {
+    display: block;
+  }
+  .plist__table tr {
+    margin-bottom: var(--space-3);
+    border: 1px solid var(--rule-strong);
+  }
+  .plist__table th,
+  .plist__table td {
+    border: 0;
+  }
+  .plist__table tbody th {
+    background: var(--paper-sunk);
+  }
+  .plist__table td::before {
+    content: attr(data-label) ': ';
+    font-weight: 700;
+  }
+  .plist__table td:empty {
+    display: none;
+  }
+}

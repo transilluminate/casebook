@@ -1,0 +1,83 @@
+/* The GP record (# medicines), and the drug chart in the case notes. */
+/* Medicines: the GP record in the story, and the drug chart in the case notes. Allergies are always stated. */
+.allergies {
+  margin: 0 0 var(--space-3);
+}
+.allergies__label {
+  color: var(--ink-muted);
+}
+.allergies__item--known {
+  color: var(--danger);
+}
+.allergies--stacked .allergies__label,
+.allergies--stacked .allergies__item {
+  display: block;
+}
+.allergies--stacked .allergies__sep {
+  display: none;
+}
+/* Words, not numbers: every cell wraps, so the list fits a phone without scrolling sideways. */
+.report__meds .report__table th,
+.report__meds .report__table td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  white-space: normal;
+}
+.report__meds .report__table tbody th {
+  min-width: 11ch;
+}
+.report__med-note {
+  display: block;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+.meds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.meds__row {
+  display: grid;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.meds__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+}
+.meds__drug {
+  font-weight: 700;
+}
+.meds__dose {
+  font-family: var(--font-data);
+}
+.meds__was {
+  color: var(--ink-muted);
+}
+.meds__status {
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--accent);
+}
+.meds__row--held .meds__status {
+  color: var(--caution);
+}
+.meds__row--stopped .meds__status {
+  color: var(--ink-muted);
+}
+.meds__row--stopped .meds__drug,
+.meds__row--stopped .meds__dose {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+.meds__row--fresh {
+  position: relative;
+  padding-left: var(--space-2);
+  animation: vis-in calc(var(--duration) * 3) ease-out both;
+}

@@ -1,0 +1,563 @@
+/* Asking and examining, where they stand, and how they got there (# gather:, # stand:, # trail:, # reasoning:). */
+/* ── A patient drawn at random (# patients) ── */
+.draw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-ui);
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.draw p {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--step--1);
+}
+.draw__icon--flip {
+  animation: draw-flip 450ms ease-out;
+}
+/* Over the way its arrows run, top to bottom, not round. */
+@keyframes draw-flip {
+  from {
+    transform: perspective(6rem) rotateX(-180deg);
+  }
+  to {
+    transform: perspective(6rem) rotateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw__icon--flip {
+    animation: none;
+  }
+}
+
+/* ── Asking and examining (# gather): a question, and beside it room for its answer. Nothing moves as it is worked ── */
+.gather {
+  display: grid;
+  gap: var(--space-4);
+  font-family: var(--font-ui);
+  container-type: inline-size;
+}
+.gather p {
+  margin: 0;
+}
+.gather__how {
+  margin-bottom: var(--space-2) !important;
+  font-weight: 700;
+}
+.gather__rows {
+  overflow: hidden;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.gather__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+.gather__row + .gather__row {
+  border-top: 1px solid var(--rule);
+}
+.gather__ask {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.gather__ask svg {
+  flex: none;
+  color: var(--accent);
+}
+/* The whole row asks, not only its words. */
+.gather__ask:enabled:not([aria-disabled])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.gather__row:has(.gather__ask:enabled:not([aria-disabled])):hover {
+  background: var(--paper-sunk);
+}
+.gather__ask:focus-visible {
+  outline-offset: -3px;
+}
+.gather__ask:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+.gather__ask:disabled svg {
+  color: var(--rule-strong);
+}
+.gather__ask[aria-disabled] {
+  cursor: default;
+}
+.gather__answer {
+  display: grid;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+}
+.gather__room,
+.gather__said {
+  grid-area: 1 / 1;
+  font-weight: 700;
+}
+.gather__room {
+  visibility: hidden;
+}
+/* How many are left, what they think, and the way on: in view all the way down, where the screen is tall enough. */
+.gather__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2) var(--space-2) 0;
+  background: var(--paper-sunk);
+  border-top: 1px solid var(--rule-strong);
+}
+.gather__left {
+  grid-column: 1 / -1;
+  font-size: var(--step--1);
+}
+.gather__left span {
+  color: var(--ink-muted);
+}
+.gather__bar .rx__input {
+  text-overflow: ellipsis;
+}
+.gather__done {
+  font-size: var(--step--1);
+}
+@media (min-height: 40rem) {
+  /* "More below" would sit on the bar, whose list plainly goes on under it. */
+  :has(> .more):has(.gather--live) .more__pill {
+    display: none;
+  }
+  .gather--live .gather__bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-bottom: var(--space-2);
+  }
+  /* So a question reached by keyboard is never left behind it. */
+  .gather--live .gather__ask {
+    scroll-margin-bottom: 10rem;
+  }
+}
+@container (max-width: 30rem) {
+  .gather__row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .gather__ask,
+  .gather__answer {
+    padding-inline: var(--space-2);
+  }
+  .gather__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gather__bar .button,
+  .gather__done {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+/* ── Where they stand (# stand, # commit): what it is, and whether they're certain ── */
+.stand {
+  display: grid;
+  gap: var(--space-4);
+  font-family: var(--font-ui);
+}
+.stand__part {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.stand__part p {
+  margin: 0;
+}
+.stand__ask {
+  font-weight: 700;
+}
+.stand__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  max-width: 34rem;
+}
+.stand .rx__input {
+  text-overflow: ellipsis;
+}
+/* A box to tick beside what they think it is, as tall as it is, so it is easy to hit. */
+.certain {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.certain input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.certain--off {
+  color: var(--ink-muted);
+  cursor: default;
+}
+/* What matters most: every answer they have, as a box to tick, in rows as they fit. */
+.stand__how {
+  font-weight: 400;
+}
+.most {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.most__chip {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.most__chip input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.most__chip--on {
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.most__chip--off {
+  cursor: default;
+}
+.most__chip--off:not(.most__chip--on) {
+  color: var(--ink-muted);
+  background: none;
+  border-style: dashed;
+}
+/* The ones they can't miss, a row each: the name, then its two marks, always in the same place. */
+.marks {
+  display: grid;
+  container-type: inline-size;
+}
+.marks__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule);
+}
+.marks__pair {
+  display: flex;
+  gap: var(--space-2);
+}
+.marks__row .rx__option {
+  min-height: 2.75rem;
+}
+@container (max-width: 28rem) {
+  .marks__row {
+    grid-template-columns: 1fr;
+  }
+}
+.rx__option--off {
+  color: var(--ink-muted);
+  background: none;
+  border-style: dashed;
+  border-color: var(--rule);
+  cursor: default;
+}
+
+/* ── How they got there (# trail) ── */
+.trail {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-ui);
+}
+.trail p,
+.trail__title,
+.trail__steps {
+  margin: 0;
+}
+.trail__title {
+  font-size: var(--step-0);
+}
+.trail__steps {
+  padding: 0;
+  list-style: none;
+}
+/* A line runs down through the steps, from the first icon to the last. */
+.trail__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+.trail__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  bottom: -0.25rem;
+  left: 0.8125rem;
+  border-left: 2px solid var(--rule-strong);
+}
+.trail__icon {
+  position: relative;
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.35rem;
+  color: var(--ink-muted);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+}
+.trail__step > div {
+  padding-top: 0.2rem;
+}
+.trail__step--turn .trail__icon {
+  color: var(--paper-raised);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.trail__step--turn .trail__stand {
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--accent-line);
+}
+.trail__stand {
+  margin-top: var(--space-1) !important;
+}
+/* ── What there was to find (# reasoning): each answer as a bar as long as it is worth, for one diagnosis at a time ── */
+.lanes {
+  display: grid;
+  gap: var(--space-4);
+  font-family: var(--font-ui);
+}
+.lanes p,
+.lanes ul,
+.lanes h3,
+.lanes h4 {
+  margin: 0;
+}
+.lanes h4 {
+  font-size: var(--step--1);
+}
+.lanes__model {
+  display: grid;
+  gap: var(--space-3);
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+.way {
+  padding: 0;
+  font-size: var(--step--1);
+  line-height: 1.4;
+  list-style: none;
+}
+.way li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.knew {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.knew svg {
+  margin: 0 0.15em 0 0.25em;
+  vertical-align: -0.15em;
+}
+.knew--yes svg {
+  color: var(--accent);
+}
+.lane {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  container-type: inline-size;
+}
+.lane__place {
+  margin-bottom: calc(-1 * var(--space-2)) !important;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.lane__title {
+  font-size: var(--step-0);
+}
+.lane__kind {
+  display: grid;
+  gap: var(--space-2);
+}
+.lane__rows {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.lane__row {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) 8.5rem;
+  gap: 0 var(--space-3);
+  align-items: center;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+.lane__push,
+.lane__note {
+  color: var(--ink-muted);
+}
+.lane__note {
+  font-size: var(--step--1);
+}
+/* The line itself, with its middle marked: where each one starts. */
+.lane__track {
+  position: relative;
+  height: 1.25rem;
+  background:
+    linear-gradient(var(--rule-strong), var(--rule-strong)) center / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+}
+.lane__stretch {
+  position: absolute;
+  top: calc(50% - 5px);
+  height: 10px;
+  background: currentColor;
+}
+.lane__stretch--towards {
+  left: 50%;
+  color: var(--accent);
+}
+.lane__stretch--away {
+  right: 50%;
+  color: var(--caution);
+}
+/* How they add up: each step starts where the last one ended. */
+.steps {
+  display: grid;
+  padding: var(--space-3) 0 0;
+  margin: 0;
+  list-style: none;
+}
+.steps__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 var(--space-3);
+  align-items: center;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+.steps__track {
+  position: relative;
+  align-self: stretch;
+  min-height: 2rem;
+  border-left: 1px solid var(--rule-strong);
+}
+/* Where a small, a moderate and a big push start: named once, above, and a line down through every step. */
+.steps__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--rule-strong);
+}
+.steps__at {
+  position: absolute;
+  bottom: 0;
+  padding-left: var(--space-1);
+  line-height: 1.35;
+  color: var(--ink-muted);
+  border-left: 1px dashed var(--rule-strong);
+}
+/* The middle word a line up: on a phone the three don't fit side by side. */
+.steps__at:nth-child(2) {
+  padding-bottom: 1.35em;
+}
+.steps__row--scale .steps__track {
+  min-height: 2.8em;
+  border-left-color: transparent;
+}
+.steps__step {
+  position: absolute;
+  top: calc(50% - 6px);
+  /* A push too small to draw is still a step. */
+  min-width: 3px;
+  height: 12px;
+  background: var(--accent);
+}
+.steps__step--back {
+  background: var(--caution);
+}
+@container (max-width: 30rem) {
+  .lane__row {
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
+  }
+  .lane__label {
+    grid-column: 1 / -1;
+  }
+}
+.lanes__more .link-button {
+  min-height: 2rem;
+}
+.lanes__chevron {
+  transition: transform var(--duration);
+}
+.lanes__chevron--open {
+  transform: rotate(180deg);
+}
+.lanes__panel:not([hidden]) {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.lanes__numbers {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--step--1);
+}
+.lanes__numbers ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.2em;
+}
+.lanes__paper {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.lanes__figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}

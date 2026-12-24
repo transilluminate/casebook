@@ -1,0 +1,355 @@
+/* The prescription pad (# prescribe:), and its order form. */
+/* The prescription pad. Options are radio buttons drawn as chips, so every option is in view; signed, the choices
+   stay marked and the rest fade. */
+.rx {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-ui);
+}
+.rx p {
+  margin: 0;
+}
+.rx__patient {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.rx__bnf {
+  margin-left: auto;
+}
+.rx__field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.rx__field legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.rx__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  align-items: center;
+}
+.rx__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.rx__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.rx__option:hover {
+  border-color: var(--accent-line);
+}
+.rx__option:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Chosen: bolder, but no wider, so nothing beside it moves. The bold width is reserved, the thicker edge drawn inside. */
+.rx__option span {
+  display: inline-flex;
+  flex-direction: column;
+}
+.rx__option span::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+.rx__option--chosen {
+  border-color: var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  font-weight: 700;
+}
+.rx__option--other {
+  color: var(--ink-muted);
+  background: none;
+  border-color: var(--rule);
+}
+.rx__field:disabled .rx__option {
+  cursor: default;
+}
+/* Waiting for a medicine the case knows: in place, so nothing moves when one is chosen, but plainly not yet. */
+.rx__field--waiting legend,
+.rx__field--waiting .rx__option {
+  color: var(--ink-muted);
+}
+.rx__field--waiting .rx__option {
+  background: none;
+  border-style: dashed;
+  border-color: var(--rule-strong);
+}
+/* An order pad's dose and directions, in parts as on a ward system: they wrap, but never move as they are filled. */
+.rx__order {
+  display: grid;
+  gap: var(--space-3);
+}
+.rx__parts {
+  display: grid;
+  /* One column on a phone; on wider screens, room for "Four times a day" in each. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+}
+/* Room for "micrograms", written in full as prescriptions should be. */
+.rx__part--dose {
+  max-width: 20rem;
+}
+@media (min-width: 32rem) {
+  .rx__part--dose {
+    grid-column: span 2;
+  }
+}
+.rx__part--ready .rx__select {
+  max-width: 32rem;
+}
+.rx__pair {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rx__pair .rx__select {
+  flex: 1 1 auto;
+  min-width: 6rem;
+}
+.rx__pair .rx__input {
+  padding-left: var(--space-2);
+}
+/* Our own chevron, with room to breathe: the browser's sits tight against the edge. */
+.rx__select {
+  position: relative;
+  display: block;
+}
+.rx__select .rx__input {
+  appearance: none;
+  padding-right: calc(var(--space-3) + 1rem + var(--space-1));
+}
+.rx__chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.rx__pair .rx__number {
+  flex: 0 0 4.5rem;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+.rx__unit {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.rx__field--waiting .rx__input {
+  border-style: dashed;
+}
+.rx__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.rx__combo {
+  position: relative;
+}
+.rx__input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.rx__input:disabled {
+  color: var(--ink);
+  background: transparent;
+}
+/* The matches lie over the pad below, so typing never moves it. */
+.rx__matches {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  border-color: var(--ink-muted);
+}
+.rx__match {
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+.rx__match--active {
+  background: var(--paper-sunk);
+  box-shadow: inset 3px 0 0 var(--accent-line);
+}
+/* The off-path note lies over the fields below, as the matches do: they wait for a medicine, so nothing usable is
+   hidden, no gap is kept for it, and the pad never moves. */
+.rx__search {
+  position: relative;
+}
+.rx__hint {
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
+}
+.rx__off-piste {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  background: var(--caution-bg);
+  border-left: 4px solid var(--caution);
+  border-radius: var(--radius);
+}
+.rx__off-piste svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--caution);
+}
+.rx__waiting {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.rx__sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+/* The buttons and the signature are the same height, and each keeps its place until its turn, so signing moves
+   nothing. */
+.rx__sign .button,
+.rx__signed {
+  min-height: 2.75rem;
+}
+.rx__signed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+/* The line it is signed on: there from the start, so the signature has somewhere to go. */
+.rx__line {
+  display: inline-block;
+  width: 6rem;
+  height: 1.8rem;
+  border-bottom: 1px dashed var(--rule-strong);
+}
+.rx__line .signature {
+  display: block;
+}
+.rx__tear {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
+  color: var(--ink-muted);
+  border-color: var(--rule-strong);
+}
+.rx__waiting-step {
+  visibility: hidden;
+}
+/* On a phone: sign, the line, confirm and undo on one row. The buttons say less ("Sign", "Confirm", no icon), but are
+   heard in full; the line is shorter, "Signed" beside it only heard, and the gaps closer. */
+@media (max-width: 30rem) {
+  .rx__sign .button svg {
+    display: none;
+  }
+  .rx__sign .button ~ .rx__signed > span:not(.rx__line),
+  .rx__wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rx__sign {
+    column-gap: var(--space-2);
+  }
+  .rx__line,
+  .rx__line .signature {
+    width: 3.5rem;
+  }
+}
+.rx__sign .button:disabled {
+  color: var(--ink-muted);
+  background: transparent;
+  border-color: var(--rule-strong);
+  cursor: default;
+}
+.signature {
+  width: 6rem;
+  height: 1.8rem;
+  fill: none;
+  stroke: var(--accent-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.signature--drawing path {
+  stroke-dasharray: 1;
+  animation: sign 700ms ease-out both;
+}
+@keyframes sign {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* What the parts take, or what can't be read: a line kept for it, two lines on a phone, so the pad never moves. */
+.rx__format {
+  min-height: 2lh;
+  padding-top: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+@media (min-width: 40rem) {
+  .rx__format {
+    min-height: 1lh;
+  }
+}
+.rx__format--bad {
+  color: var(--caution);
+  font-weight: 700;
+}
+.rx__input[aria-invalid='true'] {
+  /* Thicker without growing: an inset ring, not a wider border. */
+  border-color: var(--caution);
+  box-shadow: inset 0 0 0 1px var(--caution);
+}

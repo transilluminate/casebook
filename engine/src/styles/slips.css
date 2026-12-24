@@ -1,0 +1,163 @@
+/* A slip of paper that unrolls (a report, an ECG, an image), and a report's guess first. */
+/* Reports: a slip of paper in the story that unrolls into a results printout. */
+.slip {
+  flex-basis: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.slip--open {
+  flex-basis: 100%;
+}
+
+/*
+ * Inserts: everything added to the story (reports, asides, visuals, pearls, the debrief comparison) is a sheet of
+ * the same recessed paper. One that opens has a tab; open, the tab sits over the sheet's top edge (its background
+ * fills the dash gaps) so the two join. A sheet never holds another box: its parts are split by a rule.
+ */
+.tab {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: var(--control-height);
+  text-align: left;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tab:hover {
+  border-color: var(--accent-line);
+}
+.tab svg {
+  flex: none;
+  color: var(--accent);
+}
+.tab__chevron {
+  transition: transform var(--duration);
+}
+.tab[aria-expanded='true'] {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-style: dashed;
+}
+.tab[aria-expanded='true'] .tab__chevron {
+  transform: rotate(180deg);
+}
+.sheet {
+  flex-basis: 100%;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+.tab + .sheet {
+  border-top-left-radius: 0;
+}
+
+.slip__toggle {
+  font-family: var(--font-data);
+  font-size: var(--step--1);
+}
+.slip__taken {
+  color: var(--ink-muted);
+}
+.slip__sheet {
+  padding-bottom: var(--space-4);
+}
+.slip__sheet .report {
+  padding: 0;
+  background: none;
+}
+/* After a guess, the report follows under a rule, in the same sheet. */
+.predict + .report {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3) !important;
+  border-top: 1px solid var(--rule);
+}
+
+/* Predict, then reveal: plain buttons, and skipping is always there. Answered, the options stay put and say what
+   they turned out to be. */
+.predict p,
+.predict ul {
+  margin: 0;
+}
+.predict:focus {
+  outline: none;
+}
+.predict:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.predict__question {
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+}
+.predict__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3) !important;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+}
+.predict__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  min-height: 2.25rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+button.predict__option {
+  cursor: pointer;
+  transition: border-color var(--duration);
+}
+button.predict__option:hover {
+  border-color: var(--accent-line);
+}
+.predict__option--answer {
+  border: 2px solid var(--accent-line);
+  font-weight: 700;
+}
+.predict__option--answer svg {
+  color: var(--accent);
+}
+.predict__option--guess:not(.predict__option--answer) {
+  border-style: dashed;
+}
+.predict__option--other {
+  color: var(--ink-muted);
+  background: none;
+  border-color: var(--rule);
+}
+.predict__label {
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.predict__said {
+  margin-top: var(--space-3) !important;
+  font-family: var(--font-ui);
+}
+.predict__why {
+  margin-top: var(--space-1) !important;
+  font-family: var(--font-ui);
+  color: var(--ink-muted);
+}

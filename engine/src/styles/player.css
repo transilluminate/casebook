@@ -1,0 +1,217 @@
+/* The player's frame: its bar, the scrolling story, "More below". */
+.player {
+  /* Positioned and clipped, so visually hidden text deep in the story cannot stretch the page past the frame. */
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.player__bar {
+  flex: none;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  font-size: var(--step--1);
+  background: var(--paper-raised);
+  border-bottom: 1px solid var(--rule);
+}
+.player__brand {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.player__bar > * {
+  flex-shrink: 0;
+}
+span.player__brand {
+  font-family: var(--font-story);
+  font-size: var(--step-0);
+}
+/* Squeezed to stay on one line (useOneLine in Player.tsx): what goes first, step by step. Words hidden this way stay
+   as the buttons' names for screen readers, and as tooltips. */
+.player__bar:is([data-squeeze='1'], [data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .stages,
+.player__bar:is([data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--settings .tool__label,
+.player__bar:is([data-squeeze='2'], [data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--cases .tool__label,
+.player__bar:is([data-squeeze='3'], [data-squeeze='4'], [data-squeeze='5']) .tool--map .tool__label,
+.player__bar:is([data-squeeze='4'], [data-squeeze='5']) .tool--notes .tool__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.player__bar[data-squeeze='5'] .player__brand {
+  flex-shrink: 1;
+  min-width: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player__bar > .tool:last-child {
+  margin-left: auto;
+}
+.tools + .tool:last-child {
+  margin-left: 0;
+}
+.player__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.player__scroll {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* "More below": sticks to the bottom of the frame while there is more page under it, and takes no room. */
+.more {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 2;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.more__pill {
+  position: absolute;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration),
+    visibility var(--duration);
+}
+.more__pill--on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.more__pill svg {
+  color: var(--accent);
+}
+
+.stages {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+}
+.stages__steps {
+  display: inline-flex;
+  gap: 3px;
+}
+.stages__step {
+  width: 1.25rem;
+  height: 0.3rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1px;
+}
+.stages__step--done {
+  background: var(--accent-line);
+  border-color: var(--accent-line);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.tool,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tool--on {
+  border-color: var(--rule-strong);
+  background: var(--paper-raised);
+}
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.tool:hover,
+.icon-button:hover {
+  border-color: var(--rule-strong);
+  background: var(--paper-raised);
+}
+
+.tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  font-family: var(--font-ui);
+  font-size: calc(var(--step--1) * 0.9);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  vertical-align: 0.1em;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+.link-button:hover {
+  text-decoration-thickness: 2px;
+}
+
+.draft-banner {
+  flex: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: var(--draft-bg);
+  color: var(--draft);
+  font-size: var(--step--1);
+  border-bottom: 1px solid var(--draft);
+}
+.draft-banner strong {
+  letter-spacing: 0.08em;
+  margin-right: var(--space-2);
+}

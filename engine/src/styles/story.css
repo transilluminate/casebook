@@ -1,0 +1,283 @@
+/* The story: the card for now, the receipt of what came before, an ending's stamp, references and "Why?". */
+.story {
+  max-width: calc(var(--measure) + 2 * var(--space-4));
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+.story__title {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-story);
+  font-weight: 600;
+}
+/* A primer's way past it, for anyone who knows the basics: under the title, quiet. */
+.story__title:has(+ .story__skip) {
+  margin-bottom: var(--space-2);
+}
+.story__skip {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.story__skip a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.now,
+.receipt__detail {
+  font-family: var(--font-story);
+  font-size: var(--step-1);
+  line-height: var(--leading);
+}
+.now p,
+.receipt__detail p {
+  margin: 0 0 var(--space-4);
+}
+/* A list in the story (lines written "\- " in Ink): tighter than paragraphs, so it reads as one thing. */
+.line-list {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+.line-list li + li {
+  margin-top: var(--space-2);
+}
+/* Longer text in a caption or pearl: paragraphs and lists, spaced as one block. */
+.rich > p,
+.rich > ul {
+  margin: 0;
+}
+.rich > :is(p, ul) + :is(p, ul) {
+  margin-top: var(--space-2);
+}
+.rich ul {
+  padding-left: var(--space-5);
+}
+.rich li + li {
+  margin-top: var(--space-1);
+}
+
+/* Now: the one thing on screen that is happening. A card, so the eye always knows where it is. */
+.now {
+  position: relative;
+  padding: var(--space-5);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-card);
+  animation: now-in calc(var(--duration) * 1.5) ease-out;
+}
+.now > :first-child {
+  margin-top: 0 !important;
+}
+@keyframes now-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+/* The receipt: what has happened, rolled up. It feeds out from behind the card and tears off along a perforation. */
+/* The story so far: one small grey card per choice made, the same width as the card for now. Each unrolls downwards,
+   under a heading that stays put, to show the scene the choice was made in. */
+.receipt__items {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.receipt__item {
+  color: var(--ink-muted);
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+}
+.receipt__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-5) var(--space-3);
+}
+.receipt__toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.receipt__toggle:hover,
+.receipt__item--open .receipt__toggle {
+  color: var(--ink);
+}
+.receipt__label {
+  color: var(--ink-muted);
+}
+.receipt__text {
+  flex: 1;
+  min-width: 0;
+}
+.receipt__chevron {
+  flex: none;
+  align-self: center;
+  transition: transform var(--duration);
+}
+.receipt__item--open .receipt__chevron {
+  transform: rotate(180deg);
+}
+.receipt__rewind {
+  flex: none;
+  color: var(--accent);
+}
+.receipt__detail {
+  padding: var(--space-2) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--rule);
+  font-size: var(--step-0);
+}
+.receipt__detail > :first-child {
+  margin-top: 0;
+}
+.receipt__detail p:last-child {
+  margin-bottom: 0;
+}
+.receipt + .now {
+  margin-top: var(--space-5);
+}
+.chosen-icon {
+  margin-left: var(--space-2);
+  vertical-align: -0.125em;
+  color: var(--accent);
+}
+
+.line--speech .speaker {
+  margin-right: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.line--speech {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--rule);
+}
+.line--quip {
+  font-style: italic;
+}
+
+.timeskip {
+  margin: var(--space-6) 0 var(--space-4) !important;
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* The verdict: a stamp, not a ruled heading. */
+.outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-5);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.outcome--good,
+.outcome--referred {
+  color: var(--accent);
+}
+.outcome--partial {
+  color: var(--caution);
+}
+.outcome--harm {
+  color: var(--danger);
+}
+
+.line__after {
+  display: flex;
+  flex-wrap: wrap;
+  /* Each keeps its own height: a reference chip beside a taller aside button sits level with its middle, not stretched. */
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.line__after > * {
+  margin: 0 !important;
+}
+/* In a list item there is no paragraph margin to tuck under: the chip sits just below its item's text. */
+.line-list .line__after {
+  margin: var(--space-1) 0 0;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--ink-muted);
+}
+
+.pending {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  padding: var(--space-3);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.7;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.ref-chip:hover {
+  border-color: var(--accent-line);
+  text-decoration: underline;
+}
+.ref-chip svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 0.35em;
+}
+
+/* The button stays where it is, beside any reference chip; its panel opens on a line of its own below. */
+.why {
+  display: contents;
+}
+.why__panel {
+  flex-basis: 100%;
+  /* Flush under its tab, as a sheet always is: the row's gap taken back. */
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--step-0);
+}
+.prose p {
+  margin: 0 0 var(--space-3);
+}
+.prose p:last-child {
+  margin-bottom: 0;
+}
