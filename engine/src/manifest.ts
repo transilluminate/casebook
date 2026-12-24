@@ -708,6 +708,21 @@ export interface SiteIndex {
   pathways: { course: string; topic: string; title: string; summary: string; status: CaseStatus; path: string }[];
 }
 
+/** What is out for review, for the page colleagues are sent (/in-review/): from each case's status, never a list kept by hand. */
+export interface InReview {
+  schema: 1;
+  /** Pathways in review, each with its cases, in play order. */
+  pathways: { title: string; summary: string; path: string; cases: ReviewCase[] }[];
+  /** Cases in review that none of those lists. */
+  cases: ReviewCase[];
+}
+export interface ReviewCase {
+  id: string;
+  title: string;
+  tier: Tier;
+  est_minutes: number;
+}
+
 /** URL path (relative to the site base) for a pathway. `v1` versions the URL schema, not the content. */
 export const pathwayPath = (course: string, topic: string) => `v1/${course}/${topic}/`;
 /** A case's own address, for ever: its number. It plays alone there, whatever pathways list it. */

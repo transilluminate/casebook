@@ -8,6 +8,8 @@ export type Route =
   | { page: 'accessibility' }
   | { page: 'about' }
   | { page: 'sources' }
+  /** What is out for review, for colleagues: nothing links to it. */
+  | { page: 'in-review' }
   /** A pathway (v1/<course>/<topic>/), or one case at its own address (its number). `path` is its page, for its files. */
   | { page: 'pathway' | 'case' | 'summary'; path: string }
   /** Drafts only: choosing an ECG from PTB-XL (pages/EcgPicker.tsx). */
@@ -22,6 +24,7 @@ export function route(pathname = location.pathname): Route {
   if (/^accessibility\/?$/.test(path)) return { page: 'accessibility' };
   if (/^about\/?$/.test(path)) return { page: 'about' };
   if (/^sources\/?$/.test(path)) return { page: 'sources' };
+  if (/^in-review\/?$/.test(path)) return { page: 'in-review' };
   // Only on the dev server: its data comes from there, and the built site never has it.
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/?$/.test(path)) return { page: 'ecg-picker' };
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/view\/?$/.test(path)) return { page: 'ecg-view' };

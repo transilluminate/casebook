@@ -10,6 +10,37 @@ test('the home page lists the published pathway', async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
+test('what is out for review is on a page of its own, which nothing links to', async ({ page }) => {
+  await page.route('**/in-review.json', (route) =>
+    route.fulfill({
+      json: {
+        schema: 1,
+        pathways: [
+          {
+            title: 'Hot drinks',
+            summary: 'Making them safely.',
+            path: PATHWAY,
+            cases: [{ id: COFFEE.id, title: 'The coffee machine', tier: 'core', est_minutes: 2 }],
+          },
+        ],
+        cases: [{ id: DECAF.id, title: 'Decaf', tier: 'core', est_minutes: 3 }],
+      },
+    }),
+  );
+  await page.goto('in-review/');
+  await expect(page.getByRole('heading', { level: 1, name: 'In review' })).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveText([
+    `The coffee machineCase ${COFFEE.id} · core · about 2 min`,
+    `DecafCase ${DECAF.id} · core · about 3 min`,
+  ]);
+  await expectNoAxeViolations(page);
+  await page.getByRole('link', { name: 'The coffee machine' }).click();
+  await expect(page).toHaveURL(new RegExp(`/casebook/${COFFEE.id}/$`));
+  await page.goto('./');
+  await expect(page.getByRole('link', { name: 'Hello, Casebook' })).toBeVisible();
+  await expect(page.locator('a[href*="in-review"]')).toHaveCount(0);
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`the demo case plays to the end by keyboard alone (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });

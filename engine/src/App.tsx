@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { About } from './pages/About.tsx';
 import { Accessibility } from './pages/Accessibility.tsx';
 import { Home } from './pages/Home.tsx';
+import { InReview } from './pages/InReview.tsx';
 import { Page } from './pages/Page.tsx';
 import { Sources } from './pages/Sources.tsx';
 import { Summary } from './pages/Summary.tsx';
@@ -17,6 +18,7 @@ export function App() {
   if (r.page === 'accessibility') return <Accessibility />;
   if (r.page === 'about') return <About />;
   if (r.page === 'sources') return <Sources />;
+  if (r.page === 'in-review') return <InReview />;
   if (import.meta.env.DEV && r.page === 'ecg-picker') return <EcgPickerPage />;
   if (import.meta.env.DEV && r.page === 'ecg-view') return <EcgViewPage />;
   if (r.page === 'home') return <Home />;
