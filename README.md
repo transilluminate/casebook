@@ -87,7 +87,7 @@ ECGs 2758, 9619 and 3476 from PTB-XL (Wagner et al.), PhysioNet, CC BY 4.0; mark
 
 ```html
 <iframe
-  src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=<id>&tier=core"
+  src="https://transilluminate.org/casebook/v1/<course>/<topic>/?case=<id>"
   title="Casebook"
   style="width:100%;height:640px;border:0"
   allow="fullscreen; clipboard-write"

@@ -5,7 +5,7 @@
  */
 import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type ComponentChildren, type Ref } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { deriveRail, revealedAt, type Game, type Line, type Passage } from './game.ts';
 import { findingsWritten, type Written } from './prescription.ts';
 import type { Charted } from './chart.ts';
@@ -145,7 +145,8 @@ export function Transcript({
             <ol>
               {choices.map((c, k) => (
                 <li key={c.index}>
-                  <button type="button" class="choice" onClick={() => onChoose(c.index)}>
+                  {/* The second click of a double click would answer the next scene, before anyone has read it. */}
+                  <button type="button" class="choice" onClick={(e) => e.detail < 2 && onChoose(c.index)}>
                     {shortcuts && k < 9 && (
                       <span class="choice__key" aria-hidden="true">
                         {k + 1}
@@ -211,7 +212,6 @@ export function Transcript({
   );
 }
 
-/** One line per choice made. Each unrolls upwards to show the scene it was made in; rewind sits beside it when open. */
 /**
  * Straight after an order pad is issued: everything wrong with the order as written, with this patient's numbers. The
  * story branches on one thing; this names the rest.
@@ -233,6 +233,7 @@ function OrderNote({ file, wrote }: { file: CaseFile; wrote: Passage['wrote'] })
   );
 }
 
+/** One line per choice made. Each unrolls to show the scene it was made in; rewind sits beside it when open. */
 function Receipt({
   past,
   ctxAt,
@@ -247,6 +248,8 @@ function Receipt({
   onRewind: (passage: number) => void;
 }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  // A step taken back is gone: the one that takes its place starts rolled up, like any other.
+  useEffect(() => setOpen((s) => new Set([...s].filter((i) => i < past.length))), [past.length]);
   const toggle = (i: number) =>
     setOpen((s) => {
       const next = new Set(s);

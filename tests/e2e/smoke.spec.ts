@@ -72,6 +72,11 @@ test('URL parameters choose the case, tier and version', async ({ page }) => {
   await expect(code).toHaveValue(/case=coffee-machine&tier=advanced&version=night"/);
   await settings.getByRole('radio', { name: 'Day shift' }).check();
   await expect(code).toHaveValue(/case=coffee-machine&tier=advanced"/);
+  // Nor does the case's own level, which would hold for every case after it.
+  await page.goto(`${PATHWAY}?case=coffee-machine&version=night`);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await settings.getByRole('button', { name: 'Embed this case' }).click();
+  await expect(code).toHaveValue(/case=coffee-machine&version=night"/);
   await page.keyboard.press('Escape');
   await expect(page.getByText('It is three in the morning')).toBeVisible();
 });
@@ -190,6 +195,6 @@ test('works at 320px wide and 200% zoom', async ({ browser, baseURL }) => {
 test('the ECG picker is not in the built site: its data is on the drafts server only', async ({ page }) => {
   await page.goto('v1/drafts/ecg/');
   // Read as a pathway that isn't there.
-  await expect(page.getByRole('heading', { level: 1, name: 'Case not found' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Pathway not found' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'ECG picker' })).toHaveCount(0);
 });

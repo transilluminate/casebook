@@ -2,7 +2,7 @@
 import { defaultMedicines, type MedicineMode } from './game.ts';
 import type { Tier } from '../tags.ts';
 import { CalendarPlus, ChevronDown, Copy } from 'lucide-preact';
-import { later, longDate, saveCalendar } from '../calendar.ts';
+import { isoDate, later, longDate, saveCalendar } from '../calendar.ts';
 import { useId, useRef, useState } from 'preact/hooks';
 import { updateSettings, useSettings, type Settings } from '../settings.ts';
 
@@ -67,6 +67,8 @@ export interface EmbedSetup {
   page: string;
   caseId: string;
   tier: Tier;
+  /** The case's own level: the code names one only if the link set another, or it would hold for every case after it. */
+  ownTier: Tier;
   version?: string | undefined;
   rewind: string;
   medicines: MedicineMode;
@@ -87,6 +89,7 @@ export function embedCode({
   page,
   caseId,
   tier,
+  ownTier,
   version,
   rewind,
   medicines,
@@ -98,7 +101,7 @@ export function embedCode({
 }: EmbedSetup) {
   const query = new URLSearchParams({
     case: caseId,
-    tier,
+    ...(tier !== ownTier ? { tier } : {}),
     ...(version && (random || version !== versions[0]?.id) ? { version } : {}),
     ...(rewind !== 'end' ? { rewind } : {}),
     // The tier sets it unless the tutor chose otherwise.
@@ -237,10 +240,13 @@ function ReviewReminder({ caseId, pathway, dates }: { caseId: string; pathway: s
   const others = dates.length - (own ? 1 : 0);
   const chosen = all || !own ? dates : [own];
   const save = () => {
+    const today = isoDate(new Date());
+    // A month ahead of each, or today if that has gone.
+    const start = (due: string) => [later(due, { days: -REVIEW_LEAD_DAYS }), today].sort()[1]!;
     saveCalendar(
       chosen.length === 1 ? `casebook-review-${chosen[0]!.id}` : 'casebook-reviews',
       chosen.map((d) => ({
-        date: later(d.due, { days: -REVIEW_LEAD_DAYS }),
+        date: start(d.due),
         title: `Start the clinical review of ${d.title} (Casebook)`,
         description: `Its review lapses on ${longDate(d.due)}. After that, Casebook withholds it from learners until it is re-reviewed: check it against current guidance, then update reviewer and reviewed_on in its case.yaml.`,
         url: d.url,

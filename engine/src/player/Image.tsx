@@ -510,7 +510,16 @@ export function SpotImage({
                 <span class="spot__dot" aria-hidden="true">
                   {i + 1}
                 </span>
-                <button type="button" class="spot__remove" aria-label={`Remove mark ${i + 1}`} onClick={() => remove(i)}>
+                <button
+                  type="button"
+                  class="spot__remove"
+                  aria-label={`Remove mark ${i + 1}`}
+                  onClick={() => {
+                    remove(i);
+                    // The last button in the list goes with its mark, and focus would go with it.
+                    if (i === taps.length - 1) target.current?.focus({ preventScroll: true });
+                  }}
+                >
                   Remove
                 </button>
               </li>

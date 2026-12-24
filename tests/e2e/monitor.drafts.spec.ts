@@ -37,4 +37,23 @@ test('with reduced motion, the monitor starts paused, the screen full and the ra
   await expect(monitor.locator('.monitor__alarm')).toHaveText('HIGH');
   // The badge doesn't blink.
   await expect(monitor.locator('.monitor__alarm')).toHaveCSS('animation-name', 'none');
+  // Unrolled in a past scene, its screen is drawn then, not left blank.
+  await page.keyboard.press('1');
+  await page.locator('[data-passage="2"]').waitFor();
+  await page.getByRole('list', { name: 'Your choices so far' }).getByRole('button').first().click();
+  await expect(monitor.locator('canvas')).toBeVisible();
+  await expect.poll(() => monitor.locator('canvas').evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThan(100);
+});
+
+test('the reader’s own setting for less movement stops the monitor, even one already running', async ({ page }) => {
+  await page.goto('v1/drafts/all-cases/?case=fast-and-regular');
+  const monitor = page.locator('.monitor-slip');
+  await expect(monitor.getByRole('button', { name: 'Pause the monitor' })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Reduce' }).check();
+  await page.keyboard.press('Escape');
+  await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
+  await page.reload();
+  await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
+  await expect(monitor.locator('.monitor__heart')).toHaveCSS('animation-name', 'none');
 });

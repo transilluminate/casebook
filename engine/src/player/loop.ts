@@ -32,6 +32,18 @@ export function travel(loop: Loop, push: { node: string; dir: Dir }, blocks: Loo
   return { path, back: dir, stoppedBy: null };
 }
 
+/** Every verdict a step can reach as its blockers are turned on and off: room is kept for the longest. */
+export function verdicts(loop: Loop, step: LoopStep): string[] {
+  const { push } = step;
+  if (!push) return [];
+  const drugs = [...new Set(step.blocks.map((b) => b.drug))];
+  const all = Array.from({ length: 2 ** drugs.length }, (_, on) => {
+    const blocks = step.blocks.filter((b) => on & (1 << drugs.indexOf(b.drug)));
+    return verdict(loop, push, travel(loop, push, blocks));
+  });
+  return [...new Set(all)];
+}
+
 /** A label mid-sentence: "Heart rate" → "heart rate", but "BP" and "INR" stay as they are. */
 export const inSentence = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0]!.toLowerCase() + label.slice(1) : label);
 

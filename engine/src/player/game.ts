@@ -118,6 +118,8 @@ export interface Choice {
 
 export interface Passage {
   lines: Line[];
+  /** The map's scenes it is in (usually one). */
+  scenes?: string[];
   /** The choices offered at the end of this passage. */
   choices: Choice[];
   /** What the learner chose, once they have. */
@@ -177,6 +179,10 @@ export class Game {
   readonly explored = new Set<string>();
   /** Endings reached in any run this session. */
   readonly endings = new Set<Outcome>();
+  /** The same, by the scene each was reached in: two scenes can share an outcome. */
+  readonly endingsIn = new Map<string, Set<Outcome>>();
+  /** It has been played to its end this session, whether or not that end has an outcome: a primer's has none. */
+  private finished = false;
 
   /** The case version being played, if it has versions. */
   version: string | undefined;
@@ -436,7 +442,7 @@ export class Game {
   get canRewind(): boolean {
     if (this.options.rewind === 'anytime') return true;
     if (this.options.rewind === 'off') return false;
-    return this.endings.size > 0 || this.ended;
+    return this.endings.size > 0 || this.finished;
   }
 
   choose(index: number): boolean {
@@ -558,6 +564,8 @@ export class Game {
 
   private advance(): Passage {
     const lines: Line[] = [];
+    const visits = () => this.file.map.nodes.map((n) => this.story.state.VisitCountAtPathString(n.id) ?? 0);
+    const before = visits();
     const tier = TIER_LEVEL[this.options.tier];
     while (this.story.canContinue) {
       const text = (this.story.Continue() ?? '').trim();
@@ -566,12 +574,21 @@ export class Game {
       const needs = tags.find((t) => t.name === 'tier')?.arg as Tier | undefined;
       if (needs && TIER_LEVEL[needs] > tier) continue; // `# tier: x` shows the line only at or above x
       lines.push({ text, tags });
-      for (const t of tags) if (t.name === 'outcome') this.endings.add(t.arg as Outcome);
     }
-    for (const node of this.file.map.nodes) {
-      if ((this.story.state.VisitCountAtPathString(node.id) ?? 0) > 0) this.explored.add(node.id);
+    const now = visits();
+    const entered = this.file.map.nodes.filter((_, i) => now[i]! > before[i]!).map((n) => n.id);
+    // The scenes this passage is in: those it entered, or else still the last one's.
+    const scenes = entered.length ? entered : (this.passages.at(-1)?.scenes ?? []);
+    this.file.map.nodes.forEach((n, i) => now[i]! > 0 && this.explored.add(n.id));
+    const outcomes = lines.flatMap((l) => l.tags.flatMap((t) => (t.name === 'outcome' ? [t.arg as Outcome] : [])));
+    for (const o of outcomes) {
+      this.endings.add(o);
+      for (const n of this.file.map.nodes)
+        if (scenes.includes(n.id) && n.outcomes.includes(o))
+          this.endingsIn.set(n.id, (this.endingsIn.get(n.id) ?? new Set<Outcome>()).add(o));
     }
     const choices = this.story.currentChoices.map((c, index) => ({ index, text: c.text, tags: parseAll(c.tags) }));
+    if (!choices.length) this.finished = true;
     const pickId = lines.flatMap((l) => l.tags).find((t) => t.name === 'pick')?.arg;
     const pick = pickId ? this.file.picks[pickId] : undefined;
     const quizId = lines.flatMap((l) => l.tags).find((t) => t.name === 'quiz')?.arg;
@@ -581,6 +598,7 @@ export class Game {
       ...(stood ? { stood } : {}),
       ...(Object.keys(this.file.differentials ?? {}).length ? { willAsk: true as const } : {}),
       lines,
+      scenes,
       choices,
       snapshot: this.story.state.ToJson(),
       // Shuffled, so where an option sits gives nothing away; but who to see first follows the list, as it would.

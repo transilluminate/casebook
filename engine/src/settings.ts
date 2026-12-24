@@ -27,7 +27,27 @@ export const DEFAULTS: Settings = {
 
 const SCALE: Record<Settings['textSize'], string> = { standard: '1', large: '1.15', larger: '1.3' };
 
-let current: Settings = load('settings', DEFAULTS);
+/** What each setting can be. */
+const VALUES: { [K in keyof Settings]: readonly Settings[K][] } = {
+  textSize: ['standard', 'large', 'larger'],
+  spacing: ['standard', 'wide'],
+  theme: ['device', 'light', 'dark'],
+  motion: ['device', 'reduce'],
+  straight: [true, false],
+  shortcuts: [true, false],
+  notes: [true, false],
+};
+
+/** The saved settings; a value this version doesn't know is left as `fallback` has it. */
+function loadSettings(fallback: Settings): Settings {
+  const saved = load('settings', fallback);
+  const known = Object.entries(VALUES).filter(([key, values]) =>
+    (values as readonly unknown[]).includes(saved[key as keyof Settings]),
+  );
+  return { ...fallback, ...Object.fromEntries(known.map(([key]) => [key, saved[key as keyof Settings]])) };
+}
+
+let current: Settings = loadSettings(DEFAULTS);
 const listeners = new Set<(s: Settings) => void>();
 
 export function applySettings(s: Settings = current) {
@@ -40,7 +60,8 @@ export function applySettings(s: Settings = current) {
 }
 
 export function updateSettings(patch: Partial<Settings>) {
-  current = { ...current, ...patch };
+  // On top of what is saved now, not when this page loaded: another player on the page may have changed it since.
+  current = { ...loadSettings(current), ...patch };
   save('settings', current);
   applySettings(current);
   listeners.forEach((l) => l(current));

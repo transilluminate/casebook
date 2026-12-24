@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CaseEcg } from '../manifest.ts';
 import { beatsIn } from './Ecg.tsx';
 import { NotLoaded, useSignal } from './EcgSlip.tsx';
+import { motionReduced, useSettings } from '../settings.ts';
 import { beatsBetween, loopOf, monitorRate, type Loop } from './monitor.ts';
 
 /** The screen shows this many seconds, as a monitor at 25 mm a second does across its width. */
@@ -30,11 +31,15 @@ export const alarmOf = (rate: number | null) =>
   rate === null ? null : rate < ALARM.low ? 'LOW' : rate > ALARM.high ? 'HIGH' : null;
 
 const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] ?? 0;
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Monitor({ ecg }: { ecg: CaseEcg }) {
   const { signal, failed, retry } = useSignal(ecg.src);
-  const [playing, setPlaying] = useState(() => !reduced());
+  const [playing, setPlaying] = useState(() => !motionReduced());
+  // Asking for less movement while one is running stops it.
+  const { motion } = useSettings();
+  useEffect(() => {
+    if (motion === 'reduce') setPlaying(false);
+  }, [motion]);
   const [rate, setRate] = useState<number | null>(null);
   const [pulse, setPulse] = useState(0);
   const [seen, setSeen] = useState(false);
@@ -116,6 +121,8 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
       }
     };
 
+    // Off screen, or in a scene that is rolled up, it waits: it fills from blank when it comes into view.
+    if (!seen) return;
     if (!playing) {
       // Paused before it began (reduced motion): a full screen to look at, and the rate over the whole record.
       if (clock.current.played === 0) {
@@ -126,8 +133,6 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
       }
       return;
     }
-    // Off screen it waits, and fills from blank when it comes into view.
-    if (!seen) return;
     let raf = 0;
     let prev: number | null = null;
     const frame = (now: number) => {

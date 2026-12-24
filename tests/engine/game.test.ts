@@ -133,6 +133,49 @@ describe('the game model', () => {
     expect([...g.explored].sort()).toEqual(['kidneys', 'refer', 'start']);
   });
 
+  it('stays open to rewind once played to the end, even an end with no outcome, as a primer has', () => {
+    const primer = file(
+      '-> one\n=== one ===\nOne.\n+ [On] -> two\n=== two ===\nTwo.\n+ [On] -> three\n=== three ===\nThree.\n-> END',
+    );
+    const g = new Game(primer, { tier: 'core', rewind: 'end' });
+    g.choose(0);
+    expect(g.undo()).toBe(false);
+    g.choose(0);
+    expect(g.ended).toBe(true);
+    expect(g.undo()).toBe(true);
+    expect(g.undo()).toBe(true);
+    expect(g.passages).toHaveLength(1);
+  });
+
+  it('remembers which scene each ending was reached in, as two can share an outcome', () => {
+    const shared = file(
+      [
+        '-> start',
+        '=== start ===',
+        'Which?',
+        '* [Shop] -> shop',
+        '* [Settled] -> settled',
+        '=== shop ===',
+        '{RANDOM(1, 1) == 1: Half right. # outcome: partial}',
+        '{RANDOM(1, 1) == 2: Right. # outcome: good}',
+        '-> END',
+        '=== settled ===',
+        '{RANDOM(1, 1) == 1: Right. # outcome: good}',
+        '{RANDOM(1, 1) == 2: Half right. # outcome: partial}',
+        '-> END',
+      ].join('\n'),
+    );
+    expect(shared.map.nodes.filter((n) => n.outcomes.length === 2).map((n) => n.id)).toEqual(['shop', 'settled']);
+    const g = new Game(shared, { tier: 'core', rewind: 'end' });
+    g.choose(0);
+    g.rewindTo(0);
+    g.choose(1);
+    expect([...g.endingsIn].map(([scene, found]) => [scene, ...found])).toEqual([
+      ['shop', 'partial'],
+      ['settled', 'good'],
+    ]);
+  });
+
   it('derives the side rail from the passages, with trends, so rewinding rewinds it', () => {
     const g = game({ rewind: 'anytime' });
     g.choose(0);

@@ -212,7 +212,16 @@ describe('drawing a patient', () => {
   });
   it('is the embed code’s default, so naming even the first patient has to say so', () => {
     const versions = ids.map((id) => ({ id, label: id }));
-    const setup = { page: 'p', caseId: 'c', tier: 'core', rewind: 'end', medicines: 'search', search: false, versions } as const;
+    const setup = {
+      page: 'p',
+      caseId: 'c',
+      tier: 'core',
+      ownTier: 'core',
+      rewind: 'end',
+      medicines: 'search',
+      search: false,
+      versions,
+    } as const;
     expect(embedCode({ ...setup, random: true })).not.toContain('version');
     expect(embedCode({ ...setup, random: true, version: 'one' })).toContain('version=one');
     expect(embedCode({ ...setup, version: 'one' })).not.toContain('version');
