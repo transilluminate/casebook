@@ -157,6 +157,10 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                   if (onPad) pick('drug', name);
                   else setValues(pad.order && values.dose ? { dose: values.dose } : {});
                 }}
+                onClear={() => {
+                  setOffPiste(null);
+                  setValues(pad.order && values.dose ? { dose: values.dose } : {});
+                }}
               />
             );
           }
@@ -371,8 +375,8 @@ export function MedicineSearch({
   hint: string;
   disabled: boolean;
   onChoose: (name: string) => void;
-  /** The search box emptied: whatever was chosen goes. */
-  onClear?: () => void;
+  /** The search box no longer says what was chosen (edited, or emptied): that choice goes, so none is signed unseen. */
+  onClear: () => void;
   label?: string;
   /** Labelled by the column it is in, as on a chart: the label is for screen readers only. */
   hideLabel?: boolean;
@@ -433,7 +437,8 @@ export function MedicineSearch({
             setQuery(e.currentTarget.value);
             setOpen(true);
             setActive(0);
-            if (!e.currentTarget.value.trim()) onClear?.();
+            const text = e.currentTarget.value;
+            if (chosen ? text !== chosen : !text.trim()) onClear();
           }}
           onKeyDown={onKey}
           onBlur={() => setOpen(false)}

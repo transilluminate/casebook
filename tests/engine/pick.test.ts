@@ -40,7 +40,7 @@ describe('summary', () => {
   it('counts the essentials included and any harm, in words', () => {
     expect(summary(p, ['A', 'B', 'C'])).toBe('You included both essentials, and nothing harmful.');
     expect(summary(p, ['A', 'D'])).toBe('You included 1 of the 2 essentials, but one harmful one.');
-    expect(summary(p, ['C', 'D', 'E'])).toBe('You included neither essential, and 2 harmful ones.');
+    expect(summary(p, ['C', 'D', 'E'])).toBe('You included neither essential, and picked 2 harmful ones.');
     expect(summary({ ...p, options: p.options.slice(1) }, ['B'])).toBe('You included the essential one, and nothing harmful.');
   });
 
@@ -59,7 +59,14 @@ describe('summary', () => {
     expect(summary(spare, ['A', 'D', 'F'])).toBe(
       'You included 1 of the 2 essentials, but one harmful one and one that wasn’t needed.',
     );
-    expect(summary(spare, ['C', 'F'])).toBe('You included neither essential, nothing harmful, and one that wasn’t needed.');
+    expect(summary(spare, ['C', 'F'])).toBe('You included neither essential, and picked one that wasn’t needed.');
+    expect(summary(spare, ['D', 'F'])).toBe(
+      'You included neither essential, and picked one harmful one and one that wasn’t needed.',
+    );
+    // Never "You left out the essential one, and one harmful one": the harmful one was ticked, not left out.
+    const single = { ...spare, options: spare.options.slice(1) };
+    expect(summary(single, ['D'])).toBe('You left out the essential one, and picked one harmful one.');
+    expect(summary(single, [])).toBe('You left out the essential one, and picked nothing harmful.');
     expect(summary({ ...spare, options: spare.options.filter((o) => o.expert !== 'essential') }, ['G'])).toBe(
       'You picked nothing harmful and one that wasn’t needed.',
     );

@@ -7,7 +7,7 @@ import type { Difference, MedicineAction, PlanItem, Prescription } from '../mani
 import { medicineKey } from '../tags.ts';
 import type { Comparison, MedicineRow } from './game.ts';
 import { parseOrder, type Verdict } from './dosing.ts';
-import { listedAs, sameDose } from './prescription.ts';
+import { listedAs, sameAsRecord } from './prescription.ts';
 
 export type Decision = 'continue' | 'restart' | 'hold' | 'stop' | 'change';
 
@@ -53,7 +53,7 @@ export function chartProblem(pad: Prescription, rows: MedicineRow[], c: Charted)
     const dose = r.dose?.trim() ?? '';
     if (!dose || typeof parseOrder(dose) === 'string')
       return `Fill in the new dose for ${row.drug}: the dose, route and how often. Or choose another decision.`;
-    if (sameDose(dose, row.dose)) return `${row.drug} is on ${row.dose} now: choose Continue, or change the dose.`;
+    if (sameAsRecord(dose, row.dose)) return `${row.drug} is on ${row.dose} now: choose Continue, or change the dose.`;
   }
   if (c.started.length > pad.chart.most) return 'There is no room on the chart for another medicine.';
   for (const s of c.started) {
@@ -109,12 +109,16 @@ export function chartOutcome(
   for (const r of rows) {
     // Never found on this route: the chart could not have shown it.
     if (r.same || r.unfound) continue;
-    // Another that does its job (an or: with rx:) leads where the author said; any other difference, by its else:.
     const e = itemOf.get(medicineKey(r.drug))?.else ?? {};
-    const rx =
-      (r.instead ? [r.instead] : [e[differenceOf(r, judge)], e.other]).find((x) => x !== undefined && outcomes.includes(x)) ??
-      fallback;
-    worst = Math.min(worst, outcomes.indexOf(rx));
+    const how = differenceOf(r, judge);
+    const lead = (...to: (string | undefined)[]) => {
+      const rx = to.find((x) => x !== undefined && outcomes.includes(x)) ?? fallback;
+      worst = Math.min(worst, outcomes.indexOf(rx));
+    };
+    // Another that does its job (an or: with rx:) leads where the author said; at too much or too little of it, to the
+    // worse of that and the else:. Any other difference, by its else:.
+    if (r.instead) lead(r.instead);
+    if (!r.instead || how === 'over' || how === 'under') lead(e[how], e.other);
   }
   return outcomes[worst]!;
 }

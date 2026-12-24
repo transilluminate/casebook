@@ -121,6 +121,13 @@ describe('what the taps found', () => {
       ]),
     ).toBe('You found them all: the dot and the box.');
     expect(spotSummary(image, [[0.85, 0.5]])).toBe('You found the box, but not the dot.');
+    // Something missed doesn't hide a mark on nothing.
+    expect(
+      spotSummary(image, [
+        [0.85, 0.5],
+        [0.3, 0.9],
+      ]),
+    ).toBe('You found the box, but not the dot. One of your marks wasn’t on anything that needed acting on.');
     expect(spotSummary(image, [])).toBe('You found none of what matters here: the dot and the box.');
     const one = { ...image, spot: { ...image.spot!, find: ['box'] } };
     expect(spotSummary(one, [[0.85, 0.5]])).toBe('You found it: the box.');

@@ -271,6 +271,24 @@ describe('pnpm check', () => {
     expect(s.check().errors).toEqual([]);
   });
 
+  it('learner formulary: a daily_max that could never apply, and a dose per kg for a patient with no weight', () => {
+    const s = sandbox({ formulary: true });
+    s.edit(
+      'content/formulary/medicines/co-codamol.yaml',
+      'daily_max: { amount: 8, unit: tablet }',
+      'daily_max: { amount: 4, unit: g }',
+    );
+    const uneven = checkContent(s.root, { today: '2027-01-01' }).problems.errors;
+    expect(uneven).toMatchObject([
+      { code: 'formulary-medicine', message: expect.stringContaining("can't be compared with a dose in tablet of Co-codamol") },
+    ]);
+    // Prothrombin complex is dosed per kg, with no when: to ask for the weight.
+    const WARD = 'content/cases/anticoagulation/a-fall-on-the-ward/case.yaml';
+    s.write(WARD, s.read(WARD).replace(/^ {2}weight_kg: .*\n/m, ''));
+    const missing = checkContent(s.root, { today: '2027-01-01' }).problems.errors;
+    expect(missing.map((p) => p.message).join('\n')).toContain("turn on weight_kg, which the case's patient doesn't give");
+  });
+
   it('order pads: orders from the learner formulary, judged for the case’s patient', () => {
     const POC = 'content/cases/poc/paracetamol-order';
     const s = sandbox({ formulary: true });

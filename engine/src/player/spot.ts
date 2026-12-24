@@ -124,17 +124,18 @@ export function spotSummary(image: CaseImage, taps: At[]): string {
   const yes = want.filter((id) => got.has(id)).map(name);
   const no = want.filter((id) => !got.has(id)).map(name);
   const off = stray(image, taps);
-  const also =
-    off === 0
-      ? ''
-      : off === 1
-        ? ', but one of your marks wasn’t on anything that needed acting on'
-        : `, but ${off} of your marks weren’t on anything that needed acting on`;
+  const strayed =
+    off === 1
+      ? 'one of your marks wasn’t on anything that needed acting on'
+      : `${off} of your marks weren’t on anything that needed acting on`;
+  const also = off === 0 ? '' : `, but ${strayed}`;
+  // After a "but not" already, in a sentence of its own.
+  const besides = off === 0 ? '' : ` ${strayed[0]!.toUpperCase()}${strayed.slice(1)}.`;
   if (want.length === 0)
     return taps.length === 0
       ? 'Nothing here needed acting on now, and you marked nothing.'
       : `Nothing here needed acting on now, but you marked ${taps.length === 1 ? 'one place' : `${taps.length} places`}.`;
   if (no.length === 0) return want.length === 1 ? `You found it: ${yes[0]}${also}.` : `You found them all: ${list(yes)}${also}.`;
-  if (yes.length === 0) return `You found none of what matters here: ${list(no)}.`;
-  return `You found ${list(yes)}, but not ${list(no)}.`;
+  if (yes.length === 0) return `You found none of what matters here: ${list(no)}.${besides}`;
+  return `You found ${list(yes)}, but not ${list(no)}.${besides}`;
 }

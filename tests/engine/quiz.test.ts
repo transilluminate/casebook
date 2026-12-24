@@ -36,6 +36,11 @@ describe('a quiz’s marks', () => {
     expect(summary(q, [0, 1, 2])).toBe(
       '1 of 3. You chose the best answer to one of the three questions, and one answer that would do harm.',
     );
+    expect(summary({ ...q, questions: q.questions.slice(1) }, [0, 0])).toContain('to both questions');
+    expect(summary({ ...q, questions: q.questions.slice(2) }, [0])).toBe('1 of 1. You chose the best answer.');
+    expect(summary({ ...q, questions: q.questions.slice(2) }, [2])).toBe(
+      '0 of 1. You didn’t choose the best answer, and yours would do harm.',
+    );
     expect(summary(q, [2, 2, 1])).toBe('0 of 3. You chose the best answer to none of them, and two that would do harm.');
     const two = { ...q, questions: q.questions.slice(0, 2) };
     expect(summary(two, [0, 0])).toBe('2 of 2. You chose the best answer to both questions.');

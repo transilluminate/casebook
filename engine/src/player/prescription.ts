@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription.test.ts). */
 import type { Prescription, RxField } from '../manifest.ts';
-import { dispensing, findings, judge, orderText, parseOrder, queries, type Judgement, type Verdict } from './dosing.ts';
+import { dispensing, findings, inMg, judge, orderText, parseOrder, queries, type Judgement, type Verdict } from './dosing.ts';
 
 export type Written = Partial<Record<RxField, string>>;
 
@@ -156,15 +156,21 @@ export const equivalentsIn = (pads: Record<string, Prescription>): Record<string
   Object.assign({}, ...Object.values(pads).map((p) => p.equivalents));
 
 /**
- * Doses match whatever the spacing or capitals ("1 g" is "1 G"), and in either form: "two capsules" is "two tablets"
- * (whether the medicine is the same is for whoever compares the medicines).
+ * Doses match whatever the spacing or capitals ("1 g" is "1 G"), in whatever units ("1 g" is "1000 mg"), and in either
+ * form: "two capsules" is "two tablets" (whether the medicine is the same is for whoever compares the medicines).
  */
 export const sameDose = (a: string, b: string) => doseKey(a) === doseKey(b) || orderKey(a) === orderKey(b);
 /** An order in its standard words, if it reads as one ("5mg oral daily"? no; "5 mg oral once a day", yes). */
 const orderKey = (dose: string) => {
   const o = parseOrder(dose);
-  return typeof o === 'string' ? `\u0001${dose}` : doseKey(orderText({ ...o, supply: undefined }));
+  return typeof o === 'string' ? `\u0001${dose}` : doseKey(orderText(inMg({ ...o, supply: undefined })));
 };
+/** Whether an order is the dose on the record, which may not say its route ("5 mg once a day"): then any route is. */
+export function sameAsRecord(dose: string, record: string): boolean {
+  const o = parseOrder(dose);
+  if (typeof o === 'string' || typeof parseOrder(record) !== 'string') return sameDose(dose, record);
+  return sameDose(dose, record.replace(/ (?=(?:once|twice|three times|four times|every|stat)\b)/, ` ${o.route} `));
+}
 const doseKey = (dose: string) =>
   dose
     .trim()
@@ -194,8 +200,14 @@ export function directionsOf(dose: string): string {
 }
 
 /** The ready-made prescription an order was left as, if it was: its directions unchanged. */
-const readyMadeAs = (p: Prescription, w: Written) =>
-  w.dose === undefined ? undefined : readyMadeFor(p, w.drug).find((r) => r.text === directionsOf(w.dose!));
+function readyMadeAs(p: Prescription, w: Written) {
+  if (w.dose === undefined) return undefined;
+  const text = directionsOf(w.dose);
+  const same = readyMadeFor(p, w.drug).filter((r) => r.text === text);
+  // Two indications can have the same words: then it is the one the case is about.
+  const about = p.order?.regimens[orderMedicine(p, w) ?? '']?.id;
+  return same.find((r) => r.for === about) ?? same[0];
+}
 
 /** A controlled drug's schedule, for the product chosen; undefined if it isn't one. */
 export const scheduleOf = (p: Prescription, drug: string | undefined) => {

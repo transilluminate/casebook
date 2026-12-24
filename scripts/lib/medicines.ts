@@ -10,10 +10,11 @@ import {
   CLEAR_MARGIN,
   clearOf,
   closeCalls,
+  dailyMaxCompares,
+  factorsNeeded,
   judge,
   orderText,
   parseOrder,
-  unknownFactors,
   type Order,
   type PatientFactors,
   type Regimen,
@@ -156,6 +157,13 @@ export function loadMedicines(
       r.rules.forEach((rule, i) => {
         if (rule.dose.min !== undefined && rule.dose.min > rule.dose.max) {
           error(`${r.id}: rule ${i + 1}'s dose min is more than its max`, 'swap them, or fix the numbers');
+        }
+        const uneven = (rule.products ?? m.products).find((p) => !dailyMaxCompares(rule, p));
+        if (uneven !== undefined) {
+          error(
+            `${r.id}: rule ${i + 1}'s daily_max is in ${rule.daily_max!.unit}, which can't be compared with a dose in ${rule.dose.unit} of ${uneven}, so it would never apply`,
+            `write daily_max: in ${rule.dose.unit} too`,
+          );
         }
         for (const p of (rule.products ?? []).filter((p) => !m.products.includes(p))) {
           error(`${r.id}: rule ${i + 1} is for "${p}", which is not a product here`, `use one of: ${m.products.join(', ')}`);
@@ -301,7 +309,7 @@ export function resolveOrderPad(
     }
     // Not indicated: no rules, so whatever is ordered is for something else.
     const regimen: Regimen = found ?? { id: raw.order.indication, indication: about!, rules: [] };
-    const missing = [...new Set(regimen.rules.flatMap((r) => unknownFactors(r.when, patient)))];
+    const missing = [...new Set(regimen.rules.flatMap(factorsNeeded))].filter((f) => patient[f] === undefined);
     if (missing.length) {
       problems.push({
         message: `${med.medicine.name}'s dose rules for ${regimen.id} turn on ${missing.join(' and ')}, which the case's patient doesn't give`,
