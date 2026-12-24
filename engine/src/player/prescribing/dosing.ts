@@ -102,6 +102,8 @@ export interface DoseRule {
   days?: { min?: number | undefined; max?: number | undefined } | undefined;
   /** Given once only (the BNF's "for 1 dose"), as a reversal agent or a loading dose is: a regular order is too long. */
   once?: true | undefined;
+  /** Has to be taken every time, as an anticoagulant or a steroid course is: an order "when required" is too little. */
+  regular?: true | undefined;
   routes: Route[];
 }
 
@@ -472,6 +474,9 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (order.once) {
     if (!rule.once) out.push({ verdict: 'too-short', why: 'once only, but this is given regularly' });
     return out;
+  }
+  if (rule.regular && order.prn) {
+    out.push({ verdict: 'under', why: 'when required, but this has to be taken regularly' });
   }
   if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
     out.push({ verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` });

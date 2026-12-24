@@ -1118,11 +1118,17 @@ const doseRuleSchema = z
     days: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().optional() }).optional(),
     /** true for a dose given once only (the BNF's "for 1 dose"): a reversal agent, a loading dose. Ordered as "once only". */
     once: z.literal(true).optional(),
+    /** true for a medicine that has to be taken every time (an anticoagulant, a steroid course): "when required" is then too little. */
+    regular: z.literal(true).optional(),
     routes: z.array(z.enum(ROUTES)).min(1),
   })
   .refine((r) => !r.once || (r.times_a_day === undefined && r.days === undefined && r.daily_max === undefined), {
     path: ['once'],
     message: 'a dose given once only has no times_a_day:, days: or daily_max: (its dose: is the most)',
+  })
+  .refine((r) => !r.once || !r.regular, {
+    path: ['regular'],
+    message: 'a dose given once only is not regular: keep one of them',
   });
 
 /** The longest a checked_against: where: may be: a locator, not a summary of what is there. */

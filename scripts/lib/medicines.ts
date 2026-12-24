@@ -235,7 +235,18 @@ export function loadMedicines(
         error(`order "${s.order}" is for "${s.for}", which is not a regimen here`, `use one of: ${[...regimens].join(', ')}`);
       const order = parseOrder(s.order);
       if (typeof order === 'string') error(`order "${s.order}" can't be read`, order);
-      else readyMade.push({ for: s.for, text: orderText(order), order, product: s.product });
+      else {
+        readyMade.push({ for: s.for, text: orderText(order), order, product: s.product });
+        const rules = (m.regimens.find((r) => r.id === s.for)?.rules ?? []).filter(
+          (rule) => !rule.products || !s.product || rule.products.includes(s.product),
+        );
+        if (order.prn && rules.length > 0 && rules.every((rule) => rule.regular)) {
+          error(
+            `order "${s.order}" is when required, but ${s.for} says it is taken regularly, so the order is never right`,
+            'take "when required" off the order, or regular: true off the rule',
+          );
+        }
+      }
       if (s.product !== undefined && !m.products.includes(s.product))
         error(`order "${s.order}" is for "${s.product}", which is not a product here`, `use one of: ${m.products.join(', ')}`);
     }

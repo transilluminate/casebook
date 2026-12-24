@@ -404,6 +404,25 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
   });
 });
 
+describe('regular: a medicine that has to be taken every time', () => {
+  // Invented numbers: the shape of an anticoagulant's rule, not its dose.
+  const daily = (regular?: true): Regimen => ({
+    id: 'daily',
+    indication: 'Preventing clots',
+    rules: [{ dose: { min: 5, max: 5, unit: 'mg' }, times_a_day: { min: 2, max: 2 }, regular, routes: ['oral'] }],
+  });
+  it('is too little "when required", and right without it', () => {
+    expect(findings(daily(true), order('5 mg oral twice a day when required'), {})).toEqual([
+      { verdict: 'under', why: 'when required, but this has to be taken regularly' },
+    ]);
+    expect(judge(daily(true), order('5 mg oral twice a day'), {}).verdict).toBe('right');
+  });
+  it('says nothing of "when required" where the rule doesn’t, and too much still comes first', () => {
+    expect(judge(daily(), order('5 mg oral twice a day when required'), {}).verdict).toBe('right');
+    expect(judge(daily(true), order('10 mg oral twice a day when required'), {}).verdict).toBe('over');
+  });
+});
+
 describe('once only: a single dose, as the BNF’s "for 1 dose" and a drug chart’s once-only section', () => {
   // Invented numbers: the shape of a reversal agent's rule, not its dose.
   const reverse: Regimen = {
