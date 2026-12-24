@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not yet checked by a clinician. Not for clinical use.
+# Saved by hand from Radiopaedia and imported with pnpm media add. Any marks drawn over it are an adaptation, so this
+# file shares its licence (CC BY-NC-SA 3.0). The title and alt say what is seen, not what it is: a case may ask that.
+title: Chest X-ray, frontal
+alt: "A frontal chest X-ray of an adult, taken from the front, so the patient's right is on the image's left"
+file: image.jpg
+sha256: af7e3c6329902e146e99f03b233e4ef6f31f513daca84d5304755bf05323113a
+source:
+  site: radiopaedia
+  url: https://radiopaedia.org/cases/8090?lang=gb
+  author: Frank Gaillard
+  rid: 8090
+  saved: 2026-12-23
+licence: CC BY-NC-SA 3.0
+layers: []

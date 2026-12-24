@@ -1,0 +1,97 @@
+# References for chest pain: how much each finding is worth (content/findings.yaml), and the scores built from them.
+# last_checked: when the DOI was resolved and the figures read from the paper itself. NICE NG158 is in anticoagulation.yaml.
+west-2007:
+  title: "West et al.: Symptoms and signs of pulmonary embolism (QJM 2007)"
+  url: https://doi.org/10.1093/qjmed/hcm113
+  last_checked: 2026-12-23
+le-gal-2005:
+  title: "Le Gal et al.: Pressing on the chest in suspected pulmonary embolism (BMJ 2005)"
+  url: https://doi.org/10.1136/bmj.38331.602384.8F
+  last_checked: 2026-12-23
+ebell-2020:
+  title: "Ebell et al.: Signs and symptoms of pneumonia (Academic Emergency Medicine 2020)"
+  url: https://doi.org/10.1111/acem.13965
+  last_checked: 2026-12-23
+fanaroff-2015:
+  title: "Fanaroff et al.: Does this patient with chest pain have acute coronary syndrome? (JAMA 2015)"
+  url: https://doi.org/10.1001/jama.2015.12735
+  last_checked: 2026-12-23
+wells-2000:
+  title: "Wells et al.: A simple score for pulmonary embolism (Thrombosis and Haemostasis 2000)"
+  url: https://doi.org/10.1055/s-0037-1613830
+  last_checked: 2026-12-23
+kline-2008:
+  title: "Kline et al.: The PERC rule, tested in 13 hospitals (Journal of Thrombosis and Haemostasis 2008)"
+  url: https://doi.org/10.1111/j.1538-7836.2008.02944.x
+  last_checked: 2026-12-23
+swap-2005:
+  title: "Swap and Nagurney: Value and limitations of chest pain history (JAMA 2005)"
+  url: https://doi.org/10.1001/jama.294.20.2623
+  last_checked: 2026-12-23
+klompas-2002:
+  title: "Klompas: Does this patient have an acute thoracic aortic dissection? (JAMA 2002)"
+  url: https://doi.org/10.1001/jama.287.17.2262
+  last_checked: 2026-12-23
+# The review in it was published as Ohle 2018, https://doi.org/10.1111/acem.13360; the thesis is free to read.
+ohle-2017:
+  title: "Ohle: Diagnosing acute aortic syndrome (University of Ottawa thesis, 2017)"
+  url: https://ruor.uottawa.ca/bitstreams/c0361376-60df-4613-88e7-41811a6cbefc/download
+  last_checked: 2026-12-23
+# 1.2.2.5: "Do not exclude an ACS when people have a normal resting 12-lead ECG." 1.2.2.6: if in doubt, serial ECGs.
+nice-cg95:
+  title: "NICE CG95: Recent-onset chest pain of suspected cardiac origin"
+  url: https://www.nice.org.uk/guidance/cg95
+  last_checked: 2026-12-24
+# Was DG40. 1.x: several samples, the second 30 minutes to 3 hours after the first.
+nice-htg552:
+  title: "NICE HTG552: High-sensitivity troponin tests"
+  url: https://www.nice.org.uk/guidance/htg552
+  last_checked: 2026-12-24
+nice-ng185:
+  title: "NICE NG185: Acute coronary syndromes"
+  url: https://www.nice.org.uk/guidance/ng185
+  last_checked: 2026-12-23
+bts-pleural-2023:
+  title: "British Thoracic Society guideline for pleural disease (Thorax 2023)"
+  url: https://doi.org/10.1136/thorax-2023-220304
+  last_checked: 2026-12-23
+rcem-dissection-2026:
+  title: "RCEM: Diagnosis of thoracic aortic dissection in the emergency department (June 2026)"
+  url: https://rcem.ac.uk/wp-content/uploads/2026/07/RCEM_BP_TAD_June-26-FINAL_COBADGE-1.pdf
+  last_checked: 2026-12-23
+nhse-dissection-2024:
+  title: "NHS England South: Acute management of aortic dissections (2024)"
+  url: https://www.england.nhs.uk/south/wp-content/uploads/sites/6/2024/02/South-England-Supra-regional-SOP-on-the-Acute-Management-of-Aortic-Dissections-v1.0-FINAL-1.pdf
+  last_checked: 2026-12-23
+# ADD-RS of 2 or more (Table 2): LR+ 4.26 (1,848 people), 2.25 (1,035) and 3.55 (447); LR- 0.52, 0.77 and 0.69.
+# The score comes from a guideline's list of risk markers, not from likelihood ratios. The odds ratios in Table 1 are
+# adjusted for each other, so none of them is a likelihood ratio for content/findings.yaml.
+morello-2021:
+  title: "Morello: A simplified score for acute aortic syndromes (J Am Heart Assoc 2021)"
+  url: https://doi.org/10.1161/JAHA.120.018425
+  last_checked: 2026-12-23
+# 3.2.2: unstable angina is a troponin that stays under the limit; the ECG is normal in more than a third. Figure on
+# p. 3741: one very low troponin is enough only if the pain began over 3 hours before. 5.2.3: angiography in hospital
+# when unstable angina is strongly suspected.
+esc-acs-2023:
+  title: "European Society of Cardiology: Acute coronary syndromes (European Heart Journal 2023)"
+  url: https://doi.org/10.1093/eurheartj/ehad191
+  last_checked: 2026-12-24
+# 11.8.1: low blood pressure, raised neck veins and quiet heart sounds; may be missing when it builds up slowly.
+esc-pericardial-2025:
+  title: "European Society of Cardiology: Myocarditis and pericarditis (European Heart Journal 2025)"
+  url: https://doi.org/10.1093/eurheartj/ehaf192
+  last_checked: 2026-12-24
+wses-oesophagus-2019:
+  title: "World Society of Emergency Surgery: Oesophageal emergencies (World Journal of Emergency Surgery 2019)"
+  url: https://doi.org/10.1186/s13017-019-0245-2
+  last_checked: 2026-12-24
+# Page 2, the patient groups. Still the standard its 2022 national audit used.
+rcem-signoff-2016:
+  title: "RCEM: Consultant sign-off (June 2016)"
+  url: https://res.cloudinary.com/studio-republic/images/v1635599020/Consultant_Sign_Off_Standard_June_2016/Consultant_Sign_Off_Standard_June_2016.pdf
+  last_checked: 2026-12-24
+pedersen-2019:
+  title: "Pedersen et al.: Chest pain in the ambulance (Scandinavian Journal of Trauma, Resuscitation and Emergency Medicine 2019)"
+  url: https://doi.org/10.1186/s13049-019-0659-6
+  last_checked: 2026-12-24

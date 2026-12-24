@@ -1,0 +1,372 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# What can be asked or examined, the answers it can have, and what each answer is worth: its likelihood ratio (LR) for
+# each diagnosis, from a paper. Over 1 makes the diagnosis more likely, under 1 less. A differential (differentials: in a
+# case.yaml) draws on this file; docs/new-topic/writing.md says how.
+# - ask: is what the learner sees before choosing it, so it must not hint at an answer.
+# - Every figure has its paper (ref:, from content/refs/) and its place in it (where:). None is estimated or averaged
+#   by us. A diagnosis with no figure is left out: the player then says none was found.
+# - ci: the 95% confidence interval. range: all a review gives when its studies couldn't be pooled, lowest and highest.
+# - Read the figures as they were studied. West 2007's people were already suspected of a clot, often because their pain
+#   caught on breathing in, so that pain can't then tell those with a clot from those without.
+pain-site:
+  how: symptom
+  ask: Where is the pain?
+  answers:
+    central:
+      name: In the middle of the chest
+    one-side:
+      name: On one side of the chest
+pain-onset:
+  how: symptom
+  ask: How did the pain start?
+  answers:
+    sudden:
+      name: Pain started suddenly
+      shifts:
+        acute-coronary-syndrome: { lr: 1.1, ci: [1.0, 1.2], ref: fanaroff-2015, where: "Table 2, p. 1960, abrupt onset" }
+        aortic-dissection: { range: [1.01, 2.6], ref: ohle-2017, where: "Table 3, p. 48, four studies that disagreed" }
+    gradual:
+      name: Pain came on gradually
+      shifts:
+        acute-coronary-syndrome: { lr: 0.75, ci: [0.61, 0.91], ref: fanaroff-2015, where: "Table 2, p. 1960, no abrupt onset" }
+        aortic-dissection: { lr: 0.3, ci: [0.2, 0.5], ref: klompas-2002, where: "Abstract, no sudden onset" }
+pain-character:
+  how: symptom
+  ask: What does the pain feel like?
+  answers:
+    heavy:
+      name: A heavy, pressing pain
+      shifts:
+        acute-coronary-syndrome: { lr: 1.3, ci: [1.2, 1.5], ref: swap-2005, where: "Table 2, p. 2626, for a heart attack" }
+    sharp:
+      name: A sharp pain
+      shifts:
+        acute-coronary-syndrome: { lr: 0.3, ci: [0.2, 0.5], ref: swap-2005, where: "Table 2, p. 2626, for a heart attack" }
+    burning:
+      name: A burning pain
+      shifts:
+        acute-coronary-syndrome: { range: [1.0, 1.4], ref: fanaroff-2015, where: "Table 2, p. 1960, two studies" }
+    tearing:
+      name: A tearing pain
+      shifts:
+        aortic-dissection: { range: [0.85, 10.76], ref: ohle-2017, where: "Table 3, p. 48, four studies that disagreed" }
+pain-spread:
+  how: symptom
+  ask: Does the pain go anywhere?
+  answers:
+    arms:
+      name: Pain spreads to both arms
+      shifts:
+        acute-coronary-syndrome: { lr: 2.6, ci: [1.8, 3.7], ref: fanaroff-2015, where: "Table 2, p. 1960" }
+    back:
+      name: Pain goes through to the back
+      shifts:
+        aortic-dissection: { range: [1.04, 23.14], ref: ohle-2017, where: "Table 3, p. 48, five studies that disagreed" }
+    nowhere:
+      name: Pain stays in one place
+      shifts:
+        acute-coronary-syndrome: { lr: 0.93, ci: [0.89, 0.96], ref: fanaroff-2015, where: "Table 2, p. 1960, not to both arms" }
+pain-worse:
+  how: symptom
+  ask: What makes the pain worse?
+  answers:
+    breathing:
+      name: Worse on breathing in
+      shifts:
+        pulmonary-embolism: { lr: 0.894, ci: [0.745, 1.07], ref: west-2007, where: "Table 2, p. 768. Everyone in these studies was already suspected of a clot" }
+        pneumonia: { lr: 2.76, ci: [0.97, 7.13], ref: ebell-2020, where: "Table 3, p. 549" }
+        acute-coronary-syndrome: { range: [0.35, 0.61], ref: fanaroff-2015, where: "Table 2, p. 1960, two studies" }
+    exertion:
+      name: Worse on walking
+      shifts:
+        acute-coronary-syndrome: { range: [1.5, 1.8], ref: fanaroff-2015, where: "Table 2, p. 1960, two studies" }
+    moving:
+      name: Worse on moving
+    lying:
+      name: Worse on lying down
+    nothing:
+      name: Nothing makes it worse
+      shifts:
+        pulmonary-embolism: { lr: 1.05, ci: [0.896, 1.24], ref: west-2007, where: "Table 2, p. 768, not worse on breathing in" }
+        pneumonia: { lr: 0.81, ci: [0.7, 1.02], ref: ebell-2020, where: "Table 3, p. 549, not worse on breathing in" }
+        acute-coronary-syndrome: { range: [1.1, 1.2], ref: fanaroff-2015, where: "Table 2, p. 1960, two studies, not worse on breathing in" }
+pain-timing:
+  how: symptom
+  ask: Is the pain there all the time?
+  answers:
+    constant:
+      name: Pain there all the time
+    comes-and-goes:
+      name: Pain comes and goes
+pain-severity:
+  how: symptom
+  ask: How bad is it, out of 10?
+  answers:
+    severe:
+      name: Severe pain
+      shifts:
+        aortic-dissection: { range: [1.47, 2.29], ref: ohle-2017, where: "Results, p. 30, and Table 3, p. 48, three studies" }
+    moderate:
+      name: Pain not severe
+      shifts:
+        aortic-dissection: { range: [0.31, 0.68], ref: ohle-2017, where: "Table 3, p. 48, three studies" }
+breathless-onset:
+  how: symptom
+  ask: How did the breathlessness start?
+  answers:
+    sudden:
+      name: Suddenly breathless
+      shifts:
+        pulmonary-embolism: { lr: 1.83, ci: [1.07, 3.13], ref: west-2007, where: "Table 2, p. 768" }
+    gradual:
+      name: Not suddenly breathless
+      shifts:
+        pulmonary-embolism: { lr: 0.43, ci: [0.254, 0.73], ref: west-2007, where: "Table 2, p. 768" }
+cough:
+  how: symptom
+  ask: Any cough?
+  answers:
+    phlegm:
+      name: Coughing up phlegm
+      shifts:
+        pneumonia: { lr: 1.11, ci: [0.96, 1.32], ref: ebell-2020, where: "Table 3, p. 549, any sputum" }
+    none:
+      name: No cough
+      shifts:
+        pneumonia: { lr: 0.77, ci: [0.41, 1.37], ref: ebell-2020, where: "Table 3, p. 549" }
+sweating:
+  how: symptom
+  ask: Sweaty with it?
+  answers:
+    present:
+      name: Sweaty with the pain
+      shifts:
+        acute-coronary-syndrome: { range: [1.3, 1.4], ref: fanaroff-2015, where: "Table 2, p. 1960, two studies" }
+    absent:
+      name: Not sweaty
+      shifts:
+        acute-coronary-syndrome: { range: [0.91, 0.93], ref: fanaroff-2015, where: "Table 2, p. 1960, two studies" }
+recent-surgery:
+  how: background
+  ask: Any operations lately?
+  answers:
+    present:
+      name: Recent operation
+      shifts:
+        pulmonary-embolism: { lr: 1.63, ci: [1.23, 2.12], ref: west-2007, where: "Table 2, p. 768" }
+    absent:
+      name: No recent operation
+      shifts:
+        pulmonary-embolism: { lr: 0.897, ci: [0.846, 0.95], ref: west-2007, where: "Table 2, p. 768" }
+past-clots:
+  how: background
+  ask: Ever had a blood clot?
+  answers:
+    present:
+      name: A clot before
+      shifts:
+        pulmonary-embolism: { lr: 1.47, ci: [1.11, 1.96], ref: west-2007, where: "Table 2, p. 768" }
+    absent:
+      name: Never had a clot
+      shifts:
+        pulmonary-embolism: { lr: 0.94, ci: [0.895, 0.986], ref: west-2007, where: "Table 2, p. 768" }
+smoking:
+  how: background
+  ask: Do you smoke?
+  answers:
+    present:
+      name: Smokes
+      shifts:
+        pulmonary-embolism: { lr: 0.655, ci: [0.527, 0.814], ref: west-2007, where: "Table 2, p. 768" }
+        pneumonia: { lr: 1.06, ci: [0.53, 1.78], ref: ebell-2020, where: "Table 3, p. 549, current smoking" }
+    absent:
+      name: Doesn’t smoke
+      shifts:
+        pulmonary-embolism: { lr: 1.17, ci: [1.04, 1.33], ref: west-2007, where: "Table 2, p. 768" }
+        pneumonia: { lr: 0.97, ci: [0.66, 1.22], ref: ebell-2020, where: "Table 3, p. 549, current smoking" }
+high-blood-pressure:
+  how: background
+  ask: Any high blood pressure?
+  answers:
+    present:
+      name: Has high blood pressure
+      shifts:
+        aortic-dissection: { lr: 1.14, ci: [1.008, 1.297], ref: ohle-2017, where: "Results, p. 30, seven studies" }
+    absent:
+      name: No high blood pressure
+      shifts:
+        aortic-dissection: { lr: 0.749, ci: [0.593, 0.946], ref: ohle-2017, where: "Results, p. 30, seven studies" }
+similar-before:
+  how: background
+  ask: Had anything like it before?
+  answers:
+    present:
+      name: Similar pain lately
+      shifts:
+        acute-coronary-syndrome: { lr: 1.3, ci: [1.1, 1.4], ref: fanaroff-2015, where: "Table 2, p. 1960" }
+    absent:
+      name: No pain like it lately
+      shifts:
+        acute-coronary-syndrome: { lr: 0.8, ci: [0.71, 0.9], ref: fanaroff-2015, where: "Table 2, p. 1960" }
+family-history:
+  how: background
+  ask: Any family heart or artery trouble?
+  answers:
+    aorta:
+      name: A parent’s aorta burst
+    none:
+      name: Nothing in the family
+pulse:
+  how: examine
+  ask: Take her pulse
+  answers:
+    fast:
+      name: Pulse over 100
+      shifts:
+        pulmonary-embolism: { lr: 1.33, ci: [0.936, 1.88], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 2.04, ci: [1.59, 2.62], ref: ebell-2020, where: "Table 3, p. 549" }
+    normal:
+      name: Pulse 100 or under
+      shifts:
+        pulmonary-embolism: { lr: 0.864, ci: [0.715, 1.05], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 0.8, ci: [0.73, 0.86], ref: ebell-2020, where: "Table 3, p. 549" }
+both-arms:
+  how: examine
+  ask: Blood pressure in both arms
+  answers:
+    differs:
+      name: Pressure differs between the arms
+      shifts:
+        aortic-dissection: { lr: 2.19, ci: [1.31, 3.65], ref: ohle-2017, where: "Table 5, p. 95, a gap over 20 mmHg" }
+    same:
+      name: Pressure the same in both arms
+      shifts:
+        aortic-dissection: { lr: 0.81, ci: [0.71, 0.93], ref: ohle-2017, where: "Table 5, p. 95, no gap over 20 mmHg" }
+breathing-rate:
+  how: examine
+  ask: Count her breathing
+  answers:
+    fast:
+      name: Breathing fast
+      shifts:
+        pulmonary-embolism: { lr: 1.34, ci: [1.15, 1.57], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 2.02, ci: [1.34, 3.02], ref: ebell-2020, where: "Table 3, p. 549, over 20 to 25 a minute" }
+        acute-coronary-syndrome: { lr: 1.9, ci: [0.99, 3.5], ref: fanaroff-2015, where: "Table 3, p. 1960, one study" }
+    normal:
+      name: Breathing rate normal
+      shifts:
+        pulmonary-embolism: { lr: 0.561, ci: [0.404, 0.78], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 0.65, ci: [0.45, 0.84], ref: ebell-2020, where: "Table 3, p. 549" }
+        acute-coronary-syndrome: { lr: 0.95, ci: [0.89, 1.0], ref: fanaroff-2015, where: "Table 3, p. 1960, one study" }
+oxygen:
+  how: examine
+  ask: Check her oxygen saturation
+  answers:
+    low:
+      name: Oxygen under 95%
+      shifts:
+        pneumonia: { lr: 2.12, ci: [1.47, 2.71], ref: ebell-2020, where: "Table 3, p. 549" }
+    normal:
+      name: Oxygen 95% or more
+      shifts:
+        pneumonia: { lr: 0.77, ci: [0.61, 0.92], ref: ebell-2020, where: "Table 3, p. 549" }
+temperature:
+  how: examine
+  ask: Take her temperature
+  answers:
+    fever:
+      name: Fever
+      shifts:
+        pulmonary-embolism: { lr: 0.489, ci: [0.207, 1.15], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 2.52, ci: [2.02, 3.2], ref: ebell-2020, where: "Table 3, p. 549, 37.7 to 38 °C or more" }
+    normal:
+      name: No fever
+      shifts:
+        pulmonary-embolism: { lr: 1.1, ci: [0.978, 1.24], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 0.77, ci: [0.7, 0.83], ref: ebell-2020, where: "Table 3, p. 549" }
+percussion:
+  how: examine
+  ask: Tap (percuss) her chest
+  answers:
+    dull:
+      name: Dull on one side
+      shifts:
+        pneumonia: { lr: 2.62, ci: [1.14, 5.3], ref: ebell-2020, where: "Table 3, p. 549" }
+    hollow:
+      name: Hollow on one side
+      shifts:
+        pneumonia: { lr: 0.92, ci: [0.87, 0.98], ref: ebell-2020, where: "Table 3, p. 549, not dull" }
+    normal:
+      name: Sounds the same on both sides
+      shifts:
+        pneumonia: { lr: 0.92, ci: [0.87, 0.98], ref: ebell-2020, where: "Table 3, p. 549, not dull" }
+breath-sounds:
+  how: examine
+  ask: Listen to her lungs
+  answers:
+    crackles:
+      name: Crackles in the lungs
+      shifts:
+        pulmonary-embolism: { lr: 1.32, ci: [0.904, 1.94], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 2.0, ci: [1.54, 2.58], ref: ebell-2020, where: "Table 3, p. 549" }
+        acute-coronary-syndrome: { lr: 2.0, ci: [1.0, 4.0], ref: fanaroff-2015, where: "Table 3, p. 1960, one study" }
+    quiet:
+      name: Quiet on one side
+      shifts:
+        pneumonia: { lr: 1.96, ci: [1.23, 3.02], ref: ebell-2020, where: "Table 3, p. 549" }
+    clear:
+      name: Lungs sound clear
+      shifts:
+        pulmonary-embolism: { lr: 0.926, ci: [0.768, 1.12], ref: west-2007, where: "Table 3, p. 768" }
+        pneumonia: { lr: 0.74, ci: [0.66, 0.82], ref: ebell-2020, where: "Table 3, p. 549, no crackles" }
+        acute-coronary-syndrome: { lr: 0.95, ci: [0.9, 1.0], ref: fanaroff-2015, where: "Table 3, p. 1960, one study" }
+heart-sounds:
+  how: examine
+  ask: Listen to her heart
+  answers:
+    murmur:
+      name: A new murmur
+      shifts:
+        aortic-dissection: { lr: 1.7, ci: [1.29, 2.24], ref: ohle-2017, where: "Table 4, p. 49, a leaking aortic valve" }
+    normal:
+      name: Heart sounds normal
+      shifts:
+        aortic-dissection: { lr: 0.85, ci: [0.65, 1.13], ref: ohle-2017, where: "Table 4, p. 49" }
+leg-swelling:
+  how: examine
+  ask: Look at her legs
+  answers:
+    one:
+      name: One swollen calf
+      shifts:
+        pulmonary-embolism: { lr: 2.11, ci: [1.59, 2.79], ref: west-2007, where: "Table 2, p. 768, leg swelling" }
+    none:
+      name: Legs not swollen
+      shifts:
+        pulmonary-embolism: { lr: 0.836, ci: [0.798, 0.876], ref: west-2007, where: "Table 2, p. 768" }
+chest-wall-tenderness:
+  how: examine
+  ask: Press where it hurts
+  answers:
+    present:
+      name: Pressing brings on the pain
+      shifts:
+        pulmonary-embolism: { lr: 0.83, ci: [0.6, 1.14], ref: le-gal-2005, where: "Results, p. 453" }
+        acute-coronary-syndrome: { lr: 0.28, ci: [0.14, 0.54], ref: fanaroff-2015, where: "Table 3, p. 1960, one study" }
+    absent:
+      name: Pressing doesn’t bring it on
+      shifts:
+        pulmonary-embolism: { lr: 1.04, ci: [0.97, 1.12], ref: le-gal-2005, where: "Results, p. 453" }
+        acute-coronary-syndrome: { lr: 1.2, ci: [1.0, 1.2], ref: fanaroff-2015, where: "Table 3, p. 1960, one study" }
+strength:
+  how: examine
+  ask: Test her strength and feeling
+  answers:
+    weak:
+      name: New weakness or numbness
+      shifts:
+        aortic-dissection: { lr: 4.34, ci: [3.33, 5.65], ref: ohle-2017, where: "Table 4, p. 49, three studies" }
+    normal:
+      name: Strength and feeling normal
+      shifts:
+        aortic-dissection: { lr: 0.78, ci: [0.6, 1.01], ref: ohle-2017, where: "Table 4, p. 49, three studies" }

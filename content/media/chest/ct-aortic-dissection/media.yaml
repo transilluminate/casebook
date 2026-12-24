@@ -1,0 +1,42 @@
+# UNREVIEWED DRAFT: marks placed by eye, not yet checked by a clinician. Not for clinical use.
+# Saved by hand from Radiopaedia and imported with pnpm media add. Any marks drawn over it are an adaptation, so this
+# file shares its licence (CC BY-NC-SA 3.0). The title and alt say what is seen, not what it is: a case may ask that.
+title: CT of the chest with contrast, one slice through the aortic arch
+alt: "One slice of a chest CT with contrast, as if looking up from the feet, so the patient's right is on the image's left"
+file: image.jpg
+sha256: dd75dbbea9c96166a3dcf696c4ec35fd318b2b6cc542f528b3d31913c1e4f65a
+source:
+  site: radiopaedia
+  url: https://radiopaedia.org/cases/18033?lang=gb
+  author: Muhammad Essam
+  rid: 18033
+  saved: 2026-12-23
+licence: CC BY-NC-SA 3.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: flap
+        label: The flap
+        describe: A thin dark line running along the arch. It is the inner lining of the aorta, torn away from the wall.
+        line:
+          - [0.51, 0.44]
+          - [0.54, 0.462]
+          - [0.565, 0.5]
+          - [0.583, 0.54]
+          - [0.6, 0.575]
+          - [0.603, 0.625]
+      - id: aorta
+        label: The arch of the aorta
+        describe: The arch is bright with contrast on both sides of the flap. Blood is flowing down two channels where there should be one.
+        polygon:
+          - [0.49, 0.44]
+          - [0.53, 0.415]
+          - [0.59, 0.435]
+          - [0.62, 0.5]
+          - [0.638, 0.58]
+          - [0.625, 0.64]
+          - [0.59, 0.652]
+          - [0.558, 0.625]
+          - [0.55, 0.56]
+          - [0.5, 0.505]

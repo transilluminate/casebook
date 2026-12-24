@@ -1,0 +1,463 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: ten patients behind one opening line, drawn at random (random: true). The aim: make the dangerous
+# causes unlikely enough, know how sure you are, and choose a safe next step. Everyone starts with how she looks, her
+# observations and an ECG. The learner chooses what to ask and examine, saying what they think as they go (# gather:),
+# asks for tests (# stand:), then says where they stand (# commit:), looks again if they need to, and decides where she
+# goes. At the end they see how they got there (# trail:) and everything there was to find, asked or not (# reasoning:,
+# from content/findings.yaml). The patients are invented; what is true of each never depends on what is asked.
+id: chest-pain-this-morning
+title: Chest pain since this morning
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+outcomes: []
+conditions: [pulmonary-embolism, pneumonia, acute-coronary-syndrome, aortic-dissection, pneumothorax, chest-wall-pain, acid-reflux]
+mentions: [Aspirin]
+competencies: [RPS-1.1]
+refs: []   # each is cited where the story uses it: listed from the start, they would say what she has
+est_minutes: 10
+# Learners see these names in Settings, so they give nothing away. one: a clot in the lung. two: pneumonia. three: a
+# heart attack, plain on the first ECG. four: a torn aorta. five: a collapsed lung. six: a pulled muscle. seven: acid
+# reflux. eight: a heart attack with a normal first ECG. nine: never found out. ten: unstable angina, with every test normal.
+versions:
+  one: Patient 1
+  two: Patient 2
+  three: Patient 3
+  four: Patient 4
+  five: Patient 5
+  six: Patient 6
+  seven: Patient 7
+  eight: Patient 8
+  nine: Patient 9
+  ten: Patient 10
+random: true
+twelve_lead: true
+speakers:
+  patient: Mrs Marsh
+  consultant: The consultant
+  nurse: Tariq, the emergency department nurse
+patient:
+  name: Helen Marsh
+  age: 52
+  sex: F
+  nhs: 999 000 0182
+  allergies: []
+  weight_kg: 74
+differentials:
+  first:
+    title: What could it be?
+    looks: 8
+    # Ids from content/conditions.yaml, in alphabetical order as shown, so where one sits says nothing.
+    diagnoses: [acid-reflux, unexplained-chest-pain, pulmonary-embolism, pneumothorax, acute-coronary-syndrome, heart-failure, pericarditis, chest-wall-pain, panic-attack, pneumonia, aortic-dissection]
+    unsure: unexplained-chest-pain   # "Not sure what it is": first on the list, and where everyone starts
+    dangerous: [pulmonary-embolism, pneumothorax, acute-coronary-syndrome, aortic-dissection]
+    given: [pulse, breathing-rate, oxygen, temperature]   # told at the start, with her first ECG
+    # What they can say mattered most, besides those: by name alone, so the result is theirs to have read.
+    tests:
+      first-ecg: { name: Her first ECG, given: true }
+      second-ecg: { name: Her second ECG }
+      film: { name: Her chest X-ray }
+      troponin: { name: Her first troponin }
+      second-troponin: { name: Her later troponin }
+      d-dimer: { name: Her D-dimer }
+    # Each question and its answers are in content/findings.yaml. result: what the learner is told. history:, obs: what
+    # joins the case notes. All of them answer every question, so what can be asked gives nothing away.
+    patients:
+      one:   # a clot in the lung after a knee replacement
+        pain-site: { answer: one-side, result: "“Here, on the right. Low down.”", history: "Chest pain, low on the right" }
+        pain-onset: { answer: sudden, result: "“It just came on, while I was making tea.”", history: "Pain came on suddenly" }
+        pain-character: { answer: sharp, result: "“Sharp. Like a stitch, but worse.”", history: "Sharp pain" }
+        pain-spread: { answer: nowhere, result: "“No, it stays put.”" }
+        pain-worse: { answer: breathing, result: "“It catches at the top of every breath.”", history: "Pain worse on breathing in" }
+        pain-timing: { answer: constant, result: "“It hasn’t gone since it started.”" }
+        pain-severity: { answer: moderate, result: "“About a six.”", history: "Pain 6 out of 10" }
+        breathless-onset: { answer: sudden, result: "“One minute I was fine. The next I couldn’t get up my own stairs.”", history: "Suddenly breathless this morning" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: absent, result: "“No, just puffed out.”" }
+        recent-surgery: { answer: present, result: "“They did my knee two weeks ago. A whole new one.”", history: "Knee replacement two weeks ago" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Never have.”", history: "Never smoked" }
+        high-blood-pressure: { answer: absent, result: "“Not that anyone’s told me.”" }
+        similar-before: { answer: absent, result: "“No, never.”" }
+        family-history: { answer: none, result: "“No, they all go on for ever.”" }
+        pulse: { answer: fast }
+        both-arms: { answer: same, result: "126/78 on the right, 124/76 on the left." }
+        breathing-rate: { answer: fast }
+        oxygen: { answer: low }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: one, result: "One calf is swollen, on the side of the new knee, and sore along the deep veins.", history: "One calf swollen, and sore along the deep veins" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides, apart from the sore knee." }
+      two:   # pneumonia in both lungs
+        pain-site: { answer: one-side, result: "“On the right, round the side.”", history: "Chest pain on the right" }
+        pain-onset: { answer: gradual, result: "“I woke with it, and it’s built up since.”", history: "Pain built up gradually" }
+        pain-character: { answer: sharp, result: "“Sharp, when I move or cough.”", history: "Sharp pain" }
+        pain-spread: { answer: nowhere, result: "“No, just there.”" }
+        pain-worse: { answer: breathing, result: "“Breathing in. And coughing.”", history: "Pain worse on breathing in and coughing" }
+        pain-timing: { answer: constant, result: "“There’s always a bit of it there.”" }
+        pain-severity: { answer: moderate, result: "“Five. It’s the breathing that bothers me.”", history: "Pain 5 out of 10" }
+        breathless-onset: { answer: gradual, result: "“I’ve been getting slower for three days.”", history: "More breathless over three days" }
+        cough: { answer: phlegm, result: "“All week. It’s gone a rusty colour.”", history: "A week of cough, with rusty phlegm" }
+        sweating: { answer: present, result: "“I soaked the sheets last night.”", history: "Sweats overnight" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“I gave up twenty years ago.”", history: "Ex-smoker, stopped 20 years ago" }
+        high-blood-pressure: { answer: absent, result: "“No, it’s always been fine.”" }
+        similar-before: { answer: absent, result: "“No, this is new.”" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: fast }
+        both-arms: { answer: same, result: "108/66 on the right, 106/68 on the left." }
+        breathing-rate: { answer: fast }
+        oxygen: { answer: low }
+        temperature: { answer: fever }
+        percussion: { answer: dull, result: "Dull at the bottom of the right side.", history: "Dull at the right base" }
+        breath-sounds: { answer: crackles, result: "Crackles on both sides, more on the right.", history: "Crackles on both sides, more on the right" }
+        heart-sounds: { answer: normal, result: "Fast, but normal. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      three:   # a heart attack
+        pain-site: { answer: central, result: "She lays her whole hand on the middle of her chest.", history: "Central chest pain" }
+        pain-onset: { answer: gradual, result: "“It crept up on me over breakfast.”", history: "Pain came on over about half an hour" }
+        pain-character: { answer: heavy, result: "“It’s not really a pain. More like something sitting on me.”", history: "Heavy, pressing pain" }
+        pain-spread: { answer: arms, result: "“Down both my arms. They ache.”", history: "Pain spreads to both arms" }
+        pain-worse: { answer: exertion, result: "“Walking in from the car park nearly finished me.”", history: "Pain worse on walking" }
+        pain-timing: { answer: constant, result: "“It hasn’t let up since breakfast.”", history: "Constant for three hours" }
+        pain-severity: { answer: moderate, result: "“Six? It’s more frightening than sore.”", history: "Pain 6 out of 10" }
+        breathless-onset: { answer: gradual, result: "“It came on with the pain.”", history: "Breathless since the pain started" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: present, result: "“I was dripping. I thought it was the change.”", history: "Sweaty with the pain" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: present, result: "“Ten a day. Don’t tell me off.”", history: "Smokes 10 a day" }
+        high-blood-pressure: { answer: present, result: "“They keep an eye on it.”", history: "High blood pressure, being watched" }
+        similar-before: { answer: present, result: "“A twinge on the stairs last week. It went when I sat down.”", history: "A similar twinge on the stairs last week" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "138/84 on the right, 136/86 on the left." }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      four:   # a torn aorta
+        pain-site: { answer: central, result: "“Right in the middle.”", history: "Central chest pain" }
+        pain-onset: { answer: sudden, result: "“Like being hit. I was only putting the bins out.”", history: "Pain came on suddenly, worst at the start" }
+        pain-character: { answer: tearing, result: "“Like something ripping.”", history: "Ripping pain" }
+        pain-spread: { answer: back, result: "“Straight through, between my shoulder blades.”", history: "Pain goes through to the back" }
+        pain-worse: { answer: nothing, result: "“Nothing. It hurts whatever I do.”" }
+        pain-timing: { answer: constant, result: "“It eased a bit in the ambulance. It hasn’t gone.”", history: "Pain eased, but still there" }
+        pain-severity: { answer: severe, result: "“It was a ten. I’ve had three children, and it was worse.”", history: "Pain 10 out of 10 at the start" }
+        breathless-onset: { answer: gradual, result: "“I’ve been short of breath since the pain came.”", history: "Breathless since the pain started" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: present, result: "“I went cold and clammy.”", history: "Clammy with the pain" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Never have.”", history: "Never smoked" }
+        high-blood-pressure: { answer: present, result: "“Yes. I don’t always remember the tablets.”", history: "High blood pressure, tablets often missed" }
+        similar-before: { answer: absent, result: "“Never. I’d remember.”" }
+        family-history: { answer: aorta, result: "“My dad went at 55. His main artery burst.”", history: "Father died at 55: his aorta burst" }
+        pulse: { answer: normal }
+        both-arms: { answer: differs, result: "168/94 on the right, 132/80 on the left.", history: "Blood pressure 36 mmHg lower in the left arm" }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: murmur, result: "A soft murmur as the heart fills, at the left edge of the breastbone. It isn’t in her record.", history: "New early diastolic murmur" }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      five:   # a collapsed lung
+        pain-site: { answer: one-side, result: "“All down the left.”", history: "Chest pain on the left" }
+        pain-onset: { answer: sudden, result: "“I was reaching for a jar, and it just went.”", history: "Pain came on suddenly" }
+        pain-character: { answer: sharp, result: "“Sharp, like a knife.”", history: "Sharp pain" }
+        pain-spread: { answer: nowhere, result: "“No, it’s all on that side.”" }
+        pain-worse: { answer: breathing, result: "“Breathing in. I can’t get a proper breath.”", history: "Pain worse on breathing in" }
+        pain-timing: { answer: constant, result: "“It’s duller now, but it’s still there.”" }
+        pain-severity: { answer: moderate, result: "“Seven at first. More like five now.”", history: "Pain 5 out of 10" }
+        breathless-onset: { answer: sudden, result: "“The same moment as the pain.”", history: "Suddenly breathless this morning" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: absent, result: "“No.”" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Never have.”", history: "Never smoked" }
+        high-blood-pressure: { answer: absent, result: "“No, it’s always been fine.”" }
+        similar-before: { answer: absent, result: "“No, never.”" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "128/76 on the right, 126/78 on the left." }
+        breathing-rate: { answer: fast }
+        oxygen: { answer: low }
+        temperature: { answer: normal }
+        percussion: { answer: hollow, result: "The left side sounds hollow, like a drum.", history: "Left side hollow to percussion" }
+        breath-sounds: { answer: quiet, result: "Hardly any air going in on the left.", history: "Very little air going in on the left" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      six:   # a pulled muscle
+        pain-site: { answer: one-side, result: "“Just here.” She puts one finger on a spot, left of her breastbone.", history: "Chest pain in one spot, left of the breastbone" }
+        pain-onset: { answer: gradual, result: "“I noticed it getting up. I’d been moving furniture all weekend.”", history: "Pain came on after moving furniture" }
+        pain-character: { answer: sharp, result: "“Sharp if I move. Then it nags.”", history: "Sharp pain" }
+        pain-spread: { answer: nowhere, result: "“No, it’s just the one spot.”" }
+        pain-worse: { answer: moving, result: "“Twisting. And reaching up for the kettle.”", history: "Pain worse on twisting and reaching" }
+        pain-timing: { answer: comes-and-goes, result: "“If I sit still, I forget about it.”", history: "Pain comes and goes" }
+        pain-severity: { answer: moderate, result: "“Six if I move. Nothing much if I don’t.”", history: "Pain 6 out of 10 on moving" }
+        breathless-onset: { answer: gradual, result: "“It hurts to breathe right in, so I don’t. The stairs made me puff.”", history: "Shallow breaths, because of the pain" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: absent, result: "“No.”" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Never have.”", history: "Never smoked" }
+        high-blood-pressure: { answer: absent, result: "“No, it’s always been fine.”" }
+        similar-before: { answer: absent, result: "“No, this is new.”" }
+        family-history: { answer: none, result: "“Mum’s 84, and she still drives.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "132/80 on the right, 130/78 on the left." }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: present, result: "“Ow! Yes. That’s it exactly.”", history: "Pressing on the spot brings on her pain" }
+        strength: { answer: normal, result: "The same on both sides." }
+      seven:   # acid reflux
+        pain-site: { answer: central, result: "She runs a finger up her breastbone. “All the way up here.”", history: "Central chest pain" }
+        pain-onset: { answer: gradual, result: "“It woke me at six, and it’s been grumbling on.”", history: "Pain woke her this morning" }
+        pain-character: { answer: burning, result: "“Burning. I can almost taste it.”", history: "Burning pain" }
+        pain-spread: { answer: nowhere, result: "“No, it stays behind the bone.”" }
+        pain-worse: { answer: lying, result: "“Lying flat. And bending down to do my shoes.”", history: "Pain worse on lying flat and bending" }
+        pain-timing: { answer: comes-and-goes, result: "“It comes in waves.”", history: "Pain comes and goes" }
+        pain-severity: { answer: moderate, result: "“Five. It’s been worse.”", history: "Pain 5 out of 10" }
+        breathless-onset: { answer: gradual, result: "“I’m always a bit puffed on the stairs. I was more scared than breathless.”" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: absent, result: "“No.”" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: present, result: "“Five a day. I know.”", history: "Smokes 5 a day" }
+        high-blood-pressure: { answer: absent, result: "“Not that anyone’s told me.”" }
+        similar-before: { answer: present, result: "“Most weeks since Easter. It’s never gone on this long.”", history: "Similar pain most weeks for months" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "136/82 on the right, 134/84 on the left." }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      eight:   # a heart attack with a normal first ECG
+        pain-site: { answer: central, result: "She spreads her hand across the middle of her chest.", history: "Central chest pain" }
+        pain-onset: { answer: gradual, result: "“It built up while I was loading the car.”", history: "Pain built up while loading the car" }
+        pain-character: { answer: heavy, result: "“Tight. Like a strap being pulled.”", history: "Tight, squeezing pain" }
+        pain-spread: { answer: nowhere, result: "“No, it’s all across here.”" }
+        pain-worse: { answer: exertion, result: "“The stairs. It eased a bit when I stopped.”", history: "Pain worse on the stairs" }
+        pain-timing: { answer: constant, result: "“It’s eased, but it hasn’t gone.”", history: "Pain eased, but still there" }
+        pain-severity: { answer: moderate, result: "“Five now. It was more in the car.”", history: "Pain 5 out of 10" }
+        breathless-onset: { answer: gradual, result: "“It came on with the pain.”", history: "Breathless since the pain started" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: present, result: "“I came over clammy in the car. I had to open the window.”", history: "Clammy with the pain" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Not for ten years.”", history: "Ex-smoker, stopped 10 years ago" }
+        high-blood-pressure: { answer: present, result: "“Yes, I take a tablet for it.”", history: "High blood pressure, on treatment" }
+        similar-before: { answer: present, result: "“Twice this week, hurrying for the bus.”", history: "Similar pain twice this week, when hurrying" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "142/86 on the right, 140/84 on the left." }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      nine:   # never found out
+        pain-site: { answer: central, result: "“Sort of here.” She waves a hand over the middle of her chest.", history: "Central chest pain" }
+        pain-onset: { answer: gradual, result: "“I couldn’t tell you. It was there by breakfast.”", history: "Pain came on gradually" }
+        pain-character: { answer: sharp, result: "“Little stabs. Then nothing for a while.”", history: "Brief stabbing pains" }
+        pain-spread: { answer: nowhere, result: "“No, I don’t think so.”" }
+        pain-worse: { answer: nothing, result: "“Nothing. I walked here from the bus, and it was no worse.”", history: "Pain no worse on walking" }
+        pain-timing: { answer: comes-and-goes, result: "“A few seconds. Then I forget about it, till the next one.”", history: "Pain lasts seconds, and comes and goes" }
+        pain-severity: { answer: moderate, result: "“Four? It’s not terrible. It just worries me.”", history: "Pain 4 out of 10" }
+        breathless-onset: { answer: gradual, result: "“Only on the stairs this morning. I think I was holding my breath, waiting for the next one.”", history: "Breathless on the stairs, this morning only" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: absent, result: "“No.”" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Never have.”", history: "Never smoked" }
+        high-blood-pressure: { answer: present, result: "“Yes, I take a tablet for it.”", history: "High blood pressure, on treatment" }
+        similar-before: { answer: absent, result: "“No, never.”" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "138/84 on the right, 140/82 on the left." }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+      ten:   # unstable angina: worse by the day, with every test normal
+        pain-site: { answer: central, result: "She lays her palm across her chest. “All across here.”", history: "Central chest pain" }
+        pain-onset: { answer: gradual, result: "“It builds up, stays for ten minutes, and fades.”", history: "Pain builds up over a minute or two" }
+        pain-character: { answer: heavy, result: "“Tight. I have to stop until it goes.”", history: "Tight pain that makes her stop" }
+        pain-spread: { answer: nowhere, result: "“No, it’s just here.”" }
+        pain-worse: { answer: exertion, result: "“The stairs bring it on. But this morning I was only sitting there.”", history: "Pain with effort, and this morning at rest" }
+        pain-timing: { answer: comes-and-goes, result: "“It goes. But it’s back sooner every day.”", history: "Pain comes and goes, more often each day" }
+        pain-severity: { answer: moderate, result: "“Six when it’s here. Nothing now.”", history: "Pain 6 out of 10 when it comes" }
+        breathless-onset: { answer: gradual, result: "“It comes with the pain, on the stairs. Then it goes.”", history: "Breathless with the pain" }
+        cough: { answer: none, result: "“No.”" }
+        sweating: { answer: absent, result: "“No.”" }
+        recent-surgery: { answer: absent, result: "“No.”" }
+        past-clots: { answer: absent, result: "“Never.”", history: "No previous clot" }
+        smoking: { answer: absent, result: "“Never have.”", history: "Never smoked" }
+        high-blood-pressure: { answer: present, result: "“Yes, I take a tablet for it.”", history: "High blood pressure, on treatment" }
+        similar-before: { answer: present, result: "“Since Saturday. First it was only hills. Yesterday, it was the stairs.”", history: "Similar pain since Saturday, with less and less effort" }
+        family-history: { answer: none, result: "“Not that I know of.”" }
+        pulse: { answer: normal }
+        both-arms: { answer: same, result: "138/82 on the right, 136/84 on the left." }
+        breathing-rate: { answer: normal }
+        oxygen: { answer: normal }
+        temperature: { answer: normal }
+        percussion: { answer: normal, result: "The same on both sides." }
+        breath-sounds: { answer: clear, result: "Air going in and out on both sides, with nothing added.", history: "Lungs clear" }
+        heart-sounds: { answer: normal, result: "Two normal heart sounds. No murmur." }
+        leg-swelling: { answer: none, result: "Both the same, and not swollen.", history: "Legs not swollen" }
+        chest-wall-tenderness: { answer: absent, result: "It makes no difference." }
+        strength: { answer: normal, result: "The same on both sides." }
+    # One good way to spend the eight (# reasoning:): what backs up what she had, then what makes the one most worth
+    # excluding unlikely. The point: knowing the answer early isn't the end of the questions.
+    # also: what else counts when they say what mattered most. Saying none of these is the right plan for no good reason.
+    # DRAFT, for the clinical lead to check: an opinion, so it has no reference.
+    model:
+      one:
+        had: pulmonary-embolism
+        back: [breathless-onset, recent-surgery, leg-swelling]
+        exclude: aortic-dissection
+        clear: [pain-onset, pain-spread, both-arms]
+        also: [pulse, breathing-rate, oxygen, film]
+      two:
+        had: pneumonia
+        back: [cough, breathless-onset, percussion, breath-sounds]
+        exclude: pulmonary-embolism
+        clear: [recent-surgery, past-clots, leg-swelling]
+        also: [temperature, breathing-rate, oxygen, film]
+      three:
+        had: acute-coronary-syndrome
+        back: [pain-character, pain-worse, similar-before]
+        exclude: aortic-dissection
+        clear: [pain-onset, pain-spread, both-arms, heart-sounds]
+        also: [first-ecg]
+      four:
+        had: aortic-dissection
+        back: [pain-onset, pain-spread, both-arms, heart-sounds, family-history]
+        exclude: acute-coronary-syndrome
+        clear: [pain-character, pain-worse, similar-before]
+      five:
+        had: pneumothorax
+        back: [breathless-onset, pain-site, percussion, breath-sounds]
+        exclude: pulmonary-embolism
+        clear: [recent-surgery, past-clots, leg-swelling]
+        also: [breathing-rate, oxygen, film]
+      six:
+        had: chest-wall-pain
+        back: [pain-site, pain-onset, pain-worse, chest-wall-tenderness]
+        exclude: acute-coronary-syndrome
+        clear: [pain-character, pain-spread, sweating, similar-before]
+        also: [first-ecg, second-ecg, troponin, second-troponin]
+      seven:
+        had: acid-reflux
+        back: [pain-character, pain-worse, pain-timing]
+        exclude: acute-coronary-syndrome
+        clear: [pain-spread, sweating]
+        also: [first-ecg, second-ecg, troponin, second-troponin]
+      eight:
+        had: acute-coronary-syndrome
+        back: [pain-character, pain-worse, sweating, similar-before]
+        exclude: aortic-dissection
+        clear: [pain-onset, pain-spread, both-arms]
+        also: [second-ecg, second-troponin]
+      nine:
+        had: unexplained-chest-pain
+        back: [pain-timing, chest-wall-tenderness]
+        exclude: acute-coronary-syndrome
+        clear: [pain-character, pain-worse, pain-spread, sweating, similar-before]
+        also: [first-ecg, second-ecg, troponin, second-troponin]
+      ten:
+        had: acute-coronary-syndrome
+        back: [pain-character, pain-worse, pain-timing, similar-before]
+        exclude: aortic-dissection
+        clear: [pain-onset, pain-spread, both-arms]
+    # What settled each of the four (# reasoning:): everything taken together, tests too, as they'd write it in the notes.
+    # DRAFT, for the clinical lead to check: an opinion, so it has no reference.
+    settled:
+      one:
+        pulmonary-embolism: "It was this. Sudden breathlessness, low oxygen, a new knee and one swollen calf all point the same way, and a clear X-ray doesn’t explain any of it."
+        pneumothorax: "It can start just as suddenly, so it had to be looked for. Air goes in on both sides, and her X-ray shows both lungs up."
+        acute-coronary-syndrome: "A sharp pain on one side, worse on breathing in, isn’t typical. Her ECG is fast, with no sign of a heart attack."
+        aortic-dissection: "The sudden start deserves a thought. But both arms match, there’s no murmur, and her knee and calf give a firm reason for something else."
+      two:
+        pulmonary-embolism: "Low oxygen and a fast pulse fit, so it stays in mind. But this built up over days, with a fever and rusty phlegm, and her X-ray explains it."
+        pneumothorax: "It didn’t start suddenly, air goes in on both sides, and her X-ray shows both lungs up."
+        acute-coronary-syndrome: "A sharp pain on one side, worse on coughing. Her ECG is fast, with no sign of a heart attack, and something else explains it."
+        aortic-dissection: "It built up slowly, both arms match, there’s no murmur, and something else explains it."
+      three:
+        pulmonary-embolism: "Her oxygen and pulse are normal, her legs aren’t swollen, and her ECG already explains it."
+        pneumothorax: "Her oxygen is normal, and air goes in on both sides."
+        acute-coronary-syndrome: "It was this, and her first ECG showed it. Her story fits too: heavy, into both arms, and sweating."
+        aortic-dissection: "A tear can cause this very ECG, so it’s worth a moment. Hers came on slowly, doesn’t go to her back, and both arms match. Don’t hold up the heart centre for more."
+      four:
+        pulmonary-embolism: "It can start suddenly too. But her oxygen is normal, her legs aren’t swollen, and nothing gave her a reason to have one."
+        pneumothorax: "Her oxygen is normal, and air goes in on both sides."
+        acute-coronary-syndrome: "Sweating and central pain fit, which is why this gets missed. But her ECG shows no heart attack, and pain this sudden, through to the back, isn’t typical."
+        aortic-dissection: "It was this. Worst at the start, through to the back, a gap between her arms, a new murmur, and her father’s aorta. Any one was enough to ask for the scan."
+      five:
+        pulmonary-embolism: "It can start just as suddenly. But the quiet, hollow side points to a collapsed lung, and her X-ray shows it."
+        pneumothorax: "It was this. Sudden pain and breathlessness, with one side quiet and hollow. Her X-ray shows it."
+        acute-coronary-syndrome: "A sharp pain on one side, worse on breathing in, isn’t typical, and her ECG shows no heart attack."
+        aortic-dissection: "The sudden start deserves a thought. But both arms match, there’s no murmur, and her X-ray gives a firm reason for something else."
+      six:
+        pulmonary-embolism: "Her pulse and oxygen are normal, her legs aren’t swollen, and she has no reason to have one."
+        pneumothorax: "It didn’t start suddenly, her oxygen is normal, and air goes in on both sides."
+        acute-coronary-syndrome: "One spot, sore to press, worse on twisting, after a weekend moving furniture. With a normal ECG and a troponin too low to measure, that’s enough."
+        aortic-dissection: "It came on slowly, it doesn’t go to her back, and both arms match. Worth checking: RCEM describes a torn aorta sent home as a pulled muscle."
+      seven:
+        pulmonary-embolism: "Her pulse and oxygen are normal, her legs aren’t swollen, and she has no reason to have one."
+        pneumothorax: "It didn’t start suddenly, her oxygen is normal, and air goes in on both sides."
+        acute-coronary-syndrome: "Burning doesn’t rule it out. It comes on lying flat and not with effort, she looks well, and every ECG and troponin is normal."
+        aortic-dissection: "It came on slowly, it doesn’t go to her back, and both arms match."
+      eight:
+        pulmonary-embolism: "Her pulse and oxygen are normal, her legs aren’t swollen, and she has no reason to have one."
+        pneumothorax: "It didn’t start suddenly, her oxygen is normal, and air goes in on both sides."
+        acute-coronary-syndrome: "It was this. Tight pain with effort, twice before this week, and clammy with it. Her first ECG was normal. Her second wasn’t."
+        aortic-dissection: "She has high blood pressure, so it’s worth checking. It built up slowly, it doesn’t go to her back, and both arms match."
+      nine:
+        pulmonary-embolism: "Her oxygen is normal, her legs aren’t swollen, and she has no reason to have one."
+        pneumothorax: "It didn’t start suddenly, her oxygen is normal, and air goes in on both sides."
+        acute-coronary-syndrome: "Stabs that last seconds, no worse for a walk. She looks well, and every ECG and troponin is normal."
+        aortic-dissection: "She has high blood pressure, so it’s worth checking. It came on slowly, it doesn’t go to her back, and both arms match."
+      ten:
+        pulmonary-embolism: "Her pulse and oxygen are normal, her legs aren’t swollen, and she’s well between the pains."
+        pneumothorax: "It didn’t start suddenly, her oxygen is normal, and it comes and goes."
+        acute-coronary-syndrome: "It was this. Tight pain, first on hills, then on the stairs, then sitting still. Every ECG and troponin is normal, and that doesn’t change what the story means."
+        aortic-dissection: "She has high blood pressure, so it’s worth checking. It builds up, it doesn’t go to her back, it goes away completely, and both arms match."

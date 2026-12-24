@@ -2,21 +2,31 @@
 # One id and one name for each condition, so the same thing is never filed twice ("AF", "atrial fibrillation"):
 # before adding one, look for it here under another name. Names as a patient would read them, in sentence case.
 # Medicines need no list: the build reads each case's from its record, plan and story, as dm+d medicines.
+acid-reflux: Acid reflux
+acute-coronary-syndrome: Heart attack or unstable angina
 angina: Angina
+aortic-dissection: Torn aorta (aortic dissection)
 asthma: Asthma
 atrial-fibrillation: Atrial fibrillation
 back-pain: Back pain
 cancer-pain: Cancer pain
 chest-infection: Chest infection
+chest-wall-pain: Muscle or rib pain
 deep-vein-thrombosis: Clot in the leg (DVT)
 falls: Falls
 frailty: Frailty
 heart-block: Heart block
+heart-failure: Heart failure
 hip-replacement: Hip replacement
 hypertension: High blood pressure
 knee-pain: Knee pain
 osteoarthritis: Osteoarthritis
+panic-attack: Panic attack
+pericarditis: Inflamed heart lining (pericarditis)
+pneumonia: Pneumonia
+pneumothorax: Collapsed lung (pneumothorax)
 pulmonary-embolism: Clot in the lung (PE)
 subdural-haematoma: Bleed on the brain (subdural)
 supraventricular-tachycardia: Supraventricular tachycardia
+unexplained-chest-pain: Chest pain with no clear cause
 wrist-fracture: Broken wrist
