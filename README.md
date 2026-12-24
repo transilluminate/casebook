@@ -94,14 +94,14 @@ ECGs 2758, 9619 and 3476 from PTB-XL (Wagner et al.), PhysioNet, CC BY 4.0; mark
 ></iframe>
 ```
 
-| Parameter   | Values                                                                                                       | Default                                  |
-| ----------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| `case`      | a case id in the pathway                                                                                     | the first case for the tier              |
-| `tier`      | `foundation`, `core`, `advanced`                                                                             | the case's own tier                      |
-| `version`   | an id from the case's `versions:` (a setting or patient)                                                     | the case's first version                 |
-| `rewind`    | `end` (once an ending is reached), `anytime` (live group work), `off`                                        | `end`                                    |
-| `medicines` | `list` (pick from the pad's own list), `search` (find it among all medicines, as on an e-prescribing system) | `list` at foundation, `search` from core |
-| `scope`     | `pathway` ("Case 2 of 7", the list of cases, and "Next case" at the end), `case` (this case alone)           | `pathway`                                |
+| Parameter   | Values                                                                                                       | Default                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `case`      | a case id in the pathway                                                                                     | the first case for the tier                                                |
+| `tier`      | `foundation`, `core`, `advanced`                                                                             | the case's own tier                                                        |
+| `version`   | an id from the case's `versions:` (a setting or patient)                                                     | the case's first version, or one at random if the case says `random: true` |
+| `rewind`    | `end` (once an ending is reached), `anytime` (live group work), `off`                                        | `end`                                                                      |
+| `medicines` | `list` (pick from the pad's own list), `search` (find it among all medicines, as on an e-prescribing system) | `list` at foundation, `search` from core                                   |
+| `scope`     | `pathway` ("Case 2 of 7", the list of cases, and "Next case" at the end), `case` (this case alone)           | `pathway`                                                                  |
 
 Or let the player write it: open a case, then Settings → For tutors and authors → Embed this case. The same place has a review reminder: a calendar file that reminds you to start a case's clinical review a month before it lapses (after which the case is withheld until it is re-reviewed).
 

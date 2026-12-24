@@ -20,6 +20,8 @@ export const EXAMPLES = {
   refs: 'content/refs/',
   ranges: 'content/ranges.yaml',
   conditions: 'content/conditions.yaml',
+  findings: 'content/findings.yaml',
+  differential: 'content/cases/poc/chest-pain-this-morning/case.yaml',
   cast: 'content/cast.yaml',
   report: 'content/_examples/case/reports/',
   prescription: 'content/_examples/case/prescriptions/',

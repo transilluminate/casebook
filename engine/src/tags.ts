@@ -36,7 +36,19 @@ export type ArgKind =
   /** A kebab-case id, e.g. `nice-ng196`. `resolves` names where it must exist (speakers: case.yaml). */
   | {
       kind: 'id';
-      resolves?: 'aside' | 'pearl' | 'ref' | 'speaker' | 'report' | 'prescription' | 'pick' | 'quiz' | 'list' | 'image' | 'ecg';
+      resolves?:
+        | 'aside'
+        | 'pearl'
+        | 'ref'
+        | 'speaker'
+        | 'report'
+        | 'prescription'
+        | 'pick'
+        | 'quiz'
+        | 'list'
+        | 'image'
+        | 'ecg'
+        | 'differential';
     }
   /** One of a fixed list of words. */
   | { kind: 'enum'; values: readonly string[] }
@@ -175,6 +187,48 @@ export const TAGS = {
       "Shows a list from picks: in case.yaml (e.g. safety-netting advice, or what to explain), or a patient list's who-to-see-first (its first:, by the list's name). The learner ticks what they would do, then presses Done and sees each option beside an expert's view: essential, useful, unneeded or harmful, and why. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_harmful, <id>_missed (essentials left out), <id>_unneeded or <id>_points (- in the id becomes _), then e.g. {safety_net_missed > 0: …}.",
     example: 'Before she goes, you make sure she knows a few things. # pick: safety-net',
   },
+  patients: {
+    arg: { kind: 'none' },
+    placement: 'line-end',
+    description:
+      'For a case with random: true, whose versions are different patients behind the same opening line: says that the patient was picked at random, never which (it would give the diagnosis away), with a button to pick again. Put it at the start; it shows above its line. Nothing shows if the link names a patient.',
+    example: 'Helen Marsh is 52. She has had chest pain since this morning. # patients',
+  },
+  gather: {
+    arg: { kind: 'id', resolves: 'differential' },
+    placement: 'line-end',
+    description:
+      "The history and examination, from differentials: in case.yaml: the learner chooses what to ask and examine, with time for a limited number (looks:), and sees this patient's answers. What the story has already told them (given: there) isn't offered. Marks on an ECG or image shown with it wait for the story's end. What they found joins the case notes. The scene's choices appear after that, so put at least one after it. The story can respond after the choice: declare VAR <id>_<question>, 1 if they asked it (- becomes _), then e.g. {first_leg_swelling == 0: …}.",
+    example: 'There’s time for ten things. # gather: first',
+  },
+  stand: {
+    arg: { kind: 'id', resolves: 'differential' },
+    placement: 'line-end',
+    description:
+      "Where the learner stands: the one diagnosis they think most likely, from the list in case.yaml, or not sure what it is (unsure: there), and a box to tick once they're certain. Use it beside each test. It opens on what they last thought, so going on without a change takes no press; in # gather: they say it as soon as they have an idea, and can change it at any time. Nothing is marked, and marks on an ECG or image shown with it wait for the story's end. The story can respond after the choice: declare VAR <id>_top (a condition) and VAR <id>_certain (1 or 0).",
+    example: 'Has that changed your mind? # stand: first',
+  },
+  commit: {
+    arg: { kind: 'id', resolves: 'differential' },
+    placement: 'line-end',
+    description:
+      "As # stand:, and for each diagnosis that can't be missed (dangerous: in case.yaml), whether it is unlikely enough to leave, or possible. Each is possible until they say otherwise. Use it before they decide what to do, and again if they looked again: it opens on what they marked before. Someone can be certain and still call something else possible: have the story ask about it. The story can respond after the choice: VAR <id>_top, VAR <id>_certain (1 or 0), VAR <id>_open (how many are still possible) and VAR <id>_open_<condition> (1 or 0; - becomes _).",
+    example: 'She’s on her way over. Where do you stand? # commit: first',
+  },
+  trail: {
+    arg: { kind: 'id', resolves: 'differential' },
+    placement: 'line-end',
+    description:
+      "After # commit: how they got there, step by step, with where they changed their mind and where they were certain. No count and no score: fewer questions isn't better.",
+    example: 'Here’s how your thinking went. # trail: first',
+  },
+  reasoning: {
+    arg: { kind: 'id', resolves: 'differential' },
+    placement: 'line-end',
+    description:
+      'After # commit: everything there was to find, asked or not. First one good way to spend the questions (model: in case.yaml): what backs up what it was, and what makes the key one unlikely. Then, for what it was, the key one to exclude and what they thought, what settled it (settled: in case.yaml) and every answer as a bar as long as its likelihood ratio: what points towards it, what points away, and what hardly helps. The other dangerous ones follow, folded, and the numbers with their sources.',
+    example: 'And here’s what each answer is worth. # reasoning: first',
+  },
   quiz: {
     arg: { kind: 'id', resolves: 'quiz' },
     placement: 'line-end',
@@ -233,6 +287,12 @@ export const TAGS = {
     placement: 'any',
     description: 'Awards a pearl card from content/pearls/.',
     example: '# pearl: cg-actual-weight',
+  },
+  test: {
+    arg: { kind: 'none' },
+    placement: 'choice',
+    description: 'Marks a choice as asking for a test, so # trail: lists it among the steps they took.',
+    example: '* [Ask for a chest X-ray # test]',
   },
   scope: {
     arg: { kind: 'enum', values: ['refer'] },

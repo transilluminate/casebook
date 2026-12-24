@@ -74,6 +74,8 @@ export interface EmbedSetup {
   search: boolean;
   /** The case's versions, default first; the tutor can pick one for the code. */
   versions: { id: string; label: string }[];
+  /** They are patients, drawn at random unless the code names one: no version is then the default. */
+  random?: boolean;
   /** The pathway the case was opened in, if the learner can move between its cases: the code can offer them all. */
   pathway?: { title: string; count: number } | null;
   /** This case alone, even in a pathway of several. */
@@ -81,11 +83,23 @@ export interface EmbedSetup {
 }
 
 /** The iframe for a case, ready to paste into a Canvas page's HTML editor. The default version needs no parameter. */
-export function embedCode({ page, caseId, tier, version, rewind, medicines, search, versions, pathway, alone }: EmbedSetup) {
+export function embedCode({
+  page,
+  caseId,
+  tier,
+  version,
+  rewind,
+  medicines,
+  search,
+  versions,
+  random,
+  pathway,
+  alone,
+}: EmbedSetup) {
   const query = new URLSearchParams({
     case: caseId,
     tier,
-    ...(version && version !== versions[0]?.id ? { version } : {}),
+    ...(version && (random || version !== versions[0]?.id) ? { version } : {}),
     ...(rewind !== 'end' ? { rewind } : {}),
     // The tier sets it unless the tutor chose otherwise.
     ...(search && medicines !== defaultMedicines(tier) ? { medicines } : {}),
@@ -104,7 +118,7 @@ export function embedCode({ page, caseId, tier, version, rewind, medicines, sear
 /** A tab that unrolls the embed code, with a copy button. For tutors; tucked away at the end. */
 function Embed({ setup }: { setup: EmbedSetup }) {
   const [open, setOpen] = useState(false);
-  const [version, setVersion] = useState(setup.version ?? setup.versions[0]?.id);
+  const [version, setVersion] = useState(setup.version ?? (setup.random ? undefined : setup.versions[0]?.id));
   const [medicines, setMedicines] = useState(setup.medicines);
   const [alone, setAlone] = useState(setup.alone ?? false);
   const code = embedCode({ ...setup, version, medicines, alone });
@@ -145,8 +159,14 @@ function Embed({ setup }: { setup: EmbedSetup }) {
         )}
         {setup.versions.length > 0 && (
           <fieldset class="field">
-            <legend>Version</legend>
+            <legend>{setup.random ? 'Patient' : 'Version'}</legend>
             <div class="field__options">
+              {setup.random && (
+                <label class="option">
+                  <input type="radio" name="embed-version" checked={!version} onChange={() => setVersion(undefined)} />
+                  Drawn at random, a new one each time
+                </label>
+              )}
               {setup.versions.map((v) => (
                 <label key={v.id} class="option">
                   <input type="radio" name="embed-version" checked={version === v.id} onChange={() => setVersion(v.id)} />

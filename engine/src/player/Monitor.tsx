@@ -10,9 +10,9 @@
  */
 import { Heart, Pause, Play } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { CaseEcg, EcgSignal } from '../manifest.ts';
+import type { CaseEcg } from '../manifest.ts';
 import { beatsIn } from './Ecg.tsx';
-import { loadSignal } from './EcgSlip.tsx';
+import { NotLoaded, useSignal } from './EcgSlip.tsx';
 import { beatsBetween, loopOf, monitorRate, type Loop } from './monitor.ts';
 
 /** The screen shows this many seconds, as a monitor at 25 mm a second does across its width. */
@@ -33,8 +33,7 @@ const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Monitor({ ecg }: { ecg: CaseEcg }) {
-  const [signal, setSignal] = useState<EcgSignal | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { signal, failed, retry } = useSignal(ecg.src);
   const [playing, setPlaying] = useState(() => !reduced());
   const [rate, setRate] = useState<number | null>(null);
   const [pulse, setPulse] = useState(0);
@@ -43,17 +42,6 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // Where the sweep is: seconds played, and the last point drawn (in canvas pixels).
   const clock = useRef({ played: 0, last: null as [number, number] | null, gaps: [] as number[], beat: null as number | null });
-
-  useEffect(() => {
-    let live = true;
-    loadSignal(ecg.src).then(
-      (s) => live && setSignal(s),
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [ecg.src]);
 
   // Only while on screen: a case's earlier monitors rest.
   useEffect(() => {
@@ -181,7 +169,13 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
         </p>
         {!signal && (
           <p class="monitor__loading" role={failed ? 'alert' : undefined}>
-            {failed ? 'The monitor didn’t load. Check your connection, then reload the page.' : 'Connecting…'}
+            {failed ? (
+              <span>
+                <NotLoaded what="The monitor" retry={retry} />
+              </span>
+            ) : (
+              'Connecting…'
+            )}
           </p>
         )}
         <button

@@ -1,7 +1,7 @@
 /** zod schemas for every YAML file. Each field comment is the documentation. */
 import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
-import { ECG_LEADS, LIST_FIELDS } from '../../engine/src/manifest.ts';
+import { ECG_LEADS, LIST_FIELDS, LOOK_HOW } from '../../engine/src/manifest.ts';
 import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
 import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/dosing.ts';
 
@@ -88,7 +88,7 @@ export const pickSchema = z
           /** Why, in a sentence: shown once they are done. */
           why: z.string().min(1).optional(),
           /** For a score (e.g. CHA₂DS₂-VASc): what ticking it adds. Give every option points, or none. */
-          points: z.int().min(0).max(10).optional(),
+          points: z.number().multipleOf(0.5, 'points go up in halves, as in the Wells score').min(0).max(10).optional(),
         }),
       )
       .min(3, 'give at least 3 options, or there is nothing to weigh up')
@@ -330,6 +330,79 @@ const calculatorSchema = z
     message: 'ideal body weight needs a height: add height: <cm>',
   });
 
+/**
+ * A differential, for `# stand: <id>`, `# gather: <id>`, `# commit: <id>`, `# trail: <id>` and `# reasoning: <id>`: what
+ * the learner thinks it is and whether they are certain, what they ask and examine, and what each answer is worth. The questions, their answers and the figures come from
+ * content/findings.yaml; here, only what is true of each patient. That is fixed: it never depends on what is asked.
+ */
+export const differentialSchema = z
+  .strictObject({
+    /** On the tab where they say what they think it is, e.g. "What could it be?" */
+    title: z.string().min(1),
+    /** How many questions they have time for: fewer than there are, so they have to choose. */
+    looks: z.int().min(2).max(15),
+    /** The diagnoses to choose from, by id from content/conditions.yaml. Give plenty: a short list is a hint. */
+    diagnoses: z
+      .array(id)
+      .min(5, 'give at least 5 diagnoses, or the list gives the answer away')
+      .max(14)
+      .refine((l) => new Set(l).size === l.length, 'a diagnosis is listed twice'),
+    /** The one that means nobody knows, e.g. unexplained-chest-pain: "Not sure what it is", first on the list. */
+    unsure: id,
+    /** Those too dangerous to miss: at # commit, each is marked unlikely enough, or possible. */
+    dangerous: z.array(id).default([]),
+    /** Questions whose answers the story tells everyone from the start (e.g. their observations), so they can't be asked. */
+    given: z.array(id).default([]),
+    /**
+     * Each patient's answers, by the case's version ids (or one, by any name, if it has none). Every patient answers the
+     * same questions, by id from content/findings.yaml, in the order the first one gives.
+     */
+    patients: z.record(
+      id,
+      z.record(
+        id,
+        z.strictObject({
+          /** One of the question's answers there. */
+          answer: id,
+          /** What the learner is told, e.g. “It catches at the top of every breath.” Not needed if it is given:. */
+          result: z.string().min(1).optional(),
+          /** For the case notes, once they are done: a line of History, or observations as in # obs:. */
+          history: z.string().min(1).optional(),
+          obs: z.string().min(1).optional(),
+        }),
+      ),
+    ),
+    /**
+     * By patient, what settled each of the dangerous ones: everything that made it unlikely enough, or what it was,
+     * taken together. Shown with the evidence (# reasoning), each with what they had marked it.
+     */
+    settled: z.record(id, z.record(id, z.string().min(1).max(240, 'keep it to 240 characters: a sentence or two'))).default({}),
+    /**
+     * By patient, one good way to spend the questions, shown when they look back (# reasoning): what she had and the
+     * questions that back it up, then the dangerous one most worth excluding and the questions that make it unlikely.
+     */
+    model: z
+      .record(
+        id,
+        z
+          .strictObject({ had: id, back: z.array(id).min(1), exclude: id, clear: z.array(id).min(1) })
+          .refine((m) => m.had !== m.exclude, {
+            path: ['exclude'],
+            message: 'exclude something other than what she had',
+          }),
+      )
+      .default({}),
+  })
+  .refine((d) => d.dangerous.every((x) => d.diagnoses.includes(x)), {
+    path: ['dangerous'],
+    message: 'every dangerous diagnosis has to be in diagnoses: too',
+  })
+  .refine((d) => d.diagnoses.includes(d.unsure) && !d.dangerous.includes(d.unsure), {
+    path: ['unsure'],
+    message: 'unsure: has to be in diagnoses: too, and not in dangerous:',
+  })
+  .refine((d) => Object.keys(d.patients).length > 0, { path: ['patients'], message: 'give at least one patient' });
+
 export const caseSchema = z
   .strictObject({
     /** Permanent. Must match the folder name. */
@@ -385,6 +458,13 @@ export const caseSchema = z
       .refine((v) => Object.keys(v).length >= 2, 'give at least two versions, or leave versions: out')
       .optional(),
     /**
+     * true if the versions are different patients behind the same opening line: one is drawn at random, a new one each
+     * time, unless the link names one. Learners and tutors see the versions' names, so keep them neutral: Patient 1.
+     */
+    random: z.boolean().default(false),
+    /** true: every ECG in the case is the 12-lead at every level, where a rhythm strip could not show the point. */
+    twelve_lead: z.boolean().default(false),
+    /**
      * Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. A colleague from the cast
      * (content/cast.yaml) is `kemi: cast`, and is shown as the cast names them, the same in every case.
      */
@@ -397,6 +477,8 @@ export const caseSchema = z
     plan: z.array(planItemSchema).default([]),
     /** Lists the learner picks from, by id, for `# pick: <id>`. */
     picks: z.record(id, pickSchema).default({}),
+    /** Differentials, by id, for `# stand:`, `# gather:`, `# commit:`, `# trail:` and `# reasoning:`. */
+    differentials: z.record(id, differentialSchema).default({}),
     /** Single-best-answer quizzes, by id, for `# quiz: <id>`: a primer's check-yourself, or exam practice. */
     quizzes: z.record(id, quizSchema).default({}),
     /** Calculators the learner works through, by id, for `# widget: <id>`. */
@@ -409,6 +491,13 @@ export const caseSchema = z
         path: c.patient ? ['patient'] : ['medicines'],
         message:
           'a case with medicines must record allergies: add "allergies: [Penicillin (rash)]" under patient:, or "allergies: []" for none known',
+      });
+    }
+    if (c.random && !c.versions) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['random'],
+        message: 'random: true draws one of the versions: declare them under versions:, one for each patient',
       });
     }
     if (Object.keys(c.calculators).length && (c.patient?.age === undefined || c.patient.sex === undefined)) {
@@ -534,6 +623,46 @@ export type CastYaml = z.infer<typeof castSchema>;
 
 /** content/conditions.yaml: each condition cases can be about, by a kebab-case id, with the name shown for it. */
 export const conditionsSchema = z.record(id, z.string().min(1));
+
+const ratio = z.number().positive('a likelihood ratio is more than 0');
+/** Where a figure is from: a reference, and the table or page, with how the study defined it if that differs. */
+const figureFrom = { ref: id, where: z.string().min(1) };
+/** What one answer is worth to one diagnosis: { lr, ci: [low, high] }, or { range: [low, high] } if that is all there is. */
+const likelihoodRatio = z
+  .union([
+    z.strictObject({ lr: ratio, ci: z.tuple([ratio, ratio]), ...figureFrom }),
+    z.strictObject({ range: z.tuple([ratio, ratio]), ...figureFrom }),
+  ])
+  .refine((r) => ('range' in r ? r.range[0] <= r.range[1] : r.ci[0] <= r.lr && r.lr <= r.ci[1]), {
+    message: 'write it low first, with the ratio between the two',
+  });
+
+/**
+ * content/findings.yaml: what can be asked or examined, the answers it can have, and what each is worth. Each figure is
+ * from a paper, by a reference and a place in it; one we have not found is left out, never guessed. A differential
+ * (differentials: in case.yaml) draws on it.
+ */
+export const findingsSchema = z.record(
+  id,
+  z.strictObject({
+    /** symptom, background or examine: which heading its button goes under. */
+    how: z.enum(LOOK_HOW),
+    /** On the button, e.g. "How did it start?" It must not hint at an answer. */
+    ask: z.string().min(1).max(40, 'keep it to 40 characters: it is a button'),
+    answers: z
+      .record(
+        id,
+        z.strictObject({
+          /** In a few words, e.g. "Started suddenly": on the button once asked, and beside its arrow. */
+          name: z.string().min(1).max(40, 'keep it to 40 characters: it is on a button'),
+          /** By condition: what this answer is worth. */
+          shifts: z.record(id, likelihoodRatio).default({}),
+        }),
+      )
+      .refine((a) => Object.keys(a).length >= 2, 'give at least two answers, or the question can tell nothing apart'),
+  }),
+);
+export type FindingsYaml = z.infer<typeof findingsSchema>;
 
 export const rangesSchema = z.record(
   id,

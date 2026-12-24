@@ -21,6 +21,7 @@ import { catalogue } from './catalogue.ts';
 import { learnerSearch } from './medicines.ts';
 import { optionsFor } from '../../engine/src/player/prescription.ts';
 import { ecgPath, mediaPath } from './media.ts';
+import { DIFFERENTIAL_TAGS, resolveDifferential } from './differentials.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
@@ -281,6 +282,8 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     quizzes: {},
     calculators: {},
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
+    ...(meta.random && { random: true as const }),
+    ...(meta.twelve_lead && { twelveLead: true as const }),
     ...(meta.make && { make: { ask: `${meta.make} Follow how ${c.dir}/ does it.`, files: `${REPO}/tree/main/${c.dir}` } }),
   };
   const addRef = (id: string) => {
@@ -323,6 +326,15 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
       // case.yaml's, or a patient list's "who do you see first?", by the list's name.
       const pick = meta.picks[arg] ?? c.lists.get(arg)?.pick;
       if (pick) file.picks[arg] = pick;
+    }
+    if (DIFFERENTIAL_TAGS.has(name)) {
+      const mine = meta.differentials[arg];
+      if (mine && !file.differentials?.[arg]) {
+        const d = resolveDifferential(mine, content.findings, content.conditions);
+        (file.differentials ??= {})[arg] = d;
+        for (const q of d.questions)
+          for (const a of Object.values(q.answers)) Object.values(a.shifts).forEach((s) => addRef(s.ref));
+      }
     }
     if (name === 'image' || name === 'spot') {
       const m = content.media.get(arg);

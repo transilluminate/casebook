@@ -21,6 +21,8 @@ import { CalculatorCard } from './Calculator.tsx';
 import { Compare } from './Compare.tsx';
 import { PickList } from './Pick.tsx';
 import { ListSlip } from './PatientList.tsx';
+import { GatherSheet, PatientDraw, ReasoningView, StandSheet, TrailView, type Draw } from './Differential.tsx';
+import { named, startOf, stillOpen, type Gathered, type Stand, type Step, type Stood } from './differential.ts';
 import { ImageSlip, SpotImage } from './Image.tsx';
 import { EcgSlip } from './EcgSlip.tsx';
 import { Monitor } from './Monitor.tsx';
@@ -64,6 +66,18 @@ export interface RenderContext {
   onPick?: (pick: string, chosen: string[]) => boolean;
   spotted?: Passage['spotted'];
   onSpot?: (image: string, taps: At[]) => boolean;
+  /** The case version being played: whose answers a differential gives. */
+  version?: string | undefined;
+  /** What has been asked and examined, and where they have stood, up to this passage. */
+  gathered?: Gathered[];
+  stood?: Stood[];
+  /** Where they stood before this passage, and the whole way to it, by differential. */
+  standBefore?: (differential: string) => Stand;
+  trail?: (differential: string) => Step[];
+  onGather?: (g: Gathered) => boolean;
+  onStand?: (s: Stood) => boolean;
+  /** Which patient was drawn, in a case that draws one at random. */
+  draw?: Draw | undefined;
   /** The answers to this passage's quiz, once submitted. */
   quizzed?: Passage['quizzed'];
   /** The order this attempt shows each quiz question's options in. */
@@ -107,6 +121,12 @@ const OUTCOME_ICON: Record<Outcome, ComponentChild> = {
   harm: <TriangleAlert size={18} aria-hidden="true" />,
   referred: <Forward size={18} aria-hidden="true" />,
 };
+
+function StandHere({ id, ctx, commit = false }: { id: string; ctx: RenderContext; commit?: boolean }) {
+  const d = ctx.file.differentials?.[id];
+  const stood = ctx.stood?.findLast((s) => s.differential === id) ?? null;
+  return d ? <StandSheet id={id} d={d} commit={commit} stood={stood} onStand={ctx.onStand} /> : null;
+}
 
 /** What `onSeen` is called with when the GP record is opened: not a report id (those have no #). */
 export const MEDICINES_SEEN = '#medicines';
@@ -208,7 +228,12 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     after: (id, { file, tier, held, revealed }) => {
       const ecg = file.ecgs?.[id];
       return ecg ? (
-        <EcgSlip ecg={ecg} tier={tier ?? 'core'} held={held?.has(`ecg:${id}`)} marksOn={revealed?.has(`ecg:${id}`)} />
+        <EcgSlip
+          ecg={ecg}
+          tier={file.twelveLead ? 'advanced' : (tier ?? 'core')}
+          held={held?.has(`ecg:${id}`)}
+          marksOn={revealed?.has(`ecg:${id}`)}
+        />
       ) : null;
     },
   },
@@ -253,6 +278,44 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       );
     },
   },
+  patients: {
+    // Before its line: which patient this is comes first, then their story.
+    before: (_, { draw }) => (draw ? <PatientDraw {...draw} /> : null),
+  },
+  gather: {
+    after: (id, { file, version, gathered, standBefore, onGather }) => {
+      const d = file.differentials?.[id];
+      if (!d) return null;
+      const done = gathered?.findLast((g) => g.differential === id) ?? null;
+      const before = standBefore?.(id) ?? startOf(d);
+      return <GatherSheet id={id} d={d} version={version} before={before} done={done} onDone={onGather} />;
+    },
+  },
+  stand: { after: (id, ctx) => <StandHere id={id} ctx={ctx} /> },
+  commit: { after: (id, ctx) => <StandHere id={id} ctx={ctx} commit /> },
+  trail: {
+    after: (id, { file, trail }) => {
+      const d = file.differentials?.[id];
+      return d && trail ? <TrailView d={d} steps={trail(id)} /> : null;
+    },
+  },
+  reasoning: {
+    after: (id, { file, version, gathered, stood }) => {
+      const d = file.differentials?.[id];
+      const asked = gathered?.findLast((g) => g.differential === id)?.asked;
+      const order = stood ? named(stood.filter((s) => s.differential === id)) : [];
+      return d && asked && order.length ? (
+        <ReasoningView
+          d={d}
+          version={version}
+          asked={asked}
+          order={order}
+          open={stillOpen(stood!.filter((s) => s.differential === id))}
+          cite={(r) => <RefChip id={r} file={file} />}
+        />
+      ) : null;
+    },
+  },
   quiz: {
     after: (id, { file, quizzed, quizOrder, onQuiz }) => {
       const quiz = file.quizzes[id];
@@ -270,6 +333,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       );
     },
   },
+  test: {}, // on a choice: # trail: reads it
   rx: {}, // never shown: the prescription pad chooses it
   found: {},
   start: {}, // these four change the medicines list in the case notes (Rail.tsx), derived by the game model

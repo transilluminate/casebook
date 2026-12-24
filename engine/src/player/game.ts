@@ -5,6 +5,18 @@
 import { Story } from 'inkjs';
 import type { At, CaseFile, Medicine, MedicineAction, PlanItem } from '../manifest.ts';
 import { totals } from './pick.ts';
+import {
+  answersOf,
+  askable,
+  gatherProblem,
+  marksWith,
+  standOk,
+  startOf,
+  type Found,
+  type Gathered,
+  type Stand,
+  type Stood,
+} from './differential.ts';
 import { found } from './spot.ts';
 import { score } from './quiz.ts';
 import { caseValues, crcl, judge } from './calc.ts';
@@ -50,22 +62,47 @@ const mediaOf = (p: Passage) =>
     ),
   );
 
-/** Those whose marks passage i held: shown there for the first time, its scene asking something (Game.held). */
-export function heldAt(passages: Passage[], i: number): ReadonlySet<string> {
-  const p = passages[i];
-  if (!p || p.choices.length < 2) return new Set();
+/** Asks the learner what this is (`# gather:`, `# stand:`, `# commit:`), so the scene is part of working it out. */
+const asksWhat = (p: Passage) => p.lines.some((l) => l.tags.some((t) => ['gather', 'stand', 'commit'].includes(t.name)));
+
+/**
+ * When the marks on what passage i shows for the first time come out: the passage that opens with them. A scene that
+ * asks something (two or more ways on) holds them until it is answered: the next passage. Once a story asks what this is,
+ * each scene is a step in that one question, so they wait for the story's end; and so do those shown on the way to it.
+ * Null if nothing holds them.
+ */
+function releasedAt(passages: Passage[], i: number): number | null {
+  const p = passages[i]!;
+  const asked = passages.slice(0, i).some(asksWhat);
+  if (asksWhat(p) || (asked ? p.choices.length > 1 : p.willAsk)) {
+    const end = passages.findIndex((x, j) => j >= i && x.choices.length === 0);
+    return end === -1 ? Infinity : end;
+  }
+  return p.choices.length < 2 ? null : i + 1;
+}
+
+/** The ECGs and images passage i shows for the first time. */
+const firstIn = (passages: Passage[], i: number) => {
   const before = new Set(passages.slice(0, i).flatMap(mediaOf));
-  return new Set(mediaOf(p).filter((m) => !before.has(m)));
+  return mediaOf(passages[i]!).filter((m) => !before.has(m));
+};
+
+/** Those whose marks still wait as passage i stands (Game.held). */
+export function heldAt(passages: Passage[], i: number): ReadonlySet<string> {
+  const upTo = passages.slice(0, i + 1);
+  return new Set(upTo.flatMap((_, j) => ((releasedAt(upTo, j) ?? -1) > i ? firstIn(upTo, j) : [])));
 }
 
 /**
- * Those held in the passage before i, now answered: passage i opens with them again, every mark on, so the marks
- * come where the learner is, once answered (unless the scene shows them itself).
+ * Those held until passage i: it shows them again, every mark on, so the marks come where the learner is, once
+ * answered (unless the scene shows them itself).
  */
 export function revealedAt(passages: Passage[], i: number): string[] {
-  if (i < 1) return [];
   const here = new Set(mediaOf(passages[i]!));
-  return [...heldAt(passages, i - 1)].filter((m) => !here.has(m));
+  return passages
+    .slice(0, i)
+    .flatMap((_, j) => (releasedAt(passages, j) === i ? firstIn(passages, j) : []))
+    .filter((m) => !here.has(m));
 }
 
 export interface Choice {
@@ -96,13 +133,19 @@ export interface Passage {
   worked?: { widget: string; answer: number };
   /** Where they tapped on this passage's spot image, once done: fractions of its width and height. */
   spotted?: { image: string; taps: At[] };
+  /** What they asked and examined in this passage, once done, and what they found: it joins the case notes. */
+  gathered?: Gathered & { found: Found[] };
+  /** The case has a differential, so what is shown before it is asked about gives nothing away either. */
+  willAsk?: true;
+  /** Where they stand in this passage (`# stand:`, `# commit:`): begun where they last stood, a part at a time. */
+  stood?: Stood;
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
 
 export interface GameOptions {
   tier: Tier;
-  /** The case version a link chose; the case's default if none. */
+  /** The case version to play; the case's default if none. */
   version?: string | undefined;
   rewind: RewindMode;
   /** Shuffle pick lists, so a retry tests the meaning, not where things were. Default true; pnpm play turns it off. */
@@ -110,6 +153,9 @@ export interface GameOptions {
   /** For tests: the source of randomness. */
   random?: () => number;
 }
+
+/** A kebab-case name as Ink writes it. */
+const inkName = (name: string) => name.replace(/-/g, '_');
 
 const parseAll = (raw: string[] | null | undefined): ParsedTag[] =>
   (raw ?? []).flatMap((t) => {
@@ -127,20 +173,38 @@ export class Game {
   /** Endings reached in any run this session. */
   readonly endings = new Set<Outcome>();
 
+  /** The case version being played, if it has versions. */
+  version: string | undefined;
+  /** Times it has been started: a fresh start is a fresh page, even from the first scene. */
+  plays = 0;
+
   constructor(
     readonly file: CaseFile,
     readonly options: GameOptions,
   ) {
-    this.restart();
+    this.restart(options.version ?? file.versions[0]?.id);
   }
 
-  restart() {
+  /** From the beginning: the same version, unless given another (a different patient, in a case that draws them). */
+  restart(version = this.version) {
+    this.version = version;
+    this.plays++;
     this.story = new Story(this.file.ink as Record<string, unknown>);
     this.guesses = new Map();
     this.set('tier', this.options.tier);
     this.set('tier_level', TIER_LEVEL[this.options.tier]);
-    if (this.options.version) this.set('version', this.options.version);
+    if (version) this.set('version', version);
+    this.passages = [];
     this.passages = [this.advance()];
+  }
+
+  /** Another patient in the first scene: the same play, so the scene stays where it is and only what differs changes. */
+  redraw(version: string | undefined) {
+    const stood = this.passages[0]?.stood;
+    this.plays--;
+    this.restart(version);
+    // The same opening line, so the same gut feeling.
+    if (stood) this.stand(stood);
   }
 
   get choices(): Choice[] {
@@ -156,6 +220,7 @@ export class Game {
     if (this.calcShown && !this.passages[this.passages.length - 1]!.worked) return [];
     if (this.quizShown && !this.passages[this.passages.length - 1]!.quizzed) return [];
     if (this.spotShown && !this.passages[this.passages.length - 1]!.spotted) return [];
+    if (this.gatherShown && !this.passages[this.passages.length - 1]!.gathered) return [];
     return this.choices.filter((c) => !c.tags.some((t) => t.name === 'rx'));
   }
 
@@ -219,6 +284,72 @@ export class Game {
       if (tag?.arg) return tag.arg;
     }
     return null;
+  }
+
+  /** The history and examination waiting to be taken, or taken, in the scene happening now. */
+  get gatherShown(): string | null {
+    const last = this.passages[this.passages.length - 1];
+    for (const line of last?.lines ?? []) {
+      const tag = line.tags.find((t) => t.name === 'gather');
+      if (tag?.arg && this.file.differentials?.[tag.arg]) return tag.arg;
+    }
+    return null;
+  }
+  /** Where the learner is asked to stand in the scene happening now, and whether they commit to it. */
+  get standShown(): { id: string; commit: boolean } | null {
+    return this.standIn(this.passages[this.passages.length - 1]?.lines ?? []);
+  }
+  private standIn(lines: Line[]) {
+    for (const t of lines.flatMap((l) => l.tags))
+      if ((t.name === 'stand' || t.name === 'commit') && t.arg && this.file.differentials?.[t.arg])
+        return { id: t.arg, commit: t.name === 'commit' };
+    return null;
+  }
+  /** Where they last stood, before this passage's own sheet: not sure, until they say. */
+  standBefore(id: string, passages = this.passages.slice(0, -1)): Stand {
+    const said = passages.flatMap((p): Stand[] => [
+      ...(p.gathered?.differential === id ? (p.gathered.minds ?? []) : []),
+      ...(p.stood?.differential === id ? [p.stood] : []),
+    ]);
+    const { top, certain } = said.at(-1) ?? startOf(this.file.differentials![id]!);
+    return { top, certain };
+  }
+
+  /** What the learner chose to ask and examine. Once. What they found joins the notes; the scene's choices appear. */
+  gather(g: Gathered): boolean {
+    const d = this.file.differentials?.[g.differential];
+    const last = this.passages[this.passages.length - 1]!;
+    if (!d || this.gatherShown !== g.differential || last.gathered || gatherProblem(d, g.asked) !== null) return false;
+    const all = answersOf(d, this.version);
+    const found = g.asked.flatMap((id) => all.find((f) => f.id === id) ?? []);
+    this.passages = [...this.passages.slice(0, -1), { ...last, gathered: { ...g, found } }];
+    // For the story to respond to, if it declares them: VAR <id>_<question>, 1 if asked (- becomes _).
+    for (const q of askable(d)) this.set(inkName(`${g.differential}_${q.id}`), g.asked.includes(q.id) ? 1 : 0);
+    this.tell(g.differential, g.minds?.at(-1) ?? this.standBefore(g.differential));
+    return true;
+  }
+
+  /** What they think now, whether they're certain, and at a commit what is still possible: a part at a time. */
+  stand(s: Stood): boolean {
+    const d = this.file.differentials?.[s.differential];
+    const last = this.passages[this.passages.length - 1]!;
+    if (!d) return false;
+    const now = { ...s, marks: this.standShown?.commit ? marksWith(d, s.marks, s.top) : null };
+    if (this.standShown?.id !== s.differential || !standOk(d, now)) return false;
+    this.passages = [...this.passages.slice(0, -1), { ...last, stood: now }];
+    this.tell(s.differential, now);
+    return true;
+  }
+  /**
+   * For the story to respond to, if it declares them: VAR <id>_top, <id>_certain (1 or 0), <id>_open (how many of the
+   * dangerous ones are still possible) and <id>_open_<condition> (1 or 0).
+   */
+  private tell(id: string, s: Stand & { marks?: Stood['marks'] }) {
+    this.set(inkName(`${id}_top`), s.top);
+    this.set(inkName(`${id}_certain`), s.certain ? 1 : 0);
+    if (!s.marks) return;
+    this.set(inkName(`${id}_open`), Object.values(s.marks).filter((m) => m === 'open').length);
+    for (const [c, m] of Object.entries(s.marks)) this.set(inkName(`${id}_open_${c}`), m === 'open' ? 1 : 0);
   }
 
   /** The quiz in the scene happening now, if there is one. */
@@ -359,9 +490,13 @@ export class Game {
   }
 
   private take(choice: Choice, signed: Pick<Passage, 'wrote' | 'charted'> = {}): boolean {
-    this.story.ChooseChoiceIndex(choice.index);
     const last = this.passages[this.passages.length - 1]!;
-    this.passages = [...this.passages.slice(0, -1), { ...last, chose: choice, ...signed }, this.advance()];
+    // Where they stand counts whether or not they touched the sheet.
+    if (last.stood) this.tell(last.stood.differential, last.stood);
+    this.story.ChooseChoiceIndex(choice.index);
+    // Theirs first: the next passage can depend on what they chose.
+    this.passages = [...this.passages.slice(0, -1), { ...last, chose: choice, ...signed }];
+    this.passages = [...this.passages, this.advance()];
     return true;
   }
 
@@ -384,6 +519,8 @@ export class Game {
         worked: undefined,
         quizzed: undefined,
         spotted: undefined,
+        gathered: undefined,
+        stood: this.unsaid(target.lines, this.passages.slice(0, i)),
         order,
         quizOrder,
       },
@@ -416,7 +553,10 @@ export class Game {
     const pick = pickId ? this.file.picks[pickId] : undefined;
     const quizId = lines.flatMap((l) => l.tags).find((t) => t.name === 'quiz')?.arg;
     const quiz = quizId ? this.file.quizzes[quizId] : undefined;
+    const stood = this.unsaid(lines, this.passages);
     return {
+      ...(stood ? { stood } : {}),
+      ...(Object.keys(this.file.differentials ?? {}).length ? { willAsk: true as const } : {}),
       lines,
       choices,
       snapshot: this.story.state.ToJson(),
@@ -424,6 +564,19 @@ export class Game {
       ...(pick && !pick.first ? { order: this.shuffled(pick.options.length) } : {}),
       ...(quiz ? { quizOrder: quiz.questions.map((q) => this.shuffled(q.options.length)) } : {}),
     };
+  }
+
+  /**
+   * A new sheet for where they stand: it opens on what they last thought and marked, so going on without a change is no
+   * extra press.
+   */
+  private unsaid(lines: Line[], before: Passage[]): Stood | undefined {
+    const asks = this.standIn(lines);
+    if (!asks) return undefined;
+    const was = this.standBefore(asks.id, before);
+    const last = before.findLast((p) => p.stood?.differential === asks.id && p.stood.marks)?.stood;
+    const marks = asks.commit ? marksWith(this.file.differentials![asks.id]!, last?.marks ?? null, was.top) : null;
+    return { differential: asks.id, ...was, marks };
   }
 
   /** 0…n-1 in a random order, unlike `before` where it can be; in order if shuffling is off. */
@@ -541,6 +694,11 @@ export function deriveRail(passages: Passage[], gpRecord: Medicine[] = [], looke
           medicines.apply(t.name, t.arg, i);
         }
       }
+    }
+    // What they asked and examined joins the notes together, once they are done.
+    for (const f of p.gathered?.found ?? []) {
+      if (f.obs) record(obs, f.obs, i);
+      if (f.history && !history.some((h) => h.text === f.history)) history.push({ text: f.history, changedIn: i });
     }
     // Signing the pad: what they wrote goes on the chart, as if the next scene said `# start: <drug>, <dose>`.
     if (p.wrote) medicines.apply('start', `${p.wrote.drug}, ${p.wrote.dose}`, i + 1);

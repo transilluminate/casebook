@@ -5,7 +5,16 @@
 import { loadFormulary, nearest, type Formulary } from './formulary.ts';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { TAGS, isTagName, medicineKey, parseMedicineArg, parseTag, parseVisualArg, type ArgKind } from '../../engine/src/tags.ts';
+import {
+  TAGS,
+  isTagName,
+  medicineKey,
+  parseMedicineArg,
+  parsePairs,
+  parseTag,
+  parseVisualArg,
+  type ArgKind,
+} from '../../engine/src/tags.ts';
 import {
   collectTags,
   compileInk,
@@ -25,6 +34,8 @@ import {
   pearlSchema,
   rangesSchema,
   conditionsSchema,
+  findingsSchema,
+  type FindingsYaml,
   castSchema,
   type CastYaml,
   refsSchema,
@@ -44,6 +55,7 @@ import { resolveReport } from './reports.ts';
 import { resolveVisual } from './visuals.ts';
 import { resolvePrescription, type RxProblem } from './prescriptions.ts';
 import { resolveList } from './lists.ts';
+import { DIFFERENTIAL_TAGS } from './differentials.ts';
 import { loadEcgs, loadMedia, type LoadedEcg, type LoadedMedia } from './media.ts';
 import { loadMedicines, resolveChartPad, resolveOrderPad, type LearnerMedicine } from './medicines.ts';
 import { optionsFor, sameDose, writableDoses } from '../../engine/src/player/prescription.ts';
@@ -107,6 +119,8 @@ export interface Content {
   ranges: RangesYaml;
   /** Condition id → its name, from content/conditions.yaml. */
   conditions: Record<string, string>;
+  /** What each finding is worth, by diagnosis, from content/findings.yaml. */
+  findings: FindingsYaml;
   /** The colleagues who recur across cases, from content/cast.yaml. */
   cast: CastYaml;
   /** The medicines learners can search for on a pad; null until `pnpm dmd` has been run. */
@@ -229,6 +243,10 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   const conditions = existsSync(join(root, EXAMPLES.conditions))
     ? (parseYaml(root, EXAMPLES.conditions, conditionsSchema, problems) ?? {})
     : {};
+  const findings = existsSync(join(root, EXAMPLES.findings))
+    ? (parseYaml(root, EXAMPLES.findings, findingsSchema, problems) ?? {})
+    : {};
+  checkFindings();
   const cast = existsSync(join(root, EXAMPLES.cast)) ? (parseYaml(root, EXAMPLES.cast, castSchema, problems) ?? {}) : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
@@ -319,6 +337,37 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
 
   if (existsSync(join(root, EXAMPLES.aside))) checkAside(EXAMPLES.aside);
   if (existsSync(join(root, EXAMPLES.pearl))) parseYaml(root, EXAMPLES.pearl, pearlSchema, problems, EXAMPLES.pearl);
+
+  /** Every figure in content/findings.yaml is for a condition we name, and from a reference we have. */
+  function checkFindings() {
+    const source = Object.keys(findings).length ? read(EXAMPLES.findings).split('\n') : [];
+    for (const [id, f] of Object.entries(findings)) {
+      const line = source.findIndex((l) => l.startsWith(`${id}:`)) + 1 || undefined;
+      const figures = Object.values(f.answers).flatMap((a) => Object.entries(a.shifts));
+      for (const condition of new Set(figures.map(([c]) => c))) {
+        if (Object.hasOwn(conditions, condition)) continue;
+        problems.error({
+          code: 'unknown-condition',
+          file: EXAMPLES.findings,
+          line,
+          message: `"${id}" shifts "${condition}", which is not in ${EXAMPLES.conditions}`,
+          fix: 'use an id from there, or add the condition',
+          example: EXAMPLES.conditions,
+        });
+      }
+      for (const ref of new Set(figures.map(([, s]) => s.ref))) {
+        if (Object.hasOwn(refs, ref)) continue;
+        problems.error({
+          code: 'missing-ref',
+          file: EXAMPLES.findings,
+          line,
+          message: `"${id}" takes a figure from "${ref}", which is not in ${EXAMPLES.refs}`,
+          fix: 'add the reference there, or fix the spelling: a figure with no source is not used',
+          example: EXAMPLES.refs,
+        });
+      }
+    }
+  }
 
   function checkAside(file: string): LoadedAside | null {
     const parts = splitFrontmatter(read(file));
@@ -778,6 +827,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
     const usedListPicks = new Set<string>();
     const usedPicks = new Set<string>();
     const usedQuizzes = new Set<string>();
+    const usedDifferentials: Record<string, Set<string>> = {};
     const usedCalcs = new Set<string>();
     const rxChoices = new Map<string, number | undefined>(); // rx id → a line it is on
     for (const tag of collectTags(ink.json)) {
@@ -941,6 +991,32 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
             fix: `add it under picks: in ${yamlFile}, copying the example case's, or fix the spelling`,
             example: `${EXAMPLES.case}case.yaml`,
           });
+        }
+      }
+      if (name === 'patients' && meta && !meta.random) {
+        problems.error({
+          ...at,
+          code: 'patients-random',
+          message: '# patients shows which patient was drawn, but this case draws none',
+          fix: `add random: true to ${yamlFile}, with a version for each patient; or take the tag out`,
+          example: EXAMPLES.differential,
+        });
+      }
+      if (DIFFERENTIAL_TAGS.has(name) && arg && meta) {
+        (usedDifferentials[name] ??= new Set()).add(arg);
+        const mine = meta.differentials[arg];
+        if (!mine) {
+          problems.error({
+            ...at,
+            code: 'missing-differential',
+            message: `differential "${arg}" is not in case.yaml`,
+            fix: `add it under differentials: in ${yamlFile}, copying ${EXAMPLES.differential}, or fix the spelling`,
+            example: EXAMPLES.differential,
+          });
+        } else {
+          for (const q of Object.keys(Object.values(mine.patients)[0] ?? {}))
+            for (const a of Object.values(findings[q]?.answers ?? {}))
+              for (const [c, s] of Object.entries(a.shifts)) if (mine.diagnoses.includes(c)) cite(s.ref);
         }
       }
       if (name === 'quiz' && arg && meta) {
@@ -1110,8 +1186,9 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         others = [];
       };
       inkSource.split('\n').forEach((text, i) => {
-        const line = text.trim();
-        if (line.startsWith('//')) return;
+        // Without its comments: one may name a tag ("set by # gather:").
+        const line = text.replace(/(?<!:)\/\/.*$/, '').trim();
+        if (!line) return;
         if (/^=+\s*\w/.test(line)) flush();
         else if (/#\s*prescribe\s*:/.test(line)) pad = true;
         else if (/^[*+]/.test(line) && !/#\s*rx\s*:/.test(line)) others.push(i + 1);
@@ -1179,8 +1256,15 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       let pick: number | null = null;
       let what = 'pick list';
       let choices: number[] = [];
+      /** Knots the scene goes straight on to: a menu several scenes share holds their choices. */
+      let onTo: string[] = [];
+      const withChoices = new Set(
+        inkSource
+          .split(/^=+\s*(?=\w)/m)
+          .flatMap((k) => (/^\s*[*+]/m.test(k.slice(k.indexOf('\n'))) ? [/^\w+/.exec(k)?.[0] ?? ''] : [])),
+      );
       const flush = () => {
-        if (pick !== null && choices.length === 0) {
+        if (pick !== null && choices.length === 0 && !onTo.some((k) => withChoices.has(k))) {
           problems.error({
             code: 'pick-choice',
             file: inkFile,
@@ -1192,14 +1276,25 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
         }
         pick = null;
         choices = [];
+        onTo = [];
       };
       inkSource.split('\n').forEach((text, i) => {
-        const line = text.trim();
-        if (line.startsWith('//')) return;
+        // Without its comments: one may name a tag ("set by # gather:").
+        const line = text.replace(/(?<!:)\/\/.*$/, '').trim();
+        if (!line) return;
+        if (!/^[*+]/.test(line)) onTo.push(...[...line.matchAll(/->\s*(\w+)/g)].map((m) => m[1]!));
         if (/^=+\s*\w/.test(line)) flush();
-        else if (/#\s*(pick|widget|quiz)\s*:/.test(line)) {
+        else if (/#\s*(pick|widget|quiz|gather|stand|commit)\s*:/.test(line)) {
           pick = i + 1;
-          what = /#\s*widget\s*:/.test(line) ? 'calculator' : /#\s*quiz\s*:/.test(line) ? 'quiz' : 'pick list';
+          what = /#\s*widget\s*:/.test(line)
+            ? 'calculator'
+            : /#\s*quiz\s*:/.test(line)
+              ? 'quiz'
+              : /#\s*gather\s*:/.test(line)
+                ? 'history and examination'
+                : /#\s*(stand|commit)\s*:/.test(line)
+                  ? 'question of where they stand'
+                  : 'pick list';
         } else if (/^[*+]/.test(line)) choices.push(i + 1);
       });
       flush();
@@ -1246,6 +1341,165 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
           message: `quiz "${name}" is never shown`,
           fix: `show it with "# quiz: ${name}" at the end of a line in case.ink, or delete it`,
         });
+      }
+    }
+    for (const [name, d] of Object.entries(meta?.differentials ?? {})) {
+      const source = read(yamlFile).split('\n');
+      const line = source.findIndex((l) => new RegExp(`^\\s+${name}:`).test(l)) + 1 || undefined;
+      const where = { file: yamlFile, line, example: EXAMPLES.differential };
+      const uses = (tag: 'gather' | 'commit' | 'trail' | 'reasoning') => usedDifferentials[tag]?.has(name) ?? false;
+      if (!uses('gather')) {
+        problems.warn({
+          ...where,
+          code: 'unused-differential',
+          message: `differential "${name}" is never used`,
+          fix: `take a history with "# gather: ${name}" at the end of a line in case.ink, or delete it`,
+        });
+      } else if ((uses('reasoning') || uses('trail')) && !uses('commit')) {
+        problems.error({
+          ...where,
+          code: 'differential-order',
+          message: `# ${uses('reasoning') ? 'reasoning' : 'trail'}: ${name} looks back at what they committed to, but nothing asks them to`,
+          fix: `add "# commit: ${name}" to a scene between # gather and it`,
+        });
+      }
+      for (const c of d.diagnoses) {
+        if (Object.hasOwn(conditions, c)) continue;
+        problems.error({
+          ...where,
+          code: 'unknown-condition',
+          message: `differential "${name}" has a diagnosis "${c}", which is not in ${EXAMPLES.conditions}`,
+          fix: 'use an id from there, or add the condition',
+          example: EXAMPLES.conditions,
+        });
+      }
+      const patients = Object.keys(d.patients);
+      const versions = Object.keys(meta?.versions ?? {});
+      const wrong = versions.length
+        ? [...versions.filter((v) => !patients.includes(v)), ...patients.filter((p) => !versions.includes(p))]
+        : patients.slice(1);
+      if (wrong.length) {
+        problems.error({
+          ...where,
+          code: 'differential-patients',
+          message: versions.length
+            ? `differential "${name}" needs one patient for each version, by its id: ${wrong.join(', ')} ${wrong.length > 1 ? 'do' : 'does'} not match`
+            : `differential "${name}" has ${patients.length} patients, but the case has no versions to choose between them`,
+          fix: versions.length
+            ? `use the ids under versions: ${versions.join(', ')}`
+            : 'declare a version for each patient, or keep one',
+        });
+      }
+      const listed = Object.keys(d.patients[patients[0]!]!);
+      const questions = listed.filter((q) => !d.given.includes(q));
+      const untold = Object.entries(d.patients).flatMap(([p, a]) =>
+        Object.entries(a).flatMap(([q, { result }]) => (result || d.given.includes(q) ? [] : [`${p}: ${q}`])),
+      );
+      const odd = d.given.filter((q) => !listed.includes(q));
+      if (odd.length || untold.length) {
+        problems.error({
+          ...where,
+          code: 'differential-given',
+          message: odd.length
+            ? `given: has ${odd.join(', ')}, which no patient answers`
+            : `nothing says what the learner is told: ${untold.join(', ')}`,
+          fix: odd.length
+            ? `use one of: ${listed.join(', ')}`
+            : 'add its result:, or list the question under given: if the story tells it',
+        });
+      }
+      if (d.looks >= questions.length) {
+        problems.error({
+          ...where,
+          code: 'differential-looks',
+          message: `looks: ${d.looks} lets them ask all ${questions.length} questions, so there is nothing to choose`,
+          fix: 'give fewer looks, or more questions',
+        });
+      }
+      // For every patient, each of the dangerous ones and nothing else; or for none.
+      const settled = Object.keys(d.settled);
+      const strays = settled.filter((p) => !Object.hasOwn(d.patients, p));
+      const partly = Object.entries(d.settled).filter(
+        ([, why]) =>
+          new Set([...Object.keys(why), ...d.dangerous]).size > d.dangerous.length ||
+          Object.keys(why).length < d.dangerous.length,
+      );
+      const without = settled.length ? patients.filter((p) => !d.settled[p]) : [];
+      if (strays.length || partly.length || without.length) {
+        problems.error({
+          ...where,
+          code: 'differential-settled',
+          message: strays.length
+            ? `settled: has "${strays.join(', ')}", who is not one of the patients`
+            : without.length
+              ? `settled: says nothing about: ${without.join(', ')}`
+              : `settled: does not match dangerous: for: ${partly.map(([p]) => p).join(', ')}`,
+          fix: `for every patient, say what settled each of: ${d.dangerous.join(', ')}; or leave settled: out`,
+        });
+      }
+      // One good way for every patient, that a learner could have taken: or for none.
+      const modelled = Object.entries(d.model);
+      const off = modelled.flatMap(([p, m]) => {
+        const asks = [...m.back, ...m.clear];
+        const bad = [
+          ...(Object.hasOwn(d.patients, p) ? [] : ['is not one of the patients']),
+          ...(d.diagnoses.includes(m.had) ? [] : [`had "${m.had}", which is not in diagnoses:`]),
+          ...(d.dangerous.includes(m.exclude) ? [] : [`excludes "${m.exclude}", which is not in dangerous:`]),
+          ...asks.filter((q) => !questions.includes(q)).map((q) => `asks "${q}", which can't be asked`),
+          ...(new Set(asks).size < asks.length ? ['asks something twice'] : []),
+          ...(asks.length > d.looks ? [`asks ${asks.length} things, with time for ${d.looks}`] : []),
+        ];
+        return bad.map((x) => `${p} ${x}`);
+      });
+      const unmodelled = modelled.length ? patients.filter((p) => !d.model[p]) : [];
+      if (off.length || unmodelled.length) {
+        problems.error({
+          ...where,
+          code: 'differential-model',
+          message: off.length ? `model: ${off.join('; ')}` : `model: says nothing about: ${unmodelled.join(', ')}`,
+          fix: 'for every patient, give had:, back:, exclude: and clear:, using questions they could ask and no more than looks: allows; or leave model: out',
+        });
+      }
+      for (const q of listed) {
+        if (Object.hasOwn(findings, q)) continue;
+        problems.error({
+          ...where,
+          code: 'unknown-finding',
+          message: `question "${q}" is not in ${EXAMPLES.findings}`,
+          fix: `use one of: ${Object.keys(findings).join(', ')}; or add it there, with where its figures come from`,
+          example: EXAMPLES.findings,
+        });
+      }
+      for (const [p, answers] of Object.entries(d.patients)) {
+        const odd = [...listed.filter((q) => !answers[q]), ...Object.keys(answers).filter((q) => !listed.includes(q))];
+        if (odd.length) {
+          problems.error({
+            ...where,
+            code: 'differential-patients',
+            message: `patient "${p}" does not answer the same questions as "${patients[0]}": ${odd.join(', ')}`,
+            fix: 'give every patient an answer to every question, so what can be asked gives nothing away',
+          });
+        }
+        for (const [q, mine] of Object.entries(answers)) {
+          const known = findings[q];
+          if (known && !Object.hasOwn(known.answers, mine.answer)) {
+            problems.error({
+              ...where,
+              code: 'unknown-finding',
+              message: `patient "${p}" answers "${q}" with "${mine.answer}", which is not one of its answers`,
+              fix: `use one of: ${Object.keys(known.answers).join(', ')}; or add it in ${EXAMPLES.findings}`,
+              example: EXAMPLES.findings,
+            });
+          }
+          if (mine.obs && parsePairs(mine.obs).some((x) => !x.value)) {
+            problems.error({
+              ...where,
+              code: 'tag-argument',
+              message: `obs: "${mine.obs}" on "${q}" is not "name value; name value"`,
+              fix: 'write it as in # obs:, e.g. HR 110',
+            });
+          }
+        }
       }
     }
     for (const name of Object.keys(meta?.picks ?? {})) {
@@ -1906,6 +2160,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       refs,
       ranges,
       conditions,
+      findings,
       cast,
       formulary,
       medicines,

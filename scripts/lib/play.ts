@@ -11,12 +11,15 @@
  *                  change=<new dose, or its number>), then any medication added (<medicine>=<ready-made number, or
  *                  the dose written out>), and sign
  *   pick:1,3       tick options 1 and 3 on the pick list shown, then Done
+ *   gather:1,4,7   ask and examine: questions 1, 4 and 7, in that order, then done
+ *                  ~9 among them: now you think it is diagnosis 9 (~9c: and you're certain)
+ *   stand:4        where you stand: diagnosis 4 (4c: certain); to commit, stand:4c,3+4 (which of the dangerous ones are still possible: all or none too)
  *   quiz:2,1,4     answer the quiz shown: option 2 to question 1, option 1 to question 2, and so on, then Submit
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
 import type { CaseFile, CaseImage, EcgMark, Report, Shape, Visual } from '../../engine/src/manifest.ts';
-import { LIST_LABEL, RX_LABEL } from '../../engine/src/manifest.ts';
+import { LIST_LABEL, LOOK_LABEL, RX_LABEL } from '../../engine/src/manifest.ts';
 import { describe as countsSay } from '../../engine/src/player/counts.ts';
 import { balanceSentence } from '../../engine/src/player/balance.ts';
 import { FACTOR, caseValues, judge, working } from '../../engine/src/player/calc.ts';
@@ -30,6 +33,21 @@ import {
   type Passage,
 } from '../../engine/src/player/game.ts';
 import { travel, verdict } from '../../engine/src/player/loop.ts';
+import {
+  PUSH_WORD,
+  answersOf,
+  figure,
+  named,
+  noFigure,
+  stillOpen,
+  sayName,
+  trail,
+  toWeigh,
+  askable,
+  dangerous,
+  evidence,
+  known,
+} from '../../engine/src/player/differential.ts';
 import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
 import { listsShown, staleLines } from '../../engine/src/player/PatientList.tsx';
 import { found, marksOf, middleOf, spotSummary } from '../../engine/src/player/spot.ts';
@@ -179,6 +197,24 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'pick':
           after.push(...renderPick(file, arg, p));
+          break;
+        case 'patients':
+          after.push(
+            `[Patient ${file.versions.findIndex((v) => v.id === game.version) + 1} of ${file.versions.length}: --version= plays another]`,
+          );
+          break;
+        case 'gather':
+          after.push(...renderGather(file, arg, p));
+          break;
+        case 'stand':
+        case 'commit':
+          after.push(...renderStand(file, arg, p, t.name === 'commit'));
+          break;
+        case 'trail':
+          after.push(...renderTrail(file, arg, game, i));
+          break;
+        case 'reasoning':
+          after.push(...renderReasoning(file, arg, game, i));
           break;
         case 'list':
           after.push(...renderList(file, arg));
@@ -458,6 +494,126 @@ function renderPick(file: CaseFile, id: string, p: Passage): string[] {
   return out;
 }
 
+function renderGather(file: CaseFile, id: string, p: Passage): string[] {
+  const d = file.differentials?.[id];
+  if (!d) return [];
+  const done = p.gathered?.differential === id ? p.gathered : null;
+  if (done) {
+    const mind = (n: number) =>
+      (done.minds ?? [])
+        .filter((m) => m.after === n)
+        .map((m) => `      → now: ${sayName(d, m.top)}${m.certain ? ', certain' : ''}`);
+    return [
+      '[Asked and examined]',
+      ...mind(0),
+      ...done.found.flatMap((f, k) => [`      ${f.ask} ${f.result} (${f.name})`, ...mind(k + 1)]),
+    ];
+  }
+  const out = [`[History and examination: choose up to ${d.looks}]`];
+  let how = '';
+  askable(d).forEach((f, k) => {
+    if (f.how !== how) out.push(`    ${LOOK_LABEL[(how = f.how) as keyof typeof LOOK_LABEL]}:`);
+    out.push(`      ${k + 1}. ${f.ask}`);
+  });
+  out.push('    What it could be, if you have an idea (~9: diagnosis 9; ~9c: and certain):');
+  d.diagnoses.forEach((x, k) => out.push(`      ${k + 1}. ${sayName(d, x.id)}`));
+  return out;
+}
+
+function renderStand(file: CaseFile, id: string, p: Passage, commit: boolean): string[] {
+  const d = file.differentials?.[id];
+  if (!d) return [];
+  const s = p.stood;
+  if (!s) return [];
+  const open = dangerous(d).filter((x) => s.marks?.[x.id] === 'open');
+  return [
+    `[${d.title}] ${sayName(d, s.top)}${s.certain ? ', certain' : ''}${commit ? `. Possible: ${open.map((x) => x.name).join('; ') || 'none'}` : ''}`,
+    ...(p.chose
+      ? []
+      : [
+          ...d.diagnoses.map((x, k) => `      ${k + 1}. ${sayName(d, x.id)}`),
+          ...(commit
+            ? [
+                `    The ones you can’t miss, each unlikely enough or possible: ${dangerous(d)
+                  .map((x) => `${d.diagnoses.indexOf(x) + 1} ${x.name}`)
+                  .join('; ')}`,
+              ]
+            : []),
+        ]),
+  ];
+}
+
+function renderTrail(file: CaseFile, id: string, game: Game, i: number): string[] {
+  const d = file.differentials?.[id];
+  if (!d) return [];
+  const name = (x: string) => d.diagnoses.find((y) => y.id === x)?.name ?? x;
+  const mine = trail(d, id, game.passages.slice(0, i + 1)).map((s) => {
+    const says = s.stand && (s.moved || s.kind === 'gut' || s.kind === 'commit') ? s.stand : null;
+    const turn = s.moved === 'mind' ? ' CHANGED YOUR MIND:' : s.moved === 'first' ? ' YOUR FIRST IDEA:' : '';
+    return `      ${s.what}${s.found ? ` ${s.found}` : ''}${says ? ` →${turn} ${sayName(d, says.top)}${says.certain ? ', certain' : ''}` : ''}${s.open ? `; possible: ${s.open.map(name).join('; ') || 'none'}` : ''}`;
+  });
+  return ['[Your way]', ...mine];
+}
+
+/** What there was to find, as text: one good way to ask, then every answer weighed, with the numbers behind it. */
+function renderReasoning(file: CaseFile, id: string, game: Game, i: number): string[] {
+  const d = file.differentials?.[id];
+  const before = game.passages.slice(0, i + 1);
+  const asked = before.flatMap((p) => (p.gathered?.differential === id ? [p.gathered.asked] : [])).at(-1);
+  const stood = before.flatMap((p) => (p.stood?.differential === id ? [p.stood] : []));
+  const order = named(stood);
+  if (!d || !asked || !order.length) return [];
+  const { version } = game;
+  const answers = answersOf(d, version);
+  const told = known(d, []);
+  const knew = (q: string) => (asked.includes(q) ? 'you asked' : told.includes(q) ? 'from triage' : 'not asked');
+  const name = (x: string) => d.diagnoses.find((y) => y.id === x)?.name ?? x;
+  const model = version ? d.model[version] : undefined;
+  const out: string[] = [];
+  if (model) {
+    const way = (qs: string[]) =>
+      qs.map((q) => {
+        const f = answers.find((a) => a.id === q);
+        return f ? `      ${f.ask.replace(/([^?])$/, '$1:')} ${f.name} (${knew(q)})` : '';
+      });
+    out.push('[One good way to ask]', `    To back up: ${name(model.had)}`, ...way(model.back));
+    out.push(`    To exclude: ${name(model.exclude)}`, ...way(model.clear));
+  }
+  out.push('[What there was to find, asked or not]');
+  const { first, rest } = toWeigh(d, version, order);
+  for (const x of [...first, ...rest]) {
+    const label =
+      x === model?.had
+        ? ' (what it was)'
+        : x === model?.exclude
+          ? ' (the key one to exclude)'
+          : x === order[0]
+            ? ' (what you thought)'
+            : '';
+    const said = dangerous(d).some((y) => y.id === x)
+      ? `, you said: ${stillOpen(stood).includes(x) ? 'possibly' : 'unlikely enough'}`
+      : '';
+    out.push(`    ${name(x)}${label}${said}`);
+    const why = version && d.settled[version]?.[x];
+    if (why) out.push(`      ${why}`);
+    const e = evidence(d, version, x);
+    for (const [title, list] of [
+      ['Points towards it', e.towards],
+      ['Points away', e.away],
+      ['Hardly helps', e.hardly],
+    ] as const) {
+      if (list.length) out.push(`      ${title}:`);
+      for (const w of list)
+        out.push(
+          `        ${w.name} (${knew(w.question)}): ${w.push === 'unclear' ? 'could be either way' : `${PUSH_WORD[w.push]} ${w.towards ? 'towards' : 'away'}`}, ${figure(w.shift)}. ${w.shift.where}, ${refText(file, w.shift.ref)}`,
+        );
+    }
+    const unknown = noFigure(e, x === model?.had ? model.back : x === model?.exclude ? model.clear : []);
+    if (unknown) out.push(`      ${unknown}`);
+  }
+  return out;
+}
+
 function renderQuiz(file: CaseFile, id: string, p: Passage): string[] {
   const quiz = file.quizzes[id];
   if (!quiz) return [];
@@ -525,6 +681,16 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
       file.picks[game.pickShown]?.first
         ? 'Choose who to see first: pick:2 (its number), then the story goes on.'
         : 'Tick what you would choose: pick:1,3 (option numbers), then the story goes on.',
+    );
+  if (game.gatherShown && !now.gathered)
+    out.push(
+      'Ask and examine, and say what you think if you have an idea: gather:1,4,~9,7 (after two questions, diagnosis 9; ~9c if certain), then the story goes on.',
+    );
+  if (game.standShown && !now.chose)
+    out.push(
+      game.standShown.commit
+        ? 'If it has changed, say where you stand: stand:4,3+4 (diagnosis, 4c if certain; those still possible, or all or none). Or go on.'
+        : 'If you’ve changed your mind, say so: stand:4 (diagnosis, 4c if certain). Or go on.',
     );
   const quizId = game.quizShown;
   if (quizId && !now.quizzed) {
