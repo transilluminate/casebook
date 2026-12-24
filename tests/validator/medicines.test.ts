@@ -125,6 +125,30 @@ it('a once-only dose rule has no frequency or duration: its dose is the most', (
   ).toContain('a dose given once only has no times_a_day:, days: or daily_max:');
 });
 
+it('a medicine taken regularly offers no ready-made order "when required", and is not once only', () => {
+  const M = 'content/formulary/medicines/paracetamol.yaml';
+  const s = sandbox({ formulary: true });
+  const messages = () =>
+    s
+      .check()
+      .errors.filter((p) => p.file === M)
+      .map((p) => p.message);
+  expect(messages()).toEqual([]);
+  s.edit(M, /^( {8})(times_a_day: .*)$/gm, '$1$2\n$1regular: true');
+  expect(messages()).toContain(
+    'order "1 g oral four times a day when required" is when required, but pain says it is taken regularly, so the order is never right',
+  );
+  const N = 'content/formulary/medicines/phytomenadione.yaml';
+  s.edit(N, /^( {8})once: true$/m, '$1once: true\n$1regular: true');
+  expect(
+    s
+      .check()
+      .errors.filter((p) => p.file === N)
+      .map((p) => p.message)
+      .join(),
+  ).toContain('a dose given once only is not regular: keep one of them');
+});
+
 it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
   const M = 'content/formulary/medicines/paracetamol.yaml';
   const s = sandbox({ formulary: true });
