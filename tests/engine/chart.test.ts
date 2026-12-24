@@ -114,6 +114,23 @@ describe('the medicines chart', () => {
     expect(chartProblem(PAD, rows(), c)).toMatch(/There is no room on the chart for another medicine/);
   });
 
+  it('takes each medicine once: not one that is on the chart already, nor the same one on two new lines', () => {
+    const pad: Prescription = {
+      ...PAD,
+      fields: [{ key: 'drug', options: ['Paracetamol 500mg tablets', 'Apixaban 5mg tablets'] }, PAD.fields[1]!],
+      chart: { ...PAD.chart!, most: 2 },
+    };
+    const starting = (...drugs: string[]): Charted => ({
+      ...signed('continue', 'continue', 'stop'),
+      started: drugs.map((drug) => ({ drug, dose: '1 g oral four times a day' })),
+    });
+    expect(chartProblem(pad, rows(), starting('Paracetamol 500mg tablets'))).toBeNull();
+    expect(chartProblem(pad, rows(), starting('Paracetamol 500mg tablets', 'Paracetamol 500mg tablets'))).toBe(
+      'Each medicine goes on one line.',
+    );
+    expect(chartProblem(pad, rows(), starting('Apixaban 5mg tablets'))).toMatch(/is on the chart already/);
+  });
+
   it('leads to the worst row’s outcome: its plan item’s else:, or the second-worst; the last when all are an expert’s', () => {
     expect(outcome(signed('continue', 'continue', 'stop'))).toBe('good');
     expect(outcome(signed('continue', 'hold', 'stop'))).toBe('partial'); // bisoprolol has no else:

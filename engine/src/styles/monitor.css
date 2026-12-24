@@ -48,7 +48,7 @@
 }
 .monitor__heart {
   fill: currentColor;
-  animation: monitor-beat 0.3s ease-out;
+  animation: monitor-beat calc(var(--duration) * 2) ease-out;
 }
 @keyframes monitor-beat {
   from {
@@ -82,12 +82,11 @@
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .monitor__heart,
   .monitor__alarm {
     animation: none;
   }
 }
-:root[data-motion='reduce'] :is(.monitor__heart, .monitor__alarm) {
+:root[data-motion='reduce'] .monitor__alarm {
   animation: none;
 }
 .monitor__loading {

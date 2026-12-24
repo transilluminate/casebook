@@ -2,8 +2,8 @@
  * What assistive technology is given, as text: roles, names and reading order. Catches daft things a screen reader
  * trips on (a stray hidden colon, a label read as a fact) that look fine on screen.
  */
-import { expect, test } from '@playwright/test';
-import { open } from './helpers.ts';
+import { expect } from '@playwright/test';
+import { open, test } from './helpers.ts';
 
 test('the opening scene reads as plain paragraphs, then the choices', async ({ page }) => {
   await open(page);

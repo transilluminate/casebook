@@ -2,7 +2,7 @@
  * Design rules that code can check. Colours live only in design/tokens.css,
  * and every text pairing meets WCAG AA (4.5:1 text, 3:1 interface parts) in both themes.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -68,22 +68,49 @@ describe.each([
   it.each(UI)('%s on %s is at least 3:1', (fg, bg) => expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(3));
 });
 
-it('keeps colour values out of everything but design/', () => {
-  const files = (dir: string): string[] =>
-    readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
-  const offenders = ['engine', 'widgets']
-    .flatMap((d) => {
-      try {
-        return files(join(repo, d));
-      } catch {
-        return [];
-      }
-    })
-    .filter((f) => /\.(css|tsx?)$/.test(f))
-    .filter((f) =>
-      /#[0-9a-f]{3,8}\b(?![-\w])|rgba?\(|hsla?\(|oklch\(/i.test(readFileSync(f, 'utf8').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')),
-    );
-  expect(offenders).toEqual([]);
+/** Every file under a folder with one of these endings, by its path in the repository, without its comments. */
+function sources(dir: string, ends: RegExp): [file: string, text: string][] {
+  return readdirSync(join(repo, dir), { recursive: true, encoding: 'utf8' })
+    .filter((f) => ends.test(f))
+    .map((f) => [`${dir}/${f}`, readFileSync(join(repo, dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g, '')]);
+}
+const code = sources('engine', /\.(css|tsx?)$/);
+const styles = code.filter(([f]) => f.endsWith('.css'));
+/** Each place a pattern turns up, as "file: what was there", so a failure says where to look. */
+const found = (files: [string, string][], pattern: RegExp) =>
+  files.flatMap(([f, text]) => [...text.matchAll(pattern)].map((m) => `${f}: ${m[0].trim()}`));
+
+it('keeps colours in design/tokens.css: everything else says var(--name)', () => {
+  expect(found(code, /#[0-9a-f]{3,8}\b(?![-\w])|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(.*/gi)).toEqual([]);
+  // A named colour, in a declaration that takes one. The word alone is fine in a class or a font.
+  const named =
+    /(?:color|background|border[\w-]*|outline|fill|stroke|shadow):[^;{}]*\b(?:white|black|red|green|blue|gr[ae]y|orange|yellow|pink|purple|brown|silver)\b/g;
+  expect(found(styles, named)).toEqual([]);
+});
+
+it('uses only custom properties that exist: a misspelt one is silently ignored', () => {
+  const tokens = [...css.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]!);
+  // Some are set by a component on its own element, or by a style on its own part.
+  const local = code.flatMap(([, text]) => [...text.matchAll(/(--[\w-]+)['"]?\]?:/g)].map((m) => m[1]!));
+  const known = new Set([...tokens, ...local]);
+  expect(found(code, /var\(--[\w-]+/g).filter((use) => !known.has(use.split('var(')[1]!))).toEqual([]);
+});
+
+it('takes every length of motion from --duration, which is nothing when the reader asks for less motion', () => {
+  // The alarm blinks at a rate for as long as it sounds. monitor.css stops it by hand.
+  const fixed = found(styles, /(?:animation|transition)[\w-]*:[^;{}]*?\b[\d.]+m?s\b[^;]*/g);
+  expect(fixed.filter((f) => !f.includes('monitor-alarm 1s'))).toEqual([]);
+});
+
+it('never hides the keyboard focus, except where a :focus-visible outline takes over', () => {
+  const hidden = styles.flatMap(([f, text]) =>
+    [...text.matchAll(/([^{}]+)\{[^{}]*outline(?:-width)?:\s*(?:none|0)\b[^{}]*\}/g)].map((m) => `${f}: ${m[1]!.trim()}`),
+  );
+  expect(hidden).toEqual([
+    // Focused by the player, not reached by Tab: the page scrolls to it instead.
+    "engine/src/styles/base.css: [tabindex='-1']:focus",
+    'engine/src/styles/slips.css: .predict:focus',
+  ]);
 });
 
 it('draws the tab icon as the mark, in the themes’ colours', async () => {

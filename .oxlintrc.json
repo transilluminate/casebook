@@ -63,6 +63,23 @@
       }
     },
     {
+      "files": ["tests/e2e/*.spec.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@playwright/test",
+                "importNames": ["test"],
+                "message": "Import test from './helpers.ts': that one also fails if the page throws an error or asks for anything off the site."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       // The player runs in a learner's browser: nothing from Node, the build or the tests.
       "files": ["engine/**"],
       "rules": {

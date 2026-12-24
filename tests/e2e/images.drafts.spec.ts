@@ -3,8 +3,8 @@
  * and the image beside its report with marks to turn on and off. On the drafts server, since only a proof-of-concept
  * case (content/cases/poc/) uses one.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect, type Page } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 /** Bed 4 first, her chart, then to the scan. */
 async function toTheScan(page: Page, tier: string) {

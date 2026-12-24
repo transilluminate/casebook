@@ -3,8 +3,8 @@
  * order pad's form unrolled under the row it is for, signed as a whole, and the outcome the worst row picks. On the
  * drafts server: only a proof-of-concept case uses it so far.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations } from './helpers.ts';
+import { expect, type Page } from '@playwright/test';
+import { expectNoAxeViolations, test } from './helpers.ts';
 
 const open = async (page: Page) => {
   await page.goto('v1/drafts/all-cases/?case=going-home');
@@ -36,7 +36,10 @@ test('a decision on every row first; signed as an expert would, it goes well', a
   await add(page, 'para', /Paracetamol 500mg tablets/, '1 g oral four times a day when required');
   await expect(chart(page).locator('.chart__row--start .chart__new')).toHaveText('1 g oral four times a day when required');
   await expectNoAxeViolations(page);
-  await sign(page);
+  await page.getByRole('button', { name: 'Sign the chart' }).click();
+  await expect(page.getByRole('button', { name: 'Confirm it' })).toBeFocused();
+  await page.getByRole('button', { name: 'Confirm it' }).click();
+  await expect(page.locator('.now')).toBeFocused();
   await expect(page.getByText('He goes home on paracetamol for his knee')).toBeVisible();
   await expect(page.getByText('The same as an expert for 4 of 4.')).toBeVisible();
 });

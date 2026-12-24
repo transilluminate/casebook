@@ -1,8 +1,8 @@
 /** The player's features, end to end: tags, rewind, the map, case notes, reader settings and shortcuts. */
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
-import { PATHWAY, VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote } from './helpers.ts';
+import { PATHWAY, VINEGAR, expectNoAxeViolations, open, passage, prescribe, tapeNote, test } from './helpers.ts';
 
 test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and ending', async ({ page }) => {
   await open(page);
@@ -43,6 +43,30 @@ test('renders the demo’s tags: stage, time skip, speaker, aside, pearl and end
   await expectNoAxeViolations(page);
 });
 
+test('playing again starts afresh: nothing opened stays in the notes, and every ending reached is remembered', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  const meds = page.getByRole('complementary', { name: 'Case notes' }).getByRole('region', { name: 'Medicines' });
+  await page.keyboard.press('2'); // the instructions, with its care record
+  await passage(page, 2)
+    .getByRole('button', { name: /Medicines/ })
+    .click();
+  await expect(meds).toBeVisible();
+  await prescribe(page, VINEGAR);
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await page.keyboard.press('2');
+  await expect(passage(page, 2)).toBeFocused();
+  await expect(meds).toHaveCount(0);
+
+  await page.reload(); // another day, another ending
+  await page.getByRole('button', { name: /Log a job/ }).click();
+  await tapeNote(page);
+  const done = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook:done')!)['coffee-machine']);
+  await expect.poll(done).toHaveLength(2);
+});
+
 test('by default, rewind opens only once an ending is reached', async ({ page }) => {
   await open(page);
   await page.keyboard.press('1'); // press the button
@@ -74,7 +98,7 @@ test('in a pathway of several: which case of how many, a list of them ticked off
     const file = await (await route.fetch({ url: route.request().url().replace('decaf', 'coffee-machine') })).json();
     await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
   });
-  await open(page);
+  await open(page, '?medicines=list&rewind=anytime&version=none&move=');
   const cases = page.getByRole('button', { name: 'Case 1 of 2' });
   await cases.click();
   const list = page.getByRole('dialog', { name: 'Hello, Casebook' });
@@ -90,7 +114,8 @@ test('in a pathway of several: which case of how many, a list of them ticked off
 
   await expect(page.getByRole('link', { name: /Previous case/ })).toHaveCount(0); // the first has none
   await page.getByRole('link', { name: 'Next case: Decaf' }).click();
-  await expect(page).toHaveURL(/\?case=decaf$/);
+  // The group's settings go with them; the version and moves belong to the case just left.
+  await expect(page).toHaveURL(/\?medicines=list&rewind=anytime&case=decaf$/);
   await expect(page.getByRole('button', { name: 'Case 2 of 2' })).toBeVisible();
   await expect(page.locator('.story__title')).toHaveText('Decaf');
   await page.getByRole('button', { name: /Log a job/ }).click();
@@ -1365,6 +1390,7 @@ test('a calculator: the learner gives their answer, sees the working and the tra
   await expect(calc).toContainText('That is the eGFR (48), not the creatinine clearance.');
   await expect(calc).toContainText('With the case’s values: (140 − 78) × 52 × 1.04 ÷ 112 = 30 mL/min');
   await expect(answer).toBeDisabled();
+  await expect(calc.locator('.calc__result:not(.calc__ghost)')).toBeFocused(); // the box it was typed in is off now
   expect(await height()).toBe(before);
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Choose a dose' }).click();
