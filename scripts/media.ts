@@ -24,7 +24,7 @@ import { stringify } from 'yaml';
 import { ECGS, MEDIA, SOURCES, imageSize, sha256 } from './lib/media.ts';
 import { downsample, loadMeasures, loadPtbxl, ptbxlSignal } from './lib/ptbxl.ts';
 import { ECG_LEADS } from '../engine/src/manifest.ts';
-import { todayIso } from './lib/content.ts';
+import { todayIso } from './lib/dates.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const [command, ...rest] = process.argv.slice(2);

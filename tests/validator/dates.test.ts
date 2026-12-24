@@ -1,6 +1,6 @@
 /** CASEBOOK_TODAY: the day every command pretends it is. */
 import { expect, it } from 'vitest';
-import { pretendToday } from '../../scripts/lib/today.ts';
+import { pretendToday } from '../../scripts/lib/dates.ts';
 
 it('takes a date, or nothing', () => {
   expect(pretendToday('2027-01-31')).toBe('2027-01-31');

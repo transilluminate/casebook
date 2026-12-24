@@ -7,7 +7,7 @@
 import { fileURLToPath } from 'node:url';
 import { checkContent } from './lib/content.ts';
 import { formatProblem } from './lib/problems.ts';
-import { pretendToday } from './lib/today.ts';
+import { pretendToday } from './lib/dates.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { content, problems } = checkContent(root, { today: pretendToday() });

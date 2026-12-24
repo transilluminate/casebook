@@ -17,7 +17,7 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 - `content/cases/<topic>/<id>/` (+ `reports/`), `content/asides/`, `content/pearls/`, `content/refs/<topic>.yaml`, `content/ranges.yaml`, `content/conditions.yaml`, `content/cast.yaml`, `content/visuals/<subject>/` (BNF chapters, principles, demo; ids unique across all)
 - `content/ids.yaml`: every published id, forever; renames are aliases
 - `pathways/<course>/<topic>.yaml` → served at `/casebook/v1/<course>/<topic>/`
-- `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/content.ts`: check rules
+- `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/checks/`: check rules, by subject
 - `scripts/lib/build-content.ts`: the gate (only published, in-date cases in published pathways deploy)
 - `design/tokens.css`: the only place colours live
 

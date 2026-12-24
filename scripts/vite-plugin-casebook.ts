@@ -11,7 +11,7 @@ import { ecgPicker, ecgUsage } from './lib/ecg-picker.ts';
 import { leaksIn } from './lib/leaks.ts';
 import { ecgPath } from './lib/media.ts';
 import { formatProblem } from './lib/problems.ts';
-import { pretendToday } from './lib/today.ts';
+import { pretendToday } from './lib/dates.ts';
 
 export interface CasebookPluginOptions {
   root: string;

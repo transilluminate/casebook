@@ -4,7 +4,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { CaseEcg, PickerRecord, PickerSearch, PickerStatement, PickerUse } from '../../engine/src/manifest.ts';
-import type { Content } from './content.ts';
+import type { Content } from './loaded.ts';
 import {
   MEASURES,
   QUALITY,

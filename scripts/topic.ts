@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkContent } from './lib/content.ts';
-import { pretendToday } from './lib/today.ts';
+import { pretendToday } from './lib/dates.ts';
 import { GUIDE, isTopicName, stageText, topicReport, topicsList } from './lib/topic.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

@@ -1,11 +1,12 @@
 /**
  * Worked examples of every rule `pnpm check` enforces. Each test breaks one thing on purpose.
- * If you add a rule to scripts/lib/content.ts, add its example here.
+ * If you add a rule to scripts/lib/checks/, add its example here.
  */
 import { cpSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkContent, obsOnlyInNotes } from '../../scripts/lib/content.ts';
+import { obsOnlyInNotes } from '../../scripts/lib/checks/story.ts';
+import { checkContent } from '../../scripts/lib/content.ts';
 import { FORMULARY, codes, repo, sandbox } from './helpers.ts';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { play } from '../../scripts/lib/play.ts';

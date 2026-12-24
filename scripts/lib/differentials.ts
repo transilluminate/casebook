@@ -1,6 +1,6 @@
 /**
  * A case's differential (differentials: in case.yaml) with its questions, their answers and what each is worth
- * (content/findings.yaml): what the player reads. Checked first, by content.ts.
+ * (content/findings.yaml): what the player reads. Checked first, by checks/differentials.ts.
  */
 import type { Differential, FindingShift, PatientAnswer } from '../../engine/src/manifest.ts';
 import type { CaseYaml, FindingsYaml } from './schemas.ts';
