@@ -1,18 +1,24 @@
 /**
  * `pnpm check`: the validator. If it passes, the content can be built and deployed.
  *   --json        machine-readable problems
- *   --reviews-md  Markdown list of clinical reviews that are due or lapsed (used by the weekly CI job)
+ *   --reviews-md  Markdown list of clinical reviews that are due or lapsed (used by the weekly CI job); fails if anything
+ *                 is wrong, since a case that can't be read would be missing from the list
  */
 import { fileURLToPath } from 'node:url';
 import { checkContent } from './lib/content.ts';
 import { formatProblem } from './lib/problems.ts';
+import { pretendToday } from './lib/today.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const { content, problems } = checkContent(root, { today: process.env.CASEBOOK_TODAY });
+const { content, problems } = checkContent(root, { today: pretendToday() });
 
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify(problems.list, null, 2));
 } else if (process.argv.includes('--reviews-md')) {
+  if (problems.errors.length) {
+    for (const p of problems.errors) console.error(formatProblem(p));
+    process.exit(1);
+  }
   const due = content.cases.filter((c) => c.review && (c.review.lapsed || c.review.dueSoon));
   if (!due.length) process.exit(0);
   console.log('| Case | Review due | State |\n| --- | --- | --- |');

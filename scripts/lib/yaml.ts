@@ -5,6 +5,9 @@ import { isNode, LineCounter, parseDocument } from 'yaml';
 import type { z } from 'zod';
 import type { Problems } from './problems.ts';
 
+const SYNTAX_FIX =
+  'fix the YAML syntax: indent with spaces, and put "quotes" round text that contains a colon or starts with * or &';
+
 export function parseYaml<S extends z.ZodType>(
   root: string,
   file: string,
@@ -20,15 +23,31 @@ export function parseYaml<S extends z.ZodType>(
       problems.error({
         code: 'yaml',
         file,
-        line: e.linePos?.[0]?.line,
+        line: lineCounter.linePos(e.pos[0]).line,
         message: e.message.split('\n')[0]!,
-        fix: 'fix the YAML syntax (indentation uses spaces; quote text that contains a colon)',
+        fix: SYNTAX_FIX,
         example,
       });
     }
     return null;
   }
-  const result = schema.safeParse(doc.toJS() ?? {});
+  let value: unknown;
+  try {
+    value = doc.toJS();
+  } catch (e) {
+    // It reads as YAML, but means something else: *word* alone is an alias, to an anchor that isn't there.
+    const line = text.split('\n').findIndex((l) => /(?:[:-]|^)\s+\*\S/.test(l));
+    problems.error({
+      code: 'yaml',
+      file,
+      line: line < 0 ? undefined : line + 1,
+      message: (e as Error).message.split('\n')[0]!,
+      fix: SYNTAX_FIX,
+      example,
+    });
+    return null;
+  }
+  const result = schema.safeParse(value ?? {});
   if (result.success) return result.data;
 
   for (const issue of result.error.issues) {

@@ -36,7 +36,7 @@ The stages are in order. **Stop at every ✋ and wait for the clinical lead.** E
 
 ### 0. Set up
 
-- **Tools:** Git, Node (the version in `package.json` → `engines`) and pnpm (`corepack enable`). Then `pnpm install` and `pnpm check`. Both should pass before you change anything.
+- **Tools:** Git, Node (the version in `package.json` → `engines`) and pnpm (`npm install -g pnpm`). Then `pnpm install` and `pnpm check`. Both should pass before you change anything.
 - **Work on a branch** and open a pull request. Don't push to `main`. If other sessions or people share your checkout, give each branch its own git worktree (`git worktree add`), so nobody's half-done work gets committed by mistake. A PR that touches `content/` needs the clinical lead's review tick; once it's ticked and CI passes, merge it and delete the branch.
 - **What's public:** this repo is public, and anything committed is effectively published. Never commit material that is internal to a university or trust: module documents, outcome wording, staff names, links to internal sites, student feedback. Keep that in a private folder outside the repo. Cases and claims lists cite public sources only.
 - **Sources:** you'll need the current guideline PDFs (NICE, BNF or SmPC pages, society guidelines) as text you can quote with page numbers.

@@ -1,0 +1,26 @@
+/**
+ * Belt and braces on the gate (build-content.ts): reads what a build wrote, and lists anything withheld that is in it.
+ * A lapsed case's placeholder is meant to be there: its title, marked under-review, with no case behind it.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+export function leaksIn(out: string, withheld: { id: string }[]): string[] {
+  const ids = new Set(withheld.map((c) => c.id));
+  const leaks: string[] = [];
+  for (const file of listAll(out)) {
+    const name = relative(out, file).replaceAll('\\', '/');
+    if (name.endsWith('.json')) {
+      const caseId = /^cases\/(.+)\.json$/.exec(name)?.[1];
+      if (caseId !== undefined && ids.has(caseId)) leaks.push(name);
+      const { cases = [] } = JSON.parse(readFileSync(file, 'utf8')) as { cases?: { id: string; status: string }[] };
+      for (const c of cases) if (ids.has(c.id) && c.status !== 'under-review') leaks.push(`${name} mentions ${c.id}`);
+    }
+    // The ECG picker is for the drafts server: its page and its calls for data must not be in what deploys.
+    if (name.endsWith('.js') && readFileSync(file, 'utf8').includes('__ecg/')) leaks.push(`${name} has the ECG picker in it`);
+  }
+  return leaks;
+}
+
+const listAll = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? listAll(join(dir, d.name)) : [join(dir, d.name)]));

@@ -34,7 +34,7 @@ export interface Formulary {
 /** The rows of a tab-separated file, bar comments and blank lines. */
 const rowsOf = (text: string) =>
   text
-    .split('\n')
+    .split(/\r?\n/)
     .filter((line) => line && !line.startsWith('#'))
     .map((line) => line.split('\t'));
 

@@ -186,6 +186,13 @@ describe('build gate', () => {
     expect(file.asides['whose-job'].html).not.toContain('<img');
   });
 
+  it('never loads an image from another site: Markdown for one in an aside is only a link', () => {
+    const s = sandbox();
+    s.edit('content/asides/whose-job.md', 'A quick fix', '![a kettle](https://example.org/k.png) A quick fix');
+    const file = JSON.parse(build(s.root, '2027-01-01').files.get('cases/coffee-machine.json')!);
+    expect(file.asides['whose-job'].html).not.toContain('<img');
+  });
+
   it('drops HTML comments from an aside, such as its draft header, so learners never see them', () => {
     const s = sandbox();
     s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');

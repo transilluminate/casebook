@@ -13,11 +13,11 @@ import {
   type PathwayManifest,
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
-import { micromark } from 'micromark';
 import { idealWeight } from '../../engine/src/player/calc.ts';
 import { medicineKey, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Content, LoadedCase } from './content.ts';
 import { catalogue } from './catalogue.ts';
+import { authoredHtml } from './markdown.ts';
 import { learnerSearch } from './medicines.ts';
 import { optionsFor } from '../../engine/src/player/prescription.ts';
 import { ecgPath, mediaPath } from './media.ts';
@@ -299,8 +299,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (name === 'why') {
       const aside = content.asides.get(arg);
       if (aside) {
-        // micromark escapes raw HTML by default, so an aside cannot inject markup.
-        file.asides[arg] = { title: aside.title, html: micromark(aside.body), refs: aside.refs };
+        file.asides[arg] = { title: aside.title, html: authoredHtml(aside.body), refs: aside.refs };
         aside.refs.forEach(addRef);
       }
     }
