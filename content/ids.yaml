@@ -10,9 +10,9 @@ cases:
   - 3774    # a-normal-inr
   - 4294    # a-fall-on-warfarin
   - 5005    # a-fall-on-the-ward
-  - 5256    # a-dose-from-two-years-ago
+  - 5256    # a-routine-review
   - 6152    # does-he-need-an-inr
-  - 6944    # only-my-little-aspirin
+  - 6944    # anything-else-you-take
   - 7600    # just-a-chest-infection
   - 8286    # something-for-the-pain
   - 9188    # anticoagulants-the-basics
