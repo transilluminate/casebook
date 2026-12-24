@@ -55,4 +55,5 @@ test('the reader’s own setting for less movement stops the monitor, even one a
   await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
   await page.reload();
   await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
+  await expect(monitor.locator('.monitor__heart')).toHaveCSS('animation-name', 'none');
 });

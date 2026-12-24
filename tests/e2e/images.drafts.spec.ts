@@ -56,6 +56,7 @@ test('at Advanced, marking what you would act on, then what you found and missed
   await target.click({ position: { x: now.width * 0.9, y: now.height * 0.1 } });
   await spot.getByRole('button', { name: 'Remove mark 3' }).click();
   await expect(spot.locator('.spot__taps li')).toHaveCount(2);
+  await expect(target).toBeFocused(); // its button has gone, so focus goes to the image, not nowhere
   await spot.getByRole('button', { name: 'Done' }).click();
 
   await expect(spot.locator('.pick__summary')).toHaveText(

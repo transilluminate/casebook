@@ -62,12 +62,14 @@ interface Props {
   map: StoryMap;
   explored: Set<string>;
   endings: Set<Outcome>;
+  /** By scene. */
+  endingsIn: ReadonlyMap<string, ReadonlySet<Outcome>>;
 }
 
 /** How wide the whole map is drawn, explored or not: the dialog makes room for it where it can. */
 export const mapWidth = (map: StoryMap) => layout(map).width;
 
-export function BranchMap({ map, explored, endings }: Props) {
+export function BranchMap({ map, explored, endings, endingsIn }: Props) {
   const { placed, width, height } = layout(map);
   const visited = map.nodes.filter((n) => explored.has(n.id));
   const frontier = new Set(map.edges.filter(([f, t]) => explored.has(f) && !explored.has(t)).map(([, t]) => t));
@@ -98,7 +100,7 @@ export function BranchMap({ map, explored, endings }: Props) {
             const p = placed.get(n.id)!;
             const seen = explored.has(n.id);
             if (!seen && !frontier.has(n.id)) return null;
-            const found = n.outcomes.filter((o) => endings.has(o));
+            const found = n.outcomes.filter((o) => endingsIn.get(n.id)?.has(o));
             return (
               <g key={n.id} class={seen ? 'map__node' : 'map__node map__node--fog'}>
                 <rect x={p.x - BOX_W / 2} y={p.y - BOX_H / 2} width={BOX_W} height={BOX_H} rx={3} />
@@ -122,7 +124,7 @@ export function BranchMap({ map, explored, endings }: Props) {
             const next = map.edges
               .filter(([f]) => f === n.id)
               .map(([, t]) => (explored.has(t) ? label.get(t)! : 'an unexplored scene'));
-            const found = n.outcomes.filter((o) => endings.has(o));
+            const found = n.outcomes.filter((o) => endingsIn.get(n.id)?.has(o));
             return (
               <li key={n.id}>
                 <strong>{n.label}</strong>

@@ -1,4 +1,4 @@
-/** What nobody meant: held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere or garbled. */
+/** What nobody meant: double clicks, held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere or garbled. */
 import { expect, test, type Page } from '@playwright/test';
 import { PATHWAY, open, passage } from './helpers.ts';
 
@@ -18,6 +18,30 @@ async function firstCaseLapsed(page: Page) {
     await route.fulfill({ json: { ...file, id: 'decaf', title: 'Decaf' } });
   });
 }
+
+test('a double click makes one choice, though the next scene’s choices land under the pointer', async ({ page }) => {
+  await open(page);
+  // Every opening choice, since which one lands on another depends on the layout.
+  for (const name of [/Press the big button/, /Read the laminated/, /Log a job/]) {
+    await page.reload();
+    await page.getByRole('button', { name }).dblclick();
+    await expect(passage(page, 2)).toBeFocused();
+    await expect(passage(page, 3)).toHaveCount(0);
+  }
+});
+
+test('a step taken back comes back rolled up', async ({ page }) => {
+  await open(page, '?rewind=anytime');
+  await page.keyboard.press('1');
+  await expect(passage(page, 2)).toBeFocused();
+  const step = page.getByRole('list', { name: 'Your choices so far' }).getByRole('button', { name: /^You chose/ });
+  await step.click();
+  await expect(step).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('r');
+  await expect(passage(page, 1)).toBeFocused();
+  await page.keyboard.press('2');
+  await expect(step).toHaveAttribute('aria-expanded', 'false');
+});
 
 test('holding a number key makes one choice', async ({ page }) => {
   await open(page);

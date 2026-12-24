@@ -791,7 +791,7 @@ function CasePlayer({
         {railView}
       </Dialog>
       <Dialog open={panel === 'map'} onClose={() => setPanel(null)} title="Map" fit={mapWidth(file.map)}>
-        <BranchMap map={file.map} explored={g.explored} endings={g.endings} />
+        <BranchMap map={file.map} explored={g.explored} endings={g.endings} endingsIn={g.endingsIn} />
       </Dialog>
       {pathway && (
         <Dialog open={panel === 'cases'} onClose={() => setPanel(null)} title={pathway.title}>

@@ -1212,9 +1212,11 @@ test('a loop follows a nudge round, and a block stops it pushing back', async ({
   // The shorter verdict takes the same room, so the button stays under the pointer.
   const button = figure.getByRole('button', { name: /Limescale/ });
   const before = await button.evaluate((b) => (b as HTMLElement).offsetTop);
+  const width = await button.evaluate((b) => (b as HTMLElement).offsetWidth);
   await button.click();
   await expect(verdict).toHaveText('Water temperature goes down, and the loop pushes it back up: it steadies itself.');
   expect(await button.evaluate((b) => (b as HTMLElement).offsetTop)).toBe(before);
+  expect(await button.evaluate((b) => (b as HTMLElement).offsetWidth)).toBe(width);
 });
 
 test('a pick list: tick up to three, Done, and each option sits beside an expert’s view before the story goes on', async ({

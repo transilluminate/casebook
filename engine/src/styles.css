@@ -742,7 +742,13 @@ span.player__brand {
 .visual__toggle[aria-checked='true'] {
   color: var(--danger);
   border: 1px solid var(--danger);
-  font-weight: 700;
+  /* A heavier outline, not heavier words: a button must keep its size when pressed, or it moves the rest. */
+  box-shadow: inset 0 0 0 1px;
+}
+/* Room for "off", so "on" takes the same. */
+.visual__state {
+  display: inline-block;
+  min-width: 3ch;
 }
 .vis-in {
   animation: vis-in calc(var(--duration) * 5) ease-out both;
@@ -948,7 +954,8 @@ span.player__brand {
 /* Choosing which situation to see is not switching a drug on: no red. */
 .counts__switch .visual__toggle[aria-pressed='true'] {
   color: var(--ink);
-  border: 2px solid var(--accent-line);
+  border: 1px solid var(--accent-line);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .counts__legend {
   display: grid;
@@ -4894,6 +4901,9 @@ span.spot__pin {
   .monitor__alarm {
     animation: none;
   }
+}
+:root[data-motion='reduce'] :is(.monitor__heart, .monitor__alarm) {
+  animation: none;
 }
 .monitor__loading {
   position: absolute;

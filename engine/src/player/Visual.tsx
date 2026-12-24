@@ -441,7 +441,7 @@ function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep })
                 setOff(next);
               }}
             >
-              {compared.has(d) ? `Compare ${d}` : d}: {off.has(d) ? 'off' : 'on'}
+              {compared.has(d) ? `Compare ${d}` : d}: <span class="visual__state">{off.has(d) ? 'off' : 'on'}</span>
             </button>
           ))}
         </p>
@@ -812,7 +812,7 @@ function BalanceView({ balance, step }: { balance: Balance; step: BalanceStep })
               aria-pressed={pressed}
               onClick={() => setOn(pressed ? on.filter((x) => x !== w.id) : [...on, w.id])}
             >
-              {w.label}: {pressed ? 'on' : 'off'}
+              {w.label}: <span class="visual__state">{pressed ? 'on' : 'off'}</span>
             </button>
           );
         })}
@@ -1026,7 +1026,7 @@ function LoopView({ loop, step }: { loop: Loop; step: LoopStep }) {
                 setOff(next);
               }}
             >
-              {d}: {off.has(d) ? 'off' : 'on'}
+              {d}: <span class="visual__state">{off.has(d) ? 'off' : 'on'}</span>
             </button>
           ))}
         </p>
