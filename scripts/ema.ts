@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { findMedicines, loadEmaIndex, productInformation, smpcs, staleChecks, type Check } from './lib/ema.ts';
 import { MEDICINES } from './lib/medicines.ts';
-import { Blocked, politeFetch } from './lib/polite.ts';
+import { Blocked, politeFetch } from './lib/polite-fetch.ts';
 import { learnerMedicineSchema } from './lib/schemas.ts';
 import { savePath } from './lib/source.ts';
 

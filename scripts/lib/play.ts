@@ -19,21 +19,25 @@
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
-import type { CaseFile, CaseImage, EcgMark, Report, Shape, Visual } from '../../engine/src/manifest.ts';
-import { LIST_LABEL, LOOK_LABEL, RX_LABEL } from '../../engine/src/manifest.ts';
-import { describe as countsSay } from '../../engine/src/player/counts.ts';
-import { balanceSentence } from '../../engine/src/player/balance.ts';
-import { FACTOR, caseValues, judge, working } from '../../engine/src/player/calc.ts';
-import { applyMove, newSession, reportsIn, searched, tagArg, type Session } from '../../engine/src/player/moves.ts';
 import {
-  Game,
-  compareWithPlan,
-  defaultMedicines,
-  deriveRail,
-  type MedicineMode,
-  type Passage,
-} from '../../engine/src/player/game.ts';
-import { travel, verdict } from '../../engine/src/player/loop.ts';
+  type CaseFile,
+  type CaseImage,
+  type EcgMark,
+  type Report,
+  type Shape,
+  type Visual,
+  LIST_LABEL,
+  LOOK_LABEL,
+  RX_LABEL,
+} from '../../engine/src/manifest.ts';
+import { describe as countsSay } from '../../engine/src/player/visuals/counts.ts';
+import { balanceSentence } from '../../engine/src/player/visuals/balance.ts';
+import { FACTOR, caseValues, judge, working } from '../../engine/src/player/questions/calculator.ts';
+import { applyMove, newSession, reportsIn, searched, tagArg, type Session } from '../../engine/src/player/moves.ts';
+import { Game, defaultMedicines, type MedicineMode, type Passage } from '../../engine/src/player/game.ts';
+import { compareWithPlan } from '../../engine/src/player/prescribing/plan-comparison.ts';
+import { deriveNotes } from '../../engine/src/player/case-notes.ts';
+import { travel, verdict } from '../../engine/src/player/visuals/loop.ts';
 import {
   PUSH_WORD,
   answersOf,
@@ -50,21 +54,16 @@ import {
   dangerous,
   evidence,
   known,
-} from '../../engine/src/player/differential.ts';
-import { markOf, summary, totals } from '../../engine/src/player/pick.ts';
+} from '../../engine/src/player/questions/differential.ts';
+import { markOf, summary, totals } from '../../engine/src/player/questions/pick-list.ts';
 import { listsShown, staleLines } from '../../engine/src/player/PatientList.tsx';
-import { found, marksOf, middleOf, spotSummary } from '../../engine/src/player/spot.ts';
-import { optionMark, summary as quizSummary } from '../../engine/src/player/quiz.ts';
-import {
-  doseText,
-  equivalentsIn,
-  optionsFor,
-  queriesFor,
-  findingsWritten,
-  rightOnPads,
-} from '../../engine/src/player/prescription.ts';
+import { found, marksOf, middleOf, spotSummary } from '../../engine/src/player/images/spot.ts';
+import { optionMark, summary as quizSummary } from '../../engine/src/player/questions/quiz.ts';
+import { doseText, optionsFor, findingsWritten, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
+import { equivalentsIn } from '../../engine/src/player/prescribing/equivalent-forms.ts';
+import { queriesFor } from '../../engine/src/player/prescribing/pharmacist.ts';
 import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
-import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/chart.ts';
+import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/prescribing/medicines-chart.ts';
 
 export interface PlayOptions {
   tier?: Tier;
@@ -187,14 +186,14 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           after.push(...renderVisual(file, arg));
           break;
         case 'compare': {
-          const chart = deriveRail(game.passages.slice(0, i + 1), file.medicines).medicines;
+          const chart = deriveNotes(game.passages.slice(0, i + 1), file.medicines).medicines;
           after.push(...renderCompare(file, chart));
           break;
         }
         case 'prescribe':
           after.push(
             ...(file.prescriptions[arg]?.chart
-              ? renderChart(file, arg, p, chartRows(deriveRail(game.passages.slice(0, i + 1), file.medicines).medicines), s)
+              ? renderChart(file, arg, p, chartRows(deriveNotes(game.passages.slice(0, i + 1), file.medicines).medicines), s)
               : renderPad(file, arg, p, s)),
           );
           break;
@@ -347,8 +346,8 @@ function renderVisual(file: CaseFile, arg: string): string[] {
   return out;
 }
 
-function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveRail>['medicines']): string[] {
-  // As in the browser (Compare.tsx): medicines nobody touched and nobody explains go in one line at the end.
+function renderCompare(file: CaseFile, chart: ReturnType<typeof deriveNotes>['medicines']): string[] {
+  // As in the browser (PlanComparison.tsx): medicines nobody touched and nobody explains go in one line at the end.
   const all = compareWithPlan(chart, file.plan, equivalentsIn(file.prescriptions), rightOnPads(file.prescriptions));
   const quiet = (r: (typeof all)[number]) => r.same && !r.you.length && !r.why;
   const rows = all.filter((r) => !quiet(r));
@@ -726,23 +725,23 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
     if (stale.length) out.push(`[Out of date on the list: ${stale.join(' ')}]`);
     out.push('THE END.');
   }
-  const rail = deriveRail(game.passages, file.medicines);
-  const notes = [
-    rail.stage && `Stage: ${rail.stage}`,
-    (file.patient?.problems?.length || rail.history.length) &&
-      `History: ${[...(file.patient?.problems ?? []), ...rail.history.map((h) => h.text)].join('; ')}`,
-    rail.obs.length && `Observations: ${rail.obs.map((o) => `${o.name} ${o.value}`).join('; ')}`,
-    rail.labs.length && `Results: ${rail.labs.map((l) => `${l.name} ${l.value}`).join('; ')}`,
-    rail.medicines.length &&
-      `Medicines: ${rail.medicines.map((m) => `${m.drug} ${m.dose}${m.status !== 'record' ? ` (${m.status})` : ''}`).join('; ')}`,
-    (rail.reports.length || rail.seen.length) &&
+  const notes = deriveNotes(game.passages, file.medicines);
+  const held = [
+    notes.stage && `Stage: ${notes.stage}`,
+    (file.patient?.problems?.length || notes.history.length) &&
+      `History: ${[...(file.patient?.problems ?? []), ...notes.history.map((h) => h.text)].join('; ')}`,
+    notes.obs.length && `Observations: ${notes.obs.map((o) => `${o.name} ${o.value}`).join('; ')}`,
+    notes.labs.length && `Results: ${notes.labs.map((l) => `${l.name} ${l.value}`).join('; ')}`,
+    notes.medicines.length &&
+      `Medicines: ${notes.medicines.map((m) => `${m.drug} ${m.dose}${m.status !== 'record' ? ` (${m.status})` : ''}`).join('; ')}`,
+    (notes.reports.length || notes.seen.length) &&
       `Reports: ${[
-        ...rail.reports.map((id) => file.reports[id]?.title ?? id),
-        ...rail.seen.map((x) => (x.kind === 'ecg' ? file.ecgs?.[x.id]?.title : file.images[x.id]?.title) ?? x.id),
+        ...notes.reports.map((id) => file.reports[id]?.title ?? id),
+        ...notes.seen.map((x) => (x.kind === 'ecg' ? file.ecgs?.[x.id]?.title : file.images[x.id]?.title) ?? x.id),
       ].join('; ')}`,
     file.caseRefs.length && `References: ${file.caseRefs.map((r) => refText(file, r)).join('; ')}`,
   ].filter(Boolean);
-  if (notes.length) out.push('', '[Case notes]', ...notes.map((n) => `  ${n}`));
+  if (held.length) out.push('', '[Case notes]', ...held.map((n) => `  ${n}`));
   return out;
 }
 

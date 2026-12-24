@@ -1,4 +1,4 @@
-import { practiceStart, stretchStart } from '../../../engine/src/player/stretch.ts';
+import { practiceStart, stretchStart } from '../../../engine/src/player/pathway-parts.ts';
 import type { LoadedCase } from '../loaded.ts';
 import type { Problems } from '../problems.ts';
 import type { PathwayYaml } from '../schemas.ts';

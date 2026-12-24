@@ -2,7 +2,7 @@
 import { checkContent } from '../../../scripts/lib/content.ts';
 import { caseFile } from '../../../scripts/lib/build-content.ts';
 import { play } from '../../../scripts/lib/play.ts';
-import { readyMadeFor } from '../../../engine/src/player/prescription.ts';
+import { readyMadeFor } from '../../../engine/src/player/prescribing/prescription-pad.ts';
 import { renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';

@@ -4,7 +4,7 @@
  */
 import type { StoryMap } from '../manifest.ts';
 import { OUTCOMES, type Outcome } from '../tags.ts';
-import { OUTCOME_LABEL } from './handlers.tsx';
+import { OUTCOME_LABEL } from './tag-handlers.tsx';
 
 const COL = 168;
 const ROW = 84;

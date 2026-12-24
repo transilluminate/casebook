@@ -7,7 +7,7 @@ import { useId, useState } from 'preact/hooks';
 import { isoDate, later, saveCalendar } from '../calendar.ts';
 import { pathwayPath, type ManifestCase } from '../manifest.ts';
 import { BASE } from '../route.ts';
-import { practiceStart } from './stretch.ts';
+import { practiceStart } from './pathway-parts.ts';
 
 const GAPS: [label: string, gaps: { days?: number; months?: number }[]][] = [
   ['In a week', [{ days: 7 }]],

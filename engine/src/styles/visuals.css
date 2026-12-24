@@ -431,7 +431,7 @@
   width: 100%;
 }
 /* A slider drawn plainly: the track solid on either side of the thumb (filled up to it), and the thumb edged, so
-   neither fades into the page. --fill is set where it is rendered (Visual.tsx). */
+   neither fades into the page. --fill is set where it is rendered (slider-fill.ts). */
 input[type='range'] {
   --track: 0.375rem;
   --thumb: 1.25rem;

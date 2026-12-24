@@ -1,7 +1,7 @@
-/** How a nudge travels round a loop visual (engine/src/player/loop.ts). */
+/** How a nudge travels round a loop visual (engine/src/player/visuals/loop.ts). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { inSentence, travel, verdict } from '../../engine/src/player/loop.ts';
+import { inSentence, travel, verdict } from '../../engine/src/player/visuals/loop.ts';
 
 const loop = (signs: ('same' | 'opposite')[]): Extract<Visual, { kind: 'loop' }> => ({
   kind: 'loop',

@@ -1,6 +1,15 @@
-/** Drawing an ECG (engine/src/player/Ecg.tsx): millimetres, as it prints. */
+/** Drawing an ECG (engine/src/player/ecg/Ecg.tsx): millimetres, as it prints. */
 import { expect, it } from 'vitest';
-import { ARROW_CLEAR, HEAD, MM_PER_MV, MM_PER_S, arrowSpan, beatsIn, topNear, tracePath } from '../../engine/src/player/Ecg.tsx';
+import {
+  ARROW_CLEAR,
+  HEAD,
+  MM_PER_MV,
+  MM_PER_S,
+  arrowSpan,
+  beatsIn,
+  topNear,
+  tracePath,
+} from '../../engine/src/player/ecg/Ecg.tsx';
 
 it('draws at 25 mm a second and 10 mm a millivolt, upwards for positive', () => {
   expect([MM_PER_S, MM_PER_MV]).toEqual([25, 10]);

@@ -1,7 +1,7 @@
-/** The arithmetic behind a counts visual (engine/src/player/counts.ts). */
+/** The arithmetic behind a counts visual (engine/src/player/visuals/counts.ts). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { describe as say, figures } from '../../engine/src/player/counts.ts';
+import { describe as say, figures } from '../../engine/src/player/visuals/counts.ts';
 
 const c: Extract<Visual, { kind: 'counts' }> = {
   kind: 'counts',

@@ -3,7 +3,7 @@
  * in words an author can act on. Pure, so it is tested directly (tests/validator/visuals.test.ts).
  */
 import type { BalanceStep, PathwayStep, Visual } from '../../engine/src/manifest.ts';
-import { CURVE_PARAMS, POSITIVE } from '../../engine/src/player/curve.ts';
+import { CURVE_PARAMS, POSITIVE } from '../../engine/src/player/visuals/curve.ts';
 import { ARROW, EDGE, type VisualYaml } from './schemas.ts';
 
 export interface VisualProblem {

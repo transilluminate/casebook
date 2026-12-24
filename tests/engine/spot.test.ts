@@ -1,8 +1,8 @@
-/** Images and "anything here you would act on?" (engine/src/player/spot.ts), and how a spot moves the story on. */
+/** Images and "anything here you would act on?" (engine/src/player/images/spot.ts), and how a spot moves the story on. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, CaseImage } from '../../engine/src/manifest.ts';
 import { Game } from '../../engine/src/player/game.ts';
-import { TOLERANCE, distance, found, middleOf, spotSummary, stray } from '../../engine/src/player/spot.ts';
+import { TOLERANCE, distance, found, middleOf, spotSummary, stray } from '../../engine/src/player/images/spot.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 import { imageSize } from '../../scripts/lib/media.ts';
 

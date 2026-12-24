@@ -1,6 +1,6 @@
 /*
  * Design tokens: the only place colours live. Paper and ink, one accent, clinical colours only when they mean something.
- * tests/design/contrast.test.ts checks every text pairing below meets WCAG AA in both themes.
+ * tests/design/tokens.test.ts checks every text pairing below meets WCAG AA in both themes.
  */
 :root {
   color-scheme: light;

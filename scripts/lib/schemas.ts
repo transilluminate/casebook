@@ -2,8 +2,8 @@
 import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
 import { ECG_LEADS, LIST_FIELDS, LOOK_HOW } from '../../engine/src/manifest.ts';
-import { WEIGHT_LINE, weightLines } from '../../engine/src/player/wrap.ts';
-import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/dosing.ts';
+import { WEIGHT_LINE, weightLines } from '../../engine/src/player/visuals/wrap-label.ts';
+import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/prescribing/dosing.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 const isoDate = z.iso.date('use a YYYY-MM-DD date');

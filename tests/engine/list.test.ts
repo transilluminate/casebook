@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markOf, summary } from '../../engine/src/player/pick.ts';
+import { markOf, summary } from '../../engine/src/player/questions/pick-list.ts';
 import { staleLines } from '../../engine/src/player/PatientList.tsx';
 import { resolveList } from '../../scripts/lib/lists.ts';
 import type { PatientListYaml } from '../../scripts/lib/schemas.ts';

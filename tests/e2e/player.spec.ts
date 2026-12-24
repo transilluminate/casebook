@@ -545,11 +545,11 @@ test('the map reveals scenes as they are explored, opens with M and closes with 
 test('a case notes section folds away, and its heading shows a dot when something in it changes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
   await page.keyboard.press('2');
   await passage(page, 2).getByRole('button', { name: 'Worse' }).click();
-  const results = rail.getByRole('button', { name: 'Results', exact: true });
-  const row = rail.getByRole('row', { name: /Limescale 2.9 mm/ });
+  const results = notes.getByRole('button', { name: 'Results', exact: true });
+  const row = notes.getByRole('row', { name: /Limescale 2.9 mm/ });
   await expect(row).toBeVisible();
   const before = await results.boundingBox();
   await results.click();
@@ -559,11 +559,11 @@ test('a case notes section folds away, and its heading shows a dot when somethin
   await expectNoAxeViolations(page);
 
   await prescribe(page, VINEGAR); // the limescale reading changes while Results is folded
-  const updated = rail.getByRole('button', { name: /^Results\b.*updated/ });
+  const updated = notes.getByRole('button', { name: /^Results\b.*updated/ });
   await expect(updated).toBeVisible();
   await updated.click();
-  await expect(rail.getByRole('button', { name: 'Results', exact: true })).toHaveAttribute('aria-expanded', 'true');
-  await expect(rail.getByRole('row', { name: /Limescale 0.4 mm/ })).toBeVisible();
+  await expect(notes.getByRole('button', { name: 'Results', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(notes.getByRole('row', { name: /Limescale 0.4 mm/ })).toBeVisible();
 });
 
 test('on a narrow screen the case notes are a drawer, and a dot says when readings change', async ({ page }) => {
@@ -600,26 +600,26 @@ test('on a narrow screen the case notes are a drawer, and a dot says when readin
 test('on a wide screen the case notes sit beside the story, show trends, and can be closed', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  const rail = page.getByRole('complementary', { name: 'Case notes' });
-  await expect(rail).toBeVisible();
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
+  await expect(notes).toBeVisible();
   await page.keyboard.press('2');
   // Results reach the notes only once the learner looks: here, by answering the service check's question.
-  await expect(rail.getByRole('region', { name: 'Results' })).toHaveCount(0);
+  await expect(notes.getByRole('region', { name: 'Results' })).toHaveCount(0);
   await passage(page, 2).getByRole('button', { name: 'Worse' }).click();
-  await expect(rail.getByRole('row', { name: /Limescale 2.9 mm.*up from 1.2 mm/ })).toBeVisible();
+  await expect(notes.getByRole('row', { name: /Limescale 2.9 mm.*up from 1.2 mm/ })).toBeVisible();
   await prescribe(page, VINEGAR); // descale it with the vinegar
-  await expect(rail.getByRole('row', { name: /Limescale 0.4 mm.*updated.*down from 2.9 mm/ })).toBeVisible();
+  await expect(notes.getByRole('row', { name: /Limescale 0.4 mm.*updated.*down from 2.9 mm/ })).toBeVisible();
 
-  await rail.getByRole('button', { name: 'Close case notes' }).click();
-  await expect(rail).toHaveCount(0);
+  await notes.getByRole('button', { name: 'Close case notes' }).click();
+  await expect(notes).toHaveCount(0);
   const toggle = page.getByRole('button', { name: 'Notes' });
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await page.reload();
   await expect(page.getByRole('button', { name: /Press the big button/ })).toBeVisible();
-  await expect(rail).toHaveCount(0); // remembered
+  await expect(notes).toHaveCount(0); // remembered
   await page.getByRole('button', { name: 'Notes' }).click();
-  await expect(rail).toBeVisible();
+  await expect(notes).toBeVisible();
 });
 
 test('past steps roll up into a receipt; each unrolls to show its scene', async ({ page }) => {
@@ -686,13 +686,13 @@ test('a report can ask for a guess first; the options stay put and say what they
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
   await page.keyboard.press('2'); // the instructions, with the last service check
-  const rail = page.getByRole('complementary', { name: 'Case notes' });
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
   const tab = passage(page, 2).getByRole('button', { name: /Last service check/ });
   await expect(tab).toHaveAttribute('aria-expanded', 'true'); // open on its question
   const guess = passage(page, 2).getByRole('group', { name: /has the limescale got better or worse/ });
   await expect(guess.getByRole('button')).toHaveText(['Worse', 'About the same', 'Better', 'Just show me']);
   await expect(passage(page, 2).getByText('Casebook General Hospital · Estates')).toHaveCount(0);
-  await expect(rail.getByRole('button', { name: /Last service check/ })).toHaveCount(0);
+  await expect(notes.getByRole('button', { name: /Last service check/ })).toHaveCount(0);
   await expectNoAxeViolations(page);
 
   await guess.getByRole('button', { name: 'About the same' }).click();
@@ -703,7 +703,7 @@ test('a report can ask for a guess first; the options stay put and say what they
   await expect(outcome.locator('.predict__option--answer')).toHaveText('Worseanswer');
   await expect(outcome).toContainText('nobody has descaled it since March');
   await expect(passage(page, 2).getByText('Casebook General Hospital · Estates')).toBeVisible();
-  await expect(rail.getByRole('button', { name: /Last service check/ })).toBeVisible();
+  await expect(notes.getByRole('button', { name: /Last service check/ })).toBeVisible();
   await expectNoAxeViolations(page);
 
   // Playing again clears the guess; skipping still shows the answer.
@@ -745,21 +745,21 @@ test('a report is a slip that unrolls into a printout, flags in words, and stays
     .click();
   await expect(passage(page, 4).getByRole('row', { name: /A firm hand resistant/ })).toBeVisible();
 
-  const rail = page.getByRole('complementary', { name: 'Case notes' });
-  await rail.getByRole('button', { name: /Last service check/ }).click();
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
+  await notes.getByRole('button', { name: /Last service check/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Last service check' });
   await expect(dialog.getByRole('row', { name: /Limescale 2.9 high/ })).toBeVisible();
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await expect(rail.getByRole('button', { name: /Last service check/ })).toBeFocused();
+  await expect(notes.getByRole('button', { name: /Last service check/ })).toBeFocused();
 });
 
 test('the GP record reaches the case notes once opened; they keep the drug chart as the story changes it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page);
-  const rail = page.getByRole('complementary', { name: 'Case notes' });
-  const meds = rail.getByRole('region', { name: 'Medicines' });
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
+  const meds = notes.getByRole('region', { name: 'Medicines' });
   await page.keyboard.press('2'); // the instructions, with its care record
   await expect(meds).toHaveCount(0); // not looked at yet
   const slip = passage(page, 2).getByRole('button', { name: /Medicines/ });
@@ -1406,12 +1406,12 @@ test('the case notes’ references start folded: long, and in places they give t
     });
   });
   await open(page);
-  const rail = page.getByRole('complementary', { name: 'Case notes' });
-  const refs = rail.getByRole('button', { name: 'References' });
+  const notes = page.getByRole('complementary', { name: 'Case notes' });
+  const refs = notes.getByRole('button', { name: 'References' });
   await expect(refs).toHaveAttribute('aria-expanded', 'false');
-  await expect(rail.getByRole('link', { name: /manual/ })).toBeHidden();
+  await expect(notes.getByRole('link', { name: /manual/ })).toBeHidden();
   await refs.click();
-  await expect(rail.getByRole('link', { name: /manual/ })).toBeVisible();
+  await expect(notes.getByRole('link', { name: /manual/ })).toBeVisible();
 });
 
 test('a doses curve builds up cup by cup, and the learner can slide the numbers behind it', async ({ page }) => {

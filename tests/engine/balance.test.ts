@@ -1,7 +1,7 @@
-/** The arithmetic behind balance visuals (engine/src/player/balance.ts). */
+/** The arithmetic behind balance visuals (engine/src/player/visuals/balance.ts). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { MAX_TILT, balanceSentence, mixCaption, weigh } from '../../engine/src/player/balance.ts';
+import { MAX_TILT, balanceSentence, mixCaption, weigh } from '../../engine/src/player/visuals/balance.ts';
 
 const b: Extract<Visual, { kind: 'balance' }> = {
   kind: 'balance',

@@ -1,8 +1,9 @@
-/** Visual building blocks: content/visuals/*.yaml → what the player draws (scripts/lib/visuals.ts, Visual.tsx). */
+/** Visual building blocks: content/visuals/*.yaml → what the player draws (scripts/lib/visuals.ts, engine/src/player/visuals/). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { layoutPathway, measureSpan, strengths, tankBand, tankLevel, wrap } from '../../engine/src/player/Visual.tsx';
-import { weightLines } from '../../engine/src/player/wrap.ts';
+import { layoutPathway, measureSpan, strengths, wrap } from '../../engine/src/player/visuals/pathway.ts';
+import { tankBand, tankLevel } from '../../engine/src/player/visuals/tank.ts';
+import { weightLines } from '../../engine/src/player/visuals/wrap-label.ts';
 import { visualSchema } from '../../scripts/lib/schemas.ts';
 import { resolveVisual } from '../../scripts/lib/visuals.ts';
 

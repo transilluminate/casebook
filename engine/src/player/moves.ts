@@ -3,14 +3,22 @@
  * the same game model (game.ts), so a route found in text opens in the browser at the same place. See scripts/lib/play.ts
  * for the list of moves.
  */
-import type { At, Differential, Prescription } from '../manifest.ts';
-import { RX_LABEL } from '../manifest.ts';
-import { readNumber } from './calc.ts';
-import { changeDoses, chartProblem, decisionsFor, type chartRows, type Charted, type Decision } from './chart.ts';
-import { search } from './formulary.ts';
-import { PICKS, askable, changeMind, dangerous, gatherProblem, type Gathered, type Stand } from './differential.ts';
+import { type At, type Differential, type Prescription, RX_LABEL } from '../manifest.ts';
+import { readNumber } from './questions/calculator.ts';
+import {
+  changeDoses,
+  chartProblem,
+  decisionsFor,
+  type chartRows,
+  type Charted,
+  type Decision,
+} from './prescribing/medicines-chart.ts';
+import { search } from './prescribing/medicine-search.ts';
+import { PICKS, askable, changeMind, dangerous, gatherProblem, type Gathered, type Stand } from './questions/differential.ts';
 import type { Game, Passage } from './game.ts';
-import { listedAs, offPisteHint, optionsFor, pharmacistFor } from './prescription.ts';
+import { listedAs } from './prescribing/equivalent-forms.ts';
+import { offPisteHint, optionsFor } from './prescribing/prescription-pad.ts';
+import { pharmacistFor } from './prescribing/pharmacist.ts';
 import { medicineKey } from '../tags.ts';
 
 /** What one run keeps between moves. */

@@ -87,7 +87,7 @@ export const TAGS = {
   obs: {
     arg: { kind: 'pairs' },
     placement: 'any',
-    description: 'Updates the observations in the side rail.',
+    description: 'Updates the observations in the case notes.',
     example: '# obs: HR 118 irregular; BP 146/88',
   },
   history: {

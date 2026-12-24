@@ -1,8 +1,8 @@
-/** A quiz's marks and score (engine/src/player/quiz.ts), and a quiz in a story (the game model). */
+/** A quiz's marks and score (engine/src/player/questions/quiz.ts), and a quiz in a story (the game model). */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Quiz } from '../../engine/src/manifest.ts';
 import { Game } from '../../engine/src/player/game.ts';
-import { optionMark, score, summary } from '../../engine/src/player/quiz.ts';
+import { optionMark, score, summary } from '../../engine/src/player/questions/quiz.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
 const option = (text: string, more: { best?: boolean; harmful?: boolean } = {}) => ({
