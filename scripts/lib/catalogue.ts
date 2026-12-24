@@ -4,7 +4,7 @@
  */
 import { parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import type { Visual } from '../../engine/src/manifest.ts';
-import type { Content } from './content.ts';
+import type { Content } from './loaded.ts';
 import { collectTags } from './ink.ts';
 
 export interface CatalogueEntry {
