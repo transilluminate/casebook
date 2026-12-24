@@ -6,12 +6,12 @@
 import { Printer } from 'lucide-preact';
 import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
-import { Footer } from './Footer.tsx';
-import { Logo } from './Logo.tsx';
-import { pathwayPath, type PathwayManifest } from './manifest.ts';
-import { BASE, getJson } from './route.ts';
-import { Inline } from './player/Inline.tsx';
-import { Revisit, revisitTarget } from './player/Revisit.tsx';
+import { Footer } from '../Footer.tsx';
+import { Logo } from '../Logo.tsx';
+import { pathwayPath, type PathwayManifest } from '../manifest.ts';
+import { BASE, getJson } from '../route.ts';
+import { Inline } from '../player/Inline.tsx';
+import { Revisit, revisitTarget } from '../player/Revisit.tsx';
 
 /** Reflection prompts: what happened, what it means, what now. Not clinical, so they live here, not in content. */
 const PROMPTS = [

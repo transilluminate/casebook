@@ -1,5 +1,5 @@
 /**
- * The ECG picker's data, for the drafts server only (engine/src/EcgPicker.tsx): PTB-XL's statements, a search over its
+ * The ECG picker's data, for the drafts server only (engine/src/pages/EcgPicker.tsx): PTB-XL's statements, a search over its
  * index, and one record's trace. Everything comes from .sources/ptb-xl/ (scripts/lib/ptbxl.ts); nothing here deploys.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
