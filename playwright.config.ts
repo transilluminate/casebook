@@ -1,28 +1,45 @@
+import { createHash } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * Two ports of this checkout's own, from its path. Several worktrees often run at once, and a server already on the port
+ * is reused: on a shared port, the tests would pass or fail on another branch's code, and nothing would say so.
+ */
+const own =
+  20000 +
+  (createHash('sha256')
+    .update(import.meta.dirname)
+    .digest()
+    .readUInt16BE() %
+    6000) *
+    2;
+const BUILT = `http://localhost:${own}/casebook/`;
+const DRAFTS = `http://localhost:${own + 1}/casebook/`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:4173/casebook/', ...devices['Desktop Chrome'] },
+  use: { baseURL: BUILT, ...devices['Desktop Chrome'] },
   webServer: [
     {
-      command: 'pnpm build && pnpm preview --strictPort',
-      url: 'http://localhost:4173/casebook/',
+      command: `pnpm build && pnpm preview --port ${own} --strictPort`,
+      url: BUILT,
       reuseExistingServer: !process.env.CI,
     },
     // Drafts, for engine features no published case uses yet (*.drafts.spec.ts). Never what deploys.
     {
       // PTB-XL is an invented three-record stand-in here, so the ECG picker never reaches PhysioNet.
-      command: 'CASEBOOK_DRAFTS=1 CASEBOOK_PTBXL=tests/fixtures/ptb-xl pnpm exec vite --port 4175 --strictPort',
-      url: 'http://localhost:4175/casebook/',
+      command: `pnpm exec vite --port ${own + 1} --strictPort`,
+      env: { CASEBOOK_DRAFTS: '1', CASEBOOK_PTBXL: 'tests/fixtures/ptb-xl' },
+      url: DRAFTS,
       reuseExistingServer: !process.env.CI,
     },
   ],
   projects: [
     { name: 'e2e', testIgnore: [/screenshots/, /\.drafts\./] },
     { name: 'screenshots', testMatch: /screenshots/ },
-    { name: 'drafts', testMatch: /\.drafts\./, use: { baseURL: 'http://localhost:4175/casebook/' } },
+    { name: 'drafts', testMatch: /\.drafts\./, use: { baseURL: DRAFTS } },
   ],
 });

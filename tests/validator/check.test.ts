@@ -186,7 +186,11 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/reports/water-test.yaml`, '  Water:\n', '  Water:\n    sodum: 140\n');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-test', file: `${DEMO}/reports/water-test.yaml`, line: 14 });
+    expect(p).toMatchObject({
+      code: 'unknown-test',
+      file: `${DEMO}/reports/water-test.yaml`,
+      line: s.line(`${DEMO}/reports/water-test.yaml`, 'sodum'),
+    });
     expect(p!.fix).toContain('content/ranges.yaml');
   });
 
@@ -234,7 +238,11 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.yaml`, 'drug: Descaler tablets\n    do: keep', 'drug: Descaler tabs\n    do: keep');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'unknown-medicine', file: `${DEMO}/case.yaml`, line: 32 });
+    expect(p).toMatchObject({
+      code: 'unknown-medicine',
+      file: `${DEMO}/case.yaml`,
+      line: s.line(`${DEMO}/case.yaml`, 'Descaler tabs'),
+    });
     expect(p!.fix).toContain('Descaler tablets');
     const t = sandbox();
     t.edit(`${DEMO}/case.yaml`, 'do: keep', 'do: keep, wait');
@@ -1011,7 +1019,11 @@ describe('pnpm check', () => {
     const t = sandbox();
     t.edit(`${DEMO}/prescriptions/descale.yaml`, 'dose: 1 tablet', 'dose: 2 tablets');
     expect(t.check().errors).toMatchObject([
-      { code: 'prescription', line: 13, message: 'outcome "tablets": "2 tablets" is not one of the dose options' },
+      {
+        code: 'prescription',
+        line: t.line(`${DEMO}/prescriptions/descale.yaml`, 'rx: tablets'),
+        message: 'outcome "tablets": "2 tablets" is not one of the dose options',
+      },
     ]);
   });
 
@@ -1047,7 +1059,9 @@ describe('pnpm check', () => {
   it('rejects a visual whose arrows name a node that is not there, at its line', () => {
     const s = sandbox();
     s.edit('content/visuals/demo/brew.yaml', '  - pump -> coffee', '  - pump -> cofee');
-    expect(s.check().errors).toMatchObject([{ code: 'visual', file: 'content/visuals/demo/brew.yaml', line: 14 }]);
+    expect(s.check().errors).toMatchObject([
+      { code: 'visual', file: 'content/visuals/demo/brew.yaml', line: s.line('content/visuals/demo/brew.yaml', 'cofee') },
+    ]);
   });
 
   it('rejects a why or pearl tag whose file does not exist', () => {
@@ -1173,7 +1187,10 @@ describe('pnpm check', () => {
     expect(padWarning()).toBeUndefined(); // the demo is exempt
     renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
     const warning = padWarning()!;
-    expect(warning).toMatchObject({ file: 'content/cases/kitchen/coffee-machine/prescriptions/descale.yaml', line: 4 });
+    expect(warning).toMatchObject({
+      file: 'content/cases/kitchen/coffee-machine/prescriptions/descale.yaml',
+      line: s.line('content/cases/kitchen/coffee-machine/prescriptions/descale.yaml', 'drug: ['),
+    });
     expect(warning.fix).toBe('for "Washing-up liquid" use one of: Washing-up liquid concentrate');
   });
 
@@ -1218,7 +1235,7 @@ describe('pnpm check', () => {
     s.edit(pad, 'drug: [White vinegar,', 'drug: [White vinegar, White vinegar capsules,');
     expect(twin()).toMatchObject({
       file: pad,
-      line: 4,
+      line: s.line(pad, 'drug: ['),
       message: expect.stringContaining('White vinegar and White vinegar capsules'),
     });
   });
@@ -1246,7 +1263,7 @@ describe('pnpm check', () => {
     expect(warning()).toBeUndefined();
     s.edit(example, 'Her BP is 128/76, pulse 72 and regular', 'It has gone well');
     expect(warning()).toMatchObject({
-      line: 23,
+      line: s.line(example, 'HR 72 regular'),
       message: expect.stringContaining('HR 72 regular, BP 128/76 reach only the case notes'),
     });
   });
@@ -1257,7 +1274,10 @@ describe('pnpm check', () => {
     const warning = () => s.check().warnings.find((w) => w.code === 'pad-catch-all' && w.file === pad);
     expect(warning()).toBeUndefined(); // the demo names washing-up liquid, sharing the catch-all on purpose
     s.edit(pad, '  - rx: foam\n    when: { drug: Washing-up liquid }\n', '');
-    expect(warning()).toMatchObject({ line: 4, message: expect.stringContaining('no outcome names Washing-up liquid') });
+    expect(warning()).toMatchObject({
+      line: s.line(pad, 'drug: ['),
+      message: expect.stringContaining('no outcome names Washing-up liquid'),
+    });
     expect(warning()!.fix).toContain('a shared path is fine if you meant it');
   });
 
@@ -1288,7 +1308,10 @@ describe('pnpm check', () => {
     );
     expect(s.check().warnings.find((w) => w.code === 'unused-calculator')).toMatchObject({ file: yaml });
     s.edit(ink, '# visual: raas ace-inhibitor', '# visual: raas ace-inhibitor # widget: crcl');
-    expect(s.check().warnings.find((w) => w.code === 'calculator-var')).toMatchObject({ file: ink, line: 26 });
+    expect(s.check().warnings.find((w) => w.code === 'calculator-var')).toMatchObject({
+      file: ink,
+      line: s.line(ink, '# widget: crcl'),
+    });
     s.edit(ink, 'VAR rapport = 0', 'VAR crcl = 0\nVAR rapport = 0');
     const after = s.check();
     expect(after.list.filter((p) => /calculator/.test(p.code))).toEqual([]);
@@ -1353,7 +1376,10 @@ describe('pnpm check', () => {
     const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');
     // Competency 7 has six statements, 7.1 to 7.6.
     expect(w.map((p) => p.message)).toEqual([expect.stringContaining('"RPS-11"'), expect.stringContaining('"RPS-7.7"')]);
-    expect(w[0]).toMatchObject({ file: 'content/cases/demo/decaf/case.yaml', line: 11 });
+    expect(w[0]).toMatchObject({
+      file: 'content/cases/demo/decaf/case.yaml',
+      line: s.line('content/cases/demo/decaf/case.yaml', 'RPS-11'),
+    });
     expect(w[0]!.fix).toContain('RPS-7 Prescribe safely (7.1 to 7.6)');
   });
 
@@ -1369,7 +1395,11 @@ describe('pnpm check', () => {
     const s = sandbox();
     s.edit('pathways/demo/hello.yaml', '  - coffee-machine', '  - coffee-machine\n  - decaf');
     const [p] = s.check().errors;
-    expect(p).toMatchObject({ code: 'pathway-unpublished-case', file: 'pathways/demo/hello.yaml', line: 7 });
+    expect(p).toMatchObject({
+      code: 'pathway-unpublished-case',
+      file: 'pathways/demo/hello.yaml',
+      line: s.line('pathways/demo/hello.yaml', '- decaf'),
+    });
     expect(p!.fix).toContain('status: published');
   });
 
@@ -1389,7 +1419,11 @@ describe('pnpm check', () => {
   it('reports schema errors at the offending line', () => {
     const s = sandbox();
     s.edit(`${DEMO}/case.yaml`, 'tier: core', 'tier: expert');
-    expect(s.check().errors[0]).toMatchObject({ code: 'schema', line: 4, message: expect.stringContaining('tier') });
+    expect(s.check().errors[0]).toMatchObject({
+      code: 'schema',
+      line: s.line(`${DEMO}/case.yaml`, 'tier: expert'),
+      message: expect.stringContaining('tier'),
+    });
   });
 
   it('rejects a published case with no reviewer', () => {

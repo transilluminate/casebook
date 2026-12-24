@@ -400,7 +400,7 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
   const ics = readFileSync((await download.path())!, 'utf8').replace(/\r\n /g, '');
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
   expect(ics).toContain('SUMMARY:Come back to Hello\\, Casebook (Casebook)');
-  expect(ics).toContain('URL:http://localhost:4173/casebook/v1/demo/hello/\r\n');
+  expect(ics).toContain(`URL:${new URL('v1/demo/hello/', test.info().project.use.baseURL)}\r\n`);
   await expect(page.getByRole('status').filter({ hasText: 'Saved casebook-hello.ics' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Name' }).fill('A. Learner');
   const answer = page.getByRole('textbox', { name: 'What did I learn, or relearn?' });
