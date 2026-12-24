@@ -7,7 +7,7 @@ import { Fragment } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import type { CurveShape, CurveStep, Visual } from '../../manifest.ts';
 import { bandOf, curveAt, curvePoints, niceTicks, shifted } from './curve.ts';
-import { Rich } from '../Inline.tsx';
+import { Rich } from '../Markup.tsx';
 import { filled } from './slider-fill.ts';
 
 type Curve = Extract<Visual, { kind: 'curve' }>;

@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { collectTags } from '../ink.ts';
-import type { Content, LoadedCase } from '../loaded.ts';
+import type { Content, LoadedCase } from '../loaded-content.ts';
 import type { Problems } from '../problems.ts';
 import type { CaseYaml } from '../schemas.ts';
 import { medicineKey, parseMedicineArg, parseTag } from '../../../engine/src/tags.ts';

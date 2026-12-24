@@ -19,7 +19,7 @@ import { BASE } from '../../route.ts';
 import { Dialog } from '../Dialog.tsx';
 import { Loupe, LoupeChip } from './Loupe.tsx';
 import { found, marksOf, middleOf, spotSummary } from './spot.ts';
-import { holdPlace } from '../hold-place.ts';
+import { holdScrollPosition } from '../hold-scroll-position.ts';
 
 /** One mark, in the image's own pixel space (the SVG's viewBox is its width and height). */
 function MarkShape({ shape, w, h, class: cls }: { shape: Shape; w: number; h: number; class: string }) {
@@ -421,7 +421,7 @@ export function SpotImage({
   });
   const submit = (e: Event) => {
     e.preventDefault();
-    restore.current = holdPlace(slip.current);
+    restore.current = holdScrollPosition(slip.current);
     onDone?.(taps);
   };
 

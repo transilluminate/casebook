@@ -7,7 +7,7 @@ import { Check, ChevronDown, ListChecks } from 'lucide-preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Pick } from '../../manifest.ts';
 import { markOf, summary, totals } from './pick-list.ts';
-import { holdPlace } from '../hold-place.ts';
+import { holdScrollPosition } from '../hold-scroll-position.ts';
 
 interface Props {
   pick: Pick;
@@ -54,7 +54,7 @@ export function PickList({ pick, order, done, onDone }: Props) {
       setProblem(pick.first ? 'Choose one first.' : 'Tick at least one first.');
       return;
     }
-    restore.current = holdPlace(slip.current);
+    restore.current = holdScrollPosition(slip.current);
     // Keep the author's order, whatever order they were ticked in.
     onDone?.(pick.options.map((o) => o.text).filter((t) => chosen.includes(t)));
   };

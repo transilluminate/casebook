@@ -32,7 +32,7 @@ import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './tag-handler
 import { CaseNotes } from './CaseNotes.tsx';
 import { practiceStart, stretchStart } from './pathway-parts.ts';
 import { SettingsPanel, type ReviewDate } from './SettingsPanel.tsx';
-import { revisitTarget, type RevisitTarget } from './Revisit.tsx';
+import { revisitTarget, type RevisitTarget } from './RevisitReminder.tsx';
 import { Transcript } from './Transcript.tsx';
 
 function params() {

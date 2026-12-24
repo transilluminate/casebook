@@ -3,7 +3,7 @@
  * The guide stays the one place the stages are written; this finds the right one and says what the repo shows.
  * Topic plans, claims lists and playtest reports live outside the repo, so it says so rather than guess.
  */
-import type { Content, LoadedCase, LoadedPathway } from './loaded.ts';
+import type { Content, LoadedCase, LoadedPathway } from './loaded-content.ts';
 import type { Problem } from './problems.ts';
 
 export const GUIDE = 'docs/new-topic/README.md';

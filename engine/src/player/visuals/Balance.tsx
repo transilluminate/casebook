@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import type { BalanceStep, Visual } from '../../manifest.ts';
 import { balanceSentence, mixCaption, weigh } from './balance.ts';
 import { weightLines } from './wrap-label.ts';
-import { Rich } from '../Inline.tsx';
+import { Rich } from '../Markup.tsx';
 
 type Balance = Extract<Visual, { kind: 'balance' }>;
 

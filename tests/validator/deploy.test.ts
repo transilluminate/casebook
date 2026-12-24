@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { build } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { leaksIn } from '../../scripts/lib/leaks.ts';
+import { leaksIn } from '../../scripts/lib/draft-leaks.ts';
 import { casebook } from '../../scripts/vite-plugin-casebook.ts';
 import { repo, sandbox } from './helpers.ts';
 

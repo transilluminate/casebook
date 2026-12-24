@@ -5,8 +5,8 @@
 import { BookOpen, ChevronDown, ListChecks, Printer } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import type { Takeaway } from '../manifest.ts';
-import { Inline } from './Inline.tsx';
-import { Revisit, type RevisitTarget } from './Revisit.tsx';
+import { Inline } from './Markup.tsx';
+import { RevisitReminder, type RevisitTarget } from './RevisitReminder.tsx';
 
 export function RefLinks({ refs }: { refs: { title: string; url: string }[] }) {
   if (!refs.length) return null;
@@ -71,7 +71,7 @@ export function Takeaways({
       <h2 class="takeaways__heading">{heading}</h2>
       <TakeawayList items={items} />
       <PrintSummary summary={summary} />
-      <Revisit target={revisit} />
+      <RevisitReminder target={revisit} />
     </section>
   );
 }

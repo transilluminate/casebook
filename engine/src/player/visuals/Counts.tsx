@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { CountsStep, Visual } from '../../manifest.ts';
 import { describe, figures } from './counts.ts';
-import { Rich } from '../Inline.tsx';
+import { Rich } from '../Markup.tsx';
 
 type Counts = Extract<Visual, { kind: 'counts' }>;
 

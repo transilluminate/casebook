@@ -1,7 +1,7 @@
 /** Boxes and arrows: a drug blocks an arrow, and everything downstream fades. */
 import { useId, useState } from 'preact/hooks';
 import type { PathwayStep } from '../../manifest.ts';
-import { Rich } from '../Inline.tsx';
+import { Rich } from '../Markup.tsx';
 import {
   BOX_W,
   LINE,

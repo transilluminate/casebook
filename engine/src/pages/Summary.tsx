@@ -10,8 +10,8 @@ import { Footer } from '../Footer.tsx';
 import { Logo } from '../Logo.tsx';
 import { pathwayPath, type PathwayManifest } from '../manifest.ts';
 import { BASE, getJson } from '../route.ts';
-import { Inline } from '../player/Inline.tsx';
-import { Revisit, revisitTarget } from '../player/Revisit.tsx';
+import { Inline } from '../player/Markup.tsx';
+import { RevisitReminder, revisitTarget } from '../player/RevisitReminder.tsx';
 
 /** Reflection prompts: what happened, what it means, what now. Not clinical, so they live here, not in content. */
 const PROMPTS = [
@@ -155,7 +155,7 @@ export function Summary({ course, topic }: { course: string; topic: string }) {
                 Back to the cases
               </a>
             </div>
-            <Revisit target={revisitTarget(course, topic, manifest.title, manifest.cases)} />
+            <RevisitReminder target={revisitTarget(course, topic, manifest.title, manifest.cases)} />
 
             <p class="summary__made">
               From Casebook ({`${location.origin}${BASE}${path}`}). An educational simulation, not clinical guidance: check the

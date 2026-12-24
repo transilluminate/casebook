@@ -1,5 +1,5 @@
 import { basename, join } from 'node:path';
-import { resolveList } from '../lists.ts';
+import { resolvePatientList } from '../patient-lists.ts';
 import { EXAMPLES } from '../problems.ts';
 import { patientListSchema } from '../schemas.ts';
 import { parseYaml } from '../yaml.ts';
@@ -17,7 +17,7 @@ export function loadPatientLists(k: CaseCheck) {
       broken.lists.add(basename(name, '.yaml'));
       continue;
     }
-    const resolved = resolveList(raw, meta?.patient ?? null);
+    const resolved = resolvePatientList(raw, meta?.patient ?? null);
     const lines = read(file).split('\n');
     for (const p of resolved.problems) {
       const at = p.near ? lines.findIndex((l) => l.includes(p.near!)) : -1;

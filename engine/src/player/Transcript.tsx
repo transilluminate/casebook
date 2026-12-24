@@ -13,8 +13,8 @@ import type { Charted } from './prescribing/medicines-chart.ts';
 import { trail, type Gathered, type Stood } from './questions/differential.ts';
 import type { At, CaseFile } from '../manifest.ts';
 import { HANDLERS, type RenderContext } from './tag-handlers.tsx';
-import { Inline } from './Inline.tsx';
-import { MakeOne } from './MakeOne.tsx';
+import { Inline } from './Markup.tsx';
+import { ShowcaseRecipe } from './ShowcaseRecipe.tsx';
 import { ListNote, listsShown } from './PatientList.tsx';
 import { groupItems, itemText, plain } from './markup.ts';
 
@@ -206,7 +206,7 @@ export function Transcript({
             )}
           </p>
         )}
-        {ended && base.file.make && <MakeOne make={base.file.make} />}
+        {ended && base.file.make && <ShowcaseRecipe make={base.file.make} />}
         {ended && takeaways}
       </div>
     </>

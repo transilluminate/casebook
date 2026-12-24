@@ -8,7 +8,7 @@ import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
 import { ecgPicker, ecgUsage } from './lib/ecg-picker.ts';
-import { leaksIn } from './lib/leaks.ts';
+import { leaksIn } from './lib/draft-leaks.ts';
 import { ecgPath } from './lib/media.ts';
 import { formatProblem } from './lib/problems.ts';
 import { pretendToday } from './lib/dates.ts';

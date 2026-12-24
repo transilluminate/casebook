@@ -35,7 +35,7 @@ export function revisitTarget(course: string, topic: string, title: string, case
   };
 }
 
-export function Revisit({ target }: { target: RevisitTarget }) {
+export function RevisitReminder({ target }: { target: RevisitTarget }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('');
   const sheet = useId();

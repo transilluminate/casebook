@@ -8,9 +8,9 @@ import { BookOpen, Check, ChevronDown, CircleHelp } from 'lucide-preact';
 import type { ComponentChild } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Quiz } from '../../manifest.ts';
-import { Inline } from '../Inline.tsx';
+import { Inline } from '../Markup.tsx';
 import { optionMark, summary } from './quiz.ts';
-import { holdPlace } from '../hold-place.ts';
+import { holdScrollPosition } from '../hold-scroll-position.ts';
 
 interface Props {
   quiz: Quiz;
@@ -47,7 +47,7 @@ export function QuizCard({ quiz, order, done, onDone, cite }: Props) {
   const submit = (e: Event) => {
     e.preventDefault();
     if (!all) return;
-    restore.current = holdPlace(row.current);
+    restore.current = holdScrollPosition(row.current);
     onDone?.(answers as number[]);
   };
 

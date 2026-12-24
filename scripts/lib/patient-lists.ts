@@ -21,7 +21,7 @@ const MARK: Record<'first' | 'reasonable' | 'can-wait', PickExpert> = {
 /** A row's name on the "who first?" list: where they are, and who. */
 export const rowLabel = (row: PatientList['rows'][number]) => `${row.cells.where}: ${row.cells.patient}`;
 
-export function resolveList(
+export function resolvePatientList(
   raw: PatientListYaml,
   patient: { name?: string; age?: number } | null,
 ): { list: PatientList; pick: Pick | null; problems: ListProblem[]; order: ListProblem[] } {
