@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { amountOf, daysOf } from '../../engine/src/player/prescribing/OrderFields.tsx';
 import {
   closeCalls,
+  comesTo,
   findings,
   judge,
   mass,
@@ -173,6 +174,7 @@ describe('an order pad, judged when signed', () => {
       patient: { weight_kg: 70 },
       readyMade: [{ medicine: 'paracetamol', for: 'fever', text: '1 g oral once a day for 5 days' }],
       supply: false,
+      infusions: false,
       schedules: {},
       outcomes: [
         { rx: 'codeine', medicines: ['co-codamol'], products: [], verdicts: [] },
@@ -320,6 +322,7 @@ describe('fixes from playtesting an order pad', () => {
         // Another indication's ready-made, with no end date: both other-indication and too-long.
         readyMade: [{ medicine: 'co-codamol', for: 'pain', text: '1 to 2 tablets oral four times a day when required' }],
         supply: false,
+        infusions: false,
         schedules: {},
         outcomes: [
           { rx: 'open-ended', medicines: [], products: [], verdicts: ['too-long' as const] },
@@ -464,5 +467,64 @@ describe('once only: a single dose, as the BNF’s "for 1 dose" and a drug chart
       verdict: 'other-indication',
       why: 'not a medicine for stroke prevention in atrial fibrillation',
     });
+  });
+});
+
+describe('infusions', () => {
+  // Made-up numbers again.
+  const bag: Regimen = {
+    id: 'bag',
+    indication: 'Run in',
+    rules: [{ dose: { min: 1, max: 2, unit: 'g' }, over_minutes: { min: 20, max: 40 }, once: true, routes: ['IV'] }],
+  };
+  const running: Regimen = {
+    id: 'running',
+    indication: 'Kept running',
+    rules: [{ dose: { min: 5, max: 10, unit: 'microgram', per_kg: true, per: 'hour' }, routes: ['IV'] }],
+  };
+  const verdicts = (r: Regimen, text: string) => findings(r, order(text), { weight_kg: 60 }).map((f) => f.verdict);
+
+  it('reads one, and writes it back the same', () => {
+    for (const text of [
+      '2 g in 100 ml sodium chloride 0.9% IV over 20 minutes',
+      '1 mg in 100 ml glucose 5% IV at 37.5 ml/hour',
+      '500 micrograms in 50 ml glucose 5% SC at 2 ml/hour',
+    ])
+      expect(orderText(order(text))).toBe(text);
+    expect(parseOrder('1 mg in 100 ml sodium chloride 0.9% IV, rate to write')).toContain('how fast is still to write');
+    expect(parseOrder('1 mg in 100 ml sodium chloride 0.9% IV at 0 ml/hour')).toContain('none can be 0');
+    expect(parseOrder('1 mg in 100 ml orange juice IV at 5 ml/hour')).toContain('write it as');
+  });
+  it('judges a dose run in by the dose and the minutes, however the rate is written', () => {
+    expect(verdicts(bag, '2 g in 100 ml sodium chloride 0.9% IV over 20 minutes')).toEqual([]);
+    expect(verdicts(bag, '2 g in 100 ml sodium chloride 0.9% IV at 300 ml/hour')).toEqual([]);
+    expect(verdicts(bag, '2 g in 100 ml sodium chloride 0.9% IV at 600 ml/hour')).toEqual(['too-fast']);
+    expect(verdicts(bag, '2 g in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toEqual(['too-slow']);
+    expect(verdicts(bag, '4 g in 100 ml sodium chloride 0.9% IV over 5 minutes')).toEqual(['over', 'too-fast']);
+    expect(verdicts(bag, '2 g IV once only')).toEqual(['too-fast']);
+    expect(verdicts(bag, '2 g IM once only')).toEqual(['wrong-route']);
+  });
+  it('judges a running one by what reaches the patient, not by the bag', () => {
+    expect(verdicts(running, '1 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toEqual([]);
+    expect(verdicts(running, '2 mg in 50 ml sodium chloride 0.9% IV at 7.5 ml/hour')).toEqual([]);
+    expect(verdicts(running, '1 mg in 100 ml sodium chloride 0.9% IV at 60 ml/hour')).toEqual([]);
+    expect(verdicts(running, '1 mg in 100 ml sodium chloride 0.9% IV at 300 ml/hour')).toEqual(['over']);
+    expect(verdicts(running, '10 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toEqual(['over']);
+    expect(verdicts(running, '1 mg in 100 ml sodium chloride 0.9% IV at 3 ml/hour')).toEqual(['under']);
+    expect(verdicts(running, '500 micrograms IV once only')).toEqual(['too-fast']);
+    expect(verdicts(running, '500 micrograms IM once only')).toEqual(['wrong-route']);
+    expect(verdicts(running, '1 unit in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toEqual(['wrong-unit']);
+  });
+  it('says what it comes to, right or not', () => {
+    expect(comesTo(order('1 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour'), 60)).toBe(
+      '30 ml/hour gives 5 micrograms a minute (0.08 micrograms/kg a minute). The bag lasts 3 hours 20 minutes.',
+    );
+    expect(comesTo(order('2 g in 100 ml sodium chloride 0.9% IV over 20 minutes'))).toBe(
+      '300 ml/hour gives 100 mg a minute. The bag lasts 20 minutes.',
+    );
+    expect(comesTo(order('50 units in 50 ml sodium chloride 0.9% IV at 6 ml/hour'), 60)).toBe(
+      '6 ml/hour gives 6 units an hour. The bag lasts 8 hours 20 minutes.',
+    );
+    expect(comesTo(order('2 g IV once only'))).toBeUndefined();
   });
 });

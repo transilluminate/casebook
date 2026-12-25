@@ -5,7 +5,19 @@
  */
 import { useEffect, useId, useState } from 'preact/hooks';
 import type { Prescription } from '../../manifest.ts';
-import { ROUTES, UNITS, orderText, parseOrder, type Order, type Route, type Unit } from './dosing.ts';
+import {
+  FLUIDS,
+  ROUTES,
+  UNITS,
+  openBagText,
+  orderText,
+  parseOpenBag,
+  parseOrder,
+  type Fluid,
+  type Order,
+  type Route,
+  type Unit,
+} from './dosing.ts';
 import { directionsOf, readyMadeFor } from './prescription-pad.ts';
 import { listedAs } from './equivalent-forms.ts';
 import { dosageUnit, scheduleOf } from './pharmacist.ts';
@@ -37,16 +49,62 @@ interface Parts {
   once: boolean;
   prn: boolean;
   days: string;
+  /** Run in as an infusion: the dose is what is in the bag. In how many ml, of what, and how fast. */
+  infusion: boolean;
+  volume: string;
+  fluid: Fluid;
+  speed: string;
+  speedIn: 'ml/hour' | 'minutes';
   /** The total to supply, on a pad a pharmacy dispenses: in figures, and in words. */
   qty: string;
   words: string;
 }
-const EMPTY: Parts = { amount: '', unit: 'mg', route: '', times: 0, once: false, prn: false, days: '', qty: '', words: '' };
+const EMPTY: Parts = {
+  amount: '',
+  unit: 'mg',
+  route: '',
+  times: 0,
+  once: false,
+  prn: false,
+  days: '',
+  infusion: false,
+  volume: '',
+  fluid: FLUIDS[0],
+  speed: '',
+  speedIn: 'ml/hour',
+  qty: '',
+  words: '',
+};
 
 function partsOf(text: string | undefined): Parts {
+  // A ready-made infusion that leaves the rate to the learner: everything but how fast.
+  const open = text ? parseOpenBag(text) : null;
+  if (open) {
+    const { dose, route, bag } = open;
+    return {
+      ...EMPTY,
+      amount: String(dose.amount),
+      unit: dose.unit,
+      route,
+      times: 1,
+      once: true,
+      infusion: true,
+      volume: String(bag.volume_ml),
+      fluid: bag.fluid,
+    };
+  }
   const o = text ? parseOrder(text) : null;
   if (!o || typeof o === 'string') return EMPTY;
+  const i = o.infusion;
   return {
+    ...EMPTY,
+    ...(i && {
+      infusion: true,
+      volume: String(i.volume_ml),
+      fluid: i.fluid,
+      speed: String(i.minutes ?? i.ml_per_hour),
+      speedIn: i.minutes === undefined ? 'ml/hour' : 'minutes',
+    }),
     amount: o.dose.up_to === undefined ? String(o.dose.amount) : `${o.dose.amount}-${o.dose.up_to}`,
     unit: o.dose.unit,
     route: o.route,
@@ -57,6 +115,12 @@ function partsOf(text: string | undefined): Parts {
     qty: o.supply?.amount === undefined ? '' : String(o.supply.amount),
     words: o.supply?.words ?? '',
   };
+}
+
+/** A plain number more than 0, as a volume or a rate is typed. Null if it can't be read; undefined if left empty. */
+export function plainNumber(typed: string): number | null | undefined {
+  if (typed.trim() === '') return undefined;
+  return /^\d+(\.\d+)?$/.test(typed.trim()) && Number(typed) > 0 ? Number(typed) : null;
 }
 
 /** The total to supply in figures: a whole number. Null if it can't be read; undefined if left empty. */
@@ -97,6 +161,14 @@ export function daysOf(typed: string): number | null | undefined {
  */
 function textOf(p: Parts, per: Unit | undefined): string | undefined {
   const dose = amountOf(p.amount);
+  if (p.infusion) {
+    const volume_ml = plainNumber(p.volume);
+    const speed = plainNumber(p.speed);
+    if (!dose || dose.up_to !== undefined || !p.route || !volume_ml || !speed) return undefined;
+    const pace = p.speedIn === 'minutes' ? { minutes: speed } : { ml_per_hour: speed };
+    const infusion = { volume_ml, fluid: p.fluid, ...pace };
+    return orderText({ dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false, infusion });
+  }
   const days = daysOf(p.days);
   const qty = qtyOf(p.qty);
   const words = wordsOf(p.words);
@@ -106,6 +178,14 @@ function textOf(p: Parts, per: Unit | undefined): string | undefined {
     ? { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false, supply }
     : { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days: days ?? undefined, supply };
   return orderText(order);
+}
+
+/** The bag as a ready-made that leaves the rate to the learner has it, so the list goes on showing which was chosen. */
+function openTextOf(p: Parts): string | undefined {
+  const dose = amountOf(p.amount);
+  const volume_ml = plainNumber(p.volume);
+  if (!p.infusion || !dose || !p.route || !volume_ml) return undefined;
+  return openBagText({ dose: { ...dose, unit: p.unit }, route: p.route }, { volume_ml, fluid: p.fluid });
 }
 
 export function OrderFields({
@@ -118,6 +198,7 @@ export function OrderFields({
   readyMade,
   legend = 'Dose and directions',
   untouched = false,
+  comesTo,
 }: {
   pad: Prescription;
   /** The medicine chosen: its ready-made prescriptions are offered. */
@@ -132,6 +213,8 @@ export function OrderFields({
   legend?: string;
   /** Filled in with what it is now, and not yet changed: it isn't "changed by hand". */
   untouched?: boolean;
+  /** What the infusion comes to, once it is signed: until then the sum is the learner's. */
+  comesTo?: string | undefined;
 }) {
   const [parts, setParts] = useState<Parts>(() => partsOf(value));
   const id = useId();
@@ -156,7 +239,15 @@ export function OrderFields({
   const badWords = wordsOf(parts.words) === null;
   const hint = `${id}-hint`;
   const supplyHint = `${id}-supply-hint`;
-  const chosenReady = value !== undefined && ready.some((r) => r.text === directionsOf(value)) ? directionsOf(value) : '';
+  const infusions = pad.order?.infusions ?? false;
+  const badVolume = plainNumber(parts.volume) === null;
+  const badSpeed = plainNumber(parts.speed) === null;
+  const badRange = parts.infusion && amountOf(parts.amount)?.up_to !== undefined;
+  const infusionHint = `${id}-infusion-hint`;
+  const chosenReady =
+    ready.find((r) => value !== undefined && r.text === directionsOf(value))?.text ??
+    ready.find((r) => r.text === openTextOf(parts))?.text ??
+    '';
   return (
     <fieldset class={waiting ? 'rx__field rx__order rx__field--waiting' : 'rx__field rx__order'} disabled={disabled || waiting}>
       <legend>{legend}</legend>
@@ -240,15 +331,21 @@ export function OrderFields({
           </label>
           <Select
             id={`${id}-often`}
-            value={parts.once ? 'once' : String(parts.times || '')}
+            value={parts.infusion ? 'infusion' : parts.once ? 'once' : String(parts.times || '')}
             onChange={(e) => {
               const v = e.currentTarget.value;
               // Once only: nothing to repeat, so no when required or how long (kept in place, greyed, so nothing moves).
-              set(v === 'once' ? { times: 1, once: true, prn: false, days: '' } : { times: Number(v), once: false });
+              const infusion = v === 'infusion';
+              set(
+                v === 'once' || infusion
+                  ? { times: 1, once: true, infusion, prn: false, days: '' }
+                  : { times: Number(v), once: false, infusion },
+              );
             }}
           >
             <option value="" />
             <option value="once">Once only</option>
+            {infusions && <option value="infusion">As an infusion</option>}
             {HOW_OFTEN.map(([n, label]) => (
               <option key={n} value={String(n)}>
                 {label}
@@ -297,6 +394,82 @@ export function OrderFields({
             ? `Can’t read “${parts.days.trim()}”: how long is a number of days, such as 5.`
             : 'Dose: a number, or a range such as 1-2. How long: days, or leave it empty.'}
       </p>
+      {parts.infusion && (
+        // Unrolls only once an infusion is chosen: a single dose by mouth has no use for it.
+        <>
+          <div class="rx__parts">
+            <div class="rx__part rx__part--dose">
+              <label class="rx__label" for={`${id}-volume`}>
+                Made up in
+              </label>
+              <span class="rx__pair">
+                <input
+                  id={`${id}-volume`}
+                  class="rx__input rx__number"
+                  type="text"
+                  inputMode="decimal"
+                  autocomplete="off"
+                  aria-invalid={badVolume}
+                  aria-describedby={infusionHint}
+                  value={parts.volume}
+                  onInput={(e) => set({ volume: e.currentTarget.value })}
+                />
+                <span class="rx__unit">ml</span>
+                <Select aria-label="Fluid" value={parts.fluid} onChange={(e) => set({ fluid: e.currentTarget.value as Fluid })}>
+                  {FLUIDS.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </Select>
+              </span>
+            </div>
+            <div class="rx__part">
+              <label class="rx__label" for={`${id}-speed`}>
+                How fast
+              </label>
+              <span class="rx__pair">
+                <input
+                  id={`${id}-speed`}
+                  class="rx__input rx__number"
+                  type="text"
+                  inputMode="decimal"
+                  autocomplete="off"
+                  aria-invalid={badSpeed}
+                  aria-describedby={infusionHint}
+                  value={parts.speed}
+                  onInput={(e) => set({ speed: e.currentTarget.value })}
+                />
+                <Select
+                  aria-label="How fast, in"
+                  value={parts.speedIn}
+                  onChange={(e) => set({ speedIn: e.currentTarget.value as Parts['speedIn'] })}
+                >
+                  <option value="ml/hour">ml/hour</option>
+                  <option value="minutes">minutes</option>
+                </Select>
+              </span>
+            </div>
+          </div>
+          <p
+            id={infusionHint}
+            class={badVolume || badSpeed || badRange ? 'rx__format rx__format--bad' : 'rx__format'}
+            aria-live="polite"
+          >
+            {badRange
+              ? 'A bag holds one amount, not a range: write a number for the dose.'
+              : badVolume
+                ? `Can’t read “${parts.volume.trim()}” as a volume: write a number of ml, such as 50.`
+                : badSpeed
+                  ? `Can’t read “${parts.speed.trim()}” as a rate: write a number.`
+                  : 'For an infusion: the dose is all the medicine in the bag. How fast: ml/hour, or the minutes the whole bag takes.'}
+          </p>
+          {/* Its place is kept, so signing moves nothing. */}
+          <p class="rx__comes-to" role="status">
+            {comesTo ?? 'Once it is signed, the rate is worked out here.'}
+          </p>
+        </>
+      )}
       {supply && (
         <>
           <div class="rx__parts rx__supply">

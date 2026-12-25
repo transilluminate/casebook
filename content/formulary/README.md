@@ -51,7 +51,7 @@ required, how long. A ready-made prescription fills them in, and any part can be
 g or micrograms, or in tablets, capsules or ml, worked out from the product's strength (25 ml of 120mg/5ml is
 600 mg); a combination such as co-codamol is written in tablets; a medicine dosed by its activity (a clotting-factor
 concentrate) in units, never converted. What is issued is judged for the case's patient:
-right, over, under, wrong-unit, wrong-route, other-indication, too-short or too-long. Outcomes turn on the verdict, the
+right, over, under, too-fast, too-slow, wrong-unit, wrong-route, other-indication, too-short or too-long. Outcomes turn on the verdict, the
 medicine, the product, or all three, so no dose is typed into a case. After the outcome, a note lists everything wrong
 with the order as written, with the patient's numbers. `pnpm play` shows authors each ready-made's verdict and why.
 
@@ -60,6 +60,17 @@ frequency or duration; the pad's How often offers "Once only" (written "5 mg IV 
 are read too). A regular order for a once-only rule is too long; once only for a regular one, too short. A pad can
 list a medicine on purpose with no regimen for its indication (`not_indicated: [aspirin]`, on a pad for stroke
 prevention in AF): whatever is ordered for it is judged other-indication, and `{ medicine: aspirin }` routes its outcome.
+
+An infusion is written as on a paper infusion chart: How often offers "As an infusion" on a pad with a medicine given
+that way, and choosing it unrolls the fluid, its volume and how fast (ml/hour, or the minutes the bag takes). As an
+order: "2 g in 100 ml sodium chloride 0.9% IV over 20 minutes", or "5 mg in 500 ml glucose 5% IV at 30 ml/hour". The
+dose is all the medicine in the bag. Once signed, the pad works out what reaches the patient each minute, and says
+nothing of whether it is right. There are two kinds of rule. A dose run in once has `over_minutes: { min: 20, max: 20 }`
+and `once: true` (`magnesium-sulfate.yaml`): quicker, or injected, is too-fast; slower, too-slow. One that keeps running
+is a rate, `dose: { min: 3, max: 20, unit: microgram, per: minute }` (`per_kg: true` too, if it is by weight;
+`salbutamol.yaml`): judged on what reaches the patient, however the bag is made up. A ready-made can fill in the whole
+order, or end ", rate to write" and leave that sum to the learner. The annotated case is
+`tests/fixtures/cases/0004-infusion-order/`.
 
 A medicine that has to be taken every time (an anticoagulant, a steroid course) has `regular: true` on its rules: an
 order for it "when required" is then too little. Leave it off where either is good practice, as for most pain relief.

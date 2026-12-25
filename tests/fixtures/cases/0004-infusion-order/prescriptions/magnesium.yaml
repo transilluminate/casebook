@@ -1,0 +1,10 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# An infusion run in over minutes: the learner formulary's rule has over_minutes:.
+title: Magnesium
+order: { medicine: magnesium-sulfate, indication: asthma-attack }
+outcomes:
+  - rx: magnesium-fast
+    when: [over, too-fast]
+  - rx: magnesium-right
+    when: right
+  - rx: magnesium-other

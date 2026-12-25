@@ -416,6 +416,8 @@ export interface Prescription {
     readyMade: { medicine: string; for: string; text: string; product?: string | undefined }[];
     /** A prescription a pharmacy dispenses, not a ward chart: it says how much to supply. */
     supply: boolean;
+    /** Something on the pad is given as an infusion: How often offers one, and the form then asks its fluid and how fast. */
+    infusions: boolean;
     /** Each controlled product on the pad → its Misuse of Drugs Regulations schedule. */
     schedules: Record<string, 2 | 3 | 4 | 5>;
     /**

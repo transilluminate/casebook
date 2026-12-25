@@ -1,6 +1,6 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription-pad.test.ts). */
 import type { Prescription, RxField } from '../../manifest.ts';
-import { findings, inMg, judge, orderText, parseOrder, type Judgement, type Verdict } from './dosing.ts';
+import { comesTo, findings, inMg, judge, orderText, parseOrder, type Judgement, type Verdict } from './dosing.ts';
 import { listedAs, formNoun, inForm } from './equivalent-forms.ts';
 
 export type Written = Partial<Record<RxField, string>>;
@@ -181,6 +181,12 @@ function readyMadeAs(p: Prescription, w: Written) {
   // Two indications can have the same words: then it is the one the case is about.
   const about = p.order?.regimens[orderMedicine(p, w) ?? '']?.id;
   return same.find((r) => r.for === about) ?? same[0];
+}
+
+/** What a written infusion comes to for the case's patient; undefined if it isn't one. */
+export function comesToWritten(p: Prescription, w: Written): string | undefined {
+  const order = p.order && w.dose ? parseOrder(w.dose) : '';
+  return typeof order === 'string' ? undefined : comesTo(order, p.order!.patient.weight_kg);
 }
 
 /** Everything wrong with what was written on an order pad, for the debrief; empty when it is right. */

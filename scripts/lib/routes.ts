@@ -14,6 +14,7 @@ import { Game } from '../../engine/src/player/game.ts';
 import type { MedicineRow } from '../../engine/src/player/case-notes.ts';
 import { applyMove, newSession, reportsIn, tagArg, type Session } from '../../engine/src/player/moves.ts';
 import { optionsFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
+import { RATE_TO_WRITE } from '../../engine/src/player/prescribing/dosing.ts';
 import { middleOf } from '../../engine/src/player/images/spot.ts';
 import { medicineKey, type Outcome, type Tier } from '../../engine/src/tags.ts';
 
@@ -98,6 +99,9 @@ function padCandidates(pad: Prescription): string[] {
       const written =
         pad.order && f.key !== 'drug'
           ? options.flatMap((o) => {
+              // A ready-made bag whose rate is the learner's: a spread of rates, slow to fast.
+              if (o.endsWith(RATE_TO_WRITE))
+                return [3, 15, 30, 60, 150, 300, 600].map((n) => o.replace(RATE_TO_WRITE, ` at ${n} ml/hour`));
               const n = /\d+(?:\.\d+)?/.exec(o);
               if (!n) return [];
               const at = (x: number) => o.replace(n[0], String(Math.round(Number(n[0]) * x * 100) / 100));

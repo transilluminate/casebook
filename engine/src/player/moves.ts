@@ -295,7 +295,8 @@ function rxValues(pad: Prescription, text: string, names: string[] | null): Reco
   for (const f of pad.fields) {
     const candidates = f.key === 'drug' && names ? names : optionsFor(pad, f.key, values.drug);
     const options = candidates.map((o) => o.toLowerCase());
-    let take = 1;
+    // An order's dose and directions are the last part, and can hold a "/" of their own (ml/hour).
+    let take = pad.order && f.key === 'dose' ? pieces.length : 1;
     for (let n = pieces.length; n > 1; n--) {
       if (options.includes(pieces.slice(0, n).join('/').trim().toLowerCase())) {
         take = n;

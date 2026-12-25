@@ -1,0 +1,30 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776624004
+name: Magnesium sulfate
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Magnesium sulfate 50% (magnesium 2mmol/ml) solution for injection 10ml ampoules
+regimens:
+  - id: asthma-attack
+    indication: Acute severe or life-threatening asthma in an adult, after a poor response to nebulisers
+    checked_against:
+      - title: SIGN 158, British guideline on the management of asthma (2024)
+        url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
+        where: section 9.3.5
+        checked: 2026-12-25
+      - title: Swansea Bay University Health Board, Management of acute asthma (2024)
+        url: https://sbuhb.nhs.wales/files/freedom-of-information-disclosure-log-2025/january/25-a-056-cid22-management-of-acute-asthma-revised-july-2024-redacted-pdf/
+        where: PDF page 4
+        checked: 2026-12-25
+    rules:
+      # 1.2 to 2 g once, run in over 20 minutes. Neither source gives a repeat dose; SIGN says why not.
+      - dose: { min: 1.2, max: 2, unit: g }
+        over_minutes: { min: 20, max: 20 }
+        once: true
+        routes: [IV]
+ready_made:
+  - { for: asthma-attack, order: '2 g in 100 ml sodium chloride 0.9% IV over 20 minutes' }
+  - { for: asthma-attack, order: '2 g in 100 ml sodium chloride 0.9% IV, rate to write' }

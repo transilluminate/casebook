@@ -197,6 +197,7 @@ describe('a controlled drug on a pad a pharmacy dispenses', () => {
         patient: {},
         readyMade: [],
         supply: true,
+        infusions: false,
         schedules: { [MR]: 2 },
         outcomes: [
           { rx: 'right', medicines: [], products: [], verdicts: ['right'] },

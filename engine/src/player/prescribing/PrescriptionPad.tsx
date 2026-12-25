@@ -12,7 +12,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hook
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../../manifest.ts';
 import { search as searchNames } from './medicine-search.ts';
 import { listedAs } from './equivalent-forms.ts';
-import { missing, offPisteHint, optionsFor, type Written } from './prescription-pad.ts';
+import { comesToWritten, missing, offPisteHint, optionsFor, type Written } from './prescription-pad.ts';
 import { pharmacistFor } from './pharmacist.ts';
 import { getJson } from '../../route.ts';
 import { load, save } from '../../storage.ts';
@@ -121,7 +121,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
     if (gaps.length) {
       setProblem(
         pad.order && gaps.includes('dose')
-          ? `${gaps.includes('drug') ? 'Choose the medicine, then fill in' : 'Fill in'} the dose, route and how often first.`
+          ? `${gaps.includes('drug') ? 'Choose the medicine, then fill in' : 'Fill in'} the dose, route and how often first${pad.order.infusions ? ' (for an infusion, the fluid and how fast too)' : ''}.`
           : `Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`,
       );
       return;
@@ -178,6 +178,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 value={shown.dose}
                 disabled={!live || held !== null}
                 waiting={waiting}
+                comesTo={signed || held ? comesToWritten(pad, shown) : undefined}
                 onChange={(text) => {
                   const next: Written = { ...values };
                   if (text) next.dose = text;

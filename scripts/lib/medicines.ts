@@ -14,7 +14,9 @@ import {
   dailyMaxCoversADose,
   factorsNeeded,
   judge,
+  openBagText,
   orderText,
+  parseOpenBag,
   parseOrder,
   type Order,
   type PatientFactors,
@@ -29,8 +31,11 @@ import type { RxProblem } from './prescriptions.ts';
 export interface LearnerMedicine {
   file: string;
   medicine: LearnerMedicineYaml;
-  /** Each ready-made prescription, read: the regimen it was written for, and the order in standard words. */
-  readyMade: { for: string; text: string; order: Order; product?: string | undefined }[];
+  /**
+   * Each ready-made prescription, read: the regimen it was written for, and the order in standard words. An infusion
+   * whose rate is left to the learner has no order yet.
+   */
+  readyMade: { for: string; text: string; order: Order | null; product?: string | undefined }[];
 }
 
 /**
@@ -156,7 +161,7 @@ export function loadMedicines(
         });
       }
       r.rules.forEach((rule, i) => {
-        for (const what of ['dose', 'times_a_day', 'days'] as const) {
+        for (const what of ['dose', 'times_a_day', 'days', 'over_minutes'] as const) {
           const range = rule[what];
           if (range?.min !== undefined && range.max !== undefined && range.min > range.max)
             error(`${r.id}: rule ${i + 1}'s ${what} min is more than its max`, 'swap them, or fix the numbers');
@@ -234,7 +239,9 @@ export function loadMedicines(
       if (!regimens.has(s.for))
         error(`order "${s.order}" is for "${s.for}", which is not a regimen here`, `use one of: ${[...regimens].join(', ')}`);
       const order = parseOrder(s.order);
-      if (typeof order === 'string') error(`order "${s.order}" can't be read`, order);
+      const open = parseOpenBag(s.order);
+      if (open) readyMade.push({ for: s.for, text: openBagText(open, open.bag), order: null, product: s.product });
+      else if (typeof order === 'string') error(`order "${s.order}" can't be read`, order);
       else {
         readyMade.push({ for: s.for, text: orderText(order), order, product: s.product });
         const rules = (m.regimens.find((r) => r.id === s.for)?.rules ?? []).filter(
@@ -263,6 +270,14 @@ export function learnerSearch(medicines: Map<string, LearnerMedicine>): { path: 
   const hash = createHash('sha256').update(names.join('\n')).digest('hex').slice(0, 10);
   return { path: `formulary/learner-${hash}.json`, names };
 }
+
+/** In place of a verdict, on a ready-made infusion whose rate is the learner's to write. */
+const RATE_LEFT = 'rate to write';
+
+/** Whether any of a medicine's regimens or ready-mades is an infusion: whichever the case is about, so the form gives nothing away. */
+const givenAsInfusion = ({ medicine, readyMade }: LearnerMedicine) =>
+  medicine.regimens.some((r) => r.rules.some((rule) => rule.dose.per || rule.over_minutes)) ||
+  readyMade.some((r) => r.order === null || r.order.infusion);
 
 const asList = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
@@ -356,7 +371,10 @@ export function resolveOrderPad(
     for (const r of med.readyMade) {
       readyMade.push({ medicine: id, for: r.for, text: r.text, product: r.product });
       const product = r.product ?? med.medicine.products[0];
-      orders.push({ medicine: med.medicine.name, text: r.text, ...judge(regimen, r.order, patient, r.for, product) });
+      const verdict = r.order
+        ? judge(regimen, r.order, patient, r.for, product)
+        : { verdict: RATE_LEFT, why: 'judged on the rate the learner writes' };
+      orders.push({ medicine: med.medicine.name, text: r.text, ...verdict });
     }
   }
   if (problems.length) return { prescription: null, problems };
@@ -400,7 +418,7 @@ export function resolveOrderPad(
     }
     return { rx: o.rx, ...split };
   });
-  if (!orders.some((o) => o.verdict === 'right')) {
+  if (!orders.some((o) => o.verdict === 'right' || o.verdict === RATE_LEFT)) {
     problems.push({
       message: `none of the ready-made prescriptions is right for this patient under ${raw.order.indication}`,
       fix: 'add one to ready_made: in a medicine on the pad, or check the patient',
@@ -430,6 +448,7 @@ export function resolveOrderPad(
         },
         readyMade,
         supply: raw.order.supply ?? false,
+        infusions: ids.some((id) => givenAsInfusion(medicines.get(id)!)),
         schedules,
         outcomes,
       },
@@ -498,6 +517,7 @@ export function resolveChartPad(
     Object.assign(order.regimens, p.order!.regimens);
     Object.assign(order.schedules, p.order!.schedules);
     order.readyMade.push(...p.order!.readyMade);
+    order.infusions ||= p.order!.infusions;
   }
   const drug = done.flatMap((p) => p.fields[0]!.options as string[]);
   const dose = Object.assign({}, ...done.map((p) => p.fields[1]!.options));

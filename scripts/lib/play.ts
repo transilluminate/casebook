@@ -63,6 +63,7 @@ import { optionMark, summary as quizSummary } from '../../engine/src/player/ques
 import { doseText, optionsFor, findingsWritten, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
 import { equivalentsIn } from '../../engine/src/player/prescribing/equivalent-forms.ts';
 import { queriesFor } from '../../engine/src/player/prescribing/pharmacist.ts';
+import { FLUIDS } from '../../engine/src/player/prescribing/dosing.ts';
 import { parseBedside, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/prescribing/medicines-chart.ts';
 
@@ -425,6 +426,10 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   if (pad.order)
     out.push(
       '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <how often, or once only> [when required] [for N days]',
+    );
+  if (pad.order?.infusions)
+    out.push(
+      `    Or an infusion: <amount in the bag> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>`,
     );
   if (pad.order?.supply) {
     out.push(

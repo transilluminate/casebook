@@ -1,0 +1,19 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: infusions on order pads, one run in over minutes and one at a rate.
+title: 'Order pad: two infusions'
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [asthma]
+competencies: [RPS-7.2]
+refs: []
+est_minutes: 3
+patient:
+  name: Rosa Penhale
+  age: 31
+  sex: F
+  nhs: 999 000 0190
+  allergies: []
+  weight_kg: 60

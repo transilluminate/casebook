@@ -1,0 +1,31 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Only the infusion so far: nebulisers come with the case that needs them.
+id: dmd:777483005
+name: Salbutamol
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Salbutamol 5mg/5ml solution for infusion ampoules
+regimens:
+  - id: asthma-infusion
+    indication: Severe bronchospasm in an adult who can't take in enough from a nebuliser
+    checked_against:
+      - title: Ventolin Solution for Intravenous Infusion, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/853/smpc
+        where: section 4.2
+        checked: 2026-12-25
+      - title: Swansea Bay University Health Board, Management of acute asthma (2024)
+        url: https://sbuhb.nhs.wales/files/freedom-of-information-disclosure-log-2025/january/25-a-056-cid22-management-of-acute-asthma-revised-july-2024-redacted-pdf/
+        where: PDF page 5
+        checked: 2026-12-25
+    rules:
+      # 3 to 20 micrograms a minute, changed to suit the response; the health board starts at 5. The SmPC notes that
+      # more has been used in respiratory failure: not for a first order.
+      - dose: { min: 3, max: 20, unit: microgram, per: minute }
+        routes: [IV]
+# The SmPC's bag: 5 ml made up to 500 ml, 10 micrograms in each ml. The rate is the learner's sum.
+ready_made:
+  - { for: asthma-infusion, order: '5 mg in 500 ml sodium chloride 0.9% IV, rate to write' }
+  - { for: asthma-infusion, order: '5 mg in 500 ml glucose 5% IV, rate to write' }
