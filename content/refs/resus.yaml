@@ -1,0 +1,48 @@
+# References for resus cases. last_checked: when the passage was read at the source.
+# Acute asthma: Table 15 (PDF p42), 9.2.3 X-ray and gases (p43), 9.3.1 to 9.3.5 (p44-46), 9.3.8 to 9.3.13 (p47-49).
+sign-158:
+  title: "SIGN 158: British guideline on the management of asthma (2024 update)"
+  url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
+  last_checked: 2026-12-25
+# Acute asthma and recommendation 39: PDF p25. NIV not for acute asthma with hypercapnic failure.
+bts-ics-2016:
+  title: "BTS/ICS: Ventilatory management of acute hypercapnic respiratory failure in adults (Thorax 2016)"
+  url: https://doi.org/10.1136/thoraxjnl-2015-208209
+  last_checked: 2026-12-25
+althoff-2020:
+  title: "Althoff et al.: Noninvasive ventilation use in critically ill patients with acute asthma exacerbations (2020)"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7706169/
+  last_checked: 2026-12-25
+# Asthma and COPD: p43-44. Hypotension after intubation, air trapping, tension pneumothorax, fluids.
+erc-special-2025:
+  title: "European Resuscitation Council Guidelines 2025: Special circumstances in resuscitation"
+  url: https://doi.org/10.1016/j.resuscitation.2025.110753
+  last_checked: 2026-12-25
+# Asthma: p10 of the PDF.
+rcuk-special-2025:
+  title: "Resuscitation Council UK: Special circumstances guidelines (2025)"
+  url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
+  last_checked: 2026-12-25
+# Asthma and a possible allergen: the Bronchodilators section, p33.
+rcuk-anaphylaxis-2021:
+  title: "Resuscitation Council UK: Emergency treatment of anaphylaxis (2021)"
+  url: https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf
+  last_checked: 2026-12-25
+prealert-2025:
+  title: "UK NHS ambulance services and emergency department pre-alert guideline (2025)"
+  url: https://rcem.ac.uk/wp-content/uploads/2025/12/Pre-alert-guideline-RCEM-AACE-FINAL-V2.pdf
+  last_checked: 2026-12-25
+# From the abstract: venous CO2 is 4.41 mmHg (0.6 kPa) higher on average, limits of agreement -20.4 to 25.8 mmHg.
+venous-gas-2014:
+  title: "The role of venous blood gas in the emergency department: a systematic review (European Journal of Emergency Medicine)"
+  url: https://doi.org/10.1097/mej.0b013e32836437cf
+  last_checked: 2026-12-25
+lactate-asthma:
+  title: "Elevated plasma lactate with high-dose inhaled albuterol (salbutamol) in acute severe asthma"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1726802/
+  last_checked: 2026-12-25
+# In trauma: ultrasound finds 91% of pneumothoraces, a supine X-ray 47%.
+chan-2020:
+  title: "Chan et al.: Chest ultrasonography versus supine chest radiography for pneumothorax (Cochrane 2020)"
+  url: https://doi.org/10.1002/14651858.CD013031.pub2
+  last_checked: 2026-12-25
