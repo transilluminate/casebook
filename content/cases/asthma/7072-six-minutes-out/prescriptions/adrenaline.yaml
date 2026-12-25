@@ -1,0 +1,10 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Anything not right is stopped at the pump by the nurse's second check: a near miss, and two minutes.
+title: Adrenaline
+order: { medicine: adrenaline, indication: anaphylaxis-infusion }
+outcomes:
+  - rx: adrenaline-fast
+    when: [over, too-fast]
+  - rx: adrenaline-right
+    when: right
+  - rx: adrenaline-other

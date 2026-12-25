@@ -1,0 +1,10 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Anything not right is stopped at the pump by the nurse's second check: a near miss, and two minutes.
+title: Salbutamol
+order: { medicine: salbutamol, indication: asthma-infusion }
+outcomes:
+  - rx: salbutamol-fast
+    when: [over, too-fast]
+  - rx: salbutamol-right
+    when: right
+  - rx: salbutamol-other
