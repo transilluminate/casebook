@@ -46,10 +46,16 @@ for (const [name, viewport] of [
     await expectNoAxeViolations(page);
     await monitor.getByRole('button', { name: 'Play the monitor' }).click();
 
-    // It was ready, so it takes a minute; the numbers ease to where they are going.
+    // It was ready, so it takes a minute. The patient takes a few seconds, and the monitor's average trails them; paused,
+    // it goes straight to where they are going.
     await page.getByRole('button', { name: /Descale it, with what you measured out/ }).click();
     await expect(monitor).toContainText('10:07');
-    await expect(monitor.locator('dd strong')).toHaveText(['96', '97%', '128/78', '16'], { timeout: 15_000 });
+    const hr = async () => Number(await monitor.locator('dd strong').first().textContent());
+    expect(await hr()).toBeGreaterThan(125);
+    await expect.poll(hr, { timeout: 15_000 }).toBeLessThan(125);
+    expect(await hr()).toBeGreaterThan(110);
+    await expect.poll(hr, { timeout: 30_000 }).toBe(96);
+    await expect(monitor.locator('dd strong')).toHaveText(['96', '97%', '128/78', '16']);
     await expect(monitor.locator('.bedside__alarm--on')).toHaveCount(0);
     expect(await monitor.boundingBox()).toEqual(box);
     // The end: now an expert's view of what to get ready, where it was asked.
@@ -67,5 +73,5 @@ test('paused, or with less motion, the numbers are there at once and nothing bli
   await expect(monitor.locator('.bedside__alarm--on').first()).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: /Leave it to settle/ }).click();
   await expect(monitor.locator('dd strong')).toHaveText(['--', '--', '92/50', '--']);
-  await expect(monitor).toContainText('at 10:16');
+  await expect(monitor).toContainText('BP, taken at 10:16');
 });

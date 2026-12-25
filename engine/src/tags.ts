@@ -60,7 +60,7 @@ export type ArgKind =
   | { kind: 'visual' }
   /** A medicine's name, then (after a comma) its dose, e.g. `Apixaban, 2.5 mg twice a day`. */
   | { kind: 'medicine'; dose: 'none' | 'optional' | 'required' }
-  /** What a bedside monitor shows, e.g. `ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94 on oxygen; BP 104/62; RR 28`. */
+  /** What a bedside monitor shows, e.g. `ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94; BP 104/62; RR 28`. */
   | { kind: 'bedside' };
 
 /**
@@ -172,9 +172,9 @@ export const TAGS = {
     arg: { kind: 'bedside' },
     placement: 'line-end',
     description:
-      "The bedside monitor, beside the story (on a phone, above it), as this line leaves it: ECG, HR, SpO₂ (and what they are breathing), BP and RR. It stays as it is until the next # bedside:, and going back takes it back. Leave out what isn't measured, and it shows --. `ECG off` draws the dashed line of a disconnected lead. An ECG from content/media/ecg/ is played at the HR you give, so choose one near it. Before the first, the monitor waits, with nobody connected. It alarms at the UK pre-alert guideline's adult limits. Say in the story what the learner should see: a calmer number can be a worse one. Declare VAR clock (minutes since midnight: 600 is 10:00) and the monitor tells the story's time; add to it as things take time: ~ clock += 4.",
+      "The bedside monitor, beside the story (on a phone, above it), as this line leaves it: ECG, HR, SpO₂, BP and RR. A monitor can't tell air from oxygen, so the story says what they are breathing. It stays as it is until the next # bedside:, and going back takes it back. Leave out what isn't measured, and it shows --. `ECG off` draws the dashed line of a disconnected lead. An ECG from content/media/ecg/ is played at the HR you give, so choose one near it. Before the first, the monitor waits, with nobody connected. It alarms at the UK pre-alert guideline's adult limits. Say in the story what the learner should see: a calmer number can be a worse one. Declare VAR clock (minutes since midnight: 600 is 10:00) and the monitor tells the story's time; add to it as things take time: ~ clock += 4.",
     example:
-      'The mask is on, and the nebuliser is running. # bedside: ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94 on oxygen; BP 134/82; RR 28',
+      'The mask is on, and the nebuliser is running. # bedside: ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94; BP 134/82; RR 28',
   },
   prealert: {
     arg: { kind: 'none' },
@@ -448,15 +448,13 @@ export interface Bedside {
   ecg: string | null;
   hr: number | null;
   spo2: number | null;
-  /** What they are breathing, as written: "on air". */
-  spo2On: string | null;
   bp: [systolic: number, diastolic: number] | null;
   rr: number | null;
 }
 
-/** `ECG ecg-svt; HR 170; SpO₂ 94 on air; BP 104/62; RR 28` → a monitor's state, or what is wrong with it. */
+/** `ECG ecg-svt; HR 170; SpO₂ 94; BP 104/62; RR 28` → a monitor's state, or what is wrong with it. */
 export function parseBedside(arg: string): Bedside | string {
-  const out: Bedside = { ecg: null, hr: null, spo2: null, spo2On: null, bp: null, rr: null };
+  const out: Bedside = { ecg: null, hr: null, spo2: null, bp: null, rr: null };
   const seen = new Set<string>();
   for (const { name, value } of parsePairs(arg)) {
     if (seen.has(name)) return `gives ${name} twice`;
@@ -469,10 +467,10 @@ export function parseBedside(arg: string): Bedside | string {
       if (whole === null) return `${name} "${value}" is not a whole number`;
       out[name === 'HR' ? 'hr' : 'rr'] = whole;
     } else if (name === 'SpO₂' || name === 'SpO2') {
-      const m = /^(\d{1,3})%?(?: (.+))?$/.exec(value);
-      if (!m || Number(m[1]) > 100) return `${name} "${value}" is not a percentage, then what they are breathing: 94 on air`;
+      const m = /^(\d{1,3})%?$/.exec(value);
+      if (!m || Number(m[1]) > 100)
+        return `${name} "${value}" is not a percentage alone: a monitor can't tell air from oxygen, so say that in the story`;
       out.spo2 = Number(m[1]);
-      out.spo2On = m[2] ?? null;
     } else if (name === 'BP') {
       const m = /^(\d{2,3})\/(\d{2,3})$/.exec(value);
       if (!m || Number(m[1]) <= Number(m[2])) return `BP "${value}" is not systolic/diastolic: 104/62`;

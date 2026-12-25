@@ -17,7 +17,7 @@ You look round the staff room. # pick: kit
 
 === arrives ===
 # stage: Decision
-It is worse than it sounded on the phone. Someone from Cardiology has put a monitor on it, for a joke. # bedside: ECG ecg-sinus-tachycardia; HR 134; SpO₂ 89 on air; BP 148/92; RR 30
+It is worse than it sounded on the phone. Someone from Cardiology has put a monitor on it, for a joke. # bedside: ECG ecg-sinus-tachycardia; HR 134; SpO₂ 89; BP 148/92; RR 30
 * {kit_descaler} [Descale it, with what you measured out (1 minute)]
     ~ clock += 1
     -> better
@@ -30,7 +30,7 @@ It is worse than it sounded on the phone. Someone from Cardiology has put a moni
 
 === better ===
 # stage: Outcome
-It gurgles, clears its throat, and pours. # bedside: ECG ecg-sinus-tachycardia; HR 96; SpO₂ 97 on air; BP 128/78; RR 16
+It gurgles, clears its throat, and pours. # bedside: ECG ecg-sinus-tachycardia; HR 96; SpO₂ 97; BP 128/78; RR 16
 # outcome: good
 -> debrief
 
