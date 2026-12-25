@@ -612,5 +612,6 @@ Nobody has good trials for much of this, so good seniors disagree. Know your loc
     \- **Ultrasound:** in trauma, it finds far more collapsed lungs than an X-ray taken lying down. # ref: chan-2020
 }
 {comes_back or dies:\**When someone with asthma arrests,**|\**If she had arrested:**} think of trapped air, a tension pneumothorax and anaphylaxis. Disconnect the tube, and let her breathe out. # ref: rcuk-special-2025
+{comes_back or dies:This is a hard one to finish on. If it stays with you, talk to someone you trust.}
 Go back to any choice above, and try another way. Each one explains itself here once you’ve used it.
 -> END

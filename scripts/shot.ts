@@ -85,7 +85,7 @@ async function shoot(name: string, width: number, height: number, then?: (page: 
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('console', (m) => m.type() === 'error' && errors.add(m.text()));
   await page.goto(base + path);
-  const latest = page.locator('[data-passage]').last();
+  const latest = page.locator('[data-passage], .prebrief').last();
   await latest.waitFor();
   await page.waitForLoadState('networkidle');
   await then?.(page);

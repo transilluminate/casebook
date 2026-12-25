@@ -42,6 +42,9 @@
   font-size: var(--step--1);
   line-height: 1.5;
 }
+.settings__restart {
+  margin: 0;
+}
 .settings__link {
   margin: 0;
   padding-top: var(--space-3);

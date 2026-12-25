@@ -1,0 +1,28 @@
+/* Before an intense case (prebrief: in case.yaml): questions and answers, in place of the story. */
+.prebrief {
+  font-family: var(--font-ui);
+}
+.prebrief__role {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-story);
+  font-size: var(--step-1);
+  line-height: var(--leading);
+}
+.prebrief__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-1);
+}
+.prebrief__answers {
+  margin: 0 0 var(--space-5);
+}
+.prebrief__answers > div {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule);
+}
+.prebrief__answers dt {
+  font-weight: 700;
+}
+.prebrief__answers dd {
+  margin: var(--space-1) 0 0;
+  line-height: var(--leading);
+}

@@ -36,6 +36,17 @@ export function checkCaseYaml(k: CaseCheck) {
     }
   }
 
+  // An emergency: say what they are walking into first. The showcase's is a coffee machine.
+  if (meta?.prealert && !meta.prebrief && !meta.make) {
+    problems.error({
+      code: 'no-prebrief',
+      file: yamlFile,
+      message: 'a case that starts with a pre-alert is an emergency, and learners are not told what to expect',
+      fix: 'add prebrief: with role, contains, badly and decided: who they are, what is in it, whether it can end badly, and whether that happens whatever they do',
+      example: 'content/cases/asthma/7072-six-minutes-out/case.yaml',
+    });
+  }
+
   meta?.refs.forEach((r) => checkRef(r, yamlFile));
   const caseSource = read(yamlFile).split('\n');
   for (const condition of meta?.conditions ?? []) {

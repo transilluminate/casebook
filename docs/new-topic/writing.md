@@ -18,6 +18,14 @@ Story lines and choices (Ink), visual captions, pearls and pathway takeaways all
 Nothing else is markup: HTML, and stars with spaces (`2 * 3`), show as typed. `pnpm check` warns about a `**` left
 open. Use bold sparingly, for what the learner must notice.
 
+## Before an intense case
+
+A resus, or a story where someone can die, starts with **Before you start**: write `prebrief:` in `case.yaml`
+([7072](../../content/cases/asthma/7072-six-minutes-out/case.yaml) has one). You say who the learner is, what's in it,
+whether it can end badly, and whether that happens whatever they do. The player adds what is true of every case: there's
+no countdown, they can stop or start again, nobody is marking them, and who to talk to. A case with a pre-alert can't go
+without one.
+
 ## Quizzes
 
 A quiz is single-best-answer questions, all on one page. The learner answers every one, then Submit marks them in
