@@ -57,7 +57,7 @@ export function bedsideAt(passages: Passage[]): BedsideNow {
 }
 
 /** The monitor in words, for a screen reader and `pnpm play`: what is not measured is left out. */
-export function bedsideText({ hr, spo2, spo2On, bp, rr, ecg }: Bedside): string {
+export function bedsideText({ hr, spo2, bp, rr, ecg }: Bedside): string {
   const say = (name: string, vital: Vital, value: number | null, shown = `${value}`) => {
     const alarm = alarmFor(vital, value);
     return value === null ? [] : [`${name} ${shown}${alarm ? ` (alarm: ${alarm.toLowerCase()})` : ''}`];
@@ -65,15 +65,34 @@ export function bedsideText({ hr, spo2, spo2On, bp, rr, ecg }: Bedside): string 
   const parts = [
     ...(ecg === null ? ['ECG disconnected'] : []),
     ...say('heart rate', 'hr', hr),
-    ...say('oxygen saturation', 'spo2', spo2, `${spo2}%${spo2On ? ` ${spo2On}` : ''}`),
+    ...say('oxygen saturation', 'spo2', spo2, `${spo2}%`),
     ...say('blood pressure', 'bp', bp?.[0] ?? null, bp?.join('/')),
     ...say('breathing rate', 'rr', rr),
   ];
   return parts.join(', ');
 }
 
-/** One step of a number easing to where it is going, as a monitor's averaging does; there at once when close. */
-export const ease = (shown: number, goal: number) => (Math.abs(goal - shown) < 0.6 ? goal : shown + (goal - shown) * 0.12);
+/** How long the patient takes to go from one state to the next, in seconds: quicker than life, slow enough to watch. */
+export const GLIDE = 10;
+
+/** Part of the way from one value to another, gently at both ends: 0 seconds in is the first, GLIDE the second. */
+export function glide(from: number, to: number, seconds: number): number {
+  const p = Math.min(1, Math.max(0, seconds / GLIDE));
+  return from + (to - from) * p * p * (3 - 2 * p);
+}
+
+/** How many gaps between beats the monitor averages: commonly the last 12, as monitors' manuals describe. */
+export const BEATS = 12;
+
+/**
+ * The heart rate a bedside monitor shows, from the gaps between beats (in seconds): the last 12, without the longest and
+ * shortest, averaged. So it trails the patient by a few beats, and one early beat doesn't jolt it.
+ */
+export function averagedRate(gaps: number[]): number | null {
+  const last = gaps.slice(-BEATS).sort((a, b) => a - b);
+  const kept = last.length > 4 ? last.slice(1, -1) : last;
+  return kept.length ? (60 * kept.length) / kept.reduce((a, b) => a + b, 0) : null;
+}
 
 /** A pulse oximeter's wave, 0 to 1: the pulse arrives a little after the beat, then its smaller second bump. */
 export function pleth(sinceBeat: number, gap: number): number {

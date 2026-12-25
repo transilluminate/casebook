@@ -24,7 +24,7 @@ const describe = (a: ArgKind): string => {
     case 'pairs':
       return 'name value; name value';
     case 'bedside':
-      return 'ECG <ecg id>; HR n; SpO₂ n on air; BP n/n; RR n (any may be left out)';
+      return 'ECG <ecg id>; HR n; SpO₂ n; BP n/n; RR n (any may be left out)';
     case 'medicine':
       return {
         none: "a medicine's name (on the list in case.yaml, or started earlier)",

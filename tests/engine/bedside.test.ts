@@ -1,22 +1,32 @@
 /** The bedside monitor (`# bedside:`), the story's clock and getting ready: engine/src/player/bedside.ts and game.ts. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile, Pick } from '../../engine/src/manifest.ts';
-import { alarmFor, bedsideAt, bedsideText, clockText, ease, playedBy } from '../../engine/src/player/bedside.ts';
+import {
+  GLIDE,
+  alarmFor,
+  averagedRate,
+  bedsideAt,
+  bedsideText,
+  clockText,
+  glide,
+  playedBy,
+} from '../../engine/src/player/bedside.ts';
 import { Game } from '../../engine/src/player/game.ts';
 import { parseBedside, parseTag, type Bedside } from '../../engine/src/tags.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
-const SICK = 'ECG ecg-svt; HR 134; SpO₂ 89 on air; BP 148/92; RR 30';
+const SICK = 'ECG ecg-svt; HR 134; SpO₂ 89; BP 148/92; RR 30';
 
 describe('what # bedside: says', () => {
   it('reads every value, and leaves out what isn’t measured', () => {
-    expect(parseBedside(SICK)).toEqual({ ecg: 'ecg-svt', hr: 134, spo2: 89, spo2On: 'on air', bp: [148, 92], rr: 30 });
-    expect(parseBedside('ECG off; BP 92/50')).toEqual({ ecg: null, hr: null, spo2: null, spo2On: null, bp: [92, 50], rr: null });
-    expect(parseBedside('SpO2 97%')).toMatchObject({ spo2: 97, spo2On: null });
+    expect(parseBedside(SICK)).toEqual({ ecg: 'ecg-svt', hr: 134, spo2: 89, bp: [148, 92], rr: 30 });
+    expect(parseBedside('ECG off; BP 92/50')).toEqual({ ecg: null, hr: null, spo2: null, bp: [92, 50], rr: null });
+    expect(parseBedside('SpO2 97%')).toMatchObject({ spo2: 97 });
   });
   it.each([
     ['HR fast', /not a whole number/],
     ['SpO₂ 104', /not a percentage/],
+    ['SpO₂ 94 on air', /can't tell air from oxygen/],
     ['BP 60/90', /not systolic\/diastolic/],
     ['BP 90', /not systolic\/diastolic/],
     ['Temp 38', /not one of/],
@@ -37,7 +47,7 @@ it('alarms at the pre-alert guideline’s adult limits, and not a step before', 
 
 it('says it in words, alarms and all, without what isn’t measured', () => {
   expect(bedsideText(parseBedside(SICK) as Bedside)).toBe(
-    'heart rate 134 (alarm: high), oxygen saturation 89% on air (alarm: low), blood pressure 148/92, breathing rate 30 (alarm: high)',
+    'heart rate 134 (alarm: high), oxygen saturation 89% (alarm: low), blood pressure 148/92, breathing rate 30 (alarm: high)',
   );
   expect(bedsideText(parseBedside('ECG off; BP 92/50') as Bedside)).toBe('ECG disconnected, blood pressure 92/50');
 });
@@ -46,10 +56,19 @@ it('tells the time, past midnight and round', () => {
   expect([600, 606, 1439, 1441].map(clockText)).toEqual(['10:00', '10:06', '23:59', '00:01']);
 });
 
-it('eases to a number and stops there', () => {
-  let n = 134;
-  for (let i = 0; i < 100; i++) n = ease(n, 96);
-  expect(n).toBe(96);
+it('takes the patient from one state to the next, gently at both ends', () => {
+  expect([0, GLIDE / 2, GLIDE, GLIDE + 5].map((t) => glide(134, 96, t))).toEqual([134, 115, 96, 96]);
+  expect(134 - glide(134, 96, 1)).toBeLessThan(2);
+});
+
+it('averages the last 12 beats without the longest and shortest, so it trails, and one early beat doesn’t jolt it', () => {
+  const at = (bpm: number, n: number) => Array<number>(n).fill(60 / bpm);
+  expect(averagedRate(at(120, 12))).toBeCloseTo(120);
+  expect(averagedRate([...at(120, 11), 0.2])).toBeCloseTo(120);
+  // Slowing from 120 to 60: part way after six beats, there after twelve.
+  expect(averagedRate([...at(120, 12), ...at(60, 6)])).toBeCloseTo(80);
+  expect(averagedRate([...at(120, 12), ...at(60, 12)])).toBeCloseTo(60);
+  expect(averagedRate([])).toBeNull();
 });
 
 describe('in a story', () => {
