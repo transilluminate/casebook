@@ -59,7 +59,9 @@ export type ArgKind =
   /** A visual's id, then optionally one of its step ids, e.g. `coag-cascade warfarin`. */
   | { kind: 'visual' }
   /** A medicine's name, then (after a comma) its dose, e.g. `Apixaban, 2.5 mg twice a day`. */
-  | { kind: 'medicine'; dose: 'none' | 'optional' | 'required' };
+  | { kind: 'medicine'; dose: 'none' | 'optional' | 'required' }
+  /** What a bedside monitor shows, e.g. `ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94 on oxygen; BP 104/62; RR 28`. */
+  | { kind: 'bedside' };
 
 /**
  * Where the tag must be written. Ink attaches a tag on its own line to the *next* line of text,
@@ -165,6 +167,21 @@ export const TAGS = {
     description:
       'Shows a patient monitor, as in resus: lead II of an ECG from content/media/ecg/ sweeping live across a dark screen, a heart that pulses with each beat, and the rate as a monitor counts it (the average of the last few beats). It loops seamlessly, from one beat to the same point in a later one. The learner can pause it; with reduced motion it starts paused. A later scene can show another ECG (after a drug, say) with another # monitor.',
     example: 'You attach him to the monitor. # monitor: ecg-af',
+  },
+  bedside: {
+    arg: { kind: 'bedside' },
+    placement: 'line-end',
+    description:
+      "The bedside monitor, beside the story (on a phone, above it), as this line leaves it: ECG, HR, SpO₂ (and what they are breathing), BP and RR. It stays as it is until the next # bedside:, and going back takes it back. Leave out what isn't measured, and it shows --. `ECG off` draws the dashed line of a disconnected lead. An ECG from content/media/ecg/ is played at the HR you give, so choose one near it. Before the first, the monitor waits, with nobody connected. It alarms at the UK pre-alert guideline's adult limits. Say in the story what the learner should see: a calmer number can be a worse one. Declare VAR clock (minutes since midnight: 600 is 10:00) and the monitor tells the story's time; add to it as things take time: ~ clock += 4.",
+    example:
+      'The mask is on, and the nebuliser is running. # bedside: ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94 on oxygen; BP 134/82; RR 28',
+  },
+  prealert: {
+    arg: { kind: 'none' },
+    placement: 'line-end',
+    description:
+      'Shows the ambulance’s pre-alert call, from prealert: in case.yaml: the headline and arrival time first, in case the call is cut off, then ATMIST, with the time its signs were taken. They were true then: the patient who arrives may be different. Until they are connected, the bedside monitor says when they are due.',
+    example: 'The red phone rings. # prealert',
   },
   spot: {
     arg: { kind: 'id', resolves: 'image' },
@@ -402,6 +419,11 @@ export function parseTag(raw: string): TagParseResult {
       }
       break;
     }
+    case 'bedside': {
+      const state = parseBedside(arg);
+      if (typeof state === 'string') return { ok: false, error: state };
+      break;
+    }
     case 'text':
       break;
   }
@@ -418,6 +440,47 @@ export function parsePairs(arg: string): { name: string; value: string }[] {
       const space = s.indexOf(' ');
       return space === -1 ? { name: s, value: '' } : { name: s.slice(0, space), value: s.slice(space + 1).trim() };
     });
+}
+
+/** What a bedside monitor shows. Null: not measured. */
+export interface Bedside {
+  /** The ECG it plays, by id; null if the leads are off. */
+  ecg: string | null;
+  hr: number | null;
+  spo2: number | null;
+  /** What they are breathing, as written: "on air". */
+  spo2On: string | null;
+  bp: [systolic: number, diastolic: number] | null;
+  rr: number | null;
+}
+
+/** `ECG ecg-svt; HR 170; SpO₂ 94 on air; BP 104/62; RR 28` → a monitor's state, or what is wrong with it. */
+export function parseBedside(arg: string): Bedside | string {
+  const out: Bedside = { ecg: null, hr: null, spo2: null, spo2On: null, bp: null, rr: null };
+  const seen = new Set<string>();
+  for (const { name, value } of parsePairs(arg)) {
+    if (seen.has(name)) return `gives ${name} twice`;
+    seen.add(name);
+    const whole = /^\d{1,3}$/.test(value) ? Number(value) : null;
+    if (name === 'ECG') {
+      if (!ID.test(value)) return `ECG "${value}" is not an ECG's id, or off`;
+      out.ecg = value === 'off' ? null : value;
+    } else if (name === 'HR' || name === 'RR') {
+      if (whole === null) return `${name} "${value}" is not a whole number`;
+      out[name === 'HR' ? 'hr' : 'rr'] = whole;
+    } else if (name === 'SpO₂' || name === 'SpO2') {
+      const m = /^(\d{1,3})%?(?: (.+))?$/.exec(value);
+      if (!m || Number(m[1]) > 100) return `${name} "${value}" is not a percentage, then what they are breathing: 94 on air`;
+      out.spo2 = Number(m[1]);
+      out.spo2On = m[2] ?? null;
+    } else if (name === 'BP') {
+      const m = /^(\d{2,3})\/(\d{2,3})$/.exec(value);
+      if (!m || Number(m[1]) <= Number(m[2])) return `BP "${value}" is not systolic/diastolic: 104/62`;
+      out.bp = [Number(m[1]), Number(m[2])];
+    } else return `"${name}" is not one of: ECG, HR, SpO₂, BP, RR`;
+  }
+  if (out.ecg && !out.hr) return 'an ECG needs the HR to play it at';
+  return out;
 }
 
 /** `coag-cascade warfarin` → its id and step (null: the first step). */

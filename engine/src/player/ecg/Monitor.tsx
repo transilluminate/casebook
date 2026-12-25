@@ -15,6 +15,7 @@ import { beatsIn } from './Ecg.tsx';
 import { NotLoaded, useSignal } from './EcgSlip.tsx';
 import { motionReduced, useSettings } from '../../settings.ts';
 import { beatsBetween, loopOf, monitorRate, type Loop } from './monitor.ts';
+import { sweeper } from './sweep.ts';
 
 /** The screen shows this many seconds, as a monitor at 25 mm a second does across its width. */
 const SCREEN = 6;
@@ -30,7 +31,7 @@ export const ALARM = { low: 55, high: 110 };
 export const alarmOf = (rate: number | null) =>
   rate === null ? null : rate < ALARM.low ? 'LOW' : rate > ALARM.high ? 'HIGH' : null;
 
-const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] ?? 0;
+export const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] ?? 0;
 
 export function Monitor({ ecg }: { ecg: CaseEcg }) {
   const { signal, failed, retry } = useSignal(ecg.src);
@@ -45,8 +46,8 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
   const [seen, setSeen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  // Where the sweep is: seconds played, and the last point drawn (in canvas pixels).
-  const clock = useRef({ played: 0, last: null as [number, number] | null, gaps: [] as number[], beat: null as number | null });
+  // Where the sweep is, in seconds played, and the beats it has crossed.
+  const clock = useRef({ played: 0, gaps: [] as number[], beat: null as number | null });
 
   // Only while on screen: a case's earlier monitors rest.
   useEffect(() => {
@@ -63,53 +64,16 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
   useEffect(() => {
     const c = canvas.current;
     if (!c || !signal || !ii || !loop) return;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
+    const sweep = sweeper(c, { seconds: SCREEN, gap: GAP, step: 1 / signal.rate });
+    if (!sweep) return;
     const middle = median(ii);
-    const colour = (name: string) => getComputedStyle(c).getPropertyValue(name).trim();
-    const size = () => {
-      const r = c.getBoundingClientRect();
-      const dpr = devicePixelRatio || 1;
-      if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
-        c.width = Math.round(r.width * dpr);
-        c.height = Math.round(r.height * dpr);
-        clock.current.last = null;
-        ctx.fillStyle = colour('--monitor-screen');
-        ctx.fillRect(0, 0, c.width, c.height);
-      }
-      return { w: c.width, h: c.height, dpr };
-    };
-    /** The sample at a moment of playing, in µV from the trace's middle. */
-    const at = (t: number) => {
+    /** Where the trace is at a moment of playing. */
+    const y = (t: number) => {
       const s = loop.start + (t % loop.length);
-      return (ii[Math.min(ii.length - 1, Math.round(s * signal.rate))] ?? middle) - middle;
+      const uv = (ii[Math.min(ii.length - 1, Math.round(s * signal.rate))] ?? middle) - middle;
+      return BASELINE - uv / 1000 / MV_SPAN;
     };
-    /** Draw from one moment of playing to another: the gap ahead cleared, the trace written behind it. */
-    const draw = (from: number, to: number) => {
-      const { w, h, dpr } = size();
-      const pxPerS = w / SCREEN;
-      const y = (uv: number) => h * BASELINE - (uv / 1000) * (h / MV_SPAN);
-      ctx.lineWidth = 2 * dpr;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = colour('--monitor-trace');
-      ctx.fillStyle = colour('--monitor-screen');
-      const step = 1 / signal.rate;
-      for (let t = from + step; t <= to + 1e-9; t += step) {
-        const x = (t % SCREEN) * pxPerS;
-        const p: [number, number] = [x, y(at(t))];
-        const last = clock.current.last;
-        // The gap ahead, wrapping round to the left edge as the sweep nears the right.
-        ctx.fillRect(x, 0, GAP * pxPerS, h);
-        if (x + GAP * pxPerS > w) ctx.fillRect(0, 0, x + GAP * pxPerS - w, h);
-        if (last && x >= last[0]) {
-          ctx.beginPath();
-          ctx.moveTo(last[0], last[1]);
-          ctx.lineTo(p[0], p[1]);
-          ctx.stroke();
-        }
-        clock.current.last = p;
-      }
-    };
+    const draw = (from: number, to: number) => sweep(from, to, [{ colour: '--monitor-trace', y }]);
     /** Beats crossed: the heart pulses, and the rate takes the gap. */
     const count = (from: number, to: number) => {
       for (const b of beatsBetween(loop, from, to)) {

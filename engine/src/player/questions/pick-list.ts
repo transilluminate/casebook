@@ -69,6 +69,9 @@ export function summary(p: Pick, chosen: string[]): string {
   return `${head}, but ${harmful} and ${extra}.`;
 }
 
+/** A list for getting ready, before the story has shown what was needed: nothing is judged yet. */
+export const ready = (n: number) => `${n === 1 ? 'One thing is' : `${n} things are`} ready.`;
+
 /** For a score: the learner's total from what they ticked, and an expert's from the essential options. */
 export function totals(p: Pick, chosen: string[]): { yours: number; expert: number } | null {
   if (!p.options.some((o) => o.points !== null)) return null;

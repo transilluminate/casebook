@@ -6,7 +6,7 @@
 import { Check, ChevronDown, ListChecks } from 'lucide-preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Pick } from '../../manifest.ts';
-import { markOf, summary, totals } from './pick-list.ts';
+import { markOf, ready, summary, totals } from './pick-list.ts';
 import { holdScrollPosition } from '../hold-scroll-position.ts';
 
 interface Props {
@@ -15,11 +15,13 @@ interface Props {
   order?: number[] | undefined;
   /** What was ticked, once done. */
   done: string[] | null;
+  /** An expert's view shows once done; a list for getting ready keeps it for the end of the story. */
+  marked?: boolean;
   /** Present only while the list is in the scene happening now. */
   onDone?: ((chosen: string[]) => boolean) | undefined;
 }
 
-export function PickList({ pick, order, done, onDone }: Props) {
+export function PickList({ pick, order, done, marked = true, onDone }: Props) {
   const options = order ? order.flatMap((i) => (pick.options[i] ? [pick.options[i]] : [])) : pick.options;
   const [open, setOpen] = useState(true);
   const [chosen, setChosen] = useState<string[]>(done ?? []);
@@ -78,7 +80,7 @@ export function PickList({ pick, order, done, onDone }: Props) {
           <ul class="pick__list">
             {options.map((o) => {
               const on = ticked.has(o.text);
-              const mark = done ? markOf(o.expert, on, pick.first) : null;
+              const mark = done && marked ? markOf(o.expert, on, pick.first) : null;
               return (
                 <li key={o.text} class={done && !on ? 'pick__item pick__item--other' : 'pick__item'}>
                   <label class="pick__option">
@@ -107,7 +109,7 @@ export function PickList({ pick, order, done, onDone }: Props) {
         <div class="pick__done">
           {done ? (
             <p class="pick__summary" tabindex={-1} ref={summaryRef}>
-              {summary(pick, done)}
+              {marked ? summary(pick, done) : ready(done.length)}
               {score && ` Your total: ${score.yours}. An expert's: ${score.expert}.`}
             </p>
           ) : onDone ? (

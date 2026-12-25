@@ -13,6 +13,7 @@ cases:
   - 6066-show-list: [T1]
   - 1079-show-visuals: [T1]
   - 1689-show-image: [T1]
+  - 4138-show-bedside: [T1]
   - 5511-show-tiers: [T1]
   - 8450-show-quiz: [T1]
 outcomes:

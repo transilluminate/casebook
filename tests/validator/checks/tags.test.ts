@@ -168,3 +168,11 @@ it('ties # widget: to calculators: in case.yaml, which needs the patient’s age
       .join(),
   ).toContain('a calculator takes age and sex from the patient');
 });
+
+it('rejects an ECG the bedside monitor can’t play, a value it can’t read, and a pre-alert that isn’t written', () => {
+  const s = sandbox();
+  s.edit(`${DEMO}/case.ink`, '# report: water-test', '# report: water-test # bedside: ECG ecg-nope; HR 90 # prealert');
+  expect(s.check().errors.map((e) => e.code)).toEqual(['missing-ecg', 'missing-prealert']);
+  s.edit(`${DEMO}/case.ink`, 'ECG ecg-nope; HR 90', 'BP 50/92');
+  expect(s.check().errors.map((e) => e.code)).toEqual(['tag-argument', 'missing-prealert']);
+});

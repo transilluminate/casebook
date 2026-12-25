@@ -45,6 +45,8 @@
   --monitor-trace: #46e889;
   --monitor-text: #e9f5ee;
   --monitor-alarm: #ff5a4f;
+  --monitor-spo2: #5fd4ff;
+  --monitor-bp: #ffd23f;
   /* The loupe's shadow, lifting it off the paper. */
   --ecg-loupe-shadow: rgb(0 0 0 / 0.25);
 

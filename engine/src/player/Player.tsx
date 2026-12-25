@@ -25,7 +25,9 @@ import {
   type MedicineMode,
   type RewindMode,
 } from './game.ts';
+import { bedsideAt } from './bedside.ts';
 import { deriveNotes } from './case-notes.ts';
+import { BedsideMonitor } from './ecg/BedsideMonitor.tsx';
 import { draw } from './questions/differential.ts';
 import { applyMove, newSession, reportsIn } from './moves.ts';
 import { MEDICINES_SEEN, OUTCOME_LABEL, type RenderContext } from './tag-handlers.tsx';
@@ -580,6 +582,9 @@ function CasePlayer({
     />
   );
 
+  // Beside the story, over the notes; without room for that, or with the notes closed, a strip above it.
+  const bedside = file.bedside && <BedsideMonitor now={bedsideAt(g.passages)} file={file} strip={!docked} />;
+
   return (
     <div class="player">
       <Bar title={file.title}>
@@ -664,6 +669,7 @@ function CasePlayer({
           <strong>DRAFT</strong> Unreviewed. Not for clinical use.
         </p>
       )}
+      {!docked && bedside}
       <div class="player__body">
         <div class="player__scroll" id="main" tabindex={-1}>
           <article class="story">
@@ -803,6 +809,7 @@ function CasePlayer({
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
+            {bedside}
             {railView}
           </aside>
         )}

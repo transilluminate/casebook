@@ -12,11 +12,20 @@ export function checkUnused(
     picks: usedPicks,
     quizzes: usedQuizzes,
     calcs: usedCalcs,
+    prealert: usedPrealert,
   }: Used,
 ) {
   const { c, meta, yamlFile, lib } = k;
   const { problems, read } = lib;
   const { ink } = c;
+  if (meta?.prealert && !usedPrealert) {
+    problems.warn({
+      code: 'unused-prealert',
+      file: yamlFile,
+      message: 'the pre-alert is never shown',
+      fix: 'show it with "# prealert" at the end of a line in case.ink, or delete it',
+    });
+  }
   for (const name of Object.keys(meta?.calculators ?? {})) {
     if (!usedCalcs.has(name)) {
       const line = read(yamlFile)

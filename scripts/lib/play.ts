@@ -36,6 +36,7 @@ import { FACTOR, caseValues, judge, working } from '../../engine/src/player/ques
 import { applyMove, newSession, reportsIn, searched, tagArg, type Session } from '../../engine/src/player/moves.ts';
 import { Game, defaultMedicines, type MedicineMode, type Passage } from '../../engine/src/player/game.ts';
 import { compareWithPlan } from '../../engine/src/player/prescribing/plan-comparison.ts';
+import { bedsideText, clockText } from '../../engine/src/player/bedside.ts';
 import { deriveNotes } from '../../engine/src/player/case-notes.ts';
 import { travel, verdict } from '../../engine/src/player/visuals/loop.ts';
 import {
@@ -55,14 +56,14 @@ import {
   evidence,
   known,
 } from '../../engine/src/player/questions/differential.ts';
-import { markOf, summary, totals } from '../../engine/src/player/questions/pick-list.ts';
+import { markOf, ready, summary, totals } from '../../engine/src/player/questions/pick-list.ts';
 import { listsShown, staleLines } from '../../engine/src/player/PatientList.tsx';
 import { found, marksOf, middleOf, spotSummary } from '../../engine/src/player/images/spot.ts';
 import { optionMark, summary as quizSummary } from '../../engine/src/player/questions/quiz.ts';
 import { doseText, optionsFor, findingsWritten, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
 import { equivalentsIn } from '../../engine/src/player/prescribing/equivalent-forms.ts';
 import { queriesFor } from '../../engine/src/player/prescribing/pharmacist.ts';
-import { parseVisualArg, type Tier } from '../../engine/src/tags.ts';
+import { parseBedside, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/prescribing/medicines-chart.ts';
 
 export interface PlayOptions {
@@ -124,7 +125,7 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
   const from = options.last ? game.passages.length - 1 : 0;
   game.passages.slice(from).forEach((p, k) => {
     const i = from + k;
-    out.push(`── Scene ${i + 1} ──`);
+    out.push(`── Scene ${i + 1}${p.clock === undefined ? '' : `, ${clockText(p.clock)}`} ──`);
     out.push(...renderPassage(file, game, p, i, s));
     if (p.chose) out.push('', `> You chose: ${p.wrote ? `prescribed ${p.wrote.drug} ${p.wrote.dose}` : p.chose.text}`);
     out.push('');
@@ -198,7 +199,7 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           );
           break;
         case 'pick':
-          after.push(...renderPick(file, arg, p));
+          after.push(...renderPick(file, arg, p, game.ended));
           break;
         case 'patients':
           after.push(
@@ -229,6 +230,14 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'monitor':
           after.push(...renderMonitor(file, arg));
+          break;
+        case 'bedside': {
+          const state = parseBedside(arg);
+          if (typeof state !== 'string') after.push(`[Bedside monitor: ${bedsideText(state)}]`);
+          break;
+        }
+        case 'prealert':
+          after.push(...renderPrealert(file));
           break;
         case 'spot':
           after.push(...renderSpot(file, arg, p));
@@ -474,10 +483,11 @@ function renderChart(file: CaseFile, id: string, p: Passage, rows: ReturnType<ty
   return out;
 }
 
-function renderPick(file: CaseFile, id: string, p: Passage): string[] {
+function renderPick(file: CaseFile, id: string, p: Passage, ended: boolean): string[] {
   const pick = file.picks[id];
   if (!pick) return [];
   const done = p.picked?.pick === id ? p.picked.chosen : null;
+  const marked = !pick.prepare || ended;
   const out = [
     `[${pick.title}] ${pick.ask}${pick.first ? ' (choose one)' : pick.choose ? ` (choose up to ${pick.choose})` : ''}`,
   ];
@@ -485,11 +495,14 @@ function renderPick(file: CaseFile, id: string, p: Passage): string[] {
     const pts = o.points !== null ? ` (+${o.points})` : '';
     if (!done) return out.push(`      ${k + 1}. ${o.text}${pts}`);
     const ticked = done.includes(o.text);
+    if (!marked) return out.push(`      ${ticked ? '[x]' : '[ ]'} ${o.text}`);
     const mark = markOf(o.expert, ticked, pick.first).label;
     out.push(`      ${ticked ? '[x]' : '[ ]'} ${o.text}${pts}: ${mark}.${o.why ? ` ${o.why}` : ''}`);
   });
   const score = done && totals(pick, done);
-  if (done) out.push(`    ${summary(pick, done)}${score ? ` Your total: ${score.yours}. An expert's: ${score.expert}.` : ''}`);
+  if (done && !marked) out.push(`    ${ready(done.length)}`);
+  else if (done)
+    out.push(`    ${summary(pick, done)}${score ? ` Your total: ${score.yours}. An expert's: ${score.expert}.` : ''}`);
   return out;
 }
 
@@ -793,6 +806,22 @@ function renderMonitor(file: CaseFile, id: string): string[] {
   const ecg = file.ecgs?.[id];
   if (!ecg) return [];
   return [`[Monitor, lead II, live] ${ecg.alt}`, `    ${ecg.credit.parts.map((p) => p.text).join('')}.`];
+}
+
+/** The ambulance's call as text: the headline and arrival time, then ATMIST. */
+function renderPrealert({ prealert: c }: CaseFile): string[] {
+  if (!c) return [];
+  return [
+    `[Pre-alert] ${c.headline} Arriving ${c.arriving}.`,
+    ...[
+      `A: ${c.age}`,
+      `T: ${c.time}`,
+      `M: ${c.problem}`,
+      `I: ${c.information}`,
+      `S, at ${c.signs_at}: ${c.signs}`,
+      `T: ${c.treatment}`,
+    ].map((l) => `    ${l}`),
+  ];
 }
 
 /** An ECG as text: what it is, its credit, and each mark with its lead and time. */

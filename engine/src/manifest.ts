@@ -100,6 +100,10 @@ export interface CaseFile {
   random?: true;
   /** Every ECG here is the 12-lead, at every level. */
   twelveLead?: true;
+  /** It has a bedside monitor (`# bedside:`), which is there from the first scene, so nothing moves when it is used. */
+  bedside?: true;
+  /** The ambulance's call, for `# prealert`. */
+  prealert?: Prealert;
   /** Only the pick lists this case shows: case.yaml's, and a patient list's "who first?" under the list's own name. */
   picks: Record<string, Pick>;
   /** Only the patient lists this case shows, from its sources/ folder. */
@@ -241,8 +245,25 @@ export interface EcgMark {
   beats?: { from: number; to: number; label?: string; gaps?: boolean };
 }
 
+/** An ambulance's pre-alert call: the headline and arrival time first, then ATMIST. */
+export interface Prealert {
+  headline: string;
+  /** 10:06 */
+  arriving: string;
+  age: string;
+  time: string;
+  problem: string;
+  information: string;
+  signs: string;
+  /** When the signs were taken: the patient who arrives may be different. */
+  signs_at: string;
+  treatment: string;
+}
+
 /** A list the learner picks from, then sees beside an expert's view (`# pick:`). */
 export interface Pick {
+  /** Getting ready: what matters is what happens next, so an expert's view waits for the end of the story. */
+  prepare?: boolean | undefined;
   /** "Who do you see first?" on a patient list: one patient, marked see first, reasonable, or can wait. */
   first?: boolean;
   title: string;
@@ -250,7 +271,8 @@ export interface Pick {
   /** At most this many; null for any number. */
   choose: number | null;
   /** points: what ticking it adds to a score; null on every option if the list is not a score. */
-  options: { text: string; expert: PickExpert; why: string | null; points: number | null }[];
+  /** id: for the story to respond to: VAR <pick>_<id>, 1 if ticked. */
+  options: { text: string; expert: PickExpert; why: string | null; points: number | null; id?: string | undefined }[];
 }
 
 /** What a question is part of, in the order a clinician works. */

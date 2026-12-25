@@ -1,0 +1,226 @@
+/* The bedside monitor (# bedside:) and the ambulance's pre-alert (# prealert). */
+/* At the top of the case notes, staying there as they scroll under it; or a strip over the story on a narrow screen. */
+.bedside {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 var(--space-2) var(--space-2);
+  overflow: hidden;
+  font-family: var(--font-data);
+  color: var(--monitor-text);
+  background: var(--monitor-screen);
+  border: 3px solid var(--monitor-edge);
+  border-radius: var(--radius);
+}
+/* What takes focus in the notes stops clear of the monitor over them. */
+.notes:has(.bedside) {
+  scroll-padding-top: 20rem;
+}
+.bedside__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding-left: var(--space-2);
+}
+.bedside__head p {
+  margin: 0;
+}
+.bedside__clock {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+.bedside__due {
+  flex: 1;
+  font-size: var(--step--1);
+}
+.bedside__pause {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.bedside__pause:hover {
+  background: var(--monitor-edge);
+}
+.bedside__pause:focus-visible,
+.bedside__failed button:focus-visible {
+  outline: 3px solid var(--monitor-text);
+  outline-offset: -3px;
+}
+.bedside__screen {
+  display: block;
+  width: 100%;
+  height: 6.5rem;
+}
+.bedside__values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 0;
+  background: var(--monitor-edge);
+  border-block: 1px solid var(--monitor-edge);
+}
+.bedside__value {
+  padding: var(--space-1) var(--space-2);
+  background: var(--monitor-screen);
+}
+.bedside__value--hr {
+  color: var(--monitor-trace);
+}
+.bedside__value--spo2 {
+  color: var(--monitor-spo2);
+}
+.bedside__value--bp {
+  color: var(--monitor-bp);
+}
+.bedside__value--alarm {
+  color: var(--monitor-alarm);
+}
+.bedside__value dt {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.bedside__value dd {
+  margin: 0;
+}
+.bedside__value strong {
+  display: block;
+  font-size: var(--step-2);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.bedside__unit {
+  display: block;
+  min-height: 1.4em;
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+.bedside__alarm {
+  visibility: hidden;
+  padding: 0 var(--space-1);
+  color: var(--monitor-screen);
+  background: var(--monitor-alarm);
+  border-radius: 2px;
+}
+.bedside__alarm--on {
+  visibility: visible;
+  /* Once a second, as monitor.css. */
+  animation: monitor-alarm 1s steps(1) infinite;
+}
+.bedside--paused .bedside__alarm {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bedside__alarm {
+    animation: none;
+  }
+}
+:root[data-motion='reduce'] .bedside__alarm {
+  animation: none;
+}
+.bedside__trace {
+  position: relative;
+}
+.bedside__failed {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  background: var(--monitor-screen);
+}
+.bedside__failed button {
+  color: inherit;
+}
+/* The strip: clock and pause beside the trace, the four numbers in a row under it. */
+.bedside--strip {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+  border-width: 0 0 2px;
+  border-radius: 0;
+}
+.bedside--strip .bedside__head {
+  gap: var(--space-2);
+}
+.bedside--strip .bedside__due {
+  flex: none;
+  width: 6.5em;
+}
+.bedside--strip .bedside__screen {
+  height: 2.75rem;
+}
+.bedside--strip .bedside__values {
+  grid-column: 1 / -1;
+  /* Fixed shares, so a new number or an alarm moves nothing. */
+  grid-template-columns: 1fr 1.1fr 1fr 1fr;
+}
+.bedside--strip .bedside__value strong {
+  font-size: var(--step-0);
+}
+.bedside--strip .bedside__unit {
+  display: none;
+}
+/* The ambulance's call: the headline, then a row for each letter of ATMIST. */
+.prealert {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.prealert__headline {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+}
+.prealert__headline svg {
+  flex: none;
+  margin-top: 0.25em;
+}
+.prealert__atmist {
+  margin: 0;
+}
+.prealert__atmist > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--rule);
+}
+.prealert__atmist dt {
+  color: var(--ink-muted);
+}
+.prealert__atmist dd {
+  margin: 0;
+}
+.prealert__letter {
+  display: inline-block;
+  width: 1.5em;
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 40rem) {
+  .prealert__atmist > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .prealert__atmist dd {
+    padding-left: 1.5em;
+  }
+}
+/* The story's time beside each choice made. */
+.receipt__time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}

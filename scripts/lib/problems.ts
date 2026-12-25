@@ -29,6 +29,7 @@ export const EXAMPLES = {
   orderPad: 'content/cases/pain-relief/7724-paracetamol-order/prescriptions/pain.yaml',
   chart: 'content/cases/discharge/5498-going-home/prescriptions/chart.yaml',
   list: 'content/cases/showcase/6066-show-list/sources/jobs.yaml',
+  bedside: 'content/cases/showcase/4138-show-bedside/case.yaml',
   media: 'content/media/head/ct-subdural-phantom/media.yaml',
   visual: 'content/visuals/',
   ids: 'content/ids.yaml',

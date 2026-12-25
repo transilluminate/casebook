@@ -139,6 +139,8 @@ export interface Passage {
   willAsk?: true;
   /** Where they stand in this passage (`# stand:`, `# commit:`): begun where they last stood, a part at a time. */
   stood?: Stood;
+  /** The story's clock as the scene stands (`VAR clock`), in minutes since midnight, if it keeps one. */
+  clock?: number;
   /** Ink state as the choices were offered, so the learner can rewind to here. */
   snapshot: string;
 }
@@ -501,6 +503,7 @@ export class Game {
     this.set(`${name}_harmful`, ticked('harmful'));
     this.set(`${name}_missed`, p.options.filter((o) => o.expert === 'essential').length - ticked('essential'));
     this.set(`${name}_unneeded`, ticked('unneeded'));
+    for (const o of p.options) if (o.id) this.set(inkName(`${id}_${o.id}`), chosen.includes(o.text) ? 1 : 0);
     const t = totals(p, chosen);
     if (t) this.set(`${name}_points`, t.yours);
     return true;
@@ -587,7 +590,11 @@ export class Game {
     const quizId = lines.flatMap((l) => l.tags).find((t) => t.name === 'quiz')?.arg;
     const quiz = quizId ? this.file.quizzes[quizId] : undefined;
     const stood = this.unsaid(lines, this.passages);
+    const clock: unknown = this.story.variablesState.GlobalVariableExistsWithName('clock')
+      ? this.story.variablesState.$('clock')
+      : null;
     return {
+      ...(typeof clock === 'number' ? { clock } : {}),
       ...(stood ? { stood } : {}),
       ...(Object.keys(this.file.differentials ?? {}).length ? { willAsk: true as const } : {}),
       lines,

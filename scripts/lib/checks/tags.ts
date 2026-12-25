@@ -3,6 +3,7 @@ import {
   isTagName,
   medicineKey,
   parseMedicineArg,
+  parseBedside,
   parseTag,
   parseVisualArg,
   type TagName,
@@ -24,6 +25,8 @@ export interface Used {
   calcs: Set<string>;
   /** Outcome (# rx:) → a line its choice is on. */
   rxChoices: Map<string, number | undefined>;
+  /** The ambulance's call is shown. */
+  prealert: boolean;
   /** The learner's medicines are shown beside the plan. */
   compared: boolean;
 }
@@ -49,6 +52,7 @@ export function checkTags(k: CaseCheck): Used {
     differentials: {},
     calcs: new Set(),
     rxChoices: new Map(),
+    prealert: false,
     compared: false,
   };
   const names = medicinesOf(k);
@@ -223,6 +227,27 @@ const ecg: TagCheck = ({ arg, at, k }) => {
       code: 'missing-ecg',
       message: `ECG "${arg}" is not in content/media/ecg/`,
       fix: `choose one in the ECG picker (pnpm dev --drafts, then /casebook/v1/drafts/ecg/) and bring it in with pnpm media ecg ptb-xl:<number> --id ${arg}, or fix the spelling`,
+    });
+  }
+};
+
+/** A bedside monitor: how it is written is checked as it is read, so what is left is the ECG it plays. */
+const bedside: TagCheck = (use) => {
+  const state = parseBedside(use.arg);
+  if (typeof state !== 'string' && state.ecg) ecg({ ...use, arg: state.ecg });
+};
+
+/** The ambulance's call: there to show. */
+const prealert: TagCheck = ({ at, k, used }) => {
+  const { meta, yamlFile, lib } = k;
+  used.prealert = true;
+  if (meta && !meta.prealert) {
+    lib.problems.error({
+      ...at,
+      code: 'missing-prealert',
+      message: '# prealert shows the ambulance’s call, but case.yaml has none',
+      fix: `add prealert: to ${yamlFile}: headline, arriving, age, time, problem, information, signs, signs_at and treatment`,
+      example: EXAMPLES.bedside,
     });
   }
 };
@@ -502,6 +527,8 @@ const TAG_CHECKS: Partial<Record<TagName, TagCheck>> = {
   spot: image,
   ecg,
   monitor: ecg,
+  bedside,
+  prealert,
   list,
   pick,
   patients,
