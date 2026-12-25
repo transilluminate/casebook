@@ -327,6 +327,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
     ...(meta.random && { random: true as const }),
     ...(meta.twelve_lead && { twelveLead: true as const }),
+    ...(meta.prebrief && { prebrief: { ...meta.prebrief, minutes: meta.est_minutes } }),
     ...(meta.make && { make: { ask: `${meta.make} Follow how ${c.dir}/ does it.`, files: `${REPO}/tree/main/${c.dir}` } }),
   };
   const addRef = (id: string) => {

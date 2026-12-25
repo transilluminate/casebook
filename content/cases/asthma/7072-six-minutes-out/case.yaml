@@ -36,6 +36,11 @@ patient:
   nhs: 999 000 0204
   allergies: []
   weight_kg: 60
+prebrief:
+  role: You’re in charge of resus tonight. An ambulance is bringing in a young woman with a life-threatening asthma attack, and nobody senior is free.
+  contains: A frightened woman fighting for breath, described close up. It isn’t one for children. If asthma, or a death in resus, is close to home for you, it’s fine to leave this one.
+  badly: Yes. She can die, or be left with lasting harm. She can also get better and go home.
+  decided: No. How it ends depends on what you do, and when.
 prealert:
   headline: Medical alert for resus. Young woman, life-threatening asthma.
   arriving: '02:14'

@@ -14,6 +14,7 @@ import { updateSettings, useSettings } from '../settings.ts';
 import { load, loadList, save } from '../storage.ts';
 import { TIERS, type Outcome, type Tier } from '../tags.ts';
 import { BranchMap, mapWidth } from './BranchMap.tsx';
+import { PreBrief } from './PreBrief.tsx';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
 import {
@@ -390,6 +391,8 @@ function CasePlayer({
       last,
     );
   const [start] = useState(() => startGame(file, { tier, version: version?.id, rewind }, drawsPatient ? nextPatient : undefined));
+  /** An intense case says what is in it first. Moves replayed from the link start part-way through, past it. */
+  const [briefed, setBriefed] = useState(!file.prebrief || start.game.passages.length > 1);
   /** Guesses made before reports unrolled. Playing again clears them; rewinding keeps them. */
   const [guesses, setGuesses] = useState<Record<string, string>>(start.guesses);
   /** Reports, and the GP record, the learner has opened: only these reach the case notes. Playing again clears them. */
@@ -426,7 +429,7 @@ function CasePlayer({
   const moveFocus = useRef<number | null>(null);
   const notesButton = useRef<HTMLButtonElement>(null);
   /** The case notes are beside the story: on a wide screen, unless the learner has closed them. */
-  const docked = wide && settings.notes;
+  const docked = wide && settings.notes && briefed;
 
   const after = (changed: boolean) => {
     if (!changed) return;
@@ -441,6 +444,9 @@ function CasePlayer({
     setSeen(new Set());
     after(true);
   };
+  /** Start again was pressed in Settings: done once its dialog has closed, so focus goes to the story, not the button. */
+  const restarting = useRef(false);
+  const again = () => restart(drawsPatient ? nextPatient(g.version) : undefined);
   const panelRef = useRef(panel);
   panelRef.current = panel;
 
@@ -514,7 +520,7 @@ function CasePlayer({
   // Single-key shortcuts: 1–9 choose, R undoes the last choice, M opens the map. Attached before first paint so no
   // early key press is lost. They can be switched off in settings (WCAG 2.1.4).
   const shortcutsOn = useRef(settings.shortcuts);
-  shortcutsOn.current = settings.shortcuts;
+  shortcutsOn.current = settings.shortcuts && briefed;
   useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // A held key repeats: one press, one choice. And with something open over the story, keys are for that.
@@ -583,12 +589,12 @@ function CasePlayer({
   );
 
   // Beside the story, over the notes; without room for that, or with the notes closed, a strip above it.
-  const bedside = file.bedside && <BedsideMonitor now={bedsideAt(g.passages)} file={file} strip={!docked} />;
+  const bedside = file.bedside && briefed && <BedsideMonitor now={bedsideAt(g.passages)} file={file} strip={!docked} />;
 
   return (
     <div class="player">
       <Bar title={file.title}>
-        {stageIndex >= 0 && (
+        {briefed && stageIndex >= 0 && (
           <p class="stages">
             <span class="stages__steps" aria-hidden="true">
               {file.stages.map((s, i) => (
@@ -622,26 +628,28 @@ function CasePlayer({
               </span>
             </button>
           )}
-          <button
-            ref={notesButton}
-            type="button"
-            class={docked ? 'tool tool--notes tool--on' : 'tool tool--notes'}
-            title="Notes"
-            aria-expanded={wide ? docked : undefined}
-            aria-controls={wide ? 'case-notes' : undefined}
-            aria-haspopup={wide ? undefined : 'dialog'}
-            onClick={toggleNotes}
-          >
-            <NotebookText size={16} aria-hidden="true" />
-            <span class="tool__label">Notes</span>
-            {notesUpdated && (
-              <>
-                <span class="dot" aria-hidden="true" />
-                <span class="visually-hidden">, updated</span>
-              </>
-            )}
-          </button>
-          {!page && (
+          {briefed && (
+            <button
+              ref={notesButton}
+              type="button"
+              class={docked ? 'tool tool--notes tool--on' : 'tool tool--notes'}
+              title="Notes"
+              aria-expanded={wide ? docked : undefined}
+              aria-controls={wide ? 'case-notes' : undefined}
+              aria-haspopup={wide ? undefined : 'dialog'}
+              onClick={toggleNotes}
+            >
+              <NotebookText size={16} aria-hidden="true" />
+              <span class="tool__label">Notes</span>
+              {notesUpdated && (
+                <>
+                  <span class="dot" aria-hidden="true" />
+                  <span class="visually-hidden">, updated</span>
+                </>
+              )}
+            </button>
+          )}
+          {briefed && !page && (
             <button
               type="button"
               class="tool tool--map"
@@ -683,112 +691,123 @@ function CasePlayer({
                 </a>
               </p>
             )}
-            <Transcript
-              game={g}
-              ctx={ctx}
-              now={now}
-              onChoose={choose}
-              onPrescribe={(pad, values) => {
-                const signed = game.current!.prescribe(pad, values);
-                after(signed);
-                return signed;
-              }}
-              onChart={(pad, c) => {
-                const signed = game.current!.chart(pad, c);
-                after(signed);
-                return signed;
-              }}
-              onPick={(pick, chosen) => {
-                // The story stays here: the list shows an expert's view and takes focus; the choices follow it.
-                const done = game.current!.pick(pick, chosen);
-                if (done) rerender(0);
-                return done;
-              }}
-              onSpot={(image, taps) => {
-                // As with a pick list: the findings show, the summary takes focus; the choices follow it.
-                const done = game.current!.spot(image, taps);
-                if (done) rerender(0);
-                return done;
-              }}
-              onGather={(asked) => {
-                // As with a pick list: the answers hold still, the summary takes focus; the choices follow it.
-                const done = game.current!.gather(asked);
-                if (done) rerender(0);
-                return done;
-              }}
-              onStand={(s) => {
-                // Nothing to finish: what they choose is kept, and the choices follow once it is all said.
-                const done = game.current!.stand(s);
-                if (done) rerender(0);
-                return done;
-              }}
-              onQuiz={(quiz, answers) => {
-                // As with a pick list: the marks show, the score takes focus; the choices follow it.
-                const done = game.current!.quiz(quiz, answers);
-                if (done) rerender(0);
-                return done;
-              }}
-              onWork={(widget, answer) => {
-                // As with a pick list: the working shows and takes focus; the choices follow it.
-                const done = game.current!.work(widget, answer);
-                if (done) rerender(0);
-                return done;
-              }}
-              onRewind={rewindTo}
-              onRestart={() => restart(drawsPatient ? nextPatient(g.version) : undefined)}
-              onOpenMap={page ? undefined : () => setPanel('map')}
-              page={page}
-              previous={previous && { title: previous.title, href: caseHref(previous.id) }}
-              next={
-                next && {
-                  title: next.title,
-                  href: caseHref(next.id),
-                  label: primer ? 'On to the cases' : next.kind === 'practice' ? 'Exam practice' : 'Next case',
+            {file.prebrief && !briefed ? (
+              <PreBrief
+                prebrief={file.prebrief}
+                rewind={rewind}
+                onStart={() => {
+                  setBriefed(true);
+                  after(true);
+                }}
+              />
+            ) : (
+              <Transcript
+                game={g}
+                ctx={ctx}
+                now={now}
+                onChoose={choose}
+                onPrescribe={(pad, values) => {
+                  const signed = game.current!.prescribe(pad, values);
+                  after(signed);
+                  return signed;
+                }}
+                onChart={(pad, c) => {
+                  const signed = game.current!.chart(pad, c);
+                  after(signed);
+                  return signed;
+                }}
+                onPick={(pick, chosen) => {
+                  // The story stays here: the list shows an expert's view and takes focus; the choices follow it.
+                  const done = game.current!.pick(pick, chosen);
+                  if (done) rerender(0);
+                  return done;
+                }}
+                onSpot={(image, taps) => {
+                  // As with a pick list: the findings show, the summary takes focus; the choices follow it.
+                  const done = game.current!.spot(image, taps);
+                  if (done) rerender(0);
+                  return done;
+                }}
+                onGather={(asked) => {
+                  // As with a pick list: the answers hold still, the summary takes focus; the choices follow it.
+                  const done = game.current!.gather(asked);
+                  if (done) rerender(0);
+                  return done;
+                }}
+                onStand={(s) => {
+                  // Nothing to finish: what they choose is kept, and the choices follow once it is all said.
+                  const done = game.current!.stand(s);
+                  if (done) rerender(0);
+                  return done;
+                }}
+                onQuiz={(quiz, answers) => {
+                  // As with a pick list: the marks show, the score takes focus; the choices follow it.
+                  const done = game.current!.quiz(quiz, answers);
+                  if (done) rerender(0);
+                  return done;
+                }}
+                onWork={(widget, answer) => {
+                  // As with a pick list: the working shows and takes focus; the choices follow it.
+                  const done = game.current!.work(widget, answer);
+                  if (done) rerender(0);
+                  return done;
+                }}
+                onRewind={rewindTo}
+                onRestart={again}
+                onOpenMap={page ? undefined : () => setPanel('map')}
+                page={page}
+                previous={previous && { title: previous.title, href: caseHref(previous.id) }}
+                next={
+                  next && {
+                    title: next.title,
+                    href: caseHref(next.id),
+                    label: primer ? 'On to the cases' : next.kind === 'practice' ? 'Exam practice' : 'Next case',
+                  }
                 }
-              }
-              takeaways={
-                // At the end of the pathway's last main case: the unit's rules to remember, then the stretch and exam
-                // practice, if any.
-                pathway && !next && !inStretch && !inPractice ? (
-                  <>
-                    {pathway.takeaways.length > 0 && (
-                      <Takeaways
-                        heading={`Key takeaways: ${pathway.title}`}
-                        items={pathway.takeaways}
-                        summary={pathway.summary}
-                        revisit={pathway.revisit}
-                      />
-                    )}
-                    {further[0] && (
-                      <section class="further" aria-labelledby="further-heading">
-                        <h2 id="further-heading" class="further__heading">
-                          Going further
-                        </h2>
-                        <p>
-                          {further.length === 1 ? 'One harder case' : `${further.length} harder cases`}, if you would like more.
-                        </p>
-                        <a class="button button--quiet" href={caseHref(further[0].id)}>
-                          {further[0].title}
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </a>
-                      </section>
-                    )}
-                    {practice[0] && (
-                      <section class="further" aria-labelledby="practice-heading">
-                        <h2 id="practice-heading" class="further__heading">
-                          Exam practice
-                        </h2>
-                        <p>Single-best-answer questions on what the cases covered.</p>
-                        <a class="button button--quiet" href={caseHref(practice[0].id)}>
-                          {practice[0].title}
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </a>
-                      </section>
-                    )}
-                  </>
-                ) : null
-              }
-            />
+                takeaways={
+                  // At the end of the pathway's last main case: the unit's rules to remember, then the stretch and exam
+                  // practice, if any.
+                  pathway && !next && !inStretch && !inPractice ? (
+                    <>
+                      {pathway.takeaways.length > 0 && (
+                        <Takeaways
+                          heading={`Key takeaways: ${pathway.title}`}
+                          items={pathway.takeaways}
+                          summary={pathway.summary}
+                          revisit={pathway.revisit}
+                        />
+                      )}
+                      {further[0] && (
+                        <section class="further" aria-labelledby="further-heading">
+                          <h2 id="further-heading" class="further__heading">
+                            Going further
+                          </h2>
+                          <p>
+                            {further.length === 1 ? 'One harder case' : `${further.length} harder cases`}, if you would like more.
+                          </p>
+                          <a class="button button--quiet" href={caseHref(further[0].id)}>
+                            {further[0].title}
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </a>
+                        </section>
+                      )}
+                      {practice[0] && (
+                        <section class="further" aria-labelledby="practice-heading">
+                          <h2 id="practice-heading" class="further__heading">
+                            Exam practice
+                          </h2>
+                          <p>Single-best-answer questions on what the cases covered.</p>
+                          <a class="button button--quiet" href={caseHref(practice[0].id)}>
+                            {practice[0].title}
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </a>
+                        </section>
+                      )}
+                    </>
+                  ) : null
+                }
+              />
+            )}
           </article>
           <Footer />
           <MoreBelow />
@@ -826,8 +845,24 @@ function CasePlayer({
           <CaseList pathway={pathway} />
         </Dialog>
       )}
-      <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title="Settings">
+      <Dialog
+        open={panel === 'settings'}
+        onClose={() => {
+          setPanel(null);
+          if (restarting.current) again();
+          restarting.current = false;
+        }}
+        title="Settings"
+      >
         <SettingsPanel
+          onRestart={
+            briefed && g.passages.length > 1
+              ? () => {
+                  restarting.current = true;
+                  setPanel(null);
+                }
+              : undefined
+          }
           link={{
             tier,
             version: drawsPatient ? 'drawn at random' : version?.label,
