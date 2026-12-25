@@ -1,0 +1,11 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# An infusion that keeps running: the learner formulary's rule is a rate (dose: { ..., per: minute }), and its
+# ready-made bags leave how fast to the learner.
+title: Salbutamol
+order: { medicine: salbutamol, indication: asthma-infusion }
+outcomes:
+  - rx: salbutamol-over
+    when: [over, too-fast]
+  - rx: salbutamol-right
+    when: right
+  - rx: salbutamol-other

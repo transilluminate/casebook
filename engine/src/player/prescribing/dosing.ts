@@ -49,6 +49,18 @@ export function strengthOf(product: string | undefined): Strength | undefined {
 export const ROUTES = ['oral', 'IV', 'IM', 'SC', 'inhaled', 'rectal', 'topical'] as const;
 export type Route = (typeof ROUTES)[number];
 
+/** What an infusion is made up in. */
+export const FLUIDS = ['sodium chloride 0.9%', 'glucose 5%'] as const;
+export type Fluid = (typeof FLUIDS)[number];
+
+/**
+ * How an infusion is given, as an infusion chart has it: the order's dose is the medicine in the bag (or syringe), in
+ * this much fluid, over so many minutes or at so many ml an hour.
+ */
+export type Infusion = { volume_ml: number; fluid: Fluid } & (
+  { minutes: number; ml_per_hour?: undefined } | { ml_per_hour: number; minutes?: undefined }
+);
+
 export const HEPATIC = ['none', 'mild', 'moderate', 'severe'] as const;
 export type Hepatic = (typeof HEPATIC)[number];
 
@@ -95,7 +107,16 @@ export interface DoseRule {
   /** Only for these products (dm+d names), when the form changes the dose: modified-release against immediate. */
   products?: string[] | undefined;
   /** A single dose: at most `max`, and at least `min` if given (both in `unit`, per kg if `per_kg`). */
-  dose: { min?: number | undefined; max: number; unit: Unit; per_kg?: boolean | undefined };
+  dose: {
+    min?: number | undefined;
+    max: number;
+    unit: Unit;
+    per_kg?: boolean | undefined;
+    /** An infusion that keeps running: the dose is a rate, so much each minute or hour, however the bag is made up. */
+    per?: 'minute' | 'hour' | undefined;
+  };
+  /** A dose run in over so many minutes, not injected: faster than min is too fast. */
+  over_minutes?: { min?: number | undefined; max?: number | undefined } | undefined;
   /** The most in 24 hours. */
   daily_max?: Quantity | undefined;
   times_a_day?: { min?: number | undefined; max: number } | undefined;
@@ -128,6 +149,8 @@ export interface Order {
   times_a_day: number;
   /** Once only, as a drug chart's once-only section has it (the BNF's "for 1 dose"): no how often, when required or how long. */
   once?: boolean | undefined;
+  /** Run in as an infusion: the dose is what is in the bag, given once. */
+  infusion?: Infusion | undefined;
   /** "When required": the most it may be given. */
   prn: boolean;
   days?: number | undefined;
@@ -138,14 +161,26 @@ export interface Order {
   supply?: { amount?: number | undefined; words?: string | undefined; unit: Unit } | undefined;
 }
 
-export type Verdict = 'right' | 'over' | 'other-indication' | 'wrong-route' | 'wrong-unit' | 'under' | 'too-short' | 'too-long';
+export type Verdict =
+  | 'right'
+  | 'over'
+  | 'too-fast'
+  | 'other-indication'
+  | 'wrong-route'
+  | 'wrong-unit'
+  | 'under'
+  | 'too-slow'
+  | 'too-short'
+  | 'too-long';
 export const VERDICTS: Verdict[] = [
   'right',
   'over',
+  'too-fast',
   'other-indication',
   'wrong-route',
   'wrong-unit',
   'under',
+  'too-slow',
   'too-short',
   'too-long',
 ];
@@ -281,8 +316,52 @@ export function inMg(o: Order): Order {
   };
 }
 
+/** The medicine in its fluid, and the route, without how fast: "2 g in 100 ml sodium chloride 0.9% IV". */
+const bagText = (o: Pick<Order, 'dose' | 'route'>, bag: { volume_ml: number; fluid: Fluid }) =>
+  `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)} in ${bag.volume_ml} ml ${bag.fluid} ${o.route}`;
+const howFast = (i: Infusion) =>
+  i.minutes !== undefined ? `over ${i.minutes} ${i.minutes === 1 ? 'minute' : 'minutes'}` : `at ${i.ml_per_hour} ml/hour`;
+
+/** The end of a ready-made infusion that leaves how fast to the learner: "5 mg in 500 ml glucose 5% IV, rate to write". */
+export const RATE_TO_WRITE = ', rate to write';
+/** Such a ready-made's words, for a bag: what an order with that bag began as, whatever rate it now has. */
+export const openBagText = (o: Pick<Order, 'dose' | 'route'>, bag: { volume_ml: number; fluid: Fluid }) =>
+  `${bagText(o, bag)}${RATE_TO_WRITE}`;
+
+/** An infusion's rate both ways round, however it was written: how many ml an hour, and how many minutes the bag lasts. */
+export function paceOf(i: Infusion): { ml_per_hour: number; minutes: number } {
+  return i.minutes !== undefined
+    ? { ml_per_hour: (i.volume_ml / i.minutes) * 60, minutes: i.minutes }
+    : { ml_per_hour: i.ml_per_hour, minutes: (i.volume_ml / i.ml_per_hour) * 60 };
+}
+
+const tidy = (n: number) => String(Number(n.toPrecision(3)));
+const duration = (minutes: number) => {
+  const m = Math.round(minutes);
+  const hours = Math.floor(m / 60);
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (minutes < 1) return 'under a minute';
+  return [hours ? plural(hours, 'hour') : '', m % 60 ? plural(m % 60, 'minute') : ''].filter(Boolean).join(' ');
+};
+/**
+ * What an infusion comes to, as a pump would show it: the sum the learner did in their head, done again once they have
+ * signed. Says nothing of whether it is right.
+ */
+export function comesTo(o: Order, weight_kg?: number): string | undefined {
+  if (!o.infusion) return undefined;
+  const pace = paceOf(o.infusion);
+  const mg = IN_MG[o.dose.unit];
+  const each =
+    mg === undefined
+      ? `${tidy((o.dose.amount / pace.minutes) * 60)} ${unitText(2, o.dose.unit)} an hour`
+      : `${mass((o.dose.amount * mg) / pace.minutes)} a minute`;
+  const perKg = mg === undefined || !weight_kg ? '' : ` (${mass((o.dose.amount * mg) / pace.minutes / weight_kg)}/kg a minute)`;
+  return `${tidy(pace.ml_per_hour)} ml/hour gives ${each}${perKg}. The bag lasts ${duration(pace.minutes)}.`;
+}
+
 /** An order in words, the way it is written on a chart: "40 mg oral once a day for 5 days". */
 export function orderText(o: Order): string {
+  if (o.infusion) return `${bagText(o, o.infusion)} ${howFast(o.infusion)}`;
   const every = 24 / o.times_a_day;
   const how = o.once
     ? 'once only'
@@ -343,13 +422,51 @@ export function fromWords(words: string): number | undefined {
 
 const ORDER =
   /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?|units?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours|(?<once>once only|stat|for 1 dose))(?<prn> when required)?(?: for (?<days>\d+) days?)?(?:,? supply(?: (?<qty>\d+))?(?: \((?<qwords>[a-zA-Z][a-zA-Z -]*)\))? (?<qunit>tablets?|capsules?|ml))?$/;
+const INFUSION = new RegExp(
+  `^(?<amount>\\d+(?:\\.\\d+)?) ?(?<unit>mg|g|micrograms?|ml|units?) in (?<volume>\\d+(?:\\.\\d+)?) ?ml (?<fluid>${FLUIDS.map((f) => f.replace('.', '\\.')).join('|')}) (?<route>\\S+?)(?: over (?<minutes>\\d+(?:\\.\\d+)?) minutes?| at (?<rate>\\d+(?:\\.\\d+)?) ml/hour|(?<open>${RATE_TO_WRITE}))$`,
+);
+/** The bag of an infusion, with or without how fast; undefined if it isn't one, or a string saying what is wrong. */
+function readBag(text: string) {
+  const g = INFUSION.exec(text.trim().replace(/\s+/g, ' '))?.groups;
+  if (!g) return undefined;
+  const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
+  if (!route) return `"${g.route}" is not a route: use one of ${ROUTES.join(', ')}`;
+  const n = { amount: Number(g.amount), volume: Number(g.volume), speed: Number(g.minutes ?? g.rate ?? 1) };
+  if (!(n.amount > 0 && n.volume > 0 && n.speed > 0))
+    return 'an infusion has some medicine, some fluid and some speed: none can be 0';
+  return {
+    dose: { amount: n.amount, unit: g.unit!.replace(/s$/, '') as Unit },
+    route,
+    bag: { volume_ml: n.volume, fluid: g.fluid as Fluid },
+    pace: g.open ? null : g.minutes ? { minutes: n.speed } : { ml_per_hour: n.speed },
+  };
+}
+/** A ready-made infusion whose rate is left for the learner to write, read; null if the text isn't one. */
+export function parseOpenBag(text: string) {
+  const read = readBag(text);
+  return read && typeof read !== 'string' && read.pace === null ? read : null;
+}
+
 const TIMES: Record<string, number> = { once: 1, twice: 2, 'three times': 3, 'four times': 4 };
 
 /** Reads an order written in words ("500 mg oral four times a day when required"), or says what is wrong with it. */
 export function parseOrder(text: string): Order | string {
+  const read = readBag(text);
+  if (typeof read === 'string') return read;
+  if (read) {
+    if (!read.pace) return 'how fast is still to write: end with "over N minutes" or "at N ml/hour"';
+    return {
+      dose: read.dose,
+      route: read.route,
+      times_a_day: 1,
+      once: true,
+      prn: false,
+      infusion: { ...read.bag, ...read.pace },
+    };
+  }
   const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
   if (!m?.groups) {
-    return 'write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <once|twice|three times|four times a day, every N hours, or once only> [when required] [for N days]';
+    return `write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <once|twice|three times|four times a day, every N hours, or once only> [when required] [for N days]; or, for an infusion: <amount> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>`;
   }
   const g = m.groups;
   const route = ROUTES.find((r) => r.toLowerCase() === g.route!.toLowerCase());
@@ -427,6 +544,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
     const want = maxM.count ? `${maxM.count}s` : 'mg, g or micrograms';
     return [{ verdict: 'wrong-unit', why: `this is prescribed in ${want}, not ${unitText(2, order.dose.unit)}` }];
   }
+  if (rule.dose.per) return rateFindings(rule, order, p, { doseM, maxM, forThem, meant, regimen });
   const dose = doseM.value;
   const out: Judgement[] = [];
   const max = maxM.value;
@@ -449,6 +567,13 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
       out.push({ verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` });
     }
   }
+  // Too fast is harm, as too much is; an IV dose with no infusion goes straight in.
+  const over = rule.over_minutes;
+  const pace = order.infusion && paceOf(order.infusion).minutes;
+  if (over?.min !== undefined && (pace === undefined ? order.route === 'IV' : moreThan(over.min, pace))) {
+    const how = pace === undefined ? 'an injection, straight in' : `over ${duration(pace)}`;
+    out.push({ verdict: 'too-fast', why: `${how}: this runs in over ${over.min} minutes or more${forThem}` });
+  }
   if (meant && meant !== regimen.id) {
     out.push({ verdict: 'other-indication', why: `an order for another indication, not ${regimen.indication.toLowerCase()}` });
   }
@@ -461,6 +586,9 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
       verdict: 'under',
       why: `${show(lowM)} a dose is less than the ${show(minM)}${perKg(rule.dose.min!)} needed${forThem}`,
     });
+  }
+  if (over?.max !== undefined && pace !== undefined && moreThan(pace, over.max)) {
+    out.push({ verdict: 'too-slow', why: `over ${duration(pace)}: this runs in over ${over.max} minutes at most${forThem}` });
   }
   // Once a day for 1 day is one dose, however it is written.
   const single = order.once || (times === 1 && order.days === 1 && !order.prn);
@@ -491,6 +619,37 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (days?.max !== undefined && order.days !== undefined && order.days > days.max) {
     out.push({ verdict: 'too-long', why: `${order.days} days is longer than the ${days.max} days at most` });
   }
+  return out;
+}
+
+/** What is wrong with an order for a medicine given as a running infusion: judged on what reaches the patient, not the bag. */
+function rateFindings(
+  rule: DoseRule,
+  order: Order,
+  p: PatientFactors,
+  x: { doseM: Measure; maxM: Measure; forThem: string; meant: string | undefined; regimen: Regimen },
+): Judgement[] {
+  const out: Judgement[] = [];
+  const per = rule.dose.per!;
+  const kg = rule.dose.per_kg ? '/kg' : '';
+  const said = (n: number) => `${n} ${unitText(n, rule.dose.unit)}${kg} ${per === 'hour' ? 'an hour' : 'a minute'}`;
+  const each = (m: Measure) => `${show(m)} ${per === 'hour' ? 'an hour' : 'a minute'}`;
+  if (order.infusion) {
+    const rate = { ...x.doseM, value: (x.doseM.value / paceOf(order.infusion).minutes) * (per === 'hour' ? 60 : 1) };
+    if (moreThan(rate.value, x.maxM.value))
+      out.push({ verdict: 'over', why: `${each(rate)} is more than the ${said(rule.dose.max)} allowed${x.forThem}` });
+    const min = rule.dose.min;
+    if (min !== undefined && moreThan(measure({ ...rule.dose, amount: min }, p).value, rate.value))
+      out.push({ verdict: 'under', why: `${each(rate)} is less than the ${said(min)} needed${x.forThem}` });
+  } else if (order.route === 'IV') {
+    out.push({ verdict: 'too-fast', why: 'an injection, straight in: this is an infusion, run at a rate' });
+  }
+  if (x.meant && x.meant !== x.regimen.id)
+    out.push({ verdict: 'other-indication', why: `an order for another indication, not ${x.regimen.indication.toLowerCase()}` });
+  if (!rule.routes.includes(order.route))
+    out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
+  else if (!order.infusion && order.route !== 'IV')
+    out.push({ verdict: 'too-fast', why: 'given all at once: this is an infusion, run at a rate' });
   return out;
 }
 

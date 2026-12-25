@@ -237,3 +237,23 @@ it('takes a band’s upper bound as under: or at_most:, not both', () => {
   s.edit(M, 'weight_kg: { at_most: 50 }', 'weight_kg: { under: 51, at_most: 50 }');
   expect(s.check().errors.find((p) => p.file === M)?.message).toContain('give under: or at_most:, not both');
 });
+
+it('an infusion’s rule is a rate, or a dose run in over minutes once; a ready-made bag can leave the rate out', () => {
+  const rate = 'content/formulary/medicines/salbutamol.yaml';
+  const bag = 'content/formulary/medicines/magnesium-sulfate.yaml';
+  const said = (file: string, from: string, to: string) => {
+    const s = sandbox({ formulary: true });
+    s.edit(file, from, to);
+    return checkContent(s.root, { today: '2027-01-01' })
+      .problems.list.filter((p) => p.file === file)
+      .map((p) => p.message)
+      .join();
+  };
+  const running = 'unit: microgram, per: minute }\n';
+  expect(said(rate, running, `${running}        once: true\n`)).toContain('an infusion at a rate runs until it is stopped');
+  expect(said(bag, '        once: true\n', '')).toContain('a dose with over_minutes: needs once: true');
+  expect(said(bag, 'over_minutes: { min: 20, max: 20 }', 'over_minutes: { min: 30, max: 20 }')).toContain(
+    'over_minutes min is more than its max',
+  );
+  expect(said(rate, 'glucose 5% IV, rate to write', 'glucose 5% IV at some point')).toContain("can't be read");
+});

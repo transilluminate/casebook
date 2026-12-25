@@ -1164,7 +1164,14 @@ const doseRuleSchema = z
       max: z.number().positive(),
       unit: z.enum(UNITS),
       per_kg: z.boolean().optional(),
+      /** For an infusion that keeps running: so much each minute or hour. { min: 3, max: 20, unit: microgram, per: minute } */
+      per: z.enum(['minute', 'hour']).optional(),
     }),
+    /** For a dose run in, not injected: over at least min minutes, and at most max. */
+    over_minutes: z
+      .strictObject({ min: z.number().positive().optional(), max: z.number().positive().optional() })
+      .refine((o) => o.min !== undefined || o.max !== undefined, 'give min: or max:, or both')
+      .optional(),
     /** The most in 24 hours. */
     daily_max: z.strictObject({ amount: z.number().positive(), unit: z.enum(UNITS), per_kg: z.boolean().optional() }).optional(),
     times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
@@ -1178,6 +1185,15 @@ const doseRuleSchema = z
   .refine((r) => !r.once || (r.times_a_day === undefined && r.days === undefined && r.daily_max === undefined), {
     path: ['once'],
     message: 'a dose given once only has no times_a_day:, days: or daily_max: (its dose: is the most)',
+  })
+  .refine((r) => !r.dose.per || !(r.once || r.regular || r.times_a_day || r.days || r.daily_max || r.over_minutes), {
+    path: ['dose', 'per'],
+    message:
+      'an infusion at a rate runs until it is stopped: no once:, regular:, times_a_day:, days:, daily_max: or over_minutes:',
+  })
+  .refine((r) => !r.over_minutes || r.once, {
+    path: ['over_minutes'],
+    message: 'an infusion is ordered one bag at a time: a dose with over_minutes: needs once: true',
   })
   .refine((r) => !r.once || !r.regular, {
     path: ['regular'],

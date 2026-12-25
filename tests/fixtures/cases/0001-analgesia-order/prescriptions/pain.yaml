@@ -10,7 +10,7 @@ order:
   medicines: [paracetamol, ibuprofen, naproxen, co-codamol] # or medicine: paracetamol, for one
   indication: pain # the regimen, by its id in each medicine, whose rules decide what is right
 # In order: the first whose when: fits wins, and leads to the choice tagged # rx: <rx>. A when: is a verdict (right,
-# over, under, wrong-route, wrong-unit, other-indication, too-short, too-long) or a list of them, or any of
+# over, under, too-fast, too-slow, wrong-route, wrong-unit, other-indication, too-short, too-long) or a list of them, or any of
 # { medicine:, product:, verdict: }. The last outcome has no when: it catches everything else.
 outcomes:
   - rx: nsaid # what the case teaches, whatever the dose

@@ -71,6 +71,7 @@ describe('controlled drugs on a pad a pharmacy dispenses', () => {
         { medicine: 'morphine', for: 'pain', text: '10 mg oral twice a day', product: MR },
       ],
       supply,
+      infusions: false,
       schedules: { [MR]: 2 as const, [LIQUID]: 5 as const },
       outcomes: [
         { rx: 'right', medicines: [], products: [], verdicts: ['right' as const] },
