@@ -65,7 +65,7 @@ Real 12-lead ECGs from [PTB-XL](https://physionet.org/content/ptb-xl/) (21,799 o
 1. Run **`pnpm ecg`**. A browser opens at the ECG picker. The first time, it downloads PTB-XL's index (about 7 MB); each ECG downloads as you look at it.
 2. Filter by what an ECG shows (AF, first-degree block…), by what the machine measured (rate, PR, QRS, QTc), or type to search. Step through with the arrow keys. A chip says if one is already in Casebook, and in which cases.
 3. Found one? **Copy its number**, then say to Claude Code or Codex: **"Put ECG ptb-xl:2758 in my case as ecg-af."** By hand: `pnpm media ecg ptb-xl:2758 --id ecg-af`, then fill in the title, alt and marks in the `media.yaml` it writes.
-4. In a case: `# ecg: ecg-af` shows it as a rhythm strip (Core) or a 12-lead (Advanced), with marks to turn on, a loupe, and calipers when enlarged. `# monitor: ecg-af` plays lead II live on a patient monitor, its rate alarming outside 55–110.
+4. In a case: `# ecg: ecg-af` shows it as a rhythm strip (Core) or a 12-lead (Advanced), with marks to turn on, a loupe, and calipers when enlarged. `# monitor: ecg-af` plays lead II live on a patient monitor, its rate alarming outside 55–110. `# bedside: ECG ecg-svt; HR 170; SpO₂ 94 on air; BP 104/62; RR 28` puts a whole monitor beside the story, with a clock: see `content/cases/showcase/4138-show-bedside/`.
 
 The picker runs only on your computer: the live site never contacts PhysioNet.
 

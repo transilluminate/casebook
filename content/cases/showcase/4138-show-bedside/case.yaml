@@ -1,0 +1,43 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: a pre-alert, getting ready, and a bedside monitor with a clock. Copy it for your own.
+title: "Showcase: a bedside monitor"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Start my case with an ambulance pre-alert and a list of things to get ready, then a bedside monitor and a clock that move with what the learner chooses.'
+prealert:
+  headline: One coffee machine for the staff room, please.
+  arriving: '10:06'
+  age: Four years old, model unknown
+  time: Since the Monday meeting
+  problem: Steaming, and won’t pour
+  information: Never descaled. Moved here from Pathology.
+  signs: Pressure 118, water 94%, light red
+  signs_at: '09:58'
+  treatment: One firm press of the big button
+picks:
+  kit:
+    title: Get ready
+    ask: It arrives in six minutes. You have time to get two things ready.
+    choose: 2
+    prepare: true
+    options:
+      - text: A tray to catch the drips
+        id: tray
+        expert: essential
+        why: It drips from the moment it is plugged in.
+      - text: Descaler, measured out
+        id: descaler
+        expert: essential
+        why: It was never descaled, so it was always going to need this.
+      - text: A sign saying WELCOME
+        expert: unneeded
+        why: Kind, but nobody reads it.
+      - text: Your own mug, at the front of the queue
+        expert: harmful
+        why: Someone will pour before it is safe to.

@@ -1,0 +1,86 @@
+/**
+ * The bedside monitor's arithmetic (`# bedside:`): what it shows at each scene, when it alarms, and the story's clock.
+ * Every state is written by the author. Nothing here works out what a patient would do.
+ */
+import { parseBedside, type Bedside } from '../tags.ts';
+import type { Passage } from './game.ts';
+
+export type Vital = 'hr' | 'spo2' | 'bp' | 'rr';
+export type Alarm = 'LOW' | 'HIGH';
+
+/**
+ * An adult's alarm limits: at or past these. They are the altered physiology that should bring a pre-alert, in the UK
+ * ambulance and emergency department guideline (July 2025), itself adapted from NEWS2. A case may be about a calmer
+ * number that is worse, so no alarm never means well.
+ */
+export const LIMITS = {
+  hr: { low: 40, high: 131 },
+  spo2: { low: 91, high: null },
+  /** Systolic. */
+  bp: { low: 90, high: null },
+  rr: { low: 8, high: 25 },
+} as const satisfies Record<Vital, { low: number; high: number | null }>;
+
+export function alarmFor(vital: Vital, value: number | null): Alarm | null {
+  const { low, high }: { low: number; high: number | null } = LIMITS[vital];
+  if (value === null) return null;
+  return value <= low ? 'LOW' : high !== null && value >= high ? 'HIGH' : null;
+}
+
+/** 606 → 10:06: minutes since midnight as a clock shows them, past midnight and round again. */
+export function clockText(minutes: number): string {
+  const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+export interface BedsideNow {
+  /** Null until the patient is connected. */
+  state: Bedside | null;
+  /** The story's clock now, if it keeps one. */
+  clock: number | null;
+  /** The clock when the blood pressure was last taken: a cuff's reading is only as new as that. */
+  bpAt: number | null;
+}
+
+/** The monitor as the last of these scenes leaves it: a state holds until the next one, and going back takes it away. */
+export function bedsideAt(passages: Passage[]): BedsideNow {
+  let state: Bedside | null = null;
+  let bpAt: number | null = null;
+  for (const p of passages)
+    for (const t of p.lines.flatMap((l) => l.tags)) {
+      const next = t.name === 'bedside' && t.arg ? parseBedside(t.arg) : null;
+      if (!next || typeof next === 'string') continue;
+      state = next;
+      bpAt = p.clock ?? null;
+    }
+  return { state, clock: passages.at(-1)?.clock ?? null, bpAt };
+}
+
+/** The monitor in words, for a screen reader and `pnpm play`: what is not measured is left out. */
+export function bedsideText({ hr, spo2, spo2On, bp, rr, ecg }: Bedside): string {
+  const say = (name: string, vital: Vital, value: number | null, shown = `${value}`) => {
+    const alarm = alarmFor(vital, value);
+    return value === null ? [] : [`${name} ${shown}${alarm ? ` (alarm: ${alarm.toLowerCase()})` : ''}`];
+  };
+  const parts = [
+    ...(ecg === null ? ['ECG disconnected'] : []),
+    ...say('heart rate', 'hr', hr),
+    ...say('oxygen saturation', 'spo2', spo2, `${spo2}%${spo2On ? ` ${spo2On}` : ''}`),
+    ...say('blood pressure', 'bp', bp?.[0] ?? null, bp?.join('/')),
+    ...say('breathing rate', 'rr', rr),
+  ];
+  return parts.join(', ');
+}
+
+/** One step of a number easing to where it is going, as a monitor's averaging does; there at once when close. */
+export const ease = (shown: number, goal: number) => (Math.abs(goal - shown) < 0.6 ? goal : shown + (goal - shown) * 0.12);
+
+/** A pulse oximeter's wave, 0 to 1: the pulse arrives a little after the beat, then its smaller second bump. */
+export function pleth(sinceBeat: number, gap: number): number {
+  const p = ((((sinceBeat - 0.2) / gap) % 1) + 1) % 1;
+  return Math.min(1, Math.exp(-((p - 0.25) ** 2) / 0.012) + 0.42 * Math.exp(-((p - 0.5) ** 2) / 0.014));
+}
+
+/** The ECGs the monitor has played in these scenes. */
+export const playedBy = (passages: Passage[]): ReadonlySet<string> =>
+  new Set(passages.flatMap((_, i) => bedsideAt(passages.slice(0, i + 1)).state?.ecg ?? []));

@@ -16,7 +16,7 @@ import {
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
 import { idealWeight } from '../../engine/src/player/questions/calculator.ts';
-import { medicineKey, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
+import { medicineKey, parseBedside, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import { CASE_ID } from './case-ids.ts';
 import type { Content, LoadedCase } from './loaded-content.ts';
 import { catalogue } from './catalogue.ts';
@@ -336,6 +336,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
   meta.refs.forEach(addRef);
   for (const tag of collectTags(c.ink.json)) {
     const parsed = parseTag(tag.text);
+    if (parsed.ok && parsed.tag.name === 'prealert' && meta.prealert) file.prealert = meta.prealert;
     if (!parsed.ok || !parsed.tag.arg) continue;
     const { name, arg } = parsed.tag;
     if (name === 'ref') addRef(arg);
@@ -382,9 +383,12 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
       const m = content.media.get(arg);
       if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
     }
-    if (name === 'ecg' || name === 'monitor') {
-      const e = content.ecgs.get(arg);
-      if (e) (file.ecgs ??= {})[arg] = { ...e.ecg, src: ecgPath(arg, e) };
+    const bedside = name === 'bedside' ? parseBedside(arg) : null;
+    if (bedside && typeof bedside !== 'string') file.bedside = true;
+    const ecg = name === 'ecg' || name === 'monitor' ? arg : bedside && typeof bedside !== 'string' ? bedside.ecg : null;
+    if (ecg) {
+      const e = content.ecgs.get(ecg);
+      if (e) (file.ecgs ??= {})[ecg] = { ...e.ecg, src: ecgPath(ecg, e) };
     }
     if (name === 'list') {
       const list = c.lists.get(arg);

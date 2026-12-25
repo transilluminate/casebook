@@ -6,6 +6,7 @@
 import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { clockText, playedBy } from './bedside.ts';
 import { deriveNotes } from './case-notes.ts';
 import { revealedAt, type Game, type Line, type Passage } from './game.ts';
 import { findingsWritten, type Written } from './prescribing/prescription-pad.ts';
@@ -73,6 +74,8 @@ export function Transcript({
     chart: () => deriveNotes(passages.slice(0, i + 1), base.file.medicines).medicines,
     wrote: passages[i]?.wrote,
     charted: passages[i]?.charted,
+    ended,
+    played: playedBy(passages.slice(0, i)),
     picked: passages[i]?.picked,
     pickOrder: passages[i]?.order,
     quizzed: passages[i]?.quizzed,
@@ -272,6 +275,7 @@ function Receipt({
                 aria-controls={`step-${i + 1}`}
                 onClick={() => toggle(i)}
               >
+                {p.clock !== undefined && <span class="receipt__time">{clockText(p.clock)}</span>}
                 <span class="receipt__text">
                   <span class="receipt__label">You chose: </span>
                   {p.chose && <Inline text={p.chose.text} />}

@@ -85,10 +85,14 @@ export const pickSchema = z
     ask: z.string().min(1),
     /** At most this many, to make them choose. Leave out to let them pick any number. */
     choose: z.int().min(1).optional(),
+    /** true: getting ready for a patient. Nothing is marked when they are done; an expert's view waits for the end. */
+    prepare: z.boolean().optional(),
     options: z
       .array(
         z.strictObject({
           text: z.string().min(1),
+          /** For the story to respond to: VAR <pick>_<id> is 1 if it was ticked (- becomes _). */
+          id: id.optional(),
           /** What an expert makes of it: essential, useful, unneeded or harmful. */
           expert: z.enum(PICK_EXPERT, { error: `say what an expert makes of it: ${PICK_EXPERT.join(', ')}` }),
           /** Why, in a sentence: shown once they are done. */
@@ -125,14 +129,45 @@ export const pickSchema = z
       if (seen.has(o.text))
         ctx.addIssue({ code: 'custom', path: ['options', i, 'text'], message: `"${o.text}" is listed twice` });
       seen.add(o.text);
+      if (o.id && p.options.findIndex((x) => x.id === o.id) < i)
+        ctx.addIssue({ code: 'custom', path: ['options', i, 'id'], message: `id "${o.id}" is used twice` });
     }
   })
   .transform((p) => ({
     title: p.title,
     ask: p.ask,
     choose: p.choose ?? null,
-    options: p.options.map((o) => ({ text: o.text, expert: o.expert, why: o.why ?? null, points: o.points ?? null })),
+    ...(p.prepare && { prepare: true }),
+    options: p.options.map((o) => ({
+      text: o.text,
+      expert: o.expert,
+      why: o.why ?? null,
+      points: o.points ?? null,
+      ...(o.id && { id: o.id }),
+    })),
   }));
+
+const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'write the time as 10:06, in quotes');
+
+/**
+ * The ambulance's pre-alert call, for `# prealert`, as the UK pre-alert guideline (July 2025) sets one out: the headline
+ * and arrival time first, in case the call is cut off, then ATMIST.
+ */
+export const prealertSchema = z.strictObject({
+  /** "Medical alert for resus, please." */
+  headline: z.string().min(1),
+  arriving: clockTime,
+  /** "24-year-old woman" */
+  age: z.string().min(1),
+  /** When it started, or the 999 call. */
+  time: z.string().min(1),
+  problem: z.string().min(1),
+  /** About the problem: "Known asthma. One nebuliser this morning." */
+  information: z.string().min(1),
+  signs: z.string().min(1),
+  signs_at: clockTime,
+  treatment: z.string().min(1),
+});
 
 /** Single-best-answer questions on one page, for `# quiz:`: answered together, then each option marked, with why. */
 export const quizSchema = z
@@ -491,6 +526,8 @@ export const caseSchema = z
     medicines: z.array(medicineSchema).default([]),
     /** What an expert would do with each medicine. `# compare` shows it beside what the learner did. */
     plan: z.array(planItemSchema).default([]),
+    /** The ambulance's call, for `# prealert`. */
+    prealert: prealertSchema.optional(),
     /** Lists the learner picks from, by id, for `# pick: <id>`. */
     picks: z.record(id, pickSchema).default({}),
     /** Differentials, by id, for `# stand:`, `# gather:`, `# commit:`, `# trail:` and `# reasoning:`. */

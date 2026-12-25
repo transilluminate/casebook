@@ -16,7 +16,7 @@ import {
 import { useId, useState } from 'preact/hooks';
 import type { At, CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
-import { parseVisualArg, type Outcome, type TagName, type Tier } from '../tags.ts';
+import { parseBedside, parseVisualArg, type Outcome, type TagName, type Tier } from '../tags.ts';
 import { CalculatorCard } from './questions/Calculator.tsx';
 import { PlanComparison } from './prescribing/PlanComparison.tsx';
 import { PickList } from './questions/PickList.tsx';
@@ -36,6 +36,9 @@ import {
 import { ImageSlip, SpotImage } from './images/Image.tsx';
 import { EcgSlip } from './ecg/EcgSlip.tsx';
 import { Monitor } from './ecg/Monitor.tsx';
+import { BedsideCredit } from './ecg/BedsideMonitor.tsx';
+import { bedsideText } from './bedside.ts';
+import { PreAlertCard } from './PreAlert.tsx';
 import { QuizCard } from './questions/Quiz.tsx';
 import type { MedicineMode, Passage } from './game.ts';
 import type { MedicineRow } from './case-notes.ts';
@@ -70,6 +73,10 @@ export interface RenderContext {
   charted?: Passage['charted'];
   /** Signs a medicines chart: only in the scene happening now. */
   onChart?: (pad: string, c: Charted) => boolean;
+  /** ECGs the bedside monitor played before this passage: their credit has been given. */
+  played?: ReadonlySet<string>;
+  /** The story is over: what waited for its end can be shown. */
+  ended?: boolean;
   /** What was ticked on this passage's pick list, once done. */
   picked?: Passage['picked'];
   /** The order this attempt shows the pick list's options in. */
@@ -257,6 +264,22 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       return ecg ? <Monitor ecg={ecg} /> : null;
     },
   },
+  // The monitor itself is beside the story (BedsideMonitor.tsx). Here, what it now shows, in words: for anyone who can't
+  // see it, where they are reading.
+  bedside: {
+    after: (arg, { file, played }) => {
+      const state = parseBedside(arg);
+      if (typeof state === 'string') return null;
+      const ecg = state.ecg && !played?.has(state.ecg) ? file.ecgs?.[state.ecg] : undefined;
+      return (
+        <>
+          <p class="visually-hidden">The monitor shows {bedsideText(state)}.</p>
+          {ecg && <BedsideCredit ecg={ecg} />}
+        </>
+      );
+    },
+  },
+  prealert: { after: (_, { file }) => (file.prealert ? <PreAlertCard call={file.prealert} /> : null) },
   spot: {
     after: (id, { file, spotted, onSpot }) => {
       const image = file.images[id];
@@ -277,7 +300,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   pick: {
-    after: (id, { file, picked, pickOrder, onPick }) => {
+    after: (id, { file, picked, pickOrder, onPick, ended }) => {
       const pick = file.picks[id];
       if (!pick) return null;
       return (
@@ -287,6 +310,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
           pick={pick}
           order={pickOrder}
           done={picked?.pick === id ? picked.chosen : null}
+          marked={!pick.prepare || Boolean(ended)}
           onDone={onPick && ((c) => onPick(id, c))}
         />
       );

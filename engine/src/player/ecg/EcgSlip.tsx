@@ -40,14 +40,15 @@ export const loadSignal = (src: string) => {
   return p;
 };
 
-/** An ECG's samples; if they don't arrive, trying again is a button, since reloading the page would lose their place. */
-export function useSignal(src: string) {
+/** An ECG's samples (none, for no ECG); if they don't arrive, trying again is a button, since reloading the page would lose their place. */
+export function useSignal(src: string | null) {
   const [signal, setSignal] = useState<EcgSignal | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
     setFailed(false);
+    if (!src) return setSignal(null);
     loadSignal(src).then(
       (s) => live && setSignal(s),
       () => live && setFailed(true),
