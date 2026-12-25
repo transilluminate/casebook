@@ -1,0 +1,86 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Resus: an asthma attack that the easy drugs don't settle, with nobody senior free. The minutes, observations and gases
+# are invented; the doses are the learner formulary's.
+title: Six minutes out
+tier: advanced
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [asthma]
+competencies: [RPS-2, RPS-4, RPS-9]
+refs:
+  [
+    sign-158,
+    bts-ics-2016,
+    althoff-2020,
+    erc-special-2025,
+    rcuk-special-2025,
+    rcuk-anaphylaxis-2021,
+    prealert-2025,
+    venous-gas-2014,
+    lactate-asthma,
+    chan-2020,
+  ]
+est_minutes: 10
+speakers:
+  nurse: Tariq, the emergency department nurse
+  fy1: Beth, the FY1
+  registrar: Your registrar, on the phone
+  icu: The intensive care registrar
+  patient: Nadia
+patient:
+  name: Nadia Haddad
+  age: 24
+  sex: F
+  nhs: 999 000 0204
+  allergies: []
+  weight_kg: 60
+prebrief:
+  role: You’re in charge of resus tonight. An ambulance is bringing in a young woman with a life-threatening asthma attack, and nobody senior is free.
+  contains: A frightened woman fighting for breath, described close up. It isn’t one for children. If asthma, or a death in resus, is close to home for you, it’s fine to leave this one.
+  badly: Yes. She can die, or be left with lasting harm. She can also get better and go home.
+  decided: No. How it ends depends on what you do, and when.
+prealert:
+  headline: Medical alert for resus. Young woman, life-threatening asthma.
+  arriving: '02:14'
+  age: 24-year-old woman
+  time: Worse since midnight
+  problem: Asthma attack. She can’t finish a sentence.
+  information: Known asthma, one stay in intensive care two years ago
+  signs: Breathing 34, sats 89% on air, pulse 132, BP 138/84, alert
+  signs_at: '02:03'
+  treatment: One salbutamol nebuliser, not much better
+picks:
+  kit:
+    title: Get ready
+    ask: She’s six minutes away. You and Tariq have time for four things.
+    choose: 4
+    prepare: true
+    options:
+      - text: The airway trolley open, with a bag and mask, and capnography on
+        id: airway
+        expert: essential
+        why: Whoever comes to intubate her can start sooner.
+      - text: Antibiotics drawn up
+        expert: unneeded
+        why: SIGN 158 says not to give them routinely. Most attacks aren’t bacterial.
+      - text: Magnesium drawn up, with a pump
+        id: magnesium
+        expert: essential
+        why: She’s already had a nebuliser that didn’t work, so you’ll want it early.
+      - text: A second pump, with salbutamol and adrenaline to hand
+        id: pumps
+        expert: useful
+        why: Infusions take time to set up. This halves it.
+      - text: Oxygen and nebulisers, set up and ready to go
+        id: nebs
+        expert: essential
+        why: It’s the first thing she needs, and every minute counts.
+      - text: An arterial line set
+        expert: unneeded
+        why: An exact number won’t save her. A venous gas is enough to start with.
+      - text: A call to the anaesthetist, before she’s even here
+        id: ring
+        expert: essential
+        why: A stay in intensive care, and no better after a nebuliser. Someone who can intubate should already know her name.

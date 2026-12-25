@@ -18,6 +18,7 @@ it('warns about a pre-alert that is never shown', () => {
   const times = ["  arriving: '10:06'", "  signs_at: '09:58'"];
   s.edit(`${DEMO}/case.yaml`, /^picks:/m, ['prealert:', ...call, ...times, 'picks:'].join('\n'));
   const problems = s.check();
-  expect(problems.errors).toEqual([]);
+  // It is an emergency, too, and says nothing of that first.
+  expect(problems.errors).toMatchObject([{ code: 'no-prebrief', file: `${DEMO}/case.yaml` }]);
   expect(problems.warnings).toMatchObject([{ code: 'unused-prealert', file: `${DEMO}/case.yaml` }]);
 });

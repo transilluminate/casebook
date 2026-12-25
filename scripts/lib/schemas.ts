@@ -169,6 +169,21 @@ export const prealertSchema = z.strictObject({
   treatment: z.string().min(1),
 });
 
+/**
+ * What a learner is told before an intense case (a resus, a death), so nobody meets it by surprise. The player adds what
+ * is true of every case: no countdown, start again at any point, no score, and who to talk to.
+ */
+export const prebriefSchema = z.strictObject({
+  /** Who you are, and what you are walking into. "You’re in charge of resus tonight, …" */
+  role: z.string().min(1),
+  /** What’s in it that could upset someone, plainly, and whether it is one for children. */
+  contains: z.string().min(1),
+  /** Can it end badly? "Yes. She can die, …" */
+  badly: z.string().min(1),
+  /** Does that happen whatever I do? Without giving away what decides it. */
+  decided: z.string().min(1),
+});
+
 /** Single-best-answer questions on one page, for `# quiz:`: answered together, then each option marked, with why. */
 export const quizSchema = z
   .strictObject({
@@ -526,6 +541,8 @@ export const caseSchema = z
     medicines: z.array(medicineSchema).default([]),
     /** What an expert would do with each medicine. `# compare` shows it beside what the learner did. */
     plan: z.array(planItemSchema).default([]),
+    /** Said before the story starts, in an intense case. A case with a pre-alert needs one. */
+    prebrief: prebriefSchema.optional(),
     /** The ambulance's call, for `# prealert`. */
     prealert: prealertSchema.optional(),
     /** Lists the learner picks from, by id, for `# pick: <id>`. */

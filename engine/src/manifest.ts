@@ -102,6 +102,8 @@ export interface CaseFile {
   twelveLead?: true;
   /** It has a bedside monitor (`# bedside:`), which is there from the first scene, so nothing moves when it is used. */
   bedside?: true;
+  /** What to say before the story starts, in an intense case. */
+  prebrief?: Prebrief;
   /** The ambulance's call, for `# prealert`. */
   prealert?: Prealert;
   /** Only the pick lists this case shows: case.yaml's, and a patient list's "who first?" under the list's own name. */
@@ -243,6 +245,20 @@ export interface EcgMark {
   box?: { from: number; to: number; mv?: [number, number] };
   arrows?: { at: number; label?: string }[];
   beats?: { from: number; to: number; label?: string; gaps?: boolean };
+}
+
+/** Said before an intense case starts, with what is true of every case (player/prebrief.ts). */
+export interface Prebrief {
+  /** Who you are, and what you are walking into. */
+  role: string;
+  /** What is in it that could upset someone. */
+  contains: string;
+  /** Can it end badly? */
+  badly: string;
+  /** Does that happen whatever they do? */
+  decided: string;
+  /** How long to allow: the case's est_minutes. */
+  minutes: number;
 }
 
 /** An ambulance's pre-alert call: the headline and arrival time first, then ATMIST. */

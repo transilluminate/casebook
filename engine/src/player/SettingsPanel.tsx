@@ -1,7 +1,7 @@
 /** Reader settings. Each choice applies at once and is remembered on this device where the browser allows. */
 import { defaultMedicines, type MedicineMode } from './game.ts';
 import type { Tier } from '../tags.ts';
-import { CalendarPlus, ChevronDown, Copy } from 'lucide-preact';
+import { CalendarPlus, ChevronDown, Copy, RotateCcw } from 'lucide-preact';
 import { isoDate, later, longDate, saveCalendar } from '../calendar.ts';
 import { useId, useRef, useState } from 'preact/hooks';
 import { updateSettings, useSettings, type Settings } from '../settings.ts';
@@ -304,10 +304,13 @@ function ReviewReminder({ caseId, pathway, dates }: { caseId: string; pathway: s
 }
 
 export function SettingsPanel({
+  onRestart,
   link,
   embed,
   reviews,
 }: {
+  /** Back to the first scene. None while the learner is still in it. */
+  onRestart?: (() => void) | undefined;
   link?: LinkSettings;
   embed?: EmbedSetup;
   reviews?: { caseId: string; pathway: string | null; dates: ReviewDate[] };
@@ -350,6 +353,17 @@ export function SettingsPanel({
       />
       <Toggle name="straight" label="Hide jokes and flavour text" />
       <Toggle name="shortcuts" label="Single-key shortcuts" hint="1–9 choose, R undoes, M opens the map." />
+      {onRestart && (
+        <div class="field">
+          <p class="settings__restart">
+            <button type="button" class="button button--quiet" onClick={onRestart}>
+              <RotateCcw size={16} aria-hidden="true" />
+              Start again
+            </button>
+          </p>
+          <p class="field__hint">Takes you back to the first scene, with nothing chosen.</p>
+        </div>
+      )}
       {link && (
         <p class="settings__link">
           Set by the link: level {link.tier}
