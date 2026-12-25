@@ -1,0 +1,37 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Only the infusion so far. No product is licensed for it in asthma, and the BNF gives no dose there: a case that uses
+# it for asthma borrows this one, and has to say so.
+id: dmd:775784001
+name: Adrenaline
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Adrenaline (base) 1mg/1ml (1 in 1,000) solution for injection ampoules
+regimens:
+  - id: anaphylaxis-infusion
+    indication: Anaphylaxis that two intramuscular doses haven't settled, with expert help
+    checked_against:
+      - title: Resuscitation Council UK, Refractory anaphylaxis algorithm (2021)
+        url: https://resus.org.uk/media/334/download
+        where: page 1, the adrenaline infusion box
+        checked: 2026-12-25
+      - title: Australian Prescriber, Anaphylaxis, emergency management for health professionals (2018)
+        url: https://australianprescriber.tg.org.au/articles/anaphylaxis-emergency-management-for-health-professionals.html
+        where: section 5, Additional measures
+        checked: 2026-12-25
+      - title: Resuscitation Council UK, Peri-operative anaphylaxis algorithm
+        url: https://www.resus.org.uk/sites/default/files/2024-01/2526%20AAP%20RCUK%20periop%20anaphylaxis-8C.pdf
+        where: page 1, the infusion box
+        checked: 2026-12-25
+    rules:
+      # The starting rate, changed after that to suit the response. RCUK's 0.5 to 1 ml/kg/hour of 10 micrograms/ml is 5 to
+      # 10 micrograms/kg/hour. The Australian chart starts at 0.1 microgram/kg/minute (6 an hour), from a weaker bag.
+      - dose: { min: 5, max: 10, unit: microgram, per_kg: true, per: hour }
+        routes: [IV]
+# RCUK's bag, and its peri-operative chart's 50 ml syringe: the same strength, 10 micrograms in each ml. The rate is the
+# learner's sum.
+ready_made:
+  - { for: anaphylaxis-infusion, order: '1 mg in 100 ml sodium chloride 0.9% IV, rate to write' }
+  - { for: anaphylaxis-infusion, order: '0.5 mg in 50 ml sodium chloride 0.9% IV, rate to write' }
