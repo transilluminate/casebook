@@ -5,7 +5,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { MIN_GAP_SECONDS, USER_AGENT, robotsVerdict } from './source.ts';
+import { declined, MIN_GAP_SECONDS, USER_AGENT, robotsVerdict } from './source.ts';
 
 /** The site said no, or wouldn't say: the message is why. */
 export class Blocked extends Error {}
@@ -13,6 +13,8 @@ export class Blocked extends Error {}
 const headers = { 'User-Agent': USER_AGENT, 'Accept-Language': 'en-GB' };
 
 export async function politeFetch(root: string, url: URL): Promise<Response> {
+  const no = declined(url.hostname);
+  if (no) throw new Blocked(no);
   // When each host was last asked, so separate runs keep their distance too.
   const hostsFile = join(root, '.sources/.hosts.json');
   const last: Record<string, number> = (() => {

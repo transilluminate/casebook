@@ -10,6 +10,16 @@ export const USER_AGENT = `Casebook-source-check/1.0 (+https://github.com/transi
 /** At least this long between requests to one host, whatever robots.txt says. */
 export const MIN_GAP_SECONDS = 5;
 
+/**
+ * Sites we don't ask by script whatever their robots.txt says, and why: NICE's reuse licence (clause 8) rules out
+ * "automated data gathering or downloading programs" on its website.
+ */
+export function declined(hostname: string): string | null {
+  return /(^|\.)nice\.org\.uk$/i.test(hostname)
+    ? "NICE's reuse licence rules out automated downloading, so a person downloads the page or PDF"
+    : null;
+}
+
 interface Group {
   agents: string[];
   rules: { allow: boolean; path: string }[];

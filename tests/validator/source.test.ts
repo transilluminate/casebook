@@ -1,6 +1,6 @@
 /** `pnpm source`: how it reads robots.txt, turns a page into text, and knows when it has been turned away. */
 import { describe, expect, it } from 'vitest';
-import { blockedReason, htmlToText, robotsVerdict, savePath, titleOf } from '../../scripts/lib/source.ts';
+import { blockedReason, declined, htmlToText, robotsVerdict, savePath, titleOf } from '../../scripts/lib/source.ts';
 
 describe('pnpm source', () => {
   it('follows robots.txt: our own group first, else every robot’s; the longest rule wins, Allow on a tie', () => {
@@ -32,9 +32,14 @@ describe('pnpm source', () => {
     expect(blockedReason(200, '<title>Warfarin | Interactions | BNF</title>')).toBeNull();
   });
 
+  it('leaves every NICE site for a person to download, as its reuse licence asks', () => {
+    for (const host of ['www.nice.org.uk', 'cks.nice.org.uk', 'nice.org.uk']) expect(declined(host)).toContain('NICE');
+    for (const host of ['www.gov.uk', 'notnice.org.uk', 'www.ema.europa.eu']) expect(declined(host)).toBeNull();
+  });
+
   it('saves under .sources/, which git ignores', () => {
-    expect(savePath(new URL('https://www.nice.org.uk/guidance/ng196/chapter/Recommendations'))).toBe(
-      '.sources/www.nice.org.uk/guidance-ng196-chapter-Recommendations.txt',
+    expect(savePath(new URL('https://www.gov.uk/guidance/ng196/chapter/Recommendations'))).toBe(
+      '.sources/www.gov.uk/guidance-ng196-chapter-Recommendations.txt',
     );
   });
 });
