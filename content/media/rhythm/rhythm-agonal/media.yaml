@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 427, from 1600 s.
+# The database calls it ASYS.
+# The database labels the whole stretch asystole; these are the slow broad complexes within it.
+title: Agonal rhythm
+alt: A nearly flat line with an occasional slow, broad, misshapen complex
+file: ecg.json
+sha256: 74ad4f314aec64e36772e330ed80515977c9582888b828e7a7e5a5b93cbf7463
+source:
+  site: vfdb
+  record: "427"
+  from: 1600
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 3.376
+rate: null

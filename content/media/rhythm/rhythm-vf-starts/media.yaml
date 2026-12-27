@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# CU Ventricular Tachyarrhythmia Database, record cu01, from 207.5 s.
+# The database calls it (no label), then VF.
+title: "Ventricular fibrillation starting: a ventricular beat on the T wave"
+alt: Seven narrow, regular beats. Then a broad beat lands on a T wave, and fast, chaotic waves follow, with no QRS complexes
+file: ecg.json
+sha256: 0c0d3ceb46f7a13a5bdf4c0c7c271787a9dfd9d7d4d8f75913f8fab63ca0295d
+source:
+  site: cudb
+  record: cu01
+  from: 207.5
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 11.496
+rate: null
+changes_at: 6.8

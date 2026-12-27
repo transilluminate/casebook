@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 602, from 1255 s.
+# The database calls it VT.
+# Name not yet confirmed by the clinical lead.
+title: Ventricular fibrillation, with a pacemaker still firing
+alt: Fast, chaotic waves, with thin upright spikes among them at regular intervals that nothing answers
+file: ecg.json
+sha256: b8bfb0d49eeea579456122930b74f2f0b2469dd2876ad23332f3e82ad8f04beb
+source:
+  site: vfdb
+  record: "602"
+  from: 1255
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 2.016
+rate: null

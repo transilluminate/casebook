@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 611, from 1300 s.
+# The database calls it VT.
+title: Ventricular tachycardia
+alt: Broad, regular complexes, all alike, with no clear P waves
+file: ecg.json
+sha256: bb3901d52523526cace9d9b7b76018fcfe53bcec90794a7f5f7695070ed635c9
+source:
+  site: vfdb
+  record: "611"
+  from: 1300
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 2.704
+rate: 134
