@@ -97,6 +97,9 @@ const JOIN = { beats: 0.06, arrest: 0.25 };
 /** How often the numbers refresh, in seconds. */
 const REFRESH = 1;
 
+/** The gaps between beats at a steady rate, as if a monitor had counted them. */
+const counted = (hr: number) => Array<number>(BEATS).fill(60 / hr);
+
 type Numbers = { hr: number | null; spo2: number | null; rr: number | null; co2: number | null };
 const NUMBERS = ['hr', 'spo2', 'rr', 'co2'] as const;
 
@@ -156,7 +159,8 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
     /** When this trace began, and the last two beats with a pulse, the newest first. */
     began: 0,
     pulses: [] as { at: number; gap: number }[],
-    gaps: [] as number[],
+    /** A story that opens with the monitor on has had its rate counted already. */
+    gaps: goal.hr ? counted(goal.hr) : [],
     refresh: 0,
     breath: null as Breath | null,
     /** The highest the last whole breath went, as a monitor says it. */
@@ -306,8 +310,7 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
     /** The patient is there already: just connected, or the monitor is still. */
     const arrive = () => {
       const g = live.current.goal;
-      const gap = g.hr ? 60 / g.hr : null;
-      Object.assign(at.current, { from: g, to: g, now: g, since: GLIDE, gaps: gap ? Array<number>(BEATS).fill(gap) : [] });
+      Object.assign(at.current, { from: g, to: g, now: g, since: GLIDE, gaps: g.hr ? counted(g.hr) : [] });
       setShown(g);
     };
 
@@ -335,7 +338,7 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
         // Just connected: they are there already.
         if (NUMBERS.every((n) => k.to[n] === null)) return arrive();
         // The rate starts to be counted: from here, as if it always was.
-        if (k.to.hr === null && g.hr) k.gaps = Array<number>(BEATS).fill(60 / g.hr);
+        if (k.to.hr === null && g.hr) k.gaps = counted(g.hr);
         // Carbon dioxide that starts, or fades from here, does so with a new breath.
         if (k.to.co2 === null || live.current.state?.co2?.pattern === 'fading') k.breath = null;
         Object.assign(k, { from: k.now, to: g, since: 0 });

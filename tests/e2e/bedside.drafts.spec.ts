@@ -116,6 +116,20 @@ test('an arrest: the numbers hold until the rhythm changes, the monitor doesn’
   await expect(database).toBeVisible();
 });
 
+test('a story that opens with the monitor on: its heart rate is there, and stays, not counted up from the first beats', async ({
+  page,
+}) => {
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}`);
+  const hr = page.getByRole('region', { name: 'Bedside monitor' }).locator('dd strong').first();
+  await expect(hr).toHaveText('62');
+  const seen = new Set<string | null>();
+  for (let i = 0; i < 40; i++) {
+    seen.add(await hr.textContent());
+    await page.waitForTimeout(100);
+  }
+  expect([...seen]).toEqual(['62']);
+});
+
 test('until the next rhythm’s recording arrives, the last one plays on: never dashes, which mean not connected', async ({
   page,
 }) => {
