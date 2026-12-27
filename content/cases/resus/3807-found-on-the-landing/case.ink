@@ -595,7 +595,7 @@ It looked like complete heart block, and in a way it was. The cause was a potass
 - looked or record_at or neighbour_at: You’d found a clue that he has dialysis. Nobody joined it up with his heart, or ran a gas.
 - else: Nobody knew about the potassium when his heart stopped. A gas, or his left arm, would have told you.
 }
-{comes_back: Then you treated the cause, in the middle of the arrest, and that’s what brought him back.}
+{comes_back: Then, in the middle of the arrest, you steadied his heart with calcium, and moved some of the potassium into his cells. That’s what brought him back, for long enough to get the potassium out.}
 {dies: And in the arrest, nobody treated the potassium. While that’s so high, nothing else on the list was likely to help him.}
 {short_dose:
     The medicines regulator has reviewed deaths where too little gluconate was given. # ref: mhra-calcium-2023
@@ -627,7 +627,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
 \- **Atropine:** the chart gives it to anyone this ill. The guideline beside it says not to, in high-grade heart block with wide complexes. With a high potassium, it may do nothing. # ref: rcuk-als-2025 # ref: slade-2008
 \- **Pacing:** the Kidney Association says two things. It may not work, and can set off other rhythms. And it may be useful while treatment starts. {paced:So trying it wasn’t wrong, but it must never hold up the calcium.|So it’s no reason to hold up the calcium.} # ref: ukka-potassium-2026
 {infusion:
-    \- **An adrenaline infusion:** it’s on the chart too, for when atropine fails. But it was more likely to harm him than help. It narrows the arteries that feed the heart, makes the heart push harder, and can set off dangerous rhythms. His heart was already struggling. What helps is treating the cause, and this took six minutes he needed for calcium.
+    \- **An adrenaline infusion:** it’s on the chart too, for when atropine fails. But it was more likely to harm him than help. It narrows the arteries that feed the heart, makes the heart push harder, and can set off dangerous rhythms. His heart was already struggling. He needed calcium to steady it until dialysis could treat the cause, and this took six of the minutes he had.
 }
 {fluid:
     \- **Fluid:** a small amount, with a look at him afterwards, was a reasonable thing to try. It wasn’t why his blood pressure was low, and his kidneys can’t get rid of it, so don’t keep going.
@@ -644,7 +644,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
 {insulin_low:
     \- **Why not 5 units?** Fewer low sugars, perhaps, but it may move less potassium. The guideline wants better trials before it changes. # ref: ukka-potassium-2026
 }
-\- **Get it out of him:** dialysis. If he can’t wait, or his blood pressure won’t stand it, intensive care can filter him.
+\- **Get it out of him:** dialysis. Only this treats the cause: the other two buy time for it. If he can’t wait, or his blood pressure won’t stand it, intensive care can filter him.
 -> the_sugar
 
 === the_sugar ===
