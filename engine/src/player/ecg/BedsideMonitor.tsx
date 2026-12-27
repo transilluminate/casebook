@@ -7,6 +7,9 @@
  * Anaesthesia Liaison Group), since people have died when another trace was taken for it (PMC12066889, PMC13446815).
  * Flat is a line at zero; not connected is dashed.
  *
+ * Dashes only ever mean not connected: until the next rhythm's recording arrives the patient is as they were, and then
+ * one trace runs into the other. The recordings are fetched when the case opens, so that is seldom long.
+ *
  * An arrest rhythm plays as it was recorded, once through and then round. One that changes part-way (VF starting) keeps
  * the numbers there were until it does. The monitor never names a rhythm: that is the learner's to do.
  *
@@ -20,16 +23,16 @@
 import { Heart, Pause, Play } from 'lucide-preact';
 import type { ComponentChild } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { CaseEcg, CaseFile } from '../../manifest.ts';
+import type { CaseEcg, CaseFile, EcgSignal } from '../../manifest.ts';
 import { motionReduced, useSettings } from '../../settings.ts';
 import type { Bedside } from '../../tags.ts';
 import { BEATS, GLIDE, alarmFor, averagedRate, clockText, glide, onePulse, type BedsideNow, type Vital } from '../bedside.ts';
 import { beatsIn } from './Ecg.tsx';
-import { NotLoaded, useSignal } from './EcgSlip.tsx';
+import { NotLoaded, loadSignal, useSignal } from './EcgSlip.tsx';
 import { median } from './Monitor.tsx';
 import { breath, capnogram, compression, CO2_TOP, type Breath } from './capnogram.ts';
 import { beatsBetween, loopOf } from './monitor.ts';
-import { sweeper, type Trace } from './sweep.ts';
+import { joined, sweeper, type Trace } from './sweep.ts';
 
 /**
  * Whose recording it is, and what was done to it: in the story, once, in the scene that first plays it. An arrest
@@ -69,6 +72,8 @@ const CO2_SCREEN = { seconds: 20, gap: 0.8, step: 1 / 50 };
 const CO2_Y = { zero: 0.94, top: 0.04 };
 /** An arrest rhythm taller than this, in millivolts either way, is drawn smaller to fit. */
 const TALLEST = 1.1;
+/** How long one trace takes to run into the next, in seconds: a beat's is done before its QRS, a tenth of a second in. */
+const JOIN = { beats: 0.06, arrest: 0.25 };
 /** How often the numbers refresh, in seconds. */
 const REFRESH = 1;
 
@@ -76,10 +81,21 @@ type Numbers = { hr: number | null; spo2: number | null; rr: number | null; co2:
 const NUMBERS = ['hr', 'spo2', 'rr', 'co2'] as const;
 
 export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: CaseFile; strip: boolean }) {
-  const { clock, bpAt } = now;
-  const key = JSON.stringify(now.state);
-  const ecg = now.state?.ecg ? file.ecgs?.[now.state.ecg] : undefined;
-  const { signal, failed, retry } = useSignal(ecg?.src ?? null);
+  const { clock } = now;
+  const next = now.state?.ecg ? file.ecgs?.[now.state.ecg] : undefined;
+  const { signal: arrived, failed, retry } = useSignal(next?.src ?? null);
+  const last = useRef<{ now: BedsideNow; ecg: CaseEcg | undefined; signal: EcgSignal | null } | null>(null);
+  const held = next && !arrived && !failed && last.current?.ecg ? last.current : null;
+  const { now: on, ecg, signal } = held ?? { now, ecg: next, signal: arrived };
+  useEffect(() => {
+    if (!held) last.current = { now: on, ecg, signal };
+  });
+  useEffect(() => {
+    // One that fails is asked for again, and says so, when it is needed.
+    for (const e of Object.values(file.ecgs ?? {})) loadSignal(e.src).catch(() => undefined);
+  }, [file]);
+  const { bpAt } = on;
+  const key = JSON.stringify(on.state);
   const [playing, setPlaying] = useState(() => !motionReduced());
   const { motion } = useSettings();
   useEffect(() => {
@@ -90,9 +106,9 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
   const before = useRef<Bedside | null>(null);
   const changesAt = ecg?.rhythm?.changesAt ?? null;
   const waiting = playing && changesAt !== null && turned !== key;
-  const state = waiting ? before.current : now.state;
+  const state = waiting ? before.current : on.state;
   useEffect(() => {
-    if (!waiting) before.current = now.state;
+    if (!waiting) before.current = on.state;
     if (!playing) setTurned(key);
   }, [waiting, playing, key]);
   const goal: Numbers = { hr: state?.hr ?? null, spo2: state?.spo2 ?? null, rr: state?.rr ?? null, co2: state?.co2?.kPa ?? null };
@@ -112,6 +128,11 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
     since: GLIDE,
     // What the monitor has measured: when the last beat was, and the gaps between the beats before it.
     beat: null as number | null,
+    /** How far down the screen the ECG was last drawn (null: dashes), and where and when it last had to join up. */
+    ecgY: null as number | null,
+    join: { from: null as number | null, at: 0 },
+    /** Whether that was with compressions, which move it as they start and stop. */
+    cpr: false,
     /** When this trace began, and the last two beats with a pulse, the newest first. */
     began: 0,
     pulses: [] as { at: number; gap: number }[],
@@ -163,21 +184,26 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
       /** Where in the recording a moment of playing is. */
       const inLoop = (t: number) => (phase + (t - played) * speed) % loop!.length;
       const dashed = (base: number) => (t: number) => ((t * 6) % 1 < 0.6 ? base : null);
+      const ecgAt =
+        loop && ii && signal && hr
+          ? (t: number) => {
+              const uv = (ii[Math.round((loop.start + inLoop(t)) * signal.rate)] ?? middle) - middle;
+              return ecgBase - (uv / 1000 + (cpr ? 0.8 * compression(t) : 0)) * ecgSize;
+            }
+          : rhythm && ii && signal
+            ? (t: number) => {
+                const uv = (ii[Math.floor(inRhythm(phase + t - played) * signal.rate)] ?? middle) - middle;
+                return ecgBase - ((uv / 1000) * fit + (cpr ? 0.8 * compression(t) : 0)) * ecgSize;
+              }
+            : null;
+      if (!ecgAt) k.ecgY = null;
+      if (k.cpr !== Boolean(cpr)) Object.assign(k, { cpr: Boolean(cpr), join: { from: k.ecgY, at: played } });
       const traces: Trace[] = [
         {
           colour: '--monitor-trace',
-          y:
-            loop && ii && signal && hr
-              ? (t) => {
-                  const uv = (ii[Math.round((loop.start + inLoop(t)) * signal.rate)] ?? middle) - middle;
-                  return ecgBase - (uv / 1000 + (cpr ? 0.8 * compression(t) : 0)) * ecgSize;
-                }
-              : rhythm && ii && signal
-                ? (t) => {
-                    const uv = (ii[Math.floor(inRhythm(phase + t - played) * signal.rate)] ?? middle) - middle;
-                    return ecgBase - ((uv / 1000) * fit + (cpr ? 0.8 * compression(t) : 0)) * ecgSize;
-                  }
-                : dashed(ecgBase),
+          y: ecgAt
+            ? (t) => (k.ecgY = joined(k.join.from, ecgAt(t), t - k.join.at, rhythm ? JOIN.arrest : JOIN.beats))
+            : dashed(ecgBase),
         },
       ];
       if (!strip)
@@ -254,12 +280,14 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
 
     at.current.beat = null;
     at.current.began = playing ? at.current.played : -Infinity;
+    at.current.join = { from: at.current.ecgY, at: at.current.played };
     // What an arrest rhythm starts with is seen once.
     at.current.phase = rhythm && (!playing || turned === key) ? rhythm.loopFrom : 0;
     if (!playing) {
       // The numbers are there at once, and the screen is full.
       arrive();
       at.current.played = 0;
+      Object.assign(at.current, { join: { from: null, at: 0 }, cpr: Boolean(live.current.state?.cpr) });
       at.current.breath = null;
       draw(SCREEN.seconds - SCREEN.gap);
       at.current.breath = null;
