@@ -36,31 +36,36 @@ import { joined, sweeper, type Trace } from './sweep.ts';
 
 /**
  * Whose recording it is, and what was done to it: in the story, once, in the scene that first plays it. An arrest
- * rhythm's waits behind a click, since its database's name says what kind of rhythm it is.
+ * rhythm's says where it is from and its licence, in sight; only its database waits behind a click, since the database's
+ * name says what kind of rhythm it is.
  */
 export function BedsideCredit({ ecg }: { ecg: CaseEcg }) {
   const c = ecg.credit;
-  const parts = (
-    <>
-      {c.parts.map((p, i) =>
-        p.url ? (
-          <a key={i} href={p.url}>
-            {p.text}
-          </a>
-        ) : (
-          p.text
-        ),
-      )}
-      . {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence},{' '}
-      {ecg.rhythm ? 'played as recorded, its baseline steadied' : 'played at the heart rate shown'}.
-    </>
+  const from = c.parts.map((p, i) =>
+    p.url ? (
+      <a key={i} href={p.url}>
+        {p.text}
+      </a>
+    ) : (
+      p.text
+    ),
   );
-  if (!ecg.rhythm) return <p class="image__credit">The monitor’s ECG: {parts}</p>;
+  const licence = c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence;
+  if (!ecg.rhythm)
+    return (
+      <p class="image__credit">
+        The monitor’s ECG: {from}. {licence}, played at the heart rate shown.
+      </p>
+    );
   return (
-    <details class="image__credit">
-      <summary>Where the monitor’s ECG is from (this may give the rhythm away)</summary>
-      {parts}
-    </details>
+    <div class="image__credit">
+      The monitor’s ECG: a real recording from <a href="https://physionet.org/">PhysioNet</a>. {licence}, played as recorded, its
+      baseline steadied.
+      <details>
+        <summary>Which database, and who made it (its name may give the rhythm away)</summary>
+        {from}.
+      </details>
+    </div>
   );
 }
 

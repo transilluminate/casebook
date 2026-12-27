@@ -105,10 +105,15 @@ test('an arrest: the numbers hold until the rhythm changes, the monitor doesn’
   // Seven seconds in, by the recording: a slow machine takes longer.
   await expect(numbers).toHaveText(['--', '--', '--', '14'], { timeout: 60_000 });
   await expect(monitor).not.toContainText(/fibrillation|VF/i);
-  // Its credit names the database, so it waits to be opened.
-  await expect(page.getByText('Where the monitor’s ECG is from')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Ventricular Tachyarrhythmia/ })).toBeHidden();
+  // Its credit is in sight; the database's name, which says what kind of rhythm it is, waits to be opened.
+  const credit = page.locator('.image__credit', { hasText: 'a real recording from PhysioNet' });
+  await expect(credit.getByRole('link', { name: 'PhysioNet' })).toBeVisible();
+  await expect(credit.getByRole('link', { name: 'ODC-By 1.0' })).toBeVisible();
+  const database = credit.getByRole('link', { name: /Ventricular Tachyarrhythmia/ });
+  await expect(database).toBeHidden();
   expect(await monitor.boundingBox()).toEqual(box);
+  await credit.getByText('Which database, and who made it').click();
+  await expect(database).toBeVisible();
 });
 
 test('until the next rhythm’s recording arrives, the last one plays on: never dashes, which mean not connected', async ({
