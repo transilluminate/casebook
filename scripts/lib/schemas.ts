@@ -1189,6 +1189,8 @@ const doseRuleSchema = z
       .strictObject({ min: z.number().positive().optional(), max: z.number().positive().optional() })
       .refine((o) => o.min !== undefined || o.max !== undefined, 'give min: or max:, or both')
       .optional(),
+    /** For a dose that has to go in with glucose, this many grams of it, as insulin for a high potassium does. */
+    glucose_g: z.strictObject({ min: z.number().positive(), max: z.number().positive() }).optional(),
     /** The most in 24 hours. */
     daily_max: z.strictObject({ amount: z.number().positive(), unit: z.enum(UNITS), per_kg: z.boolean().optional() }).optional(),
     times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
@@ -1211,6 +1213,10 @@ const doseRuleSchema = z
   .refine((r) => !r.over_minutes || r.once, {
     path: ['over_minutes'],
     message: 'an infusion is ordered one bag at a time: a dose with over_minutes: needs once: true',
+  })
+  .refine((r) => !r.glucose_g || r.over_minutes, {
+    path: ['glucose_g'],
+    message: 'glucose is in the bag it is run in from: a dose with glucose_g: needs over_minutes: too',
   })
   .refine((r) => !r.once || !r.regular, {
     path: ['regular'],

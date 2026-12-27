@@ -23,11 +23,11 @@ const sign = async (page: Page) => {
 test('searches the learner formulary only: "co" finds co-codamol, not coal tar', async ({ page }) => {
   await open(page, theCase('analgesia-order').id);
   await page.getByRole('combobox', { name: 'Medicine' }).fill('co');
-  await expect(page.getByRole('listbox', { name: 'Matching medicines' }).getByRole('option')).toHaveText([
-    'Co-codamol 8mg/500mg tablets',
-    'Co-codamol 15mg/500mg tablets',
-    'Co-codamol 30mg/500mg tablets',
-  ]);
+  const found = page.getByRole('listbox', { name: 'Matching medicines' }).getByRole('option');
+  // Names that start with it come first; the rest only have it somewhere in them.
+  for (const [i, strength] of ['8mg', '15mg', '30mg'].entries())
+    await expect(found.nth(i)).toHaveText(`Co-codamol ${strength}/500mg tablets`);
+  await expect(found.filter({ hasText: /coal tar/i })).toHaveCount(0);
 });
 
 test('a medicine edited in its box is no longer chosen: what is signed is always what is shown', async ({ page }) => {

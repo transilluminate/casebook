@@ -26,11 +26,13 @@ test('an infusion is written like a paper chart, and its rate worked out only on
   await page.getByLabel('Dose', { exact: true }).fill('2');
   await page.getByLabel('Dose unit').selectOption('g');
   await page.getByLabel('Route').selectOption('IV');
-  await page.getByLabel('How often').selectOption('As an infusion');
+  await page.getByLabel('How often').selectOption('Infusion or slow IV');
   await expect(page.getByLabel('How long')).toBeDisabled();
   await volume.fill('100');
   await signButton(page).click();
-  await expect(page.locator('.rx__problem')).toContainText('for an infusion, the fluid and how fast too');
+  await expect(page.locator('.rx__problem')).toContainText(
+    'for an infusion or slow injection, what it is made up in and how fast too',
+  );
   await page.getByLabel('How fast', { exact: true }).fill('20 mins');
   await expect(page.getByText('Can’t read “20 mins” as a rate: write a number.')).toBeVisible();
   await page.getByLabel('How fast', { exact: true }).fill('20');
@@ -62,4 +64,41 @@ test('an infusion is written like a paper chart, and its rate worked out only on
   await expect(page.locator('.order-note')).toContainText(
     '50 micrograms a minute is more than the 20 micrograms a minute allowed',
   );
+});
+
+test('a slow injection goes in undiluted, over so many minutes; insulin goes in with its glucose', async ({ page }) => {
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('slow-injection-order').id}`);
+  await page.getByRole('button', { name: 'Protect his heart' }).click();
+  await choose(page, 'calcium', /Calcium gluconate 10%/);
+  await page.getByLabel('Dose', { exact: true }).fill('30');
+  await page.getByLabel('Dose unit').selectOption('ml');
+  await page.getByLabel('Route').selectOption('IV');
+  await page.getByLabel('How often').selectOption('Infusion or slow IV');
+  await page.getByLabel('Fluid').selectOption('nothing: undiluted');
+  // No bag, so no volume and no rate for one: only the minutes.
+  await expect(page.getByLabel('Made up in')).toBeDisabled();
+  await expect(page.getByLabel('How fast, in')).toBeDisabled();
+  await expect(page.getByLabel('How fast, in')).toHaveValue('minutes');
+  await page.getByLabel('How fast', { exact: true }).fill('10');
+  await expect(page.getByLabel('Ready-made')).toHaveValue('30 ml undiluted IV over 10 minutes');
+  await expectNoAxeViolations(page);
+  await signButton(page).click();
+  await expect(page.locator('.rx__comes-to')).toHaveText('Over 10 minutes, that is 3 ml a minute.');
+  await page.getByRole('button', { name: 'Issue it' }).click();
+
+  await expect(page.getByText('Now write up the insulin')).toBeVisible();
+  await choose(page, 'actr', /Actrapid/);
+  await page.getByLabel('Dose', { exact: true }).last().fill('10');
+  await page.getByLabel('Dose unit').last().selectOption('units');
+  await page.getByLabel('Route').last().selectOption('IV');
+  await page.getByLabel('How often').last().selectOption('Infusion or slow IV');
+  await page.getByLabel('Made up in').last().fill('50');
+  await page.getByLabel('Fluid').last().selectOption('glucose 5%');
+  await page.getByLabel('How fast', { exact: true }).last().fill('15');
+  await page.getByLabel('How fast, in').last().selectOption('minutes');
+  await signButton(page).click();
+  await expect(page.locator('.rx__comes-to').last()).toContainText('holds 2.5 g of glucose');
+  await page.getByRole('button', { name: 'Issue it' }).click();
+  await expect(page.getByText('His blood sugar falls')).toBeVisible();
+  await expect(page.locator('.order-note')).toContainText('2.5 g of glucose with it: this goes in with 20 to 50 g');
 });

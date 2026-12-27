@@ -1,0 +1,19 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Proof of concept: a slow injection, undiluted; and a medicine that has to go in with glucose.
+title: 'Order pad: a slow injection, and insulin in glucose'
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [high-potassium]
+competencies: [RPS-7.2]
+refs: []
+est_minutes: 3
+patient:
+  name: Ivor Tamblyn
+  age: 66
+  sex: M
+  nhs: 999 000 0395
+  allergies: []
+  weight_kg: 70

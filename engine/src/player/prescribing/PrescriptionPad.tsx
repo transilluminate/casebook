@@ -121,7 +121,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
     if (gaps.length) {
       setProblem(
         pad.order && gaps.includes('dose')
-          ? `${gaps.includes('drug') ? 'Choose the medicine, then fill in' : 'Fill in'} the dose, route and how often first${pad.order.infusions ? ' (for an infusion, the fluid and how fast too)' : ''}.`
+          ? `${gaps.includes('drug') ? 'Choose the medicine, then fill in' : 'Fill in'} the dose, route and how often first${pad.order.infusions ? ' (for an infusion or slow injection, what it is made up in and how fast too)' : ''}.`
           : `Choose the ${gaps.map((g) => RX_LABEL[g].toLowerCase()).join(', ')} first.`,
       );
       return;

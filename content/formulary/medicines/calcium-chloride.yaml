@@ -1,0 +1,37 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Two strengths are sold, and 10 ml of the stronger holds half as much calcium again (10 mmol, not 6.8).
+id: dmd:775000001
+name: Calcium chloride
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Calcium chloride 10% solution for injection 10ml pre-filled syringes
+  - Calcium chloride 14.7% solution for injection 10ml ampoules
+regimens:
+  - id: hyperkalaemia
+    indication: Severe hyperkalaemia with ECG changes in an adult
+    checked_against:
+      - title: UK Kidney Association, Management of hyperkalaemia in adults (July 2026)
+        url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf
+        where: '16.2a, 16.2b; Table 12, PDF page 78'
+        checked: 2026-12-27
+      - title: Resuscitation Council UK, Special circumstances guidelines (2025)
+        url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
+        where: Hyperkalaemia
+        checked: 2026-12-27
+    rules:
+      # 6.8 mmol of calcium: 10 ml of 10% (1 g), undiluted, over 5 minutes in both. From 3 minutes is let through, as some
+      # local guidelines give 3 to 5: for the clinical lead to confirm.
+      - dose: { min: 1, max: 1, unit: g }
+        over_minutes: { min: 3, max: 10 }
+        once: true
+        routes: [IV]
+ready_made:
+  - for: hyperkalaemia
+    product: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+    order: 10 ml undiluted IV over 5 minutes
+  - for: hyperkalaemia
+    product: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+    order: 10 ml IV once only

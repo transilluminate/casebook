@@ -1,0 +1,31 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# The usual mistake is one 10 ml ampoule: a third of the dose.
+id: dmd:775002009
+name: Calcium gluconate
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Calcium gluconate 10% solution for injection 10ml ampoules
+regimens:
+  - id: hyperkalaemia
+    indication: Severe hyperkalaemia with ECG changes in an adult
+    checked_against:
+      - title: UK Kidney Association, Management of hyperkalaemia in adults (July 2026)
+        url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf
+        where: '16.2a, 16.2b; Table 12, PDF page 78'
+        checked: 2026-12-27
+      - title: Resuscitation Council UK, Special circumstances guidelines (2025)
+        url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
+        where: Hyperkalaemia
+        checked: 2026-12-27
+    rules:
+      # 6.8 mmol of calcium: 30 ml of 10% (3 g), undiluted, over 10 minutes in both.
+      - dose: { min: 3, max: 3, unit: g }
+        over_minutes: { min: 10, max: 20 }
+        once: true
+        routes: [IV]
+ready_made:
+  - { for: hyperkalaemia, order: 10 ml undiluted IV over 10 minutes }
+  - { for: hyperkalaemia, order: 30 ml undiluted IV over 10 minutes }

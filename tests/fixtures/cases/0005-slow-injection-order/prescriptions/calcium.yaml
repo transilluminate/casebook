@@ -1,0 +1,10 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A slow injection: made up in "nothing: undiluted", and judged by its rule's over_minutes:.
+title: Calcium
+order: { medicines: [calcium-chloride, calcium-gluconate], indication: hyperkalaemia }
+outcomes:
+  - rx: calcium-under
+    when: under
+  - rx: calcium-right
+    when: right
+  - rx: calcium-other
