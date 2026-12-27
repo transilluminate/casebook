@@ -42,22 +42,23 @@ export const loadSignal = (src: string) => {
 
 /** An ECG's samples (none, for no ECG); if they don't arrive, trying again is a button, since reloading the page would lose their place. */
 export function useSignal(src: string | null) {
-  const [signal, setSignal] = useState<EcgSignal | null>(null);
+  const [got, setGot] = useState<{ src: string; signal: EcgSignal } | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
     setFailed(false);
-    if (!src) return setSignal(null);
+    if (!src) return;
     loadSignal(src).then(
-      (s) => live && setSignal(s),
+      (signal) => live && setGot({ src, signal }),
       () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
   }, [src, tries]);
-  return { signal, failed, retry: () => setTries((n) => n + 1) };
+  // Not the last ECG's, while the next is on its way.
+  return { signal: got && got.src === src ? got.signal : null, failed, retry: () => setTries((n) => n + 1) };
 }
 
 /** What shows in place of an ECG that didn't arrive. */

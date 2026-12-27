@@ -9,12 +9,15 @@ import { join } from 'node:path';
 import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgSignal, type Shape } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
 import { PTBXL } from './ptbxl.ts';
-import { ecgMediaSchema, mediaSchema, type MediaYaml } from './schemas.ts';
+import { RHYTHM_SITES } from './rhythms.ts';
+import { ecgMediaSchema, mediaSchema, rhythmMediaSchema, type MediaYaml } from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 
 export const MEDIA = 'content/media';
 /** ECGs have a folder of their own: content/media/ecg/<id>/, their samples in ecg.json. */
 export const ECGS = `${MEDIA}/ecg`;
+/** So do arrest rhythms, for the bedside monitor: content/media/rhythm/<id>/. */
+export const RHYTHMS = `${MEDIA}/rhythm`;
 /** Bigger than this and the repository, and a learner's phone, pay for it. */
 export const MOST_BYTES = 800 * 1024;
 
@@ -22,6 +25,7 @@ const LICENCE_URL: Record<string, string> = {
   'CC BY-NC-SA 3.0': 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'ODC-By 1.0': 'https://opendatacommons.org/licenses/by/1-0/',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
   MIT: 'https://github.com/transilluminate/casebook/blob/main/LICENSE',
 };
@@ -131,7 +135,7 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
   if (!existsSync(dir)) return out;
   const folders = (d: string) => readdirSync(d).filter((n) => statSync(join(d, n)).isDirectory());
   for (const subject of folders(dir).sort()) {
-    if (subject === 'ecg') continue; // loadEcgs
+    if (subject === 'ecg' || subject === 'rhythm') continue; // loadEcgs, loadRhythms
     for (const id of folders(join(dir, subject)).sort()) {
       const file = `${MEDIA}/${subject}/${id}/media.yaml`;
       const error = (message: string, fix: string) =>
@@ -233,7 +237,8 @@ export interface LoadedEcg {
   file: string;
   path: string;
   sha256: string;
-  record: number;
+  /** Its PTB-XL record; null for a rhythm, which comes from elsewhere. */
+  record: number | null;
   ecg: Omit<CaseEcg, 'src'>;
 }
 
@@ -314,6 +319,70 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
         seconds,
         credit: { parts: ptbxlCredit(m.source.record), licence: m.licence, licenceUrl: LICENCE_URL[m.licence]! },
         layers: m.layers,
+      },
+    });
+  }
+  return out;
+}
+
+/** Every arrest rhythm in content/media/rhythm/, checked. They join the ECGs: a monitor plays either. */
+export function loadRhythms(root: string, problems: Problems, taken: (id: string) => boolean): Map<string, LoadedEcg> {
+  const out = new Map<string, LoadedEcg>();
+  const dir = join(root, RHYTHMS);
+  if (!existsSync(dir)) return out;
+  for (const id of readdirSync(dir)
+    .filter((n) => statSync(join(dir, n)).isDirectory())
+    .sort()) {
+    const file = `${RHYTHMS}/${id}/media.yaml`;
+    const error = (message: string, fix: string) => problems.error({ code: 'media', file, message, fix });
+    if (!existsSync(join(root, file))) {
+      error('a rhythm’s folder needs a media.yaml', 'bring the rhythm in with pnpm media rhythm (pnpm media says how)');
+      continue;
+    }
+    if (taken(id)) error(`there is already an image or ECG called "${id}"`, 'give this rhythm another name');
+    const m = parseYaml(root, file, rhythmMediaSchema, problems);
+    if (!m) continue;
+    const path = `${RHYTHMS}/${id}/${m.file}`;
+    const again = `bring it in again: pnpm media rhythm ${m.source.site}:${m.source.record} --from ${m.source.from} --id ${id}`;
+    if (!existsSync(join(root, path))) {
+      error(`${m.file} is not beside media.yaml`, again);
+      continue;
+    }
+    const buf = readFileSync(join(root, path));
+    if (sha256(buf) !== m.sha256) error(`${m.file} has changed (its sha256 no longer matches)`, again);
+    let signal: EcgSignal;
+    try {
+      signal = JSON.parse(buf.toString('utf8')) as EcgSignal;
+    } catch {
+      error(`${m.file} is not JSON that can be read`, again);
+      continue;
+    }
+    const seconds = (signal.leads?.II?.length ?? 0) / signal.rate;
+    if (!(seconds > m.loop_from)) {
+      error(`it goes round from ${m.loop_from} s, but lasts ${seconds || 0} s`, again);
+      continue;
+    }
+    const site = RHYTHM_SITES[m.source.site];
+    out.set(id, {
+      file,
+      path,
+      sha256: m.sha256,
+      record: null,
+      ecg: {
+        title: m.title,
+        alt: m.alt,
+        seconds,
+        credit: {
+          parts: [
+            { text: `Record ${m.source.record} from the ` },
+            { text: site.name, url: site.page },
+            { text: ` (${site.by}), PhysioNet` },
+          ],
+          licence: m.licence,
+          licenceUrl: LICENCE_URL[m.licence]!,
+        },
+        layers: [],
+        rhythm: { loopFrom: m.loop_from, rate: m.rate, changesAt: m.changes_at ?? null },
       },
     });
   }

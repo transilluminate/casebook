@@ -2,7 +2,8 @@
  * The bedside monitor's arithmetic (`# bedside:`): what it shows at each scene, when it alarms, and the story's clock.
  * Every state is written by the author. Nothing here works out what a patient would do.
  */
-import { parseBedside, type Bedside } from '../tags.ts';
+import type { CaseEcg } from '../manifest.ts';
+import { parseBedside, type Bedside, type Co2Pattern } from '../tags.ts';
 import type { Passage } from './game.ts';
 
 export type Vital = 'hr' | 'spo2' | 'bp' | 'rr';
@@ -56,18 +57,36 @@ export function bedsideAt(passages: Passage[]): BedsideNow {
   return { state, clock: passages.at(-1)?.clock ?? null, bpAt };
 }
 
-/** The monitor in words, for a screen reader and `pnpm play`: what is not measured is left out. */
-export function bedsideText({ hr, spo2, bp, rr, ecg }: Bedside): string {
+/** What each carbon dioxide trace looks like, without naming the cause: the learner may have to. */
+const CO2_LOOKS: Record<Co2Pattern, string> = {
+  normal: '',
+  obstructed: ', each breath a slope with no flat top',
+  rebreathing: ', not falling to zero between breaths',
+  cleft: ', with a nick in the top of most breaths',
+  fading: ', a few small breaths and then flat',
+};
+
+/**
+ * The monitor in words, for a screen reader and `pnpm play`: what is not measured is left out. An arrest rhythm is
+ * described, not named, as it is on the screen.
+ */
+export function bedsideText({ hr, spo2, bp, rr, ecg, noPulse, co2, cpr }: Bedside, played?: CaseEcg): string {
   const say = (name: string, vital: Vital, value: number | null, shown = `${value}`) => {
     const alarm = alarmFor(vital, value);
     return value === null ? [] : [`${name} ${shown}${alarm ? ` (alarm: ${alarm.toLowerCase()})` : ''}`];
   };
   const parts = [
+    ...(cpr ? ['chest compressions going on'] : []),
     ...(ecg === null ? ['ECG disconnected'] : []),
+    ...(played?.rhythm ? [`ECG (${played.alt[0]!.toLowerCase()}${played.alt.slice(1)})`] : []),
     ...say('heart rate', 'hr', hr),
     ...say('oxygen saturation', 'spo2', spo2, `${spo2}%`),
+    ...(noPulse ? ['a flat pulse wave'] : []),
     ...say('blood pressure', 'bp', bp?.[0] ?? null, bp?.join('/')),
     ...say('breathing rate', 'rr', rr),
+    ...(co2
+      ? [`carbon dioxide ${co2.kPa || co2.pattern === 'fading' ? `${co2.kPa} kPa` : 'flat, 0 kPa'}${CO2_LOOKS[co2.pattern]}`]
+      : []),
   ];
   return parts.join(', ');
 }
@@ -94,9 +113,13 @@ export function averagedRate(gaps: number[]): number | null {
   return kept.length ? (60 * kept.length) / kept.reduce((a, b) => a + b, 0) : null;
 }
 
-/** A pulse oximeter's wave, 0 to 1: the pulse arrives a little after the beat, then its smaller second bump. */
-export function pleth(sinceBeat: number, gap: number): number {
-  const p = ((((sinceBeat - 0.2) / gap) % 1) + 1) % 1;
+/** How long after a beat its pulse reaches the finger, in seconds. */
+const ARRIVES = 0.2;
+
+/** A pulse oximeter's wave for one beat, 0 to 1: it arrives a little after, then has its smaller second bump. */
+export function onePulse(sinceBeat: number, gap: number): number {
+  const p = (sinceBeat - ARRIVES) / gap;
+  if (p < 0 || p > 1) return 0;
   return Math.min(1, Math.exp(-((p - 0.25) ** 2) / 0.012) + 0.42 * Math.exp(-((p - 0.5) ** 2) / 0.014));
 }
 

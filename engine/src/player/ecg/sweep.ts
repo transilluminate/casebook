@@ -5,6 +5,8 @@ export interface Trace {
   colour: string;
   /** How far down the screen the trace is at a moment of playing (0 the top, 1 the bottom); null lifts the pen. */
   y: (t: number) => number | null;
+  /** Filled down to here, down the screen: a carbon dioxide trace, so it is never taken for another. */
+  fillTo?: number;
 }
 
 /** Draws from one moment of playing to another, `step` seconds at a time: the gap ahead cleared, the traces behind it. */
@@ -32,8 +34,10 @@ export function sweeper(c: HTMLCanvasElement, { seconds, gap, step }: { seconds:
     ctx.lineJoin = 'round';
     ctx.fillStyle = colour('--monitor-screen');
     const colours = traces.map((t) => colour(t.colour));
+    // Filled, it goes by whole pixels: a part-covered one is half-erased by the next step, and white comes out grey.
+    const whole = traces.some((t) => t.fillTo !== undefined);
     for (let t = from + step; t <= to + 1e-9; t += step) {
-      const x = (t % seconds) * pxPerS;
+      const x = whole ? Math.floor((t % seconds) * pxPerS) : (t % seconds) * pxPerS;
       // The gap ahead, wrapping round to the left edge as the sweep nears the right.
       ctx.fillRect(x, 0, gap * pxPerS, h);
       if (x + gap * pxPerS > w) ctx.fillRect(0, 0, x + gap * pxPerS - w, h);
@@ -41,7 +45,12 @@ export function sweeper(c: HTMLCanvasElement, { seconds, gap, step }: { seconds:
         const down = trace.y(t);
         const was = last[k];
         const p: [number, number] | null = down === null ? null : [x, down * h];
-        if (p && was && x >= was[0]) {
+        if (p && trace.fillTo !== undefined) {
+          const base = Math.round(trace.fillTo * h);
+          ctx.fillStyle = colours[k]!;
+          ctx.fillRect(x, Math.min(p[1], base - dpr), Math.max(dpr, Math.ceil(step * pxPerS)), Math.max(dpr, base - p[1]));
+          ctx.fillStyle = colour('--monitor-screen');
+        } else if (p && was && x >= was[0]) {
           ctx.strokeStyle = colours[k]!;
           ctx.beginPath();
           ctx.moveTo(...was);

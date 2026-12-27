@@ -37,6 +37,15 @@ export function Sources() {
         Nagel C, et al.), both on PhysioNet under{' '}
         <External href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</External>. Each ECG names its record.
       </p>
+      <p>
+        Arrest rhythms on the bedside monitor are real recordings too, from the{' '}
+        <External href="https://physionet.org/content/vfdb/1.0.0/">MIT-BIH Malignant Ventricular Ectopy Database</External>{' '}
+        (Greenwald SD) and the{' '}
+        <External href="https://physionet.org/content/cudb/1.0.0/">CU Ventricular Tachyarrhythmia Database</External> (Nolle FM,
+        Badura FK, Catlett JM, Bowser RW, Sketch MH), both on PhysioNet under{' '}
+        <External href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</External>. The pulse and carbon dioxide traces
+        beside them are drawn.
+      </p>
       <h2>Images</h2>
       <p>
         Images come only from sources whose licences allow teaching use and marking up. None carries a NoDerivatives licence,

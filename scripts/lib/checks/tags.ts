@@ -217,7 +217,7 @@ const image: TagCheck = ({ name, arg, at, k }) => {
 };
 
 /** An ECG, on paper or on a monitor. */
-const ecg: TagCheck = ({ arg, at, k }) => {
+const ecg: TagCheck = ({ arg, at, k, name }) => {
   const { lib } = k;
   const { problems, ecgs } = lib;
   mustBeReviewed(k, ecgs.get(arg)?.file);
@@ -228,13 +228,34 @@ const ecg: TagCheck = ({ arg, at, k }) => {
       message: `ECG "${arg}" is not in content/media/ecg/`,
       fix: `choose one in the ECG picker (pnpm dev --drafts, then /casebook/v1/drafts/ecg/) and bring it in with pnpm media ecg ptb-xl:<number> --id ${arg}, or fix the spelling`,
     });
+  } else if (name !== 'bedside' && ecgs.get(arg)!.ecg.rhythm) {
+    problems.error({
+      ...at,
+      code: 'missing-ecg',
+      message: `"${arg}" is an arrest rhythm, one lead for a bedside monitor, not a 12-lead`,
+      fix: `play it with # bedside: ECG ${arg}`,
+    });
   }
 };
 
 /** A bedside monitor: how it is written is checked as it is read, so what is left is the ECG it plays. */
 const bedside: TagCheck = (use) => {
   const state = parseBedside(use.arg);
-  if (typeof state !== 'string' && state.ecg) ecg({ ...use, arg: state.ecg });
+  if (typeof state === 'string' || !state.ecg) return;
+  ecg({ ...use, arg: state.ecg });
+  const played = use.k.lib.ecgs.get(state.ecg)?.ecg;
+  if (!played) return;
+  const { hr } = state;
+  const say = (message: string, fix: string) => use.k.lib.problems.error({ ...use.at, code: 'bedside-rate', message, fix });
+  if (!played.rhythm) {
+    if (!hr) say(`ECG "${state.ecg}" has no HR to be played at`, 'add HR, near the rate it was recorded at');
+  } else if (played.rhythm.rate === null) {
+    if (hr) say(`"${state.ecg}" has no rate a monitor could count, but HR says ${hr}`, 'leave HR out: the monitor shows --');
+  } else if (hr !== played.rhythm.rate)
+    say(
+      `"${state.ecg}" is played as it was recorded, at ${played.rhythm.rate} a minute, but HR ${hr ? `says ${hr}` : 'is left out'}`,
+      `write HR ${played.rhythm.rate}`,
+    );
 };
 
 /** The ambulance's call: there to show. */
