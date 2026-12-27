@@ -21,6 +21,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
+  // GitHub's machines are slow, and the drafts pages heavy: a check waits longer there before it fails (5 s elsewhere).
+  timeout: process.env.CI ? 90_000 : 30_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   use: { baseURL: BUILT, ...devices['Desktop Chrome'] },
   webServer: [
     {
