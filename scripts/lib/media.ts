@@ -31,13 +31,17 @@ const LICENCE_URL: Record<string, string> = {
   MIT: 'https://github.com/transilluminate/casebook/blob/main/LICENSE',
 };
 
+/** A figure from an open paper is credited to the paper; the rest, to where they were copied from. */
+type Figure = Extract<MediaYaml['source'], { site: 'figure' }>;
+type Copied = Exclude<MediaYaml['source'], Figure>;
+
 /**
  * Where images may come from, the licences each may carry, and how each is credited. No NoDerivatives licence
  * anywhere: drawing marks over an image adapts it. Patient images only where the source takes consent seriously.
  */
 export const SOURCES: Record<
-  MediaYaml['source']['site'],
-  { host: string | null; licences: string[]; credit: (s: MediaYaml['source']) => CaseImage['credit']['parts'] }
+  Copied['site'],
+  { host: string | null; licences: string[]; credit: (s: Copied) => CaseImage['credit']['parts'] }
 > = {
   radiopaedia: {
     host: 'radiopaedia.org',
@@ -59,6 +63,14 @@ export const SOURCES: Record<
   // Drawn for Casebook, so the repository's own licence.
   own: { host: null, licences: ['MIT'], credit: (s) => [{ text: `Drawn by ${s.author} for Casebook` }] },
 };
+
+/** A figure copied from an open paper may carry these; the paper says which. */
+export const FIGURE_LICENCES = ['CC BY 2.0', 'CC BY 4.0'];
+const figureCredit = (s: Figure): CaseImage['credit']['parts'] => [
+  { text: `${s.by}. ` },
+  { text: s.paper, url: `https://doi.org/${s.doi}` },
+  { text: `. ${s.journal}. ${s.figure}` },
+];
 
 /** Width and height from a PNG's or JPEG's own header; null if it is neither. */
 export function imageSize(buf: Buffer): { width: number; height: number } | null {
@@ -174,15 +186,17 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
           'check every mark still sits on what it names, then set sha256: to the new one (pnpm media hash prints it)',
         );
       }
-      const source = SOURCES[m.source.site];
-      if (!source.licences.includes(m.licence)) {
+      const licences = m.source.site === 'figure' ? FIGURE_LICENCES : SOURCES[m.source.site].licences;
+      if (!licences.includes(m.licence)) {
         error(
-          `${m.source.site} images may carry ${source.licences.join(' or ')}, not "${m.licence}"`,
-          `use the licence the source gives it (${source.licences.join(', ')}); a NoDerivatives licence can't be used, since marks adapt the image`,
+          `${m.source.site} images may carry ${licences.join(' or ')}, not "${m.licence}"`,
+          `use the licence the source gives it (${licences.join(', ')}); a NoDerivatives licence can't be used, since marks adapt the image`,
         );
       }
-      if (source.host && (!m.source.url || new URL(m.source.url).hostname.replace(/^www\./, '') !== source.host)) {
-        error(`source.url should be a ${source.host} page`, `give the page it came from, on ${source.host}`);
+      if (m.source.site !== 'figure') {
+        const { host } = SOURCES[m.source.site];
+        if (host && (!m.source.url || new URL(m.source.url).hostname.replace(/^www\./, '') !== host))
+          error(`source.url should be a ${host} page`, `give the page it came from, on ${host}`);
       }
       if (m.source.site === 'radiopaedia' && m.source.rid === undefined) {
         error('a Radiopaedia image needs its rID, which its licence asks to be credited', 'add rid: from the case page');
@@ -214,9 +228,10 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
           width: size.width,
           height: size.height,
           credit: {
-            parts: source.credit(m.source),
+            parts: m.source.site === 'figure' ? figureCredit(m.source) : SOURCES[m.source.site].credit(m.source),
             licence: m.licence,
             licenceUrl: LICENCE_URL[m.licence] ?? '',
+            ...(m.source.site === 'figure' && { tells: true }),
           },
           layers: m.layers.map((l) => ({
             id: l.id,
@@ -328,12 +343,7 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
 
 const rhythmFrom = (source: RhythmYaml['source']) => {
   if (source.site === 'drawn') return [{ text: 'Drawn for Casebook' }];
-  if (source.site === 'figure')
-    return [
-      { text: `${source.by}. ` },
-      { text: source.paper, url: `https://doi.org/${source.doi}` },
-      { text: `. ${source.journal}. ${source.figure}` },
-    ];
+  if (source.site === 'figure') return figureCredit(source);
   const { name, page, by } = RHYTHM_SITES[source.site];
   return [{ text: `Record ${source.record} from the ` }, { text: name, url: page }, { text: ` (${by}), PhysioNet` }];
 };

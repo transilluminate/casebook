@@ -38,19 +38,25 @@ function MarkShape({ shape, w, h, class: cls }: { shape: Shape; w: number; h: nu
 
 function Credit({ image }: { image: CaseImage }) {
   const c = image.credit;
+  const from = c.parts.map((p, i) =>
+    p.url ? (
+      <a key={i} href={p.url}>
+        {p.text}
+      </a>
+    ) : (
+      p.text
+    ),
+  );
   return (
     <figcaption class="image__credit">
-      {c.parts.map((p, i) =>
-        p.url ? (
-          <a key={i} href={p.url}>
-            {p.text}
-          </a>
-        ) : (
-          p.text
-        ),
-      )}
-      . {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
+      {c.tells ? 'From a published case report' : from}. {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
       {image.layers.some((l) => l.marks.length) && ', with marks added'}.
+      {c.tells && (
+        <details>
+          <summary>Which report, and who wrote it (its title may give the answer away)</summary>
+          {from}.
+        </details>
+      )}
     </figcaption>
   );
 }

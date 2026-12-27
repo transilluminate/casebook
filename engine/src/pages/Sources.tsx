@@ -59,6 +59,7 @@ export function Sources() {
           <External href="https://radiopaedia.org/licence">Radiopaedia</External>: CC BY-NC-SA 3.0, with the case it comes from.
         </li>
         <li>Wikimedia Commons: CC0 1.0, CC BY 4.0 or CC BY-SA 4.0, as each image gives.</li>
+        <li>ECGs printed in open case reports: CC BY 2.0 or CC BY 4.0, with the report, by its DOI.</li>
         <li>Drawn for Casebook: MIT, as the code.</li>
       </ul>
       <h2>Patients and staff</h2>

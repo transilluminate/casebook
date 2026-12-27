@@ -212,7 +212,13 @@ export interface CaseImage {
    * Shown under the image, always: who made it, where from, and its licence, worded as the source asks (some parts
    * links: "Image from a [Radiopaedia.org] case, courtesy of …. [rID: 180386]").
    */
-  credit: { parts: { text: string; url?: string | undefined }[]; licence: string; licenceUrl: string };
+  credit: {
+    parts: { text: string; url?: string | undefined }[];
+    licence: string;
+    licenceUrl: string;
+    /** From a paper whose title may tell the diagnosis: its licence is in sight, and the paper waits behind a click. */
+    tells?: boolean;
+  };
   layers: { id: string; label: string; marks: { id: string; label: string; describe: string; shape: Shape }[] }[];
   /** "Anything here you would act on now?": the marks to find, and how many taps the learner has. */
   spot: { ask: string; find: string[]; most: number } | null;

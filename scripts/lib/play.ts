@@ -803,7 +803,10 @@ function renderList(file: CaseFile, id: string): string[] {
   ];
 }
 
-const creditText = (image: CaseImage) => image.credit.parts.map((p) => p.text).join('');
+const creditText = ({ credit }: CaseImage) =>
+  credit.tells
+    ? 'From a published case report (its title may give the answer away, so it waits behind a click)'
+    : credit.parts.map((p) => p.text).join('');
 
 /** A mark's middle, as x,y: for authors, to try a spot: move. */
 const middle = (shape: Shape) => middleOf(shape).join(',');

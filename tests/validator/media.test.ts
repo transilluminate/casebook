@@ -46,6 +46,21 @@ it('checks an image: its file, checksum, licence for its source, credit and mark
   ]);
 });
 
+it('credits an image from a paper to the paper, and says its title may tell', () => {
+  const M = 'content/media/heart/ecg12-slow-broad/media.yaml';
+  const s = sandbox();
+  const found = () => checkContent(s.root, { today: '2027-01-01' });
+  const { credit } = found().content.media.get('ecg12-slow-broad')!.image;
+  expect(credit).toMatchObject({ tells: true, licence: 'CC BY 4.0', licenceUrl: expect.stringContaining('creativecommons.org') });
+  expect(credit.parts.map((p) => p.url).filter(Boolean)).toEqual(['https://doi.org/10.5811/cpcem.2019.5.43118']);
+  // A licence that forbids changes, or no DOI, and it can't be used.
+  s.edit(M, 'licence: CC BY 4.0', 'licence: CC BY-NC-ND 4.0');
+  const mine = () => found().problems.list.filter((p) => p.file === M);
+  expect(mine().map((p) => p.message)).toEqual(['figure images may carry CC BY 2.0 or CC BY 4.0, not "CC BY-NC-ND 4.0"']);
+  s.edit(M, /doi: .*/, 'doi: https://doi.org/10.5811/cpcem.2019.5.43118');
+  expect(mine().map((p) => p.code)).toContain('schema');
+});
+
 it('keeps marks on the image: fractions from 0 to 1, one shape each', () => {
   const M = 'content/media/head/ct-subdural/media.yaml';
   const s = sandbox();
