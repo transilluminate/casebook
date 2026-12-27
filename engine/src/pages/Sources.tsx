@@ -5,6 +5,7 @@
  * keeps the images section in step with the sources pnpm check allows (scripts/lib/media.ts).
  */
 import type { ComponentChildren } from 'preact';
+import { NICE_GUIDANCE } from './nice.ts';
 import { Page } from './Page.tsx';
 
 export function Sources() {
@@ -33,6 +34,31 @@ export function Sources() {
         For comparison: the BNF website’s <code>robots.txt</code> file names a sitemap. A sitemap is how a website tells search
         engines which of its pages to list, so that search results can link to them. The BNF’s lists each medicine’s own page
         (checked 27 December 2026).
+      </p>
+      <h2>NICE guidance</h2>
+      <p>
+        Cases draw on these NICE guidelines, and link to them, under the{' '}
+        <External href="https://www.nice.org.uk/reusing-our-content/nice-uk-open-content-licence">
+          NICE UK Open Content Licence
+        </External>
+        . They follow the guidance as it was when each case was written: check NICE for changes.
+      </p>
+      <ul>
+        {NICE_GUIDANCE.map(({ id, year, title }) => (
+          <li key={id}>
+            © NICE {year} {title}. Available from{' '}
+            <External href={`https://www.nice.org.uk/guidance/${id}`}>{`https://www.nice.org.uk/guidance/${id}`}</External> All
+            rights reserved. Subject to notice of rights.
+          </li>
+        ))}
+      </ul>
+      <p>
+        NICE guidance is prepared for the National Health Service in England. All NICE guidance is subject to regular review and
+        may be updated or withdrawn. NICE accepts no responsibility for the use of its content in this product.
+      </p>
+      <p>
+        Cases also link to NICE Clinical Knowledge Summaries, which aren’t under that licence. They are the copyright of Clarity
+        Informatics Limited (trading as Agilio Software Primary Care).
       </p>
       <h2>Medicine names</h2>
       <p>
