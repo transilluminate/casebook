@@ -3,7 +3,7 @@
 // who missed two sessions, and nobody knows. It is there to be found: his arm, the gas, his GP record, his neighbour.
 //
 // The clock (all invented). He arrives at 07:10, and his heart stops 14 minutes later (stops). Atropine, pacing,
-// adrenaline and fluid buy nothing, and adrenaline makes his chest tight.
+// adrenaline and fluid buy nothing, and adrenaline makes his chest tight. Intensive care, rung early, can't come in time.
 // Too little calcium holds him while it goes in, and 2 minutes more. A full dose,
 // 3 minutes in, holds him: the clock can't hurt him after that. He gets worse 5 minutes before he stops.
 // Endings: enough calcium in time, then 10% glucose with him, good; the same without the glucose, a low sugar, partial;
@@ -46,7 +46,8 @@ VAR done = ""              // what they said when asked if they were done
 VAR insulin = false
 VAR insulin_low = false
 VAR salbutamol = false
-VAR told_icu = false
+VAR icu_at = 0             // when they rang intensive care about him, before he was any better; 0 if they didn't
+VAR told_icu = false       // rang them only once the calcium had worked
 VAR caught = 0             // orders the second check stopped
 VAR misses = 0             // rounds of the arrest spent on something else
 VAR arrested = false
@@ -124,7 +125,7 @@ What next?
 * {not kit_pads} [Pace him through the pads (6 minutes, setting up)]
     ~ clock += 6
     -> pace
-+ {not rang_consultant or ((record_at or gas_at) and not rang_renal)} [Ring someone] -> ring
++ {not rang_consultant or not icu_at or ((record_at or gas_at) and not rang_renal)} [Ring someone] -> ring
 
 === function things_to_find() ===
 ~ return not looked or not gas_at or not ecg_at or not record_at or not neighbour_at or not second_gas
@@ -249,6 +250,7 @@ Your fingers are on the pulse in his neck. It’s 40. You turn the current up, a
 === ring ===
 Who?
 * {not rang_consultant} [Your consultant (1 minute) # scope: refer] -> ring_consultant
+* {not icu_at} [Intensive care (2 minutes) # scope: refer] -> ring_icu
 * {(record_at or gas_at) and not rang_renal} [The kidney team (1 minute) # scope: refer] -> ring_renal_early
 + [Go back] -> choices
 
@@ -261,6 +263,16 @@ Who?
 - looked: “A scar, over a vein that buzzes,” they say, slowly. An indicator ticks. “Somebody made that on purpose. What for?” # speaker: consultant
 - neighbour_at: “A minibus, three mornings a week,” they say, slowly. An indicator ticks. “Where does it take him?” # speaker: consultant
 - else: “Tell me about him.” You tell them about the pulse, the pressure and the wide complexes. “That’s the monitor,” they say. An indicator ticks. “What does the rest of him look like?” # speaker: consultant
+}
+-> next
+
+=== ring_icu ===
+~ clock += 2
+~ icu_at = clock
+{
+- gas_at: “8.9, with a pulse of 40? He’ll need to come to us. I’ve got somebody up here I can’t leave yet, so don’t wait for me. Treat that number now.” # speaker: icu
+- record_at: “On dialysis, with complexes that wide? He’ll need to come to us. I’ve got somebody up here I can’t leave yet, so don’t wait for me. You know enough to treat him.” # speaker: icu
+- else: “Slow, wide, drowsy, and no blood pressure to speak of. He’ll need to come to us. But I’ve got somebody up here I can’t leave yet, so find out what’s done this to him.” # speaker: icu
 }
 -> next
 
@@ -458,7 +470,8 @@ The mask hisses. Leon frowns at it, which is the most he’s done all morning.
 * [Write up the insulin (5 minutes)] -> insulin_pad
 
 === machine ===
-“We can have him on a machine in ninety minutes. If he can’t wait that long, or he won’t hold his blood pressure, intensive care can filter him instead. Who else knows about him?” # speaker: renal
+“We can have him on a machine in ninety minutes. If he can’t wait that long, or he won’t hold his blood pressure, intensive care can filter him instead.{not icu_at: Who else knows about him?}” # speaker: renal
+{ icu_at: -> icu_comes }
 * [Ring intensive care too (2 minutes) # scope: refer]
     ~ told_icu = true
     ~ clock += 2
@@ -468,6 +481,11 @@ The mask hisses. Leon frowns at it, which is the most he’s done all morning.
 * [“Just us. He’s much better than he was.”]
     “For an hour, maybe. That potassium is still inside him. I’ll let intensive care know, in case he can’t wait.” # speaker: renal
 - -> journey_up
+
+=== icu_comes ===
+The intensive care registrar has come down, and is reading the screen from the end of the bed.
+“You rang early. Thank you. If it goes wide again, or his pressure drops, ring me, and I’ll bring a filter. Don’t wait for the ninety minutes.” # speaker: icu
+-> journey_up
 
 === ring_back ===
 ~ clock += 1
@@ -665,7 +683,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
     \- **Why not 5 units?** Fewer low sugars, perhaps, but it may move less potassium. The guideline wants better trials before it changes. # ref: ukka-potassium-2026
 }
 \- **Get it out of him:** dialysis. Only this treats the cause: the other two buy time for it. If he can’t wait, or his blood pressure won’t stand it, intensive care can filter him.
-\- **Who to ring:** with a potassium this high, and trouble with his breathing, blood pressure or consciousness, the guideline sends him to critical care first. The kidney team need to know as well. # ref: ukka-potassium-2026
+\- **Who to ring:** with a potassium this high, and trouble with his breathing, blood pressure or consciousness, the guideline sends him to critical care first. {icu_at:You rang them at {hm(icu_at)}.|{told_icu:You rang them once he was steadier, but they could have known from the start.|You could have rung them from the start.}} The kidney team need to know as well. # ref: ukka-potassium-2026
 -> the_sugar
 
 === the_sugar ===
