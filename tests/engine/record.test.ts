@@ -64,6 +64,12 @@ describe('the record', () => {
     expect(recordOf([scene(10, [], 'Issue it', { wrote }), scene(10, [])], {})[0]!.did).toEqual([
       'Wrote up Magnesium sulfate, 2 g',
     ]);
+    // Stopped by the second check: what was written, then what it became.
+    const corrected = { drug: wrote.drug, dose: '2 g over 20 minutes' };
+    expect(recordOf([scene(10, [], 'Issue it', { wrote: { ...wrote, corrected } }), scene(10, [])], {})[0]!.did).toEqual([
+      'Wrote up Magnesium sulfate, 2 g',
+      'Stopped, and changed to 2 g over 20 minutes',
+    ]);
   });
   it('leaves out another day: what follows a timeskip in the same scene', () => {
     const end = scene(200, [['bedside: HR 90'], ['timeskip: Four days later'], ['bedside: ECG off', 'labs: Potassium 4.4']]);

@@ -25,6 +25,8 @@ VAR quiet_at = 0           // when she went quiet; 0 if she hasn't
 VAR called = 0             // when the arrest call went out; 0 if it hasn't
 VAR help_at = 0            // when help arrives; 0 if nobody is coming
 VAR tube_at = 0            // when they are ready to intubate
+VAR co2 = "5.9"           // the latest venous gas
+VAR lactate = "4.6"
 VAR gas_read = ""          // what they made of the gas
 VAR asked = ""             // what they asked their registrar for
 VAR im = 0                 // when adrenaline first went into her thigh
@@ -45,6 +47,15 @@ VAR caught = 0             // orders the second check stopped
 === function hm(t) ===
 {t / 60 < 10:0}{t / 60}:{t mod 60 < 10:0}{t mod 60}
 
+=== function minutes(n) ===
+{n:
+- 1: a minute
+- 2: two minutes
+- 3: three minutes
+- 4: four minutes
+- else: five minutes
+}
+
 === function buy(m) ===
 { bought + m > 5:
     ~ m = 5 - bought
@@ -62,6 +73,9 @@ Your registrar is in CT with a man who came off a motorbike, and can’t leave h
 # stage: Decision
 ~ clock = 134
 She’s worse than the call. She’s bolt upright with her hands on her knees, and you get one word at a time. You put your stethoscope on her back and hear almost nothing. # history: Asthma, one stay in intensive care two years ago # bedside: ECG ecg-sinus-tachycardia; HR 138; SpO₂ 85; BP 142/88; RR 36
+{kit_ring:
+    The anaesthetist rang back before she got here. They know her name, but they’re half an hour from closing, and can’t leave.
+}
 # speaker: patient
 “Can’t… breathe.”
 * {kit_nebs} [Oxygen, back-to-back salbutamol with ipratropium, and a line in (1 minute)]
@@ -90,12 +104,18 @@ She weighs about 60 kg. She still can’t say more than a word.
 === magnesium_pad ===
 Your registrar would want to be asked first. You can’t reach them yet, and she can’t wait. # prescribe: magnesium
 * [Issue it # rx: magnesium-right] -> gas
+* [Issue it # rx: magnesium-much] -> magnesium_much
 * [Issue it # rx: magnesium-fast] -> magnesium_fast
 * [Issue it # rx: magnesium-other] -> magnesium_other
 
+=== magnesium_much ===
+-> caught_it ->
+“That’s more than I’d expect,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for. # speaker: nurse
+-> gas
+
 === magnesium_fast ===
 -> caught_it ->
-“That’s more than I’d expect, or quicker,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for. # speaker: nurse
+“That’s quicker than I’d run it,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for. # speaker: nurse
 -> gas
 
 === magnesium_other ===
@@ -136,18 +156,20 @@ Nadia pulls her hand away twice. Beth gets it on the third try. The arterial CO�
 -> registrar
 
 === registrar ===
-~ clock += 1
 The phone on the wall rings. It’s your registrar.
 # speaker: registrar
 “I’m still in CT, and he’s bleeding. I’ve got thirty seconds. What do you need?”
 * [“What else can I give her?”]
     ~ asked = "drugs"
+    ~ clock += 1
     “Salbutamol into the vein. Adrenaline, if she’s going off. I’ll be fifteen minutes.” The line goes dead. # speaker: registrar
 * [“Can you come? She’s not right.”]
     ~ asked = "come"
+    ~ clock += 1
     “Fifteen minutes. You’re doing the right things. Keep going.” The line goes dead. # speaker: registrar
 * [“Someone who can intubate her, here, now.”]
     ~ asked = "airway"
+    ~ clock += 1
     “That’s not me, not for fifteen minutes. Put out an arrest call. You don’t have to wait for the arrest. Say I told you to.” The line goes dead. # speaker: registrar
 - -> look
 
@@ -176,11 +198,15 @@ The phone on the wall rings. It’s your registrar.
 === choices ===
 What next?
 + {drugs_left()} [Give her something else] -> drugs
-+ {not bipap or not sedate} [Help her breathe] -> breathe
++ {not bipap or (not sedate and not quiet_at)} [Help her breathe] -> breathe
 + {things_to_look_for()} [Look for something you’ve missed] -> missed
 + {not called} [Get someone here] -> get_someone
 + {help_at} [Stay with her until they come] -> stay
 * {not help_at} [Let the magnesium work, and see the man in bay 4 (8 minutes)] -> bay_four
+
+// Whether the anaesthetist, stuck in theatre, was told about her.
+=== function told_theatre() ===
+~ return kit_ring or theatre
 
 // Whether the last thing they did was away from her.
 === function came_back() ===
@@ -210,19 +236,19 @@ What next?
     -> salbutamol_pad
 * [Glycopyrronium into the vein (2 minutes)] -> glycopyrronium
 * [500 ml of fluid (2 minutes)] -> fluids
-+ [Something else] -> choices
++ [Go back] -> choices
 
 === thigh ===
 ~ clock += 1
 ~ im = clock
 ~ buy(2)
-500 micrograms, into her thigh. A minute later you hear a wheeze, for the first time tonight. It’s a better sound than none: some air is moving.
+500 micrograms, into her thigh. A minute later you hear a wheeze, for the first time tonight. It’s a better sound than none: some air is moving. # history: Adrenaline 500 micrograms, into her thigh
 -> next
 
 === thigh_again ===
 ~ clock += 1
 ~ buy(1)
-Another 500 micrograms. The wheeze comes back for a while.
+Another 500 micrograms. The wheeze comes back for a while. # history: A second 500 micrograms of adrenaline, into her thigh
 -> next
 
 === adrenaline_pad ===
@@ -284,14 +310,19 @@ Her lips are cracked: she’s been breathing like this for hours, and not drinki
 === breathe ===
 {bipap:She pulls at the mask with both hands.|There’s a BiPAP machine in the corner of resus.}
 * {not bipap} [BiPAP, with a slow rate and a long time to breathe out (4 minutes)] -> mask
-* {bipap} [A small dose of ketamine, so she’ll put up with the mask (3 minutes)] -> sedate
-+ [Something else] -> choices
+* {bipap and not quiet_at} [A small dose of ketamine, so she’ll put up with the mask (3 minutes)] -> sedate
++ [Go back] -> choices
 
 === mask ===
 ~ clock += 4
 ~ bipap = true
 ~ stops += 5
-You set the rate to 12 and give her as long as you can to breathe out. She fights the mask, then lets it help.
+You set the rate to 12 and give her as long as you can to breathe out.
+{quiet_at:
+    She lets you strap the mask on. # bedside: ECG ecg-sinus-rhythm-98; HR 104; SpO₂ 92; BP 108/64; RR 13
+- else:
+    She fights the mask, then lets it help. # bedside: ECG ecg-sinus-tachycardia; HR 136; SpO₂ 95; BP 130/80; RR 28
+}
 # speaker: nurse
 “And when do we give up on it?”
 * [“If she’s drowsy, or no better in ten minutes. Then she’s intubated.”]
@@ -316,7 +347,7 @@ She stops pulling at the mask. Her eyes are open, and somewhere else. Beth says 
 * [Look for a rash, and ask what set it off (1 minute)] -> cause
 * [Take her round to X-ray for a chest film (10 minutes)] -> xray
 * [Repeat the gas (2 minutes)] -> second_gas
-+ [Something else] -> choices
++ [Go back] -> choices
 
 === scan ===
 ~ clock += 2
@@ -332,8 +363,12 @@ No rash. Her lips and tongue aren’t swollen. She shakes her head at every food
 === second_gas ===
 ~ clock += 2
 {quiet_at:
+    ~ co2 = "8.4"
+    ~ lactate = "6.1"
     Venous again: pH 7.21, CO₂ 8.4 kPa, lactate 6.1. The machine flags all three. # labs: pH 7.21; CO₂ 8.4 kPa (venous); Lactate 6.1 mmol/L
 - else:
+    ~ co2 = "6.5"
+    ~ lactate = "5.4"
     Venous again: pH 7.31, CO₂ 6.5 kPa, lactate 5.4. # labs: pH 7.31; CO₂ 6.5 kPa (venous); Lactate 5.4 mmol/L
 }
 Beth writes it under the first one. # scribe
@@ -355,7 +390,7 @@ Who?
 * {not help_at} [The intensive care registrar (2 minutes)] -> icu
 * [Your registrar, again (2 minutes)] -> registrar_again
 * [The arrest team (1 minute) # scope: refer] -> arrest_call
-+ [Something else] -> choices
++ [Go back] -> choices
 
 === theatre ===
 ~ clock += 2
@@ -401,7 +436,7 @@ You pull up a stool. “Breathe out. Long and slow. I’m not going anywhere.”
 
 === goes_quiet ===
 ~ quiet_at = clock
-{came_back():When you get back to her, the|The} noise has stopped. Her shoulders have dropped, and she isn’t holding the bed rail any more. {bipap:The mask is still on. }Her pulse has come down to 106, and she’s taking 14 breaths a minute. # bedside: ECG ecg-sinus-rhythm-98; HR 106; SpO₂ 91; BP 114/68; RR 14
+{came_back():When you get back to her, the|The} gasping has stopped. Her shoulders have dropped, and she isn’t holding the bed rail any more. {bipap:The mask is still on. }Her pulse has come down to 106, and she’s taking 14 breaths a minute. # bedside: ECG ecg-sinus-rhythm-98; HR 106; SpO₂ 91; BP 114/68; RR 14
 # speaker: fy1
 “Oh, thank goodness. She’s settling.”
 Tariq looks at you.
@@ -427,7 +462,7 @@ Tariq looks at you.
 “Go on,” she says. “One line.” # speaker: icu
 * [“Asthma. She’s tiring, and nothing’s holding her. She needs intubating before she stops.”]
     “Agreed.” She’s already opening drawers. # speaker: icu
-* [“Asthma. She’s had nebulisers, hydrocortisone and magnesium. Her venous CO₂ is 5.9 and her lactate’s 4.6.”]
+* [“Asthma. She’s had nebulisers, hydrocortisone{im or adrenaline:, magnesium and adrenaline| and magnesium}. Her venous CO₂ is {co2} and her lactate’s {lactate}.”]
     “And what do you need from me?” You both look at Nadia. “Never mind,” she says. “I can see.” # speaker: icu
 * [“I don’t like the look of her, and I can’t tell you why.”]
     She looks for about two seconds. “No,” she says. “Nor do I.” # speaker: icu
@@ -436,15 +471,14 @@ Tariq looks at you.
 === plan ===
 {kit_airway:
     ~ tube_at = help_at + 3
-    The trolley’s open and the capnography is on, so she needs three minutes.
 - else:
     ~ tube_at = help_at + 5
-    Nobody has opened the airway trolley, so she needs five minutes.
 }
-{ tube_at < clock:
-    ~ tube_at = clock
+{ tube_at <= clock: // they've been getting ready while you were busy
+    ~ tube_at = clock + 1
 }
-“What do you want to do with those?”
+{kit_airway:The trolley’s open and the capnography is on, so she needs|Nobody had opened the airway trolley, so she needs} {minutes(tube_at - clock)}.
+“What do you want to do with the time?”
 * {not bipap} [BiPAP while you draw up. If she drifts, stop and intubate]
     ~ bipap = true
     ~ stop_point = true
@@ -500,6 +534,9 @@ She’s on the ward, hoarse and very tired. She doesn’t remember resus. Tariq 
 -> debrief
 
 === stopped ===
+{ not came_back(): // you were with her, so it happened now
+    ~ stops = clock
+}
 { quiet_at == 0:
     ~ quiet_at = stops - 7
 }
@@ -546,7 +583,7 @@ Your registrar finds you a quiet room and a cup of tea, and stays. “We’ll go
     \- You never put out an arrest call. The intensive care registrar was coming, when she could.
 }
 {not called and not help_at:
-    \- Nobody who could intubate her was called until she stopped.
+    \- {told_theatre():The anaesthetist knew about her, but couldn’t leave theatre. Nobody else who could intubate her was called until she stopped.|Nobody who could intubate her was called until she stopped.}
 }
 {
 - tube_at and tube_at <= stops: \- **{hm(tube_at)}:** she was intubated, {stops - tube_at < 2:just}{stops - tube_at >= 2:{stops - tube_at} minutes} before she would have stopped breathing.
@@ -559,6 +596,7 @@ Your registrar finds you a quiet room and a cup of tea, and stays. “We’ll go
 {
 - held_off and tube_at <= stops: The mask didn’t turn her round, but it held her, and you stopped in time. That only works with someone there who can intubate.
 - held_off: Help was in the room. A trial of BiPAP can be reasonable early on, but she was already tiring, and waiting used up the time everyone had won.
+- not help_at and told_theatre(): You told the anaesthetist, and that was right. But they couldn’t leave theatre, and nobody else who could intubate her was called. That mattered more than any drug you chose, or didn’t.
 - not help_at: Nobody who could intubate her knew she was there. That mattered more than any drug you chose, or didn’t.
 - tube_at and tube_at <= stops: You got someone who could intubate her to the bedside while she was still breathing.
 - not called: You asked for help, and it was a good call to make. But ten minutes was longer than she could be sure of. An arrest call brings someone now.
@@ -566,6 +604,7 @@ Your registrar finds you a quiet room and a cup of tea, and stays. “We’ll go
 }
 An arrest call isn’t only for an arrest. SIGN says to tell the anaesthetist and intensive care *as soon as* she isn’t improving. # ref: sign-158
 {bought: In this story, your drugs bought her about {bought} {bought == 1:minute|minutes}. None of them could have saved her alone.|The drugs buy time, and in this story none of them could have saved her alone.} Most deaths from asthma are in people who arrive close to death, or who aren’t ventilated as soon as they need it. # ref: bts-ics-2016
+{asked == "drugs" and not called: You asked your registrar what else to give, so that’s the answer you got. Ask for someone who can intubate her, and you get a different one. }
 {bay_four: You left her, and that’s when things change. The man in bay 4 could have waited. }
 {xray: SIGN does want a chest X-ray in life-threatening asthma. But bring the X-ray machine to her: a corridor is the worst place for this. }
 {ketamine_alone: You sedated her with nobody there who could take over her airway. It looked like calm, and it cost her time. }

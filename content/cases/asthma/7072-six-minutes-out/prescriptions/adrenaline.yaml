@@ -5,6 +5,8 @@ order: { medicine: adrenaline, indication: anaphylaxis-infusion }
 outcomes:
   - rx: adrenaline-fast
     when: [over, too-fast]
+    corrected: 1 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour
   - rx: adrenaline-right
     when: right
   - rx: adrenaline-other
+    corrected: 1 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour

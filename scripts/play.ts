@@ -21,7 +21,7 @@ const [said, ...moves] = args.filter((a) => !a.startsWith('--'));
 
 const { content } = checkContent(root);
 const playable = content.cases.filter((c) => c.meta && c.ink.json);
-const usage = `Usage: pnpm play <case> [moves…] [--last] [--tier=${TIERS.join('|')}] [--version=<id>]
+const usage = `Usage: pnpm play <case> [moves…] [--last] [--author] [--tier=${TIERS.join('|')}] [--version=<id>]
 
 Plays a case as text. Say which by its number (4271), its folder's name, or its words if no other case has them. Every run replays its moves from the start, and the end says what you can do next.
 
@@ -42,6 +42,7 @@ Moves, in order:
   --routes     instead of playing: the shortest moves to each ending, to copy
   --to=<knot>  instead of playing: the shortest moves to reach that knot
   --last       show only the latest scene
+  --author     say which prescriptions are right, and where to spot: never for a playtest
   --tier       play at another tier (default core)
   --version    play one of the case's versions
   --medicines  list or search: how pads offer medicines (default: list at foundation, search from core)
@@ -109,6 +110,7 @@ console.log(
     tier: tier as Tier | undefined,
     version: flag('version'),
     last: args.includes('--last'),
+    author: args.includes('--author'),
     medicines: MEDICINE_MODES.find((m) => m === flag('medicines')),
     formulary: content.formulary?.names,
     learner: learnerSearch(content.medicines).names,

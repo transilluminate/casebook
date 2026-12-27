@@ -64,6 +64,34 @@ it('order pads: orders from the learner formulary, judged for the case’s patie
   expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
 });
 
+it('order pads: an order the story stops and corrects is on the chart as it was changed, which has to be right', () => {
+  const POC = theCase('paracetamol-order').dir;
+  const s = sandbox({ formulary: true });
+  const liquid = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
+  const corrected = (to: string) => {
+    const pad = `${POC}/prescriptions/pain.yaml`;
+    s.write(pad, s.read(pad).replace(/ {4}when: over\n( {4}corrected: .*\n)?/, `    when: over\n    corrected: ${to}\n`));
+    const { content, problems } = checkContent(s.root, { today: '2027-01-01' });
+    const errors = problems.list.filter((p) => p.level === 'error').map((p) => p.message);
+    const c = content.cases.find((c) => c.id === theCase('paracetamol-order').id)!;
+    return { errors, tooMuch: () => play(caseFile(content, c), ['1', `rx:Paracetamol 500mg tablets/1 g oral four times a day`]) };
+  };
+  // The same product, at another dose; or another product, so the first is stopped.
+  const same = corrected('500 mg oral four times a day');
+  expect(same.errors).toEqual([]);
+  expect(same.tooMuch()).toContain('Medicines: Paracetamol 500mg tablets 500 mg oral four times a day (new)');
+  const other = corrected(`{ product: ${liquid}, dose: 500 mg oral four times a day }`);
+  expect(other.errors).toEqual([]);
+  expect(other.tooMuch()).toContain(`${liquid} 500 mg oral four times a day (new)`);
+  expect(other.tooMuch()).toMatch(/Paracetamol 500mg tablets [^;\n]*\(stopped\)/);
+  // Corrected to a dose that is wrong for her, to words the pad can't read, or to another medicine.
+  expect(corrected('1 g oral four times a day').errors[0]).toContain('which is not right for this patient');
+  expect(corrected('half as much').errors[0]).toContain('corrected: "half as much"');
+  expect(corrected('{ product: Ibuprofen 400mg tablets, dose: 400 mg oral once a day }').errors[0]).toContain(
+    'it is not that medicine',
+  );
+});
+
 it('medicines charts: judged against the plan, whose else: names one of the chart’s outcomes', () => {
   const POC = theCase('going-home').dir;
   const s = sandbox({ formulary: true });
@@ -205,9 +233,11 @@ it('order pads: several medicines on one pad, each with its own ready-mades and 
   );
   expect(moves('Co-codamol 30mg/500mg tablets/2 tablets oral four times a day when required')).toContain('constipated');
   // Each medicine's ready-mades, named for authors, and only its own offered once it is chosen.
-  expect(play(file, ['1'], { medicines: 'list' })).toContain(
-    '(author) Co-codamol: 2 tablets oral four times a day when required: right',
+  expect(play(file, ['1'], { medicines: 'list', author: true })).toContain(
+    'Co-codamol: 2 tablets oral four times a day when required (author: right',
   );
+  // A playtester isn't told which are right.
+  expect(play(file, ['1'], { medicines: 'list' })).not.toContain('author');
   // An odd duration gets the pharmacist's call; play keeps the order as written.
   expect(moves('Ibuprofen 400mg tablets/200 mg oral three times a day for 1000 days')).toContain(
     '1000 days is a lot longer than I’d usually see. Is that what you meant?" Kept.',

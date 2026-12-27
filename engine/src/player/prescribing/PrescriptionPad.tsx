@@ -151,6 +151,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
                 key={f.key}
                 path={file.formulary}
                 chosen={shown.drug}
+                known={pad.order?.products}
                 offPiste={offPiste}
                 hint={offPisteHint(pad)}
                 disabled={!live || held !== null}
@@ -364,6 +365,7 @@ const namesAt = (path: string) => {
 export function MedicineSearch({
   path,
   chosen,
+  known,
   offPiste,
   hint: carryOn,
   disabled,
@@ -374,6 +376,8 @@ export function MedicineSearch({
 }: {
   path: string;
   chosen: string | undefined;
+  /** The pad's own products, each with the medicine it is: "insulin" finds Actrapid. */
+  known?: Record<string, string> | undefined;
   offPiste: string | null;
   /** What to do next, with a hint at the medicine the case has a path for. */
   hint: string;
@@ -396,7 +400,7 @@ export function MedicineSearch({
   useEffect(() => {
     namesAt(path).then(setNames, () => setFailed(true));
   }, [path]);
-  const matches = names && query.trim().length >= 2 ? searchNames(names, query) : [];
+  const matches = names && query.trim().length >= 2 ? searchNames(names, query, undefined, known) : [];
   const showing = open && matches.length > 0;
   const take = (name: string) => {
     setQuery(name);

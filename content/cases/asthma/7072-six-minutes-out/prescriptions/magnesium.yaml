@@ -3,8 +3,13 @@
 title: Magnesium
 order: { medicine: magnesium-sulfate, indication: asthma-attack }
 outcomes:
+  - rx: magnesium-much
+    when: over
+    corrected: 2 g in 100 ml sodium chloride 0.9% IV over 20 minutes
   - rx: magnesium-fast
-    when: [over, too-fast]
+    when: too-fast
+    corrected: 2 g in 100 ml sodium chloride 0.9% IV over 20 minutes
   - rx: magnesium-right
     when: right
   - rx: magnesium-other
+    corrected: 2 g in 100 ml sodium chloride 0.9% IV over 20 minutes

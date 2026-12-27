@@ -118,7 +118,14 @@ export interface Passage {
   /** What the learner chose, once they have. */
   chose?: Choice;
   /** What they prescribed on this passage's pad, if they signed it. */
-  wrote?: { pad: string; values: Written; drug: string; dose: string };
+  /** `corrected`: what it became, when the story stopped the order as written. */
+  wrote?: {
+    pad: string;
+    values: Written;
+    drug: string;
+    dose: string;
+    corrected?: { drug: string; dose: string } | undefined;
+  };
   /** What they signed on this passage's medicines chart, if they did. */
   charted?: Charted & { pad: string };
   /** What they ticked on this passage's pick list, once they were done. */
@@ -457,9 +464,15 @@ export class Game {
     if (!choice) return false;
     const drug = values.drug!;
     const dose = doseText(p, values);
+    const to = p.order?.outcomes.find((o) => o.rx === rx)?.corrected;
     // Issued with something the dispensing pharmacist rang about: kept, then, after the call.
     const kept = queriesFor(p, values).length > 0 ? ', kept after the pharmacist’s call' : '';
-    return this.take({ ...choice, text: `Prescribed ${drug} ${dose}${kept}` }, { wrote: { pad, values, drug, dose } });
+    return this.take(
+      { ...choice, text: `Prescribed ${drug} ${dose}${kept}` },
+      {
+        wrote: { pad, values, drug, dose, corrected: to && { drug: to.product ?? drug, dose: to.dose } },
+      },
+    );
   }
 
   /** The medicines on the chart now: what a medicines chart in this scene shows a row for. */

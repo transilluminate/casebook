@@ -5,6 +5,12 @@ order: { medicine: salbutamol, indication: asthma-infusion }
 outcomes:
   - rx: salbutamol-fast
     when: [over, too-fast]
+    corrected:
+      product: Salbutamol 5mg/5ml solution for infusion ampoules
+      dose: 5 mg in 500 ml sodium chloride 0.9% IV at 30 ml/hour
   - rx: salbutamol-right
     when: right
   - rx: salbutamol-other
+    corrected:
+      product: Salbutamol 5mg/5ml solution for infusion ampoules
+      dose: 5 mg in 500 ml sodium chloride 0.9% IV at 30 ml/hour
