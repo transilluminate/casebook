@@ -1,0 +1,18 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A real patient, the one rhythm-slow-broad is traced from: potassium 8.6 mmol/L, third-degree AV block, 39 a minute,
+# QRS 173 ms, peaked T waves (Case report, paragraph 1, and the Image's caption). Copied as printed, nothing changed.
+# The paper's title and caption give the diagnosis, so the title and alt here only say what is seen.
+title: 12-lead ECG
+alt: "A 12-lead ECG, about 40 beats a minute: wide complexes, and in most leads a tall, pointed T wave after each; the small P waves don't keep time with them"
+file: image.jpg
+sha256: 66db735caa8f7324dd8dbf4a73692f3c30e31a0b35b767013489ce8cc63b71eb
+source:
+  site: figure
+  by: Diribe N, Le J
+  paper: Trimethoprim/Sulfamethoxazole-Induced Bradycardia, Renal Failure, AV-Node Blockers, Shock and Hyperkalemia Syndrome
+  journal: Clinical Practice and Cases in Emergency Medicine 2019
+  doi: 10.5811/cpcem.2019.5.43118
+  figure: The Image
+  saved: 2026-12-27
+licence: CC BY 4.0
+layers: []

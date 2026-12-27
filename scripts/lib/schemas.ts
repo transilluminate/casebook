@@ -1490,6 +1490,19 @@ const AT = 'a point is [x, y]: fractions of the width and height, each 0 to 1 (0
 const fraction = z.number({ error: AT }).min(0, { error: AT }).max(1, { error: AT });
 const at = z.tuple([fraction, fraction], { error: AT });
 
+/** A figure from an open paper: an ECG printed in a case report, copied (an image) or traced by hand (a rhythm). */
+const figureSource = z.strictObject({
+  site: z.literal('figure'),
+  by: z.string().min(1),
+  paper: z.string().min(1),
+  /** Where it was published, and the year. */
+  journal: z.string().min(1),
+  doi: z.string().regex(/^10\.\d{4,}\/\S+$/, 'the DOI alone, starting 10.'),
+  /** Which figure, and which part of it. */
+  figure: z.string().min(1),
+  saved: isoDate,
+});
+
 /**
  * An image: content/media/<subject>/<id>/media.yaml beside the file. Copied in from an allowlisted open source (never
  * hotlinked), with where it came from and its licence; marks in layers drawn over it, at fractions of its size.
@@ -1502,17 +1515,20 @@ export const mediaSchema = z.strictObject({
   file: z.string().regex(/^[\w.-]+\.(png|jpe?g)$/i, 'name a .png or .jpg beside media.yaml'),
   /** Its checksum, so a changed image is noticed and its marks checked again. pnpm media add writes it. */
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  source: z.strictObject({
-    /** Which allowlisted source: radiopaedia, wikimedia-commons, or own (drawn for Casebook). */
-    site: z.enum(['radiopaedia', 'wikimedia-commons', 'own']),
-    url: webAddress.optional(),
-    /** As the source credits them. */
-    author: z.string().min(1),
-    /** Radiopaedia's case id, which its licence asks to be cited. */
-    rid: z.int().positive().optional(),
-    /** When it was saved from the source. */
-    saved: isoDate,
-  }),
+  source: z.discriminatedUnion('site', [
+    z.strictObject({
+      /** Which allowlisted source: radiopaedia, wikimedia-commons, or own (drawn for Casebook). */
+      site: z.enum(['radiopaedia', 'wikimedia-commons', 'own']),
+      url: webAddress.optional(),
+      /** As the source credits them. */
+      author: z.string().min(1),
+      /** Radiopaedia's case id, which its licence asks to be cited. */
+      rid: z.int().positive().optional(),
+      /** When it was saved from the source. */
+      saved: isoDate,
+    }),
+    figureSource,
+  ]),
   licence: z.string().min(1),
   layers: z
     .array(
@@ -1638,17 +1654,7 @@ export const rhythmMediaSchema = z
         saved: isoDate,
       }),
       /** Traced by hand from an ECG printed in an open paper: its scale taken from the grid, nothing redrawn. */
-      z.strictObject({
-        site: z.literal('figure'),
-        by: z.string().min(1),
-        paper: z.string().min(1),
-        /** Where it was published, and the year. */
-        journal: z.string().min(1),
-        doi: z.string().regex(/^10\.\d{4,}\/\S+$/, 'the DOI alone, starting 10.'),
-        /** Which figure, and which lead of it. */
-        figure: z.string().min(1),
-        saved: isoDate,
-      }),
+      figureSource,
       /** Drawn for Casebook, and always said to be: pnpm media drawn. */
       z.strictObject({ site: z.literal('drawn'), shape: z.enum(DRAWN_SHAPES), saved: isoDate }),
     ]),
