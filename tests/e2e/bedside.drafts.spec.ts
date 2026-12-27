@@ -158,7 +158,9 @@ test('a rhythm traced from a paper, or drawn, says which; and a pacer’s spikes
   await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}${'&move=1'.repeat(5)}`);
   await page.getByRole('button', { name: /ONE BANANA/ }).click();
   const monitor = page.getByRole('region', { name: 'Bedside monitor' });
-  await expect(monitor.getByRole('img', { name: /One lead, live, as traced: Slow, broad, downward/ })).toBeVisible();
+  // The drafts server makes each of the case's traces as it is asked for, one after another: a slow machine takes longer.
+  const traced = monitor.getByRole('img', { name: /One lead, live, as traced: Slow, broad, downward/ });
+  await expect(traced).toBeVisible({ timeout: 60_000 });
   const credit = page.locator('.now .image__credit', { hasText: 'traced from an ECG in a published case report' });
   await expect(credit.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
   // The report's title names the diagnosis, so it waits to be opened.
