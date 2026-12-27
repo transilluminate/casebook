@@ -1,9 +1,9 @@
 /**
- * `pnpm source <url>`: a source page as text, to check a citation against (a guideline, an SmPC, a BNF page).
+ * `pnpm source <url>`: a source page as text, to check a citation against (a guideline, an SmPC).
  *
  * For reading a handful of pages while checking claims, not for scraping or copying. It says who it is in every
  * request, follows the site's robots.txt, and waits at least 5 seconds (or the site's Crawl-delay) between requests to
- * one host. Where a site turns scripts away, as the BNF and CKS do, it prints BLOCKED and the link, and exits 1:
+ * one host. Where a site or its terms turn scripts away (NICE, the BNF, CKS), it prints BLOCKED and the link, and exits 1:
  * open the page in a browser and quote it, or ask the clinical lead to paste the passage.
  *
  * The text goes in .sources/, which git ignores. Never copy it into content/ or anything committed: the repo is public
