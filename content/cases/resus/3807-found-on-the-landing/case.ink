@@ -623,7 +623,7 @@ It looked like complete heart block, and in a way it was. The cause was a potass
 {second_gas: The second gas took four minutes, and said the same. A surprising potassium in someone whose kidneys work does deserve another. But his creatinine was 1,140, on the same bit of paper.}
 {waited_lab: The lab was always going to be slower than his heart. Send the sample, and treat on the gas.}
 {second_gas or waited_lab:
-    The guideline says the gas is enough to start. # ref: ukka-potassium-2026
+    Beth’s worry was a fair one: burst blood cells can push up the potassium on a gas too. The guideline still says to start on the gas, while the lab’s number is on its way. # ref: ukka-potassium-2026
 }
 {done == "watch": Watching felt safe, but it used up ten of the calcium’s minutes.}
 {caught: {caught == 1:Somebody stopped an order before it reached him. That’s a near miss.|Somebody stopped {caught} orders before they reached him. Those are near misses, and that’s a lot to ask of the people around you.} Say the drug, the dose and the speed out loud before you sign.}
@@ -665,6 +665,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
     \- **Why not 5 units?** Fewer low sugars, perhaps, but it may move less potassium. The guideline wants better trials before it changes. # ref: ukka-potassium-2026
 }
 \- **Get it out of him:** dialysis. Only this treats the cause: the other two buy time for it. If he can’t wait, or his blood pressure won’t stand it, intensive care can filter him.
+\- **Who to ring:** with a potassium this high, and trouble with his breathing, blood pressure or consciousness, the guideline sends him to critical care first. The kidney team need to know as well. # ref: ukka-potassium-2026
 -> the_sugar
 
 === the_sugar ===
