@@ -18,7 +18,7 @@ erc-special-2025:
   title: "European Resuscitation Council Guidelines 2025: Special circumstances in resuscitation"
   url: https://doi.org/10.1016/j.resuscitation.2025.110753
   last_checked: 2026-12-25
-# Asthma: p10 of the PDF.
+# Asthma: p10 of the PDF. Hyperkalaemia, its doses, and in cardiac arrest: the Hyperkalaemia section (read 2026-12-27).
 rcuk-special-2025:
   title: "Resuscitation Council UK: Special circumstances guidelines (2025)"
   url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
@@ -46,3 +46,39 @@ chan-2020:
   title: "Chan et al.: Chest ultrasonography versus supine chest radiography for pneumothorax (Cochrane 2020)"
   url: https://doi.org/10.1002/14651858.CD013031.pub2
   last_checked: 2026-12-25
+# PDF pages. Calcium: 16.2a and 16.2b p76, how fast and how long p77, Table 12 and the MHRA review p78, treating before the
+# result p81. Insulin and glucose: 16.3.1 to 16.3.3 p86, why 10 units and not 5 p97, the protocol p98. Salbutamol: 16.4.1
+# to 16.4.3 p101. Gas: 15.2 p71-72. ECG, atropine and pacing: p66-68. Sugar checks: 17.2 p114. Critical care, dialysis and
+# filtering: 19.1 to 19.6 p124-125. What to take on a transfer: Table 31 p127. Fistulas: Table 38 p140. Algorithm: p176.
+ukka-potassium-2026:
+  title: "UK Kidney Association: Management of hyperkalaemia in adults (July 2026)"
+  url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf
+  last_checked: 2026-12-27
+# The chart: treat reversible causes first; atropine 500 micrograms, up to 3 mg; adrenaline 2 to 10 micrograms a minute; pacing.
+rcuk-slow-heart-2025:
+  title: "Resuscitation Council UK: Adult bradyarrhythmia algorithm (2025)"
+  url: https://www.resus.org.uk/sites/default/files/2025-10/Adult%20bradyarrhythmia%202025.pdf
+  last_checked: 2026-12-27
+# Bradycardia: no atropine in high-degree AV block with a wide QRS. Reversible causes: the ALS algorithm, linked from it.
+rcuk-als-2025:
+  title: "Resuscitation Council UK: Adult advanced life support guidelines (2025)"
+  url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines
+  last_checked: 2026-12-27
+mhra-calcium-2023:
+  title: "MHRA Drug Safety Update: potential risk of underdosing with calcium gluconate in severe hyperkalaemia (June 2023)"
+  url: https://www.gov.uk/drug-safety-update/calcium-chloride-calcium-gluconate-potential-risk-of-underdosing-with-calcium-gluconate-in-severe-hyperkalaemia
+  last_checked: 2026-12-27
+# Abstract only.
+slade-2008:
+  title: "Slade et al.: Atropine-resistant bradycardia due to hyperkalaemia (Emergency Medicine Journal 2008)"
+  url: https://doi.org/10.1136/emj.2007.054114
+  last_checked: 2026-12-27
+# Abstract: a low sugar in 17.2%, at a median of 124 minutes (interquartile range 102 to 168).
+chothia-2022:
+  title: "Chothia et al.: Hypoglycaemia due to insulin therapy for the management of hyperkalaemia (PLoS One 2022)"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9097985/
+  last_checked: 2026-12-27
+diribe-2019:
+  title: "Diribe and Le: Trimethoprim/sulfamethoxazole-induced bradycardia, renal failure, AV-node blockers, shock and hyperkalemia syndrome (2019)"
+  url: https://doi.org/10.5811/cpcem.2019.5.43118
+  last_checked: 2026-12-27

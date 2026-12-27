@@ -1,0 +1,124 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Resus: a slow, broad rhythm that everyone calls complete heart block. The cause is there to be found, or not. The
+# minutes, observations and results are invented; the doses are the learner formulary's.
+# refs: lists none: the case notes show that list from the start, and the titles would give the answer away. The debrief
+# cites them all.
+title: Found on the landing
+tier: advanced
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [high-potassium]
+competencies: [RPS-1, RPS-2, RPS-4]
+refs: []
+est_minutes: 10
+speakers:
+  nurse: Tariq, the emergency department nurse
+  fy1: Beth, the FY1
+  consultant: Your consultant, on the phone
+  neighbour: The neighbour, on the phone
+  renal: The renal registrar, on the phone
+  icu: The intensive care registrar
+  cardiology: The cardiology registrar, on the phone
+  patient: Leon
+patient:
+  name: Leon Baptiste
+  age: 52
+  sex: M
+  nhs: 999 000 0212
+  weight_kg: 78
+prebrief:
+  role: You’re in charge of resus at the end of a night shift. An ambulance is bringing in a man who was found collapsed, and your consultant is still driving in.
+  contains: A man who is very ill, described close up, and perhaps a cardiac arrest. It isn’t one for children. If a collapse, or a death in resus, is close to home for you, it’s fine to leave this one.
+  badly: Yes. He can die, or be left with lasting harm. He can also get better.
+  decided: No. How it ends depends on what you do, and when.
+prealert:
+  headline: Medical alert for resus. Man of 52, collapsed, with a very slow heart rate.
+  arriving: '07:10'
+  age: 52-year-old man
+  time: Found at 06:25. Nobody knows how long he’d been there.
+  problem: Collapse. The crew think it looks like complete heart block.
+  information: No history. A neighbour found him on the landing, and thinks he’s called Leon. No bag, no list of medicines, no next of kin yet.
+  signs: Pulse 40, BP 78/40, breathing 26, sats 94% on oxygen, drowsy, blood sugar 5.9
+  signs_at: '06:58'
+  treatment: Oxygen. Two tries at a line in his right arm, and no luck.
+picks:
+  kit:
+    title: Get ready
+    ask: He’s five minutes away. You, Tariq and Beth have time for four things.
+    choose: 4
+    prepare: true
+    options:
+      - text: Atropine drawn up
+        expert: useful
+        why: It’s on the algorithm for a slow heart, so it’s fair to have it to hand. It didn’t help him.
+      - text: A needle and drill, to give drugs into the bone
+        id: bone
+        expert: essential
+        why: The crew had already failed twice. Nothing you prescribe works until there’s a way in.
+      - text: Two units of blood from the fridge
+        expert: unneeded
+        why: Nothing in the call suggested he was bleeding.
+      - text: The defibrillator on, with pads out
+        id: pads
+        expert: essential
+        why: At 40 a minute and 78/40, he might arrest. The same pads can pace.
+      - text: A warm air blanket
+        expert: useful
+        why: He’d been on a cold landing for nobody knew how long. It can wait a few minutes, though.
+      - text: A gas syringe, and the gas machine ready
+        id: gas
+        expert: essential
+        why: It’s the quickest set of answers in the building, and nobody knew anything about him.
+      - text: A slot in the CT scanner
+        expert: unneeded
+        why: A drowsy man who has fallen may well need one, but not until his pulse and blood pressure are safe.
+  journey:
+    title: What goes with him
+    ask: You and Tariq are taking him up. Which four matter most?
+    choose: 4
+    prepare: true
+    options:
+      - text: Another 10 units of insulin, running on the way
+        id: more
+        expert: harmful
+        why: Repeating it adds to the risk of a low blood sugar. It’s for a potassium that isn’t under control two hours later.
+      - text: A monitor and defibrillator, and someone who can use them
+        expert: essential
+        why: The calcium wears off after 30 to 60 minutes. If the complexes widen again, somebody has to see it.
+      - text: A plan to check his blood sugar every half hour
+        id: sugars
+        expert: essential
+        why: Insulin lasts longer than the glucose it goes in with. Check at 30, 60, 90 and 120 minutes, then hourly to 6 hours.
+      - text: A fast litre of saline, for his blood pressure
+        id: saline
+        expert: harmful
+        why: His pressure has come up. His kidneys can’t get rid of a litre, so it would stay in him.
+      - text: 10% glucose, running at 50 ml an hour
+        id: glucose
+        expert: essential
+        why: His sugar was under 7 before the insulin. This runs for 5 hours, and heads off a low one.
+      - text: A second dose of calcium
+        expert: useful
+        why: For if the complexes widen again before he’s connected.
+      - text: A temporary pacing wire
+        expert: unneeded
+        why: His heart is beating at 75 by itself. It never needed a wire.
+plan:
+  - drug: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+    do: start
+    dose: 10 ml undiluted IV over 5 minutes
+    or:
+      - { drug: Calcium gluconate 10% solution for injection 10ml ampoules, dose: 30 ml undiluted IV over 10 minutes }
+    why: Protects the heart within 3 minutes, and lasts 30 to 60. Either one, at its full dose. 10 ml of the chloride holds as much calcium as 30 ml of the gluconate.
+  - drug: Actrapid 100units/ml solution for injection 10ml vials
+    do: start
+    dose: 10 units in 50 ml glucose 50% IV over 15 minutes
+    or:
+      - { drug: Humulin S 100units/ml solution for injection 10ml vials, dose: 10 units in 50 ml glucose 50% IV over 15 minutes }
+    why: Moves potassium into cells. 10 units always goes in with 25 g of glucose, as 50 ml of 50%, 125 ml of 20% or 250 ml of 10%.
+  - drug: Salbutamol 5mg/2.5ml nebuliser liquid unit dose ampoules
+    do: start
+    dose: 10 mg nebulised once only
+    why: Helps the insulin along. 10 to 20 mg is two to four times the dose for asthma. Never on its own.
