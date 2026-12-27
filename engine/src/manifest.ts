@@ -102,6 +102,8 @@ export interface CaseFile {
   twelveLead?: true;
   /** It has a bedside monitor (`# bedside:`), which is there from the first scene, so nothing moves when it is used. */
   bedside?: true;
+  /** A patient can come to harm in it (`# outcome: harm`): said under its title, or in its prebrief. */
+  endsBadly?: true;
   /** What to say before the story starts, in an intense case. */
   prebrief?: Prebrief;
   /** The ambulance's call, for `# prealert`. */

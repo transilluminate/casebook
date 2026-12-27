@@ -4,6 +4,8 @@ Folder: `<words>` · Errors targeted: <from the plan> · About <N> minutes
 
 **Patient and setting:** who, where, why they've come. A fictional name, a test NHS number (999…), and one detail with some personality that points at a teaching point.
 
+**The worst ending:** what happens to the patient. If it's an emergency, or they can die, write the page shown before the story (`prebrief:` in [writing.md](../writing.md#before-a-case-that-can-end-badly)).
+
 | #   | Beat (stage)   | What happens                                                               | Learner does                                  | Building block                                           | Variables it sets |
 | --- | -------------- | -------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------- | ----------------- |
 | 1   | History        |                                                                            | Asks, in any order; hidden fact only if asked | sticky `+` choices, `# medicines`, `# report`, `# found` |                   |

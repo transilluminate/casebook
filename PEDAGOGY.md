@@ -4,6 +4,7 @@
 
 - **Decide first, learn after.** You commit to a choice before anything is explained. The consequence plays out, then a debrief tells you why. Guessing before being told makes things stick.
 - **Safe to get it wrong.** Wrong turns are expected. Once you reach an ending, you can go back to any choice and try another route.
+- **No nasty surprises.** If a patient can come to harm, the case says so before it starts.
 - **Plain on purpose.** Text, simple diagrams and paper-like forms (a prescription pad, a drug chart), not a virtual ward. What helps people learn is doing the right thinking, not how real it looks.
 - **Open book, as in practice.** Decisions point to what a clinician would check: the BNF, a guideline. The skill is spotting the trap and knowing where to check, not memorising every fact.
 - **Nothing to chase.** No points, streaks or leaderboards. It rewards exploring and reasoning.
@@ -43,6 +44,7 @@ Low fidelity is deliberate. Transfer depends on a task making people do the thin
 | **Reflection** (Rolfe, Freshwater and Jasper, 2001): what, so what, now what                 | A printable summary asks those three questions, beside the takeaways and competencies practised, for a portfolio.                             |
 | **Self-determination theory** (Ryan and Deci, 2000): autonomy, competence, belonging         | A map of scenes and endings found, and pearls to collect. No points, streaks or leaderboards; a quiz score is never kept or compared.         |
 | **Constructive alignment** (Biggs, 1996): practise what's assessed, as it's assessed         | Decisions are written as prescribing is assessed: look it up, then choose the single best answer. Each case lists the competencies it serves. |
+| **Prebriefing** (Rudolph, Raemer and Simon, 2014): agree what to expect, so people feel safe | An emergency opens with what's in it, how it can end, and that there's no countdown and no score (see below).                                 |
 | **Instructional humour** (Wanzer, Frymier and Irwin, 2010): humour tied to content helps     | The world is funny; the medicine is serious (see below).                                                                                      |
 
 ## Choices made once real cases were written
@@ -52,6 +54,7 @@ The [kickoff brief](docs/BRIEF.md) was a starting point. Writing and playing rea
 - **Feedback waits.** Every option gets the same neutral response when chosen; explaining only the right one would give it away. The debrief responds to what _you_ chose, gives the clinical reason, then names the best answer.
 - **Several decisions, each traceable.** A case can ask several decisions, one at a time, but a delayed consequence only teaches if you can trace it back to the choice that caused it.
 - **Rewind once the case has ended.** Choices count during play, so the consequence is real. After an ending you can go back to any choice. A tutor's link can allow rewinding at any time, for a group walkthrough.
+- **Say when it can end badly.** A case where a patient can come to harm says so under its title. An emergency, or a case where someone can die, opens with a page: what's in it, whether it can end badly, whether that happens whatever you do, and who to talk to if it stays with you. It never says which choice matters.
 - **Fair questions.** Four plausible options, the wrong ones as specific as the right one, the best answer in no fixed place. Every wrong option has a source saying it's wrong. The stem gives the facts that rule options in or out.
 - **Referral is never punished.** Knowing when something is beyond you is a skill. Referring is celebrated where it's right.
 - **Harder cases are a stretch, not a level.** A pathway gets harder as it goes. Its takeaways come after the main cases, then harder ones are offered quietly ("Going further").
@@ -64,7 +67,9 @@ The [kickoff brief](docs/BRIEF.md) was a starting point. Writing and playing rea
 - **Plain English first.** Short sentences, a calm layout, and settings for text size, spacing, colours, motion and jokes. It meets WCAG 2.2 AA.
 
 <details>
-<summary>The evidence for primers, exam practice, reminders and ECGs</summary>
+<summary>The evidence for prebriefing, primers, exam practice, reminders and ECGs</summary>
+
+**Prebriefing.** Simulation teaching starts by agreeing what to expect, that it's fiction taken seriously, and that mistakes are respected (Rudolph, Raemer and Simon, 2014; McDermott et al., 2021). Much of the reason is patients who die without warning. In one trial, students whose simulated patient died unexpectedly had a higher cognitive load, and fewer were rated competent three months later (Fraser et al., 2014). Later trials disagree: pooled, a death raised stress, but three of five found better retention, one no difference and one worse (Rajendran et al., 2023). So a death can teach, and cases may end in one. We found no trial of telling learners first. Warnings alone don't make upsetting material less upsetting, and make people more anxious beforehand (Bridgland, Jones and Bellet, 2023), so the page is short, and most of it is about what you control: your time, stopping, and trying again.
 
 **Primers.** Explicit guidance helps novices most and gets in the way once they know the material (Kalyuga et al., 2003). A primer is the online half of a flipped classroom, which Omer recommends for pharmacology (2022, pp. 218–219), so class time goes on discussion and cases. Anyone who knows the basics can skip it.
 
@@ -94,10 +99,12 @@ Each would need to earn its place:
 
 - Biggs J (1996) Enhancing teaching through constructive alignment. _Higher Education_ 32: 347–364. [doi:10.1007/BF00138871](https://doi.org/10.1007/BF00138871)
 - Bjork RA (1994) Memory and metamemory considerations in the training of human beings. In: Metcalfe J, Shimamura A (eds) _Metacognition: knowing about knowing_. MIT Press.
+- Bridgland VME, Jones PJ, Bellet BW (2023) A meta-analysis of the efficacy of trigger warnings, content warnings, and content notes. _Clinical Psychological Science_ 12: 751–771. [doi:10.1177/21677026231186625](https://doi.org/10.1177/21677026231186625)
 - Cepeda NJ et al. (2006) Distributed practice in verbal recall tasks: a review and quantitative synthesis. _Psychological Bulletin_ 132: 354–380. [doi:10.1037/0033-2909.132.3.354](https://doi.org/10.1037/0033-2909.132.3.354)
 - Cepeda NJ, Vul E, Rohrer D, Wixted JT, Pashler H (2008) Spacing effects in learning: a temporal ridgeline of optimal retention. _Psychological Science_ 19: 1095–1102. [doi:10.1111/j.1467-9280.2008.02209.x](https://doi.org/10.1111/j.1467-9280.2008.02209.x)
 - Croskerry P (2009) A universal model of diagnostic reasoning. _Academic Medicine_ 84: 1022–1028. [doi:10.1097/ACM.0b013e3181ace703](https://doi.org/10.1097/ACM.0b013e3181ace703)
 - de Vries TPGM et al. (1994) _Guide to good prescribing: a practical manual_. World Health Organization.
+- Fraser K et al. (2014) The emotional and cognitive impact of unexpected simulated patient death: a randomized controlled trial. _Chest_ 145: 958–963. [doi:10.1378/chest.13-0987](https://doi.org/10.1378/chest.13-0987)
 - Hamstra SJ, Brydges R, Hatala R, Zendejas B, Cook DA (2014) Reconsidering fidelity in simulation-based training. _Academic Medicine_ 89: 387–392. [doi:10.1097/ACM.0000000000000130](https://doi.org/10.1097/ACM.0000000000000130)
 - Harp SF, Mayer RE (1998) How seductive details do their damage: a theory of cognitive interest in science learning. _Journal of Educational Psychology_ 90: 414–434. [doi:10.1037/0022-0663.90.3.414](https://doi.org/10.1037/0022-0663.90.3.414)
 - Hatala R, Norman GR, Brooks LR (1999) Impact of a clinical scenario on accuracy of electrocardiogram interpretation. _Journal of General Internal Medicine_ 14: 126–129. [doi:10.1046/j.1525-1497.1999.00298.x](https://doi.org/10.1046/j.1525-1497.1999.00298.x)
@@ -110,15 +117,18 @@ Each would need to earn its place:
 - Kerfoot BP, DeWolf WC, Masser BA, Church PA, Federman DD (2007) Spaced education improves the retention of clinical knowledge by medical students: a randomised controlled trial. _Medical Education_ 41: 23–31. [doi:10.1111/j.1365-2929.2006.02644.x](https://doi.org/10.1111/j.1365-2929.2006.02644.x)
 - Kolb DA (1984) _Experiential learning: experience as the source of learning and development_. Prentice Hall.
 - Mayer RE (2009) _Multimedia learning_, 2nd edn. Cambridge University Press.
+- McDermott DS, Ludlow J, Horsley E, Meakim C (2021) Healthcare Simulation Standards of Best Practice: prebriefing: preparation and briefing. _Clinical Simulation in Nursing_ 58: 9–13. [doi:10.1016/j.ecns.2021.08.008](https://doi.org/10.1016/j.ecns.2021.08.008)
 - Miller GE (1990) The assessment of clinical skills/competence/performance. _Academic Medicine_ 65: S63–S67. [doi:10.1097/00001888-199009000-00045](https://doi.org/10.1097/00001888-199009000-00045)
 - Norman G, Dore K, Grierson L (2012) The minimal relationship between simulation fidelity and transfer of learning. _Medical Education_ 46: 636–647. [doi:10.1111/j.1365-2923.2012.04243.x](https://doi.org/10.1111/j.1365-2923.2012.04243.x)
 - Omer U, Danopoulos E, Veysey M, Crampton P, Finn G (2021) A rapid review of prescribing education interventions. _Medical Science Educator_ 31: 273–289. [doi:10.1007/s40670-020-01131-8](https://doi.org/10.1007/s40670-020-01131-8)
 - Omer UN (2022) _Appraising the curricula of UK non-medical prescribing programmes and its role in producing high-level independent prescribers_. PhD thesis, Hull York Medical School, University of York. [Hull repository](https://hull-repository.worktribe.com/index.php/output/4224134/appraising-the-curricula-of-uk-non-medical-prescribing-programmes-and-its-role-in-producing-high-level-prescribers)
 - Paivio A (1971) _Imagery and verbal processes_. Holt, Rinehart and Winston.
+- Rajendran G, Ganessane E, Aswin K, Mahalingam S, Krishnan V (2023) The effect of simulated patient death on learner's stress and knowledge retention: a systematic review and meta-analysis of randomized controlled trials. _Cureus_ 15: e43278. [doi:10.7759/cureus.43278](https://doi.org/10.7759/cureus.43278)
 - Richland LE, Kornell N, Kao LS (2009) The pretesting effect: do unsuccessful retrieval attempts enhance learning? _Journal of Experimental Psychology: Applied_ 15: 243–257. [doi:10.1037/a0016496](https://doi.org/10.1037/a0016496)
 - Roediger HL, Karpicke JD (2006) Test-enhanced learning: taking memory tests improves long-term retention. _Psychological Science_ 17: 249–255. [doi:10.1111/j.1467-9280.2006.01693.x](https://doi.org/10.1111/j.1467-9280.2006.01693.x)
 - Rolfe G, Freshwater D, Jasper M (2001) _Critical reflection for nursing and the helping professions_. Palgrave.
 - Royal Pharmaceutical Society (2021) [_A competency framework for all prescribers_](https://www.rpharms.com/resources/frameworks/prescribing-competency-framework/competency-framework).
+- Rudolph JW, Raemer DB, Simon R (2014) Establishing a safe container for learning in simulation: the role of the presimulation briefing. _Simulation in Healthcare_ 9: 339–349. [doi:10.1097/SIH.0000000000000047](https://doi.org/10.1097/SIH.0000000000000047)
 - Ryan RM, Deci EL (2000) Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. _American Psychologist_ 55: 68–78. [doi:10.1037/0003-066X.55.1.68](https://doi.org/10.1037/0003-066X.55.1.68)
 - Schmidt HG, Norman GR, Boshuizen HP (1990) A cognitive perspective on medical expertise: theory and implication. _Academic Medicine_ 65: 611–621. [doi:10.1097/00001888-199010000-00001](https://doi.org/10.1097/00001888-199010000-00001)
 - Sweller J (1988) Cognitive load during problem solving: effects on learning. _Cognitive Science_ 12: 257–285. [doi:10.1207/s15516709cog1202_4](https://doi.org/10.1207/s15516709cog1202_4)

@@ -15,6 +15,7 @@ import { load, loadList, save } from '../storage.ts';
 import { TIERS, type Outcome, type Tier } from '../tags.ts';
 import { BranchMap, mapWidth } from './BranchMap.tsx';
 import { PreBrief } from './PreBrief.tsx';
+import { endsBadlyLine } from './prebrief.ts';
 import { MoreBelow } from './MoreBelow.tsx';
 import { Dialog } from './Dialog.tsx';
 import {
@@ -684,13 +685,14 @@ function CasePlayer({
             <h1 class={framed ? 'visually-hidden' : 'story__title'}>{file.title}</h1>
             {primer && skipTo && (
               // For anyone who knows the basics already: expertise reversal, so the primer is never forced.
-              <p class="story__skip">
+              <p class="story__note">
                 <a href={caseHref(skipTo.id)}>
                   Already know this? Skip to the cases
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </p>
             )}
+            {file.endsBadly && !file.prebrief && <p class="story__note">{endsBadlyLine(rewind)}</p>}
             {file.prebrief && !briefed ? (
               <PreBrief
                 prebrief={file.prebrief}

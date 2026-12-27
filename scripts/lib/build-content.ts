@@ -25,6 +25,7 @@ import { learnerSearch } from './medicines.ts';
 import { optionsFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
 import { ecgPath, mediaPath } from './media.ts';
 import { DIFFERENTIAL_TAGS, resolveDifferential } from './differentials.ts';
+import { NON_CLINICAL } from './checks/context.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
 
 export interface BuildOptions {
@@ -327,6 +328,8 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
     ...(meta.random && { random: true as const }),
     ...(meta.twelve_lead && { twelveLead: true as const }),
+    ...(!NON_CLINICAL.has(c.topic) &&
+      collectTags(c.ink.json).some((t) => /^outcome\s*:\s*harm$/.test(t.text.trim())) && { endsBadly: true as const }),
     ...(meta.prebrief && { prebrief: { ...meta.prebrief, minutes: meta.est_minutes } }),
     ...(meta.make && { make: { ask: `${meta.make} Follow how ${c.dir}/ does it.`, files: `${REPO}/tree/main/${c.dir}` } }),
   };

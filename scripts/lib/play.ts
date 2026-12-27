@@ -19,7 +19,7 @@
  *   guess:2        answer the prediction on the report shown with option 2 (guess:look to skip)
  *   calc:30        answer the calculator shown, worked out your own way (here, 30 mL/min)
  */
-import { PREBRIEF_HEADING, prebriefAnswers } from '../../engine/src/player/prebrief.ts';
+import { PREBRIEF_HEADING, endsBadlyLine, prebriefAnswers } from '../../engine/src/player/prebrief.ts';
 import {
   type CaseFile,
   type CaseImage,
@@ -129,6 +129,7 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
     const answers = prebriefAnswers(file.prebrief, 'end').flatMap(([q, a]) => [`    ${q}`, `      ${a}`]);
     out.push(`[${PREBRIEF_HEADING}] ${file.prebrief.role}`, ...answers, '');
   }
+  if (file.endsBadly && !file.prebrief && !options.last) out.push(endsBadlyLine('end'), '');
   const from = options.last ? game.passages.length - 1 : 0;
   game.passages.slice(from).forEach((p, k) => {
     const i = from + k;
