@@ -94,7 +94,7 @@ picks:
       - text: A fast litre of saline, for his blood pressure
         id: saline
         expert: harmful
-        why: His pressure has come up. His kidneys can’t get rid of a litre, so it would stay in him.
+        why: His pressure has come up, and his kidneys can’t get rid of a litre. If it falls again, try a small amount, then look at him again.
       - text: 10% glucose, running at 50 ml an hour
         id: glucose
         expert: essential

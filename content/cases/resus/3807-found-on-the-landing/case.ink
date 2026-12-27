@@ -629,7 +629,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
     \- **Adrenaline:** it’s on the chart too, for when atropine fails. In this story it took six minutes he needed for calcium.
 }
 {fluid:
-    \- **Fluid:** he makes little or no urine, so it stays in him. It wasn’t why his blood pressure was low.
+    \- **Fluid:** a small amount, with a look at him afterwards, was a reasonable thing to try. It wasn’t why his blood pressure was low, and his kidneys can’t get rid of it, so don’t keep going.
 }
 -> the_treatment
 
@@ -653,7 +653,7 @@ If the sugar is under 7 before the insulin, follow it with 10% glucose, at 50 ml
 {sugar_drops:{journey_sugars:You didn’t send the glucose, but you did send the checks, and they caught it early.|You didn’t send the glucose, or a plan to check. So his sugar fell, and nobody knew until he was confused.}}
 {on_the_machine:You sent the glucose with him, so you never saw this. That’s what getting it right looks like. {not journey_sugars:But send the checks as well: some people drop even with the glucose running.}}
 {journey_more:A second insulin would make a low sugar likelier. Repeat it only if the potassium still isn’t under control at two hours.}
-{journey_saline:A litre of saline would have stayed in him. His kidneys can’t get rid of it.}
+{journey_saline:A fast litre of saline is a bad idea for someone on dialysis. His kidneys can’t get rid of it, so it could end up in his lungs. If his blood pressure falls, try a small amount, then look at him again.}
 -> last_word
 
 === last_word ===
