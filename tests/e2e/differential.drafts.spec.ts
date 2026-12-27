@@ -86,6 +86,8 @@ for (const [name, viewport] of [
         (el as HTMLElement).offsetHeight,
         ...[...el.querySelectorAll<HTMLElement>('.gather__row')].map((b) => b.offsetTop),
       ]);
+    // The story's own font may come a moment after its stand-in, which wraps it differently: not a jump of the list's.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const before = await layout();
     await expect(page.locator('.now')).toContainText('pale and clammy');
     await expect(gather).not.toContainText('pulse');
