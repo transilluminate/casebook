@@ -16,7 +16,7 @@ import {
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
 import { idealWeight } from '../../engine/src/player/questions/calculator.ts';
-import { medicineKey, parseBedside, parseMedicineArg, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
+import { medicineKey, parseBedside, parseMedicineArg, parsePairs, parseTag, parseVisualArg } from '../../engine/src/tags.ts';
 import { CASE_ID } from './case-ids.ts';
 import type { Content, LoadedCase } from './loaded-content.ts';
 import { catalogue } from './catalogue.ts';
@@ -396,6 +396,17 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     if (ecg) {
       const e = content.ecgs.get(ecg);
       if (e) (file.ecgs ??= {})[ecg] = { ...e.ecg, src: ecgPath(ecg, e) };
+    }
+    if (name === 'labs') {
+      for (const { name: test } of parsePairs(arg)) {
+        // The first of the name: "pH" is a blood gas before it is a urine dip, as ranges.yaml is ordered.
+        const range = Object.values(content.ranges).find((r) => r.name.toLowerCase() === test.toLowerCase());
+        if (range)
+          (file.labRanges ??= {})[test.toLowerCase()] = {
+            ...{ low: range.low ?? null, high: range.high ?? null, normal: range.normal ?? null },
+            unit: range.unit ?? '',
+          };
+      }
     }
     if (name === 'list') {
       const list = c.lists.get(arg);

@@ -39,6 +39,8 @@ import { Monitor } from './ecg/Monitor.tsx';
 import { BedsideCredit } from './ecg/BedsideMonitor.tsx';
 import { bedsideText } from './bedside.ts';
 import { PreAlertCard } from './PreAlert.tsx';
+import { Playback, ScribeSlip } from './Record.tsx';
+import type { Moment } from './record.ts';
 import { QuizCard } from './questions/Quiz.tsx';
 import type { MedicineMode, Passage } from './game.ts';
 import type { MedicineRow } from './case-notes.ts';
@@ -65,6 +67,8 @@ export interface RenderContext {
   medicines?: MedicineMode;
   /** The drug chart as it stood at the passage being drawn. */
   chart?: () => MedicineRow[];
+  /** The scribe's record, as it stood at the passage being drawn. */
+  record?: () => Moment[];
   /** What was signed on this passage's prescription pad, if anything. */
   wrote?: Passage['wrote'];
   /** Signs a pad: only in the scene happening now. */
@@ -279,6 +283,8 @@ export const HANDLERS: { [K in TagName]: Handler } = {
       );
     },
   },
+  scribe: { after: (_, { record }) => record && <ScribeSlip record={record()} /> },
+  playback: { after: (_, { record }) => record && <Playback record={record()} /> },
   prealert: { after: (_, { file }) => (file.prealert ? <PreAlertCard call={file.prealert} /> : null) },
   spot: {
     after: (id, { file, spotted, onSpot }) => {

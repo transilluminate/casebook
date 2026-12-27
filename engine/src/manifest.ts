@@ -1,5 +1,6 @@
 /** The JSON contract between the build (scripts/lib/build-content.ts) and the player. */
 import type { CaseKind, Outcome, Tier } from './tags.ts';
+import type { Range } from './flag.ts';
 import type { PatientFactors, Regimen, Verdict } from './player/prescribing/dosing.ts';
 
 export type CaseStatus = 'draft' | 'review' | 'published';
@@ -104,6 +105,8 @@ export interface CaseFile {
   bedside?: true;
   /** And at some point it shows carbon dioxide, so there is a place for it throughout. */
   capnograph?: true;
+  /** Teaching ranges for the tests its `# labs:` name, by name in lower case, to flag them in the scribe's record. */
+  labRanges?: Record<string, Range & { unit: string }>;
   /** A patient can come to harm in it (`# outcome: harm`): said under its title, or in its prebrief. */
   endsBadly?: true;
   /** What to say before the story starts, in an intense case. */

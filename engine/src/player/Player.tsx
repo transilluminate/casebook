@@ -25,10 +25,12 @@ import {
   defaultMedicines,
   type GameOptions,
   type MedicineMode,
+  type Passage,
   type RewindMode,
 } from './game.ts';
 import { bedsideAt } from './bedside.ts';
-import { deriveNotes } from './case-notes.ts';
+import { deriveNotes, resultsOf } from './case-notes.ts';
+import { recordOf } from './record.ts';
 import { BedsideMonitor } from './ecg/BedsideMonitor.tsx';
 import { draw } from './questions/differential.ts';
 import { applyMove, newSession, reportsIn } from './moves.ts';
@@ -412,15 +414,10 @@ function CasePlayer({
   const notes = deriveNotes(g.passages, file.medicines, {
     record: seen.has(MEDICINES_SEEN),
     reports: seen,
-    results: (id) => {
-      const report = file.reports[id];
-      if (report?.kind !== 'results') return [];
-      const withUnit = (value: string, unit: string) => `${value} ${unit}`.trim();
-      return report.sections.flatMap((s) =>
-        s.rows.map((r) => ({ name: r.name, value: withUnit(r.value, r.unit), was: r.was && withUnit(r.was, r.unit) })),
-      );
-    },
+    results: (id) => resultsOf(file, id),
   });
+  /** What the scribe has down by then: a report's results, once it has been opened. */
+  const record = (passages: Passage[]) => recordOf(passages, file, (id) => (seen.has(id) ? resultsOf(file, id) : []));
   const latest = g.passages.length - 1;
   // The ECGs and images of a scene still asking its question, whose marks wait for the answer: in the notes too.
   const held = g.held;
@@ -578,6 +575,7 @@ function CasePlayer({
   const railView = (
     <CaseNotes
       notes={notes}
+      record={record(g.passages)}
       latest={latest}
       file={file}
       settings={settings}
@@ -706,6 +704,7 @@ function CasePlayer({
               <Transcript
                 game={g}
                 ctx={ctx}
+                record={record}
                 now={now}
                 onChoose={choose}
                 onPrescribe={(pad, values) => {

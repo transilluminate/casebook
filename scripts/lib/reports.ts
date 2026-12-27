@@ -3,19 +3,14 @@
  * so the player only lays them out. Pure, so it is tested directly (tests/validator/reports.test.ts).
  */
 import { authoredHtml } from './markdown.ts';
-import { SITES, type Flag, type Report, type ResultRow } from '../../engine/src/manifest.ts';
+import { flagOf, type Range } from '../../engine/src/flag.ts';
+import { SITES, type Report, type ResultRow } from '../../engine/src/manifest.ts';
 import type { RangesYaml, ReportYaml } from './schemas.ts';
 
 export interface Resolved {
   report: Report;
   /** Row keys that are neither in content/ranges.yaml nor defined in the row. */
   unknownTests: string[];
-}
-
-interface Range {
-  low: number | null;
-  high: number | null;
-  normal: string[] | null;
 }
 
 export function resolveReport(raw: ReportYaml, ranges: RangesYaml): Resolved {
@@ -88,19 +83,6 @@ export function resolveReport(raw: ReportYaml, ranges: RangesYaml): Resolved {
 /** Numbers get the test's decimal places; text is shown exactly as written. */
 export function format(value: number | string, dp: number | undefined): string {
   return typeof value === 'number' && dp !== undefined ? value.toFixed(dp) : String(value);
-}
-
-export function flagOf(value: number | string, range: Range): Flag | null {
-  const n = typeof value === 'number' ? value : /^-?\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : NaN;
-  if (!Number.isNaN(n)) {
-    // Two-sided ranges include their ends (3.5–5.0). One-sided ones read as written: <5 means 5 is high, >60 means 60 is low.
-    const both = range.low !== null && range.high !== null;
-    if (range.high !== null && (both ? n > range.high : n >= range.high)) return 'H';
-    if (range.low !== null && (both ? n < range.low : n <= range.low)) return 'L';
-    return null;
-  }
-  if (range.normal && !range.normal.some((ok) => ok.toLowerCase() === String(value).trim().toLowerCase())) return 'A';
-  return null;
 }
 
 function rangeText({ low, high, normal }: Range, dp: number | undefined): string {

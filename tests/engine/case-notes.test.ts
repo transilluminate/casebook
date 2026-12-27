@@ -57,7 +57,7 @@ describe('the medicines list', () => {
 
   it('keeps the record, its allergies and reports out of the notes until the learner opens them', () => {
     const story = passages(['report: bloods', 'stop: ibuprofen'], ['labs: eGFR 40'], ['report: ecg']);
-    const results = (id: string) => (id === 'bloods' ? [{ name: 'eGFR', value: '33', was: '68' }] : []);
+    const results = (id: string) => (id === 'bloods' ? [{ name: 'eGFR', value: '33', was: '68', flag: null }] : []);
     const unopened = deriveNotes(story, record, { record: false, reports: new Set(), results });
     expect(show(unopened)).toEqual([['Ibuprofen', '400 mg when needed', 'stopped', null]]); // only what changed
     expect(unopened.recordSeen).toBe(false);

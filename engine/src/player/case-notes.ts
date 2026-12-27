@@ -1,5 +1,5 @@
 /** What the case notes hold (CaseNotes.tsx), worked out from the scenes so far, so going back takes things out again. */
-import type { Medicine, MedicineAction } from '../manifest.ts';
+import type { CaseFile, Flag, Medicine, MedicineAction } from '../manifest.ts';
 import { parsePairs, medicineKey, parseMedicineArg } from '../tags.ts';
 import type { Passage } from './game.ts';
 
@@ -54,7 +54,22 @@ export interface Looked {
   /** Reports opened, or guessed at, by id. */
   reports: ReadonlySet<string>;
   /** The values a results report shows (e.g. "2.9 mm", was "1.2 mm"), which join the notes' Results once it is opened. */
-  results: (report: string) => { name: string; value: string; was: string | null }[];
+  results: (report: string) => { name: string; value: string; was: string | null; flag: Flag | null }[];
+}
+
+/** What a results report shows, each value with its unit. */
+export function resultsOf(file: Pick<CaseFile, 'reports'>, id: string): ReturnType<Looked['results']> {
+  const report = file.reports[id];
+  if (report?.kind !== 'results') return [];
+  const withUnit = (value: string, unit: string) => `${value} ${unit}`.trim();
+  return report.sections.flatMap((s) =>
+    s.rows.map((r) => ({
+      name: r.name,
+      value: withUnit(r.value, r.unit),
+      was: r.was && withUnit(r.was, r.unit),
+      flag: r.flag,
+    })),
+  );
 }
 
 /** Without a `looked`, everything counts as seen: the debrief's chart, and tests. */
