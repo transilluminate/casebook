@@ -259,6 +259,14 @@
   border-color: var(--accent-line);
   text-decoration: underline;
 }
+/* Named, not linked: no box, so it doesn't look like something to press. */
+.ref-chip--named,
+.ref-chip--named:hover {
+  padding: 0;
+  color: var(--ink-muted);
+  border-color: transparent;
+  text-decoration: none;
+}
 .ref-chip svg {
   flex: none;
   align-self: flex-start;

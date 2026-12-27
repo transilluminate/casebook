@@ -77,13 +77,7 @@ export function QuizCard({ quiz, order, done, onDone, cite }: Props) {
                   </legend>
                   {q.bnf && (
                     <p class="quiz__lookup">
-                      Look it up:{' '}
-                      <a class="ref-chip" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
-                        <BookOpen size={14} aria-hidden="true" />
-                        <span>BNF</span>
-                        <span class="visually-hidden"> (opens in a new tab)</span>
-                      </a>{' '}
-                      <Inline text={q.bnf} />
+                      <BookOpen size={14} aria-hidden="true" /> Look it up in the BNF: <Inline text={q.bnf} />
                     </p>
                   )}
                   <ul class="pick__list">

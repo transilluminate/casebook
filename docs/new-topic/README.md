@@ -79,7 +79,7 @@ Tiers: **Foundation** (mechanism and principles; usually one case, or a **primer
 
 - **Core case:**
   1. history, in any order (sticky `+` choices; hidden facts surface only if asked);
-  2. **look it up** (a `# ref:` chip to the BNF or guideline page);
+  2. **look it up** (a `# ref:` chip: a link to the guideline page, or the BNF by name);
   3. a **single best answer** from four plausible options;
   4. **delayed consequences** after a `# timeskip`;
   5. a debrief that explains **the learner's own answer**, then names the best one and why. The other paths are left to explore: the ↶ beside each choice goes back to it once the case has ended, and their pearls reward exploring.

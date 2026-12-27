@@ -12,7 +12,16 @@ const caseId = z.preprocess((v) => (typeof v === 'number' ? String(v) : v), id);
 const moved = (to: string) => z.never({ error: to }).optional();
 const isoDate = z.iso.date('use a YYYY-MM-DD date');
 /** A link a learner can open: a page on the web, never a script or a file on someone's machine. */
-const webAddress = z.url({ protocol: /^https?$/, error: 'use a web address, starting https://' });
+/** Whether a source is the BNF or BNFC, by its title: "BNF: Warfarin interactions", "BNF, Apixaban". */
+export const namesBnf = (title: string) => /^BNFC?\b/i.test(title);
+
+/** Where the BNF and BNFC are: its publisher asks for a licence to link to them, which we haven't got (Sources.tsx). */
+const BNF_SITES = /(^|\.)(bnfc?\.nice\.org\.uk|bnfc?\.org|medicinescomplete\.com)$/i;
+const webAddress = z
+  .url({ protocol: /^https?$/, error: 'use a web address, starting https://' })
+  .refine((url) => !URL.canParse(url) || !BNF_SITES.test(new URL(url).hostname), {
+    error: 'name the BNF, never link to it (its publisher asks for a licence): leave url: out, with a title starting "BNF"',
+  });
 
 /** NHS numbers from 999 000 0000 upwards are reserved for testing and never issued, so a fake one can't be anyone's. */
 export function isTestNhsNumber(nhs: string): boolean {
@@ -637,12 +646,18 @@ export type PathwayYaml = z.infer<typeof pathwaySchema>;
 
 export const refsSchema = z.record(
   id,
-  z.strictObject({
-    title: z.string().min(1),
-    url: webAddress,
-    /** When a person last opened the link and checked it still says what we cite it for. */
-    last_checked: isoDate.nullable(),
-  }),
+  z
+    .strictObject({
+      title: z.string().min(1),
+      /** Left out only for the BNF, which is named and never linked. */
+      url: webAddress.optional(),
+      /** When a person last opened the page and checked it still says what we cite it for. */
+      last_checked: isoDate.nullable(),
+    })
+    .refine((r) => r.url !== undefined || namesBnf(r.title), {
+      path: ['url'],
+      error: 'add its web address (only the BNF goes without one, with a title starting "BNF")',
+    }),
 );
 
 const pathwayId = z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'use course/topic');
@@ -1234,7 +1249,10 @@ export const WHERE_MAX = 60;
  */
 const doseCheckSchema = z.strictObject({
   title: z.string().min(1),
-  /** Left out only for practice with nothing published: then the title says whose, e.g. "Clinical lead's practice". */
+  /**
+   * Left out for the BNF, which is named and never linked ("BNF, Apixaban"), and for practice with nothing published:
+   * then the title says whose, e.g. "Clinical lead's practice".
+   */
   url: webAddress.optional(),
   /** Exactly where to look: "Indications and dose", "section 4.2", "rec 1.3.12", "p. 104". Not what it says. */
   where: z
@@ -1285,7 +1303,7 @@ export const learnerMedicineSchema = z
           indication: z.string().min(1),
           /**
            * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
-           * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE; the BNF is its own).
+           * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE); the BNF, by its name.
            */
           checked_against: z
             .array(doseCheckSchema)

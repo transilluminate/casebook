@@ -1,5 +1,6 @@
 # References for the anticoagulation topic.
 # Every reference, once, across all these files: cases, asides, pearls and pathways cite them by id. Link, never copy.
+# The BNF is named, never linked: its publisher asks for a licence to link to it (see the Sources and licences page).
 # last_checked: when a person last opened the link and confirmed it still says what we cite it for.
 nice-ng196:
   title: "NICE NG196: Atrial fibrillation: diagnosis and management"
@@ -31,7 +32,6 @@ nice-ng59:
   last_checked: 2026-12-18
 bnf-interactions-apixaban:
   title: "BNF: Apixaban interactions"
-  url: https://bnf.nice.org.uk/interactions/apixaban/
   last_checked: 2026-12-18
 nice-ng250:
   title: "NICE NG250: Pneumonia in adults: diagnosis and management (replaces NG138 and CG191)"
@@ -39,7 +39,6 @@ nice-ng250:
   last_checked: 2026-12-18
 bnf-interactions-warfarin:
   title: "BNF: Warfarin interactions"
-  url: https://bnf.nice.org.uk/interactions/warfarin/
   last_checked: 2026-12-18
 smpc-enoxaparin:
   title: "Clexane (enoxaparin): Summary of Product Characteristics (emc)"
@@ -55,7 +54,6 @@ nice-ng232:
   last_checked: 2026-12-18
 bnf-co-codamol:
   title: "BNF: Co-codamol"
-  url: https://bnf.nice.org.uk/drugs/co-codamol/
   last_checked: 2026-12-18
 ansong-2025-doxycycline-warfarin:
   title: "Ansong et al. (2025) Drug-drug interaction of warfarin and doxycycline leading to a large rectus sheath hematoma. Cureus 17(3): e81312"
@@ -71,11 +69,9 @@ smpc-rivaroxaban:
   last_checked: 2026-12-18
 bnf-rivaroxaban:
   title: "BNF: Rivaroxaban"
-  url: https://bnf.nice.org.uk/drugs/rivaroxaban/
   last_checked: 2026-12-18
 bnf-renal-impairment:
   title: "BNF: Prescribing in renal impairment"
-  url: https://bnf.nice.org.uk/medicines-guidance/prescribing-in-renal-impairment/
   last_checked: 2026-12-18
 mhra-dsu-2017-miconazole:
   title: "MHRA Drug Safety Update (Sep 2017): Miconazole (Daktarin) over-the-counter oral gel: contraindicated in patients taking warfarin"
@@ -91,7 +87,6 @@ cks-candida-oral:
   last_checked: 2026-12-18
 bnf-phytomenadione:
   title: "BNF: Phytomenadione"
-  url: https://bnf.nice.org.uk/drugs/phytomenadione/
   last_checked: 2026-12-18
 nice-ng249:
   title: "NICE NG249: Falls: assessment and prevention in older people and in people 50 and over at higher risk"
@@ -99,11 +94,9 @@ nice-ng249:
   last_checked: 2026-12-18
 bnf-zopiclone:
   title: "BNF: Zopiclone"
-  url: https://bnf.nice.org.uk/drugs/zopiclone/
   last_checked: 2026-12-18
 bnf-doxazosin:
   title: "BNF: Doxazosin"
-  url: https://bnf.nice.org.uk/drugs/doxazosin/
   last_checked: 2026-12-18
 smpc-doxycycline:
   title: "Doxycycline 100 mg capsules: Summary of Product Characteristics (emc)"
@@ -111,11 +104,9 @@ smpc-doxycycline:
   last_checked: 2026-12-19
 bnf-doxycycline:
   title: "BNF: Doxycycline"
-  url: https://bnf.nice.org.uk/drugs/doxycycline/
   last_checked: 2026-12-19
 bnf-dried-prothrombin-complex:
   title: "BNF: Dried prothrombin complex"
-  url: https://bnf.nice.org.uk/drugs/dried-prothrombin-complex/
   last_checked: 2026-12-21
 nice-ng24:
   title: "NICE NG24: Blood transfusion"
@@ -131,15 +122,12 @@ nhse-pcc-delay:
   last_checked: 2026-12-21
 bnf-apixaban:
   title: "BNF: Apixaban"
-  url: https://bnf.nice.org.uk/drugs/apixaban/
   last_checked: 2026-12-21
 bnf-warfarin:
   title: "BNF: Warfarin"
-  url: https://bnf.nice.org.uk/drugs/warfarin/
   last_checked: 2026-12-21
 bnf-edoxaban:
   title: "BNF: Edoxaban"
-  url: https://bnf.nice.org.uk/drugs/edoxaban/
   last_checked: 2026-12-21
 smpc-edoxaban:
   title: "Lixiana (edoxaban) 60 mg: Summary of Product Characteristics (emc)"
@@ -147,7 +135,6 @@ smpc-edoxaban:
   last_checked: 2026-12-21
 bnf-bisoprolol:
   title: "BNF: Bisoprolol fumarate"
-  url: https://bnf.nice.org.uk/drugs/bisoprolol-fumarate/
   last_checked: 2026-12-21
 cks-atrial-fibrillation:
   title: "NICE CKS: Atrial fibrillation"
@@ -159,7 +146,6 @@ ouh-anticoagulant-protocols:
   last_checked: 2026-12-21
 bnf-dabigatran:
   title: "BNF: Dabigatran etexilate"
-  url: https://bnf.nice.org.uk/drugs/dabigatran-etexilate/
   last_checked: 2026-12-21
 btf-subdural:
   title: "Bullock MR et al. Surgical management of acute subdural hematomas. Neurosurgery 2006 (Brain Trauma Foundation guidelines)"

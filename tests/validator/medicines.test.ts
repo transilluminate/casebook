@@ -69,7 +69,7 @@ it('learner formulary: each regimen is checked against two publishers, where: on
     `      - title: ${title}\n${url ? `        url: ${url}\n` : ''}        where: ${where}\n        checked: 2026-12-21\n`;
 
   // One source, or two from one publisher (a NICE guideline and CKS are both NICE), is not enough.
-  against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'));
+  against(entry('BNF, Apixaban', null));
   expect(problems().find((p) => p.code === 'dose-one-publisher')?.fix).toContain('a second source, from another publisher');
   against(
     entry('NICE TA275', 'https://www.nice.org.uk/guidance/ta275', 'rec 1.1'),
@@ -84,7 +84,7 @@ it('learner formulary: each regimen is checked against two publishers, where: on
     entry('OUH anticoagulation protocol', 'https://www.ouh.nhs.uk/anticoagulation/apixaban.pdf', 'p. 3'),
     entry("Clinical lead's practice", null),
   ]) {
-    against(entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/'), second);
+    against(entry('BNF, Apixaban', null), second);
     expect(codes()).toEqual([]);
   }
 
@@ -92,7 +92,7 @@ it('learner formulary: each regimen is checked against two publishers, where: on
   against(
     entry(
       'BNF, Apixaban',
-      'https://bnf.nice.org.uk/drugs/apixaban/',
+      null,
       'indications and dose, prophylaxis of stroke and systemic embolism in non-valvular atrial fibrillation',
     ),
     entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
@@ -102,7 +102,7 @@ it('learner formulary: each regimen is checked against two publishers, where: on
   // An indication sharing six words in a row with a where: reads as copied.
   s.write(F, s.read(F).replace(/indication: .*/, 'indication: Prophylaxis of stroke and systemic embolism in AF'));
   against(
-    entry('BNF, Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/', 'prophylaxis of stroke and systemic embolism'),
+    entry('BNF, Apixaban', null, 'prophylaxis of stroke and systemic embolism'),
     entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
   );
   expect(problems().find((p) => p.code === 'indication-copied')?.message).toContain(

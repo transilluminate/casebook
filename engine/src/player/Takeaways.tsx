@@ -2,22 +2,19 @@
  * A pathway's takeaways: the unit's rules to remember, one line each, with their references. Shown at the end of the
  * pathway's last main case and, folded to one row, in its list of cases, with a link to the pathway's printable summary (Summary.tsx).
  */
-import { BookOpen, ChevronDown, ListChecks, Printer } from 'lucide-preact';
+import { ChevronDown, ListChecks, Printer } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
-import type { Takeaway } from '../manifest.ts';
+import type { Ref, Takeaway } from '../manifest.ts';
 import { Inline } from './Markup.tsx';
 import { RevisitReminder, type RevisitTarget } from './RevisitReminder.tsx';
+import { SourceChip } from './SourceChip.tsx';
 
-export function RefLinks({ refs }: { refs: { title: string; url: string }[] }) {
+export function RefLinks({ refs }: { refs: Ref[] }) {
   if (!refs.length) return null;
   return (
     <span class="takeaways__refs">
       {refs.map((r) => (
-        <a key={r.url} class="ref-chip" href={r.url} target="_blank" rel="noopener noreferrer">
-          <BookOpen size={14} aria-hidden="true" />
-          <span>{r.title}</span>
-          <span class="visually-hidden"> (opens in a new tab)</span>
-        </a>
+        <SourceChip key={r.title} source={r} />
       ))}
     </span>
   );

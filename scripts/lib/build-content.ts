@@ -13,6 +13,7 @@ import {
   type InReview,
   type ManifestCase,
   type PathwayManifest,
+  type Ref,
   type SiteIndex,
 } from '../../engine/src/manifest.ts';
 import { idealWeight } from '../../engine/src/player/questions/calculator.ts';
@@ -46,6 +47,9 @@ export interface BuiltContent {
   /** Case ids that exist in the repo but were not deployed. */
   withheld: { id: string; title: string }[];
 }
+
+/** A reference as the player shows it: a link or, for the BNF, a name alone. */
+const refOf = (ref: { title: string; url?: string | undefined }): Ref => ({ title: ref.title, url: ref.url ?? null });
 
 /** A synthetic pathway listing every case, for previewing with --drafts. */
 export const ALL_CASES = { course: 'drafts', topic: 'all-cases' };
@@ -198,7 +202,7 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
       frameworks: frameworksOf(listed),
       takeaways: p.meta.takeaways.map((t) => ({
         text: t.text,
-        refs: t.refs.flatMap((r) => (content.refs[r] ? [{ title: content.refs[r].title, url: content.refs[r].url }] : [])),
+        refs: t.refs.flatMap((r) => (content.refs[r] ? [refOf(content.refs[r])] : [])),
       })),
     });
   }
@@ -335,7 +339,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
   };
   const addRef = (id: string) => {
     const ref = content.refs[id];
-    if (ref) file.refs[id] = { title: ref.title, url: ref.url };
+    if (ref) file.refs[id] = refOf(ref);
   };
   meta.refs.forEach(addRef);
   for (const tag of collectTags(c.ink.json)) {

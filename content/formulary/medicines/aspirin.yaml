@@ -15,7 +15,6 @@ regimens:
     indication: Secondary prevention of cardiovascular disease in an adult
     checked_against:
       - title: BNF, Aspirin
-        url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
         checked: 2026-12-21
       - title: Aspirin 75mg Gastro-Resistant Tablets, SmPC (emc)
@@ -31,7 +30,6 @@ regimens:
     indication: Mild to moderate pain, or fever, in an adult
     checked_against:
       - title: BNF, Aspirin
-        url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
         checked: 2026-12-21
       - title: Aspirin 300, SmPC (emc)
@@ -49,7 +47,6 @@ regimens:
     indication: Suspected transient ischaemic attack in an adult, until the diagnosis is made
     checked_against:
       - title: BNF, Aspirin
-        url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
         checked: 2026-12-21
       - title: NICE NG128, Stroke and TIA in over 16s
@@ -69,7 +66,6 @@ regimens:
     indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
     checked_against:
       - title: BNF, Aspirin
-        url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
         checked: 2026-12-21
       - title: NICE NG128, Stroke and TIA in over 16s
@@ -89,7 +85,6 @@ regimens:
     indication: Unstable angina, NSTEMI or STEMI in an adult, the first dose
     checked_against:
       - title: BNF, Aspirin
-        url: https://bnf.nice.org.uk/drugs/aspirin/
         where: Indications and dose
         checked: 2026-12-21
       - title: SIGN 148, Acute coronary syndrome, quick reference guide

@@ -24,7 +24,7 @@ import {
 } from '../../engine/src/player/prescribing/dosing.ts';
 import type { Prescription } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
-import { learnerMedicineSchema, type ChartPadYaml, type LearnerMedicineYaml, type OrderPadYaml } from './schemas.ts';
+import { learnerMedicineSchema, namesBnf, type ChartPadYaml, type LearnerMedicineYaml, type OrderPadYaml } from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 import type { RxProblem } from './prescriptions.ts';
 
@@ -45,21 +45,13 @@ export interface LearnerMedicine {
 const SHARED_SUFFIXES = new Set(['co.uk', 'org.uk', 'nhs.uk', 'gov.uk', 'ac.uk', 'europa.eu', 'com.au', 'org.au', 'gov.au']);
 
 /**
- * Sites one organisation hosts for another, by host: the BNF and BNFC are the BMJ's and the Royal Pharmaceutical
- * Society's (the Joint Formulary Committee), on NICE's site under licence.
- */
-const HOSTED: Record<string, string> = { 'bnf.nice.org.uk': 'bnf', 'bnfc.nice.org.uk': 'bnf' };
-
-/**
  * Who published a page, by its web address: the organisation's own domain, so www.nice.org.uk and cks.nice.org.uk are
- * both NICE, www.medicines.org.uk (the eMC's SmPCs) is the eMC, www.ema.europa.eu (the EU's SmPCs) the EMA; but the
- * BNF is its own, though on NICE's site. A page with no url (a clinical lead's practice) is its own, by title.
+ * both NICE, www.medicines.org.uk (the eMC's SmPCs) is the eMC, www.ema.europa.eu (the EU's SmPCs) the EMA. The
+ * BNF is known by its name, as it is never linked. Anything else with no url (a clinical lead's practice) is its own, by title.
  */
 export function publisher(source: { title: string; url?: string | undefined }): string {
-  if (!source.url) return source.title.toLowerCase();
-  const host = new URL(source.url).hostname.toLowerCase();
-  if (HOSTED[host]) return HOSTED[host];
-  const labels = host.split('.');
+  if (!source.url) return namesBnf(source.title) ? 'bnf' : source.title.toLowerCase();
+  const labels = new URL(source.url).hostname.toLowerCase().split('.');
   const two = labels.slice(-2).join('.');
   return SHARED_SUFFIXES.has(two) ? labels.slice(-3).join('.') : two;
 }

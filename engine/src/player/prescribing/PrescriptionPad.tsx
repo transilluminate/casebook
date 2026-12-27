@@ -7,7 +7,7 @@
  * pad, leaving a moment to look it over (or tear it up and start again); issuing takes the story's matching `# rx`
  * choice. Once issued, it stays as written: the choices made stay marked, the rest fade.
  */
-import { BookOpen, ChevronDown, PenLine, PhoneIncoming, Send, Signpost, Trash2 } from 'lucide-preact';
+import { ChevronDown, PenLine, PhoneIncoming, Send, Signpost, Trash2 } from 'lucide-preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { RX_LABEL, type CaseFile, type Prescription, type RxField } from '../../manifest.ts';
 import { search as searchNames } from './medicine-search.ts';
@@ -318,7 +318,7 @@ export function PrescriptionPad({ id, pad, file, signed, onSign, search = false 
   );
 }
 
-/** Who it is for, at the top of a pad or chart, with the BNF a click away. */
+/** Who it is for, at the top of a pad or chart. */
 export function PatientLine({ file }: { file: CaseFile }) {
   const patient = file.patient;
   return (
@@ -326,12 +326,6 @@ export function PatientLine({ file }: { file: CaseFile }) {
       {patient && <strong>{patient.name}</strong>}
       {patient?.age !== undefined && <span>{patient.age} years</span>}
       {patient?.weight_kg !== undefined && <span>{patient.weight_kg} kg</span>}
-      {/* As on NHS e-prescribing systems: the BNF a click away. Its home page, not a deep link, so it never breaks. */}
-      <a class="ref-chip rx__bnf" href="https://bnf.nice.org.uk/" target="_blank" rel="noopener noreferrer">
-        <BookOpen size={14} aria-hidden="true" />
-        <span>BNF</span>
-        <span class="visually-hidden"> (opens in a new tab)</span>
-      </a>
     </p>
   );
 }

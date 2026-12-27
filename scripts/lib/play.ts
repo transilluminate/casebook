@@ -154,7 +154,10 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
 }
 
 /** A reference as its title and where the link goes, so a tester can see where it lands. */
-const refText = (file: CaseFile, id: string) => (file.refs[id] ? `${file.refs[id].title} <${file.refs[id].url}>` : id);
+const refText = (file: CaseFile, id: string) => {
+  const ref = file.refs[id];
+  return ref ? (ref.url ? `${ref.title} <${ref.url}>` : ref.title) : id;
+};
 
 function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Session): string[] {
   const guesses = s.guesses;

@@ -17,6 +17,24 @@ it('takes only a web page as a link, never a script or a file', () => {
   }
 });
 
+it('names the BNF without a link, and asks every other reference for its address', () => {
+  const REFS = 'content/refs/general.yaml';
+  const messages = (title: string, url: string | null) => {
+    const s = sandbox();
+    s.write(REFS, `${s.read(REFS)}a-source:\n  title: "${title}"\n${url ? `  url: ${url}\n` : ''}  last_checked: 2026-12-27\n`);
+    return s
+      .check()
+      .errors.filter((p) => p.file === REFS)
+      .map((p) => p.message)
+      .join(' ');
+  };
+  expect(messages('BNF: Apixaban', null)).toBe('');
+  expect(messages('BNF: Apixaban', 'https://bnf.nice.org.uk/drugs/apixaban/')).toContain('name the BNF, never link to it');
+  expect(messages('BNFC: Aspirin', 'https://bnfc.nice.org.uk/drugs/aspirin/')).toContain('name the BNF, never link to it');
+  expect(messages('A guideline', null)).toContain('add its web address');
+  expect(messages('NICE CKS', 'https://cks.nice.org.uk/topics/atrial-fibrillation/')).toBe('');
+});
+
 it('keeps reference ids unique across content/refs/, and turns away the old single file', () => {
   const s = sandbox();
   s.write('content/refs/kitchen.yaml', s.read('content/refs/general.yaml'));

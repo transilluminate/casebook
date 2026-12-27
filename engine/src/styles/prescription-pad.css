@@ -17,9 +17,6 @@
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--rule);
 }
-.rx__bnf {
-  margin-left: auto;
-}
 .rx__field {
   margin: 0;
   padding: 0;

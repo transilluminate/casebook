@@ -14,7 +14,6 @@ regimens:
     indication: Acute asthma attack in an adult
     checked_against:
       - title: BNF, Prednisolone
-        url: https://bnf.nice.org.uk/drugs/prednisolone/
         where: Indications and dose
         checked: 2026-12-20
       - title: SIGN 158, British guideline on the management of asthma (2024)
@@ -31,7 +30,6 @@ regimens:
     indication: Exacerbation of COPD in an adult
     checked_against:
       - title: BNF, Prednisolone
-        url: https://bnf.nice.org.uk/drugs/prednisolone/
         where: Indications and dose
         checked: 2026-12-20
       - title: Right Decisions (NHS Scotland), Treatment of COPD exacerbations

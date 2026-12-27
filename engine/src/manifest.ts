@@ -765,7 +765,8 @@ export interface Pearl {
 
 export interface Ref {
   title: string;
-  url: string;
+  /** Null for the BNF, which is named and never linked (pages/Sources.tsx says why). */
+  url: string | null;
 }
 
 /** The story's knots and the diverts between them, for the branch map. */

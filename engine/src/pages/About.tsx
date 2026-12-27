@@ -8,7 +8,8 @@ export function About() {
       <h2>Not clinical guidance</h2>
       <p>
         Casebook is an educational simulation. Its patients, records and results are fictional, and its cases are simplified for
-        teaching. Nothing here is clinical guidance: check the current BNF, the SmPC and your local policy before you prescribe.
+        teaching. Nothing here is clinical guidance: check the current BNF, the SmPC and your local policy before you prescribe. (
+        <a href={`${BASE}sources/#bnf`}>Why there’s no link to the BNF</a>.)
       </p>
       <p>
         Every published case has been reviewed by a clinician, with the date of that review recorded. Reviews lapse after a set

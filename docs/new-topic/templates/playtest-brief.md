@@ -16,7 +16,7 @@ In the repo folder, run `pnpm play <number> [moves…]`. Each run replays your m
 
 - Play only through `pnpm play`. **Don't open or read anything under `content/`, or the case source.** You're playing blind, as a learner would.
 - For a tick-list or a prediction, decide your answer before you read the expert view.
-- Reference chips link to the BNF or NICE. Say whether you'd have clicked, and what you hoped to find.
+- Reference chips link to guidelines and SmPCs; the BNF is only named (its publisher asks for a licence to link). Say whether you'd have clicked, or looked it up, and what you hoped to find.
 - Play, in order: <number-1>, <number-2>, <number-3>.
 - Play each case once as the persona really would, not trying to win. Then replay it once with a different important choice.
 

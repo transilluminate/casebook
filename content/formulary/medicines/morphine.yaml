@@ -19,7 +19,6 @@ regimens:
     indication: Starting oral morphine for pain in palliative care, in an adult who has not had opioids before
     checked_against:
       - title: BNF, Morphine
-        url: https://bnf.nice.org.uk/drugs/morphine/
         where: Indications and dose, palliative care; chronic pain
         checked: 2026-12-20
       - title: "NICE CG140, Palliative care for adults: strong opioids"

@@ -1,11 +1,15 @@
 /** The Sources and licences page (engine/src/pages/Sources.tsx), kept in step with what pnpm check allows; and who publishes what. */
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../../scripts/lib/media.ts';
 import { publisher } from '../../scripts/lib/medicines.ts';
 import { PTBXL } from '../../scripts/lib/ptbxl.ts';
 import { RHYTHM_SITES } from '../../scripts/lib/rhythms.ts';
 
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8');
 
 describe('the Sources and licences page', () => {
@@ -35,13 +39,39 @@ describe('the Sources and licences page', () => {
   });
 });
 
+describe('the BNF is named, never linked: its publisher asks for a licence to link to it', () => {
+  it('has no link to it in any case, page or medicine', () => {
+    const files = execFileSync(
+      'git',
+      ['ls-files', '--cached', '--others', '--exclude-standard', 'content', 'pathways', 'engine'],
+      {
+        cwd: ROOT,
+        encoding: 'utf8',
+      },
+    );
+    const linked = files
+      .split('\n')
+      .filter((f) => /\.(ink|ya?ml|md|tsx?|css|html|json)$/.test(f) && existsSync(join(ROOT, f)))
+      .filter((f) =>
+        /https?:\/\/([\w-]+\.)*(bnfc?\.nice\.org\.uk|bnfc?\.org|medicinescomplete\.com)/i.test(
+          readFileSync(join(ROOT, f), 'utf8'),
+        ),
+      );
+    expect(linked).toEqual([]);
+  });
+
+  it('says why, where the About page points', () => {
+    expect(page).toContain('id="bnf"');
+    expect(readFileSync(new URL('../../engine/src/pages/About.tsx', import.meta.url), 'utf8')).toContain('sources/#bnf');
+  });
+});
+
 describe('publisher', () => {
   it('is the organisation, by web address', () => {
     const of = (url?: string) => publisher({ title: "Clinical lead's practice", url });
     expect(of('https://cks.nice.org.uk/topics/atrial-fibrillation/')).toBe(of('https://www.nice.org.uk/guidance/ng196'));
-    // The BNF is the BMJ's and the Royal Pharmaceutical Society's, on NICE's site; the BNFC with it.
-    expect(of('https://bnf.nice.org.uk/drugs/apixaban/')).toBe('bnf');
-    expect(of('https://bnfc.nice.org.uk/drugs/aspirin/')).toBe('bnf');
+    // The BNF is named, never linked; the BNFC with it.
+    for (const title of ['BNF, Apixaban', 'BNF: Warfarin', 'BNFC, Aspirin']) expect(publisher({ title })).toBe('bnf');
     expect(of('https://www.medicines.org.uk/emc/product/2878/smpc')).toBe('medicines.org.uk');
     expect(of('https://www.ouh.nhs.uk/x.pdf')).toBe('ouh.nhs.uk');
     expect(of('https://products.mhra.gov.uk/x')).toBe('mhra.gov.uk');

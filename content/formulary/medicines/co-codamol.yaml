@@ -15,7 +15,6 @@ regimens:
     indication: Moderate pain in an adult (moderate to severe for 30/500)
     checked_against:
       - title: BNF, Co-codamol
-        url: https://bnf.nice.org.uk/drugs/co-codamol/
         where: Indications and dose, tablets
         checked: 2026-12-20
       - title: Co-codamol 30/500 Tablets, SmPC (emc)
@@ -33,7 +32,6 @@ regimens:
     indication: Acute pain, such as a muscle strain, in an adult
     checked_against:
       - title: BNF, Co-codamol
-        url: https://bnf.nice.org.uk/drugs/co-codamol/
         where: Indications and dose, tablets
         checked: 2026-12-20
       - title: Co-codamol 30/500 Tablets, SmPC (emc)
