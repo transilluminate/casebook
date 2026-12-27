@@ -57,10 +57,16 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for i in 1 2 3 4 5 6; do curl -fsS "${SITE}v1/demo/hello/manifest.json" > /dev/null && break; sleep 10; done
-          curl -fsS "${SITE}v1/demo/hello/manifest.json" > /dev/null
-          code=$(curl -s -o /dev/null -w '%{http_code}' "${SITE}cases/6980.json") # 6980-decaf, a draft kept for this
-          if [ "$code" != 404 ]; then echo "Draft case is reachable on the live site ($code)"; exit 1; fi
+          # Straight to GitHub Pages, past Cloudflare: it may turn away visitors from outside the UK, and this runner is one.
+          # By http, as Pages has no certificate of its own for the domain (Cloudflare holds it).
+          address="${SITE#*://}"
+          site="http://$address"
+          pages=(--connect-to "${address%%/*}:80:${GITHUB_REPOSITORY_OWNER}.github.io:80")
+          status() { curl -sS -o /dev/null -w '%{http_code}' "${pages[@]}" "$site$1" || true; }
+          for i in 1 2 3 4 5 6; do live=$(status v1/demo/hello/manifest.json); [ "$live" = 200 ] && break; sleep 10; done
+          if [ "$live" != 200 ]; then echo "The live site didn't answer ($live)"; exit 1; fi
+          draft=$(status cases/6980.json) # 6980-decaf, a draft kept for this
+          if [ "$draft" != 404 ]; then echo "Draft case is reachable on the live site ($draft)"; exit 1; fi
 
   reviews:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
