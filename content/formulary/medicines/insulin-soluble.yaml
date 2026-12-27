@@ -1,0 +1,35 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# dm+d lists the vials only by brand, so this entry is our own (local:), and its products are the two UK brands.
+id: local:insulin-soluble
+name: Soluble insulin
+status: draft
+reviewer: null
+reviewed_on: null
+products:
+  - Actrapid 100units/ml solution for injection 10ml vials
+  - Humulin S 100units/ml solution for injection 10ml vials
+regimens:
+  - id: hyperkalaemia
+    indication: Severe hyperkalaemia in an adult, to move potassium into cells
+    checked_against:
+      - title: UK Kidney Association, Management of hyperkalaemia in adults (July 2026)
+        url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf
+        where: '16.3.1; PDF pages 168 and 176'
+        checked: 2026-12-27
+      - title: Resuscitation Council UK, Special circumstances guidelines (2025)
+        url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
+        where: Hyperkalaemia
+        checked: 2026-12-27
+    rules:
+      # 10 units with 25 g of glucose (50 ml of 50%, 125 ml of 20% or 250 ml of 10%). 20 g is let through too: a 100 ml
+      # bottle of 20%, as some hospitals use. The guideline gives 15 to 30 minutes (page 176), and 5 to 15 for the 50 ml
+      # of 50% (page 168).
+      - dose: { min: 10, max: 10, unit: unit }
+        glucose_g: { min: 20, max: 50 }
+        over_minutes: { min: 5, max: 30 }
+        once: true
+        routes: [IV]
+ready_made:
+  - { for: hyperkalaemia, order: 10 units in 50 ml glucose 50% IV over 15 minutes }
+  - { for: hyperkalaemia, order: 10 units in 250 ml glucose 10% IV over 30 minutes }

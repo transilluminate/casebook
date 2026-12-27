@@ -255,5 +255,6 @@ it('an infusion’s rule is a rate, or a dose run in over minutes once; a ready-
   expect(said(bag, 'over_minutes: { min: 20, max: 20 }', 'over_minutes: { min: 30, max: 20 }')).toContain(
     'over_minutes min is more than its max',
   );
+  expect(said(bag, 'over_minutes: { min: 20, max: 20 }', 'glucose_g: { min: 20, max: 50 }')).toContain('needs over_minutes: too');
   expect(said(rate, 'glucose 5% IV, rate to write', 'glucose 5% IV at some point')).toContain("can't be read");
 });

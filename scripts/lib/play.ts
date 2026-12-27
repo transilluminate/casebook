@@ -453,7 +453,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
     );
   if (pad.order?.infusions)
     out.push(
-      `    Or an infusion: <amount in the bag> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>`,
+      `    Or an infusion: <amount in the bag> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>; or a slow injection: <amount> <unit> undiluted <route> over <N> minutes`,
     );
   if (pad.order?.supply) {
     out.push(

@@ -161,7 +161,7 @@ export function loadMedicines(
         });
       }
       r.rules.forEach((rule, i) => {
-        for (const what of ['dose', 'times_a_day', 'days', 'over_minutes'] as const) {
+        for (const what of ['dose', 'times_a_day', 'days', 'over_minutes', 'glucose_g'] as const) {
           const range = rule[what];
           if (range?.min !== undefined && range.max !== undefined && range.min > range.max)
             error(`${r.id}: rule ${i + 1}'s ${what} min is more than its max`, 'swap them, or fix the numbers');

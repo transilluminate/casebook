@@ -49,10 +49,10 @@ interface Parts {
   once: boolean;
   prn: boolean;
   days: string;
-  /** Run in as an infusion: the dose is what is in the bag. In how many ml, of what, and how fast. */
+  /** Run in over a time: the dose is what is in the bag. In how many ml, of what (or undiluted), and how fast. */
   infusion: boolean;
   volume: string;
-  fluid: Fluid;
+  fluid: Fluid | 'undiluted';
   speed: string;
   speedIn: 'ml/hour' | 'minutes';
   /** The total to supply, on a pad a pharmacy dispenses: in figures, and in words. */
@@ -100,8 +100,7 @@ function partsOf(text: string | undefined): Parts {
     ...EMPTY,
     ...(i && {
       infusion: true,
-      volume: String(i.volume_ml),
-      fluid: i.fluid,
+      ...('undiluted' in i ? { fluid: 'undiluted' as const } : { volume: String(i.volume_ml), fluid: i.fluid }),
       speed: String(i.minutes ?? i.ml_per_hour),
       speedIn: i.minutes === undefined ? 'ml/hour' : 'minutes',
     }),
@@ -164,10 +163,12 @@ function textOf(p: Parts, per: Unit | undefined): string | undefined {
   if (p.infusion) {
     const volume_ml = plainNumber(p.volume);
     const speed = plainNumber(p.speed);
-    if (!dose || dose.up_to !== undefined || !p.route || !volume_ml || !speed) return undefined;
+    if (!dose || dose.up_to !== undefined || !p.route || !speed) return undefined;
+    const how = { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false };
+    if (p.fluid === 'undiluted') return orderText({ ...how, infusion: { undiluted: true, minutes: speed } });
+    if (!volume_ml) return undefined;
     const pace = p.speedIn === 'minutes' ? { minutes: speed } : { ml_per_hour: speed };
-    const infusion = { volume_ml, fluid: p.fluid, ...pace };
-    return orderText({ dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false, infusion });
+    return orderText({ ...how, infusion: { volume_ml, fluid: p.fluid, ...pace } });
   }
   const days = daysOf(p.days);
   const qty = qtyOf(p.qty);
@@ -184,7 +185,7 @@ function textOf(p: Parts, per: Unit | undefined): string | undefined {
 function openTextOf(p: Parts): string | undefined {
   const dose = amountOf(p.amount);
   const volume_ml = plainNumber(p.volume);
-  if (!p.infusion || !dose || !p.route || !volume_ml) return undefined;
+  if (!p.infusion || p.fluid === 'undiluted' || !dose || !p.route || !volume_ml) return undefined;
   return openBagText({ dose: { ...dose, unit: p.unit }, route: p.route }, { volume_ml, fluid: p.fluid });
 }
 
@@ -240,7 +241,10 @@ export function OrderFields({
   const hint = `${id}-hint`;
   const supplyHint = `${id}-supply-hint`;
   const infusions = pad.order?.infusions ?? false;
-  const badVolume = plainNumber(parts.volume) === null;
+  const undiluted = parts.fluid === 'undiluted';
+  /** Undiluted, there is no bag to run at a rate: it is given over so many minutes. */
+  const madeUpIn = (fluid: Parts['fluid']): Partial<Parts> => (fluid === 'undiluted' ? { fluid, speedIn: 'minutes' } : { fluid });
+  const badVolume = !undiluted && plainNumber(parts.volume) === null;
   const badSpeed = plainNumber(parts.speed) === null;
   const badRange = parts.infusion && amountOf(parts.amount)?.up_to !== undefined;
   const infusionHint = `${id}-infusion-hint`;
@@ -345,7 +349,7 @@ export function OrderFields({
           >
             <option value="" />
             <option value="once">Once only</option>
-            {infusions && <option value="infusion">As an infusion</option>}
+            {infusions && <option value="infusion">Infusion or slow IV</option>}
             {HOW_OFTEN.map(([n, label]) => (
               <option key={n} value={String(n)}>
                 {label}
@@ -411,16 +415,22 @@ export function OrderFields({
                   autocomplete="off"
                   aria-invalid={badVolume}
                   aria-describedby={infusionHint}
-                  value={parts.volume}
+                  value={undiluted ? '' : parts.volume}
+                  disabled={undiluted}
                   onInput={(e) => set({ volume: e.currentTarget.value })}
                 />
                 <span class="rx__unit">ml</span>
-                <Select aria-label="Fluid" value={parts.fluid} onChange={(e) => set({ fluid: e.currentTarget.value as Fluid })}>
+                <Select
+                  aria-label="Fluid"
+                  value={parts.fluid}
+                  onChange={(e) => set(madeUpIn(e.currentTarget.value as Parts['fluid']))}
+                >
                   {FLUIDS.map((f) => (
                     <option key={f} value={f}>
                       {f}
                     </option>
                   ))}
+                  <option value="undiluted">nothing: undiluted</option>
                 </Select>
               </span>
             </div>
@@ -443,6 +453,7 @@ export function OrderFields({
                 <Select
                   aria-label="How fast, in"
                   value={parts.speedIn}
+                  disabled={undiluted}
                   onChange={(e) => set({ speedIn: e.currentTarget.value as Parts['speedIn'] })}
                 >
                   <option value="ml/hour">ml/hour</option>
@@ -462,7 +473,9 @@ export function OrderFields({
                 ? `Can’t read “${parts.volume.trim()}” as a volume: write a number of ml, such as 50.`
                 : badSpeed
                   ? `Can’t read “${parts.speed.trim()}” as a rate: write a number.`
-                  : 'For an infusion: the dose is all the medicine in the bag. How fast: ml/hour, or the minutes the whole bag takes.'}
+                  : undiluted
+                    ? 'A slow injection: straight from the ampoule or syringe, over so many minutes.'
+                    : 'The dose is all the medicine in the bag. How fast: ml/hour, or the minutes the whole bag takes.'}
           </p>
           {/* Its place is kept, so signing moves nothing. */}
           <p class="rx__comes-to" role="status">

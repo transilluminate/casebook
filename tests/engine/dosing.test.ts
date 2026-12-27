@@ -217,6 +217,9 @@ describe('an order pad, judged when signed', () => {
   });
   it('reads a liquid’s strength per single ml, and none from a pack of two strengths', () => {
     expect(strengthOf('Digoxin 50micrograms/ml oral solution')).toEqual({ mg: 0.05, per: 'ml' });
+    // A percentage is grams in 100 ml.
+    expect(strengthOf('Glucose 10% infusion 500ml bags')).toEqual({ mg: 100, per: 'ml' });
+    expect(strengthOf('Clobetasol 0.05% cream')).toBeUndefined();
     expect(strengthOf('Aprepitant 125mg capsules and Aprepitant 80mg capsules')).toBeUndefined();
   });
   it('turns ml of a liquid into mg, as a drug calculation does', () => {
@@ -515,7 +518,57 @@ describe('infusions', () => {
     expect(verdicts(running, '500 micrograms IM once only')).toEqual(['wrong-route']);
     expect(verdicts(running, '1 unit in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toEqual(['wrong-unit']);
   });
+  it('reads a slow injection, undiluted, and judges it by its minutes and the ampoule’s strength', () => {
+    expect(orderText(order('10 ml undiluted IV over 5 minutes'))).toBe('10 ml undiluted IV over 5 minutes');
+    expect(orderText(order('1 g undiluted iv over 1 minute'))).toBe('1 g undiluted IV over 1 minute');
+    expect(parseOrder('10 ml undiluted IV over 0 minutes')).toContain('neither can be 0');
+    expect(parseOrder('10 ml undiluted sideways over 5 minutes')).toContain('not a route');
+    expect(parseOrder('10 ml undiluted IV at 5 ml/hour')).toContain('write it as');
+    const at = (text: string, percent: number) =>
+      findings(bag, order(text), {}, undefined, `Something ${percent}% solution for injection 10ml ampoules`).map(
+        (f) => f.verdict,
+      );
+    // 10 ml of 10% is 1 g; of 25%, 2.5 g.
+    expect(at('10 ml undiluted IV over 20 minutes', 10)).toEqual([]);
+    expect(at('10 ml undiluted IV over 20 minutes', 25)).toEqual(['over']);
+    expect(at('5 ml undiluted IV over 20 minutes', 10)).toEqual(['under']);
+    expect(at('10 ml undiluted IV over 2 minutes', 10)).toEqual(['too-fast']);
+    expect(at('10 ml IV once only', 10)).toEqual(['too-fast']);
+  });
+  it('wants the glucose a medicine goes in with: how much, whatever its strength', () => {
+    const with_glucose: Regimen = {
+      id: 'with-glucose',
+      indication: 'In glucose',
+      rules: [
+        {
+          dose: { min: 7, max: 7, unit: 'unit' },
+          glucose_g: { min: 20, max: 50 },
+          over_minutes: { min: 5, max: 30 },
+          once: true,
+          routes: ['IV'],
+        },
+      ],
+    };
+    const said = (text: string) => verdicts(with_glucose, text);
+    expect(said('7 units in 50 ml glucose 50% IV over 15 minutes')).toEqual([]);
+    expect(said('7 units in 125 ml glucose 20% IV over 15 minutes')).toEqual([]);
+    expect(said('7 units in 250 ml glucose 10% IV at 500 ml/hour')).toEqual([]);
+    expect(said('7 units in 50 ml glucose 10% IV over 15 minutes')).toEqual(['wrong-fluid']);
+    expect(said('7 units in 50 ml sodium chloride 0.9% IV over 15 minutes')).toEqual(['wrong-fluid']);
+    expect(said('7 units undiluted IV over 5 minutes')).toEqual(['wrong-fluid']);
+    expect(said('7 units IV once only')).toEqual(['too-fast', 'wrong-fluid']);
+    expect(said('7 units SC once only')).toEqual(['wrong-route']);
+    expect(said('7 ml in 50 ml glucose 50% IV over 15 minutes')).toEqual(['wrong-unit']);
+    expect(findings(with_glucose, order('7 units in 50 ml glucose 10% IV over 15 minutes'), {})[0]!.why).toBe(
+      '5 g of glucose with it: this goes in with 20 to 50 g',
+    );
+  });
   it('says what it comes to, right or not', () => {
+    expect(comesTo(order('10 ml undiluted IV over 5 minutes'))).toBe('Over 5 minutes, that is 2 ml a minute.');
+    expect(comesTo(order('2 g undiluted IV over 5 minutes'))).toBe('Over 5 minutes, that is 400 mg a minute.');
+    expect(comesTo(order('7 units in 50 ml glucose 50% IV over 15 minutes'))).toBe(
+      '200 ml/hour gives 28 units an hour. The bag lasts 15 minutes, and holds 25 g of glucose.',
+    );
     expect(comesTo(order('1 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour'), 60)).toBe(
       '30 ml/hour gives 5 micrograms a minute (0.08 micrograms/kg a minute). The bag lasts 3 hours 20 minutes.',
     );
