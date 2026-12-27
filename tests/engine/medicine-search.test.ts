@@ -27,6 +27,12 @@ describe('medicine search', () => {
     expect(search(names, 'aspirin')).toEqual([]);
     expect(search(names, '  ')).toEqual([]);
   });
+
+  it('finds a brand by the medicine it is, where the pad says', () => {
+    const vials = ['Actrapid 100units/ml solution for injection 10ml vials', ...names];
+    expect(search(vials, 'insulin')).toEqual([]);
+    expect(search(vials, 'insulin', undefined, { [vials[0]!]: 'insulin-soluble' })).toEqual([vials[0]]);
+  });
 });
 
 it('finds nothing for "vitamin K": the BNF and dm+d call it phytomenadione, and so does the pad (a case teaches it)', () => {

@@ -5,10 +5,14 @@ order: { medicine: insulin-soluble, indication: hyperkalaemia }
 outcomes:
   - rx: insulin-too-much
     when: over
+    corrected: 10 units in 50 ml glucose 50% IV over 15 minutes
   - rx: insulin-no-glucose
     when: wrong-fluid
+    corrected: 10 units in 50 ml glucose 50% IV over 15 minutes
   - rx: insulin-too-little
     when: under
+    corrected: 10 units in 50 ml glucose 50% IV over 15 minutes
   - rx: insulin-right
     when: right
   - rx: insulin-other
+    corrected: 10 units in 50 ml glucose 50% IV over 15 minutes

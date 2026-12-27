@@ -5,6 +5,12 @@ order: { medicine: salbutamol, indication: hyperkalaemia }
 outcomes:
   - rx: salbutamol-asthma-dose
     when: under
+    corrected:
+      product: Salbutamol 5mg/2.5ml nebuliser liquid unit dose ampoules
+      dose: 10 mg nebulised once only
   - rx: salbutamol-right
     when: right
   - rx: salbutamol-other
+    corrected:
+      product: Salbutamol 5mg/2.5ml nebuliser liquid unit dose ampoules
+      dose: 10 mg nebulised once only

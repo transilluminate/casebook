@@ -123,6 +123,12 @@ export function deriveNotes(passages: Passage[], gpRecord: Medicine[] = [], look
     }
     // Signing the pad: what they wrote goes on the chart, as if the next scene said `# start: <drug>, <dose>`.
     if (p.wrote) medicines.apply('start', `${p.wrote.drug}, ${p.wrote.dose}`, i + 1);
+    // Stopped before it was given, and changed: the chart holds what was given.
+    const to = p.wrote?.corrected;
+    if (to && medicineKey(to.drug) !== medicineKey(p.wrote!.drug)) {
+      medicines.apply('stop', p.wrote!.drug, i + 1);
+      medicines.apply('start', `${to.drug}, ${to.dose}`, i + 1);
+    } else if (to) medicines.apply('change', `${to.drug}, ${to.dose}`, i + 1);
     // Signing a medicines chart: each row's decision, then each line started, the same way.
     for (const r of p.charted?.rows ?? []) {
       if (r.decision === 'hold' || r.decision === 'stop') medicines.apply(r.decision, r.drug, i + 1);

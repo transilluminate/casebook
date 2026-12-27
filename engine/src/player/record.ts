@@ -73,8 +73,10 @@ export function recordOf(passages: Passage[], file: Pick<CaseFile, 'labRanges'>,
           m.results.push(...(results?.(t.arg) ?? []).map((r) => ({ ...told(r.name, r.value), flag: r.flag })));
       }
     }
-    if (p.wrote) m.did.push(`Wrote up ${shortName(p.wrote.drug)}, ${p.wrote.dose}`);
-    else if (p.charted) m.did.push('Signed the medicines chart');
+    if (p.wrote) {
+      m.did.push(`Wrote up ${shortName(p.wrote.drug)}, ${p.wrote.dose}`);
+      if (p.wrote.corrected) m.did.push(`Stopped, and changed to ${p.wrote.corrected.dose}`);
+    } else if (p.charted) m.did.push('Signed the medicines chart');
     else if (p.chose && passages[i + 1] && passages[i + 1]!.clock !== p.clock) m.did.push(label(p.chose.text));
   });
   return moments;

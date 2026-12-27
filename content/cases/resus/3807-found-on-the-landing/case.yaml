@@ -52,7 +52,7 @@ picks:
     options:
       - text: Atropine drawn up
         expert: useful
-        why: It’s on the algorithm for a slow heart, so it’s fair to have it to hand. It didn’t help him.
+        why: It’s on the algorithm for a slow heart, so it’s fair to have it to hand. But his wasn’t a heart it could help.
       - text: A needle and drill, to give drugs into the bone
         id: bone
         expert: essential

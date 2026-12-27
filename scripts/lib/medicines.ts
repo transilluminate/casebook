@@ -416,7 +416,9 @@ export function resolveOrderPad(
         near: `rx: ${o.rx}`,
       });
     }
-    return { rx: o.rx, ...split };
+    const corrected = typeof o.corrected === 'string' ? { dose: o.corrected } : o.corrected;
+    if (corrected) problems.push(...correctionProblems(o, corrected, split, raw.outcomes, { ids, products, regimens }, patient));
+    return { rx: o.rx, ...split, corrected };
   });
   if (!orders.some((o) => o.verdict === 'right' || o.verdict === RATE_LEFT)) {
     problems.push({
@@ -455,6 +457,41 @@ export function resolveOrderPad(
     },
     problems,
   };
+}
+
+/** What an order is corrected to has to be right for this patient, for every medicine that can lead there. */
+function correctionProblems(
+  o: OrderPadYaml['outcomes'][number],
+  corrected: { product?: string | undefined; dose: string },
+  split: { medicines: string[] },
+  outcomes: OrderPadYaml['outcomes'],
+  pad: { ids: string[]; products: Record<string, string>; regimens: Record<string, Regimen> },
+  patient: PatientFactors,
+): RxProblem[] {
+  const near = `rx: ${o.rx}`;
+  const { product, dose } = corrected;
+  const order = parseOrder(dose);
+  if (typeof order === 'string') return [{ message: `corrected: "${dose}": ${order}`, fix: 'write it as the pad would', near }];
+  // An outcome for a medicine whatever its verdict takes all of it, so the ones after never see it.
+  const taken = outcomes.slice(0, outcomes.indexOf(o)).flatMap(({ when }) => {
+    const whole = typeof when === 'object' && !Array.isArray(when) && !when.verdict && !when.product;
+    return whole ? asList(when.medicine) : [];
+  });
+  const reaches = (split.medicines.length ? split.medicines : pad.ids).filter((id) => !taken.includes(id));
+  return reaches.flatMap((id) => {
+    const given = product ? [product] : Object.keys(pad.products).filter((p) => pad.products[p] === id);
+    return given.flatMap((p) => {
+      const j = judge(pad.regimens[id]!, order, patient, undefined, p);
+      if (pad.products[p] === id && j.verdict === 'right') return [];
+      return [
+        {
+          message: `outcome "${o.rx}" corrects ${id} to "${dose}" of ${p}, which is not right for this patient${pad.products[p] === id ? `: ${j.why}` : ': it is not that medicine'}`,
+          fix: 'correct it to a right dose, with its product: if only one will do; or, if the pad has several medicines, give each its own outcome, with when: { medicine: … }',
+          near,
+        },
+      ];
+    });
+  });
 }
 
 /**

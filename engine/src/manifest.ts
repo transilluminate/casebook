@@ -463,9 +463,16 @@ export interface Prescription {
     schedules: Record<string, 2 | 3 | 4 | 5>;
     /**
      * The first that fits wins: each holds when the medicine, the product (its dm+d name, as listed) and the verdict
-     * are among those given; empty lists mean any. The last fits everything.
+     * are among those given; empty lists mean any. The last fits everything. `corrected`: the story stops the order,
+     * and this is the dose the learner changes it to.
      */
-    outcomes: { rx: string; medicines: string[]; products: string[]; verdicts: Verdict[] }[];
+    outcomes: {
+      rx: string;
+      medicines: string[];
+      products: string[];
+      verdicts: Verdict[];
+      corrected?: { product?: string | undefined; dose: string } | undefined;
+    }[];
   };
   /**
    * A medicines chart: a decision on each medicine on the chart now (continue, hold, stop, change), and lines the

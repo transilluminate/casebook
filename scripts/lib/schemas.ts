@@ -1376,6 +1376,20 @@ export const orderPadSchema = z.strictObject({
             }),
           ])
           .optional(),
+        /**
+         * When someone in the story stops the order and the learner changes it: the dose it becomes, right for this
+         * patient. The chart then shows that, and the record says what was written first. The medicine stays the same;
+         * give the product too, `{ product: <dm+d name>, dose: <order> }`, if only one strength or form will do.
+         */
+        corrected: z
+          .union([
+            z.string().min(1),
+            z.strictObject({
+              product: z.string().min(1),
+              dose: z.string().min(1),
+            }),
+          ])
+          .optional(),
       }),
     )
     .min(2, 'give at least one outcome with a when:, then a last one without, for everything else'),

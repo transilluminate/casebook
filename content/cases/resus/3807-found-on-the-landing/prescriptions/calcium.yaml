@@ -6,12 +6,30 @@ order: { medicines: [calcium-chloride, calcium-gluconate], indication: hyperkala
 outcomes:
   - rx: calcium-too-little
     when: { medicine: calcium-gluconate, verdict: under }
-  - rx: calcium-too-much
-    when: over
-  - rx: calcium-too-fast
-    when: too-fast
+  - rx: chloride-too-much
+    when: { medicine: calcium-chloride, verdict: over }
+    corrected:
+      product: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+      dose: 10 ml undiluted IV over 5 minutes
+  - rx: gluconate-too-much
+    when: { medicine: calcium-gluconate, verdict: over }
+    corrected: 30 ml undiluted IV over 10 minutes
+  - rx: chloride-too-fast
+    when: { medicine: calcium-chloride, verdict: too-fast }
+    corrected:
+      product: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+      dose: 10 ml undiluted IV over 5 minutes
+  - rx: gluconate-too-fast
+    when: { medicine: calcium-gluconate, verdict: too-fast }
+    corrected: 30 ml undiluted IV over 10 minutes
   - rx: calcium-chloride
     when: { medicine: calcium-chloride, verdict: right }
   - rx: calcium-gluconate
     when: { medicine: calcium-gluconate, verdict: right }
-  - rx: calcium-other
+  - rx: gluconate-other
+    when: { medicine: calcium-gluconate }
+    corrected: 30 ml undiluted IV over 10 minutes
+  - rx: chloride-other
+    corrected:
+      product: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+      dose: 10 ml undiluted IV over 5 minutes

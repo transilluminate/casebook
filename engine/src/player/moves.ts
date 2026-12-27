@@ -89,7 +89,7 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     const pad = padId ? file.prescriptions[padId] : undefined;
     const names = pad ? searched(s, pad) : s.names;
     if (!names) return 'find: searches medicines only when pads are searched (--medicines=search)';
-    const hits = search(names, rest);
+    const hits = search(names, rest, undefined, pad?.order?.products);
     s.found.push(`[Search: ${rest}]`, ...(hits.length ? hits.map((h) => `    ${h}`) : ['    Nothing matches.']));
     return true;
   }

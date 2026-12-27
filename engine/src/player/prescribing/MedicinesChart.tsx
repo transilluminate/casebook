@@ -306,6 +306,7 @@ export function MedicinesChart({ pad, file, rows, signed, onSign, search = false
                             <MedicineSearch
                               path={file.formulary}
                               chosen={l.drug}
+                              known={pad.order?.products}
                               offPiste={l.offPiste ?? null}
                               hint={offPisteHint(pad)}
                               disabled={!editable}

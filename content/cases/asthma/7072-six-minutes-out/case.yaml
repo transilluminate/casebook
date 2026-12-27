@@ -1,6 +1,8 @@
 # UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # Resus: an asthma attack that the easy drugs don't settle, with nobody senior free. The minutes, observations and gases
 # are invented; the doses are the learner formulary's.
+# refs: lists only the pre-alert guide: the case notes show that list from the start, and the other titles would give
+# things away. The debrief cites them all.
 title: Six minutes out
 tier: advanced
 status: draft
@@ -9,19 +11,7 @@ reviewed_on: null
 review_interval_months: 12
 conditions: [asthma]
 competencies: [RCEM-SLO3, RCEM-RP5, RCEM-ResC1]
-refs:
-  [
-    sign-158,
-    bts-ics-2016,
-    althoff-2020,
-    erc-special-2025,
-    rcuk-special-2025,
-    rcuk-anaphylaxis-2021,
-    prealert-2025,
-    venous-gas-2014,
-    lactate-asthma,
-    chan-2020,
-  ]
+refs: [prealert-2025]
 est_minutes: 10
 speakers:
   nurse: Tariq, the emergency department nurse

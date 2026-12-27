@@ -34,7 +34,7 @@ import {
 import { describe as countsSay } from '../../engine/src/player/visuals/counts.ts';
 import { balanceSentence } from '../../engine/src/player/visuals/balance.ts';
 import { FACTOR, caseValues, judge, working } from '../../engine/src/player/questions/calculator.ts';
-import { applyMove, newSession, reportsIn, searched, tagArg, type Session } from '../../engine/src/player/moves.ts';
+import { applyMove, newSession, reportsIn, searched, tagArg, type Session as Moves } from '../../engine/src/player/moves.ts';
 import { Game, defaultMedicines, type MedicineMode, type Passage } from '../../engine/src/player/game.ts';
 import { compareWithPlan } from '../../engine/src/player/prescribing/plan-comparison.ts';
 import { bedsideText, clockText } from '../../engine/src/player/bedside.ts';
@@ -69,6 +69,9 @@ import { FLUIDS } from '../../engine/src/player/prescribing/dosing.ts';
 import { parseBedside, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/prescribing/medicines-chart.ts';
 
+/** What the moves need, and whether to say what the author knows (which dose is right, where a spot is). */
+type Session = Moves & { author: boolean };
+
 export interface PlayOptions {
   tier?: Tier;
   version?: string;
@@ -80,6 +83,8 @@ export interface PlayOptions {
   formulary?: string[];
   /** The names an order pad searches instead: the learner formulary's products (learnerSearch). */
   learner?: string[];
+  /** Say what each ready-made prescription is judged, and where to spot. Off, so a playtest stays blind. */
+  author?: boolean;
 }
 
 const ENDING: Record<string, string> = {
@@ -113,7 +118,10 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
   // In the author's order, so pick:1,3 means the same options on every run.
   const game = new Game(file, { tier, version: options.version, rewind: 'off', shuffle: false });
   const searching = (options.medicines ?? defaultMedicines(tier)) === 'search';
-  const s: Session = newSession(searching ? (options.formulary ?? null) : null, searching ? (options.learner ?? null) : null);
+  const s: Session = {
+    ...newSession(searching ? (options.formulary ?? null) : null, searching ? (options.learner ?? null) : null),
+    author: options.author ?? false,
+  };
   let problem = '';
 
   for (const move of moves) {
@@ -254,7 +262,7 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           after.push(...renderPrealert(file));
           break;
         case 'spot':
-          after.push(...renderSpot(file, arg, p));
+          after.push(...renderSpot(file, arg, p, s));
           break;
         case 'quiz':
           after.push(...renderQuiz(file, arg, p));
@@ -446,7 +454,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
           .join('; ');
     out.push(`    ${f.label ?? RX_LABEL[f.key]}: ${options}`);
   }
-  // An order pad's ready-made prescriptions, as the engine judges them for this patient: for authors, never shown to learners.
+  // An order pad's ready-made prescriptions; with --author, as the engine judges them for this patient.
   if (pad.order)
     out.push(
       '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <how often, or once only> [when required] [for N days]',
@@ -466,7 +474,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   }
   const several = new Set(pad.orders?.map((o) => o.medicine)).size > 1;
   for (const o of pad.orders ?? [])
-    out.push(`      (author) ${several ? `${o.medicine}: ` : ''}${o.text}: ${o.verdict}, ${o.why}`);
+    out.push(`      ${several ? `${o.medicine}: ` : ''}${o.text}${s.author ? ` (author: ${o.verdict}, ${o.why})` : ''}`);
   return out;
 }
 
@@ -506,7 +514,7 @@ function renderChart(file: CaseFile, id: string, p: Passage, rows: ReturnType<ty
     for (const o of pad.orders ?? []) {
       const n = (count.get(o.medicine) ?? 0) + 1;
       count.set(o.medicine, n);
-      out.push(`        ${several ? `${o.medicine} ` : ''}${n}. ${o.text} (author: ${o.verdict}, ${o.why})`);
+      out.push(`        ${several ? `${o.medicine} ` : ''}${n}. ${o.text}${s.author ? ` (author: ${o.verdict}, ${o.why})` : ''}`);
     }
   }
   return out;
@@ -868,7 +876,7 @@ function renderEcg(file: CaseFile, id: string): string[] {
 }
 
 /** "Anything you would act on?" as text: the question, and once done, what was found and missed. */
-function renderSpot(file: CaseFile, id: string, p: Passage): string[] {
+function renderSpot(file: CaseFile, id: string, p: Passage, s: Session): string[] {
   const image = file.images[id];
   if (!image?.spot) return [];
   const marks = marksOf(image);
@@ -877,7 +885,7 @@ function renderSpot(file: CaseFile, id: string, p: Passage): string[] {
     const got = new Set(found(image, p.spotted.taps));
     for (const want of image.spot.find) out.push(`    ${got.has(want) ? 'Found' : 'Missed'}: ${marks.get(want)?.label}`);
     out.push(`    ${spotSummary(image, p.spotted.taps)}`);
-  } else {
+  } else if (s.author) {
     out.push(
       ...image.spot.find.map((want) => `      (author) ${marks.get(want)?.label}: try spot:${middle(marks.get(want)!.shape)}`),
     );
