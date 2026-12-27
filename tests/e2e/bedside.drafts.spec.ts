@@ -111,6 +111,27 @@ test('an arrest: the numbers hold until the rhythm changes, the monitor doesn’
   expect(await monitor.boundingBox()).toEqual(box);
 });
 
+test('until the next rhythm’s recording arrives, the last one plays on: never dashes, which mean not connected', async ({
+  page,
+}) => {
+  let send = () => {};
+  const sent = new Promise<void>((done) => (send = done));
+  await page.route('**/rhythm-vf-starts*', async (route) => {
+    await sent;
+    await route.continue();
+  });
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}`);
+  const monitor = page.getByRole('region', { name: 'Bedside monitor' });
+  const played = monitor.getByRole('img', { name: /Lead II, live, played at the heart rate shown/ });
+  await expect(played).toBeVisible();
+  await page.getByRole('button', { name: /Press SURPRISE/ }).click();
+  await expect(page.getByText(/The monitor shows ECG \(seven narrow, regular beats/)).toBeAttached();
+  await expect(played).toBeVisible();
+  await expect(monitor.locator('dd strong')).toHaveText(['62', '98%', '124/76', '14']);
+  send();
+  await expect(monitor.getByRole('img', { name: /Lead II, live, as recorded/ })).toBeVisible();
+});
+
 test('paused, carbon dioxide is a full, white trace, and flat is a line, not nothing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}&move=1`);

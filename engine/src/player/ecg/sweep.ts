@@ -9,6 +9,13 @@ export interface Trace {
   fillTo?: number;
 }
 
+/** A trace's height, `over` seconds from where the one before it left off (null: nothing did), so changing is not a step. */
+export function joined(left: number | null, y: number, since: number, over: number): number {
+  if (left === null || since >= over) return y;
+  const p = Math.max(0, since / over);
+  return left + (y - left) * p * p * (3 - 2 * p);
+}
+
 /** Draws from one moment of playing to another, `step` seconds at a time: the gap ahead cleared, the traces behind it. */
 export function sweeper(c: HTMLCanvasElement, { seconds, gap, step }: { seconds: number; gap: number; step: number }) {
   const ctx = c.getContext('2d');
