@@ -69,7 +69,7 @@ picks:
         id: magnesium
         expert: essential
         why: She’s already had a nebuliser that didn’t work, so you’ll want it early.
-      - text: A second pump, with salbutamol and adrenaline to hand
+      - text: Salbutamol and adrenaline to hand, with a pump for an infusion
         id: pumps
         expert: useful
         why: Infusions take time to set up. This halves it.
