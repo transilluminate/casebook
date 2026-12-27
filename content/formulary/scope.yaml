@@ -1,5 +1,5 @@
 # Which dm+d products learners can search for on a prescription pad, by BNF code: the start of a code
-# matches everything under it ('04' is chapter 4, '0407' its section 4.7, analgesics). Codes: bnf.nice.org.uk.
+# matches everything under it ('04' is chapter 4, '0407' its section 4.7, analgesics).
 # dmd.tsv holds every prescribable product; this keeps what is in scope for prescribing students.
 include:
   - '01' # gastro-intestinal

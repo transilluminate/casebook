@@ -21,7 +21,6 @@ regimens:
         where: Management, rate control
         checked: 2026-12-21
       - title: BNF, Bisoprolol fumarate
-        url: https://bnf.nice.org.uk/drugs/bisoprolol-fumarate/
         where: Indications and dose, heart failure (no AF dose)
         checked: 2026-12-21
       - title: 2024 ESC Guidelines for the management of atrial fibrillation

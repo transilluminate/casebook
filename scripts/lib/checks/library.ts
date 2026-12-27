@@ -267,7 +267,7 @@ export function checkRefsChecked({ citedByPublished, refs, refFile, problems }: 
         code: 'ref-unchecked',
         file: refFile.get(refId) ?? EXAMPLES.refs,
         message: `reference "${refId}" is cited by a published case but has never been checked`,
-        fix: 'open the link, confirm it still says what cases cite it for, then set last_checked to today',
+        fix: 'open the page, confirm it still says what cases cite it for, then set last_checked to today',
       });
     }
   }

@@ -21,6 +21,19 @@ export function Sources() {
         published, such as an off-label use. Each case lists its references. Not clinical guidance: check the BNF and local
         guidance before prescribing.
       </p>
+      <h2 id="bnf">Why there’s no link to the BNF</h2>
+      <p>Check the BNF as you normally would. Casebook names it as a source, but doesn’t link to it or copy from it.</p>
+      <p>
+        In December 2026 we asked Pharmaceutical Press, which publishes the BNF, whether another of our projects could link to BNF
+        pages. They told us that the BNF’s licence gives no permission to link to it, whether from inside the NHS or outside, so
+        linking needs a licence of its own. That normally costs £15,450 a year, before any NHS discount. We don’t have one, so
+        we’ve taken the links out of Casebook too.
+      </p>
+      <p>
+        For comparison: the BNF website’s <code>robots.txt</code> file names a sitemap. A sitemap is how a website tells search
+        engines which of its pages to list, so that search results can link to them. The BNF’s lists each medicine’s own page
+        (checked 27 December 2026).
+      </p>
       <h2>Medicine names</h2>
       <p>
         Medicine names from the NHS Dictionary of Medicines and Devices (dm+d). Contains public sector information licensed under

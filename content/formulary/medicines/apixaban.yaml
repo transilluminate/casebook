@@ -13,7 +13,6 @@ regimens:
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
     checked_against:
       - title: BNF, Apixaban
-        url: https://bnf.nice.org.uk/drugs/apixaban/
         where: Indications and dose; renal impairment
         checked: 2026-12-21
       - title: Eliquis 5 mg film-coated tablets, SmPC (emc)

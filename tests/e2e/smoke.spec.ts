@@ -185,6 +185,9 @@ test('the not-clinical-guidance statement is linked from every page and passes a
   await expect(page.getByRole('heading', { level: 1, name: 'About Casebook' })).toBeVisible();
   await expect(page.getByText('check the current BNF, the SmPC and your local policy')).toBeVisible();
   await expectNoAxeViolations(page);
+  // Why the BNF isn't linked: straight to that part of the page.
+  await page.getByRole('link', { name: 'Why there’s no link to the BNF' }).click();
+  await expect(page.getByRole('heading', { name: 'Why there’s no link to the BNF' })).toBeInViewport();
 });
 
 test('the accessibility statement is linked from every page and passes axe', async ({ page }) => {

@@ -13,7 +13,6 @@ regimens:
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
     checked_against:
       - title: BNF, Edoxaban
-        url: https://bnf.nice.org.uk/drugs/edoxaban/
         where: Indications and dose
         checked: 2026-12-21
       - title: Lixiana 60 mg film-coated tablets, SmPC (emc)

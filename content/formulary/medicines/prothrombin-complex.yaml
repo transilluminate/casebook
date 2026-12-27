@@ -20,7 +20,6 @@ regimens:
     indication: Major bleeding in an adult on warfarin, after phytomenadione, started under specialist supervision
     checked_against:
       - title: BNF, Dried prothrombin complex
-        url: https://bnf.nice.org.uk/drugs/dried-prothrombin-complex/
         where: Indications and dose; medicinal forms
         checked: 2026-12-21
       - title: Beriplex P/N 1000 IU, SmPC (emc)

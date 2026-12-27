@@ -12,6 +12,10 @@ export function Page({ title, children, tool = false }: { title: string; childre
   useEffect(() => {
     document.title = title === 'Casebook' ? title : `${title} · Casebook`;
   }, [title]);
+  // The page is drawn after the browser looks for the address's #part, so go to it now.
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <div class="page">
       <main id="main" class={tool ? 'page__main page__main--tool' : 'page__main'}>

@@ -14,7 +14,6 @@ regimens:
     indication: Mild to moderate pain, or fever, in an adult
     checked_against:
       - title: BNF, Paracetamol
-        url: https://bnf.nice.org.uk/drugs/paracetamol/
         where: Indications and dose, by mouth and IV, adult
         checked: 2026-12-20
       - title: Clinical lead's practice

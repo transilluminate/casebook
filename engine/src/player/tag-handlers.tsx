@@ -3,16 +3,7 @@
  * The type below needs one entry per tag, so a new tag fails `pnpm typecheck` until it is handled here.
  */
 import type { ComponentChild } from 'preact';
-import {
-  BookmarkCheck,
-  BookOpen,
-  ChevronDown,
-  CircleCheck,
-  CircleDashed,
-  CircleHelp,
-  Forward,
-  TriangleAlert,
-} from 'lucide-preact';
+import { BookmarkCheck, ChevronDown, CircleCheck, CircleDashed, CircleHelp, Forward, TriangleAlert } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import type { At, CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
@@ -21,6 +12,7 @@ import { CalculatorCard } from './questions/Calculator.tsx';
 import { PlanComparison } from './prescribing/PlanComparison.tsx';
 import { PickList } from './questions/PickList.tsx';
 import { ListSlip } from './PatientList.tsx';
+import { SourceChip } from './SourceChip.tsx';
 import { GatherSheet, PatientDraw, ReasoningView, StandSheet, TrailView, type Draw } from './questions/Differential.tsx';
 import {
   named,
@@ -417,14 +409,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
 
 export function RefChip({ id, file }: { id: string; file: CaseFile }) {
   const ref = file.refs[id];
-  if (!ref) return null;
-  return (
-    <a class="ref-chip" href={ref.url} target="_blank" rel="noopener noreferrer">
-      <BookOpen size={14} aria-hidden="true" />
-      <span>{ref.title}</span>
-      <span class="visually-hidden"> (opens in a new tab)</span>
-    </a>
-  );
+  return ref ? <SourceChip source={ref} /> : null;
 }
 
 function Why({ id, ctx }: { id: string; ctx: RenderContext }) {

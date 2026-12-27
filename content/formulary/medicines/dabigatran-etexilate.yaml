@@ -13,7 +13,6 @@ regimens:
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
     checked_against:
       - title: BNF, Dabigatran etexilate
-        url: https://bnf.nice.org.uk/drugs/dabigatran-etexilate/
         where: Indications and dose; renal impairment
         checked: 2026-12-21
       - title: Pradaxa 150 mg hard capsules, SmPC (emc)

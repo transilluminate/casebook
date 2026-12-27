@@ -31,7 +31,9 @@ test('a quiz: every question on one page, Submit once all are answered, then mar
   const quiz = page.locator('.now').getByRole('form', { name: 'Check yourself' });
   await expect(quiz.getByRole('group')).toHaveCount(2);
   await expect(page.getByRole('button', { name: /Press the big button/ })).toHaveCount(0); // the choices wait
-  await expect(quiz.getByRole('link', { name: /BNF/ })).toHaveAttribute('href', 'https://bnf.nice.org.uk/');
+  // The BNF is named, never linked.
+  await expect(quiz.getByText('Look it up in the BNF: machines: who to call')).toBeVisible();
+  await expect(quiz.getByRole('link', { name: /BNF/ })).toHaveCount(0);
   const submit = quiz.getByRole('button', { name: 'Submit' });
   await expect(submit).toBeDisabled();
   await quiz.getByRole('radio', { name: 'Kick it' }).check();

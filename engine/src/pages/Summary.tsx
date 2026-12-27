@@ -94,8 +94,13 @@ export function Summary({ path }: { path: string }) {
                       {t.refs.length > 0 && (
                         <ul class="summary__refs">
                           {t.refs.map((r) => (
-                            <li key={r.url}>
-                              {r.title}: <a href={r.url}>{r.url}</a>
+                            <li key={r.title}>
+                              {r.title}
+                              {r.url && (
+                                <>
+                                  : <a href={r.url}>{r.url}</a>
+                                </>
+                              )}
                             </li>
                           ))}
                         </ul>

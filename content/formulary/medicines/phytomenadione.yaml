@@ -15,7 +15,6 @@ regimens:
     indication: Major bleeding in an adult on warfarin, with prothrombin complex (or fresh frozen plasma)
     checked_against:
       - title: BNF, Phytomenadione
-        url: https://bnf.nice.org.uk/drugs/phytomenadione/
         where: Indications and dose
         checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
@@ -36,7 +35,6 @@ regimens:
     indication: INR over 8 with minor bleeding, in an adult on warfarin
     checked_against:
       - title: BNF, Phytomenadione
-        url: https://bnf.nice.org.uk/drugs/phytomenadione/
         where: Indications and dose
         checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
@@ -52,7 +50,6 @@ regimens:
     indication: INR over 8 without bleeding, in an adult on warfarin
     checked_against:
       - title: BNF, Phytomenadione
-        url: https://bnf.nice.org.uk/drugs/phytomenadione/
         where: Indications and dose
         checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
@@ -68,7 +65,6 @@ regimens:
     indication: INR 5 to 8 with minor bleeding, in an adult on warfarin
     checked_against:
       - title: BNF, Phytomenadione
-        url: https://bnf.nice.org.uk/drugs/phytomenadione/
         where: Indications and dose
         checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
@@ -84,7 +80,6 @@ regimens:
     indication: Reversing warfarin before elective surgery, the day before, if the INR is 1.5 or more
     checked_against:
       - title: BNF, Phytomenadione
-        url: https://bnf.nice.org.uk/drugs/phytomenadione/
         where: Indications and dose
         checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
@@ -99,7 +94,6 @@ regimens:
     indication: Reversing warfarin before emergency surgery that can wait 6 to 12 hours
     checked_against:
       - title: BNF, Phytomenadione
-        url: https://bnf.nice.org.uk/drugs/phytomenadione/
         where: Indications and dose
         checked: 2026-12-21
       - title: Konakion MM 10 mg/ml, SmPC (emc)
