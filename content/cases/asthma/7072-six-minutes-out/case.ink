@@ -128,7 +128,7 @@ The magnesium is running. Beth is back with a venous gas: pH 7.34, CO₂ 5.9 kPa
     -> gas_artery
 
 === gas_reply ===
-Beth writes it on the whiteboard, with the time.
+Beth writes it on the whiteboard, with the time. # scribe
 -> registrar
 
 === gas_artery ===
@@ -336,6 +336,7 @@ No rash. Her lips and tongue aren’t swollen. She shakes her head at every food
 - else:
     Venous again: pH 7.31, CO₂ 6.5 kPa, lactate 5.4. # labs: pH 7.31; CO₂ 6.5 kPa (venous); Lactate 5.4 mmol/L
 }
+Beth writes it under the first one. # scribe
 -> next
 
 === xray ===
@@ -530,7 +531,7 @@ Your registrar finds you a quiet room and a cup of tea, and stays. “We’ll go
 
 === debrief ===
 # stage: Debrief
-\**How her night went**
+\**How her night went** # playback
 \- **02:14:** she arrived.
 {called and (not quiet_at or called < quiet_at):
     \- **{hm(called)}:** you put out the arrest call.

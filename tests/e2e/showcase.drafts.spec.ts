@@ -19,6 +19,7 @@ const CASES: [string, string][] = [
   ['show-image', 'Anything here you would act on now?'],
   ['show-bedside', 'The porter’s phone rings.'],
   ['show-arrest', 'The skills room, after hours.'],
+  ['show-record', 'The coffee machine is on its monitor again.'],
   ['show-tiers', 'Every learner reads this'],
   ['show-quiz', 'The machine says DESCALE. Whose job is it?'],
 ];
