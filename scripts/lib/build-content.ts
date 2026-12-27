@@ -70,30 +70,30 @@ function frameworksOf(cases: LoadedCase[]): PathwayManifest['frameworks'] {
   const used = FRAMEWORK_IDS.filter((id) => cited.some((c) => c.codes.some((p) => p.framework === id)));
   return used.map((id) => {
     const f = FRAMEWORKS[id];
-    const numbers = [...new Set(cited.flatMap((c) => c.codes.filter((p) => p.framework === id).map((p) => p.number)))];
+    const items = Object.keys(f.competencies).filter((item) =>
+      cited.some((c) => c.codes.some((p) => p.framework === id && p.item === item)),
+    );
     return {
       id,
       prefix: f.prefix,
       name: f.name,
       citation: f.citation,
       url: f.url,
-      competencies: numbers
-        .sort((a, b) => a - b)
-        .map((number) => {
-          const code = `${f.prefix}-${number}`;
-          const mine = (c: (typeof cited)[number]) => c.codes.filter((p) => p.competency === code);
-          return {
-            code,
-            number,
-            name: f.competencies[number]!.name,
-            cases: cited
-              .filter((c) => mine(c).length > 0)
-              .map((c) => ({
-                title: c.title,
-                statements: [...new Set(mine(c).flatMap((p) => p.statement ?? []))].sort(byStatement),
-              })),
-          };
-        }),
+      competencies: items.map((item) => {
+        const code = `${f.prefix}-${item}`;
+        const mine = (c: (typeof cited)[number]) => c.codes.filter((p) => p.competency === code);
+        return {
+          code,
+          item,
+          name: f.competencies[item]!.name,
+          cases: cited
+            .filter((c) => mine(c).length > 0)
+            .map((c) => ({
+              title: c.title,
+              statements: [...new Set(mine(c).flatMap((p) => p.statement ?? []))].sort(byStatement),
+            })),
+        };
+      }),
     };
   });
 }

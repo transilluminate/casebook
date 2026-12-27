@@ -118,7 +118,7 @@ export function Summary({ path }: { path: string }) {
                       {f.competencies.map((c) => (
                         <li key={c.code}>
                           <strong>
-                            {c.number}. {c.name}
+                            {c.item}. {c.name}
                           </strong>
                           <span class="summary__cases">
                             In:{' '}

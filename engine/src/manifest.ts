@@ -44,7 +44,7 @@ export interface PathwayManifest {
 }
 
 /** The competency frameworks cases can cite: their names, codes and statements are in scripts/lib/competencies.ts. */
-export const FRAMEWORK_IDS = ['rps'] as const;
+export const FRAMEWORK_IDS = ['rps', 'rcem'] as const;
 export type FrameworkId = (typeof FRAMEWORK_IDS)[number];
 
 export interface PathwayFramework {
@@ -54,7 +54,8 @@ export interface PathwayFramework {
   name: string;
   citation: string;
   url: string;
-  competencies: { code: string; number: number; name: string; cases: { title: string; statements: string[] }[] }[];
+  /** `item`: the framework's own code, `7` or `NepC3`. */
+  competencies: { code: string; item: string; name: string; cases: { title: string; statements: string[] }[] }[];
 }
 
 export interface Takeaway {
