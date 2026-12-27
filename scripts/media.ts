@@ -16,6 +16,9 @@
  *       (vfdb) or CU Ventricular Tachyarrhythmia Database (cudb) into content/media/rhythm/<id>/: one lead, the baseline
  *       steadied, made to go round without a seam. --loop: seconds in to go round from, if it starts with something that
  *       happens once (a shock, the first moments of VF).
+ *   pnpm media drawn <narrowing> --id <id>
+ *       Draws a rhythm no open recording shows, for the bedside monitor, into content/media/rhythm/<id>/, credited as
+ *       drawn (scripts/lib/drawn-rhythms.ts). Look for a real one first.
  *   pnpm media hash <id>
  *       Prints the image's (or ECG's) sha256, for media.yaml after it has changed (check its marks first).
  *
@@ -29,6 +32,7 @@ import { stringify } from 'yaml';
 import { ECGS, MEDIA, RHYTHMS, SOURCES, imageSize, sha256 } from './lib/media.ts';
 import { downsample, loadMeasures, loadPtbxl, ptbxlSignal } from './lib/ptbxl.ts';
 import { RHYTHM_SITES, rhythmClip, type RhythmSite } from './lib/rhythms.ts';
+import { DRAWN_SHAPES, drawRhythm } from './lib/drawn-rhythms.ts';
 import { ECG_LEADS } from '../engine/src/manifest.ts';
 import { todayIso } from './lib/dates.ts';
 
@@ -195,6 +199,33 @@ if (command === 'hash') {
   console.log(
     `Saved ${RHYTHMS}/${id}/ (${Math.round(json.length / 1024)} KB). The database calls it ${clip.called.join(', then ')}. Fill in its media.yaml, then pnpm check.`,
   );
+} else if (command === 'drawn') {
+  const shape = DRAWN_SHAPES.find((s) => s === rest[0]) ?? fail(`Say what to draw: ${DRAWN_SHAPES.join(', ')}.`)!;
+  const id = flag('id') ?? fail('Give it an id: --id rhythm-slow-broad (kebab-case, unique across content/media/).')!;
+  if (!kebab.test(id)) fail('The id is kebab-case, e.g. rhythm-slow-broad.');
+  const dir = join(root, RHYTHMS, id);
+  if (existsSync(dir)) fail(`${RHYTHMS}/${id}/ already exists.`);
+  const { rate, samples, beats, loopFrom, perMinute, changesAt } = drawRhythm(shape);
+  const json = JSON.stringify({ rate, leads: { II: samples }, beats: beats.map((b) => Math.round(b * 1000) / 1000) });
+  const yaml = {
+    title: 'What it is, e.g. broad, then narrow (drawn)',
+    alt: 'What it looks like, without naming it (the learner may have to), e.g. slow, broad complexes with no P waves',
+    file: 'ecg.json',
+    sha256: sha256(Buffer.from(json)),
+    source: { site: 'drawn', shape, saved: todayIso() },
+    licence: 'MIT',
+    loop_from: loopFrom,
+    rate: perMinute,
+    ...(changesAt === undefined ? {} : { changes_at: changesAt }),
+  };
+  const notes = [
+    'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.',
+    'Drawn, not a recording: no open one was found.',
+  ];
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'ecg.json'), json);
+  writeFileSync(join(dir, 'media.yaml'), `${notes.map((l) => `# ${l}`).join('\n')}\n${stringify(yaml)}`);
+  console.log(`Drew ${RHYTHMS}/${id}/ (${Math.round(json.length / 1024)} KB). Fill in its media.yaml, then pnpm check.`);
 } else usage();
 
 function readdirSafe(dir: string): string[] {

@@ -44,7 +44,10 @@ export function Sources() {
         <External href="https://physionet.org/content/cudb/1.0.0/">CU Ventricular Tachyarrhythmia Database</External> (Nolle FM,
         Badura FK, Catlett JM, Bowser RW, Sketch MH), both on PhysioNet under{' '}
         <External href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</External>. The pulse and carbon dioxide traces
-        beside them are drawn.
+        beside them are drawn. Two rhythms of a high potassium are traced from ECGs printed in open case reports, by{' '}
+        <External href="https://doi.org/10.5811/cpcem.2019.5.43118">Diribe N and Le J</External> (CC BY 4.0) and by{' '}
+        <External href="https://doi.org/10.1186/1757-1626-1-232">Jayawardena S and colleagues</External> (CC BY 2.0). One, of an
+        ECG settling after treatment, is drawn, and says so beneath it.
       </p>
       <h2>Images</h2>
       <p>

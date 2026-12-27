@@ -10,7 +10,7 @@ import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgSignal, type Shape } f
 import { EXAMPLES, type Problems } from './problems.ts';
 import { PTBXL } from './ptbxl.ts';
 import { RHYTHM_SITES } from './rhythms.ts';
-import { ecgMediaSchema, mediaSchema, rhythmMediaSchema, type MediaYaml } from './schemas.ts';
+import { ecgMediaSchema, mediaSchema, rhythmMediaSchema, type MediaYaml, type RhythmYaml } from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 
 export const MEDIA = 'content/media';
@@ -23,6 +23,7 @@ export const MOST_BYTES = 800 * 1024;
 
 const LICENCE_URL: Record<string, string> = {
   'CC BY-NC-SA 3.0': 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
   'ODC-By 1.0': 'https://opendatacommons.org/licenses/by/1-0/',
@@ -325,6 +326,18 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
   return out;
 }
 
+const rhythmFrom = (source: RhythmYaml['source']) => {
+  if (source.site === 'drawn') return [{ text: 'Drawn for Casebook' }];
+  if (source.site === 'figure')
+    return [
+      { text: `${source.by}. ` },
+      { text: source.paper, url: `https://doi.org/${source.doi}` },
+      { text: `. ${source.journal}. ${source.figure}` },
+    ];
+  const { name, page, by } = RHYTHM_SITES[source.site];
+  return [{ text: `Record ${source.record} from the ` }, { text: name, url: page }, { text: ` (${by}), PhysioNet` }];
+};
+
 /** Every arrest rhythm in content/media/rhythm/, checked. They join the ECGs: a monitor plays either. */
 export function loadRhythms(root: string, problems: Problems, taken: (id: string) => boolean): Map<string, LoadedEcg> {
   const out = new Map<string, LoadedEcg>();
@@ -343,7 +356,13 @@ export function loadRhythms(root: string, problems: Problems, taken: (id: string
     const m = parseYaml(root, file, rhythmMediaSchema, problems);
     if (!m) continue;
     const path = `${RHYTHMS}/${id}/${m.file}`;
-    const again = `bring it in again: pnpm media rhythm ${m.source.site}:${m.source.record} --from ${m.source.from} --id ${id}`;
+    const { source } = m;
+    const again =
+      source.site === 'drawn'
+        ? `draw it again: pnpm media drawn ${source.shape} --id ${id}`
+        : source.site === 'figure'
+          ? `trace it again from ${source.figure}, https://doi.org/${source.doi}`
+          : `bring it in again: pnpm media rhythm ${source.site}:${source.record} --from ${source.from} --id ${id}`;
     if (!existsSync(join(root, path))) {
       error(`${m.file} is not beside media.yaml`, again);
       continue;
@@ -362,7 +381,6 @@ export function loadRhythms(root: string, problems: Problems, taken: (id: string
       error(`it goes round from ${m.loop_from} s, but lasts ${seconds || 0} s`, again);
       continue;
     }
-    const site = RHYTHM_SITES[m.source.site];
     out.set(id, {
       file,
       path,
@@ -373,16 +391,17 @@ export function loadRhythms(root: string, problems: Problems, taken: (id: string
         alt: m.alt,
         seconds,
         credit: {
-          parts: [
-            { text: `Record ${m.source.record} from the ` },
-            { text: site.name, url: site.page },
-            { text: ` (${site.by}), PhysioNet` },
-          ],
+          parts: rhythmFrom(source),
           licence: m.licence,
           licenceUrl: LICENCE_URL[m.licence]!,
         },
         layers: [],
-        rhythm: { loopFrom: m.loop_from, rate: m.rate, changesAt: m.changes_at ?? null },
+        rhythm: {
+          loopFrom: m.loop_from,
+          rate: m.rate,
+          changesAt: m.changes_at ?? null,
+          made: source.site === 'drawn' ? 'drawn' : source.site === 'figure' ? 'traced' : 'recorded',
+        },
       },
     });
   }

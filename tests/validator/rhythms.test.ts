@@ -1,5 +1,6 @@
 /** Arrest rhythms: reading PhysioNet's files, making a clip go round (scripts/lib/rhythms.ts), and content/media/rhythm/. */
 import { expect, it } from 'vitest';
+import { drawRhythm, DRAWN_SHAPES } from '../../scripts/lib/drawn-rhythms.ts';
 import { looped, parse212, parseRhythmNotes, steady } from '../../scripts/lib/rhythms.ts';
 import { sandbox } from './helpers.ts';
 
@@ -62,4 +63,24 @@ it('checks a rhythm: its samples, checksum, where it goes round, and its name', 
   ]);
   s.edit(M, 'loop_from: 99', 'loop_from: 3');
   expect(mine()).toEqual([expect.stringMatching(/changes_at: comes before loop_from:/)]);
+});
+
+it.each(DRAWN_SHAPES)('draws %s: goes round without a jump, its beats at the rate it says', (shape) => {
+  const { rate, samples, beats, loopFrom, perMinute } = drawRhythm(shape);
+  const most = Math.max(...samples.slice(1).map((v, i) => Math.abs(v - samples[i]!)));
+  expect(Math.abs(samples.at(-1)! - samples[Math.round(loopFrom * rate)]!)).toBeLessThanOrEqual(most);
+  const going = beats.filter((b) => b >= loopFrom);
+  expect((60 * going.length) / (samples.length / rate - loopFrom)).toBeCloseTo(perMinute, 1);
+});
+
+it.each([
+  ['rhythm-narrowing', 'licence: MIT', 'licence: ODC-By 1.0'],
+  ['rhythm-slow-broad', 'licence: CC BY 4.0', 'licence: MIT'],
+])('%s carries its own source’s licence, and no other', (id, was, now) => {
+  const s = sandbox();
+  const M = `content/media/rhythm/${id}/media.yaml`;
+  s.edit(M, was, now);
+  expect(s.check().errors.filter((p) => p.file === M)).toEqual([
+    expect.objectContaining({ message: expect.stringMatching(/CC BY for a paper’s figure, MIT for one drawn/) }),
+  ]);
 });

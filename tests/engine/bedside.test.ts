@@ -42,6 +42,8 @@ describe('what # bedside: says', () => {
     ['CO₂ 4.8 fading; RR 12', /fading is towards 0/],
     ['CO₂ 4.8', /give the RR/],
     ['CPR off', /leave it out/],
+    ['ECG rhythm-vf; PACING 300', /not a rate a pacer fires at/],
+    ['HR 34; PACING 70', /give one/],
   ])('turns away "%s"', (arg, why) =>
     expect(parseTag(`bedside: ${arg}`)).toEqual({ ok: false, error: expect.stringMatching(why) }),
   );
@@ -69,6 +71,9 @@ it('describes an arrest rhythm and carbon dioxide without naming what they are',
     'chest compressions going on, ECG (fast, chaotic waves), a flat pulse wave, breathing rate 10, carbon dioxide 2.4 kPa',
   );
   expect(say('ECG rhythm-vf; RR 12; CO₂ 0 fading')).toMatch(/carbon dioxide 0 kPa, a few small breaths and then flat$/);
+  expect(say('ECG rhythm-vf; HR 34; PACING 70')).toBe(
+    'ECG (fast, chaotic waves), thin spikes 70 times a minute, with no beat after them, heart rate 34 (alarm: low)',
+  );
   expect(say('ECG rhythm-vf; CO₂ 0')).toMatch(/carbon dioxide flat, 0 kPa$/);
 });
 

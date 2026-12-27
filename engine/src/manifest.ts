@@ -243,6 +243,8 @@ export interface CaseEcg {
     rate: number | null;
     /** When the patient changes, in seconds: the other numbers hold until then. */
     changesAt: number | null;
+    /** From a recording's own samples, traced from an ECG in an open paper, or drawn for Casebook: its credit says which. */
+    made: 'recorded' | 'traced' | 'drawn';
   };
 }
 
@@ -790,6 +792,8 @@ export const casePath = (id: string) => `cases/${id}.json`;
 export interface EcgSignal {
   rate: number;
   leads: Record<string, number[]>;
+  /** When its beats fall, in seconds, in a rhythm that was traced or drawn: known, so never counted from the trace. */
+  beats?: number[];
 }
 
 /** The ECG picker (drafts only): a statement PTB-XL can give a record, and how many records have it. */

@@ -1,0 +1,14 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Drawn, not a recording: no open one was found of the change itself. It starts from the shape of rhythm-slow-broad.
+title: Slow and broad, then narrow (drawn)
+alt: Slow, broad complexes with no P waves, which narrow and quicken over several seconds until each has a P wave before it
+file: ecg.json
+sha256: db759d4a03ce62b2704849bf8ea7a208efa381aafe9d88a97c98b7a8eaa16ae3
+source:
+  site: drawn
+  shape: narrowing
+  saved: 2026-12-27
+licence: MIT
+loop_from: 15.468
+rate: 75
+changes_at: 6

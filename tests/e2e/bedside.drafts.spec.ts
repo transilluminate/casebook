@@ -152,3 +152,27 @@ test('paused, carbon dioxide is a full, white trace, and flat is a line, not not
   await expect(monitor.locator('.bedside__kpa strong')).toHaveText('0.0');
   await expect.poll(async () => (await drawn()).white).toBeGreaterThan(100);
 });
+
+test('a rhythm traced from a paper, or drawn, says which; and a pacer’s spikes are drawn over it and said', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}${'&move=1'.repeat(5)}`);
+  await page.getByRole('button', { name: /ONE BANANA/ }).click();
+  const monitor = page.getByRole('region', { name: 'Bedside monitor' });
+  await expect(monitor.getByRole('img', { name: /One lead, live, as traced: Slow, broad, downward/ })).toBeVisible();
+  const credit = page.locator('.now .image__credit', { hasText: 'traced from an ECG in a published case report' });
+  await expect(credit.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
+  // The report's title names the diagnosis, so it waits to be opened.
+  await expect(credit.getByRole('link', { name: /Hyperkalemia Syndrome/ })).toBeHidden();
+  await credit.getByText('Which report, and who wrote it').click();
+  await expect(credit.getByRole('link', { name: /Hyperkalemia Syndrome/ })).toBeVisible();
+  await page.getByRole('button', { name: /BANANA AND PADS/ }).click();
+  await expect(
+    page.getByText(/thin spikes 70 times a minute, with no beat after them, heart rate 40 \(alarm: low\)/),
+  ).toBeAttached();
+  await expect(monitor.locator('dd strong').first()).toHaveText('40', { timeout: 60_000 });
+  // Paused, so the alarms hold still to be measured.
+  await monitor.getByRole('button', { name: 'Pause the monitor' }).click();
+  await expectNoAxeViolations(page);
+  await page.getByRole('button', { name: /NO BANANAS/ }).click();
+  await expect(page.locator('.now').getByText('drawn for Casebook, not a recording')).toBeVisible();
+});
