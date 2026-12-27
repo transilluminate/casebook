@@ -1,6 +1,6 @@
 /**
  * The medicines a learner can search for on a prescription pad: dm+d's prescribable products (content/formulary/dmd.tsv,
- * written by `pnpm dmd`), cut to the BNF chapters in content/formulary/scope.yaml.
+ * written by `pnpm dmd`) that are medicines, adjusted by our own lists in content/formulary/scope.yaml.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -50,12 +50,13 @@ export function loadFormulary(root: string, problems: Problems): Formulary | nul
   if (!scope) return null;
   const text = readFileSync(join(root, FORMULARY.products), 'utf8');
   const release = text.match(/\(dm\+d\), (release [^,]+),/)?.[1] ?? 'release unknown';
-  const within = (code: string, prefixes: string[]) => prefixes.some((p) => code.startsWith(p));
-  const all = rowsOf(text) as [string, string, string?, string?][];
-  const vtmOf = new Map(all.filter(([, , , v]) => v).map(([, name, , v]) => [name, v!]));
-  const rows = all.filter(([code]) => within(code, scope.include) && !within(code, scope.exclude));
-  const names = rows.map(([, name]) => name);
-  const groups = new Map(rows.filter(([, , g]) => g).map(([, name, g]) => [name, g!]));
+  const also = new Set(scope.also);
+  const leaveOut = scope.leave_out.map((w) => w.toLowerCase());
+  const all = rowsOf(text) as [string, string?, string?][];
+  const vtmOf = new Map(all.filter(([, , v]) => v).map(([name, , v]) => [name, v!]));
+  const rows = all.filter(([name, , v]) => (v || also.has(name)) && !leaveOut.some((w) => name.toLowerCase().includes(w)));
+  const names = rows.map(([name]) => name);
+  const groups = new Map(rows.filter(([, g]) => g).map(([name, g]) => [name, g!]));
   const hash = createHash('sha256').update(names.join('\n')).digest('hex').slice(0, 10);
   return { release, names, groups, path: `formulary/${hash}.json`, vtmOf, vtms: loadVtms(root) };
 }

@@ -56,14 +56,15 @@ export function sandbox({ formulary = false } = {}) {
 export const codes = (problems: { list: { code: string; level: string }[] }, level = 'error') =>
   problems.list.filter((p) => p.level === level).map((p) => p.code);
 
-/** A stand-in for content/formulary/dmd.tsv: BNF code, tab, name. */
+/** A stand-in for content/formulary/dmd.tsv: name, equivalence group, VTM code. */
 export const FORMULARY = [
   '# NHS Dictionary of Medicines and Devices (dm+d), release 0.0.0 (2027-01-01), for tests.',
-  '01010101\tDescaler tablets',
-  '01010101\tWashing-up liquid',
-  '01010101\tWhite vinegar\tv1',
-  '01010101\tWhite vinegar capsules\tv1',
-  '15010100\tPropofol 200mg/20ml emulsion for injection ampoules',
+  'Descaler tablets\t\t1',
+  'Limescale 6c homeopathic tablets\t\t2',
+  'Rubber gloves',
+  'Washing-up liquid\t\t3',
+  'White vinegar\tv1\t4',
+  'White vinegar capsules\tv1\t4',
   '',
 ].join('\n');
 

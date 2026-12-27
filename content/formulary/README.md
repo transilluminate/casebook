@@ -5,10 +5,11 @@ core tier up). A pad's own options are always the ones its story responds to; an
 gets "no path for that in this case: talk it over with your tutor".
 
 - `dmd.tsv`: every valid, available, prescribable generic product in the NHS Dictionary of Medicines and Devices
-  (dm+d), with its BNF code, its VTM code (the medicine it is a form of) and, for ordinary oral forms, an equivalence
+  (dm+d), with its VTM code (the medicine it is a form of) and, for ordinary oral forms, an equivalence
   group. Written by `pnpm dmd`; never edit it by hand.
 - `vtm.tsv`: those medicines (VTMs) by name, also written by `pnpm dmd`.
-- `scope.yaml`: which BNF chapters and sections learners see. Edit this to widen or narrow the search.
+- `scope.yaml`: which of those learners see: every medicine (a product with a VTM code), adjusted by two lists of our
+  own. Never the BNF's codes or chapters: its publisher asks for a licence to use its structure.
 
 ## Equivalent forms
 
@@ -21,16 +22,16 @@ warns when two listed are equivalent.
 
 ## Refreshing it
 
-1. Sign in to [NHS TRUD](https://isd.digital.nhs.uk/trud/) (free) and download the latest "NHSBSA dm+d" and
-   "NHSBSA dm+d supplementary" releases (two zips).
-2. Run `pnpm dmd <dm+d zip> <supplementary zip>`, then `pnpm check`. Pad medicines no longer in dm+d are flagged.
+1. Sign in to [NHS TRUD](https://isd.digital.nhs.uk/trud/) (free) and download the latest "NHSBSA dm+d"
+   release (one zip; not the supplementary one, which has the BNF codes).
+2. Run `pnpm dmd <dm+d zip>`, then `pnpm check`. Pad medicines no longer in dm+d are flagged.
 
 ## Licence
 
 dm+d is © NHS Business Services Authority, released through NHS TRUD.
 Contains public sector information licensed under the
 [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-`dmd.tsv`, `vtm.tsv` and `scope.yaml`'s BNF codes are not covered by the CC BY licence in `content/LICENSE.md`; the learner formulary
+`dmd.tsv` and `vtm.tsv` are not covered by the CC BY licence in `content/LICENSE.md`; the learner formulary
 (`medicines/`) is our own content, and is.
 
 ## The learner formulary (proof of concept)

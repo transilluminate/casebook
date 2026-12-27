@@ -22,28 +22,20 @@ import { type Library, listFiles } from './context.ts';
 import type { z } from 'zod';
 
 /**
- * Folders for content/visuals/, so thousands stay findable: the BNF's chapters, which prescribers know, plus
- * principles (pharmacokinetics, pharmacodynamics, physiology that crosses chapters) and demo. Ids stay unique across
- * them all, so a case's # visual: never names a folder and moving a file breaks nothing.
+ * Folders for content/visuals/, so thousands stay findable: our own subjects, in plain words. Add one here when a visual
+ * needs it. Ids stay unique across them all, so a case's # visual: never names a folder and moving a file breaks nothing.
  */
 export const VISUAL_SUBJECTS = [
-  'principles',
-  'gastro-intestinal',
-  'cardiovascular',
-  'respiratory',
-  'nervous-system',
+  'principles', // what crosses subjects: how the body handles a medicine, and what a medicine does to the body
+  'blood-and-clotting',
+  'brain-and-nerves',
+  'breathing',
+  'gut-and-liver',
+  'heart-and-circulation',
+  'hormones-and-diabetes',
   'infection',
-  'endocrine',
-  'genito-urinary',
-  'malignant-disease',
-  'blood-and-nutrition',
-  'musculoskeletal',
-  'eye',
-  'ear-nose-oropharynx',
-  'skin',
-  'vaccines',
-  'anaesthesia',
-  'poisoning',
+  'kidneys-and-fluids',
+  'pain',
   'demo',
 ] as const;
 
@@ -132,7 +124,7 @@ export function loadLibrary(root: string, today: string, problems: Problems): Li
         code: 'visual-folder',
         file: `content/visuals/${subject}/`,
         message: `"${subject}" is not one of the subject folders`,
-        fix: `use one of: ${VISUAL_SUBJECTS.join(', ')} (the BNF's chapters, plus principles and demo)`,
+        fix: `use one of: ${VISUAL_SUBJECTS.join(', ')}; or add a subject to VISUAL_SUBJECTS in scripts/lib/checks/library.ts`,
       });
       return [];
     }

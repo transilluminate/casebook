@@ -339,10 +339,7 @@ it('checks a prescription pad exists, and that its YAML holds together', () => {
 
 it('warns when a pad outside the demo names a medicine not as dm+d does, and suggests the nearest', () => {
   const s = sandbox({ formulary: true });
-  s.write(
-    'content/formulary/dmd.tsv',
-    FORMULARY.replace('01010101\tWashing-up liquid\n', '01010101\tWashing-up liquid concentrate\n'),
-  );
+  s.write('content/formulary/dmd.tsv', FORMULARY.replace('Washing-up liquid\t', 'Washing-up liquid concentrate\t'));
   const padWarning = () => s.check().warnings.find((w) => w.code === 'pad-not-in-dmd' && w.file.includes(COFFEE.folder));
   expect(padWarning()).toBeUndefined(); // the demo is exempt
   renameSync(join(s.root, 'content/cases/demo'), join(s.root, 'content/cases/kitchen'));
@@ -357,7 +354,7 @@ it('warns when a pad outside the demo names a medicine not as dm+d does, and sug
 it('searches an order pad’s local: medicine like any other, and doesn’t warn it isn’t named as in dm+d', () => {
   const s = sandbox({ formulary: true });
   // Paracetamol 500mg tablets, gone from dm+d: the paracetamol pad warns, as a misnamed medicine would, and is a list.
-  s.edit('content/formulary/dmd.tsv', /^.*\tParacetamol 500mg tablets\t.*\n/m, '');
+  s.edit('content/formulary/dmd.tsv', /^Paracetamol 500mg tablets\t.*\n/m, '');
   const checked = () => {
     const { problems, content } = checkContent(s.root, { today: '2027-01-01' });
     const pads = content.cases.flatMap((c) => [...c.prescriptions.values()]);

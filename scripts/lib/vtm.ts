@@ -12,7 +12,7 @@ import { EXAMPLES, Problems } from './problems.ts';
 export interface Vtm {
   id: string;
   name: string;
-  /** Its products learners can search for (in scope.yaml), and the rest. */
+  /** Its products learners can search for (scope.yaml decides), and the rest. */
   products: { name: string; inScope: boolean }[];
   /** A learner-formulary file already for it, if any. */
   file?: string;
@@ -74,7 +74,7 @@ export function vtmText(root: string, words: string): string {
         v.file ? `  already in the learner formulary: ${v.file}` : `  start its file: pnpm new:medicine dmd:${v.id}`,
         scoped.length
           ? `  products learners can search for (scope.yaml):`
-          : `  products (none in scope.yaml's BNF chapters: learners can't search for these):`,
+          : `  products (scope.yaml leaves them all out: learners can't search for these):`,
         ...shown.map((p) => `    ${p.name}`),
         ...(more > 0 ? [`    … and ${more} more`] : []),
       ].join('\n');
@@ -107,7 +107,7 @@ export function newMedicine(root: string, words: string, fileName?: string): str
   const scoped = v.products.filter((p) => p.inScope).map((p) => p.name);
   if (!scoped.length)
     throw new Error(
-      `none of ${v.name}'s products is in content/formulary/scope.yaml's BNF chapters: add its chapter there first`,
+      `learners can't search for any of ${v.name}'s products: content/formulary/scope.yaml leaves them out, so change that first`,
     );
   const file = `${MEDICINES}${fileName ?? fileNameOf(v.name)}.yaml`;
   if (existsSync(join(root, file)))
