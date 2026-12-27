@@ -7,7 +7,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 conditions: [supraventricular-tachycardia]
-competencies: [RPS-1.1]
+competencies: [RCEM-SLO1, RCEM-CC3]
 refs: []
 est_minutes: 2
 patient:

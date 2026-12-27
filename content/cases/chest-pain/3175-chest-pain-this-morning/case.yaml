@@ -13,7 +13,7 @@ reviewed_on: null
 review_interval_months: 12
 conditions: [pulmonary-embolism, pneumonia, acute-coronary-syndrome, aortic-dissection, pneumothorax, chest-wall-pain, acid-reflux]
 mentions: [Aspirin]
-competencies: [RPS-1.1]
+competencies: [RCEM-SLO1, RCEM-CP1, RCEM-ResP1]
 refs: []   # each is cited where the story uses it: listed from the start, they would say what she has
 est_minutes: 10
 # Learners see these names in Settings, so they give nothing away. one: a clot in the lung. two: pneumonia. three: a

@@ -79,16 +79,33 @@ describe('build gate', () => {
         competencies: [
           {
             code: 'RPS-7',
-            number: 7,
+            item: '7',
             name: 'Prescribe safely',
             cases: [{ title: 'The coffee machine', statements: ['7.2', '7.6'] }],
           },
           {
             code: 'RPS-10',
-            number: 10,
+            item: '10',
             name: 'Prescribe as part of a team',
             cases: [{ title: 'The coffee machine', statements: [] }],
           },
+        ],
+      },
+    ]);
+  });
+
+  it('names a curriculum’s items by its own codes, outcomes first, beside another framework’s', () => {
+    const s = sandbox();
+    s.edit(`${COFFEE.dir}/case.yaml`, 'competencies: []', 'competencies: [RCEM-NepC3, RPS-4, RCEM-SLO3]');
+    const manifest = JSON.parse(build(s.root, '2027-01-01').files.get('v1/demo/hello/manifest.json')!);
+    expect(manifest.frameworks).toMatchObject([
+      { id: 'rps', competencies: [{ code: 'RPS-4', item: '4' }] },
+      {
+        id: 'rcem',
+        prefix: 'RCEM',
+        competencies: [
+          { code: 'RCEM-SLO3', item: 'SLO3', cases: [{ title: 'The coffee machine', statements: [] }] },
+          { code: 'RCEM-NepC3', item: 'NepC3', name: 'Electrolyte disorders' },
         ],
       },
     ]);

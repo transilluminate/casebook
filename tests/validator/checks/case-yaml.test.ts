@@ -114,10 +114,15 @@ it('needs the patient’s creatinine and a calculator’s to be the same blood t
 
 it('warns on a competency code no framework has, since the summary can’t name it', () => {
   const s = sandbox();
-  s.edit(`${DECAF.dir}/case.yaml`, 'competencies: []', 'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7]');
+  s.edit(
+    `${DECAF.dir}/case.yaml`,
+    'competencies: []',
+    'competencies: [RPS-4, RPS-7.2, RPS-11, RPS-7.7, RCEM-ResC1, RCEM-ResC99, RCEM-SLO3.1]',
+  );
   const w = s.check().warnings.filter((p) => p.code === 'unknown-competency');
   // Competency 7 has six statements, 7.1 to 7.6.
-  expect(w.map((p) => p.message)).toEqual([expect.stringContaining('"RPS-11"'), expect.stringContaining('"RPS-7.7"')]);
+  // RCEM's items have none.
+  expect(w.map((p) => /^"(.+?)"/.exec(p.message)?.[1])).toEqual(['RPS-11', 'RPS-7.7', 'RCEM-ResC99', 'RCEM-SLO3.1']);
   expect(w[0]).toMatchObject({
     file: `${DECAF.dir}/case.yaml`,
     line: s.line(`${DECAF.dir}/case.yaml`, 'RPS-11'),

@@ -10,7 +10,7 @@ reviewer: null
 reviewed_on: null
 review_interval_months: 12
 conditions: [high-potassium]
-competencies: [RPS-1, RPS-2, RPS-4]
+competencies: [RCEM-SLO3, RCEM-RP7, RCEM-CC3, RCEM-NepP1, RCEM-NepC3, RCEM-NepC5]
 refs: []
 est_minutes: 10
 speakers:

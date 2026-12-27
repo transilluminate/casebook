@@ -228,7 +228,7 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
             competencies: [
               {
                 code: 'RPS-7',
-                number: 7,
+                item: '7',
                 name: 'Prescribe safely',
                 cases: [
                   { title: 'The coffee machine', statements: ['7.2', '7.6'] },
@@ -237,7 +237,7 @@ test('a pathway’s summary: takeaways, competencies and a reflection, printed w
               },
               {
                 code: 'RPS-10',
-                number: 10,
+                item: '10',
                 name: 'Prescribe as part of a team',
                 cases: [{ title: 'The coffee machine', statements: [] }],
               },

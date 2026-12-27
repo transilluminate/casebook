@@ -127,7 +127,7 @@ export function checkCaseYaml(k: CaseCheck) {
           .split('\n')
           .findIndex((l) => /^competencies:/.test(l)) + 1 || undefined,
       message: `"${code}" is not a competency or statement in any framework here, so the pathway summary can't name it`,
-      fix: `use a competency, e.g. RPS-7, or one of its numbered statements, e.g. RPS-7.2: ${allCodes().join('; ')}`,
+      fix: `use a competency, e.g. RPS-7, or one of its numbered statements, e.g. RPS-7.2, or an RCEM item, e.g. RCEM-ResC1, adding any it lacks to scripts/lib/competencies.ts: ${allCodes().join('; ')}`,
       example: EXAMPLES.case,
     });
   }

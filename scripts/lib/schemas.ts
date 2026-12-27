@@ -503,8 +503,9 @@ export const caseSchema = z
      */
     mentions: z.array(z.string().min(1)).default([]),
     /**
-     * Competency codes, from a framework in scripts/lib/competencies.ts (for now the RPS one): a competency, RPS-7, or
-     * one of its numbered statements, RPS-7.2.
+     * Competency codes, from a framework in scripts/lib/competencies.ts: for prescribing, the RPS one, a competency,
+     * RPS-7, or one of its numbered statements, RPS-7.2; for emergency medicine, RCEM's, an item of its syllabus,
+     * RCEM-ResC1, or an outcome, RCEM-SLO3.
      */
     competencies: z.array(z.string()).default([]),
     /** Ids from content/refs/. */
