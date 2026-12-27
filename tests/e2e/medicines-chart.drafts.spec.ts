@@ -129,7 +129,10 @@ test('narrow: the decision shows as its icon, and choosing Change moves nothing 
   const tops = () =>
     page
       .locator('.chart__select')
-      .evaluateAll((s) => s.map((e) => e.getBoundingClientRect().top - e.closest('table')!.getBoundingClientRect().top));
+      // To a tenth of a pixel: subtracting two positions on a scrolled page leaves a rounding error far below that.
+      .evaluateAll((s) =>
+        s.map((e) => Math.round(10 * (e.getBoundingClientRect().top - e.closest('table')!.getBoundingClientRect().top)) / 10),
+      );
   const before = await tops();
   await decide(page, 'Bisoprolol 2.5mg tablets', 'change');
   await chart(page).getByLabel('Ready-made').selectOption('5 mg oral once a day');
