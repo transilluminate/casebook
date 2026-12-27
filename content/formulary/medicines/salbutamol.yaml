@@ -49,8 +49,12 @@ regimens:
         routes: [nebulised]
 # The SmPC's bag: 5 ml made up to 500 ml, 10 micrograms in each ml. The rate is the learner's sum.
 ready_made:
-  - { for: asthma-infusion, order: '5 mg in 500 ml sodium chloride 0.9% IV, rate to write' }
-  - { for: asthma-infusion, order: '5 mg in 500 ml glucose 5% IV, rate to write' }
+  - for: asthma-infusion
+    product: Salbutamol 5mg/5ml solution for infusion ampoules
+    order: 5 mg in 500 ml sodium chloride 0.9% IV, rate to write
+  - for: asthma-infusion
+    product: Salbutamol 5mg/5ml solution for infusion ampoules
+    order: 5 mg in 500 ml glucose 5% IV, rate to write
   - for: hyperkalaemia
     product: Salbutamol 5mg/2.5ml nebuliser liquid unit dose ampoules
     order: 5 mg nebulised once only
