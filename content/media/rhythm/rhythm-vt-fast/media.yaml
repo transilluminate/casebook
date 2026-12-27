@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 420, from 1652 s.
+# The database calls it VT.
+title: Fast ventricular tachycardia
+alt: Very fast, broad, regular complexes, all alike, each running into the next
+file: ecg.json
+sha256: e19a299466609be3321adb9b3e9fc1a04fb1c4b63aeae4323b802ab672af9471
+source:
+  site: vfdb
+  record: "420"
+  from: 1652
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 1.088
+rate: 195

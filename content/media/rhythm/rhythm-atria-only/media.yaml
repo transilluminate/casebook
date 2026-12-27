@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 607, from 1789 s.
+# The database calls it ASYS.
+# The database labels it asystole. Name not yet confirmed by the clinical lead.
+title: Atrial activity with almost no ventricular response
+alt: Small, regular, rapid waves, with a single broad complex and long gaps without any
+file: ecg.json
+sha256: 22f93190ee50c3f681888f8a92c10273ea5bb2fbdadd63a2212a938e7cba19cf
+source:
+  site: vfdb
+  record: "607"
+  from: 1789
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 3.792
+rate: null

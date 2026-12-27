@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 430, from 1800 s.
+# The database calls it VT.
+# The database's label covers a long stretch; by here the waves are small and disorganised. Name not yet confirmed by the clinical lead.
+title: Fine ventricular fibrillation
+alt: A small, constantly wavering line; no QRS complexes
+file: ecg.json
+sha256: 953ff28697b7a9d0222aeda0e121ebff8a1259d921e7ed38f998a343fce748e1
+source:
+  site: vfdb
+  record: "430"
+  from: 1800
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 1.096
+rate: null

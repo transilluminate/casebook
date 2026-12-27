@@ -75,3 +75,54 @@ test('paused, or with less motion, the numbers are there at once and nothing bli
   await expect(monitor.locator('dd strong')).toHaveText(['--', '--', '92/50', '--']);
   await expect(monitor).toContainText('BP, taken at 10:16');
 });
+
+/** How many of the carbon dioxide screen's pixels are white, as the standard asks, and how many columns are grey beyond a soft top edge. */
+const whites = (c: HTMLCanvasElement) => {
+  const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+  let white = 0;
+  let grey = 0;
+  for (let x = 0; x < c.width; x++) {
+    const column = Array.from({ length: c.height }, (_, y) => d[(y * c.width + x) * 4]!);
+    white += column.filter((v) => v > 235).length;
+    if (column.filter((v) => v > 90 && v <= 235).length > 1) grey++;
+  }
+  return { white, grey };
+};
+
+test('an arrest: the numbers hold until the rhythm changes, the monitor doesn’t name it, and nothing moves', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}`);
+  const monitor = page.getByRole('region', { name: 'Bedside monitor' });
+  const numbers = monitor.locator('dd strong');
+  const co2 = monitor.locator('.bedside__kpa strong');
+  await expect(numbers).toHaveText(['62', '98%', '124/76', '14']);
+  await expect(co2).toHaveText('4.8');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const box = await monitor.boundingBox();
+  await page.getByRole('button', { name: /Press SURPRISE/ }).click();
+  await expect(page.getByText(/The monitor shows ECG \(seven narrow, regular beats/)).toBeAttached();
+  await expect(numbers).toHaveText(['62', '98%', '124/76', '14']);
+  // Seven seconds in, by the recording: a slow machine takes longer.
+  await expect(numbers).toHaveText(['--', '--', '--', '14'], { timeout: 60_000 });
+  await expect(monitor).not.toContainText(/fibrillation|VF/i);
+  // Its credit names the database, so it waits to be opened.
+  await expect(page.getByText('Where the monitor’s ECG is from')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ventricular Tachyarrhythmia/ })).toBeHidden();
+  expect(await monitor.boundingBox()).toEqual(box);
+});
+
+test('paused, carbon dioxide is a full, white trace, and flat is a line, not nothing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}&move=1`);
+  const monitor = page.getByRole('region', { name: 'Bedside monitor' });
+  // No waiting for the change: it has happened.
+  await expect(monitor.locator('dd strong')).toHaveText(['--', '--', '--', '14']);
+  const trace = monitor.getByRole('img', { name: 'Carbon dioxide, live' });
+  const drawn = () => trace.evaluate(whites);
+  await expect.poll(async () => (await drawn()).white).toBeGreaterThan(500);
+  expect((await drawn()).grey).toBe(0);
+  await expectNoAxeViolations(page);
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}&move=1&move=1&move=1&move=1&move=1&move=2`);
+  await expect(monitor.locator('.bedside__kpa strong')).toHaveText('0.0');
+  await expect.poll(async () => (await drawn()).white).toBeGreaterThan(100);
+});

@@ -1,0 +1,16 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 614, from 1445 s.
+# The database calls it VT.
+# Whether the QT was long beforehand is not recorded, so this is not called torsades de pointes.
+title: Polymorphic ventricular tachycardia
+alt: Very fast, broad complexes that grow and shrink in waves, as if twisting round the baseline
+file: ecg.json
+sha256: a5e73b379ad9da575c32ff09d5a8895b55a74af2a7105eeac44d9993d11ace39
+source:
+  site: vfdb
+  record: "614"
+  from: 1445
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 3.64
+rate: null

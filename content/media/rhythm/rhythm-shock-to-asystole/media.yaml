@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 430, from 1237 s.
+# The database calls it VF, then ASYS.
+title: Ventricular fibrillation, a shock, then asystole
+alt: Small, fast, chaotic waves; then a sudden sharp spike; then a nearly flat line
+file: ecg.json
+sha256: 69105031b9dada9cb41ff495aba6ddd0e3bf8e89d921c2e2679125477ff9442a
+source:
+  site: vfdb
+  record: "430"
+  from: 1237
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 10.056
+rate: null

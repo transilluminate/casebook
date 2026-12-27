@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 430, from 1612 s.
+# The database calls it VF, then VER.
+title: Ventricular fibrillation, a shock, then a slow broad rhythm
+alt: Fast, chaotic waves; then a sudden sharp deflection; then slow, broad complexes, far apart
+file: ecg.json
+sha256: de561a780ccce0b214f9592231e2673c9f5e14648f5bae18a028db8a488c3442
+source:
+  site: vfdb
+  record: "430"
+  from: 1612
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 21.208
+rate: null

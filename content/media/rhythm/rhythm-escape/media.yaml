@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 430, from 1960.2 s.
+# The database calls it VER.
+title: Ventricular escape rhythm
+alt: Slow, small, broad complexes, regular, with no P waves
+file: ecg.json
+sha256: 49832d81ed2fb5dfa91c1ef80d93748dc255d978fd51bd5ac8831825804174a6
+source:
+  site: vfdb
+  record: "430"
+  from: 1960.2
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 3.472
+rate: 43

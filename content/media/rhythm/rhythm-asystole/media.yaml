@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# MIT-BIH Malignant Ventricular Ectopy Database, record 424, from 1371.5 s.
+# The database calls it ASYS.
+title: Asystole
+alt: A nearly flat line, drifting a little; no complexes
+file: ecg.json
+sha256: a367db92c9c17c00e626a9d737867444d5cce44ed8e687b490546524b29fc950
+source:
+  site: vfdb
+  record: "424"
+  from: 1371.5
+  saved: 2026-12-27
+licence: ODC-By 1.0
+loop_from: 3.576
+rate: null
