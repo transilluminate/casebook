@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { NICE_GUIDANCE } from '../../engine/src/pages/nice.ts';
 import { SOURCES } from '../../scripts/lib/media.ts';
 import { publisher } from '../../scripts/lib/medicines.ts';
 import { PTBXL } from '../../scripts/lib/ptbxl.ts';
@@ -63,6 +64,22 @@ describe('the BNF is named, never linked: its publisher asks for a licence to li
   it('says why, where the About page points', () => {
     expect(page).toContain('id="bnf"');
     expect(readFileSync(new URL('../../engine/src/pages/About.tsx', import.meta.url), 'utf8')).toContain('sources/#bnf');
+  });
+});
+
+describe('NICE guidance, credited as its reuse licence asks', () => {
+  it('lists every guideline a case, a reference or a medicine cites, and no others', () => {
+    const files = execFileSync('git', ['ls-files', 'content', 'pathways'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+    const cited = files
+      .filter((f) => /\.(ink|ya?ml|md)$/.test(f) && existsSync(join(ROOT, f)))
+      .flatMap((f) => [...readFileSync(join(ROOT, f), 'utf8').matchAll(/www\.nice\.org\.uk\/guidance\/([a-z]+\d+)/gi)])
+      .map((m) => m[1]!.toLowerCase());
+    // A new one: add it to engine/src/pages/nice.ts, with the title and year on the front of its PDF.
+    expect(NICE_GUIDANCE.map((g) => g.id).sort()).toEqual([...new Set(cited)].sort());
+  });
+
+  it('has NICE’s own disclaimer', () => {
+    expect(page.replace(/\s+/g, ' ')).toContain('NICE accepts no responsibility for the use of its content in this product.');
   });
 });
 
