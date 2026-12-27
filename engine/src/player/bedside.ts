@@ -70,7 +70,7 @@ const CO2_LOOKS: Record<Co2Pattern, string> = {
  * The monitor in words, for a screen reader and `pnpm play`: what is not measured is left out. An arrest rhythm is
  * described, not named, as it is on the screen.
  */
-export function bedsideText({ hr, spo2, bp, rr, ecg, noPulse, co2, cpr }: Bedside, played?: CaseEcg): string {
+export function bedsideText({ hr, spo2, bp, rr, ecg, noPulse, co2, cpr, pacing }: Bedside, played?: CaseEcg): string {
   const say = (name: string, vital: Vital, value: number | null, shown = `${value}`) => {
     const alarm = alarmFor(vital, value);
     return value === null ? [] : [`${name} ${shown}${alarm ? ` (alarm: ${alarm.toLowerCase()})` : ''}`];
@@ -79,6 +79,7 @@ export function bedsideText({ hr, spo2, bp, rr, ecg, noPulse, co2, cpr }: Bedsid
     ...(cpr ? ['chest compressions going on'] : []),
     ...(ecg === null ? ['ECG disconnected'] : []),
     ...(played?.rhythm ? [`ECG (${played.alt[0]!.toLowerCase()}${played.alt.slice(1)})`] : []),
+    ...(pacing ? [`thin spikes ${pacing} times a minute, with no beat after them`] : []),
     ...say('heart rate', 'hr', hr),
     ...say('oxygen saturation', 'spo2', spo2, `${spo2}%`),
     ...(noPulse ? ['a flat pulse wave'] : []),

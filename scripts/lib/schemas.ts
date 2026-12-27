@@ -1619,6 +1619,9 @@ export type EcgMediaYaml = z.infer<typeof ecgMediaSchema>;
  * An arrest rhythm's media.yaml, in content/media/rhythm/<id>/: one lead, for the bedside monitor, played as recorded
  * (pnpm media rhythm writes it). It goes round from loop_from: what comes before that is seen once.
  */
+/** What pnpm media drawn can draw: rhythms no open recording shows (scripts/lib/drawn-rhythms.ts). */
+export const DRAWN_SHAPES = ['narrowing'] as const;
+export type DrawnShape = (typeof DRAWN_SHAPES)[number];
 export const rhythmMediaSchema = z
   .strictObject({
     title: z.string().min(1),
@@ -1626,18 +1629,40 @@ export const rhythmMediaSchema = z
     alt: z.string().min(1),
     file: z.literal('ecg.json', 'the samples are ecg.json, beside media.yaml (pnpm media rhythm writes it)'),
     sha256: z.string().regex(/^[0-9a-f]{64}$/),
-    source: z.strictObject({
-      site: z.enum(['vfdb', 'cudb'], 'vfdb or cudb, on PhysioNet'),
-      record: z.string().regex(/^\w+$/),
-      /** Where in the record the clip starts, in seconds. */
-      from: z.number().min(0),
-      saved: isoDate,
-    }),
-    licence: z.literal('ODC-By 1.0', 'vfdb and cudb are ODC-By 1.0'),
+    source: z.discriminatedUnion('site', [
+      z.strictObject({
+        site: z.enum(['vfdb', 'cudb']),
+        record: z.string().regex(/^\w+$/),
+        /** Where in the record the clip starts, in seconds. */
+        from: z.number().min(0),
+        saved: isoDate,
+      }),
+      /** Traced by hand from an ECG printed in an open paper: its scale taken from the grid, nothing redrawn. */
+      z.strictObject({
+        site: z.literal('figure'),
+        by: z.string().min(1),
+        paper: z.string().min(1),
+        /** Where it was published, and the year. */
+        journal: z.string().min(1),
+        doi: z.string().regex(/^10\.\d{4,}\/\S+$/, 'the DOI alone, starting 10.'),
+        /** Which figure, and which lead of it. */
+        figure: z.string().min(1),
+        saved: isoDate,
+      }),
+      /** Drawn for Casebook, and always said to be: pnpm media drawn. */
+      z.strictObject({ site: z.literal('drawn'), shape: z.enum(DRAWN_SHAPES), saved: isoDate }),
+    ]),
+    licence: z.enum(['ODC-By 1.0', 'CC BY 2.0', 'CC BY 4.0', 'MIT']),
     loop_from: z.number().min(0),
     /** Beats a minute, if it has a countable rate; null if a monitor could only show --. */
     rate: z.int().positive().nullable(),
     /** When the patient changes, in seconds from its start: the monitor's other numbers hold until then. */
     changes_at: z.number().positive().optional(),
   })
+  .refine(
+    ({ source: { site }, licence }) =>
+      site === 'drawn' ? licence === 'MIT' : site === 'figure' ? licence.startsWith('CC BY') : licence === 'ODC-By 1.0',
+    'licence: ODC-By 1.0 for vfdb and cudb, CC BY for a paper’s figure, MIT for one drawn',
+  )
   .refine((m) => (m.changes_at ?? 0) <= m.loop_from, 'changes_at: comes before loop_from:, or it would happen again and again');
+export type RhythmYaml = z.infer<typeof rhythmMediaSchema>;

@@ -37,7 +37,7 @@ import { joined, sweeper, type Trace } from './sweep.ts';
 /**
  * Whose recording it is, and what was done to it: in the story, once, in the scene that first plays it. An arrest
  * rhythm's says where it is from and its licence, in sight; only its database waits behind a click, since the database's
- * name says what kind of rhythm it is.
+ * name says what kind of rhythm it is, or its case report, whose title does.
  */
 export function BedsideCredit({ ecg }: { ecg: CaseEcg }) {
   const c = ecg.credit;
@@ -57,12 +57,25 @@ export function BedsideCredit({ ecg }: { ecg: CaseEcg }) {
         The monitor’s ECG: {from}. {licence}, played at the heart rate shown.
       </p>
     );
+  const { made } = ecg.rhythm;
+  if (made === 'drawn') return <p class="image__credit">The monitor’s ECG: drawn for Casebook, not a recording. {licence}.</p>;
   return (
     <div class="image__credit">
-      The monitor’s ECG: a real recording from <a href="https://physionet.org/">PhysioNet</a>. {licence}, played as recorded, its
-      baseline steadied.
+      The monitor’s ECG: a real recording
+      {made === 'traced' ? (
+        <>, traced from an ECG in a published case report. {licence}, played at its own speed.</>
+      ) : (
+        <>
+          {' '}
+          from <a href="https://physionet.org/">PhysioNet</a>. {licence}, played as recorded, its baseline steadied.
+        </>
+      )}
       <details>
-        <summary>Which database, and who made it (its name may give the rhythm away)</summary>
+        <summary>
+          {made === 'traced'
+            ? 'Which report, and who wrote it (its title may give the answer away)'
+            : 'Which database, and who made it (its name may give the rhythm away)'}
+        </summary>
         {from}.
       </details>
     </div>
@@ -77,6 +90,8 @@ const CO2_SCREEN = { seconds: 20, gap: 0.8, step: 1 / 50 };
 const CO2_Y = { zero: 0.94, top: 0.04 };
 /** An arrest rhythm taller than this, in millivolts either way, is drawn smaller to fit. */
 const TALLEST = 1.1;
+/** A pacer's spike: how long it lasts on the screen, in seconds, and how tall it is, in millivolts. */
+const SPIKE = { seconds: 0.008, mv: 0.9 };
 /** How long one trace takes to run into the next, in seconds: a beat's is done before its QRS, a tenth of a second in. */
 const JOIN = { beats: 0.06, arrest: 0.25 };
 /** How often the numbers refresh, in seconds. */
@@ -161,8 +176,9 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
     const loop = rhythm ? null : signal && ii ? loopOf(beatsIn(ii, signal.rate, 0, ii.length / signal.rate)) : null;
     const middle = ii ? median(ii) : 0;
     const own = loop ? (60 * loop.beats.length) / loop.length : 0;
-    // The beats of an arrest rhythm before it changes: until then there is a pulse.
-    const lead = rhythm && changesAt !== null && signal && ii ? beatsIn(ii, signal.rate, 0, changesAt) : [];
+    // The beats of an arrest rhythm before it changes (until then there is a pulse), or all of one whose beats are known.
+    const known = rhythm && signal?.beats;
+    const lead = known || (rhythm && changesAt !== null && signal && ii ? beatsIn(ii, signal.rate, 0, changesAt) : []);
     const fit = rhythm && ii ? Math.min(1, (TALLEST * 1000) / Math.max(1, ...ii.map((v) => Math.abs(v - middle)))) : 1;
     // On a strip there is room for one trace.
     const [ecgBase, ecgSize] = strip ? [rhythm ? 0.5 : 0.76, 0.42] : [0.44, 0.24];
@@ -185,6 +201,8 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
       const beatAt = (when: number, gap: number) => {
         if (when >= k.began && when - (k.pulses[0]?.at ?? -1) > 0.01) k.pulses = [{ at: when, gap }, ...k.pulses.slice(0, 1)];
       };
+      const every = live.current.state?.pacing ? 60 / live.current.state.pacing : null;
+      const spike = (t: number) => (every !== null && t % every < SPIKE.seconds ? SPIKE.mv * ecgSize : 0);
       const speed = loop && hr ? hr / own : 1;
       /** Where in the recording a moment of playing is. */
       const inLoop = (t: number) => (phase + (t - played) * speed) % loop!.length;
@@ -207,8 +225,14 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
         {
           colour: '--monitor-trace',
           y: ecgAt
-            ? (t) => (k.ecgY = joined(k.join.from, ecgAt(t), t - k.join.at, rhythm ? JOIN.arrest : JOIN.beats))
+            ? (t) => (k.ecgY = joined(k.join.from, ecgAt(t), t - k.join.at, rhythm ? JOIN.arrest : JOIN.beats)) - spike(t)
             : dashed(ecgBase),
+          // Over every spike, as a pacing defibrillator marks each it fires.
+          marked: (from, to) => {
+            if (every === null) return [];
+            const at = Math.ceil(from / every) * every;
+            return at >= 0 && at < to ? [at] : [];
+          },
         },
       ];
       if (!strip)
@@ -224,7 +248,7 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
                 }
               : rhythm && hr && spo2 !== null
                 ? (t) => {
-                    const p = phase + t - played;
+                    const p = known ? inRhythm(phase + t - played) : phase + t - played;
                     const beat = lead.length ? lead.findLast((b) => b <= p) : rhythm.rate ? p - (p % (60 / hr)) : undefined;
                     if (beat !== undefined) beatAt(t - (p - beat), 60 / hr);
                     return wave(t);
@@ -244,8 +268,12 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
         }
       k.played = played + seconds;
       k.phase = loop ? (phase + seconds * speed) % loop.length : rhythm && signal ? phase + seconds : 0;
-      if (rhythm && hr && spo2 !== null && Math.floor(phase / (60 / hr)) !== Math.floor(k.phase / (60 / hr)))
-        setBeat((n) => n + 1);
+      const beaten = (hr: number) => {
+        if (!known) return Math.floor(phase / (60 / hr)) !== Math.floor(k.phase / (60 / hr));
+        const [a, b] = [inRhythm(phase), inRhythm(k.phase)];
+        return known.some((at) => (a <= b ? at > a && at <= b : at > a || (at >= rhythm!.loopFrom && at <= b)));
+      };
+      if (rhythm && hr && spo2 !== null && beaten(hr)) setBeat((n) => n + 1);
       if (changesAt !== null && phase < changesAt && k.phase >= changesAt) setTurned(key);
     };
 
@@ -404,7 +432,7 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
           role="img"
           aria-label={
             ecg
-              ? `Lead II, live, ${ecg.rhythm ? 'as recorded' : 'played at the heart rate shown'}: ${ecg.alt}`
+              ? `${ecg.rhythm?.made === 'traced' ? 'One lead' : 'Lead II'}, live, ${ecg.rhythm ? `as ${ecg.rhythm.made}` : 'played at the heart rate shown'}: ${ecg.alt}`
               : 'No ECG: a dashed line'
           }
         />

@@ -1,0 +1,20 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A real patient whose ECG went from slow and broad (Figure 3) to this, and back to normal after dialysis (Figure 5). His
+# potassium, back from the laboratory after these ECGs, was 6.2 mmol/L (Case presentation): lower than a sine wave
+# leads you to expect, and the paper says ECG changes don’t track the level. Traced from the strip at
+# 59.5 px a second and 23.8 px a millivolt (its grid). Twelve waves, cut so that they go round.
+title: Sine wave rhythm
+alt: Smooth, wide waves, one after another, with no separate QRS complex or T wave
+file: ecg.json
+sha256: afe877a18c985cb3958abd3a285c72ef8b265a8e7424aaf90c05a28bb80525bb
+source:
+  site: figure
+  by: Jayawardena S, Burzyantseva O, Shetty S, Niranjan S, Khanna A
+  paper: "Hyperkalaemic paralysis presenting as ST-elevation myocardial infarction: a case report"
+  journal: Cases Journal 2008
+  doi: 10.1186/1757-1626-1-232
+  figure: "Figure 4, lead V1 rhythm strip"
+  saved: 2026-12-27
+licence: CC BY 2.0
+loop_from: 0
+rate: 90

@@ -7,7 +7,12 @@ export interface Trace {
   y: (t: number) => number | null;
   /** Filled down to here, down the screen: a carbon dioxide trace, so it is never taken for another. */
   fillTo?: number;
+  /** Moments to point at, as a defibrillator marks what it has sensed or fired: a small arrowhead at the top, over each. */
+  marked?: (from: number, to: number) => number[];
 }
+
+/** An arrowhead's height and half its width, in CSS pixels. */
+const HEAD = { tall: 7, half: 4 };
 
 /** A trace's height, `over` seconds from where the one before it left off (null: nothing did), so changing is not a step. */
 export function joined(left: number | null, y: number, since: number, over: number): number {
@@ -65,6 +70,18 @@ export function sweeper(c: HTMLCanvasElement, { seconds, gap, step }: { seconds:
           ctx.stroke();
         }
         last[k] = p;
+        // Drawn once the sweep has passed its far edge: before that, the gap ahead would wipe half of it.
+        const late = (HEAD.half * dpr + 1) / pxPerS;
+        for (const at of trace.marked?.(t - step - late, t - late) ?? []) {
+          const middle = (at % seconds) * pxPerS;
+          ctx.fillStyle = colours[k]!;
+          ctx.beginPath();
+          ctx.moveTo(middle - HEAD.half * dpr, dpr);
+          ctx.lineTo(middle + HEAD.half * dpr, dpr);
+          ctx.lineTo(middle, (1 + HEAD.tall) * dpr);
+          ctx.fill();
+          ctx.fillStyle = colour('--monitor-screen');
+        }
       });
     }
   };

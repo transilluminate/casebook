@@ -1,0 +1,19 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# A real patient: potassium 8.6 mmol/L, third-degree AV block, 39 a minute, QRS 173 ms, peaked T waves; atropine did
+# nothing, and "pacer capture was poor" (Case report, paragraph 1). Traced from the strip at 77.5 px a second and 43 px
+# a millivolt (its grid and calibration pulse). Six beats, cut so that they go round.
+title: Slow, broad rhythm with tall T waves
+alt: Slow, broad, downward complexes, each followed by a tall, pointed T wave; small P waves come and go without them
+file: ecg.json
+sha256: 5d64c8b930dca793185cd9ed80e7de6843059208303db91ccb58a05f971ce620
+source:
+  site: figure
+  by: Diribe N, Le J
+  paper: Trimethoprim/Sulfamethoxazole-Induced Bradycardia, Renal Failure, AV-Node Blockers, Shock and Hyperkalemia Syndrome
+  journal: Clinical Practice and Cases in Emergency Medicine 2019
+  doi: 10.5811/cpcem.2019.5.43118
+  figure: "First image, lead II rhythm strip"
+  saved: 2026-12-27
+licence: CC BY 4.0
+loop_from: 0
+rate: 40

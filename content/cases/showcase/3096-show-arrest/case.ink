@@ -35,7 +35,7 @@ Keep watching: it takes about fifteen seconds. Then compare the top line with th
 === better ===
 # stage: Outcome
 There’s a pulse wave under every beat, and the carbon dioxide has jumped. # bedside: ECG ecg-sinus-tachycardia; HR 112; SpO₂ 95; BP 98/60; RR 12; CO₂ 6.1
-There are four more buttons on the box, all for the bottom line.
+There are eight more buttons on the box: four for the bottom line, and four somebody has labelled with a banana.
 -> buttons
 
 === buttons ===
@@ -51,11 +51,23 @@ There are four more buttons on the box, all for the bottom line.
 + [STALE AIR]
     The trace no longer comes down to zero between breaths. # bedside: ECG ecg-sinus-tachycardia; HR 112; SpO₂ 95; BP 98/60; RR 16; CO₂ 7.2 rebreathing
     -> buttons
++ [ONE BANANA]
+    Slow and wide, with a tall point after each beat, and a pulse wave under every one. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 92; BP 78/40; RR 26
+    -> buttons
++ [BANANA AND PADS]
+    Seventy spikes a minute, an arrowhead over each, and the beats take no notice. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 92; BP 78/40; RR 26; PACING 70
+    -> buttons
++ [WHOLE BUNCH]
+    The beat and the point after it have run into one wave. # bedside: ECG rhythm-sine-wave; HR 90; SpO₂ none; BP 58/30; RR 26
+    -> buttons
++ [NO BANANAS]
+    Give it fifteen seconds: each beat is narrower than the last. # bedside: ECG rhythm-narrowing; HR 75; SpO₂ 95; BP 104/62; RR 22
+    -> buttons
 * [Turn it off and go home]
     # outcome: good
     -> debrief
 
 === debrief ===
 # stage: Debrief
-How it’s made: the rhythms are real recordings, one lead, played as they were. The carbon dioxide is drawn, breath by breath, from the number and the look the author gives it. It’s white, filled in and along the bottom, as the UK standard asks, so nobody takes another trace for it.
+How it’s made: the rhythms are real recordings, one lead, played as they were, except the four with a banana. Two of those, the slow one and the whole bunch, are traced from ECGs printed in case reports. The one that narrows is drawn, and the monitor’s credit says so. The carbon dioxide is drawn, breath by breath, from the number and the look the author gives it. It’s white, filled in and along the bottom, as the UK standard asks, so nobody takes another trace for it.
 -> END

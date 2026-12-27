@@ -172,7 +172,7 @@ export const TAGS = {
     arg: { kind: 'bedside' },
     placement: 'line-end',
     description:
-      "The bedside monitor, beside the story (on a phone, above it), as this line leaves it: ECG, HR, SpO₂, BP and RR. A monitor can't tell air from oxygen, so the story says what they are breathing. It stays as it is until the next # bedside:, and going back takes it back. Leave out what isn't measured, and it shows --. `ECG off` draws the dashed line of a disconnected lead. An ECG from content/media/ecg/ is played at the HR you give, so choose one near it. Before the first, the monitor waits, with nobody connected. An arrest rhythm from content/media/rhythm/ plays as it was recorded: give the HR its media.yaml gives, or, for VF, leave HR out, so the learner names it. `SpO₂ none` is a probe that finds no pulse: a flat line. `CO₂ 4.8` adds the carbon dioxide trace, in kPa, at the RR you give (give it whenever the RR is someone squeezing a bag); after the number, how it looks: obstructed (a shark's fin), rebreathing, cleft (breathing against a ventilator), or `CO₂ 0 fading` (a tube in the oesophagus). `CO₂ 0` is flat. `CPR on` is compressions: they swamp the ECG and make the CO₂ swing. It alarms at the UK pre-alert guideline's adult limits. Say in the story what the learner should see: a calmer number can be a worse one. Declare VAR clock (minutes since midnight: 600 is 10:00) and the monitor tells the story's time; add to it as things take time: ~ clock += 4.",
+      "The bedside monitor, beside the story (on a phone, above it), as this line leaves it: ECG, HR, SpO₂, BP and RR. A monitor can't tell air from oxygen, so the story says what they are breathing. It stays as it is until the next # bedside:, and going back takes it back. Leave out what isn't measured, and it shows --. `ECG off` draws the dashed line of a disconnected lead. An ECG from content/media/ecg/ is played at the HR you give, so choose one near it. Before the first, the monitor waits, with nobody connected. An arrest rhythm from content/media/rhythm/ plays as it was recorded: give the HR its media.yaml gives, or, for VF, leave HR out, so the learner names it. `SpO₂ none` is a probe that finds no pulse: a flat line. `CO₂ 4.8` adds the carbon dioxide trace, in kPa, at the RR you give (give it whenever the RR is someone squeezing a bag); after the number, how it looks: obstructed (a shark's fin), rebreathing, cleft (breathing against a ventilator), or `CO₂ 0 fading` (a tube in the oesophagus). `CO₂ 0` is flat. `CPR on` is compressions: they swamp the ECG and make the CO₂ swing. `PACING 70` is a pacer firing through the pads, that many times a minute, without capture: a thin spike each time, with an arrowhead over it, and no beat of its own. It alarms at the UK pre-alert guideline's adult limits. Say in the story what the learner should see: a calmer number can be a worse one. Declare VAR clock (minutes since midnight: 600 is 10:00) and the monitor tells the story's time; add to it as things take time: ~ clock += 4.",
     example:
       'The mask is on, and the nebuliser is running. # bedside: ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94; BP 134/82; RR 28',
   },
@@ -470,6 +470,8 @@ export interface Bedside {
   co2?: { kPa: number; pattern: Co2Pattern };
   /** Chest compressions are going on. */
   cpr?: true;
+  /** A pacer is firing, this many times a minute, and nothing follows: no capture. */
+  pacing?: number;
 }
 
 /** How a carbon dioxide trace can look. `normal` is what a number alone gives. */
@@ -503,6 +505,9 @@ export function parseBedside(arg: string): Bedside | string {
     } else if (name === 'CPR') {
       if (value !== 'on') return `CPR "${value}" is not on: leave it out once compressions stop`;
       out.cpr = true;
+    } else if (name === 'PACING') {
+      if (whole === null || whole < 30 || whole > 180) return `PACING "${value}" is not a rate a pacer fires at: 30 to 180`;
+      out.pacing = whole;
     } else if (name === 'SpO₂' || name === 'SpO2') {
       const m = /^(\d{1,3})%?$/.exec(value);
       if (!m || Number(m[1]) > 100)
@@ -512,8 +517,9 @@ export function parseBedside(arg: string): Bedside | string {
       const m = /^(\d{2,3})\/(\d{2,3})$/.exec(value);
       if (!m || Number(m[1]) <= Number(m[2])) return `BP "${value}" is not systolic/diastolic: 104/62`;
       out.bp = [Number(m[1]), Number(m[2])];
-    } else return `"${name}" is not one of: ECG, HR, SpO₂, BP, RR, CO₂, CPR`;
+    } else return `"${name}" is not one of: ECG, HR, SpO₂, BP, RR, CO₂, CPR, PACING`;
   }
+  if (out.pacing && !out.ecg) return 'PACING draws its spikes on the ECG: give one';
   if (out.co2 && !out.rr && (out.co2.kPa || out.co2.pattern === 'fading')) return 'CO₂ comes breath by breath: give the RR too';
   return out;
 }
