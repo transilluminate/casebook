@@ -1,0 +1,38 @@
+# UNREVIEWED DRAFT pathway: resus, for clinicians who take charge there while a senior is on the way.
+# URL once published: /casebook/v1/emergency-medicine/resus/
+# Its takeaways can be opened before the cases are played, so none names a diagnosis the learner has to find.
+title: Resus
+summary: You're in charge of resus, and your senior is on the way. The first treatments go in fast, then the hard decisions start.
+status: draft
+cases:
+  - 7072-six-minutes-out: [T1, T2, T3, T4, T5]
+  - 3807-found-on-the-landing: [T1, T2, T3, T4, T5, T6, T7]
+takeaways:
+  - text: In a bad asthma attack, tell the anaesthetist and intensive care as soon as it isn't improving.
+    refs: [sign-158]
+  - text: An arrest call isn't only for an arrest. It brings someone now.
+  - text: When a heart is dangerously slow, look for the cause before you reach for the next drug.
+    refs: [rcuk-slow-heart-2025]
+  - text: Say the drug, the dose and the speed out loud before you sign.
+outcomes:
+  - id: T1
+    text: Prioritise what to get ready, and who to call, from a pre-alert.
+    serves: [RCEM-SLO3]
+  - id: T2
+    text: Interpret a blood gas beside the patient in front of you, and act on it.
+    serves: [RCEM-SLO3]
+  - id: T3
+    text: Call in time for the person who can give the treatment you can't.
+    serves: [RCEM-SLO3]
+  - id: T4
+    text: Prescribe an urgent medicine into a vein, with its dose, its fluid and how fast it runs.
+    serves: [RCEM-SLO3]
+  - id: T5
+    text: Weigh up a treatment when the evidence is thin or the guidelines differ, and say when you would stop it.
+    serves: [RCEM-SLO3]
+  - id: T6
+    text: Identify the cause of a collapse from the patient, a gas, the record and whoever found them.
+    serves: [RCEM-SLO3, RCEM-RP7, RCEM-CC3, RCEM-NepP1]
+  - id: T7
+    text: Plan what goes with a patient who leaves resus, for when the first treatment wears off.
+    serves: [RCEM-SLO3, RCEM-NepC3, RCEM-NepC5]
