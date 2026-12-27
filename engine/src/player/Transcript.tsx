@@ -9,6 +9,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { clockText, playedBy } from './bedside.ts';
 import { deriveNotes } from './case-notes.ts';
 import { revealedAt, type Game, type Line, type Passage } from './game.ts';
+import type { Moment } from './record.ts';
 import { findingsWritten, type Written } from './prescribing/prescription-pad.ts';
 import type { Charted } from './prescribing/medicines-chart.ts';
 import { trail, type Gathered, type Stood } from './questions/differential.ts';
@@ -22,6 +23,8 @@ import { groupItems, itemText, plain } from './markup.ts';
 interface Props {
   game: Game;
   ctx: RenderContext;
+  /** The scribe's record of these scenes. */
+  record: (passages: Passage[]) => Moment[];
   now: Ref<HTMLDivElement>;
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
@@ -49,6 +52,7 @@ interface Props {
 export function Transcript({
   game,
   ctx: base,
+  record: recordTo,
   now,
   onChoose,
   onPrescribe,
@@ -72,6 +76,7 @@ export function Transcript({
   const at = (i: number): RenderContext => ({
     ...base,
     chart: () => deriveNotes(passages.slice(0, i + 1), base.file.medicines).medicines,
+    record: () => recordTo(passages.slice(0, i + 1)),
     wrote: passages[i]?.wrote,
     charted: passages[i]?.charted,
     ended,

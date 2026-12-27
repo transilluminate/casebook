@@ -38,7 +38,8 @@ import { applyMove, newSession, reportsIn, searched, tagArg, type Session } from
 import { Game, defaultMedicines, type MedicineMode, type Passage } from '../../engine/src/player/game.ts';
 import { compareWithPlan } from '../../engine/src/player/prescribing/plan-comparison.ts';
 import { bedsideText, clockText } from '../../engine/src/player/bedside.ts';
-import { deriveNotes } from '../../engine/src/player/case-notes.ts';
+import { deriveNotes, resultsOf } from '../../engine/src/player/case-notes.ts';
+import { recordOf, written } from '../../engine/src/player/record.ts';
 import { travel, verdict } from '../../engine/src/player/visuals/loop.ts';
 import {
   PUSH_WORD,
@@ -245,6 +246,10 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
             after.push(`[Bedside monitor: ${bedsideText(state, state.ecg ? file.ecgs?.[state.ecg] : undefined)}]`);
           break;
         }
+        case 'scribe':
+        case 'playback':
+          after.push(...renderScribe(file, game.passages.slice(0, i + 1), t.name === 'playback'));
+          break;
         case 'prealert':
           after.push(...renderPrealert(file));
           break;
@@ -325,6 +330,17 @@ function renderReport(report: Report | undefined, guess: string | undefined): st
     out.push(indent(plain(report.html)));
   }
   return out;
+}
+
+/** The scribe's sheet, a line for each time, as if every report had been opened; for a playback, the monitor too. */
+function renderScribe(file: CaseFile, passages: Passage[], playback: boolean): string[] {
+  const record = recordOf(passages, file, (id) => resultsOf(file, id));
+  const lines = (playback ? record : written(record)).map((m) => {
+    const results = m.results.map((r) => [r.name, r.value, r.unit, r.flag].filter(Boolean).join(' '));
+    const monitor = playback && m.state ? [`(${bedsideText(m.state, file.ecgs?.[m.state.ecg ?? ''])})`] : [];
+    return `    ${clockText(m.at)}  ${[...results, ...m.did, ...monitor].join('; ')}`;
+  });
+  return [playback ? '[Playback]' : '[The record so far]', ...(lines.length ? lines : ['    Nothing written down yet.'])];
 }
 
 function renderRecord(file: CaseFile): string[] {

@@ -3,18 +3,22 @@ import type { CaseFile } from '../manifest.ts';
 import type { Settings } from '../settings.ts';
 import { trend, type MedicineRow, type MedicineStatus, type Notes, type Reading } from './case-notes.ts';
 import type { ComponentChildren } from 'preact';
-import { Activity, ChevronDown, Image as ImageIcon } from 'lucide-preact';
+import { Activity, ChevronDown, ClipboardList, Image as ImageIcon } from 'lucide-preact';
 import type { Tier } from '../tags.ts';
 import { EcgDialog } from './ecg/EcgSlip.tsx';
 import { ImageDialog } from './images/Image.tsx';
 import { useState } from 'preact/hooks';
 import { Dialog } from './Dialog.tsx';
 import { RefChip } from './tag-handlers.tsx';
+import { RecordTable } from './Record.tsx';
+import type { Moment } from './record.ts';
 import { Allergies, ReportView, reportIcon } from './Report.tsx';
 import { Inline, Rich } from './Markup.tsx';
 
 interface Props {
   notes: Notes;
+  /** The scribe's record so far: its results by time, if the story keeps a clock. */
+  record: Moment[];
   /** Index of the newest passage, to mark readings that just changed. */
   latest: number;
   file: CaseFile;
@@ -31,7 +35,18 @@ interface Props {
   spotted?: string[];
 }
 
-export function CaseNotes({ notes, latest, file, settings, tier, folded, onFold, held = new Set(), spotted = [] }: Props) {
+export function CaseNotes({
+  notes,
+  record,
+  latest,
+  file,
+  settings,
+  tier,
+  folded,
+  onFold,
+  held = new Set(),
+  spotted = [],
+}: Props) {
   const pearls = notes.pearls.flatMap((id) => (file.pearls[id] ? [{ id, ...file.pearls[id] }] : []));
   // Only reports the learner has opened (or guessed at) are here, so the notes never give an answer away.
   const reports = notes.reports.flatMap((id) => (file.reports[id] ? [{ id, report: file.reports[id] }] : []));
@@ -45,6 +60,7 @@ export function CaseNotes({ notes, latest, file, settings, tier, folded, onFold,
     const title = s.kind === 'ecg' ? file.ecgs?.[s.id]?.title : file.images[s.id]?.title;
     return title ? [{ ...s, title }] : [];
   });
+  const [overTime, setOverTime] = useState(false);
   const [shown, setShown] = useState<string | null>(null);
   const shownReport = shown ? file.reports[shown] : undefined;
   const [opened, setOpened] = useState<{ kind: 'ecg' | 'image'; id: string } | null>(null);
@@ -106,7 +122,21 @@ export function CaseNotes({ notes, latest, file, settings, tier, folded, onFold,
           <Readings readings={notes.obs} latest={latest} label="Observations" />,
         )}
       {notes.labs.length > 0 &&
-        section('labs', 'Results', latestIn(notes.labs), <Readings readings={notes.labs} latest={latest} label="Results" />)}
+        section(
+          'labs',
+          'Results',
+          latestIn(notes.labs),
+          <>
+            <Readings readings={notes.labs} latest={latest} label="Results" />
+            {/* Once there are results from two times, by the story's clock. */}
+            {record.filter((m) => m.results.length).length > 1 && (
+              <button type="button" class="link-button" onClick={() => setOverTime(true)}>
+                <ClipboardList size={16} aria-hidden="true" />
+                Over time
+              </button>
+            )}
+          </>,
+        )}
       {notes.medicines.length > 0 &&
         section(
           'meds',
@@ -173,6 +203,11 @@ export function CaseNotes({ notes, latest, file, settings, tier, folded, onFold,
             ))}
           </p>,
         )}
+      <Dialog open={overTime} onClose={() => setOverTime(false)} title="Results over time">
+        <div class="report">
+          <RecordTable record={record} />
+        </div>
+      </Dialog>
       <Dialog open={Boolean(shownReport)} onClose={() => setShown(null)} title={shownReport?.title ?? ''}>
         {shownReport && <ReportView report={shownReport} patient={file.patient} />}
       </Dialog>

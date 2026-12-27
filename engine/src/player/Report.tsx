@@ -253,7 +253,7 @@ function Medicines({ report }: { report: Extract<Report, { kind: 'medicines' }> 
   );
 }
 
-function FlagMark({ flag }: { flag: Flag | null }) {
+export function FlagMark({ flag }: { flag: Flag | null }) {
   if (!flag) return null;
   return (
     <span class="report__flag">

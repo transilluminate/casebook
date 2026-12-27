@@ -273,6 +273,18 @@ const prealert: TagCheck = ({ at, k, used }) => {
   }
 };
 
+/** The record and its playback go by the story's clock. */
+const clocked: TagCheck = ({ at, k, name }) => {
+  if (/^\s*VAR\s+clock\b/m.test(k.c.inkSource)) return;
+  k.lib.problems.error({
+    ...at,
+    code: 'missing-clock',
+    message: `# ${name} goes by the story's clock, but case.ink has no VAR clock`,
+    fix: 'add near the top: VAR clock = 600   // minutes since midnight: 10:00; then add to it as things take time: ~ clock += 4',
+    example: EXAMPLES.bedside,
+  });
+};
+
 /** A patient list. */
 const list: TagCheck = ({ arg, at, k, used }) => {
   const { c, lib, broken } = k;
@@ -550,6 +562,8 @@ const TAG_CHECKS: Partial<Record<TagName, TagCheck>> = {
   monitor: ecg,
   bedside,
   prealert,
+  scribe: clocked,
+  playback: clocked,
   list,
   pick,
   patients,

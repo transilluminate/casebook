@@ -176,6 +176,20 @@ export const TAGS = {
     example:
       'The mask is on, and the nebuliser is running. # bedside: ECG ecg-sinus-tachycardia; HR 118; SpO₂ 94; BP 134/82; RR 28',
   },
+  scribe: {
+    arg: { kind: 'none' },
+    placement: 'line-end',
+    description:
+      'Shows the record so far, as a scribe keeps it in resus: by the time on the story’s clock, each result (# labs:, and reports the learner has opened) and what the learner did, which is every choice that moved the clock and every order signed. The trend is the clue. It needs VAR clock. The case notes show the same sheet, under Results, once there are results from two times.',
+    example: 'Beth turns the clipboard round so you can read it. # scribe',
+  },
+  playback: {
+    arg: { kind: 'none' },
+    placement: 'line-end',
+    description:
+      'For the debrief: the monitor’s numbers over the whole story, under one clock, with what the learner did marked on it, and a slider to go back through it. It needs VAR clock. It says what happened and when, never whether it was right: say that in the story, beside it. It leaves out what comes after a # timeskip: in the same scene.',
+    example: 'Here’s the whole night, as the monitor saw it. # playback',
+  },
   prealert: {
     arg: { kind: 'none' },
     placement: 'line-end',

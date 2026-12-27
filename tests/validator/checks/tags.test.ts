@@ -195,3 +195,11 @@ it('holds a heart rate to what is played: a 12-lead needs one, VF has none, and 
   expect(say('# bedside: ECG rhythm-vt; HR 134')).toEqual([]);
   expect(say('# ecg: rhythm-vt')).toEqual([expect.stringMatching(/is an arrest rhythm.*# bedside: ECG rhythm-vt$/)]);
 });
+
+it('wants a clock for a record or a playback to go by', () => {
+  const s = sandbox();
+  s.edit(`${DEMO}/case.ink`, '# report: water-test', '# report: water-test # scribe # playback');
+  expect(s.check().errors.map((e) => e.code)).toEqual(['missing-clock', 'missing-clock']);
+  s.edit(`${DEMO}/case.ink`, 'VAR tier = "core"', 'VAR tier = "core"\nVAR clock = 600');
+  expect(s.check().errors).toEqual([]);
+});
