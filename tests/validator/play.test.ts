@@ -161,7 +161,7 @@ describe('the text player', () => {
 
   it('searches all medicines when the pad is searched, and says there is no path for one off the pad', () => {
     const s = sandbox({ formulary: true });
-    s.write('content/formulary/dmd.tsv', FORMULARY + '01010101\tBleach\n');
+    s.write('content/formulary/dmd.tsv', FORMULARY + 'Bleach\t\t5\n');
     const { content } = checkContent(s.root);
     const file = caseFile(
       content,

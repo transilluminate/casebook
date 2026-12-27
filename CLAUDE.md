@@ -14,7 +14,7 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 ## Where things live
 
 - `content/_examples/`: canonical case, aside, pearl, pathway. **Copy these; don't write from scratch.**
-- `content/cases/<topic>/<number>-<words>/` (+ `reports/`; the number is the id and address, /casebook/4271/, for ever; the rest is filing), `content/asides/`, `content/pearls/`, `content/refs/<topic>.yaml`, `content/ranges.yaml`, `content/conditions.yaml`, `content/cast.yaml`, `content/visuals/<subject>/` (BNF chapters, principles, demo; ids unique across all)
+- `content/cases/<topic>/<number>-<words>/` (+ `reports/`; the number is the id and address, /casebook/4271/, for ever; the rest is filing), `content/asides/`, `content/pearls/`, `content/refs/<topic>.yaml`, `content/ranges.yaml`, `content/conditions.yaml`, `content/cast.yaml`, `content/visuals/<subject>/` (our own subjects, principles, demo; ids unique across all)
 - `content/ids.yaml`: every id ever deployed, forever; one that goes leaves an alias
 - `pathways/<course>/<topic>.yaml`: a list of cases and the outcomes each serves → served at `/casebook/v1/<course>/<topic>/`
 - `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/checks/`: check rules, by subject

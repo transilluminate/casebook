@@ -117,14 +117,14 @@ marked: the evidence says what each answer is worth, and the story says what it 
 
 Six kinds, each with one job, so learners come to recognise them (`pnpm visuals <kind>` lists the ones that exist):
 
-| Kind    | Shows                                                    | Example                       |
-| ------- | -------------------------------------------------------- | ----------------------------- |
-| pathway | a chain of steps, and where a drug acts on it            | `cardiovascular/coag-cascade` |
-| loop    | a feedback loop that steadies itself, or runs away       | `cardiovascular/baroreflex`   |
-| tank    | a level set by what goes in and what clears              | `principles/renal-clearance`  |
-| curve   | one thing against another; doses building up over time   | `demo/caffeine`               |
-| counts  | 100 people: how many are harmed, with and without        | `demo/machines`               |
-| balance | weights on a beam: what tips it, e.g. clot against bleed | `demo/extraction`             |
+| Kind    | Shows                                                    | Example                            |
+| ------- | -------------------------------------------------------- | ---------------------------------- |
+| pathway | a chain of steps, and where a drug acts on it            | `blood-and-clotting/coag-cascade`  |
+| loop    | a feedback loop that steadies itself, or runs away       | `heart-and-circulation/baroreflex` |
+| tank    | a level set by what goes in and what clears              | `principles/renal-clearance`       |
+| curve   | one thing against another; doses building up over time   | `demo/caffeine`                    |
+| counts  | 100 people: how many are harmed, with and without        | `demo/machines`                    |
+| balance | weights on a beam: what tips it, e.g. clot against bleed | `demo/extraction`                  |
 
 Look before you make one: reuse an existing diagram at a new step rather than drawing a near copy. The rules for
 each kind are in `scripts/lib/schemas.ts` (search for `kind: z.literal`), with a comment on every field.
@@ -132,8 +132,8 @@ each kind are in `scripts/lib/schemas.ts` (search for `kind: z.literal`), with a
 ### A pathway, step by step
 
 The worked example is [content/visuals/demo/descale.yaml](../../content/visuals/demo/descale.yaml). Clinical models
-that use the same parts: `cardiovascular/reversing-warfarin` (side nodes feeding past a block) and
-`cardiovascular/anticoagulant-names` (one at a time, and a brake).
+that use the same parts: `blood-and-clotting/reversing-warfarin` (side nodes feeding past a block) and
+`blood-and-clotting/anticoagulant-names` (one at a time, and a brake).
 
 **1. The chain.** Nodes are id → words; arrows run `from -> to`, top to bottom, and set the rows.
 

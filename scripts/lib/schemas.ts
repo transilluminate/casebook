@@ -686,11 +686,15 @@ export const asideFrontmatter = z.strictObject({
   refs: z.array(id).default([]),
 });
 
-/** content/formulary/scope.yaml: which dm+d products learners can search for, by the start of their BNF code. */
-const bnfPrefix = z.string().regex(/^\d{2,8}$/, "a BNF code, or the start of one, in quotes: '04' or '0407'");
+/**
+ * content/formulary/scope.yaml: which dm+d products learners can search for. Every one with a VTM code (a medicine),
+ * then two lists of our own. Never the BNF's chapters or codes: its publisher asks for a licence to use its structure.
+ */
 export const formularyScopeSchema = z.strictObject({
-  include: z.array(bnfPrefix).min(1),
-  exclude: z.array(bnfPrefix).default([]),
+  /** Medicines dm+d gives no VTM code, by their full names. */
+  also: z.array(z.string().min(1)).default([]),
+  /** Products to leave out, by words in the name. */
+  leave_out: z.array(z.string().min(1)).default([]),
 });
 
 export const pearlSchema = z.strictObject({

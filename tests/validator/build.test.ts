@@ -263,7 +263,7 @@ describe('build gate', () => {
     const file = JSON.parse(files.get(`cases/${COFFEE.id}.json`)!);
     expect(file.prescriptions.descale.searchable).toBe(true);
     expect(file.formulary).toMatch(/^formulary\/[0-9a-f]{10}\.json$/);
-    // Chapter 1 is in scope; chapter 15.1 (general anaesthesia) is not.
+    // Medicines only (gloves have no VTM code), and none that scope.yaml leaves out (homeopathic).
     expect(JSON.parse(files.get(file.formulary)!)).toEqual([
       'Descaler tablets',
       'Washing-up liquid',

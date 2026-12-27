@@ -10,15 +10,11 @@ export interface DmdXml {
   vmp: string;
   /** f_vtm2_*.xml: the medicines they are forms of, e.g. "Dabigatran etexilate". */
   vtm: string;
-  /** f_bnf1_*.xml, from the supplementary (bonus) zip: each product's BNF code. */
-  bnf: string;
   /** f_lookup2_*.xml: what the codes mean, here the forms. */
   lookup: string;
 }
 
 export interface DmdProduct {
-  /** BNF code, or '' if it has none. */
-  bnf: string;
   name: string;
   /** The equivalence group: the same medicine and strength in an equivalent oral form, or ''. */
   group: string;
@@ -72,7 +68,6 @@ export function readDmd(xml: DmdXml): { products: DmdProduct[]; vtms: Map<string
       .digest('hex')
       .slice(0, 8);
   };
-  const bnf = new Map(blocks(xml.bnf, 'VMP').map((b) => [field(b, 'VPID'), field(b, 'BNF') ?? '']));
   const products: DmdProduct[] = [];
   let skipped = 0;
   for (const b of blocks(xml.vmp, 'VMP')) {
@@ -82,7 +77,7 @@ export function readDmd(xml: DmdXml): { products: DmdProduct[]; vtms: Map<string
       skipped++;
       continue;
     }
-    products.push({ bnf: bnf.get(field(b, 'VPID')) ?? '', name, group: groupOf(b), vtm: field(b, 'VTMID') ?? '' });
+    products.push({ name, group: groupOf(b), vtm: field(b, 'VTMID') ?? '' });
   }
   products.sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
   // The medicines these products are forms of, and only those: valid ones, by name.
@@ -106,9 +101,9 @@ export const dmdTsv = (release: string, products: DmdProduct[]) =>
   [
     ...HEADER(release),
     '# Written by pnpm dmd: valid, available, prescribable generic products (VMPs). Do not edit.',
-    '# Columns: BNF code; name; equivalence group (the same medicine and strength in an equivalent oral form), if any;',
+    '# Columns: name; equivalence group (the same medicine and strength in an equivalent oral form), if any;',
     '# VTM code (the medicine it is a form of: a learner-formulary id is dmd:<this>), if any.',
-    ...products.map((p) => [p.bnf, p.name, p.group, p.vtm].join('\t').replace(/\t+$/, '')),
+    ...products.map((p) => [p.name, p.group, p.vtm].join('\t').replace(/\t+$/, '')),
     '',
   ].join('\n');
 
