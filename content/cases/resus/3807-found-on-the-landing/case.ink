@@ -3,7 +3,8 @@
 // who missed two sessions, and nobody knows. It is there to be found: his arm, the gas, his GP record, his neighbour.
 //
 // The clock (all invented). He arrives at 07:10, and his heart stops 14 minutes later (stops). Atropine, pacing,
-// adrenaline and fluid buy nothing. Too little calcium holds him while it goes in, and 2 minutes more. A full dose,
+// adrenaline and fluid buy nothing, and adrenaline makes his chest tight.
+// Too little calcium holds him while it goes in, and 2 minutes more. A full dose,
 // 3 minutes in, holds him: the clock can't hurt him after that. He gets worse 5 minutes before he stops.
 // Endings: enough calcium in time, then 10% glucose with him, good; the same without the glucose, a low sugar, partial;
 // his heart stops and they treat the potassium, harm (he comes back); they don't, harm (he dies).
@@ -226,7 +227,7 @@ What are you giving him?
 === adrenaline ===
 ~ clock += 6
 ~ infusion = true
-Tariq finds a pump, makes it up and sets it going. You turn it up, and turn it up again. His pulse is 40.
+Tariq finds a pump, makes it up and sets it going. You turn it up, and turn it up again. His pulse is still 40. Then {worse:he groans, and drags a hand across his chest|he presses a fist to his chest. “Tight,” he says}, and you turn it off.
 -> next
 
 === fluids ===
@@ -626,7 +627,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
 \- **Atropine:** the chart gives it to anyone this ill. The guideline beside it says not to, in high-grade heart block with wide complexes. With a high potassium, it may do nothing. # ref: rcuk-als-2025 # ref: slade-2008
 \- **Pacing:** the Kidney Association says two things. It may not work, and can set off other rhythms. And it may be useful while treatment starts. {paced:So trying it wasn’t wrong, but it must never hold up the calcium.|So it’s no reason to hold up the calcium.} # ref: ukka-potassium-2026
 {infusion:
-    \- **Adrenaline:** it’s on the chart too, for when atropine fails. In this story it took six minutes he needed for calcium.
+    \- **An adrenaline infusion:** it’s on the chart too, for when atropine fails. But it was more likely to harm him than help. It narrows the arteries that feed the heart, makes the heart push harder, and can set off dangerous rhythms. His heart was already struggling. What helps is treating the cause, and this took six minutes he needed for calcium.
 }
 {fluid:
     \- **Fluid:** a small amount, with a look at him afterwards, was a reasonable thing to try. It wasn’t why his blood pressure was low, and his kidneys can’t get rid of it, so don’t keep going.
