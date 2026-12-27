@@ -102,6 +102,8 @@ export interface CaseFile {
   twelveLead?: true;
   /** It has a bedside monitor (`# bedside:`), which is there from the first scene, so nothing moves when it is used. */
   bedside?: true;
+  /** And at some point it shows carbon dioxide, so there is a place for it throughout. */
+  capnograph?: true;
   /** A patient can come to harm in it (`# outcome: harm`): said under its title, or in its prebrief. */
   endsBadly?: true;
   /** What to say before the story starts, in an intense case. */
@@ -230,6 +232,15 @@ export interface CaseEcg {
     label: string;
     marks: EcgMark[];
   }[];
+  /** An arrest rhythm: one lead, for the bedside monitor, played as it was recorded. */
+  rhythm?: {
+    /** After playing through, it goes round from here, in seconds: what comes before happens once (a shock, say). */
+    loopFrom: number;
+    /** The rate it has, if a monitor could count one. */
+    rate: number | null;
+    /** When the patient changes, in seconds: the other numbers hold until then. */
+    changesAt: number | null;
+  };
 }
 
 /**

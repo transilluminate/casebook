@@ -32,6 +32,7 @@ export function parseRange(text: string | null): [number | null, number | null] 
 export function ecgUsage(content: Pick<Content, 'ecgs' | 'cases'>): Map<number, PickerUse> {
   const out = new Map<number, PickerUse>();
   for (const [id, e] of content.ecgs) {
+    if (e.record === null) continue;
     const cases = content.cases
       // Not in a comment: one commented out is not shown.
       .filter(

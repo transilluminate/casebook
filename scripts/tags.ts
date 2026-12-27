@@ -1,5 +1,5 @@
 /** `pnpm tags`: every Ink tag the player understands, read from engine/src/tags.ts. */
-import { TAGS, type ArgKind, type Placement, type TagSpec } from '../engine/src/tags.ts';
+import { CO2_PATTERNS, TAGS, type ArgKind, type Placement, type TagSpec } from '../engine/src/tags.ts';
 
 const WHERE: Record<Placement, string> = {
   any: 'on its own line (applies to the next line) or at the end of a line',
@@ -24,7 +24,7 @@ const describe = (a: ArgKind): string => {
     case 'pairs':
       return 'name value; name value';
     case 'bedside':
-      return 'ECG <ecg id>; HR n; SpO₂ n; BP n/n; RR n (any may be left out)';
+      return `ECG <ecg or rhythm id>; HR n; SpO₂ n or none; BP n/n; RR n; CO₂ kPa [${CO2_PATTERNS.slice(1).join(' | ')}]; CPR on (any may be left out)`;
     case 'medicine':
       return {
         none: "a medicine's name (on the list in case.yaml, or started earlier)",

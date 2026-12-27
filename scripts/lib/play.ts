@@ -241,7 +241,8 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           break;
         case 'bedside': {
           const state = parseBedside(arg);
-          if (typeof state !== 'string') after.push(`[Bedside monitor: ${bedsideText(state)}]`);
+          if (typeof state !== 'string')
+            after.push(`[Bedside monitor: ${bedsideText(state, state.ecg ? file.ecgs?.[state.ecg] : undefined)}]`);
           break;
         }
         case 'prealert':

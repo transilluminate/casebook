@@ -388,7 +388,10 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
       if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
     }
     const bedside = name === 'bedside' ? parseBedside(arg) : null;
-    if (bedside && typeof bedside !== 'string') file.bedside = true;
+    if (bedside && typeof bedside !== 'string') {
+      file.bedside = true;
+      if (bedside.co2) file.capnograph = true;
+    }
     const ecg = name === 'ecg' || name === 'monitor' ? arg : bedside && typeof bedside !== 'string' ? bedside.ecg : null;
     if (ecg) {
       const e = content.ecgs.get(ecg);

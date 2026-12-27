@@ -176,3 +176,22 @@ it('rejects an ECG the bedside monitor can’t play, a value it can’t read, an
   s.edit(`${DEMO}/case.ink`, 'ECG ecg-nope; HR 90', 'BP 50/92');
   expect(s.check().errors.map((e) => e.code)).toEqual(['tag-argument', 'missing-prealert']);
 });
+
+it('holds a heart rate to what is played: a 12-lead needs one, VF has none, and an arrest rhythm is not a 12-lead', () => {
+  const s = sandbox();
+  let last = '# report: water-test';
+  const say = (tag: string) => {
+    s.edit(`${DEMO}/case.ink`, last, `# report: water-test ${tag}`);
+    last = `# report: water-test ${tag}`;
+    // The demo is published, so what a clinician has yet to see can't be in it: not this test's business.
+    return s
+      .check()
+      .errors.filter((e) => !e.message.includes('unreviewed'))
+      .map((e) => `${e.message}: ${e.fix}`);
+  };
+  expect(say('# bedside: ECG ecg-svt; RR 12')).toEqual([expect.stringMatching(/no HR to be played at/)]);
+  expect(say('# bedside: ECG rhythm-vf-coarse; HR 180')).toEqual([expect.stringMatching(/no rate a monitor could count/)]);
+  expect(say('# bedside: ECG rhythm-vt')).toEqual([expect.stringMatching(/is left out: write HR 134$/)]);
+  expect(say('# bedside: ECG rhythm-vt; HR 134')).toEqual([]);
+  expect(say('# ecg: rhythm-vt')).toEqual([expect.stringMatching(/is an arrest rhythm.*# bedside: ECG rhythm-vt$/)]);
+});

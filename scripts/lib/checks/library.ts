@@ -3,7 +3,7 @@ import { basename, join } from 'node:path';
 import type { Visual } from '../../../engine/src/manifest.ts';
 import { loadFormulary } from '../formulary.ts';
 import type { LoadedAside } from '../loaded-content.ts';
-import { loadEcgs, loadMedia } from '../media.ts';
+import { loadEcgs, loadMedia, loadRhythms } from '../media.ts';
 import { loadMedicines } from '../medicines.ts';
 import { EXAMPLES, type Problems } from '../problems.ts';
 import {
@@ -109,6 +109,8 @@ export function loadLibrary(root: string, today: string, problems: Problems): Li
   const media = loadMedia(root, problems);
   // ECGs: content/media/ecg/<id>/, from PTB-XL, their samples beside them.
   const ecgs = loadEcgs(root, problems, media);
+  // And arrest rhythms, one lead, for a bedside monitor: content/media/rhythm/<id>/.
+  for (const [id, r] of loadRhythms(root, problems, (id) => media.has(id) || ecgs.has(id))) ecgs.set(id, r);
   const visuals = new Map<string, { file: string; visual: Visual; subject: string }>();
   const visualDir = join(root, 'content/visuals');
   for (const name of listFiles(visualDir, '.yaml')) {

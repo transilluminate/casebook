@@ -1608,3 +1608,30 @@ export const ecgMediaSchema = z.strictObject({
     .default([]),
 });
 export type EcgMediaYaml = z.infer<typeof ecgMediaSchema>;
+
+/**
+ * An arrest rhythm's media.yaml, in content/media/rhythm/<id>/: one lead, for the bedside monitor, played as recorded
+ * (pnpm media rhythm writes it). It goes round from loop_from: what comes before that is seen once.
+ */
+export const rhythmMediaSchema = z
+  .strictObject({
+    title: z.string().min(1),
+    /** What it looks like, for anyone who can't see it, without naming it: the learner may have to. */
+    alt: z.string().min(1),
+    file: z.literal('ecg.json', 'the samples are ecg.json, beside media.yaml (pnpm media rhythm writes it)'),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    source: z.strictObject({
+      site: z.enum(['vfdb', 'cudb'], 'vfdb or cudb, on PhysioNet'),
+      record: z.string().regex(/^\w+$/),
+      /** Where in the record the clip starts, in seconds. */
+      from: z.number().min(0),
+      saved: isoDate,
+    }),
+    licence: z.literal('ODC-By 1.0', 'vfdb and cudb are ODC-By 1.0'),
+    loop_from: z.number().min(0),
+    /** Beats a minute, if it has a countable rate; null if a monitor could only show --. */
+    rate: z.int().positive().nullable(),
+    /** When the patient changes, in seconds from its start: the monitor's other numbers hold until then. */
+    changes_at: z.number().positive().optional(),
+  })
+  .refine((m) => (m.changes_at ?? 0) <= m.loop_from, 'changes_at: comes before loop_from:, or it would happen again and again');

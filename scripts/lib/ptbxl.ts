@@ -90,7 +90,7 @@ export function ptbxlDir(root: string): { dir: string; offline: boolean } {
 }
 
 /** A file from PhysioNet, saying who we are. It sometimes answers 502, so it tries again. */
-async function download(url: string): Promise<Buffer> {
+export async function download(url: string): Promise<Buffer> {
   let last = '';
   for (let attempt = 0; attempt < 4; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 2000 * attempt));

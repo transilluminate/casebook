@@ -11,6 +11,11 @@
  *       Brings a PTB-XL ECG (choose one in the ECG picker: pnpm dev --drafts, then /casebook/v1/drafts/ecg/) into
  *       content/media/ecg/<id>/: its samples as ecg.json, and a media.yaml listing what PTB-XL says it shows and what
  *       the machine measured. Fill in the title, alt text and marks after; pnpm check says what is missing.
+ *   pnpm media rhythm vfdb:<record> --from <s> --for <s> --id <id> [--loop <s>]
+ *       Brings an arrest rhythm for the bedside monitor from PhysioNet's MIT-BIH Malignant Ventricular Ectopy Database
+ *       (vfdb) or CU Ventricular Tachyarrhythmia Database (cudb) into content/media/rhythm/<id>/: one lead, the baseline
+ *       steadied, made to go round without a seam. --loop: seconds in to go round from, if it starts with something that
+ *       happens once (a shock, the first moments of VF).
  *   pnpm media hash <id>
  *       Prints the image's (or ECG's) sha256, for media.yaml after it has changed (check its marks first).
  *
@@ -21,8 +26,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
-import { ECGS, MEDIA, SOURCES, imageSize, sha256 } from './lib/media.ts';
+import { ECGS, MEDIA, RHYTHMS, SOURCES, imageSize, sha256 } from './lib/media.ts';
 import { downsample, loadMeasures, loadPtbxl, ptbxlSignal } from './lib/ptbxl.ts';
+import { RHYTHM_SITES, rhythmClip, type RhythmSite } from './lib/rhythms.ts';
 import { ECG_LEADS } from '../engine/src/manifest.ts';
 import { todayIso } from './lib/dates.ts';
 
@@ -154,6 +160,40 @@ if (command === 'hash') {
   writeFileSync(join(dir, 'media.yaml'), `${notes.map((l) => `# ${l}`).join('\n')}\n${stringify(yaml)}`);
   console.log(
     `Saved ${ECGS}/${id}/ (${Math.round(json.length / 1024)} KB). Fill in its media.yaml (title, alt, marks), then pnpm check.`,
+  );
+} else if (command === 'rhythm') {
+  const [, site, record] = /^(\w+):(\w+)$/.exec(rest[0] ?? '') ?? usage()!;
+  if (!(site! in RHYTHM_SITES)) fail(`"${site}" is not one of: ${Object.keys(RHYTHM_SITES).join(', ')}.`);
+  const id = flag('id') ?? fail('Give it an id: --id rhythm-vf-coarse (kebab-case, unique across content/media/).');
+  if (!kebab.test(id!)) fail('The id is kebab-case, e.g. rhythm-vf-coarse.');
+  const [from, seconds, loop] = [flag('from'), flag('for'), flag('loop') ?? '0'].map(Number) as [number, number, number];
+  if (!(from >= 0) || !(seconds > 0) || !(loop >= 0)) fail('Say which stretch, in seconds: --from 1540 --for 14 [--loop 7].');
+  const dir = join(root, RHYTHMS, id!);
+  if (existsSync(dir)) fail(`${RHYTHMS}/${id}/ already exists.`);
+  const clip = await rhythmClip(root, site as RhythmSite, record!, from, seconds, loop).catch((e: Error) => fail(e.message));
+  const json = JSON.stringify({ rate: clip.rate, leads: { II: clip.samples } });
+  const yaml = {
+    title: 'What it is, e.g. coarse ventricular fibrillation',
+    alt: 'What it looks like, without naming it (the learner may have to), e.g. fast, chaotic waves; no QRS complexes',
+    file: 'ecg.json',
+    sha256: sha256(Buffer.from(json)),
+    source: { site, record, from, saved: todayIso() },
+    licence: 'ODC-By 1.0',
+    loop_from: clip.loopFrom,
+    rate: null,
+  };
+  const notes = [
+    'UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.',
+    `${RHYTHM_SITES[site as RhythmSite].name}, record ${record}, from ${from} s.`,
+    `The database calls it ${clip.called[0]}${clip.called[1] === clip.called[0] ? '' : `, then ${clip.called[1]}`}. If title: differs, say why here.`,
+    'rate: the beats a minute, if it has a countable rate: then a monitor shows that as HR. null: it shows --.',
+    'changes_at: if the patient changes part-way (VF starts), how many seconds in: the numbers hold until then.',
+  ];
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'ecg.json'), json);
+  writeFileSync(join(dir, 'media.yaml'), `${notes.map((l) => `# ${l}`).join('\n')}\n${stringify(yaml)}`);
+  console.log(
+    `Saved ${RHYTHMS}/${id}/ (${Math.round(json.length / 1024)} KB). The database calls it ${clip.called.join(', then ')}. Fill in its media.yaml, then pnpm check.`,
   );
 } else usage();
 

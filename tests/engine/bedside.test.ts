@@ -1,6 +1,6 @@
 /** The bedside monitor (`# bedside:`), the story's clock and getting ready: engine/src/player/bedside.ts and game.ts. */
 import { describe, expect, it } from 'vitest';
-import type { CaseFile, Pick } from '../../engine/src/manifest.ts';
+import type { CaseEcg, CaseFile, Pick } from '../../engine/src/manifest.ts';
 import {
   GLIDE,
   alarmFor,
@@ -22,6 +22,12 @@ describe('what # bedside: says', () => {
     expect(parseBedside(SICK)).toEqual({ ecg: 'ecg-svt', hr: 134, spo2: 89, bp: [148, 92], rr: 30 });
     expect(parseBedside('ECG off; BP 92/50')).toEqual({ ecg: null, hr: null, spo2: null, bp: [92, 50], rr: null });
     expect(parseBedside('SpO2 97%')).toMatchObject({ spo2: 97 });
+    expect(parseBedside('ECG rhythm-vf-coarse; SpO₂ none; RR 10; CO₂ 2.4; CPR on')).toEqual({
+      ...{ ecg: 'rhythm-vf-coarse', hr: null, spo2: null, bp: null, rr: 10 },
+      ...{ noPulse: true, co2: { kPa: 2.4, pattern: 'normal' }, cpr: true },
+    });
+    expect(parseBedside('RR 12; CO₂ 6.8 obstructed')).toMatchObject({ co2: { kPa: 6.8, pattern: 'obstructed' } });
+    expect(parseBedside('CO₂ 0')).toMatchObject({ co2: { kPa: 0, pattern: 'normal' } });
   });
   it.each([
     ['HR fast', /not a whole number/],
@@ -31,7 +37,11 @@ describe('what # bedside: says', () => {
     ['BP 90', /not systolic\/diastolic/],
     ['Temp 38', /not one of/],
     ['HR 90; HR 91', /twice/],
-    ['ECG ecg-svt; RR 12', /needs the HR/],
+    ['CO₂ lots; RR 12', /number of kPa/],
+    ['CO₂ 4.8 wavy; RR 12', /one of normal, obstructed/],
+    ['CO₂ 4.8 fading; RR 12', /fading is towards 0/],
+    ['CO₂ 4.8', /give the RR/],
+    ['CPR off', /leave it out/],
   ])('turns away "%s"', (arg, why) =>
     expect(parseTag(`bedside: ${arg}`)).toEqual({ ok: false, error: expect.stringMatching(why) }),
   );
@@ -50,6 +60,16 @@ it('says it in words, alarms and all, without what isn’t measured', () => {
     'heart rate 134 (alarm: high), oxygen saturation 89% (alarm: low), blood pressure 148/92, breathing rate 30 (alarm: high)',
   );
   expect(bedsideText(parseBedside('ECG off; BP 92/50') as Bedside)).toBe('ECG disconnected, blood pressure 92/50');
+});
+
+it('describes an arrest rhythm and carbon dioxide without naming what they are', () => {
+  const vf = { title: 'Ventricular fibrillation', alt: 'Fast, chaotic waves', rhythm: {} } as unknown as CaseEcg;
+  const say = (arg: string) => bedsideText(parseBedside(arg) as Bedside, vf);
+  expect(say('ECG rhythm-vf; SpO₂ none; RR 10; CO₂ 2.4; CPR on')).toBe(
+    'chest compressions going on, ECG (fast, chaotic waves), a flat pulse wave, breathing rate 10, carbon dioxide 2.4 kPa',
+  );
+  expect(say('ECG rhythm-vf; RR 12; CO₂ 0 fading')).toMatch(/carbon dioxide 0 kPa, a few small breaths and then flat$/);
+  expect(say('ECG rhythm-vf; CO₂ 0')).toMatch(/carbon dioxide flat, 0 kPa$/);
 });
 
 it('tells the time, past midnight and round', () => {

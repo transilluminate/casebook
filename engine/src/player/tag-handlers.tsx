@@ -270,11 +270,11 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     after: (arg, { file, played }) => {
       const state = parseBedside(arg);
       if (typeof state === 'string') return null;
-      const ecg = state.ecg && !played?.has(state.ecg) ? file.ecgs?.[state.ecg] : undefined;
+      const ecg = state.ecg ? file.ecgs?.[state.ecg] : undefined;
       return (
         <>
-          <p class="visually-hidden">The monitor shows {bedsideText(state)}.</p>
-          {ecg && <BedsideCredit ecg={ecg} />}
+          <p class="visually-hidden">The monitor shows {bedsideText(state, ecg)}.</p>
+          {ecg && !played?.has(state.ecg!) && <BedsideCredit ecg={ecg} />}
         </>
       );
     },

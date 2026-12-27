@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../../scripts/lib/media.ts';
 import { publisher } from '../../scripts/lib/medicines.ts';
 import { PTBXL } from '../../scripts/lib/ptbxl.ts';
+import { RHYTHM_SITES } from '../../scripts/lib/rhythms.ts';
 
 const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8');
 
@@ -24,6 +25,13 @@ describe('the Sources and licences page', () => {
 
   it('links the PTB-XL version the ECGs come from', () => {
     expect(page).toContain(PTBXL.page);
+  });
+
+  it('links each database an arrest rhythm may come from', () => {
+    for (const { page: link, name } of Object.values(RHYTHM_SITES)) {
+      expect(page).toContain(link);
+      expect(page).toContain(name);
+    }
   });
 });
 
