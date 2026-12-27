@@ -1,0 +1,12 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Showcase: non-clinical. One building block, played in a minute: a record of results over time, and a playback at the end. Copy it for your own.
+title: "Showcase: a record over time"
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+competencies: []
+refs: []
+est_minutes: 1
+make: 'Keep a record of the results in my case by the story’s clock, show it when the trend matters, and play the whole thing back in the debrief.'
