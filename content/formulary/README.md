@@ -53,7 +53,12 @@ g or micrograms, or in tablets, capsules or ml, worked out from the product's st
 concentrate) in units, never converted. What is issued is judged for the case's patient:
 right, over, under, too-fast, too-slow, wrong-fluid, wrong-unit, wrong-route, other-indication, too-short or too-long. Outcomes turn on the verdict, the
 medicine, the product, or all three, so no dose is typed into a case. After the outcome, a note lists everything wrong
-with the order as written, with the patient's numbers. `pnpm play` shows authors each ready-made's verdict and why.
+with the order as written, with the patient's numbers. `pnpm play --author` shows each ready-made's verdict and why
+(without `--author`, `pnpm play` keeps them hidden, so a playtest is blind).
+
+When the story has someone put a wrong order right, say what it became: `corrected: "10 units"` on the outcome, or
+`corrected: { product, dose }` if the product changes too. The case notes and the playback then show the change, and
+`pnpm check` makes sure the corrected order is right for the patient.
 
 A dose given once only (the BNF's "for 1 dose": a reversal agent, a loading dose) is a rule with `once: true` and no
 frequency or duration; the pad's How often offers "Once only" (written "5 mg IV once only"; "stat" and "for 1 dose"
