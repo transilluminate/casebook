@@ -1,0 +1,17 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Too little gluconate is given as written, and buys five minutes: the real mistake. Anything else is stopped by the
+# nurse's second check: a near miss, and a minute.
+title: Calcium
+order: { medicines: [calcium-chloride, calcium-gluconate], indication: hyperkalaemia }
+outcomes:
+  - rx: calcium-too-little
+    when: { medicine: calcium-gluconate, verdict: under }
+  - rx: calcium-too-much
+    when: over
+  - rx: calcium-too-fast
+    when: too-fast
+  - rx: calcium-chloride
+    when: { medicine: calcium-chloride, verdict: right }
+  - rx: calcium-gluconate
+    when: { medicine: calcium-gluconate, verdict: right }
+  - rx: calcium-other

@@ -1,0 +1,14 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Anything not right is stopped by the nurse's second check: a near miss.
+title: Insulin
+order: { medicine: insulin-soluble, indication: hyperkalaemia }
+outcomes:
+  - rx: insulin-too-much
+    when: over
+  - rx: insulin-no-glucose
+    when: wrong-fluid
+  - rx: insulin-too-little
+    when: under
+  - rx: insulin-right
+    when: right
+  - rx: insulin-other

@@ -1,0 +1,10 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Anything not right is stopped by the nurse's second check: a near miss.
+title: Salbutamol
+order: { medicine: salbutamol, indication: hyperkalaemia }
+outcomes:
+  - rx: salbutamol-asthma-dose
+    when: under
+  - rx: salbutamol-right
+    when: right
+  - rx: salbutamol-other
