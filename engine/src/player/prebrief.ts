@@ -1,5 +1,6 @@
 /**
- * What a learner is told before an intense case, as questions and answers: the case's own answers (prebrief: in
+ * What a learner is told before a case that can end badly. Any that can gets one line, under its title. An intense one
+ * (an emergency, or a death) gets a page first, as questions and answers: the case's own answers (prebrief: in
  * case.yaml), then what is true of every case, written once here so it stays true. The player and pnpm play both use it.
  */
 import type { Prebrief } from '../manifest.ts';
@@ -12,6 +13,10 @@ const GO_BACK: Record<RewindMode, string> = {
   anytime: ' You can also go back to any choice and try another way.',
   off: '',
 };
+
+/** For a case with a harm ending and no page of its own. The same words in each, so they give nothing away. */
+export const endsBadlyLine = (rewind: RewindMode) =>
+  `This can end badly for a patient. How it ends depends on what you choose${rewind === 'end' ? ', and at the end you can go back and choose again' : rewind === 'anytime' ? ', and you can go back and choose again' : ''}.`;
 
 export function prebriefAnswers(b: Prebrief, rewind: RewindMode): [question: string, answer: string][] {
   return [

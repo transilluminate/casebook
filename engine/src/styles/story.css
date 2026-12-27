@@ -9,16 +9,16 @@
   font-family: var(--font-story);
   font-weight: 600;
 }
-/* A primer's way past it, for anyone who knows the basics: under the title, quiet. */
-.story__title:has(+ .story__skip) {
+/* Under the title, quiet: a primer's way past it, for anyone who knows the basics, or that a case can end badly. */
+.story__title:has(+ .story__note) {
   margin-bottom: var(--space-2);
 }
-.story__skip {
+.story__note {
   margin: 0 0 var(--space-5);
   font-family: var(--font-ui);
   font-size: var(--step--1);
 }
-.story__skip a {
+.story__note a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);

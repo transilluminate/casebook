@@ -44,3 +44,15 @@ test('Start again, in Settings, goes back to the first scene part-way through', 
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Start again' })).toHaveCount(0);
 });
+
+test('a gentler case that can end badly says so under its title, with no page to get past', async ({ page }) => {
+  const said = page.getByText('This can end badly for a patient.');
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('a-fall-on-warfarin').id}`);
+  await expect(said).toBeVisible();
+  await expect(passage(page, 1)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Before you start' })).toHaveCount(0);
+  // Said once: the page before an intense case says it already.
+  await page.goto(`${at()}&move=pick:1&move=1`);
+  await expect(passage(page, 2)).toBeVisible();
+  await expect(said).toHaveCount(0);
+});

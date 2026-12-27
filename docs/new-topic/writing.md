@@ -18,11 +18,14 @@ Story lines and choices (Ink), visual captions, pearls and pathway takeaways all
 Nothing else is markup: HTML, and stars with spaces (`2 * 3`), show as typed. `pnpm check` warns about a `**` left
 open. Use bold sparingly, for what the learner must notice.
 
-## Before an intense case
+## Before a case that can end badly
 
-A resus, or a story where someone can die, starts with **Before you start**: write `prebrief:` in `case.yaml`
+Nobody should meet a bad ending by surprise ([why](../../PEDAGOGY.md#choices-made-once-real-cases-were-written)). A case
+with a `# outcome: harm` ending says so under its title, in the same words every time: you write nothing.
+
+An emergency, or a story where someone can die, starts with **Before you start**: write `prebrief:` in `case.yaml`
 ([7072](../../content/cases/asthma/7072-six-minutes-out/case.yaml) has one). You say who the learner is, what's in it,
-whether it can end badly, and whether that happens whatever they do. The player adds what is true of every case: there's
+whether it can end badly, and whether that happens whatever they do, without giving away what decides it. The player adds what is true of every case: there's
 no countdown, they can stop or start again, nobody is marking them, and who to talk to. A case with a pre-alert can't go
 without one.
 
