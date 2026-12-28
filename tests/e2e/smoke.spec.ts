@@ -1,6 +1,6 @@
 /** End to end, against the production build. */
 import { expect } from '@playwright/test';
-import { PATHWAY, expectNoAxeViolations, passage, test } from './helpers.ts';
+import { PATHWAY, expectNoAxeViolations, open, passage, tapeNote, test } from './helpers.ts';
 import { COFFEE, DECAF } from '../cases.ts';
 
 test('the home page lists the published pathway', async ({ page }) => {
@@ -78,6 +78,22 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(passage(page, 1)).toBeFocused();
   });
 }
+
+test('at the end of a case, a way to report something clinically wrong, with the case filled in', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('1'); // press the big button
+  await page.keyboard.press('3'); // log a job with Estates
+  await tapeNote(page);
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
+  const report = page.getByRole('link', { name: /Something wrong here/ });
+  await expect(report).toBeVisible();
+  await expect(report).toHaveAccessibleName(/opens in a new tab/);
+  await expect(report).toHaveAttribute('target', '_blank');
+  const href = new URL((await report.getAttribute('href'))!);
+  expect(href.origin + href.pathname).toBe('https://github.com/transilluminate/casebook/issues/new');
+  expect(href.searchParams.get('template')).toBe('inaccuracy.yml');
+  expect(href.searchParams.get('case')).toContain(COFFEE.id);
+});
 
 test('fast key presses record the choices actually made', async ({ page }) => {
   await page.goto(PATHWAY);

@@ -1,0 +1,59 @@
+name: Something clinically wrong in a case
+description: Tell us about anything inaccurate, out of date, or misleading in a case.
+title: 'Case 0000: '
+labels: [clinical]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Anything you report here is read by the clinical lead, and nothing is too small.
+
+        **This page is public, and so is everything you write on it.** Please don't include anything about a real patient, or anything internal to your trust or university. Casebook's own patients are invented.
+  - type: input
+    id: case
+    attributes:
+      label: Which case
+      description: Its number, from the address, as in `/casebook/4271/`. The title helps too. If it's not in a case, say where you saw it.
+      placeholder: '4271, "The second dose"'
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong
+      description: What it says now, and where in the case it says it. A line of the wording is ideal, so we can find it.
+    validations:
+      required: true
+  - type: textarea
+    id: instead
+    attributes:
+      label: What it should say
+      description: If you know. A rough steer is just as welcome as finished wording.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What to check it against
+      description: |
+        The guideline, label or paper, and where in it: a section number, a page, a link or a DOI. Don't paste long passages from anything licensed, such as the BNF; naming it is enough.
+      placeholder: |
+        UKKA hyperkalaemia 2026, guideline 19.4, PDF page 16
+        https://doi.org/10.1136/emermed-2013-202742
+  - type: dropdown
+    id: harm
+    attributes:
+      label: Could a learner who believed this come to harm, or harm somebody?
+      description: Your judgement. It only decides what we look at first.
+      options:
+        - Not sure
+        - "No: it's wrong, but nobody would be hurt by it"
+        - 'Maybe: it could lead somebody the wrong way'
+        - 'Yes: somebody could be harmed'
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirms
+    attributes:
+      label: Before you send it
+      options:
+        - label: There's nothing here about a real patient, and nothing internal to a trust or university.
+          required: true

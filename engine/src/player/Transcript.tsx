@@ -3,7 +3,7 @@
  * Everything before it rolls up above: one small grey card per choice made ("You chose: …"), each of which unrolls
  * downwards, under a heading that stays put, to show the scene that choice was made in.
  */
-import { ArrowLeft, ArrowRight, ChevronDown, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
+import { ArrowLeft, ArrowRight, ChevronDown, Flag, Map as MapIcon, RotateCcw, Undo2 } from 'lucide-preact';
 import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { clockText, playedBy } from './bedside.ts';
@@ -19,6 +19,7 @@ import { Inline } from './Markup.tsx';
 import { ShowcaseRecipe } from './ShowcaseRecipe.tsx';
 import { ListNote, listsShown } from './PatientList.tsx';
 import { groupItems, itemText, plain } from './markup.ts';
+import { reportHref } from './report.ts';
 
 interface Props {
   game: Game;
@@ -216,6 +217,16 @@ export function Transcript({
         )}
         {ended && base.file.make && <ShowcaseRecipe make={base.file.make} />}
         {ended && takeaways}
+        {ended && (
+          // Quiet, and last: a clinician who spots something wrong has somewhere to put it, with the case filled in.
+          <p class="story__report">
+            <a href={reportHref(base.file)} target="_blank" rel="noopener noreferrer">
+              <Flag size={14} aria-hidden="true" />
+              Something wrong here? Tell us
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </p>
+        )}
       </div>
     </>
   );
