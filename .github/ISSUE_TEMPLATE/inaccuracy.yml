@@ -14,7 +14,7 @@ body:
     attributes:
       label: Which case
       description: Its number, from the address, as in `/casebook/4271/`. The title helps too. If it's not in a case, say where you saw it.
-      placeholder: '4271, "The second dose"'
+      placeholder: '0000, “The case’s title”'
     validations:
       required: true
   - type: textarea
