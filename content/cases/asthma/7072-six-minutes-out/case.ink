@@ -66,7 +66,7 @@ VAR caught = 0             // orders the second check stopped
 === phone ===
 # stage: History
 02:08. The red phone rings. # prealert
-Your registrar is in CT with a man who came off a motorbike, and can’t leave him. The anaesthetist is in theatre. Resus is you, Tariq, and Beth, who is four months into being a doctor. # pick: kit
+Your registrar is in CT with a man who came off a motorbike, and can’t leave him. The anaesthetist is in theatre. Resus is you, Tariq the nurse, and Beth, the FY1, who is four months into being a doctor. # pick: kit
 * [Go and meet the ambulance] -> arrives
 
 === arrives ===
@@ -91,7 +91,7 @@ Beth looks for a vein and finds them all: the ones in Nadia’s neck and arms st
 She can’t swallow tablets, so the hydrocortisone goes into the vein. # history: Nebulisers and hydrocortisone given, still can’t speak
 # speaker: patient
 “Why… itchy?” # quip
-It’s a known trick of some steroid injections, it’s where you’d least want it, and it passes. # quip
+Some steroid injections do that, just where you’d least want it. It passes. # quip
 She weighs about 60 kg. She still can’t say more than a word.
 * {kit_magnesium} [Write up magnesium (2 minutes)]
     ~ clock += 2
@@ -102,7 +102,7 @@ She weighs about 60 kg. She still can’t say more than a word.
 
 // Any wrong order is stopped at the second check: a near miss, never harm.
 === magnesium_pad ===
-Your registrar would want to be asked first. You can’t reach them yet, and she can’t wait. # prescribe: magnesium
+Your registrar would want to be asked first. They aren’t picking up, and she can’t wait. # prescribe: magnesium
 * [Issue it # rx: magnesium-right] -> gas
 * [Issue it # rx: magnesium-much] -> magnesium_much
 * [Issue it # rx: magnesium-fast] -> magnesium_fast
@@ -110,17 +110,17 @@ Your registrar would want to be asked first. You can’t reach them yet, and she
 
 === magnesium_much ===
 -> caught_it ->
-“That’s more than I’d expect,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for. # speaker: nurse
+“That’s more than I’d expect,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for.
 -> gas
 
 === magnesium_fast ===
 -> caught_it ->
-“That’s quicker than I’d run it,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for. # speaker: nurse
+“That’s quicker than I’d run it,” says Tariq. “2 grams over 20 minutes?” You change it. That’s what the second check is for.
 -> gas
 
 === magnesium_other ===
 -> caught_it ->
-“I can’t run that as it’s written,” says Tariq. “2 grams into the vein, over 20 minutes?” You change it. # speaker: nurse
+“I can’t run that as it’s written,” says Tariq. “2 grams into the vein, over 20 minutes?” You change it.
 -> gas
 
 === caught_it ===
@@ -130,7 +130,7 @@ Your registrar would want to be asked first. You can’t reach them yet, and she
 
 === gas ===
 ~ clock += 1
-The magnesium is running. Beth is back with a venous gas: pH 7.34, CO₂ 5.9 kPa, lactate 4.6. # labs: pH 7.34; CO₂ 5.9 kPa (venous); Lactate 4.6 mmol/L # bedside: ECG ecg-sinus-tachycardia; HR 142; SpO₂ 93; BP 138/86; RR 35
+The magnesium is running. Beth has run a venous gas: pH 7.34, CO₂ 5.9 kPa, lactate 4.6. # labs: pH 7.34; CO₂ 5.9 kPa (venous); Lactate 4.6 mmol/L # bedside: ECG ecg-sinus-tachycardia; HR 142; SpO₂ 93; BP 138/86; RR 35
 # speaker: fy1
 “The machine hasn’t flagged the CO₂. That’s good, isn’t it?”
 * [“It means we’re holding her. Keep going.”]
@@ -148,7 +148,7 @@ The magnesium is running. Beth is back with a venous gas: pH 7.34, CO₂ 5.9 kPa
     -> gas_artery
 
 === gas_reply ===
-Beth writes it on the whiteboard, with the time. # scribe
+Beth writes the numbers on the whiteboard, with the time. # scribe
 -> registrar
 
 === gas_artery ===
@@ -156,7 +156,7 @@ Nadia pulls her hand away twice. Beth gets it on the third try. The arterial CO�
 -> registrar
 
 === registrar ===
-The phone on the wall rings. It’s your registrar.
+The phone on the wall rings. It’s your registrar, ringing back.
 # speaker: registrar
 “I’m still in CT, and he’s bleeding. I’ve got thirty seconds. What do you need?”
 * [“What else can I give her?”]
@@ -170,7 +170,7 @@ The phone on the wall rings. It’s your registrar.
 * [“Someone who can intubate her, here, now.”]
     ~ asked = "airway"
     ~ clock += 1
-    “That’s not me, not for fifteen minutes. Put out an arrest call. You don’t have to wait for the arrest. Say I told you to.” The line goes dead. # speaker: registrar
+    “That’s not me, not for fifteen minutes. Put out an arrest call. You don’t have to wait until she arrests. Say I told you to.” The line goes dead. # speaker: registrar
 - -> look
 
 // ── The sandbox: anything, in any order, and each costs minutes ──
@@ -202,7 +202,7 @@ What next?
 + {things_to_look_for()} [Look for something you’ve missed] -> missed
 + {not called} [Get someone here] -> get_someone
 + {help_at} [Stay with her until they come] -> stay
-* {not help_at} [Let the magnesium work, and see the man in bay 4 (8 minutes)] -> bay_four
+* {not help_at} [Let the magnesium work, and see a man waiting in bay 4 (8 minutes)] -> bay_four
 
 // Whether the anaesthetist, stuck in theatre, was told about her.
 === function told_theatre() ===
@@ -259,12 +259,12 @@ You’d run it as you would for anaphylaxis that isn’t settling. # prescribe: 
 
 === adrenaline_fast ===
 -> caught_it ->
-Tariq stops with his thumb over the button. “That’s too fast for her. 1 milligram in 100, at 30 an hour to start?” You change it, and breathe out. # speaker: nurse
+Tariq stops with his thumb over the button. “That’s too fast for her. 1 milligram in 100, at 30 an hour to start?” You change it, and breathe out.
 -> adrenaline_runs
 
 === adrenaline_other ===
 -> caught_it ->
-“That won’t get her enough,” says Tariq, “or I can’t run it. 1 milligram in 100, at 30 an hour to start?” You change it. # speaker: nurse
+“That won’t get her enough,” says Tariq, “or I can’t run it. 1 milligram in 100, at 30 an hour to start?” You change it.
 -> adrenaline_runs
 
 === adrenaline_runs ===
@@ -281,18 +281,18 @@ If it isn’t getting in through her lungs, it can go in through a vein. # presc
 
 === salbutamol_fast ===
 -> caught_it ->
-“That’s a lot, to start,” says Tariq. “5 micrograms a minute, and turn it up?” You change it. # speaker: nurse
+“That’s a lot, to start,” says Tariq. “5 micrograms a minute, and turn it up?” You change it.
 -> salbutamol_runs
 
 === salbutamol_other ===
 -> caught_it ->
-“That’s hardly any, or I can’t run it,” says Tariq. “5 micrograms a minute, and turn it up?” You change it. # speaker: nurse
+“That’s hardly any, or I can’t run it,” says Tariq. “5 micrograms a minute, and turn it up?” You change it.
 -> salbutamol_runs
 
 === salbutamol_runs ===
 ~ salbutamol = true
 ~ buy(2)
-The pump starts. You can turn it up from there. Her hands begin to shake.
+The pump starts. You can turn it up from there.
 -> next
 
 === glycopyrronium ===
@@ -308,7 +308,7 @@ Her lips are cracked: she’s been breathing like this for hours, and not drinki
 -> next
 
 === breathe ===
-{bipap:She pulls at the mask with both hands.|There’s a BiPAP machine in the corner of resus.}
+{bipap:She pulls at the mask with both hands.|There’s a BiPAP machine in the corner of resus. It helps each breath in, through a tight mask.}
 * {not bipap} [BiPAP, with a slow rate and a long time to breathe out (4 minutes)] -> mask
 * {bipap and not quiet_at} [A small dose of ketamine, so she’ll put up with the mask (3 minutes)] -> sedate
 + [Go back] -> choices
@@ -324,7 +324,7 @@ You set the rate to 12 and give her as long as you can to breathe out.
     She fights the mask, then lets it help. # bedside: ECG ecg-sinus-tachycardia; HR 136; SpO₂ 95; BP 130/80; RR 28
 }
 # speaker: nurse
-“And when do we give up on it?”
+“And when do we give up on the mask?”
 * [“If she’s drowsy, or no better in ten minutes. Then she’s intubated.”]
     ~ stop_point = true
     Tariq writes it on the whiteboard, with the time.
@@ -400,7 +400,7 @@ A scrub nurse holds the phone to the anaesthetist’s ear. “I’m twenty minut
 === icu ===
 ~ clock += 2
 ~ help_at = clock + 10
-She rings back. “I’ve got a line half in upstairs. Ten minutes, and I’ll come. If she won’t last ten minutes, put out a call.” # speaker: icu
+The intensive care registrar rings back. “I’ve got a line half in upstairs. Ten minutes, and I’ll come. If she won’t last ten minutes, put out a call.”
 -> next
 
 === registrar_again ===
@@ -448,9 +448,6 @@ Tariq looks at you.
 { clock < help_at:
     ~ clock = help_at
 }
-{ not quiet_at and clock >= stops - 7:
-    ~ quiet_at = stops - 7
-}
 {called:
     The doors bang open: six people, and most of them have run. The one with the airway bag is the intensive care registrar.
     “She’s got a pulse.” # speaker: icu
@@ -459,13 +456,13 @@ Tariq looks at you.
     The doors open, and it’s the intensive care registrar, pulling her gloves on.
     “I said ten minutes. I ran.” # speaker: icu
 }
-“Go on,” she says. “One line.” # speaker: icu
+“Go on,” says the registrar. “One line.”
 * [“Asthma. She’s tiring, and nothing’s holding her. She needs intubating before she stops.”]
     “Agreed.” She’s already opening drawers. # speaker: icu
 * [“Asthma. She’s had nebulisers, hydrocortisone{im or adrenaline:, magnesium and adrenaline| and magnesium}. Her venous CO₂ is {co2} and her lactate’s {lactate}.”]
-    “And what do you need from me?” You both look at Nadia. “Never mind,” she says. “I can see.” # speaker: icu
+    “And what do you need from me?” You both look at Nadia. “Never mind. I can see.” # speaker: icu
 * [“I don’t like the look of her, and I can’t tell you why.”]
-    She looks for about two seconds. “No,” she says. “Nor do I.” # speaker: icu
+    She looks for about two seconds. “No,” she says. “Nor do I.”
 - -> plan
 
 === plan ===
@@ -477,8 +474,8 @@ Tariq looks at you.
 { tube_at <= clock: // they've been getting ready while you were busy
     ~ tube_at = clock + 1
 }
-{kit_airway:The trolley’s open and the capnography is on, so she needs|Nobody had opened the airway trolley, so she needs} {minutes(tube_at - clock)}.
-“What do you want to do with the time?”
+{kit_airway:The trolley’s open and the capnography is on, so the registrar needs|Nobody had opened the airway trolley, so the registrar needs} {minutes(tube_at - clock)}.
+“What do you want to do with the time?” # speaker: icu
 * {not bipap} [BiPAP while you draw up. If she drifts, stop and intubate]
     ~ bipap = true
     ~ stop_point = true
@@ -509,7 +506,7 @@ Tariq looks at you.
 {fluid:
     Her blood pressure dips to 88/50, and holds. The fluid has helped. # bedside: ECG ecg-sinus-tachycardia; HR 128; SpO₂ 94; BP 88/50; RR 12
 - else:
-    Her blood pressure drops to 64/34. “Slow down, let her breathe *out*,” says the registrar, and you run some fluid in fast. It comes back up. # bedside: ECG ecg-sinus-tachycardia; HR 132; SpO₂ 93; BP 86/48; RR 12
+    Her blood pressure drops to 64/34. “Slow down, let her breathe *out*,” says the registrar, and you run some fluid in fast. It comes back up to 86/48. # bedside: ECG ecg-sinus-tachycardia; HR 132; SpO₂ 93; BP 86/48; RR 12
 }
 She’s intubated at {hm(tube_at)}, before she stopped breathing. Someone hangs a line of pumps on the bed, and the ventilator starts to alarm. That’s another story.
 # timeskip: Four days later
@@ -537,7 +534,7 @@ She’s on the ward, hoarse and very tired. She doesn’t remember resus. Tariq 
 { not came_back(): // you were with her, so it happened now
     ~ stops = clock
 }
-{ quiet_at == 0:
+{ quiet_at == 0: // it happened, but they weren’t watching
     ~ quiet_at = stops - 7
 }
 # stage: Outcome
@@ -574,7 +571,7 @@ Your registrar finds you a quiet room and a cup of tea, and stays. “We’ll go
     \- **{hm(called)}:** you put out the arrest call.
 }
 {quiet_at:
-    \- **{hm(quiet_at)}:** she went quiet.
+    \- **{hm(quiet_at)}:** she went quiet{not goes_quiet:, but you didn’t see it}.
 }
 {called and quiet_at and called >= quiet_at:
     \- **{hm(called)}:** you put out the arrest call.
@@ -621,7 +618,11 @@ An arrest call isn’t only for an arrest. SIGN says to tell the anaesthetist an
 }
 SIGN lists a normal arterial CO₂ (4.6 to 6.0 kPa) as a sign of *life-threatening* asthma. # ref: sign-158
 A venous CO₂ is usually a little higher than the arterial one, so it’s a rough ceiling. The two can differ a lot, so look at her as well. # ref: venous-gas-2014
-{quiet_at:Then her pulse and breathing slowed, and the numbers looked better. She hadn’t settled. She was running out.|You called before the next sign. Left longer, she’d have gone quiet: a slower pulse, slower breathing, and numbers that look better. That isn’t settling. It’s running out.}
+{
+- goes_quiet: Then her pulse and breathing slowed, and the numbers looked better. She hadn’t settled. She was running out.
+- tubed: You called before the next sign. Left longer, she’d have gone quiet: a slower pulse, slower breathing, and numbers that look better. That isn’t settling. It’s running out.
+- else: The next sign is that she goes quiet: a slower pulse, slower breathing, and numbers that look better. That isn’t settling. It’s running out.
+}
 -> where_it_differs
 
 === where_it_differs ===
