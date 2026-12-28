@@ -125,7 +125,8 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
     if (motion === 'reduce') setPlaying(false);
   }, [motion]);
   // A rhythm that changes part-way: until it does, the patient is as they were.
-  const [turned, setTurned] = useState('');
+  // One the monitor opens on (a reload into the scene) has turned already: nothing came before it to hold.
+  const [turned, setTurned] = useState(key);
   const before = useRef<Bedside | null>(null);
   const changesAt = ecg?.rhythm?.changesAt ?? null;
   const waiting = playing && changesAt !== null && turned !== key;
