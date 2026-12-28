@@ -18,10 +18,22 @@
   font-family: var(--font-ui);
   font-size: var(--step--1);
 }
+.story__report {
+  margin: var(--space-6) 0 0;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  text-align: center;
+}
+.story__report a,
 .story__note a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+/* WCAG 2.2 target size (2.5.8): a link on its own line needs 24px to hit, which small text alone doesn't give. */
+.story__report a {
+  min-height: 24px;
+  padding: var(--space-1) var(--space-2);
 }
 
 .now,
