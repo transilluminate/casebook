@@ -250,7 +250,7 @@ Your fingers are on the pulse in his neck. It’s 40. You turn the current up, a
 === ring ===
 Who?
 * {not rang_consultant} [Your consultant (1 minute) # scope: refer] -> ring_consultant
-* {not icu_at} [Intensive care (2 minutes) # scope: refer] -> ring_icu
+* {not icu_at} [Intensive care (1 minute) # scope: refer] -> ring_icu
 * {(record_at or gas_at) and not rang_renal} [The kidney team (1 minute) # scope: refer] -> ring_renal_early
 + [Go back] -> choices
 
@@ -267,7 +267,7 @@ Who?
 -> next
 
 === ring_icu ===
-~ clock += 2
+~ clock += 1
 ~ icu_at = clock
 {
 - gas_at: “8.9, with a pulse of 40? He’ll need to come to us. I’ve got somebody up here I can’t leave yet, so don’t wait for me. Treat that number now.” # speaker: icu
@@ -472,9 +472,9 @@ The mask hisses. Leon frowns at it, which is the most he’s done all morning.
 === machine ===
 “We can have him on a machine in ninety minutes. If he can’t wait that long, or he won’t hold his blood pressure, intensive care can filter him instead.{not icu_at: Who else knows about him?}” # speaker: renal
 { icu_at: -> icu_comes }
-* [Ring intensive care too (2 minutes) # scope: refer]
+* [Ring intensive care too (1 minute) # scope: refer]
     ~ told_icu = true
-    ~ clock += 2
+    ~ clock += 1
     “If it goes wide again, or his pressure drops, ring me, and I’ll come down with a filter. Don’t wait for the ninety minutes.” # speaker: icu
 * {rang_consultant} [Ring your consultant again (1 minute)] -> ring_back
 * {not rang_consultant} [Ring your consultant (1 minute)] -> ring_back
