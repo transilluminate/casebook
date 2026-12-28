@@ -18,11 +18,11 @@
   font-family: var(--font-ui);
   font-size: var(--step--1);
 }
-.story__report {
-  margin: var(--space-6) 0 0;
+/* Under the buttons at the end of a case: its own line, lined up with them. `.now p` would take its margin away. */
+.now .story__report {
+  margin: var(--space-5) 0 0;
   font-family: var(--font-ui);
   font-size: var(--step--1);
-  text-align: center;
 }
 .story__report a,
 .story__note a {
@@ -30,10 +30,11 @@
   align-items: center;
   gap: var(--space-1);
 }
-/* WCAG 2.2 target size (2.5.8): a link on its own line needs 24px to hit, which small text alone doesn't give. */
+/* WCAG 2.2 target size (2.5.8): a link on its own line needs 24px to hit, which small text alone doesn't give. Taller,
+   not wider, so its icon lines up with the buttons' edge. */
 .story__report a {
   min-height: 24px;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0;
 }
 
 .now,
