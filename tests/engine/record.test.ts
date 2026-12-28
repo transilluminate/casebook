@@ -71,6 +71,24 @@ describe('the record', () => {
       'Stopped, and changed to 2 g over 20 minutes',
     ]);
   });
+  it('names both medicines when a stopped order became another product, with the strength if that is the difference', () => {
+    const did = (drug: string, to: string) => {
+      const wrote = { pad: 'p', values: {}, drug, dose: '10 ml', corrected: { drug: to, dose: '5 ml' } };
+      return recordOf([scene(10, [], 'Issue it', { wrote }), scene(10, [])], {})[0]!.did;
+    };
+    expect(did('Vinegar 14.7% solution 10ml ampoules', 'Vinegar 10% solution 10ml syringes')).toEqual([
+      'Wrote up Vinegar 14.7%, 10 ml',
+      'Stopped, and changed to Vinegar 10%, 5 ml',
+    ]);
+    expect(did('Vinegar 10% solution', 'Lemon juice 10% solution')).toEqual([
+      'Wrote up Vinegar, 10 ml',
+      'Stopped, and changed to Lemon juice, 5 ml',
+    ]);
+    expect(did('Vinegar 10% solution', 'Vinegar 10% spray')).toEqual([
+      'Wrote up Vinegar 10% solution, 10 ml',
+      'Stopped, and changed to Vinegar 10% spray, 5 ml',
+    ]);
+  });
   it('leaves out another day: what follows a timeskip in the same scene', () => {
     const end = scene(200, [['bedside: HR 90'], ['timeskip: Four days later'], ['bedside: ECG off', 'labs: Potassium 4.4']]);
     expect(recordOf([end], {})).toMatchObject([{ state: { hr: 90 }, results: [] }]);
