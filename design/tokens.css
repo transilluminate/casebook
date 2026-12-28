@@ -51,9 +51,9 @@
   /* The loupe's shadow, lifting it off the paper. */
   --ecg-loupe-shadow: rgb(0 0 0 / 0.25);
 
-  --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --font-story: 'Source Serif 4', Georgia, serif;
-  --font-data: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible Next Fallback', system-ui, sans-serif;
+  --font-story: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, serif;
+  --font-data: 'Atkinson Hyperlegible Mono', 'Atkinson Hyperlegible Mono Fallback', ui-monospace, monospace;
 
   --text-scale: 1;
   --leading: 1.6;
@@ -75,7 +75,9 @@
   /* Every button and tab is at least this tall, so controls side by side line up, and each is a comfortable target. */
   --control-height: 2.75rem;
 
-  --measure: 65ch;
+  /* 65ch of Atkinson Hyperlegible Next (its figures are 0.648em wide), in em: ch is measured on whichever font has
+     arrived, so in ch the column would widen when the font did, and every line under it rewrap. */
+  --measure: 42.12em;
   --radius: 3px;
   --radius-card: 8px;
   --duration: 140ms;
