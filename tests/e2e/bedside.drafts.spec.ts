@@ -116,6 +116,18 @@ test('an arrest: the numbers hold until the rhythm changes, the monitor doesn’
   await expect(database).toBeVisible();
 });
 
+test('opened straight into a rhythm that changes part-way, the monitor shows the scene as it is now, at once', async ({
+  page,
+}) => {
+  // As a reload into the scene does (?move=), with the monitor playing: nothing came before it to hold.
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-arrest').id}&move=1`);
+  const monitor = page.getByRole('region', { name: 'Bedside monitor' });
+  await expect(monitor.getByRole('button', { name: 'Pause the monitor' })).toBeVisible();
+  // Not dashes everywhere until the recording turns, seven seconds in: it has turned already.
+  await expect(monitor.locator('dd strong')).toHaveText(['--', '--', '--', '14'], { timeout: 3_000 });
+  await expect(monitor.locator('.bedside__kpa strong')).not.toHaveText('--', { timeout: 3_000 });
+});
+
 test('a story that opens with the monitor on: its heart rate is there, and stays, not counted up from the first beats', async ({
   page,
 }) => {
