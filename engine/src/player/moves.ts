@@ -17,7 +17,8 @@ import { search } from './prescribing/medicine-search.ts';
 import { PICKS, askable, changeMind, dangerous, gatherProblem, type Gathered, type Stand } from './questions/differential.ts';
 import type { Game, Passage } from './game.ts';
 import { listedAs } from './prescribing/equivalent-forms.ts';
-import { offPisteHint, optionsFor } from './prescribing/prescription-pad.ts';
+import { missing, offPisteHint, optionsFor, type Written } from './prescribing/prescription-pad.ts';
+import { parseOrder } from './prescribing/dosing.ts';
 import { pharmacistFor } from './prescribing/pharmacist.ts';
 import { medicineKey } from '../tags.ts';
 
@@ -29,7 +30,7 @@ export interface Session {
   names: string[] | null;
   /** In search mode, the names order pads search; otherwise null. */
   learner: string[] | null;
-  /** What find: moves turned up, to print at the end. */
+  /** What find: moves turned up in the scene happening now, to print under it. */
   found: string[];
 }
 
@@ -74,7 +75,7 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     const blocks = pharmacistFor(pad, values).blocks;
     if (blocks.length)
       return `the dispensing pharmacist rings: "${values.drug}, ${values.dose}? I can’t dispense this as it is: ${blocks.join('; ')}." Change it`;
-    return game.prescribe(padId, values) || `fill in every part, in order: ${pad.fields.map((f) => RX_LABEL[f.key]).join(' / ')}`;
+    return game.prescribe(padId, values) || rxProblem(pad, values);
   }
   if (kind === 'chart') {
     const padId = tagArg(now, 'prescribe');
@@ -90,7 +91,8 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     const names = pad ? searched(s, pad) : s.names;
     if (!names) return 'find: searches medicines only when pads are searched (--medicines=search)';
     const hits = search(names, rest, undefined, pad?.order?.products);
-    s.found.push(`[Search: ${rest}]`, ...(hits.length ? hits.map((h) => `    ${h}`) : ['    Nothing matches.']));
+    const shown = hits.flatMap((h) => [`    ${h}`, ...(pad ? readyFor(pad, h).map((l) => `        ${l}`) : [])]);
+    s.found.push(`[Search: ${rest}]`, ...(hits.length ? shown : ['    Nothing matches.']));
     return true;
   }
   if (kind === 'pick') {
@@ -199,7 +201,7 @@ export function applyMove(game: Game, s: Session, move: string): true | string {
     }
     return true;
   }
-  return 'moves are a choice number, rx:a/b/c, chart:continue,stop, pick:1,3, gather:1,4, stand:4c, weigh:1,3, quiz:2,1,4, guess:2 or calc:30';
+  return 'moves are a choice number, rx:a/b/c, find:<words>, chart:continue,stop, pick:1,3, gather:1,4, stand:4c, weigh:1,3, quiz:2,1,4, guess:2 or calc:30';
 }
 
 const DECISION_WORDS: Record<string, Decision> = {
@@ -307,6 +309,28 @@ function rxValues(pad: Prescription, text: string, names: string[] | null): Reco
     values[f.key] = candidates.find((o) => o.toLowerCase() === said.toLowerCase()) ?? said;
   }
   return values;
+}
+
+const partName = (f: Prescription['fields'][number]) => f.label ?? RX_LABEL[f.key];
+
+/** Why a pad can't be signed as written: the first part that is empty, or can't be matched, and what was typed there. */
+function rxProblem(pad: Prescription, values: Written): string {
+  const gaps = missing(pad, values);
+  const wrong = pad.fields.find((f) => gaps.includes(f.key));
+  if (!wrong) return 'the story has no choice for that outcome';
+  const [name, typed] = [partName(wrong).toLowerCase(), values[wrong.key]];
+  if (!typed) return `fill in every part, in order: ${pad.fields.map(partName).join(' / ')}`;
+  const why = pad.order && wrong.key === 'dose' ? parseOrder(typed) : '';
+  if (why && typeof why === 'string') return `can’t read the ${name}, “${typed}”: ${why}`;
+  return `can’t match the ${name}, “${typed}”: choose from ${optionsFor(pad, wrong.key, values.drug).join(' | ')}`;
+}
+
+/** What a pad offers once a medicine is chosen, a line for each part that depends on it; nothing if it isn't on the pad. */
+function readyFor(pad: Prescription, drug: string): string[] {
+  if (pad.chart || listedAs(pad, drug) === undefined) return [];
+  return pad.fields
+    .filter((f) => !Array.isArray(f.options))
+    .map((f) => `${partName(f)}: ${optionsFor(pad, f.key, drug).join(' | ') || 'nothing ready-made, so write your own'}`);
 }
 
 export const tagArg = (p: Passage, name: string) => p.lines.flatMap((l) => l.tags).find((t) => t.name === name)?.arg;

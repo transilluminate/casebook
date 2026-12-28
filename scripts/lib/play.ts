@@ -6,6 +6,7 @@
  * Moves, in order:
  *   3              take the 3rd choice shown
  *   rx:a/b/c       fill in the prescription pad shown, one option per part in order, then sign and issue it
+ *   find:words     search the medicines, when the pad is searched
  *   chart:continue,stop,change=5 mg oral once a day;Paracetamol 500mg tablets=1
  *                  write up the medicines chart shown: a decision per row, in order (continue, restart, hold, stop,
  *                  change=<new dose, or its number>), then any medication added (<medicine>=<ready-made number, or
@@ -65,8 +66,8 @@ import { optionMark, summary as quizSummary } from '../../engine/src/player/ques
 import { doseText, optionsFor, findingsWritten, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
 import { equivalentsIn } from '../../engine/src/player/prescribing/equivalent-forms.ts';
 import { queriesFor } from '../../engine/src/player/prescribing/pharmacist.ts';
-import { FLUIDS } from '../../engine/src/player/prescribing/dosing.ts';
-import { parseBedside, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
+import { FLUIDS, RATE_TO_WRITE } from '../../engine/src/player/prescribing/dosing.ts';
+import { medicineKey, parseBedside, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/prescribing/medicines-chart.ts';
 
 /** What the moves need, and whether to say what the author knows (which dose is right, where a spot is). */
@@ -113,6 +114,17 @@ const indent = (text: string, by = '    ') =>
     .map((l) => by + l)
     .join('\n');
 
+/** Moves as typed, with the words after a find: put back together: `find:calcium gluconate` arrives as two arguments. */
+export function joinSearches(typed: string[]): string[] {
+  const moves: string[] = [];
+  for (const t of typed) {
+    const last = moves.at(-1);
+    if (last?.startsWith('find:') && !/^(\d+$|[a-z]+:)/.test(t)) moves[moves.length - 1] = `${last} ${t}`;
+    else moves.push(t);
+  }
+  return moves;
+}
+
 export function play(file: CaseFile, moves: string[], options: PlayOptions = {}): string {
   const tier = options.tier ?? 'core';
   // In the author's order, so pick:1,3 means the same options on every run.
@@ -125,7 +137,10 @@ export function play(file: CaseFile, moves: string[], options: PlayOptions = {})
   let problem = '';
 
   for (const move of moves) {
+    const scene = game.passages.length;
     const done = applyMove(game, s, move);
+    // A search is over with its pad: the browser shows none of it in the next scene.
+    if (game.passages.length !== scene) s.found = [];
     if (done !== true) {
       problem = `Could not do "${move}": ${done}. Stopped there.`;
       break;
@@ -162,6 +177,8 @@ const refText = (file: CaseFile, id: string) => {
 function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Session): string[] {
   const guesses = s.guesses;
   const out: string[] = [];
+  // An order the story stops and changes is put right in the case notes as this scene tells it: said after its first words.
+  let corrected = correction(game.passages[i - 1]?.wrote);
   for (const line of p.lines) {
     const before: string[] = [];
     const after: string[] = [];
@@ -292,10 +309,22 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
       }
     }
     out.push(...before);
-    if (line.text) out.push(speaker ? `${speaker}: ${line.text}` : line.text);
+    if (line.text) {
+      out.push(speaker ? `${speaker}: ${line.text}` : line.text, ...corrected);
+      corrected = [];
+    }
     out.push(...after);
   }
   return out;
+}
+
+/** What the case notes do with an order the story stopped and changed (deriveNotes), worded as for its own # tags. */
+function correction(wrote: Passage['wrote']): string[] {
+  const to = wrote?.corrected;
+  if (!wrote || !to) return [];
+  const now = `${to.drug}, ${to.dose}`;
+  if (medicineKey(to.drug) === medicineKey(wrote.drug)) return [`[Case notes: Changed: ${now}]`];
+  return [`[Case notes: Stopped: ${wrote.drug}]`, `[Case notes: Started: ${now}]`];
 }
 
 function renderReport(report: Report | undefined, guess: string | undefined): string[] {
@@ -446,18 +475,17 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
       out.push(
         pad.order
           ? `    ${RX_LABEL[f.key]}: search the learner formulary with find:<words>, e.g. find:${Object.keys(pad.order.products)[0]?.split(' ')[0]!.toLowerCase() ?? 'paracetamol'}`
-          : `    ${RX_LABEL[f.key]}: search all medicines with find:<words>, e.g. find:amoxicillin 500`,
+          : `    ${RX_LABEL[f.key]}: search all medicines with find:<words>, e.g. "find:amoxicillin 500"`,
       );
       continue;
     }
-    const options = Array.isArray(f.options)
-      ? f.options.join(' | ')
-      : Object.entries(f.options)
-          .map(([drug, opts]) => `for ${drug}: ${opts.join(' | ')}`)
-          .join('; ');
-    out.push(`    ${f.label ?? RX_LABEL[f.key]}: ${options}`);
+    const name = f.label ?? RX_LABEL[f.key];
+    if (Array.isArray(f.options)) out.push(`    ${name}: ${f.options.join(' | ')}`);
+    // As in the browser, where these wait for a medicine: listed here, they would say which the case has paths for.
+    else if (searched(s, pad) && pad.searchable)
+      out.push(`    ${name}: under each medicine this pad knows, once find: turns it up`);
+    else out.push(`    ${name}:`, ...byProduct(f.options));
   }
-  // An order pad's ready-made prescriptions; with --author, as the engine judges them for this patient.
   if (pad.order)
     out.push(
       '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <how often, or once only> [when required] [for N days]',
@@ -465,6 +493,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   if (pad.order?.infusions)
     out.push(
       `    Or an infusion: <amount in the bag> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>; or a slow injection: <amount> <unit> undiluted <route> over <N> minutes`,
+      `    A ready-made that ends "${RATE_TO_WRITE.slice(2)}" leaves how fast to you: write "over N minutes" or "at N ml/hour" there instead`,
     );
   if (pad.order?.supply) {
     out.push(
@@ -475,10 +504,18 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
         `      ${product}: Schedule ${schedule} controlled drug${schedule <= 3 ? ', the total in words and figures' : ''}`,
       );
   }
-  const several = new Set(pad.orders?.map((o) => o.medicine)).size > 1;
-  for (const o of pad.orders ?? [])
-    out.push(`      ${several ? `${o.medicine}: ` : ''}${o.text}${s.author ? ` (author: ${o.verdict}, ${o.why})` : ''}`);
+  // As the engine judges its ready-made prescriptions for this patient.
+  if (s.author) for (const o of pad.orders ?? []) out.push(`      ${o.medicine}: ${o.text} (author: ${o.verdict}, ${o.why})`);
   return out;
+}
+
+/** Options that turn on the medicine: each list once, under the medicines that have it. */
+function byProduct(options: Record<string, string[]>): string[] {
+  const lists = Map.groupBy(Object.entries(options), ([, opts]) => opts.join(' | '));
+  return [...lists].flatMap(([opts, drugs]) => [
+    ...drugs.map(([drug]) => `      ${drug}`),
+    `        ${opts || 'nothing ready-made, so write your own'}`,
+  ]);
 }
 
 function renderChart(file: CaseFile, id: string, p: Passage, rows: ReturnType<typeof chartRows>, s: Session): string[] {
@@ -730,10 +767,14 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   } else if (pad && !now.wrote && file.prescriptions[pad]) {
     const fields = file.prescriptions[pad].fields;
     const first = Array.isArray(fields[0]!.options) ? fields[0]!.options[0]! : '';
-    const parts = fields.map((f) => (Array.isArray(f.options) ? f.options[0] : f.options[first]?.[0]));
-    // Searching, the pad's own medicine would give the answer away.
-    if (searched(s, file.prescriptions[pad]) && file.prescriptions[pad].searchable) parts[0] = '<a medicine find: turned up>';
-    const example = parts.join('/');
+    // Searching, the pad's own medicine and its doses would give the answer away.
+    const searching = searched(s, file.prescriptions[pad]) && file.prescriptions[pad].searchable;
+    const parts = fields.map((f) => {
+      if (searching && f.key === 'drug') return '<a medicine find: turned up>';
+      if (Array.isArray(f.options)) return f.options[0];
+      return searching ? `<its ${(f.label ?? RX_LABEL[f.key]).toLowerCase()}>` : f.options[first]?.[0];
+    });
+    const example = parts.join('/').replace(RATE_TO_WRITE, ' at <N> ml/hour');
     out.push(
       `Write the prescription: rx:${fields.map((f) => (f.label ?? RX_LABEL[f.key]).toLowerCase()).join('/')}, e.g. rx:${example}`,
     );
@@ -768,7 +809,7 @@ function whatNext(file: CaseFile, game: Game, s: Session): string[] {
   const choices = game.visibleChoices;
   if (choices.length) {
     out.push('Choices:');
-    choices.forEach((c, k) => out.push(`  ${k + 1}. ${c.text}${c.tags.some((t) => t.name === 'scope') ? ' (referral)' : ''}`));
+    choices.forEach((c, k) => out.push(`  ${k + 1}. ${c.text}`));
   } else if (game.ended) {
     // What the web player's note lists at the end: what the lists the case showed had out of date.
     const tagged = game.passages.flatMap((p) =>

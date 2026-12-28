@@ -5,7 +5,7 @@
  */
 import { flagOf } from '../flag.ts';
 import type { CaseFile, Flag } from '../manifest.ts';
-import { parseBedside, parsePairs, type Bedside } from '../tags.ts';
+import { medicineKey, parseBedside, parsePairs, type Bedside } from '../tags.ts';
 import type { Looked } from './case-notes.ts';
 import type { Passage } from './game.ts';
 
@@ -31,6 +31,17 @@ const label = (choice: string) => choice.replace(/\s*\([^()]*\)\s*$/, '').replac
 
 /** "Magnesium sulfate 50% solution for injection 10ml ampoules" → "Magnesium sulfate", as anyone would write it down. */
 const shortName = (drug: string) => /^[^\d(]+/.exec(drug)?.[0].trim() || drug;
+/** The same with its strength: "Calcium chloride 10% solution for injection 10ml ampoules" → "Calcium chloride 10%". */
+const strengthName = (drug: string) => /^[^\d(]+\d\S*/.exec(drug)?.[0] ?? drug;
+
+/** What an order was, and what the story changed it to: each medicine named as far as it takes to tell the two apart. */
+function orderSteps({ drug, dose, corrected: to }: NonNullable<Passage['wrote']>): string[] {
+  if (!to) return [`Wrote up ${shortName(drug)}, ${dose}`];
+  if (medicineKey(to.drug) === medicineKey(drug))
+    return [`Wrote up ${shortName(drug)}, ${dose}`, `Stopped, and changed to ${to.dose}`];
+  const name = [shortName, strengthName].find((n) => n(drug) !== n(to.drug)) ?? ((d: string) => d);
+  return [`Wrote up ${name(drug)}, ${dose}`, `Stopped, and changed to ${name(to.drug)}, ${to.dose}`];
+}
 
 /** A result as the story tells it, flagged against the teaching range, if the test has one and the unit is that one. */
 export function told(name: string, text: string, ranges: CaseFile['labRanges'] = {}): Result {
@@ -73,10 +84,8 @@ export function recordOf(passages: Passage[], file: Pick<CaseFile, 'labRanges'>,
           m.results.push(...(results?.(t.arg) ?? []).map((r) => ({ ...told(r.name, r.value), flag: r.flag })));
       }
     }
-    if (p.wrote) {
-      m.did.push(`Wrote up ${shortName(p.wrote.drug)}, ${p.wrote.dose}`);
-      if (p.wrote.corrected) m.did.push(`Stopped, and changed to ${p.wrote.corrected.dose}`);
-    } else if (p.charted) m.did.push('Signed the medicines chart');
+    if (p.wrote) m.did.push(...orderSteps(p.wrote));
+    else if (p.charted) m.did.push('Signed the medicines chart');
     else if (p.chose && passages[i + 1] && passages[i + 1]!.clock !== p.clock) m.did.push(label(p.chose.text));
   });
   return moments;

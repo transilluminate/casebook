@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { caseFile } from './lib/build-content.ts';
 import { findCase } from './lib/case-ids.ts';
 import { checkContent } from './lib/content.ts';
-import { play } from './lib/play.ts';
+import { joinSearches, play } from './lib/play.ts';
 import { findRoutes } from './lib/routes.ts';
 import { learnerSearch } from './lib/medicines.ts';
 import { MEDICINE_MODES } from '../engine/src/player/game.ts';
@@ -17,7 +17,8 @@ import { TIERS, type Tier } from '../engine/src/tags.ts';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const flag = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
-const [said, ...moves] = args.filter((a) => !a.startsWith('--'));
+const [said, ...typed] = args.filter((a) => !a.startsWith('--'));
+const moves = joinSearches(typed);
 
 const { content } = checkContent(root);
 const playable = content.cases.filter((c) => c.meta && c.ink.json);
@@ -33,7 +34,7 @@ Moves, in order:
   weigh:1,3    what matters most, when you commit: one to three
   stand:4      where you stand: diagnosis 4 (4c: certain); to commit, stand:4c,3+4 (those still possible, all or none)
   quiz:2,1,4   answer the scene's quiz: option 2 to question 1, option 1 to question 2, option 4 to question 3
-  find:words   search all medicines, when a pad is searched (e.g. find:codamol 8/500)
+  find:words   search all medicines, when a pad is searched, e.g. "find:codamol 8/500" (in quotes, or a number on its own is taken as a choice)
   guess:2      guess option 2 for a report that asks first (guess:look to just look)
   calc:30      answer the calculator shown, worked out your own way (30 mL/min)
   spot:0.2,0.4;0.5,0.4  mark places on the scene's image, as fractions across and down (spot:none: nothing)

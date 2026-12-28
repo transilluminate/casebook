@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { caseFile } from '../../scripts/lib/build-content.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { learnerSearch } from '../../scripts/lib/medicines.ts';
-import { play } from '../../scripts/lib/play.ts';
+import { joinSearches, play } from '../../scripts/lib/play.ts';
 import { findRoutes } from '../../scripts/lib/routes.ts';
 import { FORMULARY, sandbox } from './helpers.ts';
 import { COFFEE, theCase } from '../cases.ts';
@@ -18,12 +18,24 @@ const demo = () => {
   );
 };
 
+/** The case with an order pad, and what a pad that is searched looks through. */
+const orderPad = () => {
+  const { content } = checkContent(sandbox({ formulary: true }).root, { today: '2027-01-01' });
+  const file = caseFile(
+    content,
+    content.cases.find((c) => c.id === theCase('paracetamol-order').id)!,
+  );
+  const learner = learnerSearch(content.medicines).names;
+  return { file, search: { medicines: 'search' as const, formulary: content.formulary!.names, learner } };
+};
+
 describe('the text player', () => {
   it('shows the opening, its speaker and case notes, and numbers the choices', () => {
     const out = play(demo(), []);
     expect(out).toContain('== Stage: History ==');
     expect(out).toContain('A colleague: “It just needs a firm hand.”');
-    expect(out).toContain('  3. Log a job with Estates (referral)');
+    // As the web player shows it: nothing says beforehand that a choice is a referral.
+    expect(out).toMatch(/^  3\. Log a job with Estates$/m);
   });
 
   it('notes the GP record’s problems, then what the story finds out, under History', () => {
@@ -78,6 +90,79 @@ describe('the text player', () => {
     expect(play(demo(), ['2', '2', 'rx:Descaler tablets'])).toContain(
       'fill in every part, in order: Medicine / Dose / How often',
     );
+  });
+
+  it('says which part of a prescription it could not match, and what was typed', () => {
+    expect(play(demo(), ['2', '2', 'rx:Descaler tablets/a handful/once'])).toContain(
+      'can’t match the dose, “a handful”: choose from 1 tablet',
+    );
+    expect(play(demo(), ['2', '2', 'rx:Bleach/1 tablet/once'])).toContain(
+      'can’t match the medicine, “Bleach”: choose from White vinegar | Descaler tablets',
+    );
+    const { file, search } = orderPad();
+    const wrote = (dose: string) => play(file, ['1', `rx:Paracetamol 500mg tablets/${dose}`], search);
+    expect(wrote('1 g IO four times a day')).toContain(
+      'can’t read the dose and directions, “1 g IO four times a day”: "IO" is not a route: use one of oral, IV',
+    );
+    expect(wrote('1 g in 100 ml glucose 5% IV, rate to write')).toContain('how fast is still to write');
+    expect(wrote('')).toContain('fill in every part, in order: Medicine / Dose and directions');
+  });
+
+  it('shows a search only in the scene it was made in, with what the pad has ready-made for what it found', () => {
+    const { file, search } = orderPad();
+    const pad = play(file, ['1'], search);
+    // Until a medicine is found, the pad says neither which it has paths for nor their doses, as in the browser.
+    expect(pad).not.toContain('Paracetamol 500mg tablets');
+    expect(pad).not.toContain('1 g oral');
+    const found = play(file, ['1', 'find:paracetamol 500'], search);
+    expect(found).toContain('[Search: paracetamol 500]\n    Paracetamol 500mg tablets\n        Dose and directions: ');
+    expect(found.split('1 g oral four times a day when required')).toHaveLength(2);
+    const after = play(
+      file,
+      ['1', 'find:paracetamol 500', 'rx:Paracetamol 500mg tablets/1 g oral four times a day when required'],
+      search,
+    );
+    expect(after).toContain('You chose: prescribed Paracetamol 500mg tablets');
+    expect(after).not.toContain('[Search:');
+  });
+
+  it('lists each ready-made prescription once, under its products, and says so where a product has none', () => {
+    const { file } = orderPad();
+    const pad = file.prescriptions['pain']!;
+    const dose = pad.fields[1]!.options as Record<string, string[]>;
+    const liquid = Object.keys(dose).find((p) => p.includes('suspension'))!;
+    dose[liquid] = [];
+    const out = play(file, ['1'], { medicines: 'list' }).split('Write the prescription:')[0]!;
+    expect(out.split('1 g oral four times a day when required')).toHaveLength(2);
+    expect(out).toContain(`      ${liquid}\n        nothing ready-made, so write your own`);
+  });
+
+  it('says what a stopped order was changed to, in the case notes, where the story changes it', () => {
+    const { file } = orderPad();
+    const first = file.prescriptions['pain']!.order!.outcomes;
+    const rx = 'rx:Paracetamol 500mg tablets/500 mg oral once a day';
+    const to = (corrected: { product?: string; dose: string }) => {
+      for (const o of first) o.corrected = corrected;
+      return play(file, ['1', rx], { last: true });
+    };
+    expect(to({ dose: '1 g oral once a day' })).toContain(
+      '[Case notes: Changed: Paracetamol 500mg tablets, 1 g oral once a day]',
+    );
+    expect(to({ product: 'Paracetamol 1g tablets', dose: '1 g oral once a day' })).toContain(
+      '[Case notes: Stopped: Paracetamol 500mg tablets]\n[Case notes: Started: Paracetamol 1g tablets, 1 g oral once a day]',
+    );
+  });
+
+  it('takes the words after find: as one search, up to the next move', () => {
+    expect(joinSearches(['1', 'find:calcium', 'gluconate', '10%', '2', 'find:codamol', '8/500', 'rx:a/b'])).toEqual([
+      '1',
+      'find:calcium gluconate 10%',
+      '2',
+      'find:codamol 8/500',
+      'rx:a/b',
+    ]);
+    // A stray word after any other move is still an error, not dropped.
+    expect(joinSearches(['pick:1', 'gluconate'])).toEqual(['pick:1', 'gluconate']);
   });
 
   it('writes a prescription whose options have a "/" in them, such as a strength', () => {
