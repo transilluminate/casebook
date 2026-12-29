@@ -22,7 +22,7 @@ import type { Tier } from '../../tags.ts';
 import { Dialog } from '../Dialog.tsx';
 import { Layers } from '../images/Image.tsx';
 import { Loupe, LoupeChip } from '../images/Loupe.tsx';
-import { Ecg, ROW, TOP, ecgHeight, ecgWidth, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
+import { Ecg, ROW, TOP, bandClass, ecgHeight, ecgWidth, edgesOf, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
 import { measure, measureText, type Pt } from './calipers.ts';
 
 const signals = new Map<string, Promise<EcgSignal>>();
@@ -109,7 +109,12 @@ function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false, held = false) {
   const twelve = layout.kind === 'twelve';
 
   let n = 0;
-  const layers = ecg.layers.map((l) => ({ ...l, marks: l.marks.map((m) => ({ ...m, n: ++n })) }));
+  const edges = edgesOf(ecg.layers.flatMap((l) => l.marks));
+  const layers = ecg.layers.map((l) => ({
+    ...l,
+    marks: l.marks.map((m) => ({ ...m, n: ++n, edge: edges.get(m.id) ?? 0 })),
+  }));
+  const several = new Set(edges.values()).size > 1;
   // On the strip only lead II is drawn: a mark on another lead is still named, but has nowhere to sit.
   const drawn = (lead: string) => twelve || lead === RHYTHM;
   const marks = layers.flatMap((l) =>
@@ -134,6 +139,7 @@ function useEcgView(ecg: CaseEcg, tier: Tier, marksOn = false, held = false) {
       failed={failed}
       retry={retry}
       layers={layers}
+      several={several}
       marks={marks}
       marking={`${[...on].join()}|${hot ?? ''}`}
       on={on}
@@ -241,7 +247,16 @@ export function EcgDialog({
 /** How wide, in px, the enlarged ECG would like to be: wider than most screens, so it takes what there is. */
 const ENLARGED = 2400;
 
-type Numbered = Omit<CaseEcg['layers'][number], 'marks'> & { marks: (EcgMark & { n: number })[] };
+/** The leads a mark is on that aren't drawn here, in words: on a strip, only lead II is. */
+function elsewhere(m: EcgMark, drawn: (lead: string) => boolean): string {
+  const leads = [...new Set([...(m.arrows || m.beats || !m.boxes ? [m.lead] : []), ...(m.boxes ?? []).map((b) => b.lead)])];
+  const away = leads.filter((l) => !drawn(l));
+  if (!away.length) return '';
+  const named = away.length === 1 ? `lead ${away[0]}` : `leads ${away.slice(0, -1).join(', ')} and ${away.at(-1)}`;
+  return ` (${away.length < leads.length ? 'Also in' : 'In'} ${named}, on the 12-lead.)`;
+}
+
+type Numbered = Omit<CaseEcg['layers'][number], 'marks'> & { marks: (EcgMark & { n: number; edge: number })[] };
 
 function EcgFigure({
   ecg,
@@ -250,6 +265,7 @@ function EcgFigure({
   failed,
   retry,
   layers,
+  several,
   marks,
   marking,
   on,
@@ -268,6 +284,8 @@ function EcgFigure({
   failed: boolean;
   retry: () => void;
   layers: Numbered[];
+  /** Its marks' boxes have different edges: the key shows which is whose. */
+  several: boolean;
   marks: EcgDrawn[];
   /** Which marks are drawn and lit, as a string: what the loupe's copy redraws for. */
   marking: string;
@@ -465,11 +483,17 @@ function EcgFigure({
                   {...point(m.id)}
                 >
                   <dt>
-                    <span class="image__key-n">{m.n}</span> {m.label}
+                    <span class="image__key-n">{m.n}</span>{' '}
+                    {several && m.boxes && (
+                      <svg class="ecg__swatch" viewBox="0 0 9 5" aria-hidden="true">
+                        <rect class={bandClass(m.edge)} x="0.5" y="0.5" width="8" height="4" rx="0.8" />
+                      </svg>
+                    )}
+                    {m.label}
                   </dt>
                   <dd>
                     {m.describe}
-                    {!drawn(m.lead) && ` (In lead ${m.lead}, on the 12-lead.)`}
+                    {elsewhere(m, drawn)}
                   </dd>
                 </div>
               )),

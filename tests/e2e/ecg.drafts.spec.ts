@@ -55,6 +55,39 @@ for (const [tier, leads] of [
   });
 }
 
+test('one label on several boxes: all with its number and lit together, and told from another label’s by their edges', async ({
+  page,
+}) => {
+  await page.route(`**/${theCase('irregular-pulse').id}.json`, async (route) => {
+    const file = await (await route.fetch()).json();
+    const mark = (id: string, lead: string, boxes: object[]) => ({
+      id,
+      label: `Shape ${id}`,
+      describe: `It is ${id}.`,
+      lead,
+      boxes,
+    });
+    const box = (from: number, lead = 'II') => ({ from, to: from + 0.4, lead });
+    file.ecgs['ecg-af'].layers[0].marks = [
+      mark('a', 'II', [box(1), box(5), box(8)]),
+      mark('b', 'II', [box(3), box(7), box(6, 'V1')]),
+      mark('c', 'V2', [box(6, 'V2')]),
+    ];
+    await route.fulfill({ json: file });
+  });
+  const slip = await answered(page, 'core');
+  const ecg = slip.locator('svg.ecg');
+  await expect(ecg.locator('.ecg__number')).toHaveText(['1', '1', '1', '2', '2']);
+  await expect(ecg.locator('.ecg__band--1')).toHaveCount(2);
+  // The key shows whose edge is whose, and says which boxes the strip has no room for.
+  await expect(slip.locator('.ecg__swatch')).toHaveCount(3);
+  await expect(slip.getByText('It is b. (Also in lead V1, on the 12-lead.)')).toBeVisible();
+  await expect(slip.getByText('It is c. (In lead V2, on the 12-lead.)')).toBeVisible();
+  await slip.getByText('It is a.').hover();
+  await expect(ecg.locator('.ecg__mark--lit')).toHaveCount(3);
+  await expectNoAxeViolations(page);
+});
+
 test('the ECG enlarges, as a report opens, with the same marks on', async ({ page }) => {
   // The one in the case, not its enlarged copy: shown again, its marks on.
   const slip = await answered(page, 'advanced');

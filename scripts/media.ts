@@ -156,6 +156,7 @@ if (command === 'hash') {
     'A mark is on one lead, in seconds; on the 12-lead each lead shows only its quarter (I, II, III 0–2.5 s;',
     'aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten. Each has one or more of:',
     '  box: { from: 2.6, to: 4.6, mv: [-0.25, 0.25] }   a stretch (mv, optional, from and to so many millivolts)',
+    '  boxes: [{ from: 1.2, to: 1.4 }, { from: 3.1, to: 3.3 }]   several, one number (each may have its own mv and lead)',
     '  arrows: [{ at: 3.29, label: R }]                  arrows down at the trace (label optional)',
     '  beats: { from: 0, to: 10, gaps: true }            an arrow over every beat (gaps: the time between, in ms)',
   ];

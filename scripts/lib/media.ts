@@ -6,11 +6,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgSignal, type Shape } from '../../engine/src/manifest.ts';
+import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgMark, type EcgSignal, type Shape } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
 import { PTBXL } from './ptbxl.ts';
 import { RHYTHM_SITES } from './rhythms.ts';
-import { ecgMediaSchema, mediaSchema, rhythmMediaSchema, type MediaYaml, type RhythmYaml } from './schemas.ts';
+import { ecgMediaSchema, mediaSchema, rhythmMediaSchema, type EcgMediaYaml, type MediaYaml, type RhythmYaml } from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 
 export const MEDIA = 'content/media';
@@ -118,6 +118,11 @@ const shapeOf = (m: MediaYaml['layers'][number]['marks'][number]): Shape =>
 
 /** How many marks a spot allows unless media.yaml says: the same everywhere, so it gives nothing away. */
 export const SPOT_MARKS = 5;
+
+type EcgMarkYaml = EcgMediaYaml['layers'][number]['marks'][number];
+/** A mark's boxes, whether written as one (box:) or several (boxes:), each with the lead it is on. */
+const boxesOf = ({ box, boxes, lead }: Pick<EcgMarkYaml, 'box' | 'boxes' | 'lead'>): NonNullable<EcgMark['boxes']> =>
+  (boxes ?? (box ? [box] : [])).map((b) => ({ lead, ...b }));
 
 /**
  * A warning if the title or alt names one of the marks ("No P waves"): both are there before the marks are, so a case
@@ -319,7 +324,7 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
       for (const mark of layer.marks) {
         if (ids.has(mark.id)) error(`two marks are called "${mark.id}"`, 'give each mark its own id');
         ids.add(mark.id);
-        const last = Math.max(mark.box?.to ?? 0, mark.beats?.to ?? 0, ...(mark.arrows ?? []).map((a) => a.at));
+        const last = Math.max(...boxesOf(mark).map((b) => b.to), mark.beats?.to ?? 0, ...(mark.arrows ?? []).map((a) => a.at));
         if (last > seconds)
           error(`mark "${mark.id}" goes to ${last} s, after the ECG ends (${seconds} s)`, `keep it within ${seconds}`);
       }
@@ -334,7 +339,13 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
         alt: m.alt,
         seconds,
         credit: { parts: ptbxlCredit(m.source.record), licence: m.licence, licenceUrl: LICENCE_URL[m.licence]! },
-        layers: m.layers,
+        layers: m.layers.map((l) => ({
+          ...l,
+          marks: l.marks.map(({ box, boxes, ...mark }) => ({
+            ...mark,
+            ...((box || boxes) && { boxes: boxesOf({ ...mark, box, boxes }) }),
+          })),
+        })),
       },
     });
   }

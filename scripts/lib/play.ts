@@ -878,7 +878,9 @@ function renderImage(file: CaseFile, id: string): string[] {
 const ecgWhere = (m: EcgMark) =>
   [
     m.lead,
-    m.box && `box ${m.box.from}–${m.box.to} s${m.box.mv ? `, ${m.box.mv[0]} to ${m.box.mv[1]} mV` : ''}`,
+    ...(m.boxes ?? []).map(
+      (b) => `box ${b.from}–${b.to} s${b.lead === m.lead ? '' : ` in ${b.lead}`}${b.mv ? `, ${b.mv[0]} to ${b.mv[1]} mV` : ''}`,
+    ),
     m.arrows && `arrows at ${m.arrows.map((a) => `${a.at} s${a.label ? ` (${a.label})` : ''}`).join(', ')}`,
     m.beats && `every beat ${m.beats.from}–${m.beats.to} s${m.beats.gaps ? ', with the gaps' : ''}`,
   ]
