@@ -38,7 +38,8 @@ VAR rang_renal = false
 VAR second_gas = false
 VAR waited_lab = false
 VAR short_dose = false     // too little calcium went in
-VAR too_late = false       // calcium written up, but his heart stopped before it worked
+VAR too_late = false       // they went for calcium, but his heart stopped before it worked
+VAR wrote_calcium = false  // and it had been written up
 VAR calcium_at = 0         // when a full dose had worked; 0 if it hasn't
 VAR salt = ""              // which calcium
 VAR blind = false          // calcium before the gas
@@ -61,7 +62,7 @@ VAR arrested = false
 === phone ===
 # stage: History
 07:05. The red phone rings. # prealert
-Your consultant is driving in, twenty minutes away. Resus is you, Tariq, and Beth, who is five months into being a doctor. # pick: kit
+Your consultant is driving in, twenty minutes away. Resus is you, Tariq the nurse, and Beth, the FY1, who is five months into being a doctor. # pick: kit
 * [Go and meet the ambulance] -> arrives
 
 === arrives ===
@@ -88,7 +89,7 @@ The needle’s in, and it flushes. Leon hardly flinches.
     Beth lines them up on the trolley.
     -> next
 * [“What else makes a heart go this slowly?”]
-    “I’d have to look it up,” says Beth, and reaches for a phone. # speaker: fy1
+    “I’d have to look it up,” says Beth, and reaches for a phone.
     -> next
 
 // ── The sandbox: anything, in any order, and each costs minutes ──
@@ -163,21 +164,21 @@ Beth peels it off the machine and holds it up. # image: ecg12-slow-broad
 === gp_record ===
 ~ clock += 3
 ~ record_at = clock
-Beth finds him by his name and roughly his age. The last nineteen letters are from the same place, and they all start the same way: “Reviewed on haemodialysis, Monday, Wednesday and Friday.” Nothing on his list slows the heart, and he’s never had heart trouble. # history: On haemodialysis, Monday, Wednesday and Friday. No medicines that slow the heart.
+Beth finds him by his name and roughly his age. The last nineteen letters are from the same place, and they all start the same way: “Reviewed on haemodialysis, Monday, Wednesday and Friday.” Nothing on his list slows the heart, and he’s never had heart trouble. # history: On haemodialysis, Monday, Wednesday and Friday, and no medicines that slow the heart
 Today is Tuesday.
 -> next
 
 === look_him_over ===
 ~ clock += 1
 ~ looked = clock
-You cut the jumper off, and start at the top. No bump on his head, and his pupils are the same size. His ankles are swollen. Inside his left elbow there’s a long, old scar over a vein as thick as your finger. You put a hand on it, and it buzzes. # history: Old scar over a thick vein inside his left elbow, and it buzzes. Swollen ankles.
+You cut the jumper off, and start at the top. No bump on his head, and his pupils are the same size. His ankles are swollen. Inside his left elbow there’s a long, old scar over a vein as thick as your finger. You put a hand on it, and it buzzes. # history: Old scar over a thick vein inside his left elbow, and it buzzes # history: Swollen ankles
 -> next
 
 === gas ===
 ~ gas_at = clock
 Beth comes back at a run, holding the printout. pH 7.12, potassium 8.9, creatinine 1,140, glucose 5.8. # labs: pH 7.12; Potassium 8.9 mmol/L; Creatinine 1140 µmol/L; Glucose 5.8 mmol/L
 # speaker: fy1
-{looked or record_at or neighbour_at:“8.9? Can it even be 8.9? It’ll be haemolysed. Shall I run another?”|“8.9? Nobody said anything about his kidneys. It’ll be haemolysed. Shall I run another?”}
+“8.9? {looked or record_at or neighbour_at:Can it even be 8.9?|Nobody said anything about his kidneys.} It’ll be haemolysed: burst blood cells. Shall I run another?”
 { clock >= stops: -> runs_together }
 -> gas_choices
 
@@ -200,7 +201,7 @@ pH 7.12, potassium 8.9, creatinine 1,140, glucose 5.8. Beth has underlined the s
 ~ clock += 4
 ~ second_gas = true
 Someone has got to the machine first, and Beth waits. pH 7.10, potassium 9.0, creatinine 1,150, glucose 5.7. # labs: pH 7.10; Potassium 9.0 mmol/L; Creatinine 1150 µmol/L; Glucose 5.7 mmol/L
-“So that’s two,” says Beth. # speaker: fy1
+“So that’s two,” says Beth.
 -> next
 
 === lab ===
@@ -243,9 +244,11 @@ It goes in slowly, through the bone. His blood pressure stays where it was.
 === pace ===
 ~ paced = true
 Tariq sets it to 70. Leon’s whole chest jerks with every spike, and he cries out. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 90; BP 70/38; RR 30; PACING 70
-“It’s working! It says 70,” says Beth. # speaker: fy1
+“It’s working! It says 70,” says Beth.
 Your fingers are on the pulse in his neck. It’s 40. You turn the current up, and then all the way up. 40.
-* [Turn it off, and give him something for the pain] -> next
+* [Turn it off, and give him something for the pain]
+    Tariq does both.
+    -> next
 
 === ring ===
 Who?
@@ -260,9 +263,9 @@ Who?
 {
 - gas_at: “8.9? Then you know more than the ambulance did. What’s his heart doing, and what are you giving it?” An indicator ticks. “I’m {clock < 438:ten minutes away|stuck in traffic}. Don’t wait for me.” # speaker: consultant
 - record_at: “Dialysis. And when did he last have it?” You don’t know. An indicator ticks. “Then think what that could be doing to his heart. Don’t wait for me.” # speaker: consultant
-- looked: “A scar, over a vein that buzzes,” they say, slowly. An indicator ticks. “Somebody made that on purpose. What for?” # speaker: consultant
-- neighbour_at: “A minibus, three mornings a week,” they say, slowly. An indicator ticks. “Where does it take him?” # speaker: consultant
-- else: “Tell me about him.” You tell them about the pulse, the pressure and the wide complexes. “That’s the monitor,” they say. An indicator ticks. “What does the rest of him look like?” # speaker: consultant
+- looked: “A scar, over a vein that buzzes,” says your consultant, slowly. An indicator ticks. “Somebody made that on purpose. What for?”
+- neighbour_at: “A minibus, three mornings a week,” says your consultant, slowly. An indicator ticks. “Where does it take him?”
+- else: “Tell me about him.” You tell them about the pulse, the pressure and the wide complexes. “That’s the monitor.” An indicator ticks. “What does the rest of him look like?” # speaker: consultant
 }
 -> next
 
@@ -289,6 +292,7 @@ Who?
     ~ too_late = true
     -> runs_together
 }
+~ wrote_calcium = true
 # stage: Prescribing
 Tariq has both boxes open: calcium chloride, and calcium gluconate. “Which one, how much, and how fast?” # prescribe: calcium
 * [Issue it # rx: calcium-chloride]
@@ -328,17 +332,17 @@ Tariq has both boxes open: calcium chloride, and calcium gluconate. “Which one
 
 === too_much ===
 -> caught_it ->
-“That’s a lot more than one dose,” says Tariq, turning the box round. “{one_dose()}?” You change it. # speaker: nurse
+“That’s a lot more than one dose,” says Tariq, turning the box round. “{one_dose()}?” You change it.
 -> goes_in
 
 === too_fast ===
 -> caught_it ->
-“Not that quickly. He’s still got a pulse,” says Tariq. “{one_dose()}?” You change it. # speaker: nurse
+“Not that quickly. He’s still got a pulse,” says Tariq. “{one_dose()}?” You change it.
 -> goes_in
 
 === cant_give ===
 -> caught_it ->
-“That won’t be enough, or I can’t give it as it’s written,” says Tariq. “{one_dose()}?” You change it. # speaker: nurse
+“That won’t be enough, or I can’t give it as it’s written,” says Tariq. “{one_dose()}?” You change it.
 -> goes_in
 
 === too_little ===
@@ -353,11 +357,11 @@ Tariq has both boxes open: calcium chloride, and calcium gluconate. “Which one
 ~ worse = false
 It goes in, slowly. Three minutes in, the complexes pull in a little, and his blood pressure comes up to 84/46. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 94; BP 84/46; RR 26
 By the time the syringe is empty, they’re as wide as they were.
-“Did it work?” says Beth. # speaker: fy1
+“Did it work?” says Beth.
 -> choices
 
 === rest_of_it ===
-“How much has he had?” says Tariq, and you tell him. He turns the box round. “A dose of this one is three ampoules.” The rest goes in. # speaker: nurse # change: Calcium gluconate 10% solution for injection 10ml ampoules, 30 ml in all, undiluted IV
+“How much has he had?” says Tariq, and you tell him. He turns the box round. “A dose of this one is three ampoules.” The rest starts to go in. # change: Calcium gluconate 10% solution for injection 10ml ampoules, 30 ml in all, undiluted IV
 ~ salt = "gluconate"
 -> goes_in
 
@@ -374,12 +378,11 @@ His pulse is 75, and his blood pressure is 104/62. He opens his eyes, and leaves
     ~ blind = true
     Beth has run a gas while you were busy: pH 7.12, potassium 8.9, creatinine 1,140, glucose 5.8. # labs: pH 7.12; Potassium 8.9 mmol/L; Creatinine 1140 µmol/L; Glucose 5.8 mmol/L
 }
-# speaker: fy1
 “What happened to the heart block?” Beth looks at the empty box, and then at you. “So are we done?”
 * [“Nearly. Cardiology can have him, for a pacemaker.” (2 minutes)]
     ~ done = "cardiology"
     ~ clock += 2
-    “What’s his potassium?” says the cardiology registrar. You tell them. “Then it’s not a pacemaker he needs.” # speaker: cardiology
+    “What’s his potassium?” You tell them. “Then it’s not a pacemaker he needs.” # speaker: cardiology
 * [“For now. Let’s watch him, and see if it holds.” (10 minutes)]
     ~ done = "watch"
     ~ clock += 10
@@ -401,7 +404,7 @@ His pulse is 75, and his blood pressure is 104/62. He opens his eyes, and leaves
 
 === insulin_pad ===
 ~ clock += 5
-Tariq gets a vial of Actrapid out of the fridge, and an insulin syringe. # prescribe: insulin
+Tariq gets the insulin out of the fridge, a vial of Actrapid, and an insulin syringe. # prescribe: insulin
 * [Issue it # rx: insulin-right] -> insulin_runs
 * [Issue it # rx: insulin-no-glucose] -> insulin_alone
 * [Issue it # rx: insulin-too-much] -> insulin_much
@@ -410,28 +413,28 @@ Tariq gets a vial of Actrapid out of the fridge, and an insulin syringe. # presc
 
 === insulin_alone ===
 -> caught_it ->
-“And the glucose?” says Tariq. “On its own, that’ll drop his sugar through the floor. 10 units, in 25 grams of glucose?” You change it. # speaker: nurse
+“And the glucose?” says Tariq. “On its own, that’ll drop his sugar through the floor. 10 units, in 25 grams of glucose?” You change it.
 -> insulin_runs
 
 === insulin_much ===
 -> caught_it ->
-“Say that number out loud for me,” says Tariq. You do. “10 units, in 25 grams of glucose?” You change it, and breathe out. # speaker: nurse
+“Say that number out loud for me,” says Tariq. You do. “10 units, in 25 grams of glucose?” You change it, and breathe out.
 -> insulin_runs
 
 === insulin_five ===
 -> caught_it ->
 ~ insulin_low = true
-“I’ve seen five used,” says Tariq, “but the kidney guideline still says ten, for one this high.” You change it to 10 units, in 25 grams of glucose. # speaker: nurse
+“I’ve seen five used,” says Tariq, “but the kidney guideline still says ten, for one this high.” You change it to 10 units, in 25 grams of glucose.
 -> insulin_runs
 
 === insulin_odd ===
 -> caught_it ->
-“I can’t give that as it’s written,” says Tariq. “10 units, in 25 grams of glucose, over 15 minutes?” You change it. # speaker: nurse
+“I can’t give that as it’s written,” says Tariq. “10 units, in 25 grams of glucose, over 15 minutes?” You change it.
 -> insulin_runs
 
 === insulin_runs ===
 ~ insulin = true
-Tariq and Beth check it together, out loud, and it goes in.
+Tariq and Beth check it together, out loud, and set it going.
 { renal_call:
     You ring the kidney team back.
     -> machine
@@ -447,12 +450,12 @@ Beth finds a mask and a box of nebules. # prescribe: salbutamol
 
 === salbutamol_small ===
 -> caught_it ->
-“That’s what I’d give for asthma,” says Tariq. “For this it’s 10, at least.” You change it. # speaker: nurse
+“That’s what I’d give for asthma,” says Tariq. “For this it’s 10, at least.” You change it.
 -> salbutamol_runs
 
 === salbutamol_odd ===
 -> caught_it ->
-“I can’t give that as it’s written,” says Tariq. “10 milligrams, through the nebuliser?” You change it. # speaker: nurse
+“I can’t give that as it’s written,” says Tariq. “10 milligrams, through the nebuliser?” You change it.
 -> salbutamol_runs
 
 === salbutamol_runs ===
@@ -463,14 +466,13 @@ The mask hisses. Leon frowns at it, which is the most he’s done all morning.
 === renal_call ===
 ~ clock += 1
 # stage: Safety-netting
-{rang_renal:“Good, you’ve got him back,” says the renal registrar.|“Leon? *Leon Baptiste?* We’ve been ringing him since Friday.” There’s a hand over the phone, and a shout across a room. “He’s ours. Three mornings a week, through the fistula in his left arm. He’s missed two sessions.”} # speaker: renal
+{rang_renal:“Good, you’ve got him back.”|“Leon? *Leon Baptiste?* We’ve been ringing him since Friday.” There’s a hand over the phone, and a shout across a room. “He’s ours. Three mornings a week, through the fistula in his left arm. He’s missed two sessions.”} # speaker: renal
 { insulin: -> machine }
 “What’s he had? Salbutamol won’t do it by itself. Get insulin into him now, with glucose.” # speaker: renal
-~ caught++
 * [Write up the insulin (5 minutes)] -> insulin_pad
 
 === machine ===
-“We can have him on a machine in ninety minutes. If he can’t wait that long, or he won’t hold his blood pressure, intensive care can filter him instead.{not icu_at: Who else knows about him?}” # speaker: renal
+“We can have him on a machine in ninety minutes. If he can’t wait that long, or he won’t hold his blood pressure, intensive care can filter his blood instead.{not icu_at: Who else knows about him?}” # speaker: renal
 { icu_at: -> icu_comes }
 * [Ring intensive care too (1 minute) # scope: refer]
     ~ told_icu = true
@@ -494,7 +496,7 @@ The intensive care registrar has come down, and is reading the screen from the e
 
 === journey_up ===
 ~ clock += 20
-You watch the screen while the insulin goes in. The complexes stay narrow. Your consultant comes in with their coat still on, and takes over resus.
+You watch the screen for the next twenty minutes. The complexes stay narrow. Your consultant comes in with their coat still on, and takes over resus.
 Beth finds a phone number in his wallet, on a card for a wedding car. His daughter picks up on the second ring.
 The kidney unit want him up there while they set the machine going. # pick: journey
 * [Take him up] -> go_up
@@ -541,7 +543,14 @@ His potassium is coming down. By lunchtime he’s showing everybody the wedding.
 === runs_together ===
 ~ arrested = true
 ~ stops = clock
-{too_late:The calcium’s written up. It isn’t in him yet.|You’re all looking at the screen when it changes.} The complexes run into each other, until there’s only one smooth wave after another. # bedside: ECG rhythm-sine-wave; HR 90; SpO₂ none
+{
+- too_late and rest_of_it: It isn’t all in him yet.
+- too_late and wrote_calcium and salt == "chloride": The calcium’s written up. It isn’t in him yet. # stop: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+- too_late and wrote_calcium: The calcium’s written up. It isn’t in him yet. # stop: Calcium gluconate 10% solution for injection 10ml ampoules
+- too_late: Tariq is still opening the calcium. None of it’s in him yet.
+- else: You’re all looking at the screen when it changes.
+}
+The complexes run into each other, until there’s only one smooth wave after another. # bedside: ECG rhythm-sine-wave; HR 90; SpO₂ none
 # speaker: fy1
 “His rate’s come up! It’s 90!”
 * [Feel for a pulse] -> no_pulse
@@ -549,10 +558,9 @@ His potassium is coming down. By lunchtime he’s showing everybody the wedding.
 === no_pulse ===
 ~ clock += 2
 There isn’t one. Tariq starts compressions, and you put out the arrest call. Two minutes later the airway’s in, the carbon dioxide trace is on, and he’s had the first adrenaline. # bedside: ECG rhythm-sine-wave; HR 90; SpO₂ none; RR 10; CO₂ 1.9; CPR on
-Beth reads from the card on the wall, loudly.
-“Hypoxia. Hypovolaemia. Hypo- or hyperkalaemia. Hypothermia. Thrombosis. Tension pneumothorax. Tamponade. Toxins.” # speaker: fy1
+Beth reads from the card on the wall, loudly: “Hypoxia. Hypovolaemia. Hypo- or hyperkalaemia. Hypothermia. Thrombosis. Tension pneumothorax. Tamponade. Toxins.”
 {not looked:Someone has cut off his jumper. Inside his left elbow there’s a long, old scar, over a vein as thick as a finger.}
-“{looked:What did we say about that arm|What’s this on his arm}?” Tariq gets it out between compressions. # speaker: nurse
+“{looked:What did we say about that arm|What’s this on his arm}?” Tariq gets it out between compressions.
 -> reasons
 
 === reasons ===
@@ -579,17 +587,17 @@ Spikes, and nothing after them. No pulse. Compressions start again.
 
 === another_round ===
 { misses >= 2: -> dies }
-{gas_at:“His potassium was {second_gas:9.0|8.9},” says Beth, holding up the gas. “We haven’t fixed that.”|“We never got a gas,” says Beth. “Hyperkalaemia. Do we know that it’s not?”} # speaker: fy1
+{gas_at:“His potassium was {second_gas:9.0|8.9},” says Beth, holding up the gas. “We haven’t fixed that.”|“We never got a gas,” says Beth. “Hyperkalaemia. Do we know that it’s not?”}
 -> reasons
 
 === comes_back ===
 ~ clock += 2
 # stage: Outcome
-10 ml of 10% calcium chloride, and a flush. 50 mmol of bicarbonate. Then insulin, with its glucose. Nobody stops compressions for any of it.
+10 ml of 10% calcium chloride, and a flush. 50 mmol of bicarbonate. Then insulin, with its glucose. Nobody stops compressions for any of it. # start: Calcium chloride 10% solution for injection 10ml pre-filled syringes, 10 ml, then a flush
 {not gas_at:Beth runs a gas in the middle of it all. His potassium is 8.9.}
 The carbon dioxide has been 1.9 since you started. It jumps to 6.3. “Pulse,” says Tariq. # bedside: ECG rhythm-narrowing; HR 75; SpO₂ 95; BP 96/54; RR 12; CO₂ 6.3
 The intensive care registrar has run down two flights of stairs.
-“He won’t hold his pressure on a dialysis machine. I’ll take him, and filter him.” # speaker: icu
+“He won’t hold his pressure on a dialysis machine. I’ll take him, and filter his blood.” # speaker: icu
 The kidney team know him straight away. They’ve been ringing him since Friday. He’d missed two sessions of dialysis, for his daughter’s wedding.
 # timeskip: Nine days later
 He’s out of intensive care, with six cracked ribs. His hands shake too much to hold a cup, and he can’t remember the wedding. His daughter has brought the photographs. # bedside: ECG off
@@ -601,7 +609,7 @@ He’s out of intensive care, with six cracked ribs. His hands shake too much to
 # stage: Outcome
 For twenty minutes and more, nobody stops. You go through the list again. The team goes through it after you. Your consultant arrives, and takes over, and goes through it once more. # bedside: ECG off
 Leon Baptiste dies at {hm(clock)}. He was 52.
-A few minutes later the lab rings about the blood you took during the arrest. His potassium was 9.4. They’ve checked it twice.
+A few minutes later the lab rings. Beth had sent them blood during the arrest, and his potassium was 9.4. They’ve checked it twice.
 Beth finds a phone number in his wallet, on a card for a wedding car. His daughter comes in, and you and your consultant sit down with her.
 # timeskip: The next day
 Your consultant finds a quiet room and two cups of tea. “We’ll go through it together,” they say. “When you’re ready.”
@@ -615,8 +623,8 @@ Your consultant finds a quiet room and two cups of tea. “We’ll go through it
 \**How his morning went** # playback
 {
 - arrested: He arrived at 07:10, and his heart stopped at {hm(stops)}.
-- short_dose: He arrived at 07:10. The first calcium held him for a while, and the full dose was working by {hm(calcium_at)}. Without the rest of it, his heart would have stopped at {hm(stops)}.
-- else: He arrived at 07:10, and the calcium was working by {hm(calcium_at)}. Without it, his heart would have stopped at {hm(stops)}.
+- short_dose: He arrived at 07:10. The first calcium held him for a while, and the full dose was working by {hm(calcium_at)}. Without the rest of it, his heart would have stopped at about {hm(stops)}.
+- else: He arrived at 07:10, and the calcium was working by {hm(calcium_at)}. Without it, his heart would have stopped at about {hm(stops)}.
 }
 It looked like complete heart block, and in a way it was. The cause was a potassium of {dies and not gas_at:9.4|8.9}. He had dialysis three times a week, and he’d missed the last two.
 -> what_decided_it
@@ -628,13 +636,13 @@ It looked like complete heart block, and in a way it was. The cause was a potass
 - calcium_at and short_dose: You believed the gas, and when the first calcium wasn’t enough, you gave the rest. # ref: ukka-potassium-2026
 - calcium_at: You believed the gas, and got a full dose of calcium in while his heart was still beating. # ref: ukka-potassium-2026
 - short_dose: You gave the right drug, but not enough of it. One ampoule of gluconate is a third of a dose, so it wore off, and his heart stopped.
-- too_late: You wrote up the calcium, and that was right. It came a few minutes too late.
+- too_late: You chose calcium, and that was right. It came a few minutes too late.
 - gas_at: You had the answer on the gas. But he had no calcium before his heart stopped.
 - looked or record_at or neighbour_at: You’d found a clue that he has dialysis. Nobody joined it up with his heart, or ran a gas.
 - else: Nobody knew about the potassium when his heart stopped. A gas, or his left arm, would have told you.
 }
 {comes_back: Then, in the middle of the arrest, you steadied his heart with calcium, and moved some of the potassium into his cells. That’s what brought him back, for long enough to get the potassium out.}
-{dies: And in the arrest, nobody treated the potassium. While that’s so high, nothing else on the list was likely to help him.}
+{dies: And in the arrest, {too_late and not short_dose:the calcium still didn’t go in|nobody treated the potassium}. While his potassium was that high, nothing else on the list was likely to help him.}
 {short_dose:
     The medicines regulator has reviewed deaths where too little gluconate was given. # ref: mhra-calcium-2023
 }
@@ -682,7 +690,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
 {insulin_low:
     \- **Why not 5 units?** Fewer low sugars, perhaps, but it may move less potassium. The guideline wants better trials before it changes. # ref: ukka-potassium-2026
 }
-\- **Get it out of him:** dialysis. Only this treats the cause: the other two buy time for it. If he can’t wait, or his blood pressure won’t stand it, intensive care can filter him.
+\- **Get it out of him:** dialysis. Only this treats the cause: the other two buy time for it. If he can’t wait, or his blood pressure won’t stand it, intensive care can filter his blood.
 \- **Who to ring:** with a potassium this high, and trouble with his breathing, blood pressure or consciousness, the guideline sends him to critical care first. {icu_at:You rang them at {hm(icu_at)}.|{told_icu:You rang them once he was steadier, but they could have known from the start.|You could have rung them from the start.}} The kidney team need to know as well. # ref: ukka-potassium-2026
 -> the_sugar
 
