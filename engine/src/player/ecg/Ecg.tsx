@@ -24,7 +24,21 @@ export const TWELVE = [
 export type EcgLayout = { kind: 'twelve'; rhythm: string } | { kind: 'strip'; lead: string };
 
 /** A mark to draw, numbered as its key is, wherever its lead is drawn at its times. */
-export type EcgDrawn = Pick<EcgMark, 'id' | 'lead' | 'box' | 'arrows' | 'beats'> & { n: number; lit: boolean };
+export type EcgDrawn = Pick<EcgMark, 'id' | 'lead' | 'boxes' | 'arrows' | 'beats'> & { n: number; lit: boolean; edge: number };
+
+/** How many edges a box can have (.ecg__band--1 and on, in ecg.css): plain, dashed, dotted, dash and dot. */
+const EDGES = 4;
+/**
+ * Which edge each mark's boxes have, so one mark's can be told from another's by more than their number. Only where a
+ * mark has several boxes: otherwise all are plain (0). By its place among all the ECG's marks, whichever are showing,
+ * so a mark keeps its edge as layers go on and off.
+ */
+export function edgesOf(marks: Pick<EcgMark, 'id' | 'boxes'>[]): Map<string, number> {
+  const boxed = marks.filter((m) => m.boxes?.length);
+  const several = boxed.some((m) => m.boxes!.length > 1);
+  return new Map(boxed.map((m, i) => [m.id, several ? i % EDGES : 0]));
+}
+export const bandClass = (edge: number) => `ecg__band${edge ? ` ecg__band--${edge}` : ''}`;
 
 /**
  * The beats in a stretch of one lead, in seconds: where the trace swings furthest from its middle, more than half as
@@ -144,9 +158,19 @@ export function Ecg({
                     {lead}
                   </text>
                   {marks
-                    .filter((m) => m.lead === lead)
+                    .filter((m) => m.lead === lead || m.boxes?.some((b) => b.lead === lead))
                     .map((m) => (
-                      <MarkOn key={m.id} mark={m} samples={samples} rate={signal.rate} from={from} to={to} y={y} point={point} />
+                      <MarkOn
+                        key={m.id}
+                        mark={m}
+                        lead={lead}
+                        samples={samples}
+                        rate={signal.rate}
+                        from={from}
+                        to={to}
+                        y={y}
+                        point={point}
+                      />
                     ))}
                 </g>
               );
@@ -180,6 +204,7 @@ const xAt = (t: number) => LEAD_IN + t * MM_PER_S;
 /** One mark, on one stretch of its lead (from–to s, the baseline at y mm): only what falls in that stretch. */
 function MarkOn({
   mark,
+  lead,
   samples,
   rate,
   from,
@@ -188,6 +213,8 @@ function MarkOn({
   point,
 }: {
   mark: EcgDrawn;
+  /** The lead drawn here: a mark's arrows are on its own, its boxes may be on others. */
+  lead: string;
   samples: number[];
   rate: number;
   from: number;
@@ -200,25 +227,28 @@ function MarkOn({
   const inside = (t: number) => t >= from && t < to;
   const lit = mark.lit ? ' ecg__mark--lit' : '';
   const parts: preact.JSX.Element[] = [];
-  /** Where the mark's number goes: the first thing drawn. */
-  /** Where the mark's number goes, and which way it reads from there. */
-  let numberAt: [number, number] | null = null;
-  let numberFrom: 'start' | 'end' = 'end';
+  /** Where the mark's number goes, and which way it reads from there: in every box, or by the first arrowhead. */
+  const numbers: { x: number; y: number; from: 'start' | 'end' }[] = [];
 
-  const box = mark.box;
-  if (box && box.from < to && box.to > from) {
+  for (const [i, box] of (mark.boxes ?? []).entries()) {
+    if (box.lead !== lead || box.from >= to || box.to <= from) continue;
     const x0 = xAt(Math.max(box.from, from));
     const x1 = xAt(Math.min(box.to, to));
     const [y0, y1] = box.mv
       ? [Math.max(top, y - box.mv[1] * MM_PER_MV), Math.min(bottom, y - box.mv[0] * MM_PER_MV)]
       : [top, bottom];
-    parts.push(<rect key="box" class={`ecg__band${lit}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="0.8" />);
-    numberAt = [x1 - 0.8, y0 + 2.8];
+    parts.push(
+      <rect key={`b${i}`} class={`${bandClass(mark.edge)}${lit}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="0.8" />,
+    );
+    numbers.push({ x: x1 - 0.8, y: y0 + 2.8, from: 'end' });
   }
 
+  const own = lead === mark.lead;
   const arrows: { at: number; label?: string | undefined }[] = [
-    ...(mark.arrows ?? []),
-    ...(mark.beats ? beatsIn(samples, rate, mark.beats.from, mark.beats.to).map((at) => ({ at, label: mark.beats!.label })) : []),
+    ...((own && mark.arrows) || []),
+    ...(own && mark.beats
+      ? beatsIn(samples, rate, mark.beats.from, mark.beats.to).map((at) => ({ at, label: mark.beats!.label }))
+      : []),
   ];
   const tips: [number, number][] = [];
   for (const a of arrows.filter((a) => inside(a.at))) {
@@ -237,13 +267,11 @@ function MarkOn({
     );
   }
   // To the right of the first arrowhead, clear of the lead's name at the start of the row.
-  if (tips.length && !numberAt) {
-    numberAt = [tips[0]![0] + HALF + 0.5, Math.max(top + 2.6, tips[0]![1] + 1.6)];
-    numberFrom = 'start';
-  }
+  if (tips.length && !numbers.length)
+    numbers.push({ x: tips[0]![0] + HALF + 0.5, y: Math.max(top + 2.6, tips[0]![1] + 1.6), from: 'start' });
 
   // The time between beats, under the trace: so "irregular" is something to read, not only to see.
-  if (mark.beats?.gaps) {
+  if (own && mark.beats?.gaps) {
     const beats = beatsIn(samples, rate, mark.beats.from, mark.beats.to);
     const gy = bottom - 1;
     beats.slice(1).forEach((b, i) => {
@@ -265,11 +293,11 @@ function MarkOn({
   return (
     <g {...point?.(mark.id)}>
       {parts}
-      {numberAt && (
-        <text class="ecg__number" x={numberAt[0]} y={numberAt[1]} style={{ textAnchor: numberFrom }}>
+      {numbers.map((at, i) => (
+        <text key={`n${i}`} class="ecg__number" x={at.x} y={at.y} style={{ textAnchor: at.from }}>
           {mark.n}
         </text>
-      )}
+      ))}
     </g>
   );
 }

@@ -33,6 +33,27 @@
   stroke: var(--ecg-mark);
   stroke-width: 0.4;
 }
+/* One mark's boxes told from another's by their edge, not their colour (plain, then these). */
+.ecg__band--1 {
+  stroke-dasharray: 1.8 1;
+}
+.ecg__band--2 {
+  stroke-dasharray: 0 0.9;
+  stroke-linecap: round;
+}
+.ecg__band--3 {
+  stroke-dasharray: 2.4 0.9 0 0.9;
+  stroke-linecap: round;
+}
+/* The same edge in the key, on the ECG's own paper, so it looks as it does there in either theme. */
+.ecg__swatch {
+  width: 1.8em;
+  height: 1em;
+  margin-inline: 0.15em 0.4em;
+  vertical-align: -0.1em;
+  border-radius: var(--radius);
+  background: var(--ecg-paper);
+}
 .ecg__band.ecg__mark--lit {
   fill-opacity: 0.18;
   stroke-width: 0.7;

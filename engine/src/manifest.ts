@@ -258,7 +258,8 @@ export interface CaseEcg {
 /**
  * A mark on an ECG, on one lead, in seconds from the start: it shows wherever that lead is drawn at that time (on the
  * 12-lead each lead has its quarter; on the rhythm strip, all ten seconds). One or more of:
- * - box: a stretch, as tall as the row or, given mv, from and to so many millivolts (to hug the baseline, say);
+ * - boxes: stretches, each as tall as the row or, given mv, from and to so many millivolts (to hug the baseline, say),
+ *   on the mark's lead or another: one thing seen in several places, so all with its number;
  * - arrows: pointing down at the trace at given times, each optionally labelled ("R", "P");
  * - beats: an arrow over every beat in a stretch, found from the trace, and with gaps, the time between each in ms.
  */
@@ -267,7 +268,7 @@ export interface EcgMark {
   label: string;
   describe: string;
   lead: EcgLead;
-  box?: { from: number; to: number; mv?: [number, number] };
+  boxes?: { from: number; to: number; lead: EcgLead; mv?: [number, number] }[];
   arrows?: { at: number; label?: string }[];
   beats?: { from: number; to: number; label?: string; gaps?: boolean };
 }

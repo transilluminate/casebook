@@ -112,9 +112,36 @@ it('checks an ECG: its samples, checksum, leads and marks, and its name against 
   s.edit(`${E}media.yaml`, 'mv: [-0.3, 0.3]', 'mv: [0.3, -0.3]');
   s.edit(`${E}media.yaml`, /\n\s+beats: .*/, '');
   expect(found().map((p) => p.message)).toEqual([
-    'layers.0.marks.0: give the mark a box:, arrows: or beats: (or more than one)',
+    'layers.0.marks.0: give the mark a box:, boxes:, arrows: or beats:',
     'layers.0.marks.1.lead: a lead as written on an ECG: I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6',
     'layers.0.marks.1.box: mv: is [low, high]',
+  ]);
+});
+
+it('takes several boxes for one ECG mark, each on the mark’s lead or its own', () => {
+  const M = 'content/media/ecg/ecg-af/media.yaml';
+  const s = sandbox();
+  const read = () => checkContent(s.root, { today: '2027-01-01' });
+  const marks = () => read().content.ecgs.get('ecg-af')!.ecg.layers[0]!.marks;
+  const messages = () =>
+    read()
+      .problems.list.filter((p) => p.file === M)
+      .map((p) => p.message);
+  // One, written as box:, is a list of one.
+  expect(marks()[1]!.boxes).toMatchObject([{ lead: 'II', mv: [-0.3, 0.3] }]);
+  s.edit(M, /\n(\s+)box: .*/, '\n$1boxes: [{ from: 1, to: 2 }, { from: 6, to: 7, mv: [-0.1, 0.1], lead: V1 }]');
+  expect(messages()).toEqual([]);
+  expect(marks()[1]!.boxes).toEqual([
+    { lead: 'II', from: 1, to: 2 },
+    { lead: 'V1', from: 6, to: 7, mv: [-0.1, 0.1] },
+  ]);
+  s.edit(M, 'from: 6, to: 7', 'from: 6, to: 12');
+  expect(messages()).toEqual(['mark "no-p-waves" goes to 12 s, after the ECG ends (10 s)']);
+  s.edit(M, 'from: 6, to: 12', 'from: 6, to: 5');
+  s.edit(M, /\n(\s+)boxes:/, '\n$1box: { from: 1, to: 2 }\n$1boxes:');
+  expect(messages()).toEqual([
+    'layers.0.marks.1.boxes.1: from: comes before to:',
+    'layers.0.marks.1: give the mark box: or boxes:, not both',
   ]);
 });
 

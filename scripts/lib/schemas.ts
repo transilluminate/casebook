@@ -1613,6 +1613,11 @@ export type MediaYaml = z.infer<typeof mediaSchema>;
  * an open dataset. Its marks are each on one lead, for a stretch of the ten seconds: what to look at, and where.
  */
 const stretch = z.strictObject({ from: z.number().min(0), to: z.number().positive() });
+const ecgLead = z.enum(ECG_LEADS, `a lead as written on an ECG: ${ECG_LEADS.join(', ')}`);
+/** A stretch: as tall as the row, or from and to so many millivolts (mv: [-0.25, 0.25] hugs the baseline). */
+const ecgBox = stretch.extend({ mv: z.tuple([z.number(), z.number()]).optional() });
+const forwards = [(b: { from: number; to: number }) => b.from < b.to, 'from: comes before to:'] as const;
+const lowToHigh = [(b: { mv?: [number, number] | undefined }) => !b.mv || b.mv[0] < b.mv[1], 'mv: is [low, high]'] as const;
 
 export const ecgMediaSchema = z.strictObject({
   title: z.string().min(1),
@@ -1640,14 +1645,22 @@ export const ecgMediaSchema = z.strictObject({
               /** What it shows, in a sentence: read out, and shown when the layer is on. */
               describe: z.string().min(1),
               /** The lead it is on, as written on an ECG: II, aVF, V1. */
-              lead: z.enum(ECG_LEADS, `a lead as written on an ECG: ${ECG_LEADS.join(', ')}`),
+              lead: ecgLead,
               // Times are seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s;
               // aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten.
-              /** A stretch: as tall as the row, or from and to so many millivolts (mv: [-0.25, 0.25] hugs the baseline). */
-              box: stretch
-                .extend({ mv: z.tuple([z.number(), z.number()]).optional() })
-                .refine((b) => b.from < b.to, 'from: comes before to:')
-                .refine((b) => !b.mv || b.mv[0] < b.mv[1], 'mv: is [low, high]')
+              box: ecgBox
+                .refine(...forwards)
+                .refine(...lowToHigh)
+                .optional(),
+              /** Several, for one thing seen in several places: all with its number. Each on the mark's lead, or its own. */
+              boxes: z
+                .array(
+                  ecgBox
+                    .extend({ lead: ecgLead.optional() })
+                    .refine(...forwards)
+                    .refine(...lowToHigh),
+                )
+                .min(1)
                 .optional(),
               /** Arrows pointing down at the trace at these times; the tip finds the trace. */
               arrows: z
@@ -1660,7 +1673,8 @@ export const ecgMediaSchema = z.strictObject({
                 .refine((b) => b.from < b.to, 'from: comes before to:')
                 .optional(),
             })
-            .refine((m) => m.box || m.arrows || m.beats, 'give the mark a box:, arrows: or beats: (or more than one)'),
+            .refine((m) => !(m.box && m.boxes), 'give the mark box: or boxes:, not both')
+            .refine((m) => m.box || m.boxes || m.arrows || m.beats, 'give the mark a box:, boxes:, arrows: or beats:'),
         ),
       }),
     )

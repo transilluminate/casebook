@@ -7,6 +7,7 @@ import {
   MM_PER_S,
   arrowSpan,
   beatsIn,
+  edgesOf,
   topNear,
   tracePath,
 } from '../../engine/src/player/ecg/Ecg.tsx';
@@ -51,4 +52,22 @@ it('puts an arrowhead over each point, as a sync marker, its tip clear of the tr
     expect(+(19 - tip).toFixed(2)).toBe(peak / 100 + ARROW_CLEAR);
     expect(+(tip - base).toFixed(2)).toBe(HEAD);
   }
+});
+
+it('gives each mark’s boxes their own edge, but only on an ECG where a mark has several', () => {
+  const mark = (id: string, boxes: number) => ({
+    id,
+    ...(boxes && { boxes: Array.from({ length: boxes }, (_, i) => ({ from: i, to: i + 0.5, lead: 'II' as const })) }),
+  });
+  // One box each: all plain, told apart by where they are and their numbers.
+  expect([...edgesOf([mark('a', 1), mark('b', 1)]).values()]).toEqual([0, 0]);
+  // Marks without a box take no edge; past the last, they go round again.
+  const many = edgesOf([mark('a', 3), mark('arrows', 0), mark('b', 2), mark('c', 1), mark('d', 1), mark('e', 1)]);
+  expect([...many]).toEqual([
+    ['a', 0],
+    ['b', 1],
+    ['c', 2],
+    ['d', 3],
+    ['e', 0],
+  ]);
 });
