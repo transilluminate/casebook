@@ -32,7 +32,7 @@ for (const width of [1280, 360]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(at(3));
+    await page.goto(at(4));
     const playback = page.getByRole('figure', { name: 'Playback' });
     const slider = playback.getByRole('slider', { name: 'Time' });
     await expect(slider).toHaveAttribute('aria-valuetext', /^14:00\. Heart rate 88, .*14:00: Pour one/);
@@ -45,6 +45,10 @@ for (const width of [1280, 360]) {
     expect((await playback.boundingBox())!.height).toBeCloseTo(height, 1);
     await playback.getByText('The same, as a table').click();
     await expect(playback.getByRole('row')).toHaveCount(5);
+    // What was said took no time: the playback has it, and the scribe’s sheet doesn’t.
+    const said = '“It was the trend, not the number.”';
+    await expect(playback.getByRole('row').last()).toContainText(said);
+    await expect(page.getByRole('table', { name: 'The record, by time' }).filter({ hasText: said })).toHaveCount(1);
     await expectNoAxeViolations(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });

@@ -187,7 +187,7 @@ export const TAGS = {
     arg: { kind: 'none' },
     placement: 'line-end',
     description:
-      'For the debrief: the monitor’s numbers over the whole story, under one clock, with what the learner did marked on it, and a slider to go back through it. It needs VAR clock. It says what happened and when, never whether it was right: say that in the story, beside it. It leaves out what comes after a # timeskip: in the same scene.',
+      'For the debrief: the monitor’s numbers over the whole story, under one clock, with what the learner did marked on it (as # scribe has it, and also every choice in “speech marks”, even one that took no time), and a slider to go back through it. It needs VAR clock. It says what happened and when, never whether it was right: say that in the story, beside it. It leaves out what comes after a # timeskip: in the same scene.',
     example: 'Here’s the whole night, as the monitor saw it. # playback',
   },
   prealert: {

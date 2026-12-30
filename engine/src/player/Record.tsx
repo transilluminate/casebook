@@ -2,7 +2,7 @@
 import { ChevronDown, ClipboardList } from 'lucide-preact';
 import { useId, useState } from 'preact/hooks';
 import { clockText } from './bedside.ts';
-import { LANES, laneLine, laneScale, momentAt, spanOf, testsIn, valuesOf, written, type Moment } from './record.ts';
+import { LANES, laneLine, laneScale, momentAt, sentences, spanOf, testsIn, valuesOf, written, type Moment } from './record.ts';
 import { FlagMark } from './Report.tsx';
 import { filled } from './visuals/slider-fill.ts';
 
@@ -33,7 +33,7 @@ export function RecordTable({ record, monitor = false }: { record: Moment[]; mon
   const tests = testsIn(rows);
   const lanes = monitor ? LANES.filter((l) => valuesOf(l, rows).some((v) => v !== null)) : [];
   // Beside the time when the monitor's numbers follow, which can run off the side; otherwise after the results.
-  const did = (m: Moment) => <td class="record__did">{m.did.join('. ')}</td>;
+  const did = (m: Moment) => <td class="record__did">{sentences(m.did)}</td>;
   if (!rows.length) return <p>Nothing written down yet.</p>;
   return (
     <div class="report__scroll" tabindex={0} role="region" aria-label="The record, by time">
@@ -110,7 +110,7 @@ export function Playback({ record }: { record: Moment[] }) {
   });
   const said = (m: Moment | undefined) =>
     m
-      ? `${clockText(m.at)}: ${[...m.did, ...m.results.map((r) => `${r.name} ${r.value}${r.unit && ` ${r.unit}`}`)].join('. ')}`
+      ? `${clockText(m.at)}: ${sentences([...m.did, ...m.results.map((r) => `${r.name} ${r.value}${r.unit && ` ${r.unit}`}`)])}`
       : 'Nothing done yet';
   return (
     <figure class="sheet playback" aria-labelledby={`${id}-title`}>

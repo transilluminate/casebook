@@ -25,7 +25,7 @@ interface Props {
   game: Game;
   ctx: RenderContext;
   /** The scribe's record of these scenes. */
-  record: (passages: Passage[]) => Moment[];
+  record: (passages: Passage[], spoken?: boolean) => Moment[];
   now: Ref<HTMLDivElement>;
   onChoose: (index: number) => void;
   onPrescribe: (pad: string, values: Written) => boolean;
@@ -77,7 +77,7 @@ export function Transcript({
   const at = (i: number): RenderContext => ({
     ...base,
     chart: () => deriveNotes(passages.slice(0, i + 1), base.file.medicines).medicines,
-    record: () => recordTo(passages.slice(0, i + 1)),
+    record: (spoken) => recordTo(passages.slice(0, i + 1), spoken),
     wrote: passages[i]?.wrote,
     charted: passages[i]?.charted,
     ended,

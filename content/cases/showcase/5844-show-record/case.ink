@@ -33,6 +33,10 @@ Someone has been writing it all on the back of a menu. # scribe
 === valve ===
 # stage: Outcome
 It hisses for a long time, and settles. # bedside: ECG ecg-sinus-rhythm-89; HR 86; SpO₂ 98; BP 120/76; RR 15 # labs: Pressure 1.0 bar; Water 90 °C
+* [“It was the trend, not the number.”] -> settled
+
+=== settled ===
+Everyone looks up, and then at the menu.
 # outcome: good
 -> debrief
 
@@ -45,5 +49,5 @@ There’s a bang, and it’s raining cappuccino. # bedside: ECG off
 === debrief ===
 # stage: Debrief
 No single reading was out of range. Together, they were. # playback
-How it’s made: the record writes itself, from each result, each choice that took time, and the story’s clock. The case notes keep the same sheet, under Results.
+How it’s made: the record writes itself, from each result, each choice that took time, and the story’s clock. The case notes keep the same sheet, under Results. The playback has all that, and also what you said out loud, even if it took no time.
 -> END

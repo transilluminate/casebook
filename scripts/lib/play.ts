@@ -374,7 +374,7 @@ function renderReport(report: Report | undefined, guess: string | undefined): st
 
 /** The scribe's sheet, a line for each time, as if every report had been opened; for a playback, the monitor too. */
 function renderScribe(file: CaseFile, passages: Passage[], playback: boolean): string[] {
-  const record = recordOf(passages, file, (id) => resultsOf(file, id));
+  const record = recordOf(passages, file, (id) => resultsOf(file, id), playback);
   const lines = (playback ? record : written(record)).map((m) => {
     const results = m.results.map((r) => [r.name, r.value, r.unit, r.flag].filter(Boolean).join(' '));
     const monitor = playback && m.state ? [`(${bedsideText(m.state, file.ecgs?.[m.state.ecg ?? ''])})`] : [];
