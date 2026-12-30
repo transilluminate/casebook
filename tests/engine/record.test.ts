@@ -1,6 +1,17 @@
 /** The scribe's record (`# scribe`) and its playback (`# playback`): engine/src/player/record.ts. */
 import { describe, expect, it } from 'vitest';
-import { LANES, laneLine, momentAt, recordOf, spanOf, testsIn, told, valuesOf, written } from '../../engine/src/player/record.ts';
+import {
+  LANES,
+  laneLine,
+  momentAt,
+  recordOf,
+  sentences,
+  spanOf,
+  testsIn,
+  told,
+  valuesOf,
+  written,
+} from '../../engine/src/player/record.ts';
 import type { Passage } from '../../engine/src/player/game.ts';
 import { parseTag } from '../../engine/src/tags.ts';
 
@@ -42,6 +53,20 @@ describe('the record', () => {
       [193, ['Repeat the gas']],
       [205, []],
     ]));
+  it('has what was said that took no time only when asked, for the playback, in the order it happened', () => {
+    const talk = [
+      scene(100, [], '“It means *she’s* getting tired.”'),
+      scene(100, [], 'Find out more'),
+      scene(100, [], '“Run it again.” (4 minutes)'),
+      scene(104, [], '“Is that right?”'),
+      scene(104, []),
+    ];
+    expect(recordOf(talk, {}).map((m) => m.did)).toEqual([['“Run it again.”'], []]);
+    expect(recordOf(talk, {}, undefined, true).map((m) => m.did)).toEqual([
+      ['“It means she’s getting tired.”', '“Run it again.”'],
+      ['“Is that right?”'],
+    ]);
+  });
   it('has each result at its time, flagged where the test has a range', () => {
     expect(record[0]!.results).toEqual([{ name: 'Potassium', value: '7.4', unit: 'mmol/L', flag: 'H' }]);
     expect(record[2]!.results.map((r) => [r.name, r.flag])).toEqual([
@@ -130,6 +155,11 @@ describe('a playback’s line', () => {
   it('makes no cliff of a wobble', () => expect(laneLine(lane('hr'), at(80, 84))).toBe('M0 55 L96 55 L96 45 L100 45'));
   it('isn’t there if it was never measured', () => expect(laneLine(lane('co2'), at(60, 70))).toBe(''));
 });
+
+it('puts one full stop between things done, not two', () =>
+  expect(sentences(['“Keep going.”', 'Wrote up Vinegar', '“Is it?”', 'pH 7.2'])).toBe(
+    '“Keep going.” Wrote up Vinegar. “Is it?” pH 7.2',
+  ));
 
 it('knows what had last happened by a time', () => {
   const record = recordOf([scene(100, []), scene(110, [])], {});

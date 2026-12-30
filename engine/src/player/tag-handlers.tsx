@@ -59,8 +59,8 @@ export interface RenderContext {
   medicines?: MedicineMode;
   /** The drug chart as it stood at the passage being drawn. */
   chart?: () => MedicineRow[];
-  /** The scribe's record, as it stood at the passage being drawn. */
-  record?: () => Moment[];
+  /** The scribe's record, as it stood at the passage being drawn; `spoken` as in recordOf. */
+  record?: (spoken?: boolean) => Moment[];
   /** What was signed on this passage's prescription pad, if anything. */
   wrote?: Passage['wrote'];
   /** Signs a pad: only in the scene happening now. */
@@ -276,7 +276,7 @@ export const HANDLERS: { [K in TagName]: Handler } = {
     },
   },
   scribe: { after: (_, { record }) => record && <ScribeSlip record={record()} /> },
-  playback: { after: (_, { record }) => record && <Playback record={record()} /> },
+  playback: { after: (_, { record }) => record && <Playback record={record(true)} /> },
   prealert: { after: (_, { file }) => (file.prealert ? <PreAlertCard call={file.prealert} /> : null) },
   spot: {
     after: (id, { file, spotted, onSpot }) => {

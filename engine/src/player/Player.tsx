@@ -417,7 +417,8 @@ function CasePlayer({
     results: (id) => resultsOf(file, id),
   });
   /** What the scribe has down by then: a report's results, once it has been opened. */
-  const record = (passages: Passage[]) => recordOf(passages, file, (id) => (seen.has(id) ? resultsOf(file, id) : []));
+  const record = (passages: Passage[], spoken = false) =>
+    recordOf(passages, file, (id) => (seen.has(id) ? resultsOf(file, id) : []), spoken);
   const latest = g.passages.length - 1;
   // The ECGs and images of a scene still asking its question, whose marks wait for the answer: in the notes too.
   const held = g.held;

@@ -53,8 +53,15 @@ export function told(name: string, text: string, ranges: CaseFile['labRanges'] =
 /**
  * Something done is a choice that moved the clock, or an order signed: looking through a menu takes no time, so it isn't
  * here. What comes after a `# timeskip:` in a scene is another day, so it isn't either.
+ * `spoken` adds what the learner said (a choice in “speech marks”) that took no time: for the playback, as it can be the
+ * judgement the case turns on. A scribe wouldn't write it down.
  */
-export function recordOf(passages: Passage[], file: Pick<CaseFile, 'labRanges'>, results?: Looked['results']): Moment[] {
+export function recordOf(
+  passages: Passage[],
+  file: Pick<CaseFile, 'labRanges'>,
+  results?: Looked['results'],
+  spoken = false,
+): Moment[] {
   const moments: Moment[] = [];
   let state: Bedside | null = null;
   let days = 0;
@@ -86,13 +93,19 @@ export function recordOf(passages: Passage[], file: Pick<CaseFile, 'labRanges'>,
     }
     if (p.wrote) m.did.push(...orderSteps(p.wrote));
     else if (p.charted) m.did.push('Signed the medicines chart');
-    else if (p.chose && passages[i + 1] && passages[i + 1]!.clock !== p.clock) m.did.push(label(p.chose.text));
+    else if (p.chose && passages[i + 1]) {
+      const did = label(p.chose.text);
+      if (passages[i + 1]!.clock !== p.clock || (spoken && did.startsWith('“'))) m.did.push(did);
+    }
   });
   return moments;
 }
 
 /** Only the moments something was written down in: a result, or something done. */
 export const written = (record: Moment[]) => record.filter((m) => m.did.length || m.results.length);
+
+/** Things done, one after another: a full stop between them, unless one has its own (“Keep going.”). */
+export const sentences = (parts: string[]) => parts.join('. ').replace(/([.?!]”)\. /g, '$1 ');
 
 /** The tests in a record, in the order they first came back, each with its unit if every result has the same one. */
 export function testsIn(record: Moment[]): { name: string; unit: string }[] {
