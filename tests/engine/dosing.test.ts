@@ -5,6 +5,7 @@ import {
   comesTo,
   findings,
   judge,
+  keepIO,
   mass,
   strengthOf,
   orderText,
@@ -534,6 +535,30 @@ describe('infusions', () => {
     expect(at('5 ml undiluted IV over 20 minutes', 10)).toEqual(['under']);
     expect(at('10 ml undiluted IV over 2 minutes', 10)).toEqual(['too-fast']);
     expect(at('10 ml IV once only', 10)).toEqual(['too-fast']);
+  });
+  it('judges into the bone (IO) exactly as into a vein, and says IO', () => {
+    for (const text of [
+      '2 g in 100 ml sodium chloride 0.9% IV over 20 minutes',
+      '2 g in 100 ml sodium chloride 0.9% IV at 600 ml/hour',
+      '4 g in 100 ml sodium chloride 0.9% IV over 5 minutes',
+      '2 g IV once only',
+    ])
+      expect(verdicts(bag, text.replace('IV', 'IO'))).toEqual(verdicts(bag, text));
+    for (const text of ['1 mg in 100 ml sodium chloride 0.9% IV at 300 ml/hour', '500 micrograms IV once only'])
+      expect(verdicts(running, text.replace('IV', 'IO'))).toEqual(verdicts(running, text));
+    expect(orderText(order('10 ml undiluted io over 5 minutes'))).toBe('10 ml undiluted IO over 5 minutes');
+    // Where IV is wrong, so is IO, by its own name.
+    const by_mouth: Regimen = { id: 'm', indication: 'M', rules: [{ dose: { max: 1, unit: 'g' }, routes: ['oral'] }] };
+    expect(findings(by_mouth, order('1 g IO once a day'), {})[0]!.why).toBe('IO is not a route for this: use oral');
+  });
+  it('keeps a corrected order going into the bone, if that is how it was written', () => {
+    expect(keepIO('10 ml undiluted IO over 1 minute', '10 ml undiluted IV over 5 minutes')).toBe(
+      '10 ml undiluted IO over 5 minutes',
+    );
+    expect(keepIO('10 ml undiluted IV over 1 minute', '10 ml undiluted IV over 5 minutes')).toBe(
+      '10 ml undiluted IV over 5 minutes',
+    );
+    expect(keepIO('10 mg IO once only', '10 mg nebulised once only')).toBe('10 mg nebulised once only');
   });
   it('wants the glucose a medicine goes in with: how much, whatever its strength', () => {
     const with_glucose: Regimen = {

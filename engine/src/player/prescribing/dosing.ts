@@ -49,8 +49,10 @@ export function strengthOf(product: string | undefined): Strength | undefined {
   return solid ? { mg: Number(solid[1]) * IN_MG[solid[2] as Unit]!, per: solid[3] as 'tablet' | 'capsule' } : undefined;
 }
 
-export const ROUTES = ['oral', 'IV', 'IM', 'SC', 'inhaled', 'nebulised', 'rectal', 'topical'] as const;
+export const ROUTES = ['oral', 'IV', 'IO', 'IM', 'SC', 'inhaled', 'nebulised', 'rectal', 'topical'] as const;
 export type Route = (typeof ROUTES)[number];
+/** Into the bone (IO) is given as into a vein: the same doses, as fast. So a rule for IV covers it, and none is written for IO. */
+const asIV = (r: Route): Route => (r === 'IO' ? 'IV' : r);
 
 /** What an infusion is made up in. */
 export const FLUIDS = ['sodium chloride 0.9%', 'glucose 5%', 'glucose 10%', 'glucose 20%', 'glucose 50%'] as const;
@@ -332,6 +334,14 @@ export function inMg(o: Order): Order {
 }
 
 const doseText = (o: Pick<Order, 'dose'>) => `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`;
+/** An order in the words an IV one would have: to tell whether an IO order is a ready-made (which say IV). */
+export const inIVWords = (o: Order): string => orderText({ ...o, route: asIV(o.route) });
+/** What a stopped order became, still into the bone if that is how it was written: a second check changes the dose, not the way in. */
+export function keepIO(written: string, corrected: string): string {
+  const [from, to] = [parseOrder(written), parseOrder(corrected)];
+  if (typeof from === 'string' || typeof to === 'string' || from.route !== 'IO' || to.route !== 'IV') return corrected;
+  return orderText({ ...to, route: 'IO' });
+}
 /** The medicine in its fluid, and the route, without how fast: "2 g in 100 ml sodium chloride 0.9% IV". */
 const bagText = (o: Pick<Order, 'dose' | 'route'>, bag: Bag) => `${doseText(o)} in ${bag.volume_ml} ml ${bag.fluid} ${o.route}`;
 const overText = (minutes: number) => `over ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
@@ -614,12 +624,12 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   // Too fast is harm, as too much is; an IV dose with no infusion goes straight in.
   const over = rule.over_minutes;
   const pace = order.infusion && minutesOf(order.infusion);
-  if (over?.min !== undefined && (pace === undefined ? order.route === 'IV' : moreThan(over.min, pace))) {
+  if (over?.min !== undefined && (pace === undefined ? asIV(order.route) === 'IV' : moreThan(over.min, pace))) {
     const how = pace === undefined ? 'an injection, straight in' : `over ${duration(pace)}`;
     out.push({ verdict: 'too-fast', why: `${how}: this runs in over ${over.min} minutes or more${forThem}` });
   }
   // Without its glucose, insulin drops the blood sugar: harm too.
-  if (rule.glucose_g && order.route === 'IV') {
+  if (rule.glucose_g && asIV(order.route) === 'IV') {
     const { min, max } = rule.glucose_g;
     const has = order.infusion && !('undiluted' in order.infusion) ? glucoseIn(order.infusion) : 0;
     const needs = min === max ? `${min} g` : `${min} to ${max} g`;
@@ -632,7 +642,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (meant && meant !== regimen.id) {
     out.push({ verdict: 'other-indication', why: `an order for another indication, not ${regimen.indication.toLowerCase()}` });
   }
-  if (!rule.routes.includes(order.route)) {
+  if (!rule.routes.includes(asIV(order.route))) {
     out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
   }
   const minM = rule.dose.min === undefined ? undefined : at(rule.dose.min, rule.dose.unit, rule.dose.per_kg);
@@ -696,14 +706,14 @@ function rateFindings(
     const min = rule.dose.min;
     if (min !== undefined && moreThan(measure({ ...rule.dose, amount: min }, p).value, rate.value))
       out.push({ verdict: 'under', why: `${each(rate)} is less than the ${said(min)} needed${x.forThem}` });
-  } else if (order.route === 'IV') {
+  } else if (asIV(order.route) === 'IV') {
     out.push({ verdict: 'too-fast', why: 'an injection, straight in: this is an infusion, run at a rate' });
   }
   if (x.meant && x.meant !== x.regimen.id)
     out.push({ verdict: 'other-indication', why: `an order for another indication, not ${x.regimen.indication.toLowerCase()}` });
-  if (!rule.routes.includes(order.route))
+  if (!rule.routes.includes(asIV(order.route)))
     out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
-  else if (!order.infusion && order.route !== 'IV')
+  else if (!order.infusion && asIV(order.route) !== 'IV')
     out.push({ verdict: 'too-fast', why: 'given all at once: this is an infusion, run at a rate' });
   return out;
 }

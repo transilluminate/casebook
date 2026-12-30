@@ -26,6 +26,7 @@ import { found } from './images/spot.ts';
 import { score } from './questions/quiz.ts';
 import { caseValues, crcl, judge } from './questions/calculator.ts';
 import { doseText, missing, outcomeOf, rightOnPads, verdictOnPads, type Written } from './prescribing/prescription-pad.ts';
+import { keepIO } from './prescribing/dosing.ts';
 import { equivalentsIn } from './prescribing/equivalent-forms.ts';
 import { pharmacistFor, queriesFor } from './prescribing/pharmacist.ts';
 import { chartOutcome, chartProblem, chartRows, chartText, type Charted } from './prescribing/medicines-chart.ts';
@@ -470,7 +471,7 @@ export class Game {
     return this.take(
       { ...choice, text: `Prescribed ${drug} ${dose}${kept}` },
       {
-        wrote: { pad, values, drug, dose, corrected: to && { drug: to.product ?? drug, dose: to.dose } },
+        wrote: { pad, values, drug, dose, corrected: to && { drug: to.product ?? drug, dose: keepIO(dose, to.dose) } },
       },
     );
   }

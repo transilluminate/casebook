@@ -101,8 +101,8 @@ describe('the text player', () => {
     );
     const { file, search } = orderPad();
     const wrote = (dose: string) => play(file, ['1', `rx:Paracetamol 500mg tablets/${dose}`], search);
-    expect(wrote('1 g IO four times a day')).toContain(
-      'can’t read the dose and directions, “1 g IO four times a day”: "IO" is not a route: use one of oral, IV',
+    expect(wrote('1 g PEG four times a day')).toContain(
+      'can’t read the dose and directions, “1 g PEG four times a day”: "PEG" is not a route: use one of oral, IV, IO',
     );
     expect(wrote('1 g in 100 ml glucose 5% IV, rate to write')).toContain('how fast is still to write');
     expect(wrote('')).toContain('fill in every part, in order: Medicine / Dose and directions');

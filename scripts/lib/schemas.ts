@@ -1219,7 +1219,8 @@ const doseRuleSchema = z
     once: z.literal(true).optional(),
     /** true for a medicine that has to be taken every time (an anticoagulant, a steroid course): "when required" is then too little. */
     regular: z.literal(true).optional(),
-    routes: z.array(z.enum(ROUTES)).min(1),
+    /** IV covers IO (into the bone), which the pad offers and judges the same. */
+    routes: z.array(z.enum(ROUTES).exclude(['IO'])).min(1),
   })
   .refine((r) => !r.once || (r.times_a_day === undefined && r.days === undefined && r.daily_max === undefined), {
     path: ['once'],
