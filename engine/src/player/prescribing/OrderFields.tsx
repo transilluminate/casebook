@@ -324,7 +324,7 @@ export function OrderFields({
             <option value="" />
             {ROUTES.map((r) => (
               <option key={r} value={r}>
-                {r}
+                {r === 'IO' ? 'IO (into bone)' : r}
               </option>
             ))}
           </Select>

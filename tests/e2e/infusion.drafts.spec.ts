@@ -90,7 +90,8 @@ test('a slow injection goes in undiluted, over so many minutes; insulin goes in 
   await choose(page, 'actr', /Actrapid/);
   await page.getByLabel('Dose', { exact: true }).last().fill('10');
   await page.getByLabel('Dose unit').last().selectOption('units');
-  await page.getByLabel('Route').last().selectOption('IV');
+  // Into the bone is judged as into a vein: it is the glucose that is wrong.
+  await page.getByLabel('Route').last().selectOption('IO (into bone)');
   await page.getByLabel('How often').last().selectOption('Infusion or slow IV');
   await page.getByLabel('Made up in').last().fill('50');
   await page.getByLabel('Fluid').last().selectOption('glucose 5%');

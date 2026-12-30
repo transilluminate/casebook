@@ -66,7 +66,7 @@ import { optionMark, summary as quizSummary } from '../../engine/src/player/ques
 import { doseText, optionsFor, findingsWritten, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
 import { equivalentsIn } from '../../engine/src/player/prescribing/equivalent-forms.ts';
 import { queriesFor } from '../../engine/src/player/prescribing/pharmacist.ts';
-import { FLUIDS, RATE_TO_WRITE } from '../../engine/src/player/prescribing/dosing.ts';
+import { FLUIDS, RATE_TO_WRITE, ROUTES } from '../../engine/src/player/prescribing/dosing.ts';
 import { medicineKey, parseBedside, parseVisualArg, type Tier } from '../../engine/src/tags.ts';
 import { changeDoses, chartRows, decisionLabel, decisionsFor } from '../../engine/src/player/prescribing/medicines-chart.ts';
 
@@ -489,6 +489,7 @@ function renderPad(file: CaseFile, id: string, p: Passage, s: Session): string[]
   if (pad.order)
     out.push(
       '    Or write your own: <amount, or 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <how often, or once only> [when required] [for N days]',
+      `    A route is one of: ${ROUTES.join(', ')} (IO is into the bone)`,
     );
   if (pad.order?.infusions)
     out.push(
