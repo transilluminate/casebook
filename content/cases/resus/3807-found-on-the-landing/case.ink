@@ -2,7 +2,7 @@
 // Resus: a slow, broad rhythm that everyone calls complete heart block. It is a potassium of 8.9, in a man on dialysis
 // who missed two sessions, and nobody knows. It is there to be found: his arm, the gas, his GP record, his neighbour.
 //
-// The clock (all invented). He arrives at 07:10, and his heart stops 14 minutes later (stops). Atropine, pacing,
+// The clock (all invented). He arrives at 07:10, and his heart stops 15 minutes later (stops). Atropine, pacing,
 // adrenaline and fluid buy nothing, and adrenaline makes his chest tight. Intensive care, rung early, can't come in time.
 // Too little calcium holds him while it goes in, and 2 minutes more. A full dose,
 // 3 minutes in, holds him: the clock can't hurt him after that. He gets worse 5 minutes before he stops.
@@ -21,7 +21,7 @@ VAR journey_glucose = 0    // set by # pick: 1 if it goes with him
 VAR journey_sugars = 0
 VAR journey_more = 0
 VAR journey_saline = 0
-VAR stops = 444            // when his heart stops: 07:24, unless something changes it
+VAR stops = 445            // when his heart stops: 07:25, unless something changes it
 VAR worse = false          // the turn for the worse has been told
 VAR looked = 0             // when they looked him over; 0 if they haven't. So too the rest
 VAR gas_at = 0
@@ -103,11 +103,15 @@ The needle’s in, and it flushes. Leon hardly flinches.
 }
 
 === turns ===
+-> worsens ->
+-> choices
+
+=== worsens ===
 ~ worse = true
 His head rolls to one side, and it takes a hard squeeze of his shoulder to get his eyes open. His blood pressure is 62/34. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 90; BP 62/34; RR 28
 # speaker: nurse
 “He’s going the wrong way. What are we treating?”
--> choices
+->->
 
 === look ===
 {
@@ -179,7 +183,10 @@ You cut the jumper off, and start at the top. No bump on his head, and his pupil
 Beth comes back at a run, holding the printout. pH 7.12, potassium 8.9, creatinine 1,140, glucose 5.8. # labs: pH 7.12; Potassium 8.9 mmol/L; Creatinine 1140 µmol/L; Glucose 5.8 mmol/L
 # speaker: fy1
 “8.9? {looked or record_at or neighbour_at:Can it even be 8.9?|Nobody said anything about his kidneys.} It’ll be haemolysed: burst blood cells. Shall I run another?”
-{ clock >= stops: -> runs_together }
+{
+- clock >= stops: -> runs_together
+- not worse and stops - clock <= 5: -> worsens ->
+}
 -> gas_choices
 
 === gas_again ===
