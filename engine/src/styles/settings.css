@@ -1,7 +1,10 @@
-/* The settings panel, and its fields. */
+/* What Casebook adds below casebook-core's settings: its switches, and the tools for tutors. */
 .settings {
-  display: grid;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.settings__link,
+.settings__tools {
+  justify-self: stretch;
 }
 .settings__tool .sheet {
   display: grid;
@@ -52,34 +55,6 @@
   font-size: var(--step--1);
   color: var(--ink-muted);
 }
-.field {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.field legend {
-  padding: 0;
-  margin-bottom: var(--space-1);
-  font-weight: var(--strong);
-}
-.field__options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-}
-.option {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2rem;
-  cursor: pointer;
-}
-.option input {
-  width: 1.125rem;
-  height: 1.125rem;
-  margin: 0;
-  accent-color: var(--accent);
-}
 .field .option {
   font-weight: var(--strong);
 }
@@ -87,9 +62,7 @@
   font-weight: 400;
 }
 .field__hint {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--ink-muted);
+  margin-bottom: 0;
 }
 
 @media (max-width: 30rem) {
@@ -102,7 +75,4 @@
   .receipt__detail {
     padding-inline: var(--space-3);
   }
-}
-.site-footer a {
-  white-space: nowrap;
 }

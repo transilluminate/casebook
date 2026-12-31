@@ -15,9 +15,9 @@ import { listedAs } from './equivalent-forms.ts';
 import { comesToWritten, missing, offPisteHint, optionsFor, type Written } from './prescription-pad.ts';
 import { pharmacistFor } from './pharmacist.ts';
 import { getJson } from '../../route.ts';
-import { load, save } from '../../storage.ts';
+import { storage } from '../../storage.ts';
 import { OrderFields } from './OrderFields.tsx';
-import { motionReduced } from '../../settings.ts';
+import { motionReduced } from 'casebook-core';
 
 /** A made-up scribble, not anyone's signature. While `drawing`, it writes itself once, quickly. */
 export function Signature({ drawing }: { drawing: boolean }) {
@@ -338,9 +338,9 @@ const REPORT_AT = 3;
 const CALLS = 'pharmacist-calls';
 /** One more call in this pathway (its page), remembered on this device; how many there have been. */
 function countCall(): number {
-  const calls = load<Record<string, number>>(CALLS, {});
+  const calls = storage.load<Record<string, number>>(CALLS, {});
   const n = (calls[location.pathname] ?? 0) + 1;
-  save(CALLS, { ...calls, [location.pathname]: n });
+  storage.save(CALLS, { ...calls, [location.pathname]: n });
   return n;
 }
 

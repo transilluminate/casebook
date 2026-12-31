@@ -51,7 +51,7 @@ test('the reader’s own setting for less movement stops the monitor, even one a
   const monitor = page.locator('.monitor-slip');
   await expect(monitor.getByRole('button', { name: 'Pause the monitor' })).toBeVisible();
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('radio', { name: 'Reduce' }).check();
+  await page.getByRole('radio', { name: 'Less' }).check();
   await page.keyboard.press('Escape');
   await expect(monitor.getByRole('button', { name: 'Play the monitor' })).toBeVisible();
   await page.reload();

@@ -1,6 +1,6 @@
 /** What nobody meant: double clicks, held keys, keys behind a dialog, a lapsed case's link, settings saved elsewhere, garbled or blocked. */
 import { expect, type Page } from '@playwright/test';
-import { PATHWAY, open, passage, test } from './helpers.ts';
+import { PATHWAY, VINEGAR, open, passage, prescribe, test } from './helpers.ts';
 import { COFFEE } from '../cases.ts';
 
 /** The demo pathway with a second case, and the first one's review lapsed. */
@@ -97,6 +97,72 @@ test('two players on one page keep each other’s settings', async ({ page, cont
   expect(saved).toMatchObject({ textSize: 'larger', theme: 'dark' });
 });
 
+test('a setting changed in one player reaches the others at once', async ({ page, context }) => {
+  await open(page);
+  const other = await context.newPage();
+  await open(other);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('showing or hiding the notes moves nothing in another player, and is how the next page starts', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  for (const p of [page, other]) {
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await open(p);
+  }
+  const notes = (p: Page) => p.getByRole('complementary', { name: 'Case notes' });
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await expect(notes(page)).toHaveCount(0);
+  // A setting that does reach it, so what came before has had its chance to.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(notes(other)).toBeVisible();
+  // Nor when the other changes a setting of its own.
+  await other.getByRole('button', { name: 'Settings' }).click();
+  await other.getByRole('radio', { name: 'Light', exact: true }).check();
+  await other.keyboard.press('Escape');
+  await expect(notes(other)).toBeVisible();
+  await other.reload();
+  await expect(other.getByRole('button', { name: /Press the big button/ })).toBeVisible();
+  await expect(notes(other)).toHaveCount(0);
+});
+
+test('what earlier versions remembered is still remembered', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // Exactly as Casebook wrote them before it took its storage from casebook-core.
+  await page.addInitScript((id) => {
+    if (localStorage.length) return;
+    localStorage.setItem(
+      'casebook:settings',
+      '{"textSize":"large","spacing":"wide","theme":"dark","motion":"reduce","straight":true,"shortcuts":false,"notes":false}',
+    );
+    localStorage.setItem('casebook:pearls', '["an-earlier-pearl"]');
+    localStorage.setItem('casebook:done', `{"${id}":["excellent"],"9188":[]}`);
+  }, COFFEE.id);
+  await open(page);
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(root).toHaveAttribute('data-spacing', 'wide');
+  await expect(root).toHaveAttribute('data-motion', 'reduce');
+  expect(await root.evaluate((r) => r.style.getPropertyValue('--text-scale'))).toBe('1.15');
+  await expect(page.getByText('It has said this since March.')).toHaveCount(0);
+  await expect(page.getByText('Number keys choose')).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Case notes' })).toHaveCount(0);
+  await page.getByRole('button', { name: /Read the laminated/ }).click();
+  await prescribe(page, VINEGAR);
+  // Added to, not started again.
+  const saved = (key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(`casebook:${k}`)!), key);
+  await expect.poll(async () => (await saved('done'))[COFFEE.id]).toEqual(['excellent', expect.any(String)]);
+  expect((await saved('done'))['9188']).toEqual([]);
+  expect((await saved('pearls'))[0]).toBe('an-earlier-pearl');
+});
+
 test('with storage blocked, as some browsers do in an iframe, the case still plays', async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(window, 'localStorage', {
@@ -107,7 +173,7 @@ test('with storage blocked, as some browsers do in an iframe, the case still pla
   );
   await open(page);
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('radio', { name: 'Reduce' }).check();
+  await page.getByRole('radio', { name: 'Less' }).check();
   await page.keyboard.press('Escape');
   await expect(page.locator('.dialog__body *')).toHaveCount(0);
   await page.getByRole('button', { name: /Log a job/ }).click();

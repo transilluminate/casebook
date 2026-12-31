@@ -195,8 +195,8 @@ importers:
         specifier: 5.3.2
         version: 5.3.2
       casebook-core:
-        specifier: github:transilluminate/casebook-core#v0.2.3
-        version: https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c(lucide-preact@1.90.0(preact@11.3.0))(preact@11.3.0)
+        specifier: github:transilluminate/casebook-core#v0.2.4
+        version: https://codeload.github.com/transilluminate/casebook-core/tar.gz/5a7c691604bd53437637a13d130440549bdc2d45(lucide-preact@1.90.0(preact@11.3.0))(preact@11.3.0)
       inkjs:
         specifier: 2.4.0
         version: 2.4.0
@@ -990,9 +990,9 @@ packages:
     resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
 
-  casebook-core@https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c:
-    resolution: {gitHosted: true, integrity: sha512-fSMIgUyHlw2U/EZGV3O7raj+bpNm+7q7IyT6ljnXfbXqqEyPWj6vlOcjwdkgDtyGPMuE61avx0iuNhfeXCUsyA==, tarball: https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c}
-    version: 0.2.3
+  casebook-core@https://codeload.github.com/transilluminate/casebook-core/tar.gz/5a7c691604bd53437637a13d130440549bdc2d45:
+    resolution: {gitHosted: true, integrity: sha512-ZFqvM+iO37a38E58tAIcwK2MqIZimU0eLWLRN/nCbfVIm4PgWeliAorEUMYMASaQN/Oi5K4FzyopzpGqSp7XDA==, tarball: https://codeload.github.com/transilluminate/casebook-core/tar.gz/5a7c691604bd53437637a13d130440549bdc2d45}
+    version: 0.2.4
     engines: {node: '>=26'}
     peerDependencies:
       lucide-preact: ^1.90.0
@@ -1894,7 +1894,7 @@ snapshots:
 
   axe-core@4.14.1: {}
 
-  casebook-core@https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c(lucide-preact@1.90.0(preact@11.3.0))(preact@11.3.0):
+  casebook-core@https://codeload.github.com/transilluminate/casebook-core/tar.gz/5a7c691604bd53437637a13d130440549bdc2d45(lucide-preact@1.90.0(preact@11.3.0))(preact@11.3.0):
     dependencies:
       '@fontsource/atkinson-hyperlegible-mono': 5.3.1
       '@fontsource/atkinson-hyperlegible-next': 5.3.1
