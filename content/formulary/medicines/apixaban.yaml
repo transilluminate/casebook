@@ -26,7 +26,9 @@ regimens:
     rules:
       # Twice a day. Halved to 2.5 mg with at least two of: age 80 or over, weight 60 kg or less, serum creatinine
       # 133 µmol/L or over. Every condition in a when: must hold, so one row per pair.
-      # Creatinine clearance 15 to 29 mL/min on its own also takes it to 2.5 mg. Under 15, not recommended: not modelled.
+      # Creatinine clearance 15 to 29 mL/min on its own also takes it to 2.5 mg. Under 15, not recommended (EMA, PDF page 38).
+      - avoid: true
+        when: { crcl: { under: 15 } }
       - when: { crcl: { at_least: 15, under: 30 } }
         dose: { min: 2.5, max: 2.5, unit: mg }
         times_a_day: { min: 2, max: 2 }

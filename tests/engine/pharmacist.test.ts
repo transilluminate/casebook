@@ -9,6 +9,7 @@ import {
   parseOrder,
   ruleFor,
   type Order,
+  type DoseRule,
   type Regimen,
 } from '../../engine/src/player/prescribing/dosing.ts';
 import { dispensing, dosageUnit, pharmacistFor, queries, type Schedule } from '../../engine/src/player/prescribing/pharmacist.ts';
@@ -18,10 +19,11 @@ const order = (text: string) => parseOrder(text) as Order;
 
 describe('the dispensing pharmacist’s call', () => {
   const order = (days?: number) => parseOrder(`400 mg oral three times a day${days ? ` for ${days} days` : ''}`) as Order;
+  const rule: DoseRule = { dose: { max: 600, unit: 'mg' }, times_a_day: { max: 4 }, days: { max: 30 }, routes: ['oral'] };
   const nsaid: Regimen = {
     id: 'pain',
     indication: 'Pain',
-    rules: [{ dose: { max: 600, unit: 'mg' }, times_a_day: { max: 4 }, days: { max: 30 }, routes: ['oral'] }],
+    rules: [rule],
     usual: { days: { min: 3, max: 14 } },
   };
   it('rings about what is unusual, not wrong', () => {
@@ -33,9 +35,12 @@ describe('the dispensing pharmacist’s call', () => {
   it('never rings about what the rules judge: that is the case’s to teach', () => {
     expect(judge(nsaid, order(40), {}).verdict).toBe('too-long');
     expect(queries(nsaid, order(40), {})).toEqual([]);
+    const avoided: Regimen = { ...nsaid, rules: [{ avoid: true, when: { crcl: { under: 30 } } }, ...nsaid.rules] };
+    expect(judge(avoided, order(5), { crcl: 10 }).verdict).toBe('avoid');
+    expect(queries(avoided, order(5), { crcl: 10 })).toEqual([]);
   });
   it('rings about a year or more whatever the medicine says: a typo, or someone seeing what breaks', () => {
-    const plain: Regimen = { ...nsaid, rules: [{ ...nsaid.rules[0]!, days: undefined }], usual: undefined };
+    const plain: Regimen = { ...nsaid, rules: [{ ...rule, days: undefined }], usual: undefined };
     expect(queries(plain, order(365), {})).toEqual([]);
     expect(queries(plain, order(1000), {})).toEqual(['1000 days is a lot longer than I’d usually see.']);
   });
@@ -118,8 +123,8 @@ describe('controlled drugs on a pad a pharmacy dispenses', () => {
     ]);
   });
   it('takes each product’s own rules', () => {
-    expect(ruleFor(opioid, {}, MR)?.times_a_day?.max).toBe(2);
-    expect(ruleFor(opioid, {}, LIQUID)?.times_a_day?.max).toBe(6);
+    expect(ruleFor(opioid, {}, MR)).toMatchObject({ times_a_day: { max: 2 } });
+    expect(ruleFor(opioid, {}, LIQUID)).toMatchObject({ times_a_day: { max: 6 } });
     expect(judge(opioid, order('10 mg oral every 4 hours'), {}, undefined, MR).verdict).toBe('over');
     expect(judge(opioid, order('10 mg oral every 4 hours'), {}, undefined, LIQUID).verdict).toBe('right');
   });

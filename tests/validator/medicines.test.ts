@@ -1,5 +1,6 @@
 /** The learner formulary: dose rules in order, that can't contradict themselves, checked against two publishers. */
 import { checkContent } from '../../scripts/lib/content.ts';
+import { judge } from '../../engine/src/player/prescribing/dosing.ts';
 import { expect, it } from 'vitest';
 import { sandbox } from './helpers.ts';
 import { theCase } from '../cases.ts';
@@ -108,6 +109,46 @@ it('learner formulary: each regimen is checked against two publishers, where: on
   expect(problems().find((p) => p.code === 'indication-copied')?.message).toContain(
     '"prophylaxis of stroke and systemic embolism"',
   );
+});
+
+it('a medicine to avoid: before the dose rules, for some patients only, with no dose', () => {
+  const M = 'content/formulary/medicines/apixaban.yaml';
+  const AVOID = '      - avoid: true\n        when: { crcl: { under: 15 } }\n';
+  const said = (edit: (s: ReturnType<typeof sandbox>) => void) => {
+    const s = sandbox({ formulary: true });
+    edit(s);
+    const problems = checkContent(s.root, { today: '2027-01-01' }).problems.errors.filter((p) => p.file === M);
+    return problems.map((p) => p.message).join('\n');
+  };
+  expect(said(() => {})).toBe('');
+  expect(
+    said((s) => {
+      s.edit(M, AVOID, '');
+      s.edit(M, '      - when: { age: { at_least: 80 }, weight_kg', `${AVOID}      - when: { age: { at_least: 80 }, weight_kg`);
+    }),
+  ).toContain('af: rule 2 says to avoid it, after a dose rule that some of the same patients could fit first');
+  expect(said((s) => s.edit(M, AVOID, '      - avoid: true\n'))).toContain('regimens.0.rules.0.when');
+  expect(said((s) => s.edit(M, AVOID, '      - avoid: true\n        when: {}\n'))).toContain('say which patients avoid it');
+  expect(said((s) => s.edit(M, AVOID, `${AVOID}        routes: [oral]\n`))).toContain('routes');
+});
+
+it('no DOAC is right for a patient whose kidneys are failing, whatever their age and weight', () => {
+  const { content } = checkContent(process.cwd());
+  for (const id of ['apixaban', 'rivaroxaban', 'edoxaban', 'dabigatran-etexilate']) {
+    const { medicine, readyMade } = content.medicines.get(id)!;
+    const regimen = medicine.regimens.find((r) => r.id === 'af')!;
+    for (const [age, weight_kg] of [
+      [60, 80],
+      [85, 50],
+    ] as const) {
+      const verdicts = (crcl: number) =>
+        readyMade.map(
+          (r) => judge(regimen, r.order!, { age, weight_kg, crcl, creatinine: 200 }, undefined, medicine.products[0]).verdict,
+        );
+      expect(new Set(verdicts(10)), id).toEqual(new Set(['avoid']));
+      expect(verdicts(40), id).toContain('right');
+    }
+  }
 });
 
 it('a once-only dose rule has no frequency or duration: its dose is the most', () => {

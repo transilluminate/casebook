@@ -25,7 +25,9 @@ regimens:
         checked: 2026-12-21
     rules:
       # 20 mg once a day with food; 15 mg once a day if creatinine clearance (Cockcroft–Gault, not eGFR) is 15 to 49
-      # mL/min. Under 15, not recommended: not modelled here, as no case has a patient there.
+      # mL/min. Under 15, not recommended (EMA, PDF page 88).
+      - avoid: true
+        when: { crcl: { under: 15 } }
       - when: { crcl: { at_least: 15, under: 50 } }
         dose: { min: 15, max: 15, unit: mg }
         times_a_day: { min: 1, max: 1 }
