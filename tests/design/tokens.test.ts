@@ -137,7 +137,7 @@ it('never hides the keyboard focus, except where a :focus-visible outline takes 
 });
 
 it('draws the tab icon and the loading page’s book as the mark, in the themes’ colours', async () => {
-  const { LOGO } = await import('../../engine/src/Logo.tsx');
+  const { LOGO } = await import('../../engine/src/mark.ts');
   const icon = readFileSync(join(repo, 'design/favicon.svg'), 'utf8');
   expect(icon).toContain(`d="${LOGO.book}"`);
   expect(icon).toContain(`d="${LOGO.fork}"`);

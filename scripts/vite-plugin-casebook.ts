@@ -12,6 +12,7 @@ import { leaksIn } from './lib/draft-leaks.ts';
 import { ecgPath } from './lib/media.ts';
 import { formatProblem } from './lib/problems.ts';
 import { pretendToday } from './lib/dates.ts';
+import { shellFor } from './lib/shell.ts';
 
 export interface CasebookPluginOptions {
   root: string;
@@ -81,6 +82,13 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       });
     },
 
+    // As built (closeBundle, below): each page with its own outline while it loads.
+    transformIndexHtml(html, ctx) {
+      if (!ctx.server) return html;
+      const path = new URL(ctx.originalUrl ?? '/', 'http://x').pathname;
+      return shellFor(html, path.startsWith(config.base) ? path.slice(config.base.length) : path.slice(1), load().built.files);
+    },
+
     closeBundle() {
       if (config.command !== 'build') return;
       if (drafts) throw new Error('Refusing to build with drafts: --drafts is for local preview only.');
@@ -106,17 +114,19 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       }
       // What no clinician has signed off is for whoever is sent its link, not for a search engine to find. Nor are the doses:
       // they are what our cases need, and somebody searching for a dose needs the BNF.
-      const unlisted = shell.replace('<meta charset="utf-8" />', '$&\n    <meta name="robots" content="noindex" />');
+      const unlisted = (html: string) =>
+        html.replace('<meta charset="utf-8" />', '$&\n    <meta name="robots" content="noindex" />');
+      const page = (path: string) => shellFor(shell, path, built.files);
       const unlist = (page: string) =>
         page === 'in-review/' ||
         page.startsWith('formulary/') ||
         JSON.parse(built.files.get(`${page}manifest.json`) ?? built.files.get(page.replace(/\/$/, '.json')) ?? '{}').status ===
           'review';
-      for (const page of [...built.pages, ...built.casePages, ...built.medicinePages, ...STATIC_PAGES])
-        write(`${page}index.html`, unlist(page) ? unlisted : shell);
+      for (const path of [...built.pages, ...built.casePages, ...built.medicinePages, ...STATIC_PAGES])
+        write(`${path}index.html`, unlist(path) ? unlisted(page(path)) : page(path));
       // Each pathway's printable summary.
-      for (const page of built.pages) write(`${page}summary/index.html`, shell);
-      write('404.html', shell);
+      for (const path of built.pages) write(`${path}summary/index.html`, page(`${path}summary/`));
+      write('404.html', page('404'));
       for (const { from, to } of built.redirects) {
         write(
           `${from}index.html`,

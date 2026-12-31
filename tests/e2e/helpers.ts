@@ -32,6 +32,17 @@ export async function expectNoAxeViolations(page: Page) {
  * fonts, analytics or trackers. The page's Content-Security-Policy (engine/index.html) refuses those and says so.
  */
 export const test = base.extend<{ wellBehaved: void }>({
+  // A page is open once it has arrived: until then its outline is there, whose parts have the page's own classes. A
+  // test that wants to see it arrive says when to go on (waitUntil).
+  page: async ({ page }, run) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      if (!options?.waitUntil) await expect(page.locator('#loading')).toHaveCount(0);
+      return response;
+    };
+    await run(page);
+  },
   wellBehaved: [
     async ({ context, baseURL }, use) => {
       const wrong: string[] = [];
@@ -43,6 +54,10 @@ export const test = base.extend<{ wellBehaved: void }>({
       context.on('weberror', (e) => wrong.push(`threw ${e.error().message}`));
       context.on('console', (m) => {
         if (m.text().includes('Content Security Policy')) wrong.push(m.text());
+      });
+      // Not the visit's first page, which stays under the loading tree a moment (loading.spec.ts tests that).
+      await context.addInitScript(() => {
+        if (location.protocol.startsWith('http')) sessionStorage.setItem('casebook:arrived', '');
       });
       await use();
       expect(wrong).toEqual([]);
