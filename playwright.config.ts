@@ -44,6 +44,13 @@ export default defineConfig({
   projects: [
     { name: 'e2e', testIgnore: [/screenshots/, /\.drafts\./] },
     { name: 'screenshots', testMatch: /screenshots/ },
-    { name: 'drafts', testMatch: /\.drafts\./, use: { baseURL: DRAFTS } },
+    // The drafts server builds each page and trace as it is asked for, so a busy machine gets as long as GitHub's.
+    {
+      name: 'drafts',
+      testMatch: /\.drafts\./,
+      timeout: 90_000,
+      expect: { timeout: 15_000 },
+      use: { baseURL: DRAFTS },
+    },
   ],
 });
