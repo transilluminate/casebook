@@ -136,7 +136,12 @@ You ask the duty GP to see her this afternoon, and explain why: she's on apixaba
 # stage: Outcome
 # timeskip: Three weeks later
 {safety_net_harmful > 0 and choice != "refer":
-    She stopped her apixaban for ten days, as you'd told her. For those days, nothing was protecting her from a stroke. Nothing happened, this time.
+    {
+    - choice == "ibuprofen" or choice == "naproxen" or cc == "strong" or cc == "over":
+        You'd told her to stop her apixaban until her back settled. Her daughter talked her out of it.
+    - else:
+        She stopped her apixaban for ten days, as you'd told her. For those days, nothing was protecting her from a stroke. Nothing happened, this time.
+    }
 }
 {
 - choice == "ibuprofen" or choice == "naproxen":
@@ -198,7 +203,7 @@ The GP saw her that afternoon, and chose a short course of co-codamol at the low
 # stage: Debrief
 {
 - choice == "ibuprofen" or choice == "naproxen":
-    You chose {choice}, with omeprazole. It is the usual first choice for a strained back, which is what makes it the trap. An NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. With her ramipril and kidneys, it strains those too.
+    You chose {choice}, with omeprazole. It is the usual first choice for a strained back, which is what makes it the trap. An NSAID with apixaban raises the risk of bleeding, especially from the gut. Omeprazole lowers that risk; it doesn't remove it. It also strains her kidneys, all the more with her ramipril.
     The sources differ on how firm to be: the apixaban product information asks for care, and the BNF rates the interaction as severe. For her, at 78, on ramipril, with kidneys that are slowing, most prescribers would avoid it. Where you work may have its own guidance. # ref: smpc-apixaban
 - choice == "paracetamol":
     You chose paracetamol on its own: safe with apixaban, but NICE advises against it alone for back pain{ask_tried:, and it had already barely touched hers|. She'd already tried it, which you'd have found out by asking}. Pain relief that doesn't work sends people back to the shop. # pearl: pain-relief-that-works
