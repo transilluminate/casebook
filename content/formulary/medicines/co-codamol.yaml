@@ -18,8 +18,15 @@ regimens:
         where: Indications and dose, tablets
         checked: 2026-12-20
     rules:
-      # 1 or 2 tablets every 4 to 6 hours as required, held to 8 tablets a day: the same for each strength (the BNF;
-      # the 30/500 SmPC says 2 tablets for an adult).
+      # 50 kg or under: 1 tablet up to 4 times a day, 4 in all (2 g of paracetamol). No co-codamol label we read gives a
+      # figure, so this follows paracetamol.yaml (15 mg/kg a dose, never over 2 g a day): the clinical lead, 2026-12-31.
+      - when: { weight_kg: { at_most: 50 } }
+        dose: { min: 1, max: 1, unit: tablet }
+        daily_max: { amount: 4, unit: tablet }
+        times_a_day: { max: 4 }
+        routes: [oral]
+      # Everyone else: 1 or 2 tablets every 4 to 6 hours as required, held to 8 tablets a day: the same for each strength
+      # (the BNF; the 30/500 SmPC says 2 tablets for an adult).
       - dose: { min: 1, max: 2, unit: tablet }
         daily_max: { amount: 8, unit: tablet }
         times_a_day: { max: 6 }
@@ -35,9 +42,17 @@ regimens:
         where: Indications and dose, tablets
         checked: 2026-12-20
     rules:
-      # As for pain, but held to 7 days: a week, then review (the clinical lead, 2026-12-20). The BNF sets no
-      # duration for adults; this is the case's teaching point, so longer is too long, not a pharmacist's call. The
-      # 30/500 SmPC says no more than 3 days without seeing a doctor.
+      # 50 kg or under: as for pain.
+      - when: { weight_kg: { at_most: 50 } }
+        dose: { min: 1, max: 1, unit: tablet }
+        daily_max: { amount: 4, unit: tablet }
+        times_a_day: { max: 4 }
+        days: { max: 7 }
+        routes: [oral]
+      # As for pain, but held to 7 days, then review: the teaching point for an older patient new to codeine, in Something
+      # for the pain (the clinical lead, 2026-12-20 and 31), not a limit for every adult. A younger adult with a proven,
+      # lasting cause is judged by pain, which has none. The BNF sets no duration for adults. The 30/500
+      # SmPC says no more than 3 days without seeing a doctor.
       - dose: { min: 1, max: 2, unit: tablet }
         daily_max: { amount: 8, unit: tablet }
         times_a_day: { max: 6 }

@@ -16,6 +16,7 @@ patient:
   name: Margaret Fenwick
   age: 78
   sex: F
+  weight_kg: 68
   nhs: 999 000 0034
   allergies: []
 medicines:
