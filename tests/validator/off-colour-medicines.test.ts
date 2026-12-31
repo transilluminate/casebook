@@ -55,10 +55,11 @@ describe('metformin', () => {
     expect(is('500 mg oral once a day', 29, product)).toBe('avoid');
   });
 
-  it('goes by creatinine clearance from age 75', () => {
-    // An eGFR of 64 and a clearance of 36, as the patient in case 2329 has.
-    expect(is('1 g oral twice a day', 64, undefined, { age: 74, crcl: 36 })).toBe('right');
-    expect(is('1 g oral twice a day', 64, undefined, { age: 75, crcl: 36 })).toBe('over');
-    expect(is('500 mg oral twice a day', 64, undefined, { age: 89, crcl: 36 })).toBe('right');
+  it('goes by eGFR at any age, with no clearance needed, unless the case says otherwise', () => {
+    expect(is('1 g oral twice a day', 64, undefined, { age: 89 })).toBe('right');
+    expect(is('1 g oral twice a day', 64, undefined, { age: 89, crcl: 36 })).toBe('right');
+    expect(is('1 g oral twice a day', 44, undefined, { age: 80, crcl: 60 })).toBe('over');
+    expect(is('500 mg oral twice a day', 29, undefined, { age: 80, crcl: 60 })).toBe('avoid');
+    expect(is('1 g oral twice a day', 64, undefined, { age: 89, crcl: 36, kidneys_by: 'crcl' })).toBe('over');
   });
 });
