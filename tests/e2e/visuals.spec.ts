@@ -107,6 +107,17 @@ test('a brake sits faint at rest; a drug that boosts it holds its target back, a
   await expect(figure.locator('.pathway__node--resting')).toHaveCount(0);
   await expect(figure.getByText(/Timer boosts Water filter, which holds back Heater\./)).toBeAttached();
   await expect(figure.getByText(/Off: Hot water, Pump, Coffee\./)).toBeAttached();
+
+  // On a phone, the box beside the chain draws in close, so the words don't shrink to nothing; turned back, it spreads out.
+  const svg = figure.locator('svg.pathway');
+  const drawn = () => svg.evaluate((el: SVGSVGElement) => ({ width: el.viewBox.baseVal.width, scale: el.getScreenCTM()!.a }));
+  const before = await drawn();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => (await drawn()).width).toBeLessThan(before.width);
+  expect((await drawn()).scale).toBeGreaterThan(0.75);
+  await expect(figure.locator('.pathway__boost')).toHaveText('+ Timer');
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect.poll(async () => (await drawn()).width).toBe(before.width);
 });
 
 test('a tall diagram scales down to fit the screen, its buttons right under it, and holds its size when they are pressed', async ({

@@ -1,7 +1,7 @@
 /** Visual building blocks: content/visuals/*.yaml → what the player draws (scripts/lib/visuals.ts, engine/src/player/visuals/). */
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../../engine/src/manifest.ts';
-import { layoutPathway, measureSpan, strengths, wrap } from '../../engine/src/player/visuals/pathway.ts';
+import { NARROW, layoutPathway, measureSpan, strengths, wrap } from '../../engine/src/player/visuals/pathway.ts';
 import { tankBand, tankLevel } from '../../engine/src/player/visuals/tank.ts';
 import { weightLines } from '../../engine/src/player/visuals/wrap-label.ts';
 import { visualSchema } from '../../scripts/lib/schemas.ts';
@@ -133,6 +133,12 @@ describe('resolveVisual: pathways', () => {
     expect(boxes.get('at')!.x).toBeGreaterThan(boxes.get('c')!.x);
     expect(boxes.get('a')!.y).toBe(4);
     expect(width).toBeGreaterThanOrEqual(boxes.get('at')!.x + 70);
+
+    // On a phone, about 310px: smaller boxes and a short arrow, so the words stay near their full size.
+    const phone = layoutPathway(p, NARROW);
+    expect(phone.width).toBeLessThan(310);
+    expect(phone.boxes.get('at')!.y).toBe(phone.boxes.get('c')!.y);
+    expect(phone.boxes.get('at')!.x - phone.boxes.get('c')!.x).toBeGreaterThan(NARROW.box); // side by side, not touching
 
     const bad = pathway({
       nodes: { a: 'Vitamin K', b: 'Factors', c: 'Thrombin', d: 'Clot', at: 'Antithrombin' },
