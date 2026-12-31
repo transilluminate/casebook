@@ -1,0 +1,139 @@
+/** The formulary pages' sentences and patients: what faculty read must be what the judge does. */
+import { describe, expect, it } from 'vitest';
+import { changed, clearance, ruleAt, someoneFor, turnsOn, USUAL } from '../../engine/src/formulary/someone.ts';
+import { forWeight, linesOf } from '../../engine/src/formulary/words.ts';
+import { ruleFor, type DoseRule, type Rule } from '../../engine/src/player/prescribing/dosing.ts';
+import { checkContent } from '../../scripts/lib/content.ts';
+import { repo } from '../validator/helpers.ts';
+
+const P = 'Descaler tablets';
+const rule = (more: Partial<DoseRule>): DoseRule => ({ dose: { min: 5, max: 5, unit: 'mg' }, routes: ['oral'], ...more });
+const said = (more: Partial<DoseRule>) => linesOf([rule(more)], P)[0]!;
+
+describe('a dose in words', () => {
+  it.each<[Partial<DoseRule>, string]>([
+    [{ times_a_day: { min: 2, max: 2 }, regular: true }, '5 mg by mouth, twice a day'],
+    [{ dose: { max: 10, unit: 'mg' }, times_a_day: { max: 1 } }, 'up to 10 mg by mouth, once a day'],
+    [{ dose: { min: 500, max: 1000, unit: 'mg' }, times_a_day: { max: 6 } }, '500 mg to 1 g by mouth, up to 6 times a day'],
+    [{ dose: { min: 1500, max: 1500, unit: 'mg' }, once: true }, '1.5 g by mouth, once only'],
+    [{ dose: { max: 1, unit: 'tablet' }, times_a_day: { min: 2, max: 4 } }, 'up to 1 tablet by mouth, 2 to 4 times a day'],
+    [{ times_a_day: { max: 2 }, days: { min: 5 } }, '5 mg by mouth, up to twice a day, for at least 5 days'],
+    [{ days: { max: 1 } }, '5 mg by mouth, for up to 1 day'],
+    [
+      { dose: { min: 5, max: 10, unit: 'microgram', per_kg: true, per: 'hour' }, routes: ['IV'] },
+      '5 to 10 micrograms/kg an hour IV, as an infusion, until it is stopped',
+    ],
+    [
+      {
+        dose: { min: 10, max: 10, unit: 'unit' },
+        glucose_g: { min: 20, max: 50 },
+        over_minutes: { min: 5, max: 30 },
+        once: true,
+        routes: ['IV'],
+      },
+      '10 units IV, with 20 to 50 g of glucose, over 5 to 30 minutes, once only',
+    ],
+    [{ routes: ['IM', 'SC'] }, '5 mg IM or SC'],
+  ])('%j', (more, words) => expect(said(more).dose).toBe(words));
+
+  it('says what else the judge holds it to', () => {
+    expect(said({ regular: true }).also).toEqual(['To be taken regularly, not when required.']);
+    expect(said({ daily_max: { amount: 60, unit: 'mg', per_kg: true } }).also).toEqual([
+      'No more than 60 mg/kg in 24 hours.',
+      'Either regularly or when required.',
+    ]);
+    expect(said({ once: true }).also).toEqual([]);
+  });
+
+  it('works out an amount per kg', () => {
+    expect(forWeight(rule({ dose: { min: 25, max: 50, unit: 'unit', per_kg: true } }), 75)).toBe('1875 to 3750 units');
+    expect(forWeight(rule({}), 75)).toBeNull();
+  });
+});
+
+describe('who a dose is for', () => {
+  const low = (when: Rule['when']) => rule({ when, dose: { min: 2, max: 2, unit: 'mg' } });
+  const who = (rules: Rule[]) => linesOf(rules, P).map((l) => l.who);
+
+  it('words each edge as the rule has it', () => {
+    const edge = (when: Rule['when']) => who([low(when), rule({})])[0];
+    expect(edge({ age: { at_least: 80 } })).toEqual([{ all: ['aged 80 or over'] }]);
+    expect(edge({ age: { at_most: 17 } })).toEqual([{ all: ['aged 17 or under'] }]);
+    expect(edge({ weight_kg: { under: 50 } })).toEqual([{ all: ['weight under 50 kg'] }]);
+    expect(edge({ weight_kg: { over: 120 } })).toEqual([{ all: ['weight over 120 kg'] }]);
+    expect(edge({ crcl: { at_least: 15, under: 30 } })).toEqual([
+      { all: ['creatinine clearance 15 or more but under 30 mL/min'] },
+    ]);
+    expect(edge({ crcl: { over: 15, at_most: 30 } })).toEqual([
+      { all: ['creatinine clearance over 15 but no more than 30 mL/min'] },
+    ]);
+    expect(edge({ crcl: { at_least: 30, at_most: 50 } })).toEqual([{ all: ['creatinine clearance 30 to 50 mL/min'] }]);
+    expect(edge({ hepatic: ['moderate', 'severe'], age: { over: 65 } })).toEqual([
+      { all: ['aged over 65', 'moderate or severe liver impairment'] },
+    ]);
+  });
+
+  const [age, kg, cr] = [{ age: { at_least: 80 } }, { weight_kg: { at_most: 60 } }, { creatinine: { at_least: 133 } }];
+
+  it('puts "any two of three" back together, but only if every pair is there', () => {
+    const all = [low({ ...age, ...kg }), low({ ...age, ...cr }), low({ ...kg, ...cr })];
+    expect(who([...all, rule({})])).toEqual([
+      [{ anyTwoOf: ['aged 80 or over', 'weight 60 kg or less', 'creatinine 133 µmol/L or more'] }],
+      [],
+    ]);
+    expect(who([...all.slice(0, 2), rule({})])[0]).toHaveLength(2);
+    const uneven = [...all.slice(0, 2), low({ weight_kg: { at_most: 50 }, ...cr })];
+    expect(who([...uneven, rule({})])[0]).toHaveLength(3);
+  });
+
+  it('joins neighbours that say the same, and never moves one past a rule between them', () => {
+    expect(who([low(age), low(kg), rule({})])).toHaveLength(2);
+    expect(who([low(age), rule({ when: cr }), low(kg), rule({})])).toHaveLength(4);
+    // The last line is everyone else, even if it says what the one before does.
+    expect(who([rule({ when: age }), rule({})])).toEqual([[{ all: ['aged 80 or over'] }], []]);
+  });
+
+  it('keeps to one product’s rules', () => {
+    const rules = [low(undefined), rule({})].map((r, i) => ({ ...r, products: [`p${i}`] }));
+    expect(linesOf(rules, 'p1')).toMatchObject([{ rules: [1], dose: '5 mg by mouth' }]);
+  });
+});
+
+describe('someone to try it on', () => {
+  it('works out creatinine clearance by Cockcroft and Gault', () => {
+    // 89, 52 kg, creatinine 90: the patient in case 2329, whose record says 36.
+    expect(clearance({ age: 89, weight_kg: 52, creatinine: 90, sex: 'M' })).toBe(36);
+    expect(clearance({ age: 89, weight_kg: 52, creatinine: 90, sex: 'F' })).toBe(31);
+    expect(changed(USUAL, { creatinine: 160 }).crcl).toBe(52);
+  });
+
+  it('asks only about what the rules turn on, and weight for a dose by weight', () => {
+    expect([...turnsOn([rule({})])]).toEqual([]);
+    expect([...turnsOn([rule({ dose: { max: 1, unit: 'mg', per_kg: true } })])]).toEqual(['weight_kg']);
+  });
+
+  it('gives nobody where nobody fits', () => {
+    const rules = [rule({ when: { age: { under: 5 } } }), rule({})];
+    expect(someoneFor(rules, [0], P)).toBeUndefined();
+  });
+});
+
+describe('every medicine in the learner formulary', () => {
+  const all = [...checkContent(repo).content.medicines.values()].flatMap(({ medicine: m }) =>
+    m.regimens.flatMap((r) => m.products.map((product) => ({ name: `${m.name}, ${r.id}, ${product}`, rules: r.rules, product }))),
+  );
+
+  it.each(all)('$name: each line is of rules the judge uses, and shows someone it is for', ({ rules, product }) => {
+    const lines = linesOf(rules, product);
+    expect(lines.at(-1)!.who).toEqual([]);
+    expect(lines.flatMap((l) => l.rules)).toEqual(
+      rules.flatMap((r, i) => (!r.products || r.products.includes(product) ? [i] : [])),
+    );
+    for (const line of lines) {
+      const s = someoneFor(rules, line.rules, product);
+      expect(s, line.dose ?? 'avoid').toBeDefined();
+      expect(ruleFor({ id: 'x', indication: 'x', rules }, s!, product)).toBe(rules[ruleAt(rules, s!, product)]);
+      expect(line.rules).toContain(ruleAt(rules, s!, product));
+    }
+  });
+});

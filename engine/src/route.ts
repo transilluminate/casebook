@@ -10,6 +10,9 @@ export type Route =
   | { page: 'sources' }
   /** What is out for review, for colleagues: nothing links to it. */
   | { page: 'in-review' }
+  /** The medicines Casebook judges orders by, for faculty: only the in-review page links to it. */
+  | { page: 'formulary' }
+  | { page: 'medicine'; id: string }
   /** A pathway (v1/<course>/<topic>/), or one case at its own address (its number). `path` is its page, for its files. */
   | { page: 'pathway' | 'case' | 'summary'; path: string }
   /** Drafts only: choosing an ECG from PTB-XL (pages/EcgPicker.tsx). */
@@ -25,6 +28,9 @@ export function route(pathname = location.pathname): Route {
   if (/^about\/?$/.test(path)) return { page: 'about' };
   if (/^sources\/?$/.test(path)) return { page: 'sources' };
   if (/^in-review\/?$/.test(path)) return { page: 'in-review' };
+  if (/^formulary\/?$/.test(path)) return { page: 'formulary' };
+  const medicine = /^formulary\/([a-z0-9-]+)\/?$/.exec(path);
+  if (medicine) return { page: 'medicine', id: medicine[1]! };
   // Only on the dev server: its data comes from there, and the built site never has it.
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/?$/.test(path)) return { page: 'ecg-picker' };
   if (import.meta.env.DEV && /^v1\/drafts\/ecg\/view\/?$/.test(path)) return { page: 'ecg-view' };

@@ -41,6 +41,10 @@ export function InReview() {
           <Cases cases={list.cases} />
         </section>
       )}
+      <h2>Medicines and doses</h2>
+      <p>
+        <a href={`${BASE}formulary/`}>See the doses Casebook judges prescriptions by</a>, and try them on a patient.
+      </p>
     </Page>
   );
 }

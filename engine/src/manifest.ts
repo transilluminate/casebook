@@ -815,6 +815,35 @@ export interface ReviewCase {
   est_minutes: number;
 }
 
+/** The medicines Casebook judges orders by, for faculty to read (/formulary/): those in review or published. */
+export interface FormularyIndex {
+  schema: 1;
+  medicines: { id: string; name: string; status: CaseStatus; indications: string[] }[];
+}
+/** One of them, from content/formulary/medicines/. */
+export interface FormularyMedicine {
+  schema: 1;
+  id: string;
+  name: string;
+  status: CaseStatus;
+  reviewer: string | null;
+  reviewed_on: string | null;
+  products: string[];
+  /** Its Misuse of Drugs Regulations schedule, if a controlled drug, and that of any product that differs. */
+  controlled: { schedule: number; products: Record<string, number> } | null;
+  regimens: FormularyRegimen[];
+}
+export interface FormularyRegimen extends Regimen {
+  checked_against: { title: string; url?: string | undefined; where: string; checked: string | null }[];
+  /** `open`: an infusion whose rate is left for the learner to write, so there is nothing yet to judge. */
+  ready_made: { text: string; product?: string | undefined; open: boolean }[];
+  /** The cases on this site with a pad that judges by it, each with its patient. */
+  cases: { id: string; title: string; patient: PatientFactors & { sex?: 'F' | 'M' | undefined } }[];
+}
+/** A medicine's page, and (with .json for its slash) its file. */
+export const medicinePagePath = (id: string) => `formulary/${id}/`;
+export const medicinePath = (id: string) => `formulary/${id}.json`;
+
 /** URL path (relative to the site base) for a pathway. `v1` versions the URL schema, not the content. */
 export const pathwayPath = (course: string, topic: string) => `v1/${course}/${topic}/`;
 /** A case's own address, for ever: its number. It plays alone there, whatever pathways list it. */

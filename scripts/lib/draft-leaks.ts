@@ -4,6 +4,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import type { FormularyIndex } from '../../engine/src/manifest.ts';
 
 interface Listed {
   id: string;
@@ -19,7 +20,9 @@ export function leaksIn(out: string, withheld: { id: string }[]): string[] {
       const caseId = /^cases\/(.+)\.json$/.exec(name)?.[1];
       if (caseId !== undefined && ids.has(caseId)) leaks.push(name);
       const { status, cases = [] } = JSON.parse(readFileSync(file, 'utf8')) as Partial<Listed> & { cases?: Listed[] };
+      const listed = name === 'formulary.json' ? (JSON.parse(readFileSync(file, 'utf8')) as FormularyIndex).medicines : [];
       if (status === 'draft') leaks.push(`${name} is a draft`);
+      for (const m of listed) if (m.status === 'draft') leaks.push(`${name} lists ${m.id}, a draft`);
       for (const c of cases) {
         if (ids.has(c.id) && c.status !== 'under-review') leaks.push(`${name} mentions ${c.id}`);
         else if (c.status === 'draft') leaks.push(`${name} lists ${c.id}, a draft`);
