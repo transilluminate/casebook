@@ -37,6 +37,8 @@ VAR glyco = false
 VAR fluid = false
 VAR bipap = false
 VAR stop_point = false     // agreed out loud when to give up on the mask
+VAR rule = ""              // that rule on the whiteboard, drowsy or no better in ten minutes: "early", or "late" if she was quiet by then
+VAR rule_said = false      // Tariq has held them to it
 VAR ketamine_alone = false
 VAR held_off = false       // help was here, and they waited to see
 VAR scanned = false
@@ -195,6 +197,10 @@ The phone on the wall rings. It’s your registrar, ringing back.
 - im or adrenaline or salbutamol: Her heart is racing, and her hands shake. She’s still working for every breath. # bedside: ECG ecg-sinus-tachycardia; HR 150; SpO₂ 93; BP 148/84; RR 33
 - else: She’s working for every breath. One word at a time, and her chest is still almost silent. # bedside: ECG ecg-sinus-tachycardia; HR 142; SpO₂ 93; BP 138/86; RR 35
 }
+{ rule != "" and quiet_at and not rule_said:
+    ~ rule_said = true
+    “That’s drowsy,” says Tariq. “You said that’s when we stop.”
+}
 -> choices
 
 === choices ===
@@ -329,6 +335,10 @@ You set the rate to 12 and give her as long as you can to breathe out.
 “And when do we give up on the mask?”
 * [“If she’s drowsy, or no better in ten minutes. Then she’s intubated.”]
     ~ stop_point = true
+    ~ rule = "early"
+    { quiet_at:
+        ~ rule = "late"
+    }
     Tariq writes it on the whiteboard, with the time.
 * [“Let’s see how she gets on.”]
     Tariq nods, and looks at the clock.
@@ -441,7 +451,7 @@ You pull up a stool. “Breathe out. Long and slow. I’m not going anywhere.”
 {came_back():When you get back to her, the|The} gasping has stopped. Her shoulders have dropped, and she isn’t holding the bed rail any more. {bipap:The mask is still on. }Her pulse has come down to 106, and she’s taking 14 breaths a minute. # bedside: ECG ecg-sinus-rhythm-98; HR 106; SpO₂ 91; BP 114/68; RR 14
 # speaker: fy1
 “Oh, thank goodness. She’s settling.”
-Tariq looks at you.
+Tariq looks at you{rule != "":, then at the whiteboard}.
 -> choices
 
 // ── Someone who can intubate ──
@@ -607,6 +617,10 @@ An arrest call isn’t only for an arrest. SIGN says to tell the anaesthetist an
 {bay_four: You left her, and that’s when things change. The man in bay 4 could have waited. }
 {xray: SIGN does want a chest X-ray in life-threatening asthma. But bring the X-ray machine to her: a corridor is the worst place for this. }
 {ketamine_alone: You sedated her with nobody there who could take over her airway. It looked like calm, and it cost her time. }
+{
+- rule == "early" and goes_quiet: You said when you’d stop: if she was drowsy, or no better in ten minutes. When she went quiet, that was the moment.
+- rule == "late": You said when you’d stop: if she was drowsy, or no better in ten minutes. She’d already gone quiet, so the moment had come.
+}
 {caught: Tariq’s second check stopped {caught == 1:an order|{caught} orders}. That’s a near miss, and the system working. }
 -> the_gas
 
