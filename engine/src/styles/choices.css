@@ -50,26 +50,13 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* Some say a whole sentence, so on a phone they wrap. */
 .button {
-  display: inline-flex;
-  min-height: var(--control-height);
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-4);
-  font: inherit;
-  font-weight: var(--strong);
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  cursor: pointer;
+  white-space: normal;
 }
+/* They sit on cards of their own colour, and some are only an icon: the edge is what shows there is a button. */
 .button--quiet {
-  color: var(--accent);
-  background: transparent;
-}
-a.button {
-  text-decoration: none;
+  border-color: var(--rule-strong);
 }
 /* An ending's actions, on one line: previous case at the start, next at the end, play again and map between. */
 .story__end .button {

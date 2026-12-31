@@ -94,11 +94,13 @@
   width: 100%;
   min-height: 2.75rem;
   justify-content: center;
-  border-style: dashed;
-  border-color: var(--rule-strong);
+  gap: var(--space-1);
+  color: var(--ink);
+  border: 1px dashed var(--rule-strong);
 }
 .chart__add:disabled {
   color: var(--ink-muted);
+  opacity: 1;
   cursor: default;
 }
 /* The decision's icon sits inside its select, at the start. */

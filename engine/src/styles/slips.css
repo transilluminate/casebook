@@ -46,6 +46,7 @@
   margin-bottom: -1px;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+  border-color: var(--rule);
   border-bottom-style: dashed;
 }
 .tab[aria-expanded='true'] .tab__chevron {
@@ -57,7 +58,7 @@
   padding: var(--space-3) var(--space-4);
   color: var(--ink);
   background: var(--paper-sunk);
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
 }
 .tab + .sheet {
