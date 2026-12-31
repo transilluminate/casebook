@@ -14,8 +14,8 @@ regimens:
     checked_against:
       - title: SIGN 158, British guideline on the management of asthma (2024)
         url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
-        where: section 9.3.3, PDF page 43
-        checked: 2026-12-21
+        where: section 9.3.3, PDF page 45
+        checked: 2026-12-31
       - title: BNF, Prednisolone
         where: Indications and dose
         checked: 2026-12-20
@@ -31,10 +31,10 @@ regimens:
     conditions: [copd]
     icd11: [CA22.0]
     checked_against:
-      - title: Right Decisions (NHS Scotland), Treatment of COPD exacerbations
-        url: https://www.rightdecisions.scot.nhs.uk/respiratory-quality-prescribing-strategy-a-guide-for-improvement/chronic-obstructive-pulmonary-disease-copd/treatment-of-exacerbations/
-        where: Treatment of exacerbations
-        checked: 2026-12-21
+      - title: NICE NG115, Chronic obstructive pulmonary disease in over 16s (2018, updated 2019)
+        url: https://www.nice.org.uk/guidance/ng115
+        where: recommendation 1.3.16, PDF page 68
+        checked: 2026-12-31
       - title: BNF, Prednisolone
         where: Indications and dose
         checked: 2026-12-20

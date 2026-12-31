@@ -22,7 +22,8 @@ regimens:
         checked: 2026-12-21
     rules:
       # Day 1, 5 to 10 mg (lower in older people, or over 3 to 4 weeks when anticoagulation isn't urgent); then by the
-      # INR, usually 3 to 9 mg a day, once a day at the same time. Held to 10 mg a dose, once a day.
+      # INR, usually 3 to 9 mg a day, once a day at the same time. Held to 10 mg a dose, once a day: that is the top of
+      # the day 1 range, used here for every day, so a bigger dose, which a few people need to keep their INR up, is over.
       - dose: { max: 10, unit: mg }
         times_a_day: { max: 1 }
         regular: true
