@@ -31,7 +31,7 @@ regimens:
     conditions: [copd]
     icd11: [CA22.0]
     checked_against:
-      - title: NICE NG115, Chronic obstructive pulmonary disease in over 16s (2019)
+      - title: NICE NG115, Chronic obstructive pulmonary disease in over 16s (2018, updated 2019)
         url: https://www.nice.org.uk/guidance/ng115
         where: recommendation 1.3.16, PDF page 68
         checked: 2026-12-31

@@ -7,6 +7,7 @@ export const NICE_GUIDANCE: { id: string; year: number; title: string }[] = [
   { id: 'cg140', year: 2012, title: 'Palliative care for adults: strong opioids for pain relief' },
   { id: 'ng24', year: 2015, title: 'Blood transfusion' },
   { id: 'ng59', year: 2016, title: 'Low back pain and sciatica in over 16s: assessment and management' },
+  { id: 'ng115', year: 2018, title: 'Chronic obstructive pulmonary disease in over 16s: diagnosis and management' },
   { id: 'ng128', year: 2019, title: 'Stroke and transient ischaemic attack in over 16s: diagnosis and initial management' },
   { id: 'ng158', year: 2020, title: 'Venous thromboembolic diseases: diagnosis, management and thrombophilia testing' },
   { id: 'htg552', year: 2020, title: 'High-sensitivity troponin tests for the early rule out of NSTEMI' },
