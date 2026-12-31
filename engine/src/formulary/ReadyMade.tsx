@@ -18,20 +18,25 @@ const SAYS: Record<Verdict, string> = {
   'too-long': 'Too long',
 };
 
-/** `onlyWrong`: say nothing of one that is right, where no patient is being tried and right is the rule. */
-export function ReadyMade({
-  order,
-  regimen,
-  products,
-  someone,
-  onlyWrong = false,
-}: {
+interface Props {
   order: FormularyRegimen['ready_made'][number];
   regimen: FormularyRegimen;
   products: string[];
   someone: Someone;
   onlyWrong?: boolean;
-}) {
+}
+
+/** With the product, where it is for one only. `onlyWrong`: say nothing of one that is right, where no patient is being tried and right is the rule. */
+export function ReadyMade(props: Props) {
+  return (
+    <>
+      <Judged {...props} />
+      {props.order.product && <span class="regimen__hint">{props.order.product}</span>}
+    </>
+  );
+}
+
+function Judged({ order, regimen, products, someone, onlyWrong = false }: Props) {
   if (order.open)
     return (
       <>

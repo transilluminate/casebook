@@ -7,19 +7,23 @@
 release: 2026-01
 codes:
   4A84: { title: 'Anaphylaxis', uri: http://id.who.int/icd/release/11/mms/1868068711 }
+  5A11: { title: 'Type 2 diabetes mellitus', uri: http://id.who.int/icd/release/11/mms/119724091 }
   5C76: { title: 'Hyperkalaemia', uri: http://id.who.int/icd/release/11/mms/707162903 }
   8B10: { title: 'Transient ischaemic attack', uri: http://id.who.int/icd/release/11/mms/826335789 }
   8B11: { title: 'Cerebral ischaemic stroke', uri: http://id.who.int/icd/release/11/mms/636274910 }
+  BA00: { title: 'Essential hypertension', uri: http://id.who.int/icd/release/11/mms/761947693 }
   BA40.0: { title: 'Unstable angina', uri: http://id.who.int/icd/release/11/mms/253490233 }
   BA41: { title: 'Acute myocardial infarction', uri: http://id.who.int/icd/release/11/mms/1334938734 }
   BB00: { title: 'Pulmonary thromboembolism', uri: http://id.who.int/icd/release/11/mms/1014964218 }
   BC81.3: { title: 'Atrial fibrillation', uri: http://id.who.int/icd/release/11/mms/171698302 }
+  BD1Z: { title: 'Heart failure, unspecified', uri: http://id.who.int/icd/release/11/mms/1458683894/unspecified }
   BD71: { title: 'Deep vein thrombosis', uri: http://id.who.int/icd/release/11/mms/925320484 }
   CA22.0: { title: 'Chronic obstructive pulmonary disease with acute exacerbation, unspecified', uri: http://id.who.int/icd/release/11/mms/1665365733 }
   CA23.30: { title: 'Unspecified asthma with exacerbation', uri: http://id.who.int/icd/release/11/mms/753457166 }
   FA0Z: { title: 'Osteoarthritis, unspecified', uri: http://id.who.int/icd/release/11/mms/558562409/unspecified }
   FA20: { title: 'Rheumatoid arthritis', uri: http://id.who.int/icd/release/11/mms/576319925 }
   MG26: { title: 'Fever of other or unknown origin', uri: http://id.who.int/icd/release/11/mms/915343154 }
+  MG29: { title: 'Oedema', uri: http://id.who.int/icd/release/11/mms/826220775 }
   MG31: { title: 'Acute pain', uri: http://id.who.int/icd/release/11/mms/1404135736 }
   MG3Z: { title: 'Pain, unspecified', uri: http://id.who.int/icd/release/11/mms/661232217/unspecified }
   QB9B: { title: 'Palliative care', uri: http://id.who.int/icd/release/11/mms/1492124251 }

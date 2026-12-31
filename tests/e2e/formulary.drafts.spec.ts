@@ -80,7 +80,16 @@ test('morphine: each product has its own dose', async ({ page }) => {
   await expect(row.locator('.regimen__dose').last()).toContainText('10 to 15 mg');
 });
 
-for (const id of ['phytomenadione', 'aspirin', 'morphine', 'prothrombin-complex', 'paracetamol', 'dabigatran-etexilate'])
+for (const id of [
+  'phytomenadione',
+  'aspirin',
+  'morphine',
+  'prothrombin-complex',
+  'paracetamol',
+  'dabigatran-etexilate',
+  'metformin',
+  'ramipril',
+])
   test(`${id} reads well, on a phone in the dark too`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.emulateMedia({ colorScheme: 'dark' });

@@ -64,6 +64,7 @@ function dose(rule: DoseRule): string {
     const { min, max } = rule.times_a_day;
     // At most once a day is once a day: nothing on a pad is less often.
     if (max === 1 || min === max) parts.push(`${times(max)} a day`);
+    else if (min === 1 && max === 2) parts.push('once or twice a day');
     else parts.push(`${min === undefined ? `up to ${times(max)}` : `${min} to ${max} times`} a day`);
   }
   if (rule.days) parts.push(`for ${days(rule.days)}`);
@@ -106,7 +107,7 @@ function asks(when: Condition): string[] {
     when.weight_kg && `weight ${band(when.weight_kg, ' kg')}`,
     when.creatinine && `creatinine ${band(when.creatinine, ' µmol/L')}`,
     when.crcl && `creatinine clearance ${band(when.crcl, ' mL/min')}`,
-    when.hepatic && `${when.hepatic.join(' or ')} liver impairment`,
+    when.hepatic && `${when.hepatic.length === 3 ? 'any' : when.hepatic.join(' or ')} liver impairment`,
   ].filter((x) => x !== undefined);
 }
 
