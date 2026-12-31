@@ -3,7 +3,7 @@
  * without anything moving, then looked back on. On the drafts server, since only a draft uses them.
  */
 import { expect, type Page } from '@playwright/test';
-import { expectNoAxeViolations, test } from './helpers.ts';
+import { arrived, expectNoAxeViolations, test } from './helpers.ts';
 import { theCase } from '../cases.ts';
 
 const CASE = `v1/drafts/all-cases/?case=${theCase('chest-pain-this-morning').id}`;
@@ -239,6 +239,7 @@ test('a film can be looked at closely: a loupe over it, or enlarged to fill the 
   await expect(page.locator('.now .loupe')).toBeVisible();
   expect((await film.boundingBox())!.height).toBe(before.height);
   await page.locator('.now').getByRole('button', { name: 'Enlarge' }).click();
+  await arrived(page);
   const dialog = page.getByRole('dialog', { name: /X-ray/ });
   expect((await dialog.locator('.image__frame').boundingBox())!.width).toBeGreaterThan(before.width);
   await expectNoAxeViolations(page);

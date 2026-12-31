@@ -7,6 +7,14 @@ export const PATHWAY = 'v1/demo/hello/';
 export const settled = (page: Page) =>
   page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
 
+/** The dialog just asked for, open and in its place: before measuring in it, or using the mouse on it. */
+export async function arrived(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await settled(page);
+  return dialog;
+}
+
 export async function expectNoAxeViolations(page: Page) {
   // Contrast is measured on what is painted, so let fade-ins finish first. Some start a moment late (the "More below"
   // pill fades in once the page has laid out), so wait a beat and check again.
