@@ -112,6 +112,22 @@ it('needs the patient’s creatinine and a calculator’s to be the same blood t
   expect(s.check().errors.filter((e) => e.code === 'creatinine-disagrees')).toEqual([]);
 });
 
+it('needs the patient’s eGFR to be on the case’s bloods, and the calculator’s too', () => {
+  const s = sandbox();
+  const yaml = 'content/_examples/case/case.yaml';
+  const said = () => s.check().errors.filter((e) => e.code.startsWith('egfr-'));
+  s.edit(yaml, '  sex: F\n', '  sex: F\n  egfr: 48\n');
+  expect(said()).toMatchObject([{ code: 'egfr-not-shown', file: yaml, line: s.line(yaml, 'egfr: 48') }]);
+  expect(said()[0]!.message).toContain('which show 74');
+  s.edit(yaml, 'egfr: 48', 'egfr: 74');
+  expect(said()).toEqual([]);
+  const calc = 'calculators:\n  crcl:\n    formula: cockcroft-gault\n    weight: 70\n    creatinine: 96\n';
+  s.write(yaml, `${s.read(yaml)}${calc}`);
+  expect(said()).toEqual([]); // the calculator needn't name one
+  s.write(yaml, `${s.read(yaml)}    egfr: 60\n`);
+  expect(said()).toMatchObject([{ code: 'egfr-disagrees' }]);
+});
+
 it('warns on a competency code no framework has, since the summary can’t name it', () => {
   const s = sandbox();
   s.edit(

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { CASE_KINDS, TIERS } from '../../engine/src/tags.ts';
 import { ECG_LEADS, LIST_FIELDS, LOOK_HOW } from '../../engine/src/manifest.ts';
 import { WEIGHT_LINE, weightLines } from '../../engine/src/player/visuals/wrap-label.ts';
-import { HEPATIC, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/prescribing/dosing.ts';
+import { HEPATIC, KIDNEYS, ROUTES, UNITS, VERDICTS, parseOrder } from '../../engine/src/player/prescribing/dosing.ts';
 
 export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use a kebab-case id, e.g. "af-renal-doac"');
 /** A case's number, as YAML reads it (4271) or as text; or an example's name. */
@@ -63,6 +63,13 @@ export const patientSchema = z.strictObject({
   weight_kg: z.number().positive().max(400).optional(),
   /** Creatinine clearance, mL/min, for kidney-based dose rules (`when: crcl`). */
   crcl: z.number().positive().max(250).optional(),
+  /** eGFR, mL/min/1.73 m², for kidney-based dose rules written on it (`when: egfr`): the one on the case's bloods. */
+  egfr: z.number().positive().max(200).optional(),
+  /**
+   * Which of the two a dose rule on eGFR is read by. Absent: eGFR, and creatinine clearance from age 75 (MHRA). Say crcl
+   * for someone younger at an extreme of build, or egfr to hold an older patient to their eGFR.
+   */
+  kidneys_by: z.enum(KIDNEYS).optional(),
   /** Serum creatinine, µmol/L, for dose rules written on it (`when: creatinine`), as apixaban's in AF is. */
   creatinine: z.number().positive().max(2000).optional(),
   /** Liver impairment, for liver-based dose rules (`when: hepatic`). Absent means none. */
@@ -1190,6 +1197,8 @@ const condition = z.strictObject({
   age: band.optional(),
   weight_kg: band.optional(),
   crcl: band.optional(),
+  /** Read by creatinine clearance from age 75, unless the case's patient says otherwise (kidneys_by:). */
+  egfr: band.optional(),
   creatinine: band.optional(),
   hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
 });

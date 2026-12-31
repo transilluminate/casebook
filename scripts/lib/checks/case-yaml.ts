@@ -9,7 +9,7 @@ export const DRAFT_HEADER = 'UNREVIEWED DRAFT: not checked by a clinician. Not f
 /** What case.yaml says of the case: its header, and the names it uses from content/. */
 export function checkCaseYaml(k: CaseCheck) {
   const { c, meta, yamlFile, inkFile, lib, cite } = k;
-  const { problems, read, conditions, cast, formulary, checkRef } = lib;
+  const { problems, read, conditions, cast, formulary, checkRef, ranges } = lib;
   const { topic, isExample, inkSource } = c;
   // Draft header: nobody should mistake an unreviewed file for guidance.
   if (meta) {
@@ -134,13 +134,31 @@ export function checkCaseYaml(k: CaseCheck) {
   meta?.refs.forEach(cite);
   quizRefs.forEach(cite);
 
-  // One patient, one weight and one creatinine: the dose rules and the calculator read the same chart.
+  // The eGFR the doses go by is one the learner can see. A result such as ">90" is not a number to hold it to.
+  const egfr = meta?.patient?.egfr;
+  const shown = [...c.reports.values()].flatMap(({ report }) =>
+    report.kind === 'results' ? report.sections.flatMap((s) => s.rows.filter((r) => r.name === ranges.egfr?.name)) : [],
+  );
+  const numbers = shown.map((r) => Number(r.value)).filter((n) => !Number.isNaN(n));
+  if (egfr !== undefined && numbers.length && !numbers.includes(egfr)) {
+    const line = caseSource.findIndex((l) => /^ {2}egfr:/.test(l));
+    problems.error({
+      code: 'egfr-not-shown',
+      file: yamlFile,
+      line: line === -1 ? undefined : line + 1,
+      message: `the patient's eGFR (${egfr}) is not on any of the case's bloods, which show ${[...new Set(numbers)].join(' and ')}`,
+      fix: 'make egfr: under patient: the result the learner prescribes by',
+    });
+  }
+
+  // One patient, one weight, one creatinine and one eGFR: the dose rules and the calculator read the same chart.
   for (const [name, calc] of Object.entries(meta?.calculators ?? {})) {
     for (const [what, theirs, its, unit, fix] of [
       ['weight', meta?.patient?.weight_kg, calc.weight, 'kg', "make weight: the patient's weight_kg:"],
       ['creatinine', meta?.patient?.creatinine, calc.creatinine, 'µmol/L', 'make them the same blood test: one number in both'],
+      ['egfr', meta?.patient?.egfr, calc.egfr, 'mL/min/1.73 m²', 'make them the same blood test: one number in both'],
     ] as const) {
-      if (theirs === undefined || theirs === its) continue;
+      if (theirs === undefined || its === undefined || theirs === its) continue;
       const line = caseSource.findIndex((l) => new RegExp(`^\\s+${what}(_kg)?:`).test(l));
       problems.error({
         code: `${what}-disagrees`,

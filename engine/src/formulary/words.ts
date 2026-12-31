@@ -107,6 +107,7 @@ function asks(when: Condition): string[] {
     when.weight_kg && `weight ${band(when.weight_kg, ' kg')}`,
     when.creatinine && `creatinine ${band(when.creatinine, ' µmol/L')}`,
     when.crcl && `creatinine clearance ${band(when.crcl, ' mL/min')}`,
+    when.egfr && `eGFR ${band(when.egfr, '')}`,
     when.hepatic && `${when.hepatic.length === 3 ? 'any' : when.hepatic.join(' or ')} liver impairment`,
   ].filter((x) => x !== undefined);
 }
@@ -129,7 +130,8 @@ function together(whens: Condition[]): Who[] {
 export const whoText = (who: Who[]) =>
   who.map((w) => ('all' in w ? w.all.join(' and ') : `any two of ${w.anyTwoOf.join(', ')}`)).join(', or ');
 
-export const sentence = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+/** With a capital, but for "eGFR". */
+export const sentence = (s: string) => (s.startsWith('eGFR') ? s : s[0]!.toUpperCase() + s.slice(1));
 
 /** What a line with no dose says. */
 export const AVOID = 'avoid it';

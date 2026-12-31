@@ -77,12 +77,24 @@ export type Infusion =
 export const HEPATIC = ['none', 'mild', 'moderate', 'severe'] as const;
 export type Hepatic = (typeof HEPATIC)[number];
 
+export const KIDNEYS = ['egfr', 'crcl'] as const;
+export type Kidneys = (typeof KIDNEYS)[number];
+/**
+ * From this age, a rule on eGFR is read by creatinine clearance: eGFR flatters the kidneys of the old and slight (MHRA
+ * Drug Safety Update, October 2019). A rule on creatinine clearance, as a DOAC's is, never goes by eGFR.
+ */
+export const CRCL_FROM_AGE = 75;
+
 /** What the dose rules can ask about the patient: from case.yaml's patient:. */
 export interface PatientFactors {
   age?: number | undefined;
   weight_kg?: number | undefined;
   /** Creatinine clearance, mL/min. */
   crcl?: number | undefined;
+  /** Estimated GFR as the laboratory reports it, mL/min/1.73 m². */
+  egfr?: number | undefined;
+  /** Which of the two a rule on eGFR is read by, where the case decides (extremes of build, say). Absent: by age. */
+  kidneys_by?: Kidneys | undefined;
   /** Serum creatinine, µmol/L: for a rule written on it, as apixaban's dose in AF is. */
   creatinine?: number | undefined;
   hepatic?: Hepatic | undefined;
@@ -103,6 +115,8 @@ export interface Condition {
   age?: Band | undefined;
   weight_kg?: Band | undefined;
   crcl?: Band | undefined;
+  /** Read by creatinine clearance for some patients: kidneysBy(). */
+  egfr?: Band | undefined;
   creatinine?: Band | undefined;
   hepatic?: Hepatic[] | undefined;
 }
@@ -213,10 +227,23 @@ export const VERDICTS: Verdict[] = [
   'too-long',
 ];
 
-/** The factors a condition asks about that the patient doesn't give: the rule can't be chosen without them. */
-export function unknownFactors(when: Condition | undefined, p: PatientFactors): (keyof Condition)[] {
-  return (Object.keys(when ?? {}) as (keyof Condition)[]).filter((k) => p[k] === undefined);
+/** Which number a rule on eGFR is read by for this patient: the case's say, or by age. Undefined if neither is known. */
+export const kidneysBy = (p: PatientFactors): Kidneys | undefined =>
+  p.kidneys_by ?? (p.age === undefined ? undefined : p.age >= CRCL_FROM_AGE ? 'crcl' : 'egfr');
+
+/** The patient's number that a factor is read by: itself, but for eGFR. */
+const readBy = <F extends keyof Condition>(factor: F, p: PatientFactors): F | Kidneys =>
+  factor === 'egfr' ? (kidneysBy(p) ?? 'egfr') : factor;
+
+/** Of these factors, what the patient doesn't give: for eGFR, the number it is read by, or the age that says which. */
+export function missingFactors(factors: (keyof Condition)[], p: PatientFactors): (keyof Condition)[] {
+  const needed = factors.flatMap((f) => (f === 'egfr' && !kidneysBy(p) ? (['age'] as const) : [readBy(f, p)]));
+  return [...new Set(needed)].filter((f) => p[f] === undefined);
 }
+
+/** The factors a condition asks about that the patient doesn't give: the rule can't be chosen without them. */
+export const unknownFactors = (when: Condition | undefined, p: PatientFactors) =>
+  missingFactors(Object.keys(when ?? {}) as (keyof Condition)[], p);
 
 const inBand = (v: number, b: Band) =>
   (b.under === undefined || v < b.under) &&
@@ -229,13 +256,18 @@ export function fits(when: Condition | undefined, p: PatientFactors): boolean {
   if (when.age && (p.age === undefined || !inBand(p.age, when.age))) return false;
   if (when.weight_kg && (p.weight_kg === undefined || !inBand(p.weight_kg, when.weight_kg))) return false;
   if (when.crcl && (p.crcl === undefined || !inBand(p.crcl, when.crcl))) return false;
+  if (when.egfr) {
+    const by = kidneysBy(p);
+    const value = by && p[by];
+    if (value === undefined || !inBand(value, when.egfr)) return false;
+  }
   if (when.creatinine && (p.creatinine === undefined || !inBand(p.creatinine, when.creatinine))) return false;
   if (when.hepatic && !when.hepatic.includes(p.hepatic ?? 'none')) return false;
   return true;
 }
 
 /** The patient's numbers a rule can draw a line on. */
-export const NUMBERED = ['age', 'weight_kg', 'crcl', 'creatinine'] as const;
+export const NUMBERED = ['age', 'weight_kg', 'crcl', 'egfr', 'creatinine'] as const;
 export type NumberedFactor = (typeof NUMBERED)[number];
 
 /** How far from a line a patient's number must be, rounded so 10% of 50 is 5, not 5.000000000000001. */
@@ -251,8 +283,9 @@ export const CLEAR_MARGIN = 0.1;
 export function closeCalls(r: Regimen, p: PatientFactors): { factor: NumberedFactor; value: number; line: number }[] {
   const out: { factor: NumberedFactor; value: number; line: number }[] = [];
   for (const rule of r.rules) {
-    for (const factor of NUMBERED) {
-      const band = rule.when?.[factor];
+    for (const asked of NUMBERED) {
+      const band = rule.when?.[asked];
+      const factor = readBy(asked, p);
       const value = p[factor];
       if (!band || value === undefined) continue;
       for (const line of [band.under, band.at_most, band.at_least, band.over]) {
@@ -579,6 +612,14 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
       .join(' and ');
   if (when.weight_kg) parts.push(`${p.weight_kg} kg, ${band(when.weight_kg, ' kg')}`);
   if (when.crcl) parts.push(`creatinine clearance ${p.crcl} mL/min, ${band(when.crcl, '')}`);
+  if (when.egfr) {
+    const instead = p.kidneys_by ? 'used for this patient in place of eGFR' : `used in place of eGFR from age ${CRCL_FROM_AGE}`;
+    parts.push(
+      kidneysBy(p) === 'crcl'
+        ? `creatinine clearance ${p.crcl} mL/min (${instead}), ${band(when.egfr, '')}`
+        : `eGFR ${p.egfr}, ${band(when.egfr, '')}`,
+    );
+  }
   if (when.creatinine) parts.push(`creatinine ${p.creatinine} µmol/L, ${band(when.creatinine, '')}`);
   if (when.age) parts.push(`aged ${p.age}, ${band(when.age, '')}`);
   if (when.hepatic) parts.push(`${p.hepatic ?? 'no'} liver impairment`);
