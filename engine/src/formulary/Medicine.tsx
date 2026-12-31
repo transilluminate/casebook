@@ -4,7 +4,8 @@ import { longDate } from '../calendar.ts';
 import type { FormularyMedicine } from '../manifest.ts';
 import { medicinePath } from '../manifest.ts';
 import { Page } from '../pages/Page.tsx';
-import { BASE, getJson } from '../route.ts';
+import { getJson } from '../route.ts';
+import { FORMULARY } from './Formulary.tsx';
 import { Regimen } from './Regimen.tsx';
 
 export function Medicine({ id }: { id: string }) {
@@ -13,22 +14,15 @@ export function Medicine({ id }: { id: string }) {
   useEffect(() => {
     getJson<FormularyMedicine>(medicinePath(id)).then(setMedicine, () => setError(true));
   }, [id]);
-  const all = (
-    <p>
-      <a href={`${BASE}formulary/`}>All medicines</a>
-    </p>
-  );
   if (!medicine)
     return (
-      <Page title={error ? 'Medicine not found' : 'Medicine'}>
+      <Page title={error ? 'Medicine not found' : 'Medicine'} wide section={FORMULARY}>
         {error ? <p role="alert">There’s no medicine here, or it could not be loaded.</p> : <p>Loading…</p>}
-        {all}
       </Page>
     );
   const m = medicine;
   return (
-    <Page title={m.name} wide status={m.status}>
-      {all}
+    <Page title={m.name} wide section={FORMULARY} status={m.status}>
       <p>
         {m.reviewer && m.reviewed_on
           ? `Reviewed by ${m.reviewer}, ${longDate(m.reviewed_on)}.`
