@@ -1,0 +1,21 @@
+# References for pain relief. Link, never copy. nice-ng59 and bnf-co-codamol are in anticoagulation.yaml.
+nhs-ibuprofen:
+  title: "NHS: Ibuprofen for adults, how to take it"
+  url: https://www.nhs.uk/medicines/ibuprofen-for-adults/
+  last_checked: 2026-12-31
+nhs-paracetamol:
+  title: "NHS: Paracetamol for adults, how to take it"
+  url: https://www.nhs.uk/medicines/paracetamol-for-adults/
+  last_checked: 2026-12-31
+nhs-back-pain:
+  title: "NHS: Back pain"
+  url: https://www.nhs.uk/conditions/back-pain/
+  last_checked: 2026-12-31
+nhse-otc-2024:
+  title: "NHS England: Conditions for which over the counter items should not be routinely prescribed in primary care, 2024"
+  url: https://www.england.nhs.uk/long-read/policy-guidance-conditions-for-which-over-the-counter-items-should-not-be-routinely-prescribed-in-primary-care/
+  last_checked: 2026-12-31
+smpc-cold-flu-sachets:
+  title: "Lemsip Max Cold and Flu Lemon, SmPC (emc)"
+  url: https://www.medicines.org.uk/emc/product/5612/smpc
+  last_checked: 2026-12-31
