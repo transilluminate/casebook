@@ -1,4 +1,4 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Marks checked by AR, 2026-12-31.
 # From Casebook Media. Change its words and marks there, then update it: only spot: is kept from here.
 # PTB-XL ECG 3476: woman, 75.
 # PTB-XL says: PSVT (paroxysmal supraventricular tachycardia, 100% likely); NST_ (non-specific ST changes); SVTAC (supraventricular tachycardia).
@@ -6,7 +6,7 @@
 # Measured by the machine: rate 169, PR 148, QRS 88, QT 198, QTc 331.
 
 item: ecg-svt
-version: d82406747aff
+version: 7d4d716e9112
 title: A 12-lead ECG, rate about 170
 alt: An ECG with a fast, regular rate of about 170 a minute. The QRS complexes are narrow.
 file: ecg.json

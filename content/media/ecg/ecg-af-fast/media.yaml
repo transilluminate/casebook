@@ -1,4 +1,4 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Marks checked by AR, 2026-12-31.
 # From Casebook Media. Change its words and marks there, then update it: only spot: is kept from here.
 # PTB-XL ECG 14343: man, 74.
 # PTB-XL says: NDT (non-diagnostic T abnormalities, 100% likely); AFIB (atrial fibrillation).
@@ -6,7 +6,7 @@
 # Measured by the machine: rate 108, PR ?, QRS 74, QT 346, QTc 463.
 
 item: ecg-af-fast
-version: 2e68a6590097
+version: d9411726fd50
 title: An ECG, rate about 105
 alt: An ECG with a rate of about 105 a minute.
 file: ecg.json
@@ -27,8 +27,19 @@ layers:
         beats:
           - {from: 0, to: 10, gaps: true}
           - {lead: V1, from: 5, to: 7.5, times: [5.398, 5.971, 6.468, 7.156]}
-      - id: no-p-waves
-        label: No P waves
-        describe: Before each beat there is no P wave, just a low, uneven wobble along the baseline.
-        lead: II
-        box: {from: 3.58, to: 3.88, mv: [-0.3, 0.3]}
+      - id: group
+        label: No discernable P waves
+        describe: Not "popping" P waves. Some leads (V1) have wiggles that can be mistaken... but are they 'convincing'?
+        lead: aVL
+        boxes:
+          - {from: 2.628, to: 4.976, mv: [-0.34, 0.32]}
+          - {lead: II, from: 1.881, to: 3.96, mv: [-0.35, 0.21]}
+          - {lead: I, from: 0.076, to: 2.472, mv: [-0.38, 0.28]}
+      - id: group-2
+        label: P wave 'like' deflections
+        describe: ... these are not convincing
+        lead: V3
+        boxes:
+          - {from: 6.267, to: 6.458, mv: [-0.62, -0.01]}
+          - {lead: V1, from: 6.098, to: 6.445, mv: [-0.24, 0.55]}
+          - {lead: III, from: 1.833, to: 2.067, mv: [-0.3, 0.4]}

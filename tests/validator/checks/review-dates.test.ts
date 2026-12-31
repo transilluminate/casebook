@@ -25,6 +25,9 @@ describe('a published case', () => {
     s.edit('content/asides/whose-job.md', /---\n\n/, '---\n\n<!-- UNREVIEWED DRAFT: not checked by a clinician. -->\n\n');
     s.edit(INK, '# visual: heater tablets', '# image: ct-subdural');
     s.edit(INK, '# visual: extraction cool', '# ecg: ecg-first-degree-block');
+    // Whether or not the real ones have been checked.
+    for (const file of ['content/media/head/ct-subdural/media.yaml', 'content/media/ecg/ecg-first-degree-block/media.yaml'])
+      s.write(file, HEADER + s.read(file));
     expect(
       new Set(
         s
