@@ -49,6 +49,10 @@ const TEXT: [string, string][] = [
   ['danger', 'paper-raised'],
   ['danger', 'paper-sunk'],
   ['draft', 'draft-bg'],
+  ['ink', 'accent-soft'],
+  ['ink-muted', 'accent-soft'],
+  ['accent', 'accent-soft'],
+  ['accent-soft-ink', 'accent-soft'],
 ];
 const UI: [string, string][] = [
   ['rule-strong', 'paper-raised'],
@@ -58,6 +62,7 @@ const UI: [string, string][] = [
   ['accent-line', 'paper'],
   ['accent-line', 'paper-raised'],
   ['accent-line', 'paper-sunk'],
+  ['accent-line', 'accent-soft'],
 ];
 
 describe.each([

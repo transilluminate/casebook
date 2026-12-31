@@ -274,7 +274,8 @@
 }
 /* Choosing which situation to see is not switching a drug on: no red. */
 .counts__switch .visual__toggle[aria-pressed='true'] {
-  color: var(--ink);
+  color: var(--accent-soft-ink);
+  background: var(--accent-soft);
   border: 1px solid var(--accent-line);
   box-shadow: inset 0 0 0 1px var(--accent-line);
 }

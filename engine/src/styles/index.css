@@ -1,5 +1,6 @@
 /* Every style, one file for each part of the player. Colours come only from casebook-core/tokens.css. Later files win over
    earlier ones where both apply, so the order matters: add a new file at the end. */
+@import 'casebook-core/buttons.css';
 @import 'casebook-core/fields.css';
 @import 'casebook-core/slides.css';
 @import 'casebook-core/overlays.css';
