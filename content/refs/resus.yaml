@@ -94,6 +94,12 @@ chothia-2022:
   title: "Chothia et al.: Hypoglycaemia due to insulin therapy for the management of hyperkalaemia (PLoS One 2022)"
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9097985/
   last_checked: 2026-12-27
+# Results: 188 with a potassium of 6.5 or more; 28 had an adverse event within six hours, 22 of them symptomatic
+# bradycardia (under 50, and treated) and 2 VT. One US centre, looking back; its Methods count the slow heart as an event.
+durfey-2017:
+  title: "Durfey et al.: Severe hyperkalemia: can the electrocardiogram risk stratify for short-term adverse events? (Western Journal of Emergency Medicine 2017)"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5576635/
+  last_checked: 2026-12-31
 diribe-2019:
   title: "Diribe and Le: Trimethoprim/sulfamethoxazole-induced bradycardia, renal failure, AV-node blockers, shock and hyperkalemia syndrome (2019)"
   url: https://doi.org/10.5811/cpcem.2019.5.43118
