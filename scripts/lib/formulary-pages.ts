@@ -6,14 +6,24 @@ import { regimenVersion } from './medicines.ts';
 import { namesBnf } from './schemas.ts';
 
 /** `cases`: those this site has, so that no draft's title is given away. */
-export function formularyPages(content: Pick<Content, 'medicines' | 'icd11'>, cases: LoadedCase[]) {
+export function formularyPages(content: Pick<Content, 'medicines' | 'icd11' | 'conditions'>, cases: LoadedCase[]) {
   const all = [...content.medicines].sort(([, a], [, b]) => a.medicine.name.localeCompare(b.medicine.name, 'en-GB'));
+  const usedIn = (medicine: string, regimen: string) =>
+    cases
+      .filter((c) => [...c.prescriptions.values()].some((p) => p.prescription.order?.regimens[medicine]?.id === regimen))
+      .map((c) => ({ id: c.id, title: c.meta!.title }));
   const index: FormularyIndex = {
     schema: 1,
     medicines: all.map(([id, { medicine: m }]) => ({
       id,
       name: m.name,
-      indications: m.regimens.map((r) => r.indication),
+      products: m.products,
+      indications: m.regimens.map((r) => ({
+        id: r.id,
+        text: r.indication,
+        conditions: r.conditions.map((c) => content.conditions[c]!),
+        cases: usedIn(id, r.id),
+      })),
     })),
   };
   const files = new Map<string, FormularyMedicine>();
@@ -33,9 +43,7 @@ export function formularyPages(content: Pick<Content, 'medicines' | 'icd11'>, ca
         ready_made: readyMade
           .filter((o) => o.for === r.id)
           .map(({ text, product, order }) => ({ text, product, open: order === null })),
-        cases: cases
-          .filter((c) => [...c.prescriptions.values()].some((p) => p.prescription.order?.regimens[id]?.id === r.id))
-          .map((c) => ({ id: c.id, title: c.meta!.title })),
+        cases: usedIn(id, r.id),
       })),
     });
   }

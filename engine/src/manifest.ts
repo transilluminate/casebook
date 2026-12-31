@@ -820,7 +820,20 @@ export interface ReviewCase {
 /** The medicines Casebook judges orders by, for faculty to read (/formulary/). */
 export interface FormularyIndex {
   schema: 1;
-  medicines: { id: string; name: string; indications: string[] }[];
+  medicines: ListedMedicine[];
+}
+export interface ListedMedicine {
+  id: string;
+  name: string;
+  products: string[];
+  indications: {
+    id: string;
+    text: string;
+    /** The names of the conditions it treats, to search by. */
+    conditions: string[];
+    /** The cases on this site with a pad that judges by it. */
+    cases: { id: string; title: string }[];
+  }[];
 }
 /** One of them, from content/formulary/medicines/. */
 export interface FormularyMedicine {
