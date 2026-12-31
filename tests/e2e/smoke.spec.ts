@@ -219,6 +219,9 @@ test('the sources and licences page is linked from every page and passes axe', a
   await expect(page.getByRole('heading', { level: 1, name: 'Sources and licences' })).toBeVisible();
   await expect(page.getByText('checked against two or more sources from')).toBeVisible();
   await expectNoAxeViolations(page);
+  // Its contents lead to each part.
+  await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Images and clips' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Images and clips' })).toBeInViewport();
 });
 
 /** Canvas embeds the player in a fixed-height iframe, often 700 to 900 px wide. */
