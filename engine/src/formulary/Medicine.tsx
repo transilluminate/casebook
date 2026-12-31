@@ -1,6 +1,5 @@
 /** One medicine: what Casebook expects for each indication, in sentences, and somebody to try it on. */
 import { useEffect, useState } from 'preact/hooks';
-import { longDate } from '../calendar.ts';
 import type { FormularyMedicine } from '../manifest.ts';
 import { medicinePath } from '../manifest.ts';
 import { Page } from '../pages/Page.tsx';
@@ -22,11 +21,10 @@ export function Medicine({ id }: { id: string }) {
     );
   const m = medicine;
   return (
-    <Page title={m.name} wide section={FORMULARY} status={m.status}>
+    <Page title={m.name} wide section={FORMULARY}>
       <p>
-        {m.reviewer && m.reviewed_on
-          ? `Reviewed by ${m.reviewer}, ${longDate(m.reviewed_on)}.`
-          : 'No clinician has signed this off yet.'}
+        For teaching, not a guide to prescribing. AI checked the doses against the sources listed, and a clinician is
+        double-checking them against the BNF.
         {m.controlled && ` A controlled drug, ${scheduleOf(m.controlled)}.`}
       </p>
       <h2 class="formulary__small">Learners choose from</h2>

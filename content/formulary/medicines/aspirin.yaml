@@ -1,12 +1,8 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # No regimen for preventing stroke in atrial fibrillation: the BNF gives aspirin none, and NICE NG196 advises against
 # aspirin alone for it. A pad for AF judges aspirin as written for another indication.
 id: dmd:774656009
 name: Aspirin
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Aspirin 75mg dispersible tablets
   - Aspirin 300mg dispersible tablets
@@ -14,12 +10,12 @@ regimens:
   - id: secondary-prevention
     indication: Secondary prevention of cardiovascular disease in an adult
     checked_against:
-      - title: BNF, Aspirin
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Aspirin 75mg Gastro-Resistant Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/2614/smpc
         where: section 4.2
+        checked: 2026-12-21
+      - title: BNF, Aspirin
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       - dose: { min: 75, max: 75, unit: mg }
@@ -29,12 +25,12 @@ regimens:
   - id: pain
     indication: Mild to moderate pain, or fever, in an adult
     checked_against:
-      - title: BNF, Aspirin
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Aspirin 300, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/8627/smpc
         where: section 4.2
+        checked: 2026-12-21
+      - title: BNF, Aspirin
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # 300 to 900 mg every 4 to 6 hours when required, 4 g a day at most.
@@ -46,16 +42,16 @@ regimens:
   - id: suspected-tia
     indication: Suspected transient ischaemic attack in an adult, until the diagnosis is made
     checked_against:
-      - title: BNF, Aspirin
-        where: Indications and dose
+      - title: Aspirin 300, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/8627/smpc
+        where: sections 4.1 and 4.2
         checked: 2026-12-21
       - title: NICE NG128, Stroke and TIA in over 16s
         url: https://www.nice.org.uk/guidance/ng128/chapter/Recommendations
         where: rec 1.1.4
         checked: 2026-12-21
-      - title: Aspirin 300, SmPC (emc)
-        url: https://www.medicines.org.uk/emc/product/8627/smpc
-        where: sections 4.1 and 4.2
+      - title: BNF, Aspirin
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       - dose: { min: 300, max: 300, unit: mg }
@@ -65,16 +61,16 @@ regimens:
   - id: stroke-in-af
     indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
     checked_against:
-      - title: BNF, Aspirin
-        where: Indications and dose
+      - title: Aspirin 300, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/8627/smpc
+        where: sections 4.1 and 4.2
         checked: 2026-12-21
       - title: NICE NG128, Stroke and TIA in over 16s
         url: https://www.nice.org.uk/guidance/ng128/chapter/Recommendations
         where: recs 1.4.9 and 1.4.17
         checked: 2026-12-21
-      - title: Aspirin 300, SmPC (emc)
-        url: https://www.medicines.org.uk/emc/product/8627/smpc
-        where: sections 4.1 and 4.2
+      - title: BNF, Aspirin
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       - dose: { min: 300, max: 300, unit: mg }
@@ -84,12 +80,12 @@ regimens:
   - id: acs
     indication: Unstable angina, NSTEMI or STEMI in an adult, the first dose
     checked_against:
-      - title: BNF, Aspirin
-        where: Indications and dose
-        checked: 2026-12-21
       - title: SIGN 148, Acute coronary syndrome, quick reference guide
         url: https://www.sign.ac.uk/assets/qrg148.pdf
         where: PDF page 1, initial management
+        checked: 2026-12-21
+      - title: BNF, Aspirin
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # 300 mg once, chewed or dispersed in water.

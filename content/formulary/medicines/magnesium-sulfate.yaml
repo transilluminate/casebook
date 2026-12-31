@@ -1,10 +1,6 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 id: dmd:776624004
 name: Magnesium sulfate
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Magnesium sulfate 50% (magnesium 2mmol/ml) solution for injection 10ml ampoules
 regimens:

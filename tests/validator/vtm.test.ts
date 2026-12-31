@@ -91,8 +91,7 @@ describe('pnpm vtm and pnpm new:medicine', () => {
     const file = newMedicine(s.root, 'dabigatran etexilate');
     expect(file).toBe('content/formulary/medicines/dabigatran-etexilate.yaml');
     const text = s.read(file);
-    expect(text).toMatch(/^# UNREVIEWED DRAFT/);
-    expect(text).toContain('id: dmd:13568411000001103\nname: Dabigatran etexilate\nstatus: draft\n');
+    expect(text).toContain('id: dmd:13568411000001103\nname: Dabigatran etexilate\nproducts:\n');
     expect(text).toContain('  - Dabigatran etexilate 150mg capsules\n');
     expect(text).not.toMatch(/\bmax:|\bmin:/);
     // pnpm check then says what is still to do.

@@ -1,10 +1,6 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 id: dmd:777067000
 name: Paracetamol
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Paracetamol 500mg tablets
   - Paracetamol 250mg/5ml oral suspension sugar free
@@ -13,12 +9,6 @@ regimens:
   - id: pain
     indication: Mild to moderate pain, or fever, in an adult
     checked_against:
-      - title: BNF, Paracetamol
-        where: Indications and dose, by mouth and IV, adult
-        checked: 2026-12-20
-      - title: Clinical lead's practice
-        where: a single dose by weight, at 50 kg or under
-        checked: 2026-12-20
       - title: Paracetamol 500 mg effervescent tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/10240/smpc
         where: section 4.2, adults
@@ -27,6 +17,12 @@ regimens:
         url: https://www.medicines.org.uk/emc/product/2853/smpc
         where: section 4.2, adults, and weight less than 50 kg
         checked: 2026-12-31
+      - title: Clinical lead's practice
+        where: a single dose by weight, at 50 kg or under
+        checked: 2026-12-20
+      - title: BNF, Paracetamol
+        where: Indications and dose, by mouth and IV, adult
+        checked: 2026-12-20
     rules:
       # A rule for liver impairment would go first, e.g. when: { hepatic: [severe] }, once a source gives its numbers.
       # By mouth, the BNF gives no figure for a low weight: it leaves it to clinical judgement. Both SmPCs say, under

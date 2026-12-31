@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Warfarin's dose follows the INR from day 2, and induction varies locally, so the rules set only the outer limits.
 id: dmd:777947006
 name: Warfarin
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Warfarin 1mg tablets
   - Warfarin 3mg tablets
@@ -14,12 +10,12 @@ regimens:
   - id: af
     indication: Preventing embolism in an adult with atrial fibrillation
     checked_against: &warfarin-checked
-      - title: BNF, Warfarin
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Warfarin 5 mg tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/14333/smpc
         where: section 4.2, posology
+        checked: 2026-12-21
+      - title: BNF, Warfarin
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # Day 1, 5 to 10 mg (lower in older people, or over 3 to 4 weeks when anticoagulation isn't urgent); then by the

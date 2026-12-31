@@ -104,15 +104,16 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
         mkdirSync(dirname(join(out, path)), { recursive: true });
         copyFileSync(join(root, from), join(out, path));
       }
-      // What no clinician has signed off is for whoever is sent its link, not for a search engine to find.
+      // What no clinician has signed off is for whoever is sent its link, not for a search engine to find. Nor are the doses:
+      // they are what our cases need, and somebody searching for a dose needs the BNF.
       const unlisted = shell.replace('<meta charset="utf-8" />', '$&\n    <meta name="robots" content="noindex" />');
-      const inReview = (page: string) =>
+      const unlist = (page: string) =>
         page === 'in-review/' ||
-        page === 'formulary/' ||
+        page.startsWith('formulary/') ||
         JSON.parse(built.files.get(`${page}manifest.json`) ?? built.files.get(page.replace(/\/$/, '.json')) ?? '{}').status ===
           'review';
       for (const page of [...built.pages, ...built.casePages, ...built.medicinePages, ...STATIC_PAGES])
-        write(`${page}index.html`, inReview(page) ? unlisted : shell);
+        write(`${page}index.html`, unlist(page) ? unlisted : shell);
       // Each pathway's printable summary.
       for (const page of built.pages) write(`${page}summary/index.html`, shell);
       write('404.html', shell);

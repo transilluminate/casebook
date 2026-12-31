@@ -1,10 +1,6 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 id: dmd:776871008
 name: Naproxen
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Naproxen 250mg tablets
   - Naproxen 500mg tablets
@@ -12,12 +8,12 @@ regimens:
   - id: pain
     indication: Painful, inflamed joints in an adult, as in osteoarthritis or rheumatoid arthritis
     checked_against:
-      - title: BNF, Naproxen
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Naproxen 500mg Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/2639/smpc
         where: section 4.2
+        checked: 2026-12-21
+      - title: BNF, Naproxen
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       - dose: { min: 250, max: 1000, unit: mg }

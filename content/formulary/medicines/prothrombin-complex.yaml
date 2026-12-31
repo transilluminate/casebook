@@ -1,4 +1,3 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # The BNF heads it "dried prothrombin complex"; dm+d lists it only by brand, so this entry is our own (local:), and
 # its products are the brands, named as the BNF lists them (the clinical lead's choice, 2026-12-21: as a ward or
@@ -6,9 +5,6 @@
 # the brand its local guideline prescribes (as a trust's major-bleed protocol does).
 id: local:prothrombin-complex
 name: Prothrombin complex
-status: review
-reviewer: null
-reviewed_on: null
 # One product per brand, with no vial size: the prescriber writes the dose in units, and the nurses choose the vials
 # to make it up (the clinical lead, 2026-12-21). The BNF lists Beriplex P/N 250, 500 and 1000, and Octaplex 500 and
 # 1000 unit vials.
@@ -19,9 +15,6 @@ regimens:
   - id: warfarin-major-bleed
     indication: Major bleeding in an adult on warfarin, after phytomenadione, started under specialist supervision
     checked_against:
-      - title: BNF, Dried prothrombin complex
-        where: Indications and dose; medicinal forms
-        checked: 2026-12-21
       - title: Beriplex P/N 1000 IU, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/3031/smpc
         where: section 4.2
@@ -29,6 +22,9 @@ regimens:
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
+      - title: BNF, Dried prothrombin complex
+        where: Indications and dose; medicinal forms
         checked: 2026-12-21
     rules:
       # 25 to 50 units/kg by intravenous infusion, once. The Beriplex SmPC picks within it by the INR (25, 35 or 50

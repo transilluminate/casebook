@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # dm+d lists the vials only by brand, so this entry is our own (local:), and its products are the two UK brands.
 id: local:insulin-soluble
 name: Soluble insulin
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Actrapid 100units/ml solution for injection 10ml vials
   - Humulin S 100units/ml solution for injection 10ml vials

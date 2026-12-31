@@ -1,10 +1,6 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 id: dmd:776287003
 name: Ibuprofen
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Ibuprofen 200mg tablets
   - Ibuprofen 400mg tablets
@@ -12,12 +8,12 @@ regimens:
   - id: pain
     indication: Mild to moderate pain in an adult
     checked_against:
-      - title: BNF, Ibuprofen
-        where: Indications and dose, immediate-release
-        checked: 2026-12-21
       - title: Brufen Tablets 400 mg, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/6713/smpc
         where: section 4.2
+        checked: 2026-12-21
+      - title: BNF, Ibuprofen
+        where: Indications and dose, immediate-release
         checked: 2026-12-21
     rules:
       - dose: { min: 200, max: 600, unit: mg }
@@ -30,13 +26,13 @@ regimens:
   - id: pain-bought
     indication: Short-term pain that an adult treats at home, with ibuprofen from a shop
     checked_against:
-      - title: NHS, Ibuprofen for adults
-        url: https://www.nhs.uk/medicines/ibuprofen-for-adults/
-        where: How to take it, 200 mg and 400 mg tablets
-        checked: 2026-12-31
       - title: Boots Ibuprofen 200 mg Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/6729/smpc
         where: section 4.2, adults
+        checked: 2026-12-31
+      - title: NHS, Ibuprofen for adults
+        url: https://www.nhs.uk/medicines/ibuprofen-for-adults/
+        where: How to take it, 200 mg and 400 mg tablets
         checked: 2026-12-31
     rules:
       # The packet's limits, not a prescriber's: 1,200 mg a day, at least 4 hours apart, and 10 days before seeing a doctor.

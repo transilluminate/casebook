@@ -24,6 +24,6 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 ## Rules
 
 - A new rule goes in code (schema, check or test), not in this file. Keep this file under 30 lines.
-- Clinical text you write is `status: draft` with the UNREVIEWED header. Only the clinical lead publishes.
+- Clinical text you write is `status: draft` with the UNREVIEWED header (a formulary medicine has neither). Only the clinical lead publishes.
 - No doses in engine code. No network requests off-site. WCAG 2.2 AA. British English.
 - Conventional commits: `content:`, `engine:`, `widget:`, `design:`, `ci:`, `docs:`.

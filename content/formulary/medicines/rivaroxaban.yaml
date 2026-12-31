@@ -1,10 +1,6 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 id: dmd:777455008
 name: Rivaroxaban
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Rivaroxaban 20mg tablets
   - Rivaroxaban 15mg tablets
@@ -12,9 +8,6 @@ regimens:
   - id: af
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
     checked_against:
-      - title: BNF, Rivaroxaban
-        where: Indications and dose; renal impairment
-        checked: 2026-12-21
       - title: Xarelto 20 mg film-coated tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/2793/smpc
         where: section 4.2, renal impairment
@@ -22,6 +15,9 @@ regimens:
       - title: Xarelto, EMA product information
         url: https://www.ema.europa.eu/en/documents/product-information/xarelto-epar-product-information_en.pdf
         where: section 4.2, PDF page 86
+        checked: 2026-12-21
+      - title: BNF, Rivaroxaban
+        where: Indications and dose; renal impairment
         checked: 2026-12-21
     rules:
       # 20 mg once a day with food; 15 mg once a day if creatinine clearance (Cockcroft–Gault, not eGFR) is 15 to 49

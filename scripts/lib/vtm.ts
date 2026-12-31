@@ -90,8 +90,8 @@ export const fileNameOf = (name: string) =>
     .replace(/^-|-$/g, '');
 
 /**
- * Starts content/formulary/medicines/<name>.yaml for one medicine: its id, name and products from dm+d, draft, and
- * no numbers. Copying a regimen from another medicine and pnpm check's errors take it from there.
+ * Starts content/formulary/medicines/<name>.yaml for one medicine: its id, name and products from dm+d, and no
+ * numbers. Copying a regimen from another medicine and pnpm check's errors take it from there.
  */
 export function newMedicine(root: string, words: string, fileName?: string): string {
   const found = findVtms(root, words);
@@ -115,16 +115,12 @@ export function newMedicine(root: string, words: string, fileName?: string): str
   writeFileSync(
     join(root, file),
     [
-      '# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.',
       '# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.',
       '# Started by pnpm new:medicine from dm+d. Next: keep only the products learners should choose from; copy',
       `# regimens and ready-made prescriptions from a medicine like it (e.g. ${EXAMPLES.medicine}),`,
       '# in our own words, each regimen checked_against: two publishers (where: and checked:); then pnpm check.',
       `id: dmd:${v.id}`,
       `name: ${v.name}`,
-      'status: draft',
-      'reviewer: null',
-      'reviewed_on: null',
       'products:',
       ...scoped.map((p) => `  - ${p}`),
       'regimens: []',

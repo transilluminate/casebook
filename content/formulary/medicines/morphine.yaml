@@ -1,12 +1,8 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # A controlled drug: Schedule 2, except the 10mg/5ml oral solution, which is Schedule 5. On a pad a pharmacy
 # dispenses, Schedule 2 needs the total to supply in words and figures.
 id: dmd:773372004
 name: Morphine
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Morphine sulfate 10mg/5ml oral solution
   - Morphine 10mg modified-release tablets
@@ -18,9 +14,6 @@ regimens:
   - id: palliative-pain
     indication: Starting oral morphine for pain in palliative care, in an adult who has not had opioids before
     checked_against:
-      - title: BNF, Morphine
-        where: Indications and dose, palliative care; chronic pain
-        checked: 2026-12-20
       - title: "NICE CG140, Palliative care for adults: strong opioids"
         url: https://www.nice.org.uk/guidance/cg140/chapter/Recommendations
         where: rec 1.1.5
@@ -29,6 +22,9 @@ regimens:
         url: https://www.palliativecareguidelines.scot.nhs.uk/scottish-palliative-care-guidelines/symptoms/pain/pain-management/
         where: Step 3
         checked: 2026-12-21
+      - title: BNF, Morphine
+        where: Indications and dose, palliative care; chronic pain
+        checked: 2026-12-20
     rules:
       # Immediate-release, every 4 hours: to start, 20 to 30 mg a day in all (BNF palliative care; NICE CG140), and no
       # more than 10 mg a dose (BNF chronic pain, 5 to 10 mg every 4 hours). Then adjusted to response.

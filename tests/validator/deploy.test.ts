@@ -49,12 +49,13 @@ describe('pnpm build', () => {
     const manifest = JSON.parse(readFileSync(join(out, 'v1/demo/hello/manifest.json'), 'utf8'));
     expect(manifest.cases).toEqual([expect.objectContaining({ id: COFFEE.id, status: 'under-review' })]);
     expect(() => readFileSync(join(out, `cases/${COFFEE.id}.json`))).toThrow('ENOENT');
-    // Search engines are asked to pass over what is out for review, and only that.
+    // Search engines are asked to pass over what is out for review and the formulary, and only those.
     const page = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
     expect(page('in-review')).toContain('content="noindex"');
     expect(page('formulary')).toContain('content="noindex"');
     const { medicines } = JSON.parse(readFileSync(join(out, 'formulary.json'), 'utf8')) as FormularyIndex;
-    for (const m of medicines) expect(page(`formulary/${m.id}`).includes('noindex')).toBe(m.status !== 'published');
+    expect(medicines.length).toBeGreaterThan(0);
+    for (const m of medicines) expect(page(`formulary/${m.id}`)).toContain('content="noindex"');
     expect(page(COFFEE.id)).not.toContain('noindex');
   });
 });
@@ -74,20 +75,6 @@ describe('the check for leaks', () => {
     expect(site({ 'v1/a/b/manifest.json': { cases: [{ id: 'stroke', status: 'published' }] } })).toEqual([
       'v1/a/b/manifest.json mentions stroke',
     ]);
-  });
-
-  it('finds a draft medicine, by its own file or in the list', () => {
-    expect(site({ 'formulary/x.json': { id: 'x', status: 'draft' } })).toEqual(['formulary/x.json is a draft']);
-    expect(
-      site({
-        'formulary.json': {
-          medicines: [
-            { id: 'x', status: 'draft' },
-            { id: 'y', status: 'review' },
-          ],
-        },
-      }),
-    ).toEqual(['formulary.json lists x, a draft']);
   });
 
   it('allows a lapsed case’s placeholder, and anything else that shares its id', () => {

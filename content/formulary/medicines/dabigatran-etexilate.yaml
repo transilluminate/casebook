@@ -1,10 +1,6 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 id: dmd:13568411000001103
 name: Dabigatran etexilate
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Dabigatran etexilate 150mg capsules
   - Dabigatran etexilate 110mg capsules
@@ -12,9 +8,6 @@ regimens:
   - id: af
     indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
     checked_against:
-      - title: BNF, Dabigatran etexilate
-        where: Indications and dose; renal impairment
-        checked: 2026-12-21
       - title: Pradaxa 150 mg hard capsules, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/4703/smpc
         where: section 4.2, table 1; renal impairment
@@ -22,6 +15,9 @@ regimens:
       - title: Pradaxa, EMA product information
         url: https://www.ema.europa.eu/en/documents/product-information/pradaxa-epar-product-information_en.pdf
         where: section 4.2, PDF page 73
+        checked: 2026-12-21
+      - title: BNF, Dabigatran etexilate
+        where: Indications and dose; renal impairment
         checked: 2026-12-21
     rules:
       # Twice a day: 150 mg to 74; 110 to 150 mg from 75 to 79; 110 mg from 80. A creatinine clearance of 30 to 50
