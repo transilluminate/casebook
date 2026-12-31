@@ -98,10 +98,15 @@
   .compare__table td {
     padding-top: var(--space-1);
   }
+  /* A long dose wraps under itself, not under its label. */
+  .compare__table td[data-label] {
+    padding-left: 4.5rem;
+  }
   .compare__table td[data-label]::before {
     content: attr(data-label);
     display: inline-block;
-    min-width: 4.5rem;
+    width: 4.5rem;
+    margin-left: -4.5rem;
     color: var(--ink-muted);
   }
   .compare__table .compare__why {

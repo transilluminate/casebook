@@ -93,7 +93,7 @@ Her CHA₂DS₂-VASc is 4: a high stroke risk.
 Her ORBIT is 1: a low bleeding risk.
 {chadsvasc_points != 4 or orbit_points != 1: You scored {chadsvasc_points} and {orbit_points}.}
 The decision about her anticoagulation is Dr Mensah's. But what do you think she'll decide? Look up what NICE says about falls, and about poor control on warfarin. # ref: nice-ng196
-* [Restart her warfarin as before, once her INR is under 5]
+* [Restart her warfarin as before, now that her INR is back in range]
     ~ predict = "warfarin"
     -> round
 * [Stop her anticoagulation: she's falling]

@@ -85,7 +85,7 @@ What do you advise about the aspirin? One answer is best.
 # timeskip: Six months later
 {
 - answer == "stop":
-    The aspirin is gone, and her GP has noted why. She told her sister, too. # outcome: good
+    The aspirin is gone, and her GP has noted why. Her sister still takes hers: her own doctor prescribed it. # outcome: good
 - answer == "ppi":
     Her stomach has been fine. But in the spring she had a nosebleed that took an hour to stop. Omeprazole protects the stomach, not the nose. # outcome: harm
 - answer == "leave":

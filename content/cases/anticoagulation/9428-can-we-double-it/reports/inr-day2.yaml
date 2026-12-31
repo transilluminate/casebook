@@ -14,5 +14,3 @@ predict:
 sections:
   Clotting:
     inr-warfarin: { value: 1.1, was: 1.0 }
-    pt: 13
-    aptt: 30

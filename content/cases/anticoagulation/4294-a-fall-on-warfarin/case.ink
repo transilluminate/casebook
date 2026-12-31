@@ -136,7 +136,7 @@ One answer is best.
 {plan != "vitamin-k":
     The best answer: stop her warfarin, give 1 to 3 mg of IV vitamin K, close the cut, and get an urgent CT of her head.
 }
-First, her **head**. A scalp cut on warfarin means an urgent CT, even with nothing else to prompt one: the BSH and NICE agree. People on anticoagulants bleed into the head after smaller knocks, and later. # ref: bsh-warfarin-2011 # ref: nice-ng232 # pearl: cut-head-on-warfarin
+First, her **head**. On warfarin, the BSH says a cut or bruised scalp needs an urgent CT. NICE is softer: when nothing else prompts a scan, consider one within 8 hours. With an INR of 6.4 and a cut that won't stop, she has hers now. People on warfarin can bleed into the head after smaller knocks, and later. # ref: bsh-warfarin-2011 # ref: nice-ng232 # pearl: cut-head-on-warfarin
 Then her **INR**. Between 5 and 8, with a minor bleed: stop the warfarin, and give vitamin K. The BSH gives 1 to 3 mg IV for a bleed that isn't major. It brings the INR down within 6 to 8 hours. Restart warfarin when the INR is under 5. # ref: cks-anticoagulation-oral # ref: bsh-warfarin-2011
 Where warfarin works: # visual: reversing-warfarin warfarin
 And how a dose of vitamin K overrides it: # visual: reversing-warfarin vitamin-k
