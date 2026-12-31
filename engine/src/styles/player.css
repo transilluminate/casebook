@@ -139,6 +139,10 @@ span.player__brand {
   gap: var(--space-1);
   margin-left: auto;
 }
+/* On a sheet, or a choice already made, the usual hover is the colour behind it: these go lighter instead. */
+:is(.sheet, .receipt__item) .icon-button:hover:not(:disabled) {
+  background: var(--paper-raised);
+}
 .player__bar .tool {
   gap: var(--space-1);
 }
