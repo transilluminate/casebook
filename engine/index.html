@@ -11,7 +11,7 @@
     <!-- Only this site's own files, whatever the content or a package asks for: the browser refuses the rest. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-CcBTOeet8VQADVx6rSSZcsuObr0UpLC/WPkUdeHd9Ks='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-NkCLVWgdTvETCn/R2O5hurmS/8IOCpRAVezrgmYyJZQ='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
     />
     <title>Casebook</title>
     <link rel="icon" type="image/svg+xml" href="../design/favicon.svg" />
@@ -99,20 +99,19 @@
       (() => {
         const all = (name) => [...document.querySelectorAll(`#loading .tree__${name}`)];
         const [branches, ends, [route], [arrived]] = [all('branch'), all('end'), all('route'), all('arrived')];
+        let last;
         const choose = () => {
-          const last = route.getAttribute('d');
-          let way = last;
-          let end = 0;
-          while (way === last) {
-            way = branches[0].getAttribute('d');
-            for (let n = 0; 2 * n + 1 < branches.length; end = n) {
-              n = 2 * n + (Math.random() < 0.5 ? 1 : 2);
-              way += branches[n].getAttribute('d').replace(/^M[^C]*/, '');
-            }
+          let way = branches[0].getAttribute('d');
+          let n = 0;
+          while (2 * n + 1 < branches.length) {
+            n = 2 * n + (Math.random() < 0.5 ? 1 : 2);
+            if (n === last) n += n % 2 ? 1 : -1; // the end it was at: the one beside it instead
+            way += branches[n].getAttribute('d').replace(/^M[^C]*/, '');
           }
+          last = n;
           route.setAttribute('d', way);
-          const there = ends[end - (branches.length - ends.length)];
-          for (const at of ['cx', 'cy']) arrived.setAttribute(at, there.getAttribute(at));
+          const end = ends[n - (branches.length - ends.length)];
+          for (const at of ['cx', 'cy']) arrived.setAttribute(at, end.getAttribute(at));
         };
         choose();
         route.addEventListener('animationiteration', choose);

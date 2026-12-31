@@ -37,21 +37,24 @@ test('the tree goes when the case can’t be loaded, and from a page with nothin
   await expect(page.locator('#loading')).toHaveCount(0);
 });
 
-test('takes a different route through the tree each time round, whatever the last one was', async ({ page }) => {
-  await page.route(`**/cases/${COFFEE.id}.json`, () => {}); // never arrives
-  await page.goto(`${COFFEE.id}/`);
-  const route = page.locator('.tree__route');
-  const ways = await route.evaluate((el) =>
-    Array.from({ length: 40 }, () => {
-      el.dispatchEvent(new Event('animationiteration'));
-      const end = document.querySelector('.tree__arrived')!;
-      const at = `${end.getAttribute('cx')} ${end.getAttribute('cy')}`;
-      return { way: el.getAttribute('d')!, at };
-    }),
-  );
-  ways.forEach(({ way, at }, i) => {
-    expect(way.endsWith(at)).toBe(true); // the end that lights is the one it reached
-    if (i) expect(way).not.toBe(ways[i - 1]!.way);
+for (const toss of ['a fair coin', 'the same side every time']) {
+  test(`takes a different route through the tree each time round (${toss})`, async ({ page }) => {
+    if (toss !== 'a fair coin') await page.addInitScript(() => (Math.random = () => 0.99));
+    await page.route(`**/cases/${COFFEE.id}.json`, () => {}); // never arrives
+    await page.goto(`${COFFEE.id}/`);
+    const route = page.locator('.tree__route');
+    const ways = await route.evaluate((el) =>
+      Array.from({ length: 40 }, () => {
+        el.dispatchEvent(new Event('animationiteration'));
+        const end = document.querySelector('.tree__arrived')!;
+        const at = `${end.getAttribute('cx')} ${end.getAttribute('cy')}`;
+        return { way: el.getAttribute('d')!, at };
+      }),
+    );
+    ways.forEach(({ way, at }, i) => {
+      expect(way.endsWith(at)).toBe(true); // the end that lights is the one it reached
+      if (i) expect(way).not.toBe(ways[i - 1]!.way);
+    });
+    if (toss === 'a fair coin') expect(new Set(ways.map((w) => w.at)).size).toBeGreaterThan(4); // eight ends, 40 goes
   });
-  expect(new Set(ways.map((w) => w.at)).size).toBeGreaterThan(4); // eight ends, 40 goes
-});
+}
