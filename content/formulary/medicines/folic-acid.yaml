@@ -1,0 +1,32 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776022004
+name: Folic acid
+products:
+  - Folic acid 5mg tablets
+# Not here, because no dose rule can say it, so a case has to: it is taken on another day than the methotrexate, and it
+# doesn't treat methotrexate poisoning (folinic acid does). Its other uses, daily, wait for a case that needs them.
+regimens:
+  - id: with-methotrexate
+    indication: Alongside weekly methotrexate
+    who: Adults on methotrexate for rheumatoid arthritis, on another day of the week
+    conditions: [rheumatoid-arthritis]
+    icd11: [FA20]
+    checked_against:
+      - title: BSR guideline on csDMARD prescription and monitoring (2025)
+        url: https://doi.org/10.1093/rheumatology/keaf522
+        where: recommendation 11b, pages 10 and 11
+        checked: 2026-12-31
+      - title: NHS England, National shared care protocol, Methotrexate in adult services (2022)
+        url: https://www.england.nhs.uk/wp-content/uploads/2022/07/B1621_xvii_methotrexate-oral-and-subcutaneous-for-patients-in-adult-services-excluding-cancer-care.docx
+        where: section 5
+        checked: 2026-12-31
+    rules:
+      # Both say at least 5 mg, at least once a week, and never on the methotrexate day: so every day is too often. Neither
+      # gives a most. 15 mg is ours: the most in a day the tablet's label allows, for a shortage of folate.
+      - dose: { min: 5, max: 15, unit: mg }
+        weekly: true
+        regular: true
+        routes: [oral]
+ready_made:
+  - { for: with-methotrexate, order: 5 mg oral once a week }
+  - { for: with-methotrexate, order: 5 mg oral once a week for 84 days }
