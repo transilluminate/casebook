@@ -11,7 +11,7 @@
     <!-- Only this site's own files, whatever the content or a package asks for: the browser refuses the rest. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-4jtvdagmZbZ3aFKyWzc3I/cUPPE+jbUYGCndWvJrOL8='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-qQlPEWDPViA8PaJMa6+ept6qZ3ULehFTYdRDuBaflB0='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
     />
     <title>Casebook</title>
     <link rel="icon" type="image/svg+xml" href="../design/favicon.svg" />
@@ -104,6 +104,14 @@
     <!-- Here, not in a file of its own, so it needn't wait for one. The policy above names it by its hash: change a letter
          and tests/design gives you the new one. -->
     <script>
+      // Only a visit's first page always shows the tree (styles/loading.css). If the browser won't say, this isn't it.
+      let again = true;
+      try {
+        again = sessionStorage.getItem('casebook:arrived') !== null;
+        sessionStorage.setItem('casebook:arrived', '');
+      } catch {}
+      document.getElementById('loading').classList.toggle('loading--again', again);
+
       // A coin tossed at each fork, so no two waits are alike. The branches are in order: those from number n are 2n + 1 and
       // 2n + 2. Two routes take turns, and each picks its next while it can't be seen.
       (() => {

@@ -140,6 +140,7 @@ async function png() {
       await page.goto(`${base}/v1/drafts/ecg/view/?${q.toString()}`);
       const slip = page.locator('.slip').first();
       await slip.locator('svg').first().waitFor({ timeout: 60_000 });
+      await page.locator('#loading').waitFor({ state: 'detached' });
       await page.waitForLoadState('networkidle');
       const file = join(out, `ecg-${name}-${label}.png`);
       await slip.screenshot({ path: file });

@@ -44,6 +44,10 @@ export const test = base.extend<{ wellBehaved: void }>({
       context.on('console', (m) => {
         if (m.text().includes('Content Security Policy')) wrong.push(m.text());
       });
+      // Not the visit's first page, which stays under the loading tree a moment (loading.spec.ts tests that).
+      await context.addInitScript(() => {
+        if (location.protocol.startsWith('http')) sessionStorage.setItem('casebook:arrived', '');
+      });
       await use();
       expect(wrong).toEqual([]);
     },
