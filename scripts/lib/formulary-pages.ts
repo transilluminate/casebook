@@ -3,6 +3,7 @@ import type { FormularyIndex, FormularyMedicine } from '../../engine/src/manifes
 import { medicinePath } from '../../engine/src/manifest.ts';
 import type { Content, LoadedCase } from './loaded-content.ts';
 import { regimenVersion } from './medicines.ts';
+import { namesBnf } from './schemas.ts';
 
 /** `cases`: those this site has, so that no draft's title is given away. */
 export function formularyPages(content: Pick<Content, 'medicines'>, cases: LoadedCase[]) {
@@ -25,6 +26,8 @@ export function formularyPages(content: Pick<Content, 'medicines'>, cases: Loade
       controlled: m.controlled ? { schedule: m.controlled.schedule, products: m.controlled.products ?? {} } : null,
       regimens: m.regimens.map((r) => ({
         ...r,
+        // The BNF last: it is what a dose is checked against, never where one comes from.
+        checked_against: r.checked_against.toSorted((a, b) => Number(namesBnf(a.title)) - Number(namesBnf(b.title))),
         version: regimenVersion(m, r),
         ready_made: readyMade
           .filter((o) => o.for === r.id)

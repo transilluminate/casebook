@@ -10,16 +10,16 @@ regimens:
   - id: warfarin-major-bleed
     indication: Major bleeding in an adult on warfarin, with prothrombin complex (or fresh frozen plasma)
     checked_against:
-      - title: BNF, Phytomenadione
-        where: Indications and dose
+      - title: Konakion MM 10 mg/ml, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/9755/smpc
+        where: section 4.2
         checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 10, warfarin reversal
         checked: 2026-12-21
-      - title: Konakion MM 10 mg/ml, SmPC (emc)
-        url: https://www.medicines.org.uk/emc/product/9755/smpc
-        where: section 4.2
+      - title: BNF, Phytomenadione
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # 5 mg by slow intravenous injection, once; warfarin stopped.
@@ -30,12 +30,12 @@ regimens:
   - id: inr-over-8-minor-bleed
     indication: INR over 8 with minor bleeding, in an adult on warfarin
     checked_against:
-      - title: BNF, Phytomenadione
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
+      - title: BNF, Phytomenadione
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # 1 to 3 mg by slow intravenous injection, once; warfarin stopped. Repeated if the INR is still too high at 24 hours.
@@ -45,12 +45,12 @@ regimens:
   - id: inr-over-8-no-bleed
     indication: INR over 8 without bleeding, in an adult on warfarin
     checked_against:
-      - title: BNF, Phytomenadione
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
+      - title: BNF, Phytomenadione
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # 1 to 5 mg by mouth, once, using the injection; warfarin stopped. Repeated if the INR is still too high at 24 hours.
@@ -60,12 +60,12 @@ regimens:
   - id: inr-5-to-8-minor-bleed
     indication: INR 5 to 8 with minor bleeding, in an adult on warfarin
     checked_against:
-      - title: BNF, Phytomenadione
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
+      - title: BNF, Phytomenadione
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       # 1 to 3 mg by slow intravenous injection, once; warfarin stopped until the INR is under 5.
@@ -75,12 +75,12 @@ regimens:
   - id: before-elective-surgery
     indication: Reversing warfarin before elective surgery, the day before, if the INR is 1.5 or more
     checked_against:
-      - title: BNF, Phytomenadione
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 7, before surgery
+        checked: 2026-12-21
+      - title: BNF, Phytomenadione
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       - dose: { min: 1, max: 5, unit: mg }
@@ -89,12 +89,12 @@ regimens:
   - id: before-emergency-surgery
     indication: Reversing warfarin before emergency surgery that can wait 6 to 12 hours
     checked_against:
-      - title: BNF, Phytomenadione
-        where: Indications and dose
-        checked: 2026-12-21
       - title: Konakion MM 10 mg/ml, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/9755/smpc
         where: section 4.2
+        checked: 2026-12-21
+      - title: BNF, Phytomenadione
+        where: Indications and dose
         checked: 2026-12-21
     rules:
       - dose: { min: 5, max: 5, unit: mg }

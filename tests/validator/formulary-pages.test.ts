@@ -23,6 +23,19 @@ describe('the formulary pages', () => {
     expect(m.regimens[0]!.ready_made[0]).toEqual({ text: '1 g oral four times a day when required', open: false });
   });
 
+  it('list the BNF last, wherever the file has it: it is what a dose is checked against, never where one comes from', () => {
+    const s = sandbox({ formulary: true });
+    const F = 'content/formulary/medicines/apixaban.yaml';
+    const bnf = /      - title: BNF, Apixaban\n(?: {8}.*\n)+/;
+    const [entry] = bnf.exec(s.read(F))!;
+    s.write(F, s.read(F).replace(bnf, '').replace('    checked_against:\n', `    checked_against:\n${entry}`));
+    expect(medicine(build(s.root).files, 'apixaban').regimens[0]!.checked_against.map((c) => c.title)).toEqual([
+      'Eliquis 5 mg film-coated tablets, SmPC (emc)',
+      'Eliquis, EMA product information',
+      'BNF, Apixaban',
+    ]);
+  });
+
   it('say when a ready-made leaves the rate to the learner', () => {
     const { files } = build(sandbox({ formulary: true }).root, true);
     const infusion = medicine(files, 'salbutamol').regimens.find((r) => r.id === 'asthma-infusion')!;

@@ -15,9 +15,6 @@ regimens:
   - id: warfarin-major-bleed
     indication: Major bleeding in an adult on warfarin, after phytomenadione, started under specialist supervision
     checked_against:
-      - title: BNF, Dried prothrombin complex
-        where: Indications and dose; medicinal forms
-        checked: 2026-12-21
       - title: Beriplex P/N 1000 IU, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/3031/smpc
         where: section 4.2
@@ -25,6 +22,9 @@ regimens:
       - title: Oxford Haemophilia and Thrombosis Centre, Anticoagulant protocols
         url: https://www.ouh.nhs.uk/media/ivpgr1dn/anticoagulant-protocols.pdf
         where: PDF page 10, warfarin reversal
+        checked: 2026-12-21
+      - title: BNF, Dried prothrombin complex
+        where: Indications and dose; medicinal forms
         checked: 2026-12-21
     rules:
       # 25 to 50 units/kg by intravenous infusion, once. The Beriplex SmPC picks within it by the INR (25, 35 or 50

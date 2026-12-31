@@ -141,7 +141,8 @@ changes nothing by itself: someone makes the change here, as a pull request.
 
 Doses are clinical text: the generally accepted indication and dose, in our own words. A medicine has no status and needs no sign-off: the clinical lead ticks each pull request that changes one, as any content, and each case that uses it has its own review. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF, CKS and most journals can't be read by script (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead, who has institutional access, to say what the page gives and where (table, page), to check against, but keep any paste out of the repo.
 Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a
-trust guideline, the clinical lead's practice), never derived from one. `pnpm check` counts publishers by web address:
+trust guideline, the clinical lead's practice), never derived from one: the manufacturer's product information first, the
+BNF last. `pnpm check` counts publishers by web address:
 www.nice.org.uk and cks.nice.org.uk are both NICE, but the BNF (the BMJ's and the Royal Pharmaceutical Society's,
 hosted by NICE) is its own. Each entry has a `title:`, a `url:` (left out only for practice with
 nothing published), a `where:` that only says where to look (`Indications and dose`, `section 4.2`, `rec 1.3.12`, at

@@ -68,8 +68,7 @@ export function OpinionOf({ medicine, regimen }: { medicine: FormularyMedicine; 
           <p>
             <label for={`${id}-evidence`}>What did you check it against?</label>
             <span id={`${id}-hint`} class="regimen__hint">
-              Say what and where, such as “BNF, {medicine.name}, indications and dose”. Please don’t paste its words: they’re
-              licensed.
+              Say what and where, such as “SmPC, section 4.2”. Please don’t paste from the BNF: its words are licensed.
             </span>
             <textarea
               id={`${id}-evidence`}

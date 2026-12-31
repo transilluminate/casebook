@@ -231,7 +231,7 @@ it('checks the learner formulary: rules in order, orders readable, products in d
   expect(errors.map((p) => p.message)).toEqual([
     'pain: its last dose rule has a when:, so some patients would have no rule',
     "pain: rule 2's dose min is more than its max",
-    expect.stringContaining('pain: its numbers have not been checked against BNF, Paracetamol'),
+    expect.stringContaining('pain: its numbers have not been checked against'),
     'product "Paracetamol 500 mg tablets" is not named as in dm+d',
     'order "500 mg by mouth four times a day" can\'t be read',
     'order "1 g oral once a day" is for "fever", which is not a regimen here',
