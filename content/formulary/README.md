@@ -90,6 +90,12 @@ never_over: 2000 }` is 60 mg/kg a day and never over 2 g (`paracetamol.yaml`).
 A medicine that has to be taken every time (an anticoagulant, a steroid course) has `regular: true` on its rules: an
 order for it "when required" is then too little. Leave it off where either is good practice, as for most pain relief.
 
+A medicine taken once a week (methotrexate) has `weekly: true` on its rules, and no `times_a_day:`: an order for every
+day is then too much. The pad's How often offers "Once a week", and only then asks on which day ("10 mg oral once a week
+on Monday"). Leave the day off a ready-made and choosing it stays the learner's: if they issue it with none, the
+pharmacist rings to ask which, as the MHRA says to write the day in full (Drug Safety Update, September 2020). Which day
+it is, is never judged.
+
 A regimen can also say what is `usual:` (`usual: { days: { max: 14 } }`): past it, the order isn't wrong, but on issuing
 it the dispensing pharmacist rings to ask "is that what you meant?", and the learner can change it or keep it. Anything
 over a year rings for every medicine. The pharmacist never rings about what the rules judge (that is the case's to

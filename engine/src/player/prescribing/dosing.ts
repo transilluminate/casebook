@@ -52,7 +52,7 @@ export function strengthOf(product: string | undefined): Strength | undefined {
 export const ROUTES = ['oral', 'IV', 'IO', 'IM', 'SC', 'inhaled', 'nebulised', 'rectal', 'topical'] as const;
 export type Route = (typeof ROUTES)[number];
 /** Into the bone (IO) is given as into a vein: the same doses, as fast. So a rule for IV covers it, and none is written for IO. */
-const asIV = (r: Route): Route => (r === 'IO' ? 'IV' : r);
+export const asIV = (r: Route): Route => (r === 'IO' ? 'IV' : r);
 
 /** What an infusion is made up in. */
 export const FLUIDS = ['sodium chloride 0.9%', 'glucose 5%', 'glucose 10%', 'glucose 20%', 'glucose 50%'] as const;
@@ -152,6 +152,8 @@ export interface DoseRule {
   /** The most in 24 hours. One per kg can have a ceiling, in the same unit, whatever the weight: 60 mg/kg, never over 2000. */
   daily_max?: (Quantity & { never_over?: number | undefined }) | undefined;
   times_a_day?: { min?: number | undefined; max: number } | undefined;
+  /** Taken once a week, on the same day each week, as methotrexate is: an order for every day is too much. */
+  weekly?: true | undefined;
   days?: { min?: number | undefined; max?: number | undefined } | undefined;
   /** Given once only (the BNF's "for 1 dose"), as a reversal agent or a loading dose is: a regular order is too long. */
   once?: true | undefined;
@@ -180,13 +182,18 @@ export interface Regimen {
   usual?: { days?: { min?: number | undefined; max?: number | undefined } | undefined } | undefined;
 }
 
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
 /** A concrete order: a ready-made prescription, or what the learner wrote. */
 export interface Order {
   /** A dose, or a range for one ("1 to 2 tablets", up_to 2): its top is held to the maximums, its bottom to the minimum. */
   dose: { amount: number; up_to?: number | undefined; unit: Unit };
   route: Route;
-  /** 1 for an order given once only. */
+  /** 1 for an order given once only, or once a week. */
   times_a_day: number;
+  /** Once a week, and the day of the week it is taken, if that is written: "10 mg oral once a week on Monday". */
+  weekly?: { on?: Weekday | undefined } | undefined;
   /** Once only, as a drug chart's once-only section has it (the BNF's "for 1 dose"): no how often, when required or how long. */
   once?: boolean | undefined;
   /** Run in as an infusion: the dose is what is in the bag, given once. */
@@ -369,6 +376,10 @@ const FREQUENCIES: [number, string][] = [
   [4, 'four times a day'],
 ];
 const timesText = (n: number) => FREQUENCIES.find(([t]) => t === n)?.[1] ?? `${n} times a day`;
+/** How often an order that isn't once only is: "once a week", or "twice a day". */
+const oftenText = (o: Order) => (o.weekly ? 'once a week' : timesText(o.times_a_day));
+/** An order as it is before its day is chosen: "10 mg oral once a week", of one on Monday. */
+export const withoutDay = (o: Order): Order => (o.weekly ? { ...o, weekly: {} } : o);
 export const unitText = (amount: number, unit: Unit) =>
   (isMass(unit) && unit !== 'microgram') || unit === 'ml' || amount === 1 ? unit : `${unit}s`;
 
@@ -384,8 +395,6 @@ export function inMg(o: Order): Order {
 }
 
 const doseText = (o: Pick<Order, 'dose'>) => `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`;
-/** An order in the words an IV one would have: to tell whether an IO order is a ready-made (which say IV). */
-export const inIVWords = (o: Order): string => orderText({ ...o, route: asIV(o.route) });
 /** What a stopped order became, still into the bone if that is how it was written: a second check changes the dose, not the way in. */
 export function keepIO(written: string, corrected: string): string {
   const [from, to] = [parseOrder(written), parseOrder(corrected)];
@@ -443,9 +452,11 @@ export function orderText(o: Order): string {
   const every = 24 / o.times_a_day;
   const how = o.once
     ? 'once only'
-    : o.times_a_day > 4 && Number.isInteger(every)
-      ? `every ${every} hours`
-      : timesText(o.times_a_day);
+    : o.weekly
+      ? `once a week${o.weekly.on ? ` on ${o.weekly.on}` : ''}`
+      : o.times_a_day > 4 && Number.isInteger(every)
+        ? `every ${every} hours`
+        : timesText(o.times_a_day);
   return [
     o.dose.up_to === undefined
       ? `${o.dose.amount} ${unitText(o.dose.amount, o.dose.unit)}`
@@ -499,7 +510,7 @@ export function fromWords(words: string): number | undefined {
 }
 
 const ORDER =
-  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?|units?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|every (?<hours>\d+) hours|(?<once>once only|stat|for 1 dose))(?<prn> when required)?(?: for (?<days>\d+) days?)?(?:,? supply(?: (?<qty>\d+))?(?: \((?<qwords>[a-zA-Z][a-zA-Z -]*)\))? (?<qunit>tablets?|capsules?|ml))?$/;
+  /^(?<amount>\d+(?:\.\d+)?)(?: ?(?:to|-|–) ?(?<upTo>\d+(?:\.\d+)?))? ?(?<unit>mg|g|micrograms?|ml|tablets?|capsules?|units?) (?<route>\S+) (?:(?<times>once|twice|three times|four times) a day|(?<weekly>once a week)(?: on (?<on>[a-zA-Z]+))?|every (?<hours>\d+) hours|(?<once>once only|stat|for 1 dose))(?<prn> when required)?(?: for (?<days>\d+) days?)?(?:,? supply(?: (?<qty>\d+))?(?: \((?<qwords>[a-zA-Z][a-zA-Z -]*)\))? (?<qunit>tablets?|capsules?|ml))?$/;
 const INFUSION = new RegExp(
   `^(?<amount>\\d+(?:\\.\\d+)?) ?(?<unit>mg|g|micrograms?|ml|units?) in (?<volume>\\d+(?:\\.\\d+)?) ?ml (?<fluid>${FLUIDS.map((f) => f.replace('.', '\\.')).join('|')}) (?<route>\\S+?)(?: over (?<minutes>\\d+(?:\\.\\d+)?) minutes?| at (?<rate>\\d+(?:\\.\\d+)?) ml/hour|(?<open>${RATE_TO_WRITE}))$`,
 );
@@ -570,13 +581,15 @@ export function parseOrder(text: string): Order | string {
   }
   const m = ORDER.exec(text.trim().replace(/\s+/g, ' '));
   if (!m?.groups) {
-    return `write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <once|twice|three times|four times a day, every N hours, or once only> [when required] [for N days]; or, for an infusion: <amount> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>, or <amount> <unit> undiluted <route> over <N> minutes`;
+    return `write it as: <amount, or a range such as 1 to 2> <mg|g|micrograms|ml|tablets|capsules|units> <route> <once|twice|three times|four times a day, every N hours, once a week on <day>, or once only> [when required] [for N days]; or, for an infusion: <amount> <mg|g|micrograms|ml|units> in <N> ml <${FLUIDS.join('|')}> <route> <over N minutes, or at N ml/hour>, or <amount> <unit> undiluted <route> over <N> minutes`;
   }
   const g = m.groups;
   const route = readRoute(g.route!);
   if (typeof route !== 'string') return route.wrong;
   const hours = g.hours ? Number(g.hours) : undefined;
   if (hours !== undefined && (hours <= 0 || 24 % hours !== 0)) return `every ${hours} hours doesn't divide a day evenly`;
+  const on = WEEKDAYS.find((d) => d.toLowerCase() === g.on?.toLowerCase());
+  if (g.on && !on) return `"${g.on}" is not a day of the week: write it in full, such as Monday`;
   const upTo = g.upTo === undefined ? undefined : Number(g.upTo);
   if (upTo !== undefined && upTo <= Number(g.amount)) return `a range goes up: ${g.amount} to ${g.upTo} doesn't`;
   const once = Boolean(g.once);
@@ -584,8 +597,9 @@ export function parseOrder(text: string): Order | string {
   return {
     dose: { amount: Number(g.amount), up_to: upTo, unit: g.unit!.replace(/s$/, '') as Unit },
     route,
-    times_a_day: once ? 1 : hours ? 24 / hours : TIMES[g.times!]!,
+    times_a_day: once || g.weekly ? 1 : hours ? 24 / hours : TIMES[g.times!]!,
     ...(once ? { once } : {}),
+    ...(g.weekly ? { weekly: { on } } : {}),
     prn: Boolean(g.prn),
     days: g.days ? Number(g.days) : undefined,
     supply: supplyOf(g.qty, g.qwords, g.qunit),
@@ -676,6 +690,9 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (rule.times_a_day && times > rule.times_a_day.max) {
     out.push({ verdict: 'over', why: `${timesText(times)} is more often than ${timesText(rule.times_a_day.max)}${forThem}` });
   }
+  if (rule.weekly && !order.weekly && !order.once) {
+    out.push({ verdict: 'over', why: `${timesText(times)} is more often than once a week${forThem}` });
+  }
   if (rule.daily_max) {
     const daily = { value: dose * times, count: doseM.count };
     const { never_over = Infinity } = rule.daily_max;
@@ -728,7 +745,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (rule.once) {
     out.push({
       verdict: 'too-long',
-      why: `this is given once only, not ${timesText(times)}${order.prn ? ' when required' : ''}`,
+      why: `this is given once only, not ${oftenText(order)}${order.prn ? ' when required' : ''}`,
     });
   }
   if (order.once) {
@@ -738,7 +755,9 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (rule.regular && order.prn) {
     out.push({ verdict: 'under', why: 'when required, but this has to be taken regularly' });
   }
-  if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
+  if (order.weekly && !rule.weekly && !rule.once) {
+    out.push({ verdict: 'under', why: `once a week is less often than this is taken${forThem}` });
+  } else if (rule.times_a_day?.min !== undefined && times < rule.times_a_day.min) {
     out.push({ verdict: 'under', why: `${timesText(times)} is less often than ${timesText(rule.times_a_day.min)}${forThem}` });
   }
   const days = rule.days;

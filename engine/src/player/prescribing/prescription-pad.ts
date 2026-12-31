@@ -1,15 +1,17 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription-pad.test.ts). */
 import type { Prescription, RxField } from '../../manifest.ts';
 import {
+  asIV,
   comesTo,
   findings,
-  inIVWords,
   inMg,
   judge,
   orderText,
   parseOrder,
   rateUnder,
+  withoutDay,
   type Judgement,
+  type Order,
   type Verdict,
 } from './dosing.ts';
 import { listedAs, formNoun, inForm } from './equivalent-forms.ts';
@@ -145,6 +147,12 @@ export const verdictOnPads =
  * form: "two capsules" is "two tablets" (whether the medicine is the same is for whoever compares the medicines).
  */
 export const sameDose = (a: string, b: string) => doseKey(a) === doseKey(b) || orderKey(a) === orderKey(b);
+/** Whether a dose is the plan's. One taken once a week is, on any day, unless the plan names the day. */
+export function asPlanned(dose: string, planned: string): boolean {
+  const [o, p] = [parseOrder(dose), parseOrder(planned)];
+  const anyDay = typeof o !== 'string' && typeof p !== 'string' && p.weekly && !p.weekly.on;
+  return sameDose(anyDay ? orderText(withoutDay(o)) : dose, planned);
+}
 /** An order in its standard words, if it reads as one ("5mg oral daily"? no; "5 mg oral once a day", yes). */
 const orderKey = (dose: string) => {
   const o = parseOrder(dose);
@@ -176,20 +184,24 @@ export const readyMadeFor = (p: Prescription, drug: string | undefined) =>
   );
 
 /**
- * The directions alone, without the total to supply: what a ready-made prescription is (the total is the learner's to
- * add, on a pad a pharmacy dispenses). Unreadable text is left as it is.
+ * Whether an order is a ready-made one: its directions alone, as the total to supply is the learner's to add, on a pad
+ * a pharmacy dispenses. So is the day of the week, on a ready-made that is once a week and names none.
  */
-export function directionsOf(dose: string): string {
-  const order = parseOrder(dose);
-  return typeof order === 'string' ? dose : orderText({ ...order, supply: undefined });
+export function isReadyMade(order: Order, text: string): boolean {
+  const directions = { ...order, supply: undefined };
+  return text === orderText(directions) || text === orderText(withoutDay(directions));
 }
 
-/** The ready-made prescription an order was left as, if it was: its directions unchanged, or only from IV to IO. */
+/**
+ * The ready-made prescription an order was left as, if it was: its directions unchanged, or only from IV to IO, or with
+ * the day it left to choose.
+ */
 function readyMadeAs(p: Prescription, w: Written) {
   if (w.dose === undefined) return undefined;
   const order = parseOrder(w.dose);
-  const text = typeof order === 'string' ? w.dose : inIVWords({ ...order, supply: undefined });
-  const same = readyMadeFor(p, w.drug).filter((r) => r.text === text);
+  const same = readyMadeFor(p, w.drug).filter((r) =>
+    typeof order === 'string' ? r.text === w.dose : isReadyMade({ ...order, route: asIV(order.route) }, r.text),
+  );
   // Two indications can have the same words: then it is the one the case is about.
   const about = p.order?.regimens[orderMedicine(p, w) ?? '']?.id;
   return same.find((r) => r.for === about) ?? same[0];

@@ -1,7 +1,7 @@
 /** The debrief: what the learner did with each medicine, beside an expert's plan (PlanComparison.tsx shows it). */
 import type { MedicineAction, PlanItem } from '../../manifest.ts';
 import { IN_MG, parseOrder } from './dosing.ts';
-import { sameDose } from './prescription-pad.ts';
+import { asPlanned } from './prescription-pad.ts';
 import { medicineKey } from '../../tags.ts';
 import type { MedicineRow } from '../case-notes.ts';
 
@@ -107,7 +107,7 @@ export function compareWithPlan(
     const otherForm = other && actions && !byDose && !otherStrength;
     const instead = o?.rx && actions ? o.rx : null;
     const otherDose =
-      !instead && actions && expertDose !== null && !(yours && (sameDose(yours, expertDose) || right(m.drug, yours)));
+      !instead && actions && expertDose !== null && !(yours && (asPlanned(yours, expertDose) || right(m.drug, yours)));
     return {
       drug: p?.drug ?? m.drug,
       you: m.actions,

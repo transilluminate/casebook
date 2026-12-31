@@ -70,6 +70,30 @@ test('a ready-made fills in the parts; an odd duration gets the pharmacist’s c
   await expect(page.locator('.order-note')).toHaveCount(0);
 });
 
+test('once a week asks on which day, and only then; with none written, the pharmacist asks', async ({ page }) => {
+  await open(page, theCase('analgesia-order').id);
+  await choose(page, 'para', /Paracetamol 500mg tablets/);
+  await page.getByLabel('Ready-made').selectOption('1 g oral four times a day when required');
+  const day = page.getByLabel('On which day');
+  await expect(day).toHaveCount(0);
+  await page.getByLabel('How often').selectOption('Once a week');
+  await expect(day).toHaveValue('');
+  await expectNoAxeViolations(page);
+  await sign(page);
+  await expect(page.locator('.rx__call')).toContainText('once a week, but doesn’t say which day. Is that what you meant?');
+  await page.getByRole('button', { name: 'Change it' }).click();
+  // Changed to once a day and back, the day is asked again, not remembered.
+  await day.selectOption('Friday');
+  await page.getByLabel('How often').selectOption('Once a day');
+  await expect(day).toHaveCount(0);
+  await page.getByLabel('How often').selectOption('Once a week');
+  await expect(day).toHaveValue('');
+  await day.selectOption('Monday');
+  await sign(page);
+  await expect(page.locator('.rx__call')).toHaveCount(0);
+  await expect(page.locator('.order-note')).toContainText('Once a week is less often than this is taken');
+});
+
 test('a kept call says so; the note names everything wrong with the order', async ({ page }) => {
   await open(page, theCase('analgesia-order').id);
   await choose(page, 'para', /Paracetamol 500mg tablets/);

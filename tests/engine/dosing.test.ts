@@ -19,7 +19,14 @@ import {
   type PatientFactors,
   type Regimen,
 } from '../../engine/src/player/prescribing/dosing.ts';
-import { judgeWritten, missing, outcomeOf, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
+import {
+  asPlanned,
+  isReadyMade,
+  judgeWritten,
+  missing,
+  outcomeOf,
+  rightOnPads,
+} from '../../engine/src/player/prescribing/prescription-pad.ts';
 
 // Made-up numbers: the shapes are what is tested, not any medicine's dose.
 const pain: Regimen = {
@@ -521,6 +528,51 @@ describe('regular: a medicine that has to be taken every time', () => {
   it('says nothing of "when required" where the rule doesn’t, and too much still comes first', () => {
     expect(judge(daily(), order('5 mg oral twice a day when required'), {}).verdict).toBe('right');
     expect(judge(daily(true), order('10 mg oral twice a day when required'), {}).verdict).toBe('over');
+  });
+});
+
+describe('once a week, on a named day', () => {
+  // Invented numbers: the shape of a weekly rule, not any medicine's dose.
+  const joints = (weekly?: true): Regimen => ({
+    id: 'joints',
+    indication: 'Sore joints',
+    rules: [{ dose: { min: 5, max: 10, unit: 'mg' }, weekly, routes: ['oral'] }],
+  });
+  const verdict = (text: string, weekly?: true) => judge(joints(weekly), order(text), {});
+  it('reads the day in any case, and writes it in full; with none, it is still once a week', () => {
+    for (const text of [
+      '10 mg oral once a week on Monday',
+      '10 mg oral once a week',
+      '5 mg oral once a week on Friday for 84 days',
+    ])
+      expect(orderText(order(text))).toBe(text);
+    expect(orderText(order('10 mg oral once a week on monday'))).toBe('10 mg oral once a week on Monday');
+    expect(parseOrder('10 mg oral once a week on Mon')).toMatch(/not a day of the week/);
+    expect(parseOrder('10 mg oral once a day on Monday')).toMatch(/^write it as/);
+  });
+  it('is right on any day, and with none written', () => {
+    for (const how of ['', ' on Monday', ' on Friday'])
+      expect(verdict(`10 mg oral once a week${how}`, true).verdict).toBe('right');
+  });
+  it('every day instead is too much, even for one day; more in a dose still is', () => {
+    expect(verdict('10 mg oral once a day', true)).toEqual({ verdict: 'over', why: 'once a day is more often than once a week' });
+    expect(verdict('10 mg oral once a day for 1 day', true).verdict).toBe('over');
+    expect(verdict('15 mg oral once a week on Monday', true).verdict).toBe('over');
+    expect(verdict('10 mg oral once only', true).verdict).toBe('too-short');
+  });
+  it('once a week is too little for a medicine taken more often', () => {
+    expect(verdict('10 mg oral once a week on Monday')).toEqual({
+      verdict: 'under',
+      why: 'once a week is less often than this is taken',
+    });
+  });
+  it('is still the ready-made once its day is chosen, and still the plan’s, unless either names another', () => {
+    const monday = order('10 mg oral once a week on Monday');
+    expect(isReadyMade(monday, '10 mg oral once a week')).toBe(true);
+    expect(isReadyMade(monday, '10 mg oral once a week on Friday')).toBe(false);
+    expect(asPlanned('10 mg oral once a week on Monday', '10 mg oral once a week')).toBe(true);
+    expect(asPlanned('10 mg oral once a week on Monday', '10 mg oral once a week on Friday')).toBe(false);
+    expect(asPlanned('10 mg oral once a day', '10 mg oral once a week')).toBe(false);
   });
 });
 

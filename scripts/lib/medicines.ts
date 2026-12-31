@@ -272,6 +272,14 @@ export function loadMedicines(
             'take "when required" off the order, or regular: true off the rule',
           );
         }
+        if (rules.length > 0 && rules.every((rule) => Boolean(rule.weekly) !== Boolean(order.weekly))) {
+          error(
+            order.weekly
+              ? `order "${s.order}" is once a week, but no dose rule in ${s.for} is, so the order is never right`
+              : `order "${s.order}" is not once a week, but ${s.for} says it is taken weekly, so the order is never right`,
+            'make the order and the rule agree: "once a week" on the order, weekly: true on the rule',
+          );
+        }
       }
       if (s.product !== undefined && !m.products.includes(s.product))
         error(`order "${s.order}" is for "${s.product}", which is not a product here`, `use one of: ${m.products.join(', ')}`);

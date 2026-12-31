@@ -13,7 +13,7 @@ import {
   type Regimen,
 } from '../../engine/src/player/prescribing/dosing.ts';
 import { dispensing, dosageUnit, pharmacistFor, queries, type Schedule } from '../../engine/src/player/prescribing/pharmacist.ts';
-import { directionsOf, outcomeOf, readyMadeFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
+import { isReadyMade, outcomeOf, readyMadeFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
 
 const order = (text: string) => parseOrder(text) as Order;
 
@@ -43,6 +43,26 @@ describe('the dispensing pharmacist’s call', () => {
     const plain: Regimen = { ...nsaid, rules: [{ ...rule, days: undefined }], usual: undefined };
     expect(queries(plain, order(365), {})).toEqual([]);
     expect(queries(plain, order(1000), {})).toEqual(['1000 days is a lot longer than I’d usually see.']);
+  });
+});
+
+describe('a medicine taken once a week', () => {
+  // Invented numbers: the shape of a weekly rule, not any medicine's dose.
+  const weekly: Regimen = {
+    id: 'joints',
+    indication: 'Sore joints',
+    rules: [{ dose: { min: 5, max: 10, unit: 'mg' }, weekly: true, regular: true, routes: ['oral'] }],
+  };
+  it('rings to ask which day, if none is written', () => {
+    expect(queries(weekly, order('10 mg oral once a week'), {})).toEqual(['This is once a week, but doesn’t say which day.']);
+    expect(queries(weekly, order('10 mg oral once a week on Monday'), {})).toEqual([]);
+    // Every day is what the rules judge: the case's to teach.
+    expect(queries(weekly, order('10 mg oral once a day'), {})).toEqual([]);
+  });
+  it('counts a week for each dose, in how long a controlled drug lasts', () => {
+    const patch = (text: string) => dispensing(order(text), 'Descaler 10mg tablets', 3).asks.join();
+    expect(patch('10 mg oral once a week on Monday, supply 4 (four) tablets')).toBe('');
+    expect(patch('10 mg oral once a week on Monday, supply 5 (five) tablets')).toContain('35 days’ supply');
   });
 });
 
@@ -176,7 +196,7 @@ describe('controlled drugs on a pad a pharmacy dispenses', () => {
   it('offers ready-mades for the form chosen, and counts one as left unchanged whatever total is added', () => {
     expect(readyMadeFor(pad(true), MR).map((r) => r.text)).toEqual(['10 mg oral twice a day']);
     expect(readyMadeFor(pad(true), LIQUID).map((r) => r.text)).toEqual(['5 mg oral every 4 hours when required']);
-    expect(directionsOf('10 mg oral twice a day, supply 14 (fourteen) tablets')).toBe('10 mg oral twice a day');
+    expect(isReadyMade(order('10 mg oral twice a day, supply 14 (fourteen) tablets'), '10 mg oral twice a day')).toBe(true);
     expect(outcomeOf(pad(true), { drug: MR, dose: '10 mg oral twice a day, supply 14 (fourteen) tablets' })).toBe('right');
   });
   it('the total fields accept whole numbers and words, and say what they can’t read', () => {

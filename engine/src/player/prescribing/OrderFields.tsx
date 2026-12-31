@@ -9,6 +9,7 @@ import {
   FLUIDS,
   ROUTES,
   UNITS,
+  WEEKDAYS,
   openBagText,
   orderText,
   parseOpenBag,
@@ -17,8 +18,9 @@ import {
   type Order,
   type Route,
   type Unit,
+  type Weekday,
 } from './dosing.ts';
-import { directionsOf, readyMadeFor } from './prescription-pad.ts';
+import { isReadyMade, readyMadeFor } from './prescription-pad.ts';
 import { listedAs } from './equivalent-forms.ts';
 import { dosageUnit, scheduleOf } from './pharmacist.ts';
 import { Select } from '../Select.tsx';
@@ -47,6 +49,9 @@ interface Parts {
   times: number;
   /** Once only: how often, when required and how long don't apply. */
   once: boolean;
+  /** Once a week: on which day is asked only then. */
+  weekly: boolean;
+  on: Weekday | '';
   prn: boolean;
   days: string;
   /** Run in over a time: the dose is what is in the bag. In how many ml, of what (or undiluted), and how fast. */
@@ -65,6 +70,8 @@ const EMPTY: Parts = {
   route: '',
   times: 0,
   once: false,
+  weekly: false,
+  on: '',
   prn: false,
   days: '',
   infusion: false,
@@ -109,6 +116,8 @@ function partsOf(text: string | undefined): Parts {
     route: o.route,
     times: o.times_a_day,
     once: o.once ?? false,
+    weekly: o.weekly !== undefined,
+    on: o.weekly?.on ?? '',
     prn: o.prn,
     days: o.days ? String(o.days) : '',
     qty: o.supply?.amount === undefined ? '' : String(o.supply.amount),
@@ -177,7 +186,15 @@ function textOf(p: Parts, per: Unit | undefined): string | undefined {
   const supply = per && (qty !== undefined || words !== undefined) ? { amount: qty, words, unit: per } : undefined;
   const order: Order = p.once
     ? { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: 1, once: true, prn: false, supply }
-    : { dose: { ...dose, unit: p.unit }, route: p.route, times_a_day: p.times, prn: p.prn, days: days ?? undefined, supply };
+    : {
+        dose: { ...dose, unit: p.unit },
+        route: p.route,
+        times_a_day: p.times,
+        weekly: p.weekly ? { on: p.on || undefined } : undefined,
+        prn: p.prn,
+        days: days ?? undefined,
+        supply,
+      };
   return orderText(order);
 }
 
@@ -248,8 +265,9 @@ export function OrderFields({
   const badSpeed = plainNumber(parts.speed) === null;
   const badRange = parts.infusion && amountOf(parts.amount)?.up_to !== undefined;
   const infusionHint = `${id}-infusion-hint`;
+  const order = value === undefined ? '' : parseOrder(value);
   const chosenReady =
-    ready.find((r) => value !== undefined && r.text === directionsOf(value))?.text ??
+    ready.find((r) => (typeof order === 'string' ? r.text === value : isReadyMade(order, r.text)))?.text ??
     ready.find((r) => r.text === openTextOf(parts))?.text ??
     '';
   return (
@@ -335,15 +353,17 @@ export function OrderFields({
           </label>
           <Select
             id={`${id}-often`}
-            value={parts.infusion ? 'infusion' : parts.once ? 'once' : String(parts.times || '')}
+            value={parts.infusion ? 'infusion' : parts.once ? 'once' : parts.weekly ? 'weekly' : String(parts.times || '')}
             onChange={(e) => {
               const v = e.currentTarget.value;
               // Once only: nothing to repeat, so no when required or how long (kept in place, greyed, so nothing moves).
               const infusion = v === 'infusion';
               set(
                 v === 'once' || infusion
-                  ? { times: 1, once: true, infusion, prn: false, days: '' }
-                  : { times: Number(v), once: false, infusion },
+                  ? { times: 1, once: true, weekly: false, on: '', infusion, prn: false, days: '' }
+                  : v === 'weekly'
+                    ? { times: 1, once: false, weekly: true, infusion }
+                    : { times: Number(v), once: false, weekly: false, on: '', infusion },
               );
             }}
           >
@@ -355,8 +375,24 @@ export function OrderFields({
                 {label}
               </option>
             ))}
+            <option value="weekly">Once a week</option>
           </Select>
         </div>
+        {parts.weekly && (
+          <div class="rx__part">
+            <label class="rx__label" for={`${id}-on`}>
+              On which day
+            </label>
+            <Select id={`${id}-on`} value={parts.on} onChange={(e) => set({ on: e.currentTarget.value as Parts['on'] })}>
+              <option value="" />
+              {WEEKDAYS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
         <div class="rx__part">
           <label class="rx__label" for={`${id}-prn`}>
             When required
