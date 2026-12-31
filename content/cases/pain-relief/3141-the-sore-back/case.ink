@@ -85,7 +85,7 @@ You write it down for him: two tablets, four times a day. # start: Paracetamol 5
 === rx_cocodamol ===
 # stage: Prescribing
 You choose the lowest strength, for five days. # start: Co-codamol 8mg/500mg tablets, 1 to 2 tablets oral four times a day when required for 5 days
-It contains paracetamol, so you tell him not to take his own tablets with it.
+It contains paracetamol, so you tell him not to take any other paracetamol tablets with it.
 {ask_shop:
     The sachets have to go too. You tell him. # stop: Cold and flu sachets
 - else:
@@ -168,7 +168,7 @@ He rings.
 The pharmacist on the high street rings.
 # speaker: pharmacist
 “I've got your Mr Costa here, buying cold and flu sachets. He says you've told him up to eight {choice == "cocodamol":co-codamol|paracetamol} a day. You know there's a gram of paracetamol in every one of these?”
-{ask_shop: You knew about the sachets. You hadn't added them up.|You didn't know he was taking them. He'd run out before he saw you, and nobody had asked.} He goes home with a lemon, and some honey. # quip
+{ask_shop: You knew about the sachets. You hadn't added them up.|You didn't know he was taking them, because nobody had asked. By luck, the box was empty before he saw you.} He goes home with a lemon, and some honey. # quip
 * [Thank the pharmacist] -> outcome
 
 === outcome ===
@@ -180,7 +180,7 @@ The pharmacist on the high street rings.
 - choice == "paracetamol":
     The paracetamol took the edge off, and no more. On day four he bought some ibuprofen himself, and that helped. # outcome: partial
 - choice == "cocodamol":
-    The co-codamol helped his back. It also left him foggy in lessons, and constipated by the Friday. He stopped it early, and his back got better anyway. # outcome: partial
+    The co-codamol helped his back. It also left him foggy, and constipated by the Friday. He stopped it early, and his back got better anyway. # outcome: partial
 - choice == "none":
     -> outcome_none
 - else:
@@ -189,13 +189,13 @@ The pharmacist on the high street rings.
 -> debrief
 
 === outcome_none ===
-{safety_net_harmful == 0:The first week was sore. |}By the third he'd forgotten which side it was.
+{safety_net_harmful == 0:The first week was sore. |}By the third week he'd forgotten which side it was.
 -> gaps ->
 {
 - doubled or safety_net_harmful > 0 or safety_net_missed > 0 or not ask_flags:
     He got better, as most people do. The care could have been better too. # outcome: partial
 - else:
-    He got better without a medicine, and knew what to look out for. # outcome: good
+    He got better without a prescription, and knew what to look out for. # outcome: good
 }
 -> debrief
 
@@ -204,11 +204,11 @@ The pharmacist on the high street rings.
 - rx == "over":
     He stuck to the box, and his back settled.
 - rx == "long":
-    His back settled in the second week. He's only just stopped the ibuprofen, because your note let him carry on.
+    His back settled in the second week. He carried on with the ibuprofen for longer than he needed, because your note let him.
 - rx == "not-quite":
     His back settled, though the first week was harder than it needed to be.
 - else:
-    He took the ibuprofen for a few days, then forgot to, which is how it should end.
+    He took the ibuprofen while it hurt, then forgot to, which is how it should end.
 }
 {not ask_safe:
     It agreed with him. Nobody had asked whether it would.
@@ -247,7 +247,7 @@ The GP saw him that afternoon, asked what he'd been taking, and suggested ibupro
 - choice == "cocodamol":
     You chose co-codamol. It works, but NICE keeps weak opioids for when an anti-inflammatory isn't suitable or hasn't helped. For him it was all side effects he didn't need.
 - choice == "none":
-    You gave him no medicine. That's a fair choice if he's happy with it: NICE says to consider an anti-inflammatory, not that everyone needs one.
+    You gave him no new medicine. That's a fair choice if he's happy with it: NICE says to consider an anti-inflammatory, not that everyone needs one.
 - choice == "refer":
     You asked a GP to see him: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
     {ask_shop and ask_safe and ask_flags: You'd already found out all you needed: a strain, no red flags, nothing to rule ibuprofen out, and a sachet to count. Next time, this one could be yours.}
@@ -257,7 +257,7 @@ The GP saw him that afternoon, asked what he'd been taking, and suggested ibupro
     - rx == "right":
         And you wrote it well: how much, how often, and when to stop.
     - rx == "over":
-        But your note went past the box. For ibuprofen he buys, that's up to 400 mg a dose, up to three times a day. A prescriber can go higher, but a fit man with a strain doesn't need it. And give it an end: a few days.
+        But your note went past the box. For ibuprofen he buys, that's up to 400 mg a dose, up to three times a day. A prescriber can go higher, but a fit man with a strain doesn't need it. Whatever the dose, say when to stop.
     - rx == "long":
         But make it a few days, and write that down. With a long course, or no end to it, people carry on after the pain has gone.
     - else:
