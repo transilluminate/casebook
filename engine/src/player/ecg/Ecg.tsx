@@ -26,6 +26,11 @@ export type EcgLayout = { kind: 'twelve'; rhythm: string } | { kind: 'strip'; le
 /** A mark to draw, numbered as its key is, wherever its lead is drawn at its times. */
 export type EcgDrawn = Pick<EcgMark, 'id' | 'lead' | 'boxes' | 'arrows' | 'beats'> & { n: number; lit: boolean; edge: number };
 
+/** The leads a mark is drawn on. */
+export const leadsOf = (m: Pick<EcgMark, 'boxes' | 'arrows' | 'beats'>) => [
+  ...new Set([...(m.arrows ?? []), ...(m.beats ?? []), ...(m.boxes ?? [])].map((x) => x.lead)),
+];
+
 /** How many edges a box can have (.ecg__band--1 and on, in ecg.css): plain, dashed, dotted, dash and dot. */
 const EDGES = 4;
 /**
@@ -158,7 +163,7 @@ export function Ecg({
                     {lead}
                   </text>
                   {marks
-                    .filter((m) => m.lead === lead || m.boxes?.some((b) => b.lead === lead))
+                    .filter((m) => leadsOf(m).some((l) => l === lead))
                     .map((m) => (
                       <MarkOn
                         key={m.id}
@@ -213,7 +218,7 @@ function MarkOn({
   point,
 }: {
   mark: EcgDrawn;
-  /** The lead drawn here: a mark's arrows are on its own, its boxes may be on others. */
+  /** The lead drawn here: a mark may be on others too. */
   lead: string;
   samples: number[];
   rate: number;
@@ -243,12 +248,13 @@ function MarkOn({
     numbers.push({ x: x1 - 0.8, y: y0 + 2.8, from: 'end' });
   }
 
-  const own = lead === mark.lead;
+  // Where a person has corrected the beats, there; otherwise found from the trace.
+  const runs = (mark.beats ?? [])
+    .filter((b) => b.lead === lead)
+    .map((b) => ({ ...b, times: b.times ?? beatsIn(samples, rate, b.from, b.to) }));
   const arrows: { at: number; label?: string | undefined }[] = [
-    ...((own && mark.arrows) || []),
-    ...(own && mark.beats
-      ? beatsIn(samples, rate, mark.beats.from, mark.beats.to).map((at) => ({ at, label: mark.beats!.label }))
-      : []),
+    ...(mark.arrows ?? []).filter((a) => a.lead === lead),
+    ...runs.flatMap((b) => b.times.map((at) => ({ at, label: b.label }))),
   ];
   const tips: [number, number][] = [];
   for (const a of arrows.filter((a) => inside(a.at))) {
@@ -271,8 +277,7 @@ function MarkOn({
     numbers.push({ x: tips[0]![0] + HALF + 0.5, y: Math.max(top + 2.6, tips[0]![1] + 1.6), from: 'start' });
 
   // The time between beats, under the trace: so "irregular" is something to read, not only to see.
-  if (own && mark.beats?.gaps) {
-    const beats = beatsIn(samples, rate, mark.beats.from, mark.beats.to);
+  for (const { times: beats } of runs.filter((b) => b.gaps)) {
     const gy = bottom - 1;
     beats.slice(1).forEach((b, i) => {
       const a = beats[i]!;

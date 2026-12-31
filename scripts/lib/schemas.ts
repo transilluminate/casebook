@@ -1527,6 +1527,16 @@ export type PatientListYaml = z.infer<typeof patientListSchema>;
 const AT = 'a point is [x, y]: fractions of the width and height, each 0 to 1 (0.5 is the middle)';
 const fraction = z.number({ error: AT }).min(0, { error: AT }).max(1, { error: AT });
 const at = z.tuple([fraction, fraction], { error: AT });
+export const ONE_SHAPE = 'give each mark one shape: point, ellipse, line or polygon';
+export const shapesOn = (m: { point?: unknown; ellipse?: unknown; line?: unknown; polygon?: unknown }) =>
+  [m.point, m.ellipse, m.line, m.polygon].filter((x) => x !== undefined).length;
+
+/**
+ * Sent from Casebook Media (its Put in Casebook), where its marks are made: which item it is there, and which version of
+ * it this is, so it can tell what Casebook has and whether it has changed since. Both files are written again each time,
+ * all but spot:, which is Casebook's own.
+ */
+const sent = { item: id.optional(), version: z.string().optional() };
 
 /** A figure from an open paper: an ECG printed in a case report, copied (an image) or traced by hand (a rhythm). */
 const figureSource = z.strictObject({
@@ -1546,17 +1556,20 @@ const figureSource = z.strictObject({
  * hotlinked), with where it came from and its licence; marks in layers drawn over it, at fractions of its size.
  */
 export const mediaSchema = z.strictObject({
+  ...sent,
   title: z.string().min(1),
   /** What it is, for anyone who can't see it: "CT head without contrast, one axial slice". */
   alt: z.string().min(1),
   /** The image file beside this one. */
-  file: z.string().regex(/^[\w.-]+\.(png|jpe?g)$/i, 'name a .png or .jpg beside media.yaml'),
+  file: z.string().regex(/^[\w.-]+\.(png|jpe?g|webp)$/i, 'name a .png, .jpg or .webp beside media.yaml'),
   /** Its checksum, so a changed image is noticed and its marks checked again. pnpm media add writes it. */
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  /** Its marks as Casebook Media drew them (scripts/lib/drawn.ts): then the marks below have no shapes of their own. */
+  drawn: z.literal('drawn.json').optional(),
   source: z.discriminatedUnion('site', [
     z.strictObject({
-      /** Which allowlisted source: radiopaedia, wikimedia-commons, or own (drawn for Casebook). */
-      site: z.enum(['radiopaedia', 'wikimedia-commons', 'own']),
+      /** Which allowlisted source (SOURCES in scripts/lib/media.ts), or own (drawn for Casebook). */
+      site: z.enum(['radiopaedia', 'wikimedia-commons', 'nc-commons', 'pocus-atlas', 'own']),
       url: webAddress.optional(),
       /** As the source credits them. */
       author: z.string().min(1),
@@ -1578,17 +1591,14 @@ export const mediaSchema = z.strictObject({
             .strictObject({
               id,
               label: z.string().min(1),
-              /** What it shows, in a sentence: read out, and shown when the layer is on. */
-              describe: z.string().min(1),
+              /** What it shows, in a sentence: read out, and shown when the layer is on. Optional on a drawn one. */
+              describe: z.string().min(1).optional(),
               point: at.optional(),
               ellipse: z.strictObject({ at, r: at }).optional(),
               line: z.array(at).min(2).optional(),
               polygon: z.array(at).min(3).optional(),
             })
-            .refine(
-              (m) => [m.point, m.ellipse, m.line, m.polygon].filter((x) => x !== undefined).length === 1,
-              'give each mark one shape: point, ellipse, line or polygon',
-            ),
+            .refine((m) => shapesOn(m) <= 1, ONE_SHAPE),
         ),
       }),
     )
@@ -1620,7 +1630,17 @@ const ecgBox = stretch.extend({ mv: z.tuple([z.number(), z.number()]).optional()
 const forwards = [(b: { from: number; to: number }) => b.from < b.to, 'from: comes before to:'] as const;
 const lowToHigh = [(b: { mv?: [number, number] | undefined }) => !b.mv || b.mv[0] < b.mv[1], 'mv: is [low, high]'] as const;
 
+const ecgBeats = stretch
+  .extend({
+    lead: ecgLead.optional(),
+    label: z.string().min(1).max(4).optional(),
+    gaps: z.boolean().optional(),
+    times: z.array(z.number().min(0)).min(1).optional(),
+  })
+  .refine((b) => b.from < b.to, 'from: comes before to:');
+
 export const ecgMediaSchema = z.strictObject({
+  ...sent,
   title: z.string().min(1),
   /** What it shows, for anyone who can't see it: "12-lead ECG: atrial fibrillation, rate about 80". */
   alt: z.string().min(1),
@@ -1644,7 +1664,7 @@ export const ecgMediaSchema = z.strictObject({
               id,
               label: z.string().min(1),
               /** What it shows, in a sentence: read out, and shown when the layer is on. */
-              describe: z.string().min(1),
+              describe: z.string().min(1).optional(),
               /** The lead it is on, as written on an ECG: II, aVF, V1. */
               lead: ecgLead,
               // Times are seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s;
@@ -1663,16 +1683,18 @@ export const ecgMediaSchema = z.strictObject({
                 )
                 .min(1)
                 .optional(),
-              /** Arrows pointing down at the trace at these times; the tip finds the trace. */
+              /** Arrows pointing down at the trace at these times, on the mark's lead or another; the tip finds the trace. */
               arrows: z
-                .array(z.strictObject({ at: z.number().min(0), label: z.string().min(1).max(4).optional() }))
+                .array(
+                  z.strictObject({ at: z.number().min(0), lead: ecgLead.optional(), label: z.string().min(1).max(4).optional() }),
+                )
                 .min(1)
                 .optional(),
-              /** An arrow over every beat from and to these times, found from the trace; gaps: true adds the time between each. */
-              beats: stretch
-                .extend({ label: z.string().min(1).max(4).optional(), gaps: z.boolean().optional() })
-                .refine((b) => b.from < b.to, 'from: comes before to:')
-                .optional(),
+              /**
+               * An arrow over every beat from and to these times, found from the trace (or at times:, once a person has
+               * corrected them); gaps: true adds the time between each. A list of them, for more than one lead.
+               */
+              beats: z.preprocess((b) => (Array.isArray(b) ? b : [b]), z.array(ecgBeats).min(1)).optional(),
             })
             .refine((m) => !(m.box && m.boxes), 'give the mark box: or boxes:, not both')
             .refine((m) => m.box || m.boxes || m.arrows || m.beats, 'give the mark a box:, boxes:, arrows: or beats:'),

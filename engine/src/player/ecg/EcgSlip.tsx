@@ -15,62 +15,21 @@
  * The frame holds the drawing's proportions from the start, so nothing moves when the samples arrive.
  */
 import { Activity, ChevronDown, Maximize2, Ruler } from 'lucide-preact';
-import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { CaseEcg, EcgMark, EcgSignal } from '../../manifest.ts';
-import { BASE } from '../../route.ts';
 import type { Tier } from '../../tags.ts';
 import { Dialog } from '../Dialog.tsx';
+import { NotLoaded, fetched, useFetched } from '../fetched.tsx';
 import { Layers } from '../images/Image.tsx';
 import { Loupe, LoupeChip } from '../images/Loupe.tsx';
-import { Ecg, ROW, TOP, bandClass, ecgHeight, ecgWidth, edgesOf, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
+import { Ecg, ROW, TOP, bandClass, ecgHeight, ecgWidth, edgesOf, leadsOf, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
 import { measure, measureText, type Pt } from './calipers.ts';
 
-const signals = new Map<string, Promise<EcgSignal>>();
-/** An ECG's samples, fetched once however many times it is shown (a slip, a monitor). */
-export const loadSignal = (src: string) => {
-  let p = signals.get(src);
-  if (!p) {
-    p = fetch(BASE + src).then((r) => {
-      if (!r.ok) throw new Error(`${r.status}`);
-      return r.json() as Promise<EcgSignal>;
-    });
-    p.catch(() => signals.delete(src));
-    signals.set(src, p);
-  }
-  return p;
-};
-
-/** An ECG's samples (none, for no ECG); if they don't arrive, trying again is a button, since reloading the page would lose their place. */
+/** An ECG's samples: a slip and a monitor may show the same one. */
+export const loadSignal = (src: string) => fetched<EcgSignal>(src);
 export function useSignal(src: string | null) {
-  const [got, setGot] = useState<{ src: string; signal: EcgSignal } | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [tries, setTries] = useState(0);
-  useEffect(() => {
-    let live = true;
-    setFailed(false);
-    if (!src) return;
-    loadSignal(src).then(
-      (signal) => live && setGot({ src, signal }),
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [src, tries]);
-  // Not the last ECG's, while the next is on its way.
-  return { signal: got && got.src === src ? got.signal : null, failed, retry: () => setTries((n) => n + 1) };
-}
-
-/** What shows in place of an ECG that didn't arrive. */
-export function NotLoaded({ what, retry }: { what: string; retry: () => void }) {
-  return (
-    <>
-      {what} didn’t load. Check your connection, then:{' '}
-      <button type="button" class="link-button" onClick={retry}>
-        Try again
-      </button>
-    </>
-  );
+  const { got, ...rest } = useFetched<EcgSignal>(src);
+  return { signal: got, ...rest };
 }
 
 /** The rhythm strip is lead II, as on most printouts. */
@@ -249,7 +208,7 @@ const ENLARGED = 2400;
 
 /** The leads a mark is on that aren't drawn here, in words: on a strip, only lead II is. */
 function elsewhere(m: EcgMark, drawn: (lead: string) => boolean): string {
-  const leads = [...new Set([...(m.arrows || m.beats || !m.boxes ? [m.lead] : []), ...(m.boxes ?? []).map((b) => b.lead)])];
+  const leads = leadsOf(m);
   const away = leads.filter((l) => !drawn(l));
   if (!away.length) return '';
   const named = away.length === 1 ? `lead ${away[0]}` : `leads ${away.slice(0, -1).join(', ')} and ${away.at(-1)}`;

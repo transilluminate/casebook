@@ -11,13 +11,15 @@ import { PTBXL } from '../../scripts/lib/ptbxl.ts';
 import { RHYTHM_SITES } from '../../scripts/lib/rhythms.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');
 
 describe('the Sources and licences page', () => {
   it('names every image source pnpm check allows, and each licence it may carry', () => {
     const named: Record<keyof typeof SOURCES, string> = {
       radiopaedia: 'Radiopaedia',
       'wikimedia-commons': 'Wikimedia Commons',
+      'nc-commons': 'NC Commons',
+      'pocus-atlas': 'The POCUS Atlas',
       own: 'Drawn for Casebook',
     };
     // A new source in scripts/lib/media.ts goes on the page, and here.

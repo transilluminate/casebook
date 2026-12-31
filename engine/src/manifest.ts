@@ -196,7 +196,20 @@ export type Shape =
   | { kind: 'point'; at: At }
   | { kind: 'ellipse'; at: At; r: At }
   | { kind: 'line'; points: At[] }
-  | { kind: 'polygon'; points: At[] };
+  | { kind: 'polygon'; points: At[] }
+  /** Drawn in Casebook Media (CaseImage.drawn): only where it is, one ring or line for each shape, to tell if it was found. */
+  | { kind: 'drawn'; rings: { points: At[]; closed: boolean }[] };
+
+/**
+ * An image's marks as Casebook Media drew them, fetched from CaseImage.drawn: SVG in the picture's own pixels, of which
+ * `view` is the part on show. On a clip, one drawing for each frame. pnpm check allows nothing in them but plain shapes.
+ */
+export interface Drawing {
+  view: [x: number, y: number, width: number, height: number];
+  marks: Record<string, { svg: string | string[] }>;
+  /** What has no label, so isn't listed, by the layer it is shown with. */
+  loose?: Record<string, string | string[]> | undefined;
+}
 
 /**
  * An image (`# image:`): a picture copied in from an allowlisted open source, with its attribution, and layers of
@@ -207,6 +220,10 @@ export interface CaseImage {
   alt: string;
   /** Site-relative path to the file. */
   src: string;
+  /** Site-relative path to its marks as drawn in Casebook Media (a Drawing); left out, each mark's shape is drawn. */
+  drawn?: string | undefined;
+  /** It moves: src is every frame on one sheet, this many across, and width and height are one frame's. */
+  clip?: { frames: number; cols: number; fps: number } | undefined;
   width: number;
   height: number;
   /**
@@ -260,8 +277,9 @@ export interface CaseEcg {
  * 12-lead each lead has its quarter; on the rhythm strip, all ten seconds). One or more of:
  * - boxes: stretches, each as tall as the row or, given mv, from and to so many millivolts (to hug the baseline, say),
  *   on the mark's lead or another: one thing seen in several places, so all with its number;
- * - arrows: pointing down at the trace at given times, each optionally labelled ("R", "P");
- * - beats: an arrow over every beat in a stretch, found from the trace, and with gaps, the time between each in ms.
+ * - arrows: pointing down at the trace at given times, each optionally labelled ("R", "P"), on either too;
+ * - beats: an arrow over every beat in a stretch, found from the trace (or at times, once a person has corrected them),
+ *   and with gaps, the time between each in ms; one stretch for each lead.
  */
 export interface EcgMark {
   id: string;
@@ -269,8 +287,8 @@ export interface EcgMark {
   describe: string;
   lead: EcgLead;
   boxes?: { from: number; to: number; lead: EcgLead; mv?: [number, number] }[];
-  arrows?: { at: number; label?: string }[];
-  beats?: { from: number; to: number; label?: string; gaps?: boolean };
+  arrows?: { at: number; lead: EcgLead; label?: string }[];
+  beats?: { from: number; to: number; lead: EcgLead; label?: string; gaps?: boolean; times?: number[] }[];
 }
 
 /** Said before an intense case starts, with what is true of every case (player/prebrief.ts). */

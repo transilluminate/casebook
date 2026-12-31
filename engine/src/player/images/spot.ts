@@ -52,23 +52,35 @@ export function distance(shape: Shape, tap: At, size: Size): number {
       return dist(p, scale(edge, size));
     }
     case 'line':
-    case 'polygon': {
-      const pts = shape.points.map((q) => scale(q, size));
-      if (shape.kind === 'polygon' && inside(p, pts)) return 0;
-      const closed = shape.kind === 'polygon' ? [...pts, pts[0]!] : pts;
-      let best = Infinity;
-      for (let i = 1; i < closed.length; i++) best = Math.min(best, toSegment(p, closed[i - 1]!, closed[i]!));
-      return best;
-    }
+      return toRing(p, shape.points, false, size);
+    case 'polygon':
+      return toRing(p, shape.points, true, size);
+    case 'drawn':
+      return Math.min(...shape.rings.map((r) => toRing(p, r.points, r.closed, size)));
   }
+}
+
+/** How far a point is from a line, or from an outline: 0 inside one. */
+function toRing(p: At, points: At[], closed: boolean, size: Size): number {
+  const pts = points.map((q) => scale(q, size));
+  if (closed && inside(p, pts)) return 0;
+  if (closed || pts.length === 1) pts.push(pts[0]!);
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) best = Math.min(best, toSegment(p, pts[i - 1]!, pts[i]!));
+  return best;
 }
 
 /**
  * Where to put a mark's number, or to tap to find it: a point or ellipse's own point, a line's middle point, and for an
- * outline the point deepest inside it, so a thin crescent's number sits in the crescent and not beside it.
+ * outline the point deepest inside it, so a thin crescent's number sits in the crescent and not beside it. Of a drawn
+ * mark's several shapes, the first.
  */
 export function middleOf(shape: Shape): At {
   if (shape.kind === 'point' || shape.kind === 'ellipse') return shape.at;
+  if (shape.kind === 'drawn') {
+    const r = shape.rings[0];
+    return r ? middleOf({ kind: r.closed ? 'polygon' : 'line', points: r.points }) : [0.5, 0.5];
+  }
   if (shape.kind === 'line') return shape.points[Math.floor(shape.points.length / 2)]!;
   const pts = shape.points;
   const xs = pts.map((p) => p[0]);

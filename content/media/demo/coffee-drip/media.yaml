@@ -1,0 +1,23 @@
+# Demo clip: non-clinical, drawn by a script and marked in Casebook Media, which wrote clip.webp (its frames on one sheet)
+# and drawn.json (its marks on each frame). MIT, like the code. Shown with `# image: coffee-drip` in
+# content/cases/showcase/1689-show-image/.
+title: The staff room coffee machine, close up
+alt: "A drawing, moving: a cup under the spout of a coffee machine. Again and again something falls into it, and rings spread across the top."
+file: clip.webp
+sha256: 2d4d13179448dfabc61ce07af1711c16ca3509b77162d0cb94d595cdc1bf5f72
+drawn: drawn.json
+source:
+  site: own
+  author: the Casebook team
+  saved: 2026-12-30
+licence: MIT
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: drip
+        label: A steady drip
+        describe: About one every two seconds, with the machine switched off. The seal round the group head has worn.
+      - id: coffee
+        label: Coffee, not water
+        describe: Brown, so it comes from the group head and not the tank. It's what is filling the drip tray.

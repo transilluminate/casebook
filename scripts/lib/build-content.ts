@@ -24,7 +24,7 @@ import { catalogue } from './catalogue.ts';
 import { authoredHtml } from './markdown.ts';
 import { learnerSearch } from './medicines.ts';
 import { optionsFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
-import { ecgPath, mediaPath } from './media.ts';
+import { drawnPath, ecgPath, mediaPath } from './media.ts';
 import { DIFFERENTIAL_TAGS, resolveDifferential } from './differentials.ts';
 import { NON_CLINICAL } from './checks/context.ts';
 import { collectTags, compileInk, stagesOf, storyMap } from './ink.ts';
@@ -265,7 +265,9 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   const media = new Map<string, string>();
   for (const [id, m] of content.media) {
     const path = mediaPath(id, m);
-    if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, m.path);
+    if (![...files.values()].some((f) => f.includes(`"src":"${path}"`))) continue;
+    media.set(path, m.path);
+    if (m.drawn) media.set(drawnPath(id, m)!, m.drawn.path);
   }
   for (const [id, e] of content.ecgs) {
     const path = ecgPath(id, e);
@@ -389,7 +391,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     }
     if (name === 'image' || name === 'spot') {
       const m = content.media.get(arg);
-      if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m) };
+      if (m) file.images[arg] = { ...m.image, src: mediaPath(arg, m), drawn: drawnPath(arg, m) };
     }
     const bedside = name === 'bedside' ? parseBedside(arg) : null;
     if (bedside && typeof bedside !== 'string') {

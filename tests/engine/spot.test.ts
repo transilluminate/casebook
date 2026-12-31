@@ -1,9 +1,10 @@
 /** Images and "anything here you would act on?" (engine/src/player/images/spot.ts), and how a spot moves the story on. */
 import { describe, expect, it } from 'vitest';
-import type { CaseFile, CaseImage } from '../../engine/src/manifest.ts';
+import type { At, CaseFile, CaseImage, Shape } from '../../engine/src/manifest.ts';
 import { Game } from '../../engine/src/player/game.ts';
 import { TOLERANCE, distance, found, middleOf, spotSummary, stray } from '../../engine/src/player/images/spot.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
+import { svgProblem } from '../../scripts/lib/drawn.ts';
 import { imageSize } from '../../scripts/lib/media.ts';
 
 // A made-up image, twice as wide as it is tall: the shapes are what is tested.
@@ -178,6 +179,48 @@ describe('what the taps found', () => {
   });
 });
 
+describe('a mark drawn in Casebook Media', () => {
+  const ring: At[] = [
+    [0.2, 0.2],
+    [0.4, 0.2],
+    [0.4, 0.8],
+    [0.2, 0.8],
+  ];
+  it('is found on or in any of its shapes: outlines, lines and points', () => {
+    const drawn: Shape = {
+      kind: 'drawn',
+      rings: [
+        { points: ring, closed: true },
+        { points: [[0.9, 0.5]], closed: false },
+        { points: ring.slice(0, 2).map(([x]): At => [x, 0.95]), closed: false },
+      ],
+    };
+    expect(distance(drawn, [0.3, 0.5], size)).toBe(0);
+    expect(distance(drawn, [0.9, 0.5], size)).toBe(0);
+    expect(distance(drawn, [0.3, 0.95], size)).toBeCloseTo(0);
+    expect(distance(drawn, [0.65, 0.5], size)).toBeGreaterThan(TOLERANCE);
+    expect(middleOf(drawn)[0]).toBeCloseTo(0.3, 1);
+  });
+
+  it('is only shapes and words: nothing that runs, loads or links', () => {
+    expect(
+      svgProblem('<g opacity="0.5"><path d="M0 0L1 1" fill="none" stroke="#fff"/><text x="1" y="2">1</text></g>'),
+    ).toBeNull();
+    for (const [svg, wrong] of [
+      ['<script>alert(1)</script>', '<script> is not a shape'],
+      ['<image href="https://example.com/x.png"/>', 'not a shape'],
+      ['<path d="M0 0" onload="x"/>', 'onload= is not allowed'],
+      ['<path d="M0 0" fill="url(#a)"/>', 'points elsewhere'],
+      ['<path d="M0 0" style="x"/>', 'style= is not allowed'],
+      ['<g><path d="M0 0"/>', '<g> is not closed'],
+      ['</g><g>', 'closes nothing'],
+      ['<PATH d="M0 0"/>', 'not well-formed'],
+      ["<path d='M0 0'/>", 'not well-formed'],
+    ] as const)
+      expect(svgProblem(svg)).toContain(wrong);
+  });
+});
+
 describe('the size of an image file', () => {
   it('reads a PNG’s and a JPEG’s width and height from their headers, and nothing else', () => {
     const png = Buffer.alloc(33);
@@ -191,6 +234,17 @@ describe('the size of an image file', () => {
       0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x01, 0xe6, 0x01, 0x82, 0x03, 0x01,
     ]);
     expect(imageSize(jpeg)).toEqual({ width: 386, height: 486 });
+    // WebP: a whole picture (VP8), one with extras (VP8X), and a lossless one (VP8L).
+    const webp = (kind: string, at: number, bytes: number[]) => {
+      const b = Buffer.alloc(40);
+      b.write('RIFF', 0, 'latin1');
+      b.write(`WEBP${kind}`, 8, 'latin1');
+      Buffer.from(bytes).copy(b, at);
+      return b;
+    };
+    expect(imageSize(webp('VP8 ', 26, [0x82, 0x01, 0xe6, 0x01]))).toEqual({ width: 386, height: 486 });
+    expect(imageSize(webp('VP8X', 24, [0x81, 0x01, 0, 0xe5, 0x01, 0]))).toEqual({ width: 386, height: 486 });
+    expect(imageSize(webp('VP8L', 21, [0x81, 0x41, 0x79, 0]))).toEqual({ width: 386, height: 486 });
     expect(imageSize(Buffer.from('GIF89a'))).toBeNull();
   });
 });

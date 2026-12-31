@@ -869,9 +869,12 @@ function renderImage(file: CaseFile, id: string): string[] {
   const image = file.images[id];
   if (!image) return [];
   return [
-    `[Image: ${image.title}] ${image.alt}`,
+    `[${image.clip ? 'Clip' : 'Image'}: ${image.title}] ${image.alt}`,
     `    ${creditText(image)}. ${image.credit.licence}.`,
-    ...image.layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${m.label}: ${m.describe}`)]),
+    ...image.layers.flatMap((l) => [
+      `    ${l.label}:`,
+      ...l.marks.map((m) => `      ${m.label}${m.describe && `: ${m.describe}`}`),
+    ]),
   ];
 }
 
@@ -882,8 +885,12 @@ const ecgWhere = (m: EcgMark) =>
     ...(m.boxes ?? []).map(
       (b) => `box ${b.from}–${b.to} s${b.lead === m.lead ? '' : ` in ${b.lead}`}${b.mv ? `, ${b.mv[0]} to ${b.mv[1]} mV` : ''}`,
     ),
-    m.arrows && `arrows at ${m.arrows.map((a) => `${a.at} s${a.label ? ` (${a.label})` : ''}`).join(', ')}`,
-    m.beats && `every beat ${m.beats.from}–${m.beats.to} s${m.beats.gaps ? ', with the gaps' : ''}`,
+    m.arrows &&
+      `arrows at ${m.arrows.map((a) => `${a.at} s${a.lead === m.lead ? '' : ` in ${a.lead}`}${a.label ? ` (${a.label})` : ''}`).join(', ')}`,
+    ...(m.beats ?? []).map(
+      (b) =>
+        `${b.times ? `${b.times.length} beats` : 'every beat'} ${b.from}–${b.to} s${b.lead === m.lead ? '' : ` in ${b.lead}`}${b.gaps ? ', with the gaps' : ''}`,
+    ),
   ]
     .filter(Boolean)
     .join('; ');
@@ -918,7 +925,10 @@ function renderEcg(file: CaseFile, id: string): string[] {
   return [
     `[ECG: ${ecg.title}] ${ecg.alt}`,
     `    ${ecg.credit.parts.map((p) => p.text).join('')}. ${ecg.credit.licence}.`,
-    ...ecg.layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${m.label} (${ecgWhere(m)}): ${m.describe}`)]),
+    ...ecg.layers.flatMap((l) => [
+      `    ${l.label}:`,
+      ...l.marks.map((m) => `      ${m.label} (${ecgWhere(m)})${m.describe && `: ${m.describe}`}`),
+    ]),
   ];
 }
 

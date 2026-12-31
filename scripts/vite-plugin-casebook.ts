@@ -3,7 +3,7 @@
  * Both paths go through the same check and the same gate (scripts/lib/build-content.ts).
  */
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { buildContent } from './lib/build-content.ts';
 import { checkContent } from './lib/content.ts';
@@ -17,6 +17,8 @@ export interface CasebookPluginOptions {
   root: string;
   drafts: boolean;
 }
+
+const MEDIA_TYPES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
 
 /** Extra HTML entry points that are copies of the app shell. */
 const STATIC_PAGES = ['accessibility/', 'about/', 'sources/', 'in-review/'];
@@ -66,10 +68,7 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
         if (url.startsWith(`${base}media/`)) {
           const from = load().built.media.get(url.slice(base.length));
           if (from === undefined) return next();
-          res.setHeader(
-            'Content-Type',
-            from.endsWith('.png') ? 'image/png' : from.endsWith('.json') ? 'application/json' : 'image/jpeg',
-          );
+          res.setHeader('Content-Type', MEDIA_TYPES[extname(from).toLowerCase()] ?? 'image/jpeg');
           res.end(readFileSync(join(root, from)));
           return;
         }

@@ -88,16 +88,24 @@ export function Sources() {
         <External href="https://doi.org/10.1186/1757-1626-1-232">Jayawardena S and colleagues</External> (CC BY 2.0). One, of an
         ECG settling after treatment, is drawn, and says so beneath it.
       </p>
-      <h2>Images</h2>
+      <h2>Images and clips</h2>
       <p>
-        Images come only from sources whose licences allow teaching use and marking up. None carries a NoDerivatives licence,
-        since the marks drawn over an image adapt it. Each is credited beneath it, with its licence.
+        Images and clips come only from sources whose licences allow teaching use and marking up. None carries a NoDerivatives
+        licence, since the marks drawn over an image adapt it. Each is credited beneath it, with its licence.
       </p>
       <ul>
         <li>
           <External href="https://radiopaedia.org/licence">Radiopaedia</External>: CC BY-NC-SA 3.0, with the case it comes from.
         </li>
-        <li>Wikimedia Commons: CC0 1.0, CC BY 4.0 or CC BY-SA 4.0, as each image gives.</li>
+        <li>Wikimedia Commons: CC0 1.0, CC BY 2.0, CC BY 3.0, CC BY 4.0, CC BY-SA 3.0 or CC BY-SA 4.0, as each image gives.</li>
+        <li>
+          <External href="https://nccommons.org">NC Commons</External>: any of those, or CC BY-NC-SA 3.0, CC BY-NC-SA 4.0 or CC
+          BY-NC 4.0, as each image gives.
+        </li>
+        <li>
+          <External href="https://www.thepocusatlas.com">The POCUS Atlas</External>, for ultrasound clips: CC BY-NC 4.0, with
+          whoever contributed each.
+        </li>
         <li>ECGs printed in open case reports: CC BY 2.0 or CC BY 4.0, with the report, by its DOI.</li>
         <li>Drawn for Casebook: MIT, as the code.</li>
       </ul>

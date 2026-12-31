@@ -20,5 +20,6 @@ You walk into the staff room. # spot: coffee-machine-drawing
 
 === debrief ===
 # stage: Debrief
+An image can move, too: stop this one, or go through it a frame at a time. # image: coffee-drip
 How it's made: the picture is copied into Casebook with its source and licence, never linked from elsewhere. Its marks are drawn as fractions of the width and height, so they fit any screen.
 -> END

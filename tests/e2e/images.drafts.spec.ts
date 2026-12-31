@@ -75,7 +75,7 @@ test('at Advanced, marking what you would act on, then what you found and missed
   const figure = page.locator('.now figure.image');
   await expect(figure.getByRole('button', { name: 'Findings' })).toHaveAttribute('aria-pressed', 'true');
   await expect(figure.getByRole('button', { name: 'The line of the falx' })).toHaveAttribute('aria-pressed', 'false');
-  await expect(figure.locator('.image__mark')).toHaveCount(3);
+  await expect(figure.locator('[data-mark]')).toHaveCount(3);
 });
 
 test('pressing Done without marking says what was missed', async ({ page }) => {
@@ -101,7 +101,7 @@ test('at Core, the scan beside its report, with marks to turn on and off', async
   );
   // None drawn to start, nor named in words: those come with their layer.
   await expect(figure.locator('.image__key dt')).toHaveCount(0);
-  await expect(figure.locator('.image__mark')).toHaveCount(0);
+  await expect(figure.locator('[data-mark]')).toHaveCount(0);
   const findings = figure.getByRole('button', { name: 'Findings' });
   const size = async () => {
     const { width, height } = (await findings.boundingBox())!;
@@ -110,14 +110,14 @@ test('at Core, the scan beside its report, with marks to turn on and off', async
   const before = await size();
   await findings.click();
   await expect(findings).toHaveAttribute('aria-pressed', 'true');
-  await expect(figure.locator('.image__mark')).toHaveCount(3);
+  await expect(figure.locator('[data-mark]')).toHaveCount(3);
   await expect(figure.locator('.image__key dt')).toHaveCount(3);
   // Pressing a chip doesn't resize it, so the chips after it stay put.
   expect(await size()).toEqual(before);
   await figure.getByRole('button', { name: 'The line of the falx' }).click();
-  await expect(figure.locator('.image__mark')).toHaveCount(4);
+  await expect(figure.locator('[data-mark]')).toHaveCount(4);
   await findings.click();
-  await expect(figure.locator('.image__mark')).toHaveCount(1);
+  await expect(figure.locator('[data-mark]')).toHaveCount(1);
   await expectNoAxeViolations(page);
 });
 
@@ -128,7 +128,7 @@ test('once seen, the scan is in the case notes, to open again with its marks', a
   const dialog = page.getByRole('dialog', { name: 'CT head without contrast, one axial slice' });
   await expect(dialog.getByRole('img', { name: /An axial CT slice of the head/ })).toBeVisible();
   await dialog.getByRole('button', { name: 'Findings' }).click();
-  await expect(dialog.locator('.image__mark')).toHaveCount(3);
+  await expect(dialog.locator('[data-mark]')).toHaveCount(3);
   await expectNoAxeViolations(page);
   // On a wide screen it fits. On a phone it is wider than the screen, and the arrow keys scroll it.
   const scroll = dialog.getByRole('region', { name: /scroll to see it all/ });
@@ -142,4 +142,48 @@ test('once seen, the scan is in the case notes, to open again with its marks', a
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await expectNoAxeViolations(page);
+});
+
+/** Past the still image and its question, to the debrief. */
+async function toTheClip(page: Page) {
+  await page.goto(`v1/drafts/all-cases/?case=${theCase('show-image').id}&tier=core`);
+  await page.locator('form.spot').getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: /Switch it off/ }).click();
+  await expect(page.getByRole('slider', { name: 'Frame' })).toBeVisible();
+}
+
+test('a clip plays, pauses, and is gone through by keyboard, with its marks on each frame', async ({ page }) => {
+  await toTheClip(page);
+  const figure = page.locator('figure.image').filter({ has: page.getByRole('slider', { name: 'Frame' }) });
+  const slider = figure.getByRole('slider', { name: 'Frame' });
+  await expect(figure.getByRole('img', { name: /A drawing, moving/ })).toBeVisible();
+  // Going round by itself while it is on screen, until it is stopped.
+  await slider.scrollIntoViewIfNeeded();
+  const from = await slider.inputValue();
+  await expect.poll(() => slider.inputValue()).not.toBe(from);
+  await figure.getByRole('button', { name: 'Pause' }).click();
+  const at = await slider.inputValue();
+  await page.waitForTimeout(400);
+  expect(await slider.inputValue()).toBe(at);
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', '1 of 16');
+  // The drip is marked while it falls, and moves with it; on the last frame it has gone.
+  await figure.getByRole('button', { name: 'Findings' }).click();
+  const drip = figure.locator('[data-mark=drip]');
+  await expect(drip.locator('path, ellipse').first()).toBeAttached();
+  const first = await drip.innerHTML();
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', '2 of 16');
+  expect(await drip.innerHTML()).not.toBe(first);
+  await expectNoAxeViolations(page);
+  await slider.press('End');
+  await expect(drip).toBeEmpty();
+  await expect(figure.locator('.image__key dt')).toHaveText(['1 A steady drip', '2 Coffee, not water']);
+});
+
+test('with reduced motion, a clip starts paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toTheClip(page);
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Frame' })).toHaveAttribute('aria-valuetext', '1 of 16');
 });
