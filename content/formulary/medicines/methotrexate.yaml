@@ -1,0 +1,46 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+# Weekly, for joints: never copy these rules for cancer, which has schedules of its own.
+id: dmd:776732000
+name: Methotrexate
+# Only the 2.5 mg tablet: NHS England says to prescribe no other, as the 10 mg one has been given in its place.
+products:
+  - Methotrexate 2.5mg tablets
+# Not here, because no dose rule can say it, so a case has to: never with trimethoprim or co-trimoxazole, which block
+# folate too; not in pregnancy or breastfeeding; stopped during a serious infection; and folic acid on another day.
+regimens:
+  - id: rheumatoid-arthritis
+    indication: Rheumatoid arthritis, long term
+    who: Adults whose specialist has started it, with regular blood tests
+    conditions: [rheumatoid-arthritis]
+    icd11: [FA20]
+    checked_against:
+      - title: Methotrexate 2.5 mg Tablets (Cipla), SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/9945/smpc
+        where: section 4.2, rheumatoid arthritis; renal; 4.3
+        checked: 2026-12-31
+      - title: NHS England, National shared care protocol, Methotrexate in adult services (2022)
+        url: https://www.england.nhs.uk/wp-content/uploads/2022/07/B1621_xvii_methotrexate-oral-and-subcutaneous-for-patients-in-adult-services-excluding-cancer-care.docx
+        where: sections 4 and 5
+        checked: 2026-12-31
+    rules:
+      - avoid: true
+        when: { crcl: { under: 30 } }
+      # "Significantly impaired" on the label, with no grade: read here as moderate or worse.
+      - avoid: true
+        when: { hepatic: [moderate, severe] }
+      # Half the dose, by both sources: so half of 20 mg at most.
+      - when: { crcl: { under: 60 } }
+        dose: { min: 2.5, max: 10, unit: mg }
+        weekly: true
+        regular: true
+        routes: [oral]
+      # 20 mg is the label's most for rheumatoid arthritis. NHS England's 25 mg is its range for every use of it.
+      - dose: { min: 7.5, max: 20, unit: mg }
+        weekly: true
+        regular: true
+        routes: [oral]
+# No day on these: the learner chooses it, or the pharmacist asks.
+ready_made:
+  - { for: rheumatoid-arthritis, order: 7.5 mg oral once a week }
+  - { for: rheumatoid-arthritis, order: 10 mg oral once a week }
+  - { for: rheumatoid-arthritis, order: 15 mg oral once a week }
