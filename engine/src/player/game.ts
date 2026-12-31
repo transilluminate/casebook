@@ -25,7 +25,15 @@ import {
 import { found } from './images/spot.ts';
 import { score } from './questions/quiz.ts';
 import { caseValues, crcl, judge } from './questions/calculator.ts';
-import { doseText, missing, outcomeOf, rightOnPads, verdictOnPads, type Written } from './prescribing/prescription-pad.ts';
+import {
+  doseText,
+  missing,
+  outcomeOf,
+  rateWritten,
+  rightOnPads,
+  verdictOnPads,
+  type Written,
+} from './prescribing/prescription-pad.ts';
 import { keepIO } from './prescribing/dosing.ts';
 import { equivalentsIn } from './prescribing/equivalent-forms.ts';
 import { pharmacistFor, queriesFor } from './prescribing/pharmacist.ts';
@@ -466,6 +474,8 @@ export class Game {
     const drug = values.drug!;
     const dose = doseText(p, values);
     const to = p.order?.outcomes.find((o) => o.rx === rx)?.corrected;
+    // For the story to respond to, if it declares it: VAR <pad>_rate (- becomes _). 0 if nothing runs at a rate.
+    this.set(`${pad.replace(/-/g, '_')}_rate`, rateWritten(p, values) ?? 0);
     // Issued with something the dispensing pharmacist rang about: kept, then, after the call.
     const kept = queriesFor(p, values).length > 0 ? ', kept after the pharmacist’s call' : '';
     return this.take(

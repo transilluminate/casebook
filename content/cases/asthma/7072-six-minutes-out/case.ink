@@ -32,6 +32,7 @@ VAR asked = ""             // what they asked their registrar for
 VAR im = 0                 // when adrenaline first went into her thigh
 VAR adrenaline = false     // the infusions, running
 VAR salbutamol = false
+VAR salbutamol_rate = 0    // what they wrote for it, in micrograms a minute: the pad sets it
 VAR glyco = false
 VAR fluid = false
 VAR bipap = false
@@ -640,6 +641,11 @@ Nobody has good trials for much of this, so good seniors disagree. Know your loc
 }
 {salbutamol:
     \- **Salbutamol into the vein:** SIGN keeps it for when nebulisers can’t be relied on, and the evidence is limited. # ref: sign-158
+    {
+    - salbutamol_rate == 5: \- What you wrote came to 5 micrograms a minute, which is the usual start. Turn it up if she needs more. # ref: swansea-asthma-2024
+    - salbutamol_rate > 0: \- What you wrote came to {salbutamol_rate} microgram{salbutamol_rate != 1:s} a minute. Start at 5, and turn it up if she needs more: the usual range is 3 to 20. # ref: swansea-asthma-2024
+    - else: \- It runs at a rate. Start at 5 micrograms a minute, and turn it up if she needs more: the usual range is 3 to 20. # ref: swansea-asthma-2024
+    }
 }
 {sedate:
     \- **Ketamine:** it may open the airways, but SIGN says it needs trials. # ref: sign-158

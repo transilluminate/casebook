@@ -144,7 +144,7 @@ export const TAGS = {
     arg: { kind: 'id', resolves: 'prescription' },
     placement: 'line-end',
     description:
-      "Shows a prescription pad from the case's prescriptions/ folder. The learner picks the medicine, dose and so on, signs, then issues it; the pad then takes the choice tagged with the matching # rx. What they wrote goes on the drug chart. A medicines chart (chart:) is shown the same way: a decision on each medicine, signed as a whole, and judged against the plan. Its scene offers only # rx choices: put any other way on (e.g. refer) in the scene before.",
+      "Shows a prescription pad from the case's prescriptions/ folder. The learner picks the medicine, dose and so on, signs, then issues it; the pad then takes the choice tagged with the matching # rx. What they wrote goes on the drug chart. A medicines chart (chart:) is shown the same way: a decision on each medicine, signed as a whole, and judged against the plan. Its scene offers only # rx choices: put any other way on (e.g. refer) in the scene before. For an infusion dosed by the minute or hour, the story can read what the learner's order gives, in the unit its dose rule uses, as VAR <id>_rate (- in the id becomes _; 0 if it isn't one), e.g. {salbutamol_rate > 5: …}.",
     example: 'Write his prescription. # prescribe: anticoagulant',
   },
   image: {

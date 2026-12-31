@@ -11,6 +11,7 @@ import {
   strengthOf,
   orderText,
   parseOrder,
+  rateUnder,
   ruleFor,
   unknownFactors,
   type DoseRule,
@@ -543,6 +544,18 @@ describe('infusions', () => {
     expect(verdicts(running, '500 micrograms IV once only')).toEqual(['too-fast']);
     expect(verdicts(running, '500 micrograms IM once only')).toEqual(['wrong-route']);
     expect(verdicts(running, '1 unit in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toEqual(['wrong-unit']);
+  });
+  it('works out what a running one gives in its rule’s own words, for the story to say', () => {
+    const rate = (r: Regimen, text: string) => rateUnder(r, order(text), { weight_kg: 60 });
+    // 1 mg in 100 ml at 30 ml/hour is 300 micrograms an hour: 5 for each of her 60 kg.
+    expect(rate(running, '1 mg in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toBe(5);
+    expect(rate(running, '1 mg in 100 ml sodium chloride 0.9% IV over 60 minutes')).toBe(16.7);
+    const a_minute: Regimen = { ...running, rules: [{ dose: { max: 9, unit: 'mg', per: 'minute' }, routes: ['IV'] }] };
+    expect(rate(a_minute, '1 g in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toBe(5);
+    // Not an infusion, not a dose by the minute, or not in its units: no rate to say.
+    expect(rate(running, '500 micrograms IV once only')).toBeUndefined();
+    expect(rate(bag, '2 g in 100 ml sodium chloride 0.9% IV over 20 minutes')).toBeUndefined();
+    expect(rate(running, '1 unit in 100 ml sodium chloride 0.9% IV at 30 ml/hour')).toBeUndefined();
   });
   it('reads a slow injection, undiluted, and judges it by its minutes and the ampoule’s strength', () => {
     expect(orderText(order('10 ml undiluted IV over 5 minutes'))).toBe('10 ml undiluted IV over 5 minutes');
