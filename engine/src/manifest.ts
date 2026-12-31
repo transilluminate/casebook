@@ -102,6 +102,8 @@ export interface CaseFile {
   random?: true;
   /** Every ECG here is the 12-lead, at every level. */
   twelveLead?: true;
+  /** The marks on its ECGs and images wait for the end of the story. */
+  marksAtEnd?: true;
   /** It has a bedside monitor (`# bedside:`), which is there from the first scene, so nothing moves when it is used. */
   bedside?: true;
   /** And at some point it shows carbon dioxide, so there is a place for it throughout. */

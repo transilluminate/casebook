@@ -159,7 +159,7 @@ What do you want to know?
 === twelve_lead ===
 ~ clock += 2
 ~ ecg_at = clock
-Beth peels it off the machine and holds it up. # image: ecg12-slow-broad
+Beth peels it off the machine and holds it up. # ecg: ecg-slow-broad
 # speaker: fy1
 “It is heart block. Look, the P waves and the wide bits don’t match.”
 -> next
@@ -711,7 +711,7 @@ A slow heart with wide complexes is a high potassium until you’ve shown it isn
 \- **His neighbour**, by {hm(ready + 1)}. {neighbour_at:You asked at {hm(neighbour_at)}.} Three mornings a week in a minibus is often dialysis.
 \- **His GP record**, by {hm(ready + 3)}. {record_at:You opened it at {hm(record_at)}.}
 {ecg_at:
-    \- **The 12-lead**, at {hm(ecg_at)}. Beth was right about the P waves. The clue was the tall, pointed T waves. # ref: diribe-2019
+    \- **The 12-lead**, at {hm(ecg_at)}. Beth was right about the P waves. The clue was the tall, pointed T waves. # ecg: ecg-slow-broad # ref: diribe-2019
 }
 -> the_other_treatments
 

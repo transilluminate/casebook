@@ -1,0 +1,50 @@
+# Marks checked by AR, 2026-12-31.
+# From Casebook Media. Change its words and marks there, then update it: only spot: is kept from here.
+# A real patient, the one rhythm-slow-broad is traced from: potassium 8.6 mmol/L, third-degree AV block, 39 a minute,
+# QRS 173 ms, peaked T waves (Case report, paragraph 1, and the Image's caption). Traced from the printed ECG.
+# The paper's title and caption give the diagnosis, so the title and alt here only say what is seen.
+
+item: ecg-slow-broad
+version: 9fa9f5fe352e
+title: A 12-lead ECG, rate about 40
+alt: "A 12-lead ECG, about 40 beats a minute: wide complexes, most followed by a tall, pointed wave, with small bumps between that don’t keep time with them"
+file: ecg.json
+sha256: c3f81e97452a3f723e5c25625d96ff27277293ba422e3d65471e5081da964b24
+source:
+  site: figure
+  by: Diribe N, Le J
+  paper: Trimethoprim/Sulfamethoxazole-Induced Bradycardia, Renal Failure, AV-Node Blockers, Shock and Hyperkalemia Syndrome
+  journal: Clinical Practice and Cases in Emergency Medicine 2019
+  doi: 10.5811/cpcem.2019.5.43118
+  figure: The Image
+  saved: 2026-12-27
+licence: CC BY 4.0
+layers:
+  - id: findings
+    label: Findings
+    marks:
+      - id: group-2
+        label: QRS complexes
+        describe: QRS rate ~ 40, no relationship to P waves
+        lead: II
+        beats: {from: 0, to: 10, times: [0.536, 2.224, 3.684, 4.96, 6.64, 7.952, 9.532]}
+      - id: group
+        label: P waves
+        describe: P wave rate ~ 165
+        lead: III
+        arrows:
+          - {at: 0.001}
+          - {at: 0.336}
+          - {at: 0.705}
+          - {at: 1.079}
+          - {at: 1.437}
+          - {at: 1.788}
+          - {at: 2.086}
+      - id: group-3
+        label: T waves
+        describe: Tall & peaked
+        lead: V5
+        boxes:
+          - {from: 7.998, to: 8.445, mv: [-0.35, 1.19]}
+          - {lead: II, from: 8.042, to: 8.428, mv: [-0.48, 1.17]}
+          - {lead: V4, from: 8.058, to: 8.444, mv: [-0.52, 1.13]}

@@ -112,6 +112,10 @@ export function revealedAt(passages: Passage[], i: number): string[] {
     .filter((m) => !here.has(m));
 }
 
+/** Those a story's end shows itself, having held their marks until then: these start with every mark on. */
+export const shownAtEnd = (passages: Passage[], i: number): string[] =>
+  passages[i]!.willAsk === 'at-end' && passages[i]!.choices.length === 0 ? mediaOf(passages[i]!) : [];
+
 export interface Choice {
   index: number;
   text: string;
@@ -151,8 +155,8 @@ export interface Passage {
   spotted?: { image: string; taps: At[] };
   /** What they asked and examined in this passage, once done, and what they found: it joins the case notes. */
   gathered?: Gathered & { found: Found[] };
-  /** The case has a differential, so what is shown before it is asked about gives nothing away either. */
-  willAsk?: true;
+  /** The case has a differential, or says its marks wait for its end: so what is shown before then gives nothing away. */
+  willAsk?: true | 'at-end';
   /** Where they stand in this passage (`# stand:`, `# commit:`): begun where they last stood, a part at a time. */
   stood?: Stood;
   /** The story's clock as the scene stands (`VAR clock`), in minutes since midnight, if it keeps one. */
@@ -620,7 +624,11 @@ export class Game {
     return {
       ...(typeof clock === 'number' ? { clock } : {}),
       ...(stood ? { stood } : {}),
-      ...(Object.keys(this.file.differentials ?? {}).length ? { willAsk: true as const } : {}),
+      ...(this.file.marksAtEnd
+        ? { willAsk: 'at-end' as const }
+        : Object.keys(this.file.differentials ?? {}).length
+          ? { willAsk: true as const }
+          : {}),
       lines,
       scenes,
       choices,

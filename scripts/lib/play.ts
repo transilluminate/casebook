@@ -36,7 +36,7 @@ import { describe as countsSay } from '../../engine/src/player/visuals/counts.ts
 import { balanceSentence } from '../../engine/src/player/visuals/balance.ts';
 import { FACTOR, caseValues, judge, working } from '../../engine/src/player/questions/calculator.ts';
 import { applyMove, newSession, reportsIn, searched, tagArg, type Session as Moves } from '../../engine/src/player/moves.ts';
-import { Game, defaultMedicines, type MedicineMode, type Passage } from '../../engine/src/player/game.ts';
+import { Game, defaultMedicines, revealedAt, type MedicineMode, type Passage } from '../../engine/src/player/game.ts';
 import { compareWithPlan } from '../../engine/src/player/prescribing/plan-comparison.ts';
 import { bedsideText, clockText } from '../../engine/src/player/bedside.ts';
 import { deriveNotes, resultsOf } from '../../engine/src/player/case-notes.ts';
@@ -260,10 +260,10 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
           after.push(...renderList(file, arg));
           break;
         case 'image':
-          after.push(...renderImage(file, arg));
+          after.push(...renderImage(file, arg, game.held));
           break;
         case 'ecg':
-          after.push(...renderEcg(file, arg));
+          after.push(...renderEcg(file, arg, game.held));
           break;
         case 'monitor':
           after.push(...renderMonitor(file, arg));
@@ -315,7 +315,14 @@ function renderPassage(file: CaseFile, game: Game, p: Passage, i: number, s: Ses
     }
     out.push(...after);
   }
-  return out;
+  // Those whose marks waited until now, as the page shows them again: last at the end of the story, or else first.
+  const again = revealedAt(game.passages, i).flatMap((m) => {
+    const [kind, id] = m.split(':') as ['ecg' | 'image', string];
+    const it = kind === 'ecg' ? file.ecgs?.[id] : file.images[id];
+    if (!it?.layers.some((l) => l.marks.length)) return [];
+    return ['Again, with its marks on:', ...(kind === 'ecg' ? renderEcg(file, id) : renderImage(file, id))];
+  });
+  return p.choices.length ? [...again, ...out] : [...out, ...again];
 }
 
 /** What the case notes do with an order the story stopped and changed (deriveNotes), worded as for its own # tags. */
@@ -867,17 +874,24 @@ const TRACED = 'Traced from an ECG in a published case report';
 /** A mark's middle, as x,y: for authors, to try a spot: move. */
 const middle = (shape: Shape) => middleOf(shape).join(',');
 
+/** Each layer's marks, or, while they wait for an answer or the story's end, only that there are some. */
+function renderMarks<M extends { describe: string }>(
+  held: boolean | undefined,
+  layers: { label: string; marks: M[] }[],
+  say: (m: M) => string,
+): string[] {
+  if (held) return layers.some((l) => l.marks.length) ? ['    (Its marks wait, so as not to give the answer away.)'] : [];
+  return layers.flatMap((l) => [`    ${l.label}:`, ...l.marks.map((m) => `      ${say(m)}${m.describe && `: ${m.describe}`}`)]);
+}
+
 /** An image as text: what it is, its credit, and each layer's marks, as the key under it says them. */
-function renderImage(file: CaseFile, id: string): string[] {
+function renderImage(file: CaseFile, id: string, held?: ReadonlySet<string>): string[] {
   const image = file.images[id];
   if (!image) return [];
   return [
     `[${image.clip ? 'Clip' : 'Image'}: ${image.title}] ${image.alt}`,
     `    ${creditText(image)}. ${image.credit.licence}.`,
-    ...image.layers.flatMap((l) => [
-      `    ${l.label}:`,
-      ...l.marks.map((m) => `      ${m.label}${m.describe && `: ${m.describe}`}`),
-    ]),
+    ...renderMarks(held?.has(`image:${id}`), image.layers, (m) => m.label),
   ];
 }
 
@@ -922,16 +936,13 @@ function renderPrealert({ prealert: c }: CaseFile): string[] {
 }
 
 /** An ECG as text: what it is, its credit, and each mark with its lead and time. */
-function renderEcg(file: CaseFile, id: string): string[] {
+function renderEcg(file: CaseFile, id: string, held?: ReadonlySet<string>): string[] {
   const ecg = file.ecgs?.[id];
   if (!ecg) return [];
   return [
     `[ECG: ${ecg.title}] ${ecg.alt}`,
     `    ${creditText(ecg, TRACED)}. ${ecg.credit.licence}.`,
-    ...ecg.layers.flatMap((l) => [
-      `    ${l.label}:`,
-      ...l.marks.map((m) => `      ${m.label} (${ecgWhere(m)})${m.describe && `: ${m.describe}`}`),
-    ]),
+    ...renderMarks(held?.has(`ecg:${id}`), ecg.layers, (m) => `${m.label} (${ecgWhere(m)})`),
   ];
 }
 

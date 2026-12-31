@@ -541,6 +541,12 @@ export const caseSchema = z
     /** true: every ECG in the case is the 12-lead at every level, where a rhythm strip could not show the point. */
     twelve_lead: z.boolean().default(false),
     /**
+     * true: the marks on its ECGs and images wait for the end of the story, not just for the next choice, where what they
+     * show is what the whole case is asking. The debrief can show one again (# ecg: or # image:), its marks already on;
+     * any it leaves out come last. (A case with a differential holds its marks by itself.)
+     */
+    marks_at_end: z.boolean().default(false),
+    /**
      * Who speaks, for `# speaker: <id>` tags: id → display name, e.g. patient: Mrs Hale. A colleague from the cast
      * (content/cast.yaml) is `kemi: cast`, and is shown as the cast names them, the same in every case.
      */
