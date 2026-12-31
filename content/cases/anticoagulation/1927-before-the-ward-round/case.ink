@@ -154,6 +154,9 @@ This was a **stretch**: today, the anticoagulation decision was Dr Mensah's. The
 Her scores: CHA₂DS₂-VASc 4 (aged 75 or over 2, female 1, high blood pressure 1); ORBIT 1 (aged over 74). # ref: mdcalc-cha2ds2-vasc # ref: mdcalc-orbit
 NICE says don't withhold anticoagulation only because of someone's age or falls. Bleeding scores are mainly a prompt to fix what can be fixed. # ref: nice-ng196
 NICE also says to reassess warfarin when control is poor: two INRs over 5, or one over 8, in six months, or a time in range under 65%. Hers was 40%, with a 6.4. # ref: nice-ng196
+Poor control is the reason to switch her. An older, frail person who is steady on warfarin may be better staying on it, so talk it through with them first. # ref: nice-ng196 # ref: frail-af-2024
+In the FRAIL-AF trial, 1,323 frail people aged 75 or over either switched from warfarin-type tablets to a DOAC or stayed as they were. Within a year, about 15 in 100 who switched had a bleed that was major or needed medical attention, against 9 in 100 who stayed. Most weren't major, and there were too few strokes to compare. # ref: frail-af-2024
+The trial didn't record how well controlled each person was. Its authors draw no conclusions about people with poor control, like Mrs Lowe. # ref: frail-af-2024
 {
 - predict == "warfarin":
     You predicted restarting warfarin as before. Safe for a while, but it would have left her with the swings that put her here.
