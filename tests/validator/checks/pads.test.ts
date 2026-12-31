@@ -68,6 +68,21 @@ it('order pads: orders from the learner formulary, judged for the case’s patie
   expect(pad.orders!.map((o) => o.verdict)).toEqual(['right', 'right']);
 });
 
+it('order pads: a rule on eGFR needs the creatinine clearance of a patient of 75 or more', () => {
+  const POC = theCase('paracetamol-order').dir; // she is 88
+  const s = sandbox({ formulary: true });
+  const PARACETAMOL = 'content/formulary/medicines/paracetamol.yaml';
+  s.edit(PARACETAMOL, /weight_kg: \{[^}]*\}/, 'egfr: { under: 30 }');
+  const said = () =>
+    checkContent(s.root, { today: '2027-01-01' }).problems.list.find((p) => p.file === `${POC}/prescriptions/pain.yaml`)?.message;
+  s.edit(`${POC}/case.yaml`, '  allergies: []\n', '  allergies: []\n  egfr: 60\n');
+  expect(said()).toContain("turn on crcl, which the case's patient doesn't give (rules on eGFR go by crcl from age 75)");
+  s.edit(`${POC}/case.yaml`, '  egfr: 60\n', '  egfr: 60\n  crcl: 31\n');
+  expect(said()).toContain('crcl (31 mL/min) is within 10% of the 30 mL/min line');
+  s.edit(`${POC}/case.yaml`, '  crcl: 31\n', '  crcl: 31\n  kidneys_by: egfr\n');
+  expect(said() ?? '').not.toMatch(/crcl|egfr/);
+});
+
 it('order pads: an order the story stops and corrects is on the chart as it was changed, which has to be right', () => {
   const POC = theCase('paracetamol-order').dir;
   const s = sandbox({ formulary: true });

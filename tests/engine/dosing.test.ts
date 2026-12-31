@@ -16,6 +16,7 @@ import {
   unknownFactors,
   type DoseRule,
   type Order,
+  type PatientFactors,
   type Regimen,
 } from '../../engine/src/player/prescribing/dosing.ts';
 import { judgeWritten, missing, outcomeOf, rightOnPads } from '../../engine/src/player/prescribing/prescription-pad.ts';
@@ -414,6 +415,47 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
       { dose: { max: 2, unit: 'mg' }, routes: ['oral'] },
     ],
   };
+  describe('a rule on eGFR', () => {
+    const r: Regimen = {
+      id: 'x',
+      indication: 'X',
+      rules: [
+        { avoid: true, when: { egfr: { under: 30 } } },
+        { dose: { max: 2, unit: 'mg' }, routes: ['oral'] },
+      ],
+    };
+    const of = (p: PatientFactors) => judge(r, parseOrder('1 mg oral once a day') as Order, p);
+
+    it('goes by eGFR under 75 and by creatinine clearance from 75, and says which', () => {
+      expect(of({ age: 74, egfr: 60, crcl: 20 }).verdict).toBe('right');
+      expect(of({ age: 75, egfr: 60, crcl: 20 }).verdict).toBe('avoid');
+      expect(of({ age: 75, egfr: 20, crcl: 60 }).verdict).toBe('right');
+      expect(of({ age: 60, egfr: 20 }).why).toContain('(eGFR 20, under 30)');
+      expect(of({ age: 80, egfr: 60, crcl: 20 }).why).toContain(
+        '(creatinine clearance 20 mL/min (used in place of eGFR from age 75), under 30)',
+      );
+    });
+
+    it('goes by whichever the case says, whatever the age', () => {
+      const thin = of({ age: 40, egfr: 60, crcl: 20, kidneys_by: 'crcl' });
+      expect(thin).toMatchObject({ verdict: 'avoid', why: expect.stringContaining('used for this patient in place of eGFR') });
+      expect(of({ age: 80, egfr: 60, crcl: 20, kidneys_by: 'egfr' }).verdict).toBe('right');
+    });
+
+    it('needs the number it goes by, or the age that decides', () => {
+      const when = r.rules[0]!.when;
+      expect(unknownFactors(when, {})).toEqual(['age']);
+      expect(unknownFactors(when, { age: 60, crcl: 50 })).toEqual(['egfr']);
+      expect(unknownFactors(when, { age: 80, egfr: 50 })).toEqual(['crcl']);
+      expect(unknownFactors(when, { kidneys_by: 'egfr', egfr: 50 })).toEqual([]);
+    });
+
+    it('is a close call on the number it goes by', () => {
+      expect(closeCalls(r, { age: 60, egfr: 31, crcl: 80 })).toEqual([{ factor: 'egfr', value: 31, line: 30 }]);
+      expect(closeCalls(r, { age: 80, egfr: 31, crcl: 80 })).toEqual([]);
+    });
+  });
+
   it('picks a rule by serum creatinine, says so, and needs the patient to give it', () => {
     expect(ruleFor(af, { age: 84, creatinine: 150 })).toBe(af.rules[0]);
     expect(ruleFor(af, { age: 84, creatinine: 90 })).toBe(af.rules[1]);

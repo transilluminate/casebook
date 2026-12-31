@@ -65,6 +65,21 @@ test('dabigatran: says which dose counts when two fit, as the judge has it', asy
   await expect(page.locator('.regimen__line--on')).toContainText('Avoid it');
 });
 
+test('metformin: goes by eGFR, and by creatinine clearance from 75', async ({ page }) => {
+  await page.goto('formulary/metformin/');
+  const set = async (to: Record<string, string>) => {
+    for (const [name, value] of Object.entries(to)) await page.getByRole('slider', { name }).fill(value);
+  };
+  const here = page.locator('.regimen__line--on');
+  await set({ Age: '74', Weight: '52', Creatinine: '100' });
+  await expect(page.locator('.try')).toContainText('These doses go by eGFR.');
+  await expect(here.first()).not.toContainText('eGFR');
+  await set({ Age: '75' });
+  await expect(page.locator('.try')).toContainText('creatinine clearance instead of eGFR');
+  await expect(here.first()).toContainText('eGFR under 45');
+  await expectNoAxeViolations(page);
+});
+
 test('calcium chloride: a ready-made that is wrong on purpose says so', async ({ page }) => {
   await page.goto('formulary/calcium-chloride/');
   const offered = page.locator('dd').filter({ hasText: '10 ml IV once only' });

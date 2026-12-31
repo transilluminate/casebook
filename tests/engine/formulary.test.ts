@@ -1,7 +1,7 @@
 /** The formulary pages' sentences and patients: what faculty read must be what the judge does. */
 import { describe, expect, it } from 'vitest';
-import { changed, clearance, ruleAt, turnsOn, USUAL, type Someone } from '../../engine/src/formulary/someone.ts';
-import { forWeight, linesByProduct, linesOf, toRead } from '../../engine/src/formulary/words.ts';
+import { changed, clearance, filtration, ruleAt, turnsOn, USUAL, type Someone } from '../../engine/src/formulary/someone.ts';
+import { forWeight, linesByProduct, linesOf, sentence, toRead } from '../../engine/src/formulary/words.ts';
 import { ruleFor, type DoseRule, type Rule } from '../../engine/src/player/prescribing/dosing.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { repo } from '../validator/helpers.ts';
@@ -99,6 +99,7 @@ describe('who a dose is for', () => {
     expect(edge({ hepatic: ['moderate', 'severe'], age: { over: 65 } })).toEqual([
       { all: ['aged over 65', 'moderate or severe liver impairment'] },
     ]);
+    expect(edge({ egfr: { at_least: 30, under: 45 } })).toEqual([{ all: ['eGFR 30 or more but under 45'] }]);
     expect(edge({ hepatic: ['mild', 'moderate', 'severe'] })).toEqual([{ all: ['any liver impairment'] }]);
   });
 
@@ -155,6 +156,19 @@ describe('someone to try it on', () => {
     expect(clearance({ age: 89, weight_kg: 52, creatinine: 90, sex: 'M' })).toBe(36);
     expect(clearance({ age: 89, weight_kg: 52, creatinine: 90, sex: 'F' })).toBe(31);
     expect(changed(USUAL, { creatinine: 160 }).crcl).toBe(52);
+  });
+
+  it('works out eGFR by CKD-EPI (2009), which knows nothing of weight', () => {
+    // Worked by hand from the published equation, either side of each sex's creatinine line (62 and 80 µmol/L).
+    expect(filtration({ age: 50, creatinine: 80, sex: 'M' })).toBe(99);
+    expect(filtration({ age: 89, creatinine: 90, sex: 'M' })).toBe(65);
+    expect(filtration({ age: 50, creatinine: 50, sex: 'F' })).toBe(108);
+    expect(filtration({ age: 70, creatinine: 120, sex: 'F' })).toBe(39);
+    expect(changed(USUAL, { weight_kg: 40 }).egfr).toBe(USUAL.egfr);
+  });
+
+  it('leaves the small e of eGFR alone at the start of a sentence', () => {
+    expect([sentence('eGFR under 45'), sentence('aged 80 or over')]).toEqual(['eGFR under 45', 'Aged 80 or over']);
   });
 
   it('asks only about what the rules turn on, and weight for a dose by weight', () => {

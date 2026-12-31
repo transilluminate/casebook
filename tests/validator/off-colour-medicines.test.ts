@@ -5,7 +5,7 @@ import { checkContent } from '../../scripts/lib/content.ts';
 import { repo } from './helpers.ts';
 
 const { medicines } = checkContent(repo).content;
-const well: PatientFactors = { age: 60, crcl: 90, hepatic: 'none' };
+const well: PatientFactors = { age: 60, crcl: 90, egfr: 90, hepatic: 'none' };
 
 function verdict(medicine: string, regimen: string, order: string, patient: Partial<PatientFactors> = {}, product?: string) {
   const { regimens, products } = medicines.get(medicine)!.medicine;
@@ -37,7 +37,8 @@ it('furosemide: 20 to 120 mg a day by mouth', () => {
 
 describe('metformin', () => {
   const MR = 'Metformin 1g modified-release tablets';
-  const is = (order: string, crcl = 90, product?: string) => verdict('metformin', 'type-2-diabetes', order, { crcl }, product);
+  const is = (order: string, egfr = 90, product?: string, more: Partial<PatientFactors> = {}) =>
+    verdict('metformin', 'type-2-diabetes', order, { egfr, ...more }, product);
 
   it('goes up to 2 g a day, and all of it at once only if modified-release', () => {
     expect(is('1 g oral twice a day')).toBe('right');
@@ -47,10 +48,17 @@ describe('metformin', () => {
     expect(is('2 g oral twice a day', 90, MR)).toBe('over');
   });
 
-  it.each([undefined, MR])('halves at a clearance under 45, and is avoided under 30 (%s)', (product) => {
+  it.each([undefined, MR])('halves at an eGFR under 45, and is avoided under 30 (%s)', (product) => {
     expect(is('1 g oral twice a day', 45, product)).toBe('right');
     expect(is('1 g oral twice a day', 44, product)).toBe('over');
     expect(is('500 mg oral twice a day', 30, product)).toBe('right');
     expect(is('500 mg oral once a day', 29, product)).toBe('avoid');
+  });
+
+  it('goes by creatinine clearance from age 75', () => {
+    // An eGFR of 64 and a clearance of 36, as the patient in case 2329 has.
+    expect(is('1 g oral twice a day', 64, undefined, { age: 74, crcl: 36 })).toBe('right');
+    expect(is('1 g oral twice a day', 64, undefined, { age: 75, crcl: 36 })).toBe('over');
+    expect(is('500 mg oral twice a day', 64, undefined, { age: 89, crcl: 36 })).toBe('right');
   });
 });

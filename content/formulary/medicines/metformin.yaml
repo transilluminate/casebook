@@ -29,12 +29,12 @@ regimens:
         where: Indications and dose; renal impairment
         checked: 2026-12-31
     rules:
-      # The SmPC's kidney bands are by "GFR", and clinics go by eGFR. The judge works in creatinine clearance, so in
-      # someone old and slight, whose clearance is well below their eGFR, it is the stricter of the two.
+      # The SmPC's kidney bands are by "GFR", and clinics go by eGFR. From age 75 the judge reads them by creatinine
+      # clearance, as it does every rule on eGFR (MHRA Drug Safety Update, October 2019).
       # Under 30: not at all. 30 to 44: 1 g a day at most.
       - avoid: true
-        when: { crcl: { under: 30 } }
-      - when: { crcl: { under: 45 } }
+        when: { egfr: { under: 30 } }
+      - when: { egfr: { under: 45 } }
         dose: { min: 500, max: 1000, unit: mg }
         daily_max: { amount: 1, unit: g }
         times_a_day: { min: 1, max: 2 }

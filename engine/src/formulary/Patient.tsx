@@ -2,7 +2,7 @@
 import { Segmented } from 'casebook-core';
 import { useId } from 'preact/hooks';
 import type { FormularyMedicine } from '../manifest.ts';
-import type { Rule } from '../player/prescribing/dosing.ts';
+import { CRCL_FROM_AGE, kidneysBy, type Rule } from '../player/prescribing/dosing.ts';
 import { filled } from '../player/visuals/slider-fill.ts';
 import { ReadyMade } from './ReadyMade.tsx';
 import { changed, LIMITS, ruleAt, turnsOn, type Someone } from './someone.ts';
@@ -25,7 +25,7 @@ export function Patient({
   const id = useId();
   const tried = regimens.filter((r) => turnsOn(r.rules).size > 0);
   const factors = new Set(tried.flatMap((r) => [...turnsOn(r.rules)]));
-  const kidneys = factors.has('crcl');
+  const kidneys = factors.has('crcl') || factors.has('egfr');
   const slider = (key: keyof typeof LIMITS, label: string, unit: string) => {
     const [min, max] = LIMITS[key];
     return (
@@ -59,11 +59,19 @@ export function Patient({
       {kidneys && (
         <>
           <fieldset class="field patient__sex">
-            <legend class="visually-hidden">Sex, for creatinine clearance</legend>
+            <legend class="visually-hidden">Sex, for creatinine clearance and eGFR</legend>
             <Segmented name={`${id}-sex`} of={SEXES} value={s.sex} onChange={(sex) => set(changed(s, { sex }))} />
           </fieldset>
           <p class="regimen__hint">
-            Creatinine clearance <strong>{s.crcl} mL/min</strong> (Cockcroft–Gault, actual weight)
+            Creatinine clearance <strong>{s.crcl} mL/min</strong> (Cockcroft–Gault, actual weight). eGFR <strong>{s.egfr}</strong>{' '}
+            (CKD-EPI).
+          </p>
+          <p class="regimen__hint">
+            {!factors.has('egfr')
+              ? 'These doses go by creatinine clearance, not eGFR.'
+              : kidneysBy(s) === 'egfr'
+                ? `These doses go by eGFR. From age ${CRCL_FROM_AGE} they go by creatinine clearance, as the MHRA advises.`
+                : `From age ${CRCL_FROM_AGE} these doses go by creatinine clearance instead of eGFR, as the MHRA advises.`}
           </p>
         </>
       )}

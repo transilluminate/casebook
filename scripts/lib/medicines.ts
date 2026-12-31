@@ -10,9 +10,11 @@ import {
   CLEAR_MARGIN,
   clearOf,
   closeCalls,
+  CRCL_FROM_AGE,
   dailyMaxCompares,
   dailyMaxCoversADose,
   factorsNeeded,
+  missingFactors,
   judge,
   openBagText,
   orderText,
@@ -384,16 +386,18 @@ export function resolveOrderPad(
     }
     // Not indicated: no rules, so whatever is ordered is for something else.
     const regimen: Regimen = found ?? { id: raw.order.indication, indication: about!, rules: [] };
-    const missing = [...new Set(regimen.rules.flatMap(factorsNeeded))].filter((f) => patient[f] === undefined);
+    const needed = regimen.rules.flatMap(factorsNeeded);
+    const missing = missingFactors(needed, patient);
     if (missing.length) {
+      const swapped = missing.includes('crcl') && !needed.includes('crcl');
       problems.push({
-        message: `${med.medicine.name}'s dose rules for ${regimen.id} turn on ${missing.join(' and ')}, which the case's patient doesn't give`,
+        message: `${med.medicine.name}'s dose rules for ${regimen.id} turn on ${missing.join(' and ')}, which the case's patient doesn't give${swapped ? ` (rules on eGFR go by crcl ${patient.kidneys_by ? 'here: kidneys_by' : `from age ${CRCL_FROM_AGE}`})` : ''}`,
         fix: `add ${missing.map((f) => `${f}:`).join(' and ')} under patient: in case.yaml`,
         near: 'indication:',
       });
       continue;
     }
-    const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min', creatinine: ' µmol/L' } as const;
+    const unit = { age: ' years', weight_kg: ' kg', crcl: ' mL/min', egfr: '', creatinine: ' µmol/L' } as const;
     for (const c of closeCalls(regimen, patient)) {
       problems.push({
         message: `the patient's ${c.factor} (${c.value}${unit[c.factor]}) is within ${CLEAR_MARGIN * 100}% of the ${c.line}${unit[c.factor]} line ${med.medicine.name}'s ${regimen.id} rules draw: learners shouldn't have to guess which side it falls`,
@@ -486,6 +490,8 @@ export function resolveOrderPad(
           age: patient.age,
           weight_kg: patient.weight_kg,
           crcl: patient.crcl,
+          egfr: patient.egfr,
+          kidneys_by: patient.kidneys_by,
           creatinine: patient.creatinine,
           hepatic: patient.hepatic,
         },
