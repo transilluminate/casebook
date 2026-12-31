@@ -117,6 +117,8 @@ export interface Condition {
   crcl?: Band | undefined;
   /** Read by creatinine clearance for some patients: kidneysBy(). */
   egfr?: Band | undefined;
+  /** Read by eGFR however old they are, where creatinine clearance would only rule out a short course that is fine. */
+  egfr_any_age?: Band | undefined;
   creatinine?: Band | undefined;
   hepatic?: Hepatic[] | undefined;
 }
@@ -228,15 +230,16 @@ export const VERDICTS: Verdict[] = [
 ];
 
 /** Which number a rule on eGFR is read by for this patient: the case's say, or by age. Undefined if neither is known. */
-export const kidneysBy = (p: PatientFactors): Kidneys | undefined =>
-  p.kidneys_by ?? (p.age === undefined ? undefined : p.age >= CRCL_FROM_AGE ? 'crcl' : 'egfr');
+export const kidneysBy = (p: PatientFactors, anyAge = false): Kidneys | undefined =>
+  p.kidneys_by ?? (anyAge ? 'egfr' : p.age === undefined ? undefined : p.age >= CRCL_FROM_AGE ? 'crcl' : 'egfr');
 
 /** The patient's number that a factor is read by: itself, but for eGFR. */
-const readBy = <F extends keyof Condition>(factor: F, p: PatientFactors): F | Kidneys =>
-  factor === 'egfr' ? (kidneysBy(p) ?? 'egfr') : factor;
+const readBy = <F extends keyof Condition>(factor: F, p: PatientFactors) =>
+  (factor === 'egfr' || factor === 'egfr_any_age' ? (kidneysBy(p, factor === 'egfr_any_age') ?? 'egfr') : factor) as
+    Exclude<F, 'egfr_any_age'> | Kidneys;
 
 /** Of these factors, what the patient doesn't give: for eGFR, the number it is read by, or the age that says which. */
-export function missingFactors(factors: (keyof Condition)[], p: PatientFactors): (keyof Condition)[] {
+export function missingFactors(factors: (keyof Condition)[], p: PatientFactors) {
   const needed = factors.flatMap((f) => (f === 'egfr' && !kidneysBy(p) ? (['age'] as const) : [readBy(f, p)]));
   return [...new Set(needed)].filter((f) => p[f] === undefined);
 }
@@ -256,10 +259,13 @@ export function fits(when: Condition | undefined, p: PatientFactors): boolean {
   if (when.age && (p.age === undefined || !inBand(p.age, when.age))) return false;
   if (when.weight_kg && (p.weight_kg === undefined || !inBand(p.weight_kg, when.weight_kg))) return false;
   if (when.crcl && (p.crcl === undefined || !inBand(p.crcl, when.crcl))) return false;
-  if (when.egfr) {
-    const by = kidneysBy(p);
+  for (const [band, anyAge] of [
+    [when.egfr, false],
+    [when.egfr_any_age, true],
+  ] as const) {
+    const by = kidneysBy(p, anyAge);
     const value = by && p[by];
-    if (value === undefined || !inBand(value, when.egfr)) return false;
+    if (band && (value === undefined || !inBand(value, band))) return false;
   }
   if (when.creatinine && (p.creatinine === undefined || !inBand(p.creatinine, when.creatinine))) return false;
   if (when.hepatic && !when.hepatic.includes(p.hepatic ?? 'none')) return false;
@@ -283,7 +289,7 @@ export const CLEAR_MARGIN = 0.1;
 export function closeCalls(r: Regimen, p: PatientFactors): { factor: NumberedFactor; value: number; line: number }[] {
   const out: { factor: NumberedFactor; value: number; line: number }[] = [];
   for (const rule of r.rules) {
-    for (const asked of NUMBERED) {
+    for (const asked of [...NUMBERED, 'egfr_any_age'] as const) {
       const band = rule.when?.[asked];
       const factor = readBy(asked, p);
       const value = p[factor];
@@ -612,12 +618,13 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
       .join(' and ');
   if (when.weight_kg) parts.push(`${p.weight_kg} kg, ${band(when.weight_kg, ' kg')}`);
   if (when.crcl) parts.push(`creatinine clearance ${p.crcl} mL/min, ${band(when.crcl, '')}`);
-  if (when.egfr) {
+  const egfr = when.egfr ?? when.egfr_any_age;
+  if (egfr) {
     const instead = p.kidneys_by ? 'used for this patient in place of eGFR' : `used in place of eGFR from age ${CRCL_FROM_AGE}`;
     parts.push(
-      kidneysBy(p) === 'crcl'
-        ? `creatinine clearance ${p.crcl} mL/min (${instead}), ${band(when.egfr, '')}`
-        : `eGFR ${p.egfr}, ${band(when.egfr, '')}`,
+      kidneysBy(p, !when.egfr) === 'crcl'
+        ? `creatinine clearance ${p.crcl} mL/min (${instead}), ${band(egfr, '')}`
+        : `eGFR ${p.egfr}, ${band(egfr, '')}`,
     );
   }
   if (when.creatinine) parts.push(`creatinine ${p.creatinine} µmol/L, ${band(when.creatinine, '')}`);

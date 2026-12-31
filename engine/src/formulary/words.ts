@@ -108,6 +108,7 @@ function asks(when: Condition): string[] {
     when.creatinine && `creatinine ${band(when.creatinine, ' µmol/L')}`,
     when.crcl && `creatinine clearance ${band(when.crcl, ' mL/min')}`,
     when.egfr && `eGFR ${band(when.egfr, '')}`,
+    when.egfr_any_age && `eGFR ${band(when.egfr_any_age, '')}`,
     when.hepatic && `${when.hepatic.length === 3 ? 'any' : when.hepatic.join(' or ')} liver impairment`,
   ].filter((x) => x !== undefined);
 }

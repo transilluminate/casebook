@@ -80,6 +80,15 @@ test('metformin: goes by eGFR, and by creatinine clearance from 75', async ({ pa
   await expectNoAxeViolations(page);
 });
 
+test('nitrofurantoin: goes by eGFR at any age', async ({ page }) => {
+  await page.goto('formulary/nitrofurantoin/');
+  // An eGFR of 65 and a clearance of 36: under the line only by the one it doesn't go by.
+  for (const [name, value] of Object.entries({ Age: '89', Weight: '52', Creatinine: '90' }))
+    await page.getByRole('slider', { name }).fill(value);
+  await expect(page.locator('.try')).toContainText('These doses go by eGFR, even from age 75');
+  await expect(page.locator('.regimen__line--on').first()).toContainText('Usual dose');
+});
+
 test('calcium chloride: a ready-made that is wrong on purpose says so', async ({ page }) => {
   await page.goto('formulary/calcium-chloride/');
   const offered = page.locator('dd').filter({ hasText: '10 ml IV once only' });

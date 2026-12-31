@@ -25,7 +25,8 @@ export function Patient({
   const id = useId();
   const tried = regimens.filter((r) => turnsOn(r.rules).size > 0);
   const factors = new Set(tried.flatMap((r) => [...turnsOn(r.rules)]));
-  const kidneys = factors.has('crcl') || factors.has('egfr');
+  const anyAge = factors.has('egfr_any_age');
+  const kidneys = factors.has('crcl') || factors.has('egfr') || anyAge;
   const slider = (key: keyof typeof LIMITS, label: string, unit: string) => {
     const [min, max] = LIMITS[key];
     return (
@@ -67,11 +68,13 @@ export function Patient({
             (CKD-EPI).
           </p>
           <p class="regimen__hint">
-            {!factors.has('egfr')
-              ? 'These doses go by creatinine clearance, not eGFR.'
-              : kidneysBy(s) === 'egfr'
-                ? `These doses go by eGFR. From age ${CRCL_FROM_AGE} they go by creatinine clearance, as the MHRA advises.`
-                : `From age ${CRCL_FROM_AGE} these doses go by creatinine clearance instead of eGFR, as the MHRA advises.`}
+            {anyAge
+              ? `These doses go by eGFR, even from age ${CRCL_FROM_AGE}, when most go by creatinine clearance.`
+              : !factors.has('egfr')
+                ? 'These doses go by creatinine clearance, not eGFR.'
+                : kidneysBy(s) === 'egfr'
+                  ? `These doses go by eGFR. From age ${CRCL_FROM_AGE} they go by creatinine clearance, as the MHRA advises.`
+                  : `From age ${CRCL_FROM_AGE} these doses go by creatinine clearance instead of eGFR, as the MHRA advises.`}
           </p>
         </>
       )}

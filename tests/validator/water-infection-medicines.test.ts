@@ -34,9 +34,10 @@ describe('nitrofurantoin', () => {
     const { is } = pad('nitrofurantoin', r);
     expect(is('100 mg oral twice a day for 7 days', { egfr: 45 })).toBe('right');
     expect(is('100 mg oral twice a day for 7 days', { egfr: 44 })).toBe('avoid');
-    // From 75, by creatinine clearance, unless the case says otherwise.
-    expect(is('100 mg oral twice a day for 7 days', { age: 80, egfr: 60, crcl: 40 })).toBe('avoid');
-    expect(is('100 mg oral twice a day for 7 days', { age: 80, egfr: 60, crcl: 40, kidneys_by: 'egfr' })).toBe('right');
+    // By eGFR at any age, unless the case says otherwise.
+    expect(is('100 mg oral twice a day for 7 days', { age: 80, egfr: 60, crcl: 40 })).toBe('right');
+    expect(is('100 mg oral twice a day for 7 days', { age: 80, egfr: 44, crcl: 60 })).toBe('avoid');
+    expect(is('100 mg oral twice a day for 7 days', { age: 80, egfr: 60, crcl: 40, kidneys_by: 'crcl' })).toBe('avoid');
   });
 });
 
@@ -48,6 +49,8 @@ describe('trimethoprim', () => {
     expect(is('200 mg oral twice a day for 3 days', { egfr: 15 })).toBe('right');
     expect(is('200 mg oral twice a day for 7 days', { egfr: 30 })).toBe('too-long');
     expect(is('200 mg oral twice a day for 7 days', { egfr: 31 })).toBe('right');
+    // From 75, by creatinine clearance.
+    expect(is('200 mg oral twice a day for 7 days', { age: 80, egfr: 60, crcl: 25 })).toBe('too-long');
     const men = pad('trimethoprim', 'lower-uti-men');
     expect(men.is('100 mg oral twice a day for 7 days', { egfr: 30 })).toBe('right');
     expect(men.is('100 mg oral twice a day for 7 days', { egfr: 31 })).toBe('under');

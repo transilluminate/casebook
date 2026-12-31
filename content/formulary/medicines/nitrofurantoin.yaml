@@ -6,8 +6,9 @@ products:
   - Nitrofurantoin 50mg capsules
 # In every regimen: avoided under an eGFR of 45, where too little reaches the urine and more is left to do harm. At 30 to
 # 44, the MHRA and NICE allow a short course for a bladder infection resistant to most else: rare enough that a case about
-# it says so in its own story. From age 75 the judge reads this by creatinine clearance, as it does every rule on eGFR; a
-# case can hold its patient to the eGFR with kidneys_by: egfr.
+# it says so in its own story. By eGFR at any age, not by creatinine clearance from 75 as other eGFR rules are (the clinical
+# lead's decision, 2026-12-31): the MHRA and NICE set this line by eGFR, the studies in older women used it, and these are
+# short courses, so the stricter number would mostly cost older people a first choice.
 regimens:
   - id: lower-uti-women
     indication: Bladder infection in women
@@ -29,7 +30,7 @@ regimens:
         checked: 2026-12-31
     rules:
       - avoid: true
-        when: { egfr: { under: 45 } }
+        when: { egfr_any_age: { under: 45 } }
       # 3 days is NICE's; the labels say 7 (modified-release) and 5 to 7. So up to 7 is right, and past 3 the pharmacist asks.
       - products: [Nitrofurantoin 100mg modified-release capsules]
         dose: { min: 100, max: 100, unit: mg }
@@ -64,7 +65,7 @@ regimens:
         checked: 2026-12-31
     rules:
       - avoid: true
-        when: { egfr: { under: 45 } }
+        when: { egfr_any_age: { under: 45 } }
       - products: [Nitrofurantoin 100mg modified-release capsules]
         dose: { min: 100, max: 100, unit: mg }
         times_a_day: { min: 2, max: 2 }
@@ -98,7 +99,7 @@ regimens:
         checked: 2026-12-31
     rules:
       - avoid: true
-        when: { egfr: { under: 45 } }
+        when: { egfr_any_age: { under: 45 } }
       - products: [Nitrofurantoin 100mg modified-release capsules]
         dose: { min: 100, max: 100, unit: mg }
         times_a_day: { min: 2, max: 2 }

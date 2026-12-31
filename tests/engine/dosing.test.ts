@@ -450,6 +450,17 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
       expect(unknownFactors(when, { kidneys_by: 'egfr', egfr: 50 })).toEqual([]);
     });
 
+    it('can go by eGFR at any age, if the medicine says so, and needs no age for it', () => {
+      const any: Regimen = { ...r, rules: [{ avoid: true, when: { egfr_any_age: { under: 30 } } }, r.rules[1]!] };
+      const on = (p: PatientFactors) => judge(any, parseOrder('1 mg oral once a day') as Order, p);
+      expect(on({ age: 80, egfr: 60, crcl: 20 }).verdict).toBe('right');
+      expect(on({ age: 80, egfr: 20, crcl: 60 }).why).toContain('(eGFR 20, under 30)');
+      expect(on({ age: 80, egfr: 60, crcl: 20, kidneys_by: 'crcl' }).why).toContain('used for this patient in place of eGFR');
+      expect(unknownFactors(any.rules[0]!.when, { age: 80, crcl: 50 })).toEqual(['egfr']);
+      expect(unknownFactors(any.rules[0]!.when, { egfr: 50 })).toEqual([]);
+      expect(closeCalls(any, { age: 80, egfr: 31, crcl: 80 })).toEqual([{ factor: 'egfr', value: 31, line: 30 }]);
+    });
+
     it('is a close call on the number it goes by', () => {
       expect(closeCalls(r, { age: 60, egfr: 31, crcl: 80 })).toEqual([{ factor: 'egfr', value: 31, line: 30 }]);
       expect(closeCalls(r, { age: 80, egfr: 31, crcl: 80 })).toEqual([]);
