@@ -1,0 +1,83 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:777858001
+name: Trimethoprim
+products:
+  - Trimethoprim 200mg tablets
+  - Trimethoprim 100mg tablets
+# Not here, because no dose rule can say it, so a case has to: it blocks folate, so it isn't a choice in early pregnancy or
+# with methotrexate; and it raises potassium, the more so with ramipril, losartan or spironolactone. For a pregnant
+# patient, list it under the pad's not_indicated:.
+regimens:
+  - id: lower-uti-women
+    indication: Bladder infection in women
+    who: Women of 16 or over, not pregnant, with no fever, when the bacteria are unlikely to resist it
+    conditions: [urinary-tract-infection]
+    icd11: [GC00.1]
+    checked_against:
+      - title: NICE NG109, Urinary tract infection (lower), antimicrobial prescribing (2018)
+        url: https://www.nice.org.uk/guidance/ng109
+        where: table 1
+        checked: 2026-12-31
+      - title: Trimethoprim 50 mg/5 ml Suspension, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/4566/smpc
+        where: section 4.2, adults; reduced kidney function
+        checked: 2026-12-31
+    rules:
+      # By the label: half the dose under 15; at 15 to 30 the full dose for 3 days, then half.
+      - when: { egfr: { under: 15 } }
+        dose: { min: 100, max: 100, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 3, max: 7 }
+        regular: true
+        routes: [oral]
+      - when: { egfr: { at_least: 15, at_most: 30 } }
+        dose: { min: 200, max: 200, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 3, max: 3 }
+        regular: true
+        routes: [oral]
+      # 3 days is NICE's, and the label gives no length. Up to a week, as for nitrofurantoin, isn't marked wrong: the
+      # pharmacist asks.
+      - dose: { min: 200, max: 200, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 3, max: 7 }
+        regular: true
+        routes: [oral]
+    usual: { days: { max: 3 } }
+  - id: lower-uti-men
+    indication: Bladder infection in men
+    who: Men of 16 or over with no fever
+    conditions: [urinary-tract-infection]
+    icd11: [GC00.1]
+    checked_against:
+      - title: NICE NG109, Urinary tract infection (lower), antimicrobial prescribing (2018)
+        url: https://www.nice.org.uk/guidance/ng109
+        where: table 3
+        checked: 2026-12-31
+      - title: Trimethoprim 50 mg/5 ml Suspension, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/4566/smpc
+        where: section 4.2, adults; reduced kidney function
+        checked: 2026-12-31
+    rules:
+      - when: { egfr: { under: 15 } }
+        dose: { min: 100, max: 100, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 7, max: 7 }
+        regular: true
+        routes: [oral]
+      # At 15 to 30, the full dose for 3 days, then half: one order can't say that, so either is right.
+      - when: { egfr: { at_least: 15, at_most: 30 } }
+        dose: { min: 100, max: 200, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 7, max: 7 }
+        regular: true
+        routes: [oral]
+      - dose: { min: 200, max: 200, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 7, max: 7 }
+        regular: true
+        routes: [oral]
+ready_made:
+  - { for: lower-uti-women, order: 200 mg oral twice a day for 3 days }
+  - { for: lower-uti-men, order: 200 mg oral twice a day for 7 days }
+  - { for: lower-uti-women, order: 100 mg oral twice a day for 3 days }

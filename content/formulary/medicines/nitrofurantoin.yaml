@@ -1,0 +1,121 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776927008
+name: Nitrofurantoin
+products:
+  - Nitrofurantoin 100mg modified-release capsules
+  - Nitrofurantoin 50mg capsules
+# In every regimen: avoided under an eGFR of 45, where too little reaches the urine and more is left to do harm. At 30 to
+# 44, the MHRA and NICE allow a short course for a bladder infection resistant to most else: rare enough that a case about
+# it says so in its own story. By eGFR at any age, not by creatinine clearance from 75 as other eGFR rules are (the clinical
+# lead's decision, 2026-12-31): the MHRA and NICE set this line by eGFR, the studies in older women used it, and these are
+# short courses, so the stricter number would mostly cost older people a first choice.
+regimens:
+  - id: lower-uti-women
+    indication: Bladder infection in women
+    who: Women of 16 or over who aren't pregnant, with no fever or pain over the kidneys
+    conditions: [urinary-tract-infection]
+    icd11: [GC00.1]
+    checked_against:
+      - title: NICE NG109, Urinary tract infection (lower), antimicrobial prescribing (2018)
+        url: https://www.nice.org.uk/guidance/ng109
+        where: table 1
+        checked: 2026-12-31
+      - title: Nitrofurantoin 100mg Prolonged-Release Capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/15362/smpc
+        where: sections 4.2 and 4.3
+        checked: 2026-12-31
+      - title: Nitrofurantoin 50 mg Hard Capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/13235/smpc
+        where: sections 4.2 and 4.3
+        checked: 2026-12-31
+    rules:
+      - avoid: true
+        when: { egfr_any_age: { under: 45 } }
+      # 3 days is NICE's; the labels say 7 (modified-release) and 5 to 7. So up to 7 is right, and past 3 the pharmacist asks.
+      - products: [Nitrofurantoin 100mg modified-release capsules]
+        dose: { min: 100, max: 100, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 3, max: 7 }
+        regular: true
+        routes: [oral]
+      - products: [Nitrofurantoin 50mg capsules]
+        dose: { min: 50, max: 50, unit: mg }
+        times_a_day: { min: 4, max: 4 }
+        days: { min: 3, max: 7 }
+        regular: true
+        routes: [oral]
+    usual: { days: { max: 3 } }
+  - id: lower-uti-men
+    indication: Bladder infection in men
+    who: Men of 16 or over with no fever, and nothing to suggest the prostate is infected
+    conditions: [urinary-tract-infection]
+    icd11: [GC00.1]
+    checked_against:
+      - title: NICE NG109, Urinary tract infection (lower), antimicrobial prescribing (2018)
+        url: https://www.nice.org.uk/guidance/ng109
+        where: table 3
+        checked: 2026-12-31
+      - title: Nitrofurantoin 100mg Prolonged-Release Capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/15362/smpc
+        where: sections 4.2 and 4.3
+        checked: 2026-12-31
+      - title: Nitrofurantoin 50 mg Hard Capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/13235/smpc
+        where: sections 4.2 and 4.3
+        checked: 2026-12-31
+    rules:
+      - avoid: true
+        when: { egfr_any_age: { under: 45 } }
+      - products: [Nitrofurantoin 100mg modified-release capsules]
+        dose: { min: 100, max: 100, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 7, max: 7 }
+        regular: true
+        routes: [oral]
+      # NICE says 7 days; this label, 5 to 7.
+      - products: [Nitrofurantoin 50mg capsules]
+        dose: { min: 50, max: 50, unit: mg }
+        times_a_day: { min: 4, max: 4 }
+        days: { min: 5, max: 7 }
+        regular: true
+        routes: [oral]
+  - id: lower-uti-pregnancy
+    indication: Bladder infection in pregnancy
+    who: From age 12. Think twice in the last three months, and avoid it near or during labour
+    conditions: [urinary-tract-infection]
+    icd11: [JA62.1]
+    checked_against:
+      - title: NICE NG109, Urinary tract infection (lower), antimicrobial prescribing (2018)
+        url: https://www.nice.org.uk/guidance/ng109
+        where: table 2
+        checked: 2026-12-31
+      - title: Nitrofurantoin 100mg Prolonged-Release Capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/15362/smpc
+        where: sections 4.2, 4.3 and 4.6
+        checked: 2026-12-31
+      - title: Nitrofurantoin 50 mg Hard Capsules, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/13235/smpc
+        where: sections 4.2 and 4.3
+        checked: 2026-12-31
+    rules:
+      - avoid: true
+        when: { egfr_any_age: { under: 45 } }
+      - products: [Nitrofurantoin 100mg modified-release capsules]
+        dose: { min: 100, max: 100, unit: mg }
+        times_a_day: { min: 2, max: 2 }
+        days: { min: 7, max: 7 }
+        regular: true
+        routes: [oral]
+      - products: [Nitrofurantoin 50mg capsules]
+        dose: { min: 50, max: 50, unit: mg }
+        times_a_day: { min: 4, max: 4 }
+        days: { min: 7, max: 7 }
+        regular: true
+        routes: [oral]
+ready_made:
+  - { for: lower-uti-women, product: Nitrofurantoin 100mg modified-release capsules, order: 100 mg oral twice a day for 3 days }
+  - { for: lower-uti-women, product: Nitrofurantoin 50mg capsules, order: 50 mg oral four times a day for 3 days }
+  - { for: lower-uti-men, product: Nitrofurantoin 100mg modified-release capsules, order: 100 mg oral twice a day for 7 days }
+  - { for: lower-uti-men, product: Nitrofurantoin 50mg capsules, order: 50 mg oral four times a day for 7 days }
+  - { for: lower-uti-pregnancy, product: Nitrofurantoin 100mg modified-release capsules, order: 100 mg oral twice a day for 7 days }
+  - { for: lower-uti-pregnancy, product: Nitrofurantoin 50mg capsules, order: 50 mg oral four times a day for 7 days }

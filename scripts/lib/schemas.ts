@@ -1193,15 +1193,19 @@ const band = z
   .refine((b) => b.under === undefined || b.at_most === undefined, 'give under: or at_most:, not both')
   .refine((b) => b.at_least === undefined || b.over === undefined, 'give at_least: or over:, not both');
 
-const condition = z.strictObject({
-  age: band.optional(),
-  weight_kg: band.optional(),
-  crcl: band.optional(),
-  /** Read by creatinine clearance from age 75, unless the case's patient says otherwise (kidneys_by:). */
-  egfr: band.optional(),
-  creatinine: band.optional(),
-  hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
-});
+const condition = z
+  .strictObject({
+    age: band.optional(),
+    weight_kg: band.optional(),
+    crcl: band.optional(),
+    /** Read by creatinine clearance from age 75, unless the case's patient says otherwise (kidneys_by:). */
+    egfr: band.optional(),
+    /** The same, but read by eGFR at any age: for a medicine with a reason not to switch, given in a comment beside it. */
+    egfr_any_age: band.optional(),
+    creatinine: band.optional(),
+    hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
+  })
+  .refine((c) => !c.egfr || !c.egfr_any_age, 'give egfr: or egfr_any_age:, not both');
 
 /**
  * Patients who shouldn't have the medicine at all, at any dose: { avoid: true, when: { crcl: { under: 15 } } }. Before the

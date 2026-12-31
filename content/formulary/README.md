@@ -43,7 +43,7 @@ a medicine dm+d has no generic for (it lists prothrombin complex by brand only),
 the BNF; order pads still search them, as they search every product here. Each holds, per indication (regimen), dose rules: the first whose `when:` fits the patient (weight, creatinine clearance,
 eGFR, serum creatinine, liver, age) applies, as a dose-range check picks its row. Write a kidney rule on the number its source uses: `crcl` for a DOAC, `egfr` for
 metformin. A rule on `egfr` is read by creatinine clearance from age 75, as the MHRA advises (Drug Safety Update, October 2019), so a case with an older patient gives `crcl:` too;
-`kidneys_by: crcl` or `egfr` under its `patient:` decides it for that patient, whatever their age (someone very thin, say). A band takes its line as the source words it: `under` or `at_most` ("60 kg or less"), `at_least` or
+`kidneys_by: crcl` or `egfr` under its `patient:` decides it for that patient, whatever their age (someone very thin, say). `egfr_any_age` is for a medicine with a reason not to switch at 75, as in `nitrofurantoin.yaml`. A band takes its line as the source words it: `under` or `at_most` ("60 kg or less"), `at_least` or
 `over`. A patient who shouldn't have it at all is a rule with no dose, before the others (`avoid: true` with a `when:`, as in
 `apixaban.yaml`). Then its ready-made prescriptions (what Cerner calls order
 sentences), each written for one regimen, in standard words ("40 mg oral once a day for 5 days"), modelled on HL7 FHIR's Dosage.
