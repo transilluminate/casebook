@@ -6,7 +6,7 @@ VAR tier = "core"         // set by the player from ?tier=
 VAR tier_level = 2        // set by the player: 1, 2 or 3
 
 VAR choice = ""           // paracetamol | cocodamol | ibuprofen | none | refer
-VAR rx = ""               // the ibuprofen pad: right | over | long | not-quite
+VAR rx = ""               // the ibuprofen pad: right | over (harm) | long | not-quite
 VAR para = ""             // his own paracetamol, on top: yes | count | no
 VAR doubled = false       // the cold sachets on top of a full day's paracetamol
 VAR safety_net_harmful = 0 // both set by the player after the safety-net pick
@@ -148,20 +148,24 @@ You ask the duty GP to see him this afternoon, and say why: you're not sure what
 # stage: Outcome
 {
 - rx == "over":
-    -> the_box
+    -> too_much
 - doubled:
     -> pharmacist
 - else:
     -> outcome
 }
 
-=== the_box ===
-# timeskip: The next day
-He rings.
-# speaker: patient
-“Your note says one thing and the box says another. Which is it?”
-* {doubled} [Tell him to go by the box] -> pharmacist
-* {not doubled} [Tell him to go by the box] -> outcome
+=== too_much ===
+// More than the box allows is harm (the clinical lead, 2026-12-31): the risk of a bleed or kidney damage rises with the dose.
+# timeskip: The following Monday
+The hospital rings. He came to A&E last night, pale and dizzy, with black, sticky stools. They've found a bleeding stomach ulcer.
+The doctor has your note there. He'd done exactly what it said.
+* [Ask how he is] -> outcome_harm
+
+=== outcome_harm ===
+# timeskip: Three weeks later
+He's home, tired, and over the worst of it. He missed the school concert, and he's to keep off ibuprofen. # outcome: harm
+-> debrief
 
 === pharmacist ===
 # timeskip: That Friday
@@ -201,8 +205,6 @@ The pharmacist on the high street rings.
 
 === outcome_ibuprofen ===
 {
-- rx == "over":
-    He stuck to the box, and his back settled.
 - rx == "long":
     His back settled in the second week. He carried on with the ibuprofen for longer than he needed, because your note let him.
 - rx == "not-quite":
@@ -252,12 +254,12 @@ The GP saw him that afternoon, asked what he'd been taking, and suggested ibupro
     You asked a GP to see him: never the wrong answer when you're unsure. # pearl: referral-is-a-decision
     {ask_shop and ask_safe and ask_flags: You'd already found out all you needed: a strain, no red flags, nothing to rule ibuprofen out, and a sachet to count. Next time, this one could be yours.}
 - else:
-    You chose ibuprofen for a few days: the best answer.
+    You chose ibuprofen{rx == "over":: the right medicine, but too much of it| for a few days: the best answer}.
     {
     - rx == "right":
         And you wrote it well: how much, how often, and when to stop.
     - rx == "over":
-        But your note went past the box. For ibuprofen he buys, that's up to 400 mg a dose, up to three times a day. A prescriber can go higher, but a fit man with a strain doesn't need it. Whatever the dose, say when to stop.
+        The box stops at 400 mg a dose, three times a day. Most people who go over it come to no harm, but the risk of a bleeding stomach or damaged kidneys climbs with the dose. A prescriber can go higher for a good reason. A strain isn't one. # ref: nhs-ibuprofen
     - rx == "long":
         But make it a few days, and write that down. With a long course, or no end to it, people carry on after the pain has gone.
     - else:
@@ -265,7 +267,7 @@ The GP saw him that afternoon, asked what he'd been taking, and suggested ibupro
     }
 }
 \- **Ibuprofen:** the lowest dose that works, for the shortest time: 200 to 400 mg up to three times a day, with or after food, and ten days at most without a review. # ref: nhs-ibuprofen # ref: nice-ng59
-\- **It suits him** because he has no ulcer, kidney trouble or asthma, no bad reactions to painkillers, and takes nothing it clashes with. {not ask_safe:You didn't ask{choice == "ibuprofen":, so that was luck}. |}The next person may answer differently.
+\- **{rx == "over":At the box's dose it would have suited him,|It suits him}** because he {rx == "over":had|has} no ulcer, kidney trouble or asthma, no bad reactions to painkillers, and {rx == "over":took|takes} nothing it clashes with. {not ask_safe:You didn't ask{choice == "ibuprofen" and rx != "over":, so that was luck}. |}The next person may answer differently.
 \- **Paracetamol:** for an adult of usual weight, 4 g a day at most, from everything: eight 500 mg tablets, or fewer if there's a cold remedy too. # ref: nhs-paracetamol # pearl: every-box-counts
 {
 - doubled and ask_shop:

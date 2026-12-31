@@ -6,7 +6,7 @@ order:
   medicine: ibuprofen
   indication: pain-bought
 outcomes:
-  - rx: over
+  - rx: over               # more than the box allows: he bleeds
     when: over
   - rx: long               # more than 10 days, or no end written: how long is half the case
     when: too-long
