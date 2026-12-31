@@ -1,0 +1,15 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Mr Costa's note for ibuprofen he will buy. No doses here: judged against ibuprofen's pain-bought regimen in
+# content/formulary/medicines/ibuprofen.yaml (200 to 400 mg, three times a day at most, 10 days at most).
+title: Ibuprofen, to buy
+order:
+  medicine: ibuprofen
+  indication: pain-bought
+outcomes:
+  - rx: over
+    when: over
+  - rx: long               # more than 10 days, or no end written: how long is half the case
+    when: too-long
+  - rx: right
+    when: right
+  - rx: not-quite          # too little, once only, or another medicine or route
