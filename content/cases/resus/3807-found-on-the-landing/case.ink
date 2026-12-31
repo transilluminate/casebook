@@ -406,8 +406,10 @@ By the time the syringe is empty, they’re as wide as they were.
 “Did it work?” says Beth.
 -> choices
 
+// A full dose is 30 ml over 10 minutes (UKKA 2026, Table 12, PDF p78; RCUK 2025), so 3 ml a minute. Neither gives a
+// speed for the rest of a split dose: the same one is the clinical lead's decision.
 === rest_of_it ===
-“How much has he had?” says Tariq, and you tell him. He turns the box round. “A dose of this one is three ampoules.” The rest starts to go in. # change: Calcium gluconate 10% solution for injection 10ml ampoules, 30 ml in all, undiluted IV
+“How much has he had?” says Tariq, and you tell him. He turns the box round. “A dose of this one is three ampoules. So the rest, at the same speed as a full dose: 3 ml a minute.” It starts to go in. # change: Calcium gluconate 10% solution for injection 10ml ampoules, 30 ml in all, undiluted IV at 3 ml a minute
 ~ salt = "gluconate"
 -> goes_in
 
