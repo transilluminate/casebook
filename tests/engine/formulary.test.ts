@@ -41,6 +41,7 @@ describe('a dose in words', () => {
     [{ dose: { min: 500, max: 1000, unit: 'mg' }, times_a_day: { max: 6 } }, '500 mg to 1 g by mouth, up to 6 times a day'],
     [{ dose: { min: 1500, max: 1500, unit: 'mg' }, once: true }, '1.5 g by mouth, once only'],
     [{ dose: { max: 1, unit: 'tablet' }, times_a_day: { min: 2, max: 4 } }, 'up to 1 tablet by mouth, 2 to 4 times a day'],
+    [{ dose: { max: 1, unit: 'tablet' }, times_a_day: { min: 1, max: 2 } }, 'up to 1 tablet by mouth, once or twice a day'],
     [{ times_a_day: { max: 2 }, days: { min: 5 } }, '5 mg by mouth, up to twice a day, for at least 5 days'],
     [{ days: { max: 1 } }, '5 mg by mouth, for up to 1 day'],
     [
@@ -98,6 +99,7 @@ describe('who a dose is for', () => {
     expect(edge({ hepatic: ['moderate', 'severe'], age: { over: 65 } })).toEqual([
       { all: ['aged over 65', 'moderate or severe liver impairment'] },
     ]);
+    expect(edge({ hepatic: ['mild', 'moderate', 'severe'] })).toEqual([{ all: ['any liver impairment'] }]);
   });
 
   const [age, kg, cr] = [{ age: { at_least: 80 } }, { weight_kg: { at_most: 60 } }, { creatinine: { at_least: 133 } }];

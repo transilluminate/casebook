@@ -1,0 +1,37 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776052007
+name: Furosemide
+products:
+  - Furosemide 20mg tablets
+  - Furosemide 40mg tablets
+regimens:
+  - id: heart-failure-fluid
+    indication: Fluid build-up in heart failure
+    who: Adults with swelling or breathlessness from too much fluid, on tablets
+    conditions: [heart-failure]
+    icd11: [BD1Z, MG29]
+    checked_against:
+      - title: Furosemide 40 mg tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/12129/smpc
+        where: section 4.2, oedema
+        checked: 2026-12-31
+      - title: 2026 ESC Guidelines for the management of heart failure
+        url: https://doi.org/10.1093/eurheartj/ehag100
+        where: Supplementary data, Table S13, page 24
+        checked: 2026-12-31
+      - title: BNF, Furosemide
+        where: Indications and dose, oedema; resistant oedema
+        checked: 2026-12-31
+    rules:
+      # Start at 40 mg in the morning (the ESC, 20 to 40 mg), then the least that keeps the fluid off, often 20 to 40 mg.
+      # Where that isn't enough the sources part: 80 mg a day (SmPC), 80 to 120 mg (BNF), or up to 240 mg (ESC, usual
+      # range). The limit here is the BNF's: more is a specialist's to choose, so a case with someone on more says so.
+      - dose: { min: 20, max: 120, unit: mg }
+        daily_max: { amount: 120, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+ready_made:
+  - { for: heart-failure-fluid, order: 20 mg oral once a day }
+  - { for: heart-failure-fluid, order: 40 mg oral once a day }
+  - { for: heart-failure-fluid, order: 80 mg oral once a day }

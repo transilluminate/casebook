@@ -134,7 +134,10 @@
   padding: 0;
   list-style: none;
 }
-.regimen__lines + h3 {
+.regimen h3:not(:first-child) {
+  margin-top: var(--space-4);
+}
+.try .label {
   margin-top: var(--space-3);
 }
 /* Room for the tint, without moving the words out of line with the heading beside them. */
@@ -214,7 +217,7 @@
 }
 .try .patient__answer {
   display: grid;
-  margin-top: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: var(--paper-sunk);
   border-radius: var(--radius);
@@ -229,7 +232,7 @@
 .patient__for h4 {
   margin-top: var(--space-4);
 }
-.patient__for + .patient__for {
+.patient__for {
   margin-top: var(--space-4);
 }
 .orders {

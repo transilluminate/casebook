@@ -1,0 +1,93 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:777395009
+name: Ramipril
+products:
+  - Ramipril 1.25mg tablets
+  - Ramipril 2.5mg tablets
+  - Ramipril 5mg tablets
+  - Ramipril 10mg tablets
+regimens:
+  - id: hypertension
+    indication: High blood pressure
+    who: Adults
+    conditions: [hypertension]
+    icd11: [BA00]
+    checked_against:
+      - title: Tritace 5 mg tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/2758/smpc
+        where: section 4.2, hypertension; kidney and liver impairment
+        checked: 2026-12-31
+      - title: 2024 ESC Guidelines for the management of elevated blood pressure and hypertension
+        url: https://doi.org/10.1093/eurheartj/ehae178
+        where: Supplementary data, Table S7, page 15
+        checked: 2026-12-31
+      - title: BNF, Ramipril
+        where: Renal impairment
+        checked: 2026-12-31
+    rules:
+      # Start at 2.5 mg (1.25 mg if frail, or on a diuretic that can't be stopped), then double every 2 to 4 weeks to at
+      # most 10 mg a day, usually in one dose. The ESC: 2.5 mg is low, 5 to 10 mg standard. The pad judges any step on the
+      # way, not whether it's a first dose.
+      # Liver impairment, any grade: 2.5 mg a day at most (SmPC only; the ESC gives no figure).
+      - when: { hepatic: [mild, moderate, severe] }
+        dose: { min: 1.25, max: 2.5, unit: mg }
+        daily_max: { amount: 2.5, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+      # Creatinine clearance under 60: 5 mg a day at most (SmPC and BNF). Under 30, the start is 1.25 mg.
+      - when: { crcl: { under: 60 } }
+        dose: { min: 1.25, max: 5, unit: mg }
+        daily_max: { amount: 5, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+      - dose: { min: 1.25, max: 10, unit: mg }
+        daily_max: { amount: 10, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+  - id: heart-failure
+    indication: Heart failure
+    who: Adults with symptoms, settled on a diuretic, with a specialist team guiding it
+    conditions: [heart-failure]
+    icd11: [BD1Z]
+    checked_against:
+      - title: Tritace 5 mg tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/2758/smpc
+        where: section 4.2, heart failure; kidney and liver impairment
+        checked: 2026-12-31
+      - title: 2026 ESC Guidelines for the management of heart failure
+        url: https://doi.org/10.1093/eurheartj/ehag100
+        where: Supplementary data, Table S4, page 11
+        checked: 2026-12-31
+      - title: BNF, Ramipril
+        where: Renal impairment
+        checked: 2026-12-31
+    rules:
+      # The SmPC starts at 1.25 mg once a day, the ESC at 1.25 to 2.5 mg twice a day. Both build up to 10 mg a day, best
+      # as 5 mg twice a day. Liver and kidney limits as for blood pressure.
+      - when: { hepatic: [mild, moderate, severe] }
+        dose: { min: 1.25, max: 2.5, unit: mg }
+        daily_max: { amount: 2.5, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+      - when: { crcl: { under: 60 } }
+        dose: { min: 1.25, max: 5, unit: mg }
+        daily_max: { amount: 5, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+      - dose: { min: 1.25, max: 10, unit: mg }
+        daily_max: { amount: 10, unit: mg }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+ready_made:
+  - { for: hypertension, order: 2.5 mg oral once a day }
+  - { for: hypertension, order: 5 mg oral once a day }
+  - { for: hypertension, order: 10 mg oral once a day }
+  - { for: heart-failure, order: 1.25 mg oral once a day }
+  - { for: heart-failure, order: 2.5 mg oral twice a day }
+  - { for: heart-failure, order: 5 mg oral twice a day }

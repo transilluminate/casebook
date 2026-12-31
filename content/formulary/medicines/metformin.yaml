@@ -1,0 +1,63 @@
+# A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
+id: dmd:776713006
+name: Metformin
+products:
+  - Metformin 500mg tablets
+  - Metformin 850mg tablets
+  - Metformin 500mg modified-release tablets
+  - Metformin 1g modified-release tablets
+regimens:
+  - id: type-2-diabetes
+    indication: Type 2 diabetes
+    who: Adults, alongside changes to diet and activity
+    conditions: [type-2-diabetes]
+    icd11: [5A11]
+    checked_against:
+      - title: Glucophage 500 mg and 850 mg tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/987/smpc
+        where: section 4.2, adults; renal impairment
+        checked: 2026-12-31
+      - title: Glucophage SR tablets, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/6298/smpc
+        where: section 4.2, type 2 diabetes; renal impairment
+        checked: 2026-12-31
+      - title: Right Decisions (NHS Scotland), Highland Formulary, Biguanides
+        url: https://rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/formularies/highland-formulary/endocrine-system/diabetes/antidiabetic-drugs/biguanides-formulary
+        where: Formulation and dosage details
+        checked: 2026-12-31
+      - title: BNF, Metformin hydrochloride
+        where: Indications and dose; renal impairment
+        checked: 2026-12-31
+    rules:
+      # The SmPC's kidney bands are by "GFR", and clinics go by eGFR. The judge works in creatinine clearance, so in
+      # someone old and slight, whose clearance is well below their eGFR, it is the stricter of the two.
+      # Under 30: not at all. 30 to 44: 1 g a day at most.
+      - avoid: true
+        when: { crcl: { under: 30 } }
+      - when: { crcl: { under: 45 } }
+        dose: { min: 500, max: 1000, unit: mg }
+        daily_max: { amount: 1, unit: g }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+      # Standard tablets: 500 mg with breakfast, built up a step a week, to 2 g a day at most (BNF and NHS Highland). The
+      # SmPC allows 3 g a day where the kidneys are good; the BNF stops short of that on purpose.
+      - products: [Metformin 500mg tablets, Metformin 850mg tablets]
+        dose: { min: 500, max: 1000, unit: mg }
+        daily_max: { amount: 2, unit: g }
+        times_a_day: { min: 1, max: 3 }
+        regular: true
+        routes: [oral]
+      # Modified-release: 500 mg with the evening meal, built up to 2 g once a day, or 1 g twice a day.
+      - products: [Metformin 500mg modified-release tablets, Metformin 1g modified-release tablets]
+        dose: { min: 500, max: 2000, unit: mg }
+        daily_max: { amount: 2, unit: g }
+        times_a_day: { min: 1, max: 2 }
+        regular: true
+        routes: [oral]
+ready_made:
+  - { for: type-2-diabetes, product: Metformin 500mg tablets, order: 500 mg oral once a day }
+  - { for: type-2-diabetes, product: Metformin 500mg tablets, order: 500 mg oral twice a day }
+  - { for: type-2-diabetes, product: Metformin 500mg tablets, order: 1 g oral twice a day }
+  - { for: type-2-diabetes, product: Metformin 500mg modified-release tablets, order: 500 mg oral once a day }
+  - { for: type-2-diabetes, product: Metformin 1g modified-release tablets, order: 2 g oral once a day }
