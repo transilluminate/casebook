@@ -73,7 +73,13 @@ function dose(rule: DoseRule): string {
 function also(rule: DoseRule): string[] {
   const out: string[] = [];
   const most = rule.daily_max;
-  if (most) out.push(`No more than ${most.amount} ${unitText(most.amount, most.unit)}${most.per_kg ? '/kg' : ''} in 24 hours.`);
+  if (most) {
+    const ceiling =
+      most.never_over === undefined
+        ? ''
+        : `, and never over ${amount({ min: most.never_over, max: most.never_over, unit: most.unit })}`;
+    out.push(`No more than ${most.amount} ${unitText(most.amount, most.unit)}${most.per_kg ? '/kg' : ''} in 24 hours${ceiling}.`);
+  }
   if (rule.regular) out.push('To be taken regularly, not when required.');
   else if (!rule.once && !rule.dose.per) out.push('Either regularly or when required.');
   return out;

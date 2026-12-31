@@ -1229,8 +1229,20 @@ const doseRuleSchema = z
       .optional(),
     /** For a dose that has to go in with glucose, this many grams of it, as insulin for a high potassium does. */
     glucose_g: z.strictObject({ min: z.number().positive(), max: z.number().positive() }).optional(),
-    /** The most in 24 hours. */
-    daily_max: z.strictObject({ amount: z.number().positive(), unit: z.enum(UNITS), per_kg: z.boolean().optional() }).optional(),
+    /** The most in 24 hours. never_over: a ceiling on one per kg, in the same unit ("60 mg/kg, and no more than 2 g": 2000). */
+    daily_max: z
+      .strictObject({
+        amount: z.number().positive(),
+        unit: z.enum(UNITS),
+        per_kg: z.boolean().optional(),
+        never_over: z.number().positive().optional(),
+      })
+      .refine((d) => d.never_over === undefined || (d.per_kg && d.never_over > d.amount), {
+        path: ['never_over'],
+        message:
+          'never_over: is a ceiling on a daily_max: per kg, in the same unit: needs per_kg: true, and to be more than amount:',
+      })
+      .optional(),
     times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
     days: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().optional() }).optional(),
     /** true for a dose given once only (the BNF's "for 1 dose"): a reversal agent, a loading dose. Ordered as "once only". */
