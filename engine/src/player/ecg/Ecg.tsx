@@ -106,13 +106,52 @@ function swingsIn(samples: number[], rate: number, from: number, to: number): nu
   return out;
 }
 
-/** The trace's highest point near a time (±40 ms), in µV: where an arrow's tip goes, so a time near enough will do. */
-export function topNear(samples: number[], rate: number, at: number): number {
-  const i = Math.round(at * rate);
-  const w = Math.round(0.04 * rate);
-  let top = -Infinity;
-  for (let j = Math.max(0, i - w); j <= Math.min(samples.length - 1, i + w); j++) top = Math.max(top, samples[j]!);
-  return Number.isFinite(top) ? top : 0;
+/** The trace within so many seconds of a time. */
+const near = (samples: number[], rate: number, at: number, within: number) =>
+  samples.slice(Math.max(0, Math.round((at - within) * rate)), Math.max(0, Math.round((at + within) * rate) + 1));
+
+/**
+ * The trace's highest point near a time (±40 ms), in µV, or its lowest for an arrow under it: where the tip goes, so a
+ * time near enough will do.
+ */
+export function pointNear(samples: number[], rate: number, at: number, under = false): number {
+  const v = near(samples, rate, at, 0.04);
+  return v.length ? (under ? Math.min(...v) : Math.max(...v)) : 0;
+}
+
+/** The trace 90 ms either side of a time, within the stretch drawn: level with where a beat starts and ends. */
+function sidesOf(samples: number[], rate: number, at: number, from: number, to: number): [number, number] {
+  const sample = (t: number) => samples[Math.round(Math.min(Math.max(t, from), Math.max(from, to - 1 / rate)) * rate)] ?? 0;
+  return [sample(at - 0.09), sample(at + 0.09)];
+}
+
+/**
+ * Whether the trace dips at a time, rather than peaking or running level: an arrow there goes under it, pointing up.
+ * It is further below both its sides than it is above them, and by enough to see. (This and `pointDown` are Casebook
+ * Media's rules, so an arrow is on the same side there and here.)
+ */
+export function inDip(samples: number[], rate: number, at: number, from = 0, to = samples.length / rate): boolean {
+  const v = near(samples, rate, at, 0.016);
+  const sides = sidesOf(samples, rate, at, from, to);
+  const dip = Math.min(...sides) - Math.min(...v);
+  const hump = Math.max(...v) - Math.max(...sides);
+  return dip > 40 && dip > hump;
+}
+
+/**
+ * Which of a row of beats point down. They go with the row, and only one plainly the other way up, like an ectopic,
+ * parts from it: arrows that swap sides from beat to beat are hard to follow.
+ */
+export function pointDown(samples: number[], rate: number, times: number[]): boolean[] {
+  // How far each goes down for how far it goes up.
+  const each = times.map((t) => {
+    const v = near(samples, rate, t, 0.06);
+    const [a, b] = sidesOf(samples, rate, t, 0, samples.length / rate);
+    const level = (a + b) / 2;
+    return Math.max(0, level - Math.min(...v)) / Math.max(1, Math.max(...v) - level);
+  });
+  const row = median(each) > 1.6;
+  return each.map((x) => (row ? x > 0.6 : x > 3));
 }
 
 /** How tall the drawing is, in mm, for a frame that holds its place before the samples arrive. */
@@ -209,6 +248,7 @@ export function Ecg({
                         from={from}
                         to={to}
                         y={y}
+                        floor={height}
                         point={point}
                       />
                     ))}
@@ -228,14 +268,18 @@ export const ARROW_CLEAR = 1.5;
 /** An arrowhead's height and half its width, in mm. */
 export const HEAD = 1.8;
 const HALF = 1;
+/** From the base of an arrowhead under the trace to its label's baseline, in mm. */
+const UNDER_LABEL = 2.5;
 
 /**
  * An arrowhead over a point of the trace (`peak` µV, the row's baseline at `y` mm), as a defibrillator's sync marker
- * sits over each beat: no tail to collide with the row above, the tip clear of the trace, never on it.
+ * sits over each beat, or under it, pointing up, where the trace dips: no tail to collide with the row above, the tip
+ * clear of the trace, never on it.
  */
-export function arrowSpan(y: number, peak: number) {
-  const tip = y - (peak / 1000) * MM_PER_MV - ARROW_CLEAR;
-  return { tip, base: tip - HEAD };
+export function arrowSpan(y: number, peak: number, under = false) {
+  const away = under ? 1 : -1;
+  const tip = y - (peak / 1000) * MM_PER_MV + away * ARROW_CLEAR;
+  return { tip, base: tip + away * HEAD };
 }
 
 /** Where a time falls on the page, in mm, given its stretch of the row starts at `from` seconds. */
@@ -250,6 +294,7 @@ function MarkOn({
   from,
   to,
   y,
+  floor,
   point,
 }: {
   mark: EcgDrawn;
@@ -260,6 +305,8 @@ function MarkOn({
   from: number;
   to: number;
   y: number;
+  /** The bottom of the drawing. */
+  floor: number;
   point?: ((id: string) => { onMouseEnter: () => void; onMouseLeave: () => void }) | undefined;
 }) {
   const top = y - ROW / 2 + 1;
@@ -287,20 +334,32 @@ function MarkOn({
   const runs = (mark.beats ?? [])
     .filter((b) => b.lead === lead)
     .map((b) => ({ ...b, times: b.times ?? beatsIn(samples, rate, b.from, b.to) }));
-  const arrows: { at: number; label?: string | undefined }[] = [
-    ...(mark.arrows ?? []).filter((a) => a.lead === lead),
-    ...runs.flatMap((b) => b.times.map((at) => ({ at, label: b.label }))),
-  ];
-  const tips: [number, number][] = [];
-  for (const a of arrows.filter((a) => inside(a.at))) {
+  const aimed = [
+    ...(mark.arrows ?? [])
+      .filter((a) => a.lead === lead)
+      .map((a) => ({ at: a.at, label: a.label, under: inDip(samples, rate, a.at, from, to) })),
+    ...runs.flatMap((b) => {
+      const down = pointDown(samples, rate, b.times);
+      return b.times.map((at, i) => ({ at, label: b.label, under: down[i]! }));
+    }),
+  ].filter((a) => inside(a.at));
+  const spanOf = (a: { at: number; under: boolean }) => arrowSpan(y, pointNear(samples, rate, a.at, a.under), a.under);
+  // The lowest of those under the trace, with its label. On the last row there may be no room: then all go over it.
+  const lowest = Math.max(-Infinity, ...aimed.filter((a) => a.under).map((a) => spanOf(a).base + (a.label ? UNDER_LABEL : 0)));
+  const gapsAt = Math.max(bottom - 1, lowest + 1.2);
+  const fits = (runs.some((b) => b.gaps) ? gapsAt : lowest) <= floor - 0.5;
+  const arrows = aimed.map((a) => ({ ...a, under: a.under && fits }));
+  /** By the first arrowhead: where the mark's number goes. */
+  let first: { x: number; y: number } | undefined;
+  for (const a of arrows) {
     const x = xAt(a.at);
-    const { tip, base } = arrowSpan(y, topNear(samples, rate, a.at));
-    tips.push([x, base]);
+    const { tip, base } = spanOf(a);
+    first ??= { x, y: a.under ? base + 0.4 : base + 1.6 };
     parts.push(
       <g key={`a${a.at}`} class={`ecg__arrow${lit}`}>
         <path class="ecg__arrowhead" d={`M${x - HALF} ${base}L${x} ${tip}L${x + HALF} ${base}Z`} />
         {a.label && (
-          <text class="ecg__arrow-label" x={x} y={base - 0.6}>
+          <text class="ecg__arrow-label" x={x} y={a.under ? base + UNDER_LABEL : base - 0.6}>
             {a.label}
           </text>
         )}
@@ -308,12 +367,11 @@ function MarkOn({
     );
   }
   // To the right of the first arrowhead, clear of the lead's name at the start of the row.
-  if (tips.length && !numbers.length)
-    numbers.push({ x: tips[0]![0] + HALF + 0.5, y: Math.max(top + 2.6, tips[0]![1] + 1.6), from: 'start' });
+  if (first && !numbers.length) numbers.push({ x: first.x + HALF + 0.5, y: Math.max(top + 2.6, first.y), from: 'start' });
 
   // The time between beats, under the trace: so "irregular" is something to read, not only to see.
   for (const { times: beats } of runs.filter((b) => b.gaps)) {
-    const gy = bottom - 1;
+    const gy = fits ? gapsAt : bottom - 1;
     beats.slice(1).forEach((b, i) => {
       const a = beats[i]!;
       if (!inside(a) || !inside(b)) return;

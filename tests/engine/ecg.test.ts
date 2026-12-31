@@ -10,7 +10,9 @@ import {
   arrowSpan,
   beatsIn,
   edgesOf,
-  topNear,
+  inDip,
+  pointDown,
+  pointNear,
   tracePath,
 } from '../../engine/src/player/ecg/Ecg.tsx';
 
@@ -66,8 +68,8 @@ it('takes no T wave for a beat, however tall: soon after one, and pointing the o
 });
 
 it('puts an arrow’s tip on the trace’s highest point within 40 ms, so a time near enough will do', () => {
-  expect(topNear(spikes([120]), 100, 1.23)).toBe(1000);
-  expect(topNear(spikes([120]), 100, 1.3)).toBe(0);
+  expect(pointNear(spikes([120]), 100, 1.23)).toBe(1000);
+  expect(pointNear(spikes([120]), 100, 1.3)).toBe(0);
 });
 
 it('puts an arrowhead over each point, as a sync marker, its tip clear of the trace even over a tall beat', () => {
@@ -77,6 +79,35 @@ it('puts an arrowhead over each point, as a sync marker, its tip clear of the tr
     expect(+(19 - tip).toFixed(2)).toBe(peak / 100 + ARROW_CLEAR);
     expect(+(tip - base).toFixed(2)).toBe(HEAD);
   }
+});
+
+it('puts an arrow under a dip, pointing up, and over anything else', () => {
+  const bump = (t: number, at: number, wide = 0.03) => Math.exp(-(((t - at) / wide) ** 2));
+  const trace = (f: (t: number) => number) => Array.from({ length: 500 }, (_, i) => Math.round(f(i / 250)));
+  const down = trace((t) => -900 * bump(t, 1, 0.05));
+  const up = trace((t) => 100 * bump(t, 1));
+  const slope = trace((t) => t * 500);
+  expect([down, up, slope, trace(() => 0)].map((v) => inDip(v, 250, 1))).toEqual([true, false, false, false]);
+  // A beat that goes up, then down: over its top, under its bottom.
+  const both = trace((t) => 600 * bump(t, 0.98, 0.012) - 700 * bump(t, 1.02, 0.012));
+  expect([0.98, 1.02].map((t) => inDip(both, 250, t))).toEqual([false, true]);
+  const { tip, base } = arrowSpan(19, pointNear(down, 250, 1, true), true);
+  expect(+tip.toFixed(2)).toBe(19 + 9 + ARROW_CLEAR);
+  expect(+(base - tip).toFixed(2)).toBe(HEAD);
+});
+
+it('keeps a row of beats’ arrows on one side, but for a beat plainly the other way up', () => {
+  const bump = (t: number, at: number) => Math.exp(-(((t - at) / 0.012) ** 2));
+  const row = (...downs: number[]) => {
+    const at = downs.map((_, i) => i * 0.8 + 0.5);
+    const samples = Array.from({ length: 1200 }, (_, i) =>
+      at.reduce((sum, a, k) => sum + 500 * bump(i / 250, a - 0.02) - downs[k]! * bump(i / 250, a + 0.02), 0),
+    );
+    return pointDown(samples, 250, at);
+  };
+  expect(row(400, 400, 1000, 400, 400)).toEqual([false, false, false, false, false]);
+  expect(row(100, 100, 2500, 100, 100)).toEqual([false, false, true, false, false]);
+  expect(row(1500, 1500, 500, 1500, 100)).toEqual([true, true, true, true, false]);
 });
 
 it('gives each mark’s boxes their own edge, but only on an ECG where a mark has several', () => {
