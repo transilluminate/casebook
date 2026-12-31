@@ -1,15 +1,15 @@
 /** One indication: its doses as a list read from the top, someone to try them on, and what it was checked against. */
 import { useId, useMemo, useState } from 'preact/hooks';
 import { longDate } from '../calendar.ts';
-import type { FormularyRegimen } from '../manifest.ts';
+import type { FormularyMedicine, FormularyRegimen } from '../manifest.ts';
 import { casePagePath } from '../manifest.ts';
 import { findings, judge, parseOrder, RATE_TO_WRITE, type Verdict } from '../player/prescribing/dosing.ts';
 import { filled } from '../player/visuals/slider-fill.ts';
 import { BASE } from '../route.ts';
 import { changed, LIMITS, ruleAt, someoneFor, turnsOn, USUAL, type Someone } from './someone.ts';
-import { forWeight, linesOf, type Line, type Who } from './words.ts';
+import { OpinionOf } from './Opinion.tsx';
+import { AVOID, forWeight, linesOf, sentence, whoText, type Line, type Who } from './words.ts';
 
-const AVOID = 'avoid it';
 const SAYS: Record<Verdict, string> = {
   right: 'Right',
   avoid: 'To be avoided',
@@ -25,7 +25,8 @@ const SAYS: Record<Verdict, string> = {
   'too-long': 'Too long',
 };
 
-export function Regimen({ regimen: r, products }: { regimen: FormularyRegimen; products: string[] }) {
+export function Regimen({ regimen: r, medicine }: { regimen: FormularyRegimen; medicine: FormularyMedicine }) {
+  const { products } = medicine;
   // The one its ready-mades are written for, if they say: a nebule for the nebulised dose, not the ampoule.
   const [product, setProduct] = useState(() => r.ready_made.find((o) => o.product)?.product ?? products[0]!);
   const [someone, setSomeone] = useState<Someone>(USUAL);
@@ -119,6 +120,7 @@ export function Regimen({ regimen: r, products }: { regimen: FormularyRegimen; p
           </ul>
         </div>
       </div>
+      <OpinionOf medicine={medicine} regimen={r} />
     </section>
   );
 }
@@ -148,7 +150,7 @@ function LineOf({ line, only, on, show }: { line: Line; only: boolean; on: boole
           ) : (
             <button type="button" class="link-button" onClick={show}>
               Show someone like this
-              <span class="visually-hidden"> ({everyone ? 'everyone else' : wordsOf(line.who)})</span>
+              <span class="visually-hidden"> ({everyone ? 'everyone else' : whoText(line.who)})</span>
             </button>
           )}
         </p>
@@ -156,10 +158,6 @@ function LineOf({ line, only, on, show }: { line: Line; only: boolean; on: boole
     </li>
   );
 }
-
-const sentence = (s: string) => s[0]!.toUpperCase() + s.slice(1);
-const wordsOf = (who: Who[]) =>
-  who.map((w) => ('all' in w ? w.all.join(' and ') : `any two of ${w.anyTwoOf.join(', ')}`)).join(', or ');
 
 function WhoOf({ who }: { who: Who[] }) {
   const one = who.length === 1 ? who[0]! : undefined;

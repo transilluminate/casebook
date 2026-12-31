@@ -118,6 +118,21 @@ function together(whens: Condition[]): Who[] {
   return [...each.filter((a) => a.length !== 2).map((all) => ({ all })), { anyTwoOf: of }];
 }
 
+/** Who a line is for, on one line: "aged 80 or over and weight 60 kg or less, or creatinine clearance under 15 mL/min". */
+export const whoText = (who: Who[]) =>
+  who.map((w) => ('all' in w ? w.all.join(' and ') : `any two of ${w.anyTwoOf.join(', ')}`)).join(', or ');
+
+export const sentence = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+
+/** What a line with no dose says. */
+export const AVOID = 'avoid it';
+
+/** A whole line, as text: "Creatinine clearance under 15 mL/min: avoid it." `only`: it's the one line, for everybody. */
+export function lineText({ who, dose: d, also: more }: Line, only: boolean): string {
+  const says = `${d ?? AVOID}.`;
+  return [only ? sentence(says) : `${who.length ? sentence(whoText(who)) : 'Everyone else'}: ${says}`, ...more].join(' ');
+}
+
 /** A regimen's rules as lines, for one product (rules can be for some products only). */
 export function linesOf(rules: Rule[], product: string): Line[] {
   const groups: { same: string; at: number[] }[] = [];

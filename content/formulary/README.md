@@ -131,6 +131,10 @@ Faculty read all this at `/casebook/formulary/`, without YAML: each regimen's ru
 (`engine/src/formulary/words.ts`), and a patient and prescriptions to try on them, judged as a learner's are. It shows the
 medicines in review or published, bannered until they are signed off, and only `/casebook/in-review/` links to it.
 `pnpm dev --drafts` shows drafts too. What is in a comment isn't shown there.
+Under each indication they can say they agree with it, or what they would change: that opens a GitHub issue, filled in
+(`.github/ISSUE_TEMPLATE/dose.yml`), or copies as text to email. Either says what the page said, and its version: a code
+that changes when the dose, its ready-mades or its products do (`regimenVersion`, `scripts/lib/medicines.ts`). An issue
+changes nothing by itself: someone makes the change here, as a pull request.
 
 Doses are clinical text: the generally accepted indication and dose, in our own words, and reviewed like a case. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF, CKS and most journals can't be read by script (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead, who has institutional access, to say what the page gives and where (table, page), to check against, but keep any paste out of the repo.
 Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a

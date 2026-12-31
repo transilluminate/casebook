@@ -4,7 +4,7 @@
  */
 import type { CaseFile } from '../manifest.ts';
 
-const ISSUES = 'https://github.com/transilluminate/casebook/issues/new';
+export const ISSUES = 'https://github.com/transilluminate/casebook/issues/new';
 
 /** A new issue with the case already filled in, so nobody has to go and find its number. */
 export function reportHref(file: Pick<CaseFile, 'id' | 'title'>): string {

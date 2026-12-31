@@ -57,4 +57,25 @@ describe('the formulary pages', () => {
     );
     expect(uses(false).map((c) => c.id)).not.toContain(id);
   });
+
+  it('give each indication a version that changes with what a clinician agrees to, and with nothing else', () => {
+    const s = sandbox({ formulary: true });
+    const version = () => medicine(build(s.root, true).files, 'apixaban').regimens[0]!.version;
+    const file = 'content/formulary/medicines/apixaban.yaml';
+    const was = version();
+    const after = (from: string | RegExp, to: string) => {
+      const text = s.read(file);
+      expect(text.replace(from, to)).not.toBe(text);
+      s.write(file, text.replace(from, to));
+      const now = version();
+      s.write(file, text);
+      return now;
+    };
+    expect(was).toMatch(/^[0-9a-f]{8}$/);
+    expect(after('# Twice a day.', '# Two a day.')).toBe(was);
+    expect(after('where: section 4.2, dose reduction', 'where: section 4.2, dosing')).toBe(was);
+    expect(after('{ at_least: 15, under: 30 }', '{ under: 30, at_least: 15 }')).toBe(was);
+    expect(after('under: 30', 'under: 25')).not.toBe(was);
+    expect(after('order: 2.5 mg oral twice a day', 'order: 2.5 mg oral once a day')).not.toBe(was);
+  });
 });
