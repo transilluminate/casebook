@@ -287,6 +287,12 @@ export function regimenVersion(
   return createHash('sha256').update(all).digest('hex').slice(0, 8);
 }
 
+/** Whether a clinician has agreed with one indication's doses as they are now: 'changed' if with an earlier version. */
+export function signOffOf(m: LearnerMedicineYaml, r: LearnerMedicineYaml['regimens'][number]): 'none' | 'changed' | 'current' {
+  if (!r.signed_off) return 'none';
+  return r.signed_off.version === regimenVersion(m, r) ? 'current' : 'changed';
+}
+
 /** The search list for order pads: every learner-formulary product, so typing "co" finds co-codamol, not coal tar. */
 export function learnerSearch(medicines: Map<string, LearnerMedicine>): { path: string; names: string[] } {
   const names = [...new Set([...medicines.values()].flatMap((m) => m.medicine.products))].sort();

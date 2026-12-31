@@ -5,7 +5,7 @@ import type { FormularyMedicine } from '../manifest.ts';
 import { medicinePath } from '../manifest.ts';
 import { Page } from '../pages/Page.tsx';
 import { getJson } from '../route.ts';
-import { FORMULARY } from './Formulary.tsx';
+import { FORMULARY, signedOf } from './Formulary.tsx';
 import { Regimen } from './Regimen.tsx';
 
 export function Medicine({ id }: { id: string }) {
@@ -21,14 +21,17 @@ export function Medicine({ id }: { id: string }) {
       </Page>
     );
   const m = medicine;
+  const all = m.regimens.length;
+  const about = [
+    all > 1 && `${all} indications. ${signedOf(all, m.regimens.filter((r) => r.signed_off?.current).length)}`,
+    m.reviewer && m.reviewed_on && `Published by ${m.reviewer}, ${longDate(m.reviewed_on)}.`,
+    m.controlled && `A controlled drug, ${scheduleOf(m.controlled)}.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <Page title={m.name} wide section={FORMULARY} status={m.status}>
-      <p>
-        {m.reviewer && m.reviewed_on
-          ? `Reviewed by ${m.reviewer}, ${longDate(m.reviewed_on)}.`
-          : 'No clinician has signed this off yet.'}
-        {m.controlled && ` A controlled drug, ${scheduleOf(m.controlled)}.`}
-      </p>
+      {about && <p>{about}</p>}
       <h2 class="formulary__small">Learners choose from</h2>
       <ul class="formulary__plain">
         {m.products.map((p) => (

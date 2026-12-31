@@ -9,6 +9,7 @@ test('lists every medicine, and opens one', async ({ page }) => {
   await expectNoAxeViolations(page);
   await page.getByRole('link', { name: 'Apixaban' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Apixaban' })).toBeVisible();
+  await expect(page.locator('.regimen__signed')).toContainText(/signed/i);
   await page.getByRole('link', { name: 'Formulary', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Medicines and doses' })).toBeVisible();
 });

@@ -136,6 +136,14 @@ Under each indication they can say they agree with it, or what they would change
 that changes when the dose, its ready-mades or its products do (`regimenVersion`, `scripts/lib/medicines.ts`). An issue
 changes nothing by itself: someone makes the change here, as a pull request.
 
+Signing off is by indication. When a clinician the clinical lead has named says they agree, record it with what is at the
+end of their issue or email: `pnpm sign-off apixaban/af 1a2b3c4d AB`. That writes `signed_off:` under the indication,
+with their initials or GitHub username (never a name: this repository is public), and is refused if the doses have
+changed since the version they read. Only ever record what a clinician has said themselves. If the doses change
+later, the sign-off no longer counts, and `pnpm check` says so. A published case needs a sign-off for each dose it
+judges by. The other indications of its medicines, there only as wrong choices, don't need one. A medicine is published,
+without its banner, by the clinical lead, once every indication is signed off.
+
 Doses are clinical text: the generally accepted indication and dose, in our own words, and reviewed like a case. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF, CKS and most journals can't be read by script (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead, who has institutional access, to say what the page gives and where (table, page), to check against, but keep any paste out of the repo.
 Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a
 trust guideline, the clinical lead's practice), never derived from one. `pnpm check` counts publishers by web address:

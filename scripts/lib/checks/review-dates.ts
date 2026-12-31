@@ -1,5 +1,6 @@
 import { addMonths, daysBetween } from '../dates.ts';
 import { EXAMPLES, type Problems } from '../problems.ts';
+import { signOffOf } from '../medicines.ts';
 import type { CaseCheck, Library } from './context.ts';
 import { DRAFT_HEADER } from './case-yaml.ts';
 
@@ -15,8 +16,8 @@ export function checkNotInFuture(
   problems.error({
     code: 'reviewed-in-future',
     file,
-    message: `reviewed_on is ${reviewedOn}, which is after today (${today})`,
-    fix: 'give the day the clinical lead reviewed it',
+    message: `the review is dated ${reviewedOn}, which is after today (${today})`,
+    fix: 'give the day it was reviewed',
   });
 }
 
@@ -51,6 +52,22 @@ export function checkReviewDate(k: CaseCheck) {
 export function checkMedicineReviews(lib: Library) {
   for (const { file, medicine } of lib.medicines.values()) {
     checkNotInFuture(lib, file, medicine.reviewed_on);
+    for (const r of medicine.regimens) {
+      checkNotInFuture(lib, file, r.signed_off?.on);
+      const signed = signOffOf(medicine, r);
+      const published = medicine.status === 'published';
+      if (signed === 'current' || (signed === 'none' && !published)) continue;
+      lib.problems[published ? 'error' : 'warn']({
+        code: 'sign-off',
+        file,
+        line: lib.read(file).split('\n').indexOf(`  - id: ${r.id}`) + 1 || undefined,
+        message:
+          signed === 'none'
+            ? `${medicine.name} is published, but nobody has signed off "${r.id}"`
+            : `"${r.id}" has changed since ${r.signed_off!.by} signed it off`,
+        fix: 'ask a clinician to read it on its formulary page, then record it with pnpm sign-off',
+      });
+    }
     const hasHeader = (lib.read(file).split('\n')[0] ?? '').includes('UNREVIEWED');
     if (hasHeader !== (medicine.status === 'published')) continue;
     lib.problems.error({

@@ -33,7 +33,8 @@
     "screenshots": "playwright test --project=screenshots",
     "dmd": "tsx scripts/dmd.ts",
     "vtm": "tsx scripts/vtm.ts",
-    "new:medicine": "tsx scripts/new-medicine.ts"
+    "new:medicine": "tsx scripts/new-medicine.ts",
+    "sign-off": "tsx scripts/sign-off.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-mono": "5.3.1",

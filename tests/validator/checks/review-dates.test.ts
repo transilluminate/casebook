@@ -67,10 +67,10 @@ describe('a learner-formulary medicine', () => {
     s.edit(MEDICINE, 'status: draft', 'status: published');
     expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('reviewer') }]);
     s.edit(MEDICINE, 'reviewer: null\nreviewed_on: null', 'reviewer: someone\nreviewed_on: 2062-01-01');
-    expect(codes(s.check()).sort()).toEqual(['draft-header', 'reviewed-in-future']);
+    expect(codes(s.check()).sort()).toEqual(['draft-header', 'reviewed-in-future', 'sign-off']);
     s.edit(MEDICINE, 'reviewed_on: 2062-01-01', 'reviewed_on: 2026-12-24');
     s.edit(MEDICINE, HEADER, '');
-    expect(codes(s.check())).toEqual([]);
+    expect(codes(s.check())).toEqual(['sign-off']);
   });
 });
 

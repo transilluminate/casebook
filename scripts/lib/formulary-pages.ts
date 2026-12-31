@@ -5,7 +5,7 @@
 import type { FormularyIndex, FormularyMedicine } from '../../engine/src/manifest.ts';
 import { medicinePath } from '../../engine/src/manifest.ts';
 import type { Content, LoadedCase } from './loaded-content.ts';
-import { regimenVersion } from './medicines.ts';
+import { regimenVersion, signOffOf } from './medicines.ts';
 
 /** `cases`: those this site has, so that no draft's title is given away. */
 export function formularyPages(content: Pick<Content, 'medicines'>, cases: LoadedCase[], drafts: boolean) {
@@ -18,7 +18,7 @@ export function formularyPages(content: Pick<Content, 'medicines'>, cases: Loade
       id,
       name: m.name,
       status: m.status,
-      indications: m.regimens.map((r) => r.indication),
+      indications: m.regimens.map((r) => ({ name: r.indication, signed_off: signOffOf(m, r) === 'current' })),
     })),
   };
   const files = new Map<string, FormularyMedicine>();
@@ -35,6 +35,7 @@ export function formularyPages(content: Pick<Content, 'medicines'>, cases: Loade
       regimens: m.regimens.map((r) => ({
         ...r,
         version: regimenVersion(m, r),
+        signed_off: r.signed_off ? { by: r.signed_off.by, on: r.signed_off.on, current: signOffOf(m, r) === 'current' } : null,
         ready_made: readyMade
           .filter((o) => o.for === r.id)
           .map(({ text, product, order }) => ({ text, product, open: order === null })),

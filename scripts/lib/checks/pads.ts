@@ -1,7 +1,7 @@
 import { basename, join } from 'node:path';
 import type { Prescription } from '../../../engine/src/manifest.ts';
 import { nearest } from '../formulary.ts';
-import { resolveChartPad, resolveOrderPad } from '../medicines.ts';
+import { resolveChartPad, resolveOrderPad, signOffOf } from '../medicines.ts';
 import { resolvePrescription, type RxProblem } from '../prescriptions.ts';
 import { EXAMPLES } from '../problems.ts';
 import { prescriptionSchema, orderPadSchema, chartPadSchema } from '../schemas.ts';
@@ -32,20 +32,28 @@ export function loadPads(k: CaseCheck) {
         resolved = raw ? resolveOrderPad(raw, medicines, meta?.patient ?? {}) : { prescription: null, problems: [] };
         ids = raw ? (raw.order.medicines ?? [raw.order.medicine!]) : [];
       }
-      // Doses go out no further than their own review: a published case needs published medicines, a review case
-      // medicines at least in review.
-      const rank = { draft: 0, review: 1, published: 2 } as const;
+      // Doses go out no further than their own review: no draft medicine in a case that isn't one, and in a published case,
+      // the doses it judges by are signed off. Its medicines' other indications needn't be, though their ready-made
+      // prescriptions are offered: here they are only ever the wrong choice.
       for (const id of ids) {
         const med = medicines.get(id)?.medicine;
-        if (meta && med && rank[med.status] < rank[meta.status]) {
+        if (!meta || !med || meta.status === 'draft') continue;
+        const judgedBy = med.regimens.find((r) => r.id === resolved.prescription?.order?.regimens[id]?.id);
+        if (med.status === 'draft')
           problems.error({
             code: 'medicine-status',
             file,
-            message: `this ${meta.status} case uses ${med.name}, whose doses are still ${med.status}`,
-            fix: `have ${EXAMPLES.medicine.replace('paracetamol', id)} reviewed, and set its status: to ${meta.status}`,
+            message: `this ${meta.status} case uses ${med.name}, whose doses are still draft`,
+            fix: `have ${EXAMPLES.medicine.replace('paracetamol', id)} reviewed, and set its status: to review`,
             example: EXAMPLES.medicine,
           });
-        }
+        else if (meta.status === 'published' && judgedBy && signOffOf(med, judgedBy) !== 'current')
+          problems.error({
+            code: 'medicine-status',
+            file,
+            message: `this published case judges ${med.name} by "${judgedBy.id}", which nobody has signed off as it is now`,
+            fix: 'ask a clinician to read it on its formulary page, then record it with pnpm sign-off',
+          });
       }
     } else {
       const raw = parseYaml(root, file, prescriptionSchema, problems, EXAMPLES.prescription);

@@ -39,6 +39,13 @@ export function Regimen({ regimen: r, medicine }: { regimen: FormularyRegimen; m
   return (
     <section class="regimen" id={r.id} aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>{r.indication}</h2>
+      <p class="regimen__signed">
+        {!r.signed_off
+          ? 'No clinician has signed this off yet.'
+          : r.signed_off.current
+            ? `Signed off by ${r.signed_off.by}, ${longDate(r.signed_off.on)}.`
+            : `It has changed since ${r.signed_off.by} signed it off, ${longDate(r.signed_off.on)}, so it needs signing off again.`}
+      </p>
       {products.length > 1 && (
         <p class="regimen__product">
           <label class="rx__label" for={`${id}-product`}>

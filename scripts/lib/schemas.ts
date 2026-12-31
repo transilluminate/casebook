@@ -1262,6 +1262,9 @@ const doseRuleSchema = z
     message: 'a dose given once only is not regular: keep one of them',
   });
 
+/** Who signed a dose off: initials, or a GitHub username. Never a name with a space in it, as this repository is public. */
+export const SIGNED_BY = /^[A-Za-z0-9][A-Za-z0-9-]{1,38}$/;
+
 /** The longest a checked_against: where: may be: a locator, not a summary of what is there. */
 export const WHERE_MAX = 60;
 
@@ -1322,6 +1325,17 @@ export const learnerMedicineSchema = z
       .array(
         z.strictObject({
           id,
+          /**
+           * A clinician agrees with this indication's doses, as they were at that version. Written by pnpm sign-off, from what
+           * they sent, never by hand. If the doses change, it no longer counts (checks/review-dates.ts).
+           */
+          signed_off: z
+            .strictObject({
+              by: z.string().regex(SIGNED_BY, 'give initials or a GitHub username, not a name: this repository is public'),
+              on: isoDate,
+              version: z.string().regex(/^[0-9a-f]{8}$/, "use the version on the issue, in quotes: '1a2b3c4d'"),
+            })
+            .optional(),
           /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
           indication: z.string().min(1),
           /**

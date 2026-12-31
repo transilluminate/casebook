@@ -820,7 +820,7 @@ export interface ReviewCase {
 /** The medicines Casebook judges orders by, for faculty to read (/formulary/): those in review or published. */
 export interface FormularyIndex {
   schema: 1;
-  medicines: { id: string; name: string; status: CaseStatus; indications: string[] }[];
+  medicines: { id: string; name: string; status: CaseStatus; indications: { name: string; signed_off: boolean }[] }[];
 }
 /** One of them, from content/formulary/medicines/. */
 export interface FormularyMedicine {
@@ -838,6 +838,8 @@ export interface FormularyMedicine {
 export interface FormularyRegimen extends Regimen {
   /** Changes when anything a clinician would be agreeing to does: scripts/lib/medicines.ts, regimenVersion. */
   version: string;
+  /** Who agreed with it, and when. Not `current` if it has changed since. */
+  signed_off: { by: string; on: string; current: boolean } | null;
   checked_against: { title: string; url?: string | undefined; where: string; checked: string | null }[];
   /** `open`: an infusion whose rate is left for the learner to write, so there is nothing yet to judge. */
   ready_made: { text: string; product?: string | undefined; open: boolean }[];

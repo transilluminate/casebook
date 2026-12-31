@@ -39,6 +39,9 @@
   max-width: 32rem;
   margin-bottom: var(--space-4);
 }
+.regimen .regimen__signed {
+  margin-bottom: var(--space-3);
+}
 .regimen__columns {
   display: grid;
   gap: var(--space-5) var(--space-6);

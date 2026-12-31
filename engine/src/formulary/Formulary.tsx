@@ -10,6 +10,14 @@ export const FORMULARY = { name: 'Formulary', path: 'formulary/' };
 
 const STATUS = { draft: 'Draft', review: 'In review', published: 'Reviewed' };
 
+/** How many of some indications a clinician has signed off. */
+export const signedOf = (all: number, signed: number) =>
+  signed === 0
+    ? 'No clinician has signed any off yet.'
+    : signed === all
+      ? 'All are signed off by a clinician.'
+      : `${signed} ${signed === 1 ? 'is' : 'are'} signed off by a clinician.`;
+
 export function Formulary() {
   const [index, setIndex] = useState<FormularyIndex | null>(null);
   const [error, setError] = useState(false);
@@ -17,7 +25,8 @@ export function Formulary() {
     getJson<FormularyIndex>('formulary.json').then(setIndex, () => setError(true));
   }, []);
   const medicines = index?.medicines ?? [];
-  const waiting = medicines.filter((m) => m.status !== 'published').length;
+  const waiting = medicines.some((m) => m.status !== 'published');
+  const all = medicines.flatMap((m) => m.indications);
   return (
     <Page title="Medicines and doses" wide section={FORMULARY} status={waiting ? 'review' : 'published'}>
       <p class="lede">
@@ -32,10 +41,8 @@ export function Formulary() {
       {index && (
         <>
           <p>
-            {medicines.length} {medicines.length === 1 ? 'medicine' : 'medicines'}.{' '}
-            {waiting
-              ? `${waiting === medicines.length ? 'None has' : `${waiting} have not`} been signed off by a clinician yet.`
-              : ''}
+            {medicines.length} {medicines.length === 1 ? 'medicine' : 'medicines'}, for {all.length}{' '}
+            {all.length === 1 ? 'indication' : 'indications'}. {signedOf(all.length, all.filter((i) => i.signed_off).length)}
           </p>
           <ul class="pathway-list">
             {medicines.map((m) => (
@@ -43,7 +50,10 @@ export function Formulary() {
                 <a href={BASE + medicinePagePath(m.id)}>{m.name}</a>
                 <span class={m.status === 'published' ? 'badge' : 'badge badge--draft'}>{STATUS[m.status]}</span>
                 {m.indications.map((i) => (
-                  <p key={i}>{i}</p>
+                  <p key={i.name}>
+                    {i.name}
+                    {i.signed_off && <strong class="verdict"> Signed off</strong>}
+                  </p>
                 ))}
               </li>
             ))}
