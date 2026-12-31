@@ -34,14 +34,14 @@ export async function expectNoAxeViolations(page: Page) {
 export const test = base.extend<{ wellBehaved: void }>({
   // A page is open once it has arrived: until then its outline is there, whose parts have the page's own classes. A
   // test that wants to see it arrive says when to go on (waitUntil).
-  page: async ({ page }, use) => {
+  page: async ({ page }, run) => {
     const goto = page.goto.bind(page);
     page.goto = async (url, options) => {
       const response = await goto(url, options);
       if (!options?.waitUntil) await expect(page.locator('#loading')).toHaveCount(0);
       return response;
     };
-    await use(page);
+    await run(page);
   },
   wellBehaved: [
     async ({ context, baseURL }, use) => {
