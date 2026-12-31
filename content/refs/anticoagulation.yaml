@@ -14,6 +14,10 @@ bsh-warfarin-2011:
   title: "British Society for Haematology: Guidelines on oral anticoagulation with warfarin, 4th edition (2011)"
   url: https://doi.org/10.1111/j.1365-2141.2011.08753.x
   last_checked: 2026-12-18
+frail-af-2024: # Bleeds: Table 2 (PDF page 9). Poor control: Discussion (PDF page 10), "does not allow us to draw conclusions for patients with a low TTR"
+  title: "FRAIL-AF: Switching frail older patients with atrial fibrillation from a vitamin K antagonist to a DOAC (Joosten et al., Circulation 2024)"
+  url: https://doi.org/10.1161/CIRCULATIONAHA.123.066485
+  last_checked: 2026-12-31
 averroes-2011:
   title: "AVERROES: Apixaban in patients with atrial fibrillation (Connolly et al., NEJM 2011)"
   url: https://doi.org/10.1056/NEJMoa1007432
