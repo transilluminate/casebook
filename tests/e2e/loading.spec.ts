@@ -27,11 +27,33 @@ for (const size of ['standard', 'larger']) {
   });
 }
 
+/** Starts the tree's animations from the beginning, stopped there: a slow machine may be past the end of some by now. */
+async function startAgain(page: Page) {
+  await expect(page.locator('.tree__turn')).toHaveCount(2);
+  await page.locator('#loading').evaluate((tree: HTMLElement) => {
+    tree.style.display = 'none';
+    tree.getBoundingClientRect();
+    tree.style.display = '';
+    for (const a of tree.getAnimations({ subtree: true })) a.pause();
+  });
+}
+
+/** Holds back the page's script until the function it gives is called: the tree is all there is until then. */
+async function holdScript(page: Page) {
+  let arrive = () => {};
+  const held = new Promise<void>((done) => (arrive = done));
+  await page.route(/\/assets\/.*\.js$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return () => arrive();
+}
+
 /** Opens a page whose script never arrives, and gives how the tree looks at each time (ms) after that. */
 async function treeAt(page: Page, times: number[]) {
   await page.route(/\/assets\/.*\.js$/, () => {});
   await page.goto(`${COFFEE.id}/`, { waitUntil: 'commit' });
-  await expect(page.locator('.tree__turn')).toHaveCount(2);
+  await startAgain(page);
   return page.locator('#loading').evaluate((tree, at) => {
     const animations = tree.getAnimations({ subtree: true });
     const style = (el: Element) => getComputedStyle(el);
@@ -92,18 +114,12 @@ for (const [how, waited, fades] of [
   ['ready just after it has: it stays long enough to be seen', 230, true],
 ] as const)
   test(`a later page, ${how}`, async ({ page }) => {
-    let arrive = () => {};
-    const held = new Promise<void>((done) => (arrive = done));
-    await page.route(/\/assets\/.*\.js$/, async (route) => {
-      await held;
-      await route.continue();
-    });
+    const arrive = await holdScript(page);
     await page.goto('./', { waitUntil: 'commit' });
-    await expect(page.locator('.tree__turn')).toHaveCount(2);
+    await startAgain(page);
     // Stop the tree's clock at a wait of exactly this long, and start it again as the page is ready.
     const gone = page.locator('#loading').evaluate((tree, ms) => {
       const stay = tree.getAnimations().find((a) => (a as CSSAnimation).animationName === 'loading-stay')!;
-      stay.pause();
       stay.currentTime = ms;
       return new Promise<{ faded: boolean; after: number }>((done) => {
         let ready = 0;
@@ -140,9 +156,10 @@ test('with less motion asked for, the tree goes as soon as the page is ready', a
 
 test('while the tree stays, nothing of the page shows through it but the bar', async ({ page }) => {
   await arriving(page);
-  await page.goto(`${COFFEE.id}/`);
-  // Ready, under the tree: stop the tree there.
-  await page.locator('#loading').evaluate((tree) => tree.getAnimations().forEach((a) => a.pause()));
+  const arrive = await holdScript(page);
+  await page.goto(`${COFFEE.id}/`, { waitUntil: 'commit' });
+  await startAgain(page); // and stopped, so the page is ready under it
+  arrive();
   await expect(page.locator('.now button').first()).toBeAttached();
   const { width, height } = page.viewportSize()!;
   const bar = await barHeight(page);
