@@ -25,8 +25,10 @@ regimens:
         checked: 2026-12-21
     rules:
       # Twice a day: 150 mg to 74; 110 to 150 mg from 75 to 79; 110 mg from 80. A creatinine clearance of 30 to 50
-      # mL/min: consider 110 to 150 mg. Under 30, avoid: not modelled here, as no case has a patient there. With
-      # verapamil, 110 mg: not modelled either.
+      # mL/min: consider 110 to 150 mg. Under 30, contraindicated (EMA, PDF pages 76 and 78). With
+      # verapamil, 110 mg: not modelled here.
+      - avoid: true
+        when: { crcl: { under: 30 } }
       - when: { age: { at_least: 80 } }
         dose: { min: 110, max: 110, unit: mg }
         times_a_day: { min: 2, max: 2 }

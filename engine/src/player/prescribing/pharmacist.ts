@@ -33,7 +33,7 @@ export function queries(regimen: Regimen, order: Order, p: PatientFactors, produ
   const rule = ruleFor(regimen, p, product);
   const days = order.days;
   if (days === undefined) return [];
-  const hard = rule?.days;
+  const hard = rule?.avoid ? undefined : rule?.days;
   if ((hard?.max !== undefined && days > hard.max) || (hard?.min !== undefined && days < hard.min)) return [];
   const usual = regimen.usual?.days;
   if (days > LONGEST_DAYS || (usual?.max !== undefined && days > usual.max))

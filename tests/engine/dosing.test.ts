@@ -3,6 +3,7 @@ import { amountOf, daysOf } from '../../engine/src/player/prescribing/OrderField
 import {
   closeCalls,
   comesTo,
+  factorsNeeded,
   findings,
   judge,
   keepIO,
@@ -12,6 +13,7 @@ import {
   parseOrder,
   ruleFor,
   unknownFactors,
+  type DoseRule,
   type Order,
   type Regimen,
 } from '../../engine/src/player/prescribing/dosing.ts';
@@ -118,8 +120,31 @@ describe('judge', () => {
   });
 });
 
+describe('a medicine to avoid', () => {
+  const kidneys: Regimen = {
+    ...pain,
+    rules: [
+      { avoid: true, when: { crcl: { under: 20 } } },
+      { dose: { max: 500, unit: 'mg' }, routes: ['oral'] },
+    ],
+  };
+  it('is wrong at any dose, by any route, and says that alone', () => {
+    const why = 'not a medicine for this patient, at any dose (creatinine clearance 10 mL/min, under 20)';
+    for (const text of ['500 mg oral once a day', '1 mg oral once a day', '5 g IV once a day', '2 tablets oral once a day'])
+      expect(findings(kidneys, order(text), { crcl: 10 })).toEqual([{ verdict: 'avoid', why }]);
+  });
+  it('is judged by its dose for everyone else, the line itself included', () => {
+    expect(judge(kidneys, order('500 mg oral once a day'), { crcl: 20 }).verdict).toBe('right');
+    expect(judge(kidneys, order('600 mg oral once a day'), { crcl: 60 }).verdict).toBe('over');
+  });
+  it('needs the number it turns on, and keeps the patient clear of the line', () => {
+    expect(factorsNeeded(kidneys.rules[0]!)).toEqual(['crcl']);
+    expect(closeCalls(kidneys, { crcl: 19 })).toEqual([{ factor: 'crcl', value: 19, line: 20 }]);
+  });
+});
+
 describe('a dose exactly at the limit, where decimals don’t add up exactly', () => {
-  const at = (dose: Regimen['rules'][number]['dose'], daily_max?: Regimen['rules'][number]['daily_max']): Regimen => ({
+  const at = (dose: DoseRule['dose'], daily_max?: DoseRule['daily_max']): Regimen => ({
     id: 'x',
     indication: 'X',
     rules: [{ dose, daily_max, routes: ['oral'] }],

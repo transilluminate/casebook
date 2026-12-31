@@ -1180,19 +1180,31 @@ const band = z
   .refine((b) => b.under === undefined || b.at_most === undefined, 'give under: or at_most:, not both')
   .refine((b) => b.at_least === undefined || b.over === undefined, 'give at_least: or over:, not both');
 
+const condition = z.strictObject({
+  age: band.optional(),
+  weight_kg: band.optional(),
+  crcl: band.optional(),
+  creatinine: band.optional(),
+  hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
+});
+
+/**
+ * Patients who shouldn't have the medicine at all, at any dose: { avoid: true, when: { crcl: { under: 15 } } }. Before the
+ * dose rules, so none of them gives such a patient a dose. For everyone (the wrong medicine for the indication), leave
+ * the regimen out and list it under a pad's not_indicated: instead.
+ */
+const avoidRuleSchema = z.strictObject({
+  avoid: z.literal(true),
+  when: condition.refine((c) => Object.values(c).some((v) => v !== undefined), 'say which patients avoid it'),
+  products: z.array(z.string().min(1)).min(1).optional(),
+});
+
 /** One row of a dose-range check: the first whose when: fits the patient applies. The last has no when:. */
 const doseRuleSchema = z
   .strictObject({
+    avoid: z.undefined().optional(),
     /** Which patients this row is for, e.g. { weight_kg: { under: 50 } }. Leave it off the last row: everyone else. */
-    when: z
-      .strictObject({
-        age: band.optional(),
-        weight_kg: band.optional(),
-        crcl: band.optional(),
-        creatinine: band.optional(),
-        hepatic: z.array(z.enum(HEPATIC)).min(1).optional(),
-      })
-      .optional(),
+    when: condition.optional(),
     /** Only for these products, when the form changes the dose (modified-release against immediate-release). */
     products: z.array(z.string().min(1)).min(1).optional(),
     /** A single dose: at most max, at least min if given. per_kg: true for mg/kg. */
@@ -1313,7 +1325,7 @@ export const learnerMedicineSchema = z
           checked_against: z
             .array(doseCheckSchema)
             .min(1, 'every regimen is checked against two or more sources, from different publishers'),
-          rules: z.array(doseRuleSchema).min(1),
+          rules: z.array(z.discriminatedUnion('avoid', [avoidRuleSchema, doseRuleSchema])).min(1),
           /**
            * What a dispensing pharmacist would expect, roughly: past it, the learner gets a call asking "is that what you
            * meant?" Not wrong, so never a verdict. e.g. usual: { days: { max: 14 } }

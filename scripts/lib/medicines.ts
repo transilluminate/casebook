@@ -138,6 +138,12 @@ export function loadMedicines(
         }
         rules.forEach((rule, i) => {
           const last = i === rules.length - 1;
+          if (rule.avoid && rules.slice(0, i).some((before) => !before.avoid)) {
+            error(
+              `${whose}: rule ${r.rules.indexOf(rule) + 1} says to avoid it, after a dose rule that some of the same patients could fit first`,
+              'put every avoid: rule before the dose rules',
+            );
+          }
           if (last && rule.when) {
             error(
               `${whose}: its last dose rule has a when:, so some patients would have no rule`,
@@ -153,6 +159,10 @@ export function loadMedicines(
         });
       }
       r.rules.forEach((rule, i) => {
+        for (const p of (rule.products ?? []).filter((p) => !m.products.includes(p))) {
+          error(`${r.id}: rule ${i + 1} is for "${p}", which is not a product here`, `use one of: ${m.products.join(', ')}`);
+        }
+        if (rule.avoid) return;
         for (const what of ['dose', 'times_a_day', 'days', 'over_minutes', 'glucose_g'] as const) {
           const range = rule[what];
           if (range?.min !== undefined && range.max !== undefined && range.min > range.max)
@@ -170,15 +180,12 @@ export function loadMedicines(
             'fix whichever number is wrong: check it against the sources',
           );
         }
-        for (const p of (rule.products ?? []).filter((p) => !m.products.includes(p))) {
-          error(`${r.id}: rule ${i + 1} is for "${p}", which is not a product here`, `use one of: ${m.products.join(', ')}`);
-        }
       });
       const usual = r.usual?.days;
       if (usual?.min !== undefined && usual.max !== undefined && usual.min > usual.max) {
         error(`${r.id}: its usual days min is more than its max`, 'swap them, or fix the numbers');
       }
-      const longest = Math.max(...r.rules.map((rule) => rule.days?.max ?? Infinity));
+      const longest = Math.max(...r.rules.map((rule) => (rule.avoid ? 0 : (rule.days?.max ?? Infinity))));
       if (usual?.max !== undefined && usual.max >= longest) {
         error(
           `${r.id}: its usual days max (${usual.max}) is past every rule's days max, so the pharmacist would never call`,
@@ -236,9 +243,9 @@ export function loadMedicines(
       else if (typeof order === 'string') error(`order "${s.order}" can't be read`, order);
       else {
         readyMade.push({ for: s.for, text: orderText(order), order, product: s.product });
-        const rules = (m.regimens.find((r) => r.id === s.for)?.rules ?? []).filter(
-          (rule) => !rule.products || !s.product || rule.products.includes(s.product),
-        );
+        const rules = (m.regimens.find((r) => r.id === s.for)?.rules ?? [])
+          .filter((rule) => !rule.avoid)
+          .filter((rule) => !rule.products || !s.product || rule.products.includes(s.product));
         if (order.prn && rules.length > 0 && rules.every((rule) => rule.regular)) {
           error(
             `order "${s.order}" is when required, but ${s.for} says it is taken regularly, so the order is never right`,
@@ -268,7 +275,7 @@ const RATE_LEFT = 'rate to write';
 
 /** Whether any of a medicine's regimens or ready-mades is an infusion: whichever the case is about, so the form gives nothing away. */
 const givenAsInfusion = ({ medicine, readyMade }: LearnerMedicine) =>
-  medicine.regimens.some((r) => r.rules.some((rule) => rule.dose.per || rule.over_minutes)) ||
+  medicine.regimens.some((r) => r.rules.some((rule) => !rule.avoid && (rule.dose.per || rule.over_minutes))) ||
   readyMade.some((r) => r.order === null || r.order.infusion);
 
 const asList = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);

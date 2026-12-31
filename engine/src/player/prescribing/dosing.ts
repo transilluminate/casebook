@@ -116,6 +116,7 @@ export interface Quantity {
 
 /** One row of a dose-range check. */
 export interface DoseRule {
+  avoid?: undefined;
   when?: Condition | undefined;
   /** Only for these products (dm+d names), when the form changes the dose: modified-release against immediate. */
   products?: string[] | undefined;
@@ -143,11 +144,19 @@ export interface DoseRule {
   routes: Route[];
 }
 
+/** Patients who shouldn't have it at all (a DOAC, with failing kidneys): whatever is ordered for them is to be avoided. */
+export interface AvoidRule {
+  avoid: true;
+  when: Condition;
+  products?: string[] | undefined;
+}
+export type Rule = DoseRule | AvoidRule;
+
 export interface Regimen {
   id: string;
   /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
   indication: string;
-  rules: DoseRule[];
+  rules: Rule[];
   /**
    * What a dispensing pharmacist would expect: past this, not wrong, but odd enough for a call ("Is that what you
    * meant?"). Rough numbers, unlike the rules.
@@ -178,6 +187,7 @@ export interface Order {
 
 export type Verdict =
   | 'right'
+  | 'avoid'
   | 'over'
   | 'too-fast'
   | 'wrong-fluid'
@@ -190,6 +200,7 @@ export type Verdict =
   | 'too-long';
 export const VERDICTS: Verdict[] = [
   'right',
+  'avoid',
   'over',
   'too-fast',
   'wrong-fluid',
@@ -258,7 +269,7 @@ export function closeCalls(r: Regimen, p: PatientFactors): { factor: NumberedFac
 }
 
 /** The rule that applies to this patient: the first that fits. The check makes the last one fit everyone. */
-export const ruleFor = (r: Regimen, p: PatientFactors, product?: string): DoseRule | undefined =>
+export const ruleFor = (r: Regimen, p: PatientFactors, product?: string): Rule | undefined =>
   r.rules.find((rule) => fits(rule.when, p) && (!rule.products || (product !== undefined && rule.products.includes(product))));
 
 /**
@@ -296,9 +307,9 @@ export function dailyMaxCoversADose({ dose, daily_max }: DoseRule, product?: str
   return most(daily_max.amount, daily_max.unit) >= most(dose.max, dose.unit);
 }
 /** The patient factors a rule needs: those its when: asks about, and the weight if any amount is per kg. */
-export function factorsNeeded(rule: DoseRule): (keyof Condition)[] {
+export function factorsNeeded(rule: Rule): (keyof Condition)[] {
   const asked = Object.keys(rule.when ?? {}) as (keyof Condition)[];
-  const perKg = rule.dose.per_kg || rule.daily_max?.per_kg;
+  const perKg = !rule.avoid && (rule.dose.per_kg || rule.daily_max?.per_kg);
   return [...new Set([...asked, ...(perKg ? (['weight_kg'] as const) : [])])];
 }
 
@@ -577,8 +588,8 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
 /**
  * Everything wrong with an order for this patient, harm first (too much, before anything else); empty when it is right.
  * `regimen` is the indication the case is about; `meant` is the regimen the order was written for (a ready-made
- * prescription's), if known. An order in the wrong kind of unit, or with no rule for the patient, gets that one finding
- * alone: its numbers can't be compared.
+ * prescription's), if known. An order in the wrong kind of unit, with no rule for the patient, or for a medicine they
+ * should avoid, gets that one finding alone: its numbers can't be compared.
  */
 export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, product?: string): Judgement[] {
   // A medicine on the pad on purpose, with no dose for what the case is about (aspirin, for stroke prevention in AF).
@@ -588,6 +599,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   if (!rule) return [{ verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` }];
   const strength = strengthOf(product);
   const who = whenText(rule.when, p);
+  if (rule.avoid) return [{ verdict: 'avoid', why: `not a medicine for this patient, at any dose (${who})` }];
   const forThem = who ? ` for this patient (${who})` : '';
   const at = (amount: number, unit: Unit, per_kg?: boolean) => measure({ amount, unit, per_kg }, p, strength);
   // A range is judged at both ends: its top against the maximums, its bottom against the minimum.
