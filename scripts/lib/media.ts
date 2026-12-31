@@ -36,10 +36,11 @@ export const MOST_CLIP_BYTES = 1600 * 1024;
 /** The Creative Commons licences that allow marking up, where a source leaves the choice to whoever uploads. */
 const BY_OR_FREER = ['CC0 1.0', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0'];
 
-const LICENCE_URL: Record<string, string> = {
+export const LICENCE_URL: Record<string, string> = {
   'CC BY-NC-SA 3.0': 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
   'CC BY-NC-SA 4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
   'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
   'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
@@ -284,6 +285,11 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
         error('spot: is for a still image, and this is a clip', 'take spot: out, or use one frame of it as an image');
       for (const want of m.spot?.find ?? []) {
         if (!ids.has(want)) error(`spot: finds "${want}", which is not a mark here`, `use one of: ${[...ids].join(', ')}`);
+        else if (drawn && !drawn.marks.clip && !drawn.marks.marks[want]?.rings?.length)
+          error(
+            `spot: finds "${want}", but ${m.drawn} doesn't say where it is, so nobody could`,
+            'draw it as an outline, a line or a point in Casebook Media, and put it in again',
+          );
       }
       if (m.spot && m.spot.find.length > (m.spot.most ?? SPOT_MARKS)) {
         error(

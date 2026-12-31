@@ -4,6 +4,7 @@ import type { Drawn } from '../../scripts/lib/drawn.ts';
 import { cpSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { imageSize } from '../../scripts/lib/media.ts';
 import { repo, sandbox } from './helpers.ts';
 import { theCase } from '../cases.ts';
 
@@ -112,6 +113,34 @@ it('checks a clip drawn in Casebook Media: every mark there, on every frame, as 
   expect(found()).toEqual([
     'mark "drip" has a shape, but it is drawn in drawn.json',
     'spot: is for a still image, and this is a clip',
+  ]);
+});
+
+it('wants to know where a drawn mark is, if a learner is asked to find it', () => {
+  const D = 'content/media/head/ct-subdural/';
+  const s = sandbox();
+  const { width, height } = imageSize(readFileSync(join(repo, D, 'image.png')))!;
+  const ring = {
+    points: [
+      [0.3, 0.3],
+      [0.4, 0.3],
+      [0.4, 0.4],
+    ],
+    closed: true,
+  };
+  const mark = { svg: '<path d="M0 0L1 1"/>' };
+  s.write(
+    `${D}drawn.json`,
+    JSON.stringify({ view: [0, 0, width, height], marks: { bleed: { ...mark, rings: [ring] }, shift: mark } }),
+  );
+  const [head] = readFileSync(join(repo, 'tests/fixtures/media/ct-subdural.yaml'), 'utf8').split('layers:');
+  s.write(
+    `${D}media.yaml`,
+    `${head}drawn: drawn.json\nlayers:\n  - id: findings\n    label: Findings\n    marks:\n${['bleed', 'shift'].map((m) => `      - { id: ${m}, label: ${m}, describe: Y. }\n`).join('')}spot:\n  find: [bleed, shift]\n`,
+  );
+  const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === `${D}media.yaml`);
+  expect(found.filter((p) => p.code === 'media').map((p) => p.message)).toEqual([
+    'spot: finds "shift", but drawn.json doesn\'t say where it is, so nobody could',
   ]);
 });
 
