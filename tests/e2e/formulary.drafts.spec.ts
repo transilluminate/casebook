@@ -104,6 +104,8 @@ for (const id of [
   'dabigatran-etexilate',
   'metformin',
   'ramipril',
+  'nitrofurantoin',
+  'trimethoprim',
 ])
   test(`${id} reads well, on a phone in the dark too`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

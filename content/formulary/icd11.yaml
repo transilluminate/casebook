@@ -22,6 +22,8 @@ codes:
   CA23.30: { title: 'Unspecified asthma with exacerbation', uri: http://id.who.int/icd/release/11/mms/753457166 }
   FA0Z: { title: 'Osteoarthritis, unspecified', uri: http://id.who.int/icd/release/11/mms/558562409/unspecified }
   FA20: { title: 'Rheumatoid arthritis', uri: http://id.who.int/icd/release/11/mms/576319925 }
+  GC00.1: { title: 'Infectious cystitis', uri: http://id.who.int/icd/release/11/mms/1460844182 }
+  JA62.1: { title: 'Infections of bladder in pregnancy', uri: http://id.who.int/icd/release/11/mms/398735090 }
   MG26: { title: 'Fever of other or unknown origin', uri: http://id.who.int/icd/release/11/mms/915343154 }
   MG29: { title: 'Oedema', uri: http://id.who.int/icd/release/11/mms/826220775 }
   MG31: { title: 'Acute pain', uri: http://id.who.int/icd/release/11/mms/1404135736 }
