@@ -48,7 +48,7 @@ export function Medicine({ id }: { id: string }) {
         </nav>
       )}
       {m.regimens.map((r) => (
-        <Regimen key={r.id} regimen={r} products={m.products} />
+        <Regimen key={r.id} regimen={r} medicine={m} />
       ))}
     </Page>
   );
