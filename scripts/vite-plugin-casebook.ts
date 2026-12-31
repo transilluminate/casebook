@@ -21,7 +21,7 @@ export interface CasebookPluginOptions {
 const MEDIA_TYPES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
 
 /** Extra HTML entry points that are copies of the app shell. */
-const STATIC_PAGES = ['accessibility/', 'about/', 'sources/', 'in-review/'];
+const STATIC_PAGES = ['accessibility/', 'about/', 'sources/', 'in-review/', 'formulary/'];
 
 export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
   let config: ResolvedConfig;
@@ -107,8 +107,11 @@ export function casebook({ root, drafts }: CasebookPluginOptions): Plugin {
       // What no clinician has signed off is for whoever is sent its link, not for a search engine to find.
       const unlisted = shell.replace('<meta charset="utf-8" />', '$&\n    <meta name="robots" content="noindex" />');
       const inReview = (page: string) =>
-        page === 'in-review/' || JSON.parse(built.files.get(`${page}manifest.json`) ?? '{}').status === 'review';
-      for (const page of [...built.pages, ...built.casePages, ...STATIC_PAGES])
+        page === 'in-review/' ||
+        page === 'formulary/' ||
+        JSON.parse(built.files.get(`${page}manifest.json`) ?? built.files.get(page.replace(/\/$/, '.json')) ?? '{}').status ===
+          'review';
+      for (const page of [...built.pages, ...built.casePages, ...built.medicinePages, ...STATIC_PAGES])
         write(`${page}index.html`, inReview(page) ? unlisted : shell);
       // Each pathway's printable summary.
       for (const page of built.pages) write(`${page}summary/index.html`, shell);

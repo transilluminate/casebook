@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { build } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { FormularyIndex } from '../../engine/src/manifest.ts';
 import { leaksIn } from '../../scripts/lib/draft-leaks.ts';
 import { casebook } from '../../scripts/vite-plugin-casebook.ts';
 import { repo, sandbox } from './helpers.ts';
@@ -51,6 +52,9 @@ describe('pnpm build', () => {
     // Search engines are asked to pass over what is out for review, and only that.
     const page = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
     expect(page('in-review')).toContain('content="noindex"');
+    expect(page('formulary')).toContain('content="noindex"');
+    const { medicines } = JSON.parse(readFileSync(join(out, 'formulary.json'), 'utf8')) as FormularyIndex;
+    for (const m of medicines) expect(page(`formulary/${m.id}`).includes('noindex')).toBe(m.status !== 'published');
     expect(page(COFFEE.id)).not.toContain('noindex');
   });
 });
@@ -70,6 +74,20 @@ describe('the check for leaks', () => {
     expect(site({ 'v1/a/b/manifest.json': { cases: [{ id: 'stroke', status: 'published' }] } })).toEqual([
       'v1/a/b/manifest.json mentions stroke',
     ]);
+  });
+
+  it('finds a draft medicine, by its own file or in the list', () => {
+    expect(site({ 'formulary/x.json': { id: 'x', status: 'draft' } })).toEqual(['formulary/x.json is a draft']);
+    expect(
+      site({
+        'formulary.json': {
+          medicines: [
+            { id: 'x', status: 'draft' },
+            { id: 'y', status: 'review' },
+          ],
+        },
+      }),
+    ).toEqual(['formulary.json lists x, a draft']);
   });
 
   it('allows a lapsed case’s placeholder, and anything else that shares its id', () => {

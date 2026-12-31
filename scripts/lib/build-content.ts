@@ -8,6 +8,7 @@ import {
   casePagePath,
   casePath,
   FRAMEWORK_IDS,
+  medicinePagePath,
   pathwayPath,
   type CaseFile,
   type InReview,
@@ -24,6 +25,7 @@ import { catalogue } from './catalogue.ts';
 import { authoredHtml } from './markdown.ts';
 import { learnerSearch } from './medicines.ts';
 import { optionsFor } from '../../engine/src/player/prescribing/prescription-pad.ts';
+import { formularyPages } from './formulary-pages.ts';
 import { drawnPath, ecgPath, mediaPath } from './media.ts';
 import { DIFFERENTIAL_TAGS, resolveDifferential } from './differentials.ts';
 import { NON_CLINICAL } from './checks/context.ts';
@@ -43,6 +45,8 @@ export interface BuiltContent {
   pages: string[];
   /** Each case's own page, e.g. 4271/ */
   casePages: string[];
+  /** Each medicine's own page, e.g. formulary/apixaban/ */
+  medicinePages: string[];
   redirects: { from: string; to: string }[];
   /** Case ids that exist in the repo but were not deployed. */
   withheld: { id: string; title: string }[];
@@ -249,6 +253,14 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   files.set('pathways.json', json(index));
   files.set('in-review.json', json(inReview(content)));
 
+  const judged = formularyPages(
+    content,
+    [...byId.values()].filter((c) => deployed.has(c.id)),
+    drafts,
+  );
+  files.set('formulary.json', json(judged.index));
+  for (const [path, medicine] of judged.files) files.set(path, json(medicine));
+
   const redirects = [
     ...Object.entries(content.aliases.pathways).map(([from, to]) => ({ from: `v1/${from}/`, to: `v1/${to}/` })),
     // A retired case's number leads to what replaced it, if that has a page. The names cases had before never had one.
@@ -274,7 +286,8 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
     if ([...files.values()].some((f) => f.includes(`"src":"${path}"`))) media.set(path, e.path);
   }
 
-  return { files, media, pages, casePages, redirects, withheld };
+  const medicinePages = judged.index.medicines.map((m) => medicinePagePath(m.id));
+  return { files, media, pages, casePages, medicinePages, redirects, withheld };
 }
 
 /** What is out for review: pathways in review with their cases, then the cases in review that none of those lists. */

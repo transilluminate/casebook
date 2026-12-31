@@ -127,6 +127,11 @@ that differs from the plan leads to that item's `else:` (the chart's second-wors
 row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, worst first; the last is for a chart
 an expert would sign.
 
+Faculty read all this at `/casebook/formulary/`, without YAML: each regimen's rules as sentences, made from the numbers
+(`engine/src/formulary/words.ts`), and a patient and prescriptions to try on them, judged as a learner's are. It shows the
+medicines in review or published, bannered until they are signed off, and only `/casebook/in-review/` links to it.
+`pnpm dev --drafts` shows drafts too. What is in a comment isn't shown there.
+
 Doses are clinical text: the generally accepted indication and dose, in our own words, and reviewed like a case. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF, CKS and most journals can't be read by script (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead, who has institutional access, to say what the page gives and where (table, page), to check against, but keep any paste out of the repo.
 Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a
 trust guideline, the clinical lead's practice), never derived from one. `pnpm check` counts publishers by web address:
