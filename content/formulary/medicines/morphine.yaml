@@ -12,7 +12,10 @@ controlled:
     Morphine sulfate 10mg/5ml oral solution: 5
 regimens:
   - id: palliative-pain
-    indication: Starting oral morphine for pain in palliative care, in an adult who has not had opioids before
+    indication: Starting morphine in palliative care
+    who: Adults in pain who haven’t had opioids before
+    conditions: [palliative-care, pain]
+    icd11: [QB9B, MG3Z]
     checked_against:
       - title: "NICE CG140, Palliative care for adults: strong opioids"
         url: https://www.nice.org.uk/guidance/cg140/chapter/Recommendations

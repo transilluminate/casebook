@@ -10,7 +10,10 @@ products:
   - Bisoprolol 5mg tablets
 regimens:
   - id: af-rate
-    indication: Slowing the heart rate in atrial fibrillation (off-label)
+    indication: Rate control in AF (off-label)
+    who: Adults
+    conditions: [atrial-fibrillation]
+    icd11: [BC81.3]
     checked_against:
       - title: NICE CKS, Atrial fibrillation
         url: https://cks.nice.org.uk/topics/atrial-fibrillation/

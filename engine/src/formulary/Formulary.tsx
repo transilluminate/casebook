@@ -18,8 +18,7 @@ export function Formulary() {
   return (
     <Page title="Medicines and doses" wide section={FORMULARY}>
       <p class="lede">
-        When a learner writes a prescription, Casebook judges it by the doses here. Choose a medicine to read its doses, and try
-        them on a patient.
+        When a learner writes a prescription, Casebook judges it by the doses here. Choose a medicine to read its doses.
       </p>
       <p>
         These are the indications our cases need, not a full account of any medicine. They’re for teaching, not a guide to
@@ -30,12 +29,14 @@ export function Formulary() {
         <>
           <p>
             AI checked each dose against at least two sources, listed with it. A clinician is double-checking them against the
-            BNF. If one looks wrong, please say so under “Is this right?”
+            BNF. If one looks wrong, please say so under “Is this page right?”
           </p>
-          <ul class="pathway-list">
+          <ul class="medicines-list">
             {medicines.map((m) => (
               <li key={m.id}>
-                <a href={BASE + medicinePagePath(m.id)}>{m.name}</a>
+                <h2>
+                  <a href={BASE + medicinePagePath(m.id)}>{m.name}</a>
+                </h2>
                 {m.indications.map((i) => (
                   <p key={i}>{i}</p>
                 ))}

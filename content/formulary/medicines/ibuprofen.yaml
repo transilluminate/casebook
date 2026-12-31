@@ -6,7 +6,10 @@ products:
   - Ibuprofen 400mg tablets
 regimens:
   - id: pain
-    indication: Mild to moderate pain in an adult
+    indication: Mild to moderate pain
+    who: Adults
+    conditions: [pain]
+    icd11: [MG3Z]
     checked_against:
       - title: Brufen Tablets 400 mg, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/6713/smpc
@@ -24,7 +27,10 @@ regimens:
     # The clinical lead's number (2026-12-20), not the BNF's.
     usual: { days: { max: 14 } }
   - id: pain-bought
-    indication: Short-term pain that an adult treats at home, with ibuprofen from a shop
+    indication: Pain treated at home
+    who: Adults buying ibuprofen from a shop, for a short time
+    conditions: [pain]
+    icd11: [MG31]
     checked_against:
       - title: Boots Ibuprofen 200 mg Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/6729/smpc

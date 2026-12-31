@@ -17,50 +17,63 @@ test('apixaban: the patient decides the line, the answer and each verdict', asyn
   await page.goto('formulary/apixaban/');
   const here = page.locator('.regimen__line--on');
   const answer = page.locator('.patient__answer');
-  const five = page.getByRole('listitem').filter({ hasText: '5 mg oral twice a day' }).first();
-  await expect(here).toContainText('Everyone else');
+  const five = page.locator('.orders li').filter({ hasText: /^5 mg oral twice a day/ });
+  await expect(page.locator('.regimen__line').first()).toContainText('Usual dose');
+  await expect(here).toContainText('Usual dose');
   await expect(five).toContainText('Right');
 
-  await page.getByRole('button', { name: /Show someone like this \(creatinine clearance under 15/ }).click();
-  await expect(here).toContainText('Avoid it');
-  await expect(answer).toContainText('Avoid it');
-  await expect(five).toContainText('To be avoided');
-
-  await page.getByRole('button', { name: /Show someone like this \(everyone else/ }).click();
-  for (const [name, to] of [
-    ['Age', '80'],
-    ['Weight', '61'],
-    ['Creatinine', '80'],
-  ] as const)
-    await page.getByRole('slider', { name }).fill(to);
+  const set = async (to: Record<string, string>) => {
+    for (const [name, value] of Object.entries(to)) await page.getByRole('slider', { name }).fill(value);
+  };
+  await set({ Age: '80', Weight: '61', Creatinine: '80' });
   await expect(answer).toContainText('5 mg by mouth');
   await page.getByRole('slider', { name: 'Weight' }).press('ArrowLeft');
   await expect(answer).toContainText('2.5 mg by mouth');
+  await expect(here).toContainText('aged 80 or over');
   await expect(five).toContainText('Too much');
   await expectNoAxeViolations(page);
+
+  await set({ Creatinine: '600' });
+  await expect(here).toContainText('Avoid it');
+  await expect(answer).toContainText('Avoid it');
+  await expect(five).toContainText('To be avoided');
 });
 
-test('a case’s patient can be tried, and a prescription written', async ({ page }) => {
-  await page.goto('formulary/apixaban/');
-  await page.getByRole('button', { name: /Try its patient \(A new irregular pulse/ }).click();
-  await expect(page.locator('.patient__answer')).toContainText('2.5 mg by mouth');
-  const own = page.getByLabel('Write your own');
-  await own.fill('5 mg');
-  await expect(page.locator('.orders__own')).toContainText('Not a prescription Casebook can read yet');
-  await own.fill('10 mg oral twice a day');
-  await expect(page.locator('.orders__own')).toContainText('Too much');
+test('prednisolone: a row for each indication, and no patient, as no dose depends on one', async ({ page }) => {
+  await page.goto('formulary/prednisolone/');
+  await expect(page.locator('#asthma-attack')).toContainText('40 to 50 mg by mouth');
+  await expect(page.locator('#copd-exacerbation')).toContainText('30 mg by mouth');
+  await expect(page.getByRole('slider')).toHaveCount(0);
+  await expect(page.getByText('Wrong on purpose')).toHaveCount(0);
+});
+
+test('dabigatran: says which dose counts when two fit, as the judge has it', async ({ page }) => {
+  await page.goto('formulary/dabigatran-etexilate/');
+  await expect(page.getByText('If more than one fits, “avoid it” comes first')).toBeVisible();
+  await page.getByRole('slider', { name: 'Age' }).fill('85');
+  await page.getByRole('slider', { name: 'Creatinine' }).fill('90');
+  // 85, with a clearance of 40 to 50: both lines fit, and the first of them counts.
+  await expect(page.locator('.regimen__line--on')).toContainText('Aged 80 or over');
+  await page.getByRole('slider', { name: 'Creatinine' }).fill('300');
+  await expect(page.locator('.regimen__line--on')).toContainText('Avoid it');
+});
+
+test('calcium chloride: a ready-made that is wrong on purpose says so', async ({ page }) => {
+  await page.goto('formulary/calcium-chloride/');
+  const offered = page.locator('dd').filter({ hasText: '10 ml IV once only' });
+  await expect(offered).toContainText('Wrong on purpose: too fast');
+  await expect(page.locator('dd').filter({ hasText: 'over 5 minutes' })).not.toContainText('Wrong');
 });
 
 test('morphine: each product has its own dose', async ({ page }) => {
   await page.goto('formulary/morphine/');
-  await expect(page.locator('.regimen__dose')).toContainText('Up to 10 mg');
-  await page.getByLabel('Product').selectOption('Morphine 10mg modified-release tablets');
-  await expect(page.locator('.regimen__dose')).toContainText('10 to 15 mg');
-  await expect(page.getByText('10 mg oral twice a day')).toBeVisible();
-  await expect(page.getByText('every 4 hours')).toHaveCount(0);
+  const row = page.locator('#palliative-pain');
+  await expect(row.getByRole('heading', { level: 3 })).toHaveCount(2);
+  await expect(row.locator('.regimen__dose').first()).toContainText('Up to 10 mg');
+  await expect(row.locator('.regimen__dose').last()).toContainText('10 to 15 mg');
 });
 
-for (const id of ['phytomenadione', 'salbutamol', 'prothrombin-complex', 'paracetamol'])
+for (const id of ['phytomenadione', 'aspirin', 'morphine', 'prothrombin-complex', 'paracetamol', 'dabigatran-etexilate'])
   test(`${id} reads well, on a phone in the dark too`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -70,18 +83,6 @@ for (const id of ['phytomenadione', 'salbutamol', 'prothrombin-complex', 'parace
     await expectNoAxeViolations(page);
   });
 
-test('salbutamol: opens each indication on the product its ready-mades are for, and judges a rate', async ({ page }) => {
-  await page.goto('formulary/salbutamol/');
-  const [infusion, nebuliser] = [page.locator('#asthma-infusion'), page.locator('#hyperkalaemia')];
-  await expect(nebuliser.getByLabel('Product')).toHaveValue(/nebuliser liquid/);
-  await expect(nebuliser.getByRole('listitem').filter({ hasText: '10 mg nebulised once only' })).toContainText('Right');
-  const own = infusion.getByLabel('Write your own');
-  await own.fill('5 mg in 500 ml sodium chloride 0.9% IV at 60 ml/hour');
-  await expect(infusion.locator('.orders__own')).toContainText('Right');
-  await own.fill('5 mg in 500 ml sodium chloride 0.9% IV at 300 ml/hour');
-  await expect(infusion.locator('.orders__own')).toContainText('Too much');
-});
-
 test('a reader can agree, or say what should change, on GitHub or by copying it', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('formulary/apixaban/');
@@ -90,10 +91,10 @@ test('a reader can agree, or say what should change, on GitHub or by copying it'
   const filled = async () => new URL((await send.getAttribute('href'))!).searchParams;
   await expect(send).toHaveCount(0);
 
-  await opinion.getByLabel('Yes, I agree with it').check();
-  expect((await filled()).get('title')).toBe('Apixaban (af): agreed');
+  await opinion.getByLabel('Yes, all of it').check();
+  expect((await filled()).get('title')).toBe('Apixaban: agreed');
 
-  await opinion.getByLabel('No, I’d change something').check();
+  await opinion.getByLabel('Something’s off').check();
   await opinion.getByRole('button', { name: 'Copy it to email' }).click();
   await expect(opinion.getByRole('status')).toHaveText('First, say what should change.');
   const change = opinion.getByLabel('What should change, and to what?');
@@ -107,6 +108,15 @@ test('a reader can agree, or say what should change, on GitHub or by copying it'
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('Say 25 & under, not 30');
   expect(copied).toContain('Everyone else: 5 mg by mouth, twice a day.');
+  await expectNoAxeViolations(page);
+});
+
+test('a reader can say which indication is off', async ({ page }) => {
+  await page.goto('formulary/aspirin/');
+  await page.getByLabel('Something’s off').check();
+  await page.getByLabel('Which part?').selectOption('Suspected TIA');
+  const send = page.getByRole('link', { name: /Send it on GitHub/ });
+  expect(new URL((await send.getAttribute('href'))!).searchParams.get('title')).toBe('Aspirin (suspected-tia): a change');
   await expectNoAxeViolations(page);
 });
 

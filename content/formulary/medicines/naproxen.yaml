@@ -6,7 +6,10 @@ products:
   - Naproxen 500mg tablets
 regimens:
   - id: pain
-    indication: Painful, inflamed joints in an adult, as in osteoarthritis or rheumatoid arthritis
+    indication: Painful, inflamed joints
+    who: Adults with arthritis, such as osteoarthritis or rheumatoid arthritis
+    conditions: [osteoarthritis, rheumatoid-arthritis]
+    icd11: [FA0Z, FA20]
     checked_against:
       - title: Naproxen 500mg Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/2639/smpc

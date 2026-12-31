@@ -115,14 +115,12 @@ it('learner formulary: each regimen is checked against two publishers, where: on
   expect(problems()[0]?.message).toContain("where: says where to look (e.g. 'Indications and dose', 'section 4.2')");
 
   // An indication sharing six words in a row with a where: reads as copied.
-  s.write(F, s.read(F).replace(/indication: .*/, 'indication: Prophylaxis of stroke and systemic embolism in AF'));
+  s.write(F, s.read(F).replace(/indication: .*/, 'indication: Stroke and systemic embolism in AF'));
   against(
-    entry('BNF, Apixaban', null, 'prophylaxis of stroke and systemic embolism'),
+    entry('BNF, Apixaban', null, 'stroke and systemic embolism in AF, adults'),
     entry('Eliquis SmPC', 'https://www.medicines.org.uk/emc/product/2878/smpc', 'section 4.2'),
   );
-  expect(problems().find((p) => p.code === 'indication-copied')?.message).toContain(
-    '"prophylaxis of stroke and systemic embolism"',
-  );
+  expect(problems().find((p) => p.code === 'indication-copied')?.message).toContain('"stroke and systemic embolism in af"');
 });
 
 it('a medicine to avoid: before the dose rules, for some patients only, with no dose', () => {
@@ -313,4 +311,21 @@ it('an infusion’s rule is a rate, or a dose run in over minutes once; a ready-
   );
   expect(said(bag, 'over_minutes: { min: 20, max: 20 }', 'glucose_g: { min: 20, max: 50 }')).toContain('needs over_minutes: too');
   expect(said(rate, 'glucose 5% IV, rate to write', 'glucose 5% IV at some point')).toContain("can't be read");
+});
+
+it('an indication is a short label, filed under conditions and codes we have', () => {
+  const s = sandbox({ formulary: true });
+  const F = 'content/formulary/medicines/apixaban.yaml';
+  const was = s.read(F);
+  const found = (from: string | RegExp, to: string) => {
+    s.write(F, was.replace(from, to));
+    return s.check().errors.map((e) => e.message);
+  };
+  expect(found('conditions: [atrial-fibrillation]', 'conditions: [af]')).toContainEqual(
+    expect.stringContaining('condition "af" is not in content/conditions.yaml'),
+  );
+  expect(found('icd11: [BC81.3]', 'icd11: [I48]')).toContainEqual(expect.stringContaining('ICD-11 code "I48" is not in'));
+  expect(found(/indication: .*/, 'indication: Preventing stroke and systemic embolism in an adult with AF')).toContainEqual(
+    expect.stringContaining('indication: is a short label'),
+  );
 });

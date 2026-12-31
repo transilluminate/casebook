@@ -833,13 +833,16 @@ export interface FormularyMedicine {
   regimens: FormularyRegimen[];
 }
 export interface FormularyRegimen extends Regimen {
+  who: string;
+  /** The nearest ICD-11 codes, with WHO's title and address for each, unchanged: its licence keeps the three together. */
+  icd11: { code: string; title: string; uri: string }[];
   /** Changes when anything a clinician would be agreeing to does: scripts/lib/medicines.ts, regimenVersion. */
   version: string;
   checked_against: { title: string; url?: string | undefined; where: string; checked: string | null }[];
   /** `open`: an infusion whose rate is left for the learner to write, so there is nothing yet to judge. */
   ready_made: { text: string; product?: string | undefined; open: boolean }[];
-  /** The cases on this site with a pad that judges by it, each with its patient. */
-  cases: { id: string; title: string; patient: PatientFactors & { sex?: 'F' | 'M' | undefined } }[];
+  /** The cases on this site with a pad that judges by it. */
+  cases: { id: string; title: string }[];
 }
 /** A medicine's page, and (with .json for its slash) its file. */
 export const medicinePagePath = (id: string) => `formulary/${id}/`;

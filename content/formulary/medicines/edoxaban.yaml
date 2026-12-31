@@ -6,7 +6,10 @@ products:
   - Edoxaban 30mg tablets
 regimens:
   - id: af
-    indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
+    indication: Preventing stroke in AF
+    who: Adults with non-valvular AF and a risk factor for stroke
+    conditions: [atrial-fibrillation]
+    icd11: [BC81.3]
     checked_against:
       - title: Lixiana 60 mg film-coated tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/6905/smpc

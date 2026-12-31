@@ -32,30 +32,6 @@ export const LIMITS = { age: [18, 100], weight_kg: [35, 150], creatinine: [40, 6
 export const ruleAt = (rules: Rule[], s: PatientFactors, product: string) =>
   rules.findIndex((r) => fits(r.when, s) && (!r.products || r.products.includes(product)));
 
-const every = (from: number, to: number, step: number) =>
-  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
-
-/** The nearest to unremarkable of those one of these rules counts for, or undefined if there is nobody. */
-export function someoneFor(rules: Rule[], at: number[], product: string): Someone | undefined {
-  let best: { s: Someone; far: number } | undefined;
-  for (const hepatic of rules.some((r) => r.when?.hepatic)
-    ? (['none', 'mild', 'moderate', 'severe'] as const)
-    : (['none'] as const))
-    for (const age of every(20, 100, 5))
-      for (const weight_kg of every(35, 150, 5))
-        for (const creatinine of every(40, 600, 20)) {
-          const s = changed(USUAL, { age, weight_kg, creatinine, hepatic });
-          const far =
-            Math.abs(age - USUAL.age) / 30 +
-            Math.abs(weight_kg - USUAL.weight_kg) / 25 +
-            Math.abs(creatinine - USUAL.creatinine) / 300 +
-            (hepatic === 'none' ? 0 : 1);
-          if (best && far >= best.far) continue;
-          if (at.includes(ruleAt(rules, s, product))) best = { s, far };
-        }
-  return best?.s;
-}
-
 /** What about the patient a regimen turns on, for this page's sliders. */
 export function turnsOn(rules: Rule[]): Set<keyof Condition> {
   return new Set(rules.flatMap(factorsNeeded));

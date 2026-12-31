@@ -47,7 +47,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
   if (ids) checkIdsPermanent(lib, ids, cases, pathways);
   checkMarkup(lib);
 
-  const { refs, ranges, conditions, findings, cast, formulary, medicines, asides, pearls, visuals, media, ecgs } = lib;
+  const { refs, ranges, conditions, findings, cast, formulary, medicines, icd11, asides, pearls, visuals, media, ecgs } = lib;
   return {
     content: {
       root,
@@ -62,6 +62,7 @@ export function checkContent(root: string, options: CheckOptions = {}): { conten
       cast,
       formulary,
       medicines,
+      icd11,
       visuals,
       media,
       ecgs,

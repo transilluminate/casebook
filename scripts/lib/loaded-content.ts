@@ -4,7 +4,7 @@ import type { Formulary } from './formulary.ts';
 import type { CompiledInk } from './ink.ts';
 import type { LoadedEcg, LoadedMedia } from './media.ts';
 import type { LearnerMedicine } from './medicines.ts';
-import type { CastYaml, CaseYaml, FindingsYaml, PathwayYaml, pearlSchema, RangesYaml, refsSchema } from './schemas.ts';
+import type { CastYaml, CaseYaml, FindingsYaml, Icd11Yaml, PathwayYaml, pearlSchema, RangesYaml, refsSchema } from './schemas.ts';
 import type { z } from 'zod';
 
 export interface LoadedCase {
@@ -67,6 +67,8 @@ export interface Content {
   formulary: Formulary | null;
   /** The learner formulary (content/formulary/medicines/), by file name: what order pads draw on. */
   medicines: Map<string, LearnerMedicine>;
+  /** ICD-11 code → WHO's title and address for it, from content/formulary/icd11.yaml. */
+  icd11: Icd11Yaml['codes'];
   /** Visual building blocks from content/visuals/, by id. */
   visuals: Map<string, { file: string; visual: Visual; subject: string }>;
   /** Images from content/media/, by id. */

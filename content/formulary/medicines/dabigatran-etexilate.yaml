@@ -6,7 +6,10 @@ products:
   - Dabigatran etexilate 110mg capsules
 regimens:
   - id: af
-    indication: Preventing stroke and systemic embolism in an adult with non-valvular atrial fibrillation and at least one risk factor
+    indication: Preventing stroke in AF
+    who: Adults with non-valvular AF and a risk factor for stroke
+    conditions: [atrial-fibrillation]
+    icd11: [BC81.3]
     checked_against:
       - title: Pradaxa 150 mg hard capsules, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/4703/smpc

@@ -5,7 +5,10 @@ products:
   - Magnesium sulfate 50% (magnesium 2mmol/ml) solution for injection 10ml ampoules
 regimens:
   - id: asthma-attack
-    indication: Acute severe or life-threatening asthma in an adult, after a poor response to nebulisers
+    indication: Severe asthma attack
+    who: Adults with acute severe or life-threatening asthma, if nebulisers haven’t worked well enough
+    conditions: [asthma]
+    icd11: [CA23.30]
     checked_against:
       - title: SIGN 158, British guideline on the management of asthma (2024)
         url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf

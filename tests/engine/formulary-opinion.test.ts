@@ -12,11 +12,11 @@ const { files } = formularyPages(checkContent(repo).content, []);
 const medicines = [...files.values()];
 const apixaban = medicines.find((m) => m.id === 'apixaban')!;
 const af = apixaban.regimens[0]!;
-const no = { agrees: false, change: ' Say 25 & under ', evidence: 'BNF, Apixaban, renal impairment' };
+const no = { agrees: false, part: 'af', change: ' Say 25 & under ', evidence: 'BNF, Apixaban, renal impairment' };
 
 describe('what a reader thinks of a dose', () => {
   it('fills in the issue form, with every field one the form has', () => {
-    const url = new URL(opinionHref(apixaban, af, no));
+    const url = new URL(opinionHref(apixaban, no));
     const { template, title, ...fields } = Object.fromEntries(url.searchParams);
     expect(title).toBe('Apixaban (af): a change');
     const form = parse(readFileSync(join(repo, '.github/ISSUE_TEMPLATE', template!), 'utf8')) as { body: { id?: string }[] };
@@ -37,16 +37,28 @@ describe('what a reader thinks of a dose', () => {
     expect(saidOf(morphine.regimens[0]!, morphine.products)).toMatch(/modified-release tablets.*:\n- 10 to 15 mg/);
   });
 
+  it('is about one indication, or the whole page', () => {
+    const aspirin = medicines.find((m) => m.id === 'aspirin')!;
+    const page = (o: Partial<typeof no>) => new URL(opinionHref(aspirin, { ...no, ...o })).searchParams;
+    expect(page({ part: 'acs' }).get('title')).toBe('Aspirin (acs): a change');
+    expect(page({ part: 'acs' }).get('page')).not.toContain('Suspected TIA');
+    expect(page({ part: '' }).get('title')).toBe('Aspirin: a change');
+    // Agreeing is with all of it, whatever was chosen before.
+    const all = page({ part: 'acs', agrees: true });
+    expect(all.get('title')).toBe('Aspirin: agreed');
+    for (const r of aspirin.regimens) expect(all.get('page')).toContain(`aspirin/${r.id}, version ${r.version}`);
+  });
+
   it('leaves out a change from someone who then agreed, and says when nothing was checked', () => {
-    const text = opinionText(apixaban, af, { ...no, agrees: true, evidence: '' });
-    expect(text).toContain('I agree with it.');
+    const text = opinionText(apixaban, { ...no, agrees: true, evidence: '' });
+    expect(text).toContain('I agree with all of it.');
     expect(text).not.toContain('25 & under');
     expect(text).toContain('What I checked it against:\nNot said.');
   });
 
   it('stays short enough for GitHub to open, for every dose, at its longest in ordinary writing', () => {
     const words = (n: number) => 'five mg, not ten; '.repeat(n).slice(0, n);
-    const long = { agrees: false, change: words(LONGEST.change), evidence: words(LONGEST.evidence) };
-    for (const m of medicines) for (const r of m.regimens) expect(opinionHref(m, r, long).length).toBeLessThan(8000);
+    const long = { agrees: false, part: '', change: words(LONGEST.change), evidence: words(LONGEST.evidence) };
+    for (const m of medicines) expect(opinionHref(m, long).length, m.name).toBeLessThan(8000);
   });
 });

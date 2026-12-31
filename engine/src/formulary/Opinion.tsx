@@ -1,19 +1,27 @@
-/** Under each indication: does the reader agree with it, and if not, what should change? Nothing is sent from here. */
+/** Under each medicine: does the reader agree with all of it, and if not, what should change? Nothing is sent from here. */
+import { Segmented } from 'casebook-core';
 import { Copy, ExternalLink } from 'lucide-preact';
 import { useId, useRef, useState } from 'preact/hooks';
-import type { FormularyMedicine, FormularyRegimen } from '../manifest.ts';
+import type { FormularyMedicine } from '../manifest.ts';
 import { LONGEST, opinionHref, opinionText } from './opinion-text.ts';
 
-export function OpinionOf({ medicine, regimen }: { medicine: FormularyMedicine; regimen: FormularyRegimen }) {
-  const [agrees, setAgrees] = useState<boolean | null>(null);
+const ANSWERS = [
+  ['yes', 'Yes, all of it'],
+  ['no', 'Something’s off'],
+] as const;
+
+export function OpinionOf({ medicine }: { medicine: FormularyMedicine }) {
+  const [answer, setAnswer] = useState<'yes' | 'no' | ''>('');
+  const agrees = answer === 'yes';
+  const [part, setPart] = useState('');
   const [change, setChange] = useState('');
   const [evidence, setEvidence] = useState('');
   const [note, setNote] = useState('');
   const [byHand, setByHand] = useState(false);
   const wanted = useRef<HTMLTextAreaElement>(null);
   const id = useId();
-  const opinion = { agrees: agrees === true, change, evidence };
-  const text = opinionText(medicine, regimen, opinion);
+  const opinion = { agrees, part, change, evidence };
+  const text = opinionText(medicine, opinion);
   /** Whether there is something to send: if not, says what is missing and goes there. */
   const ready = () => {
     if (agrees || change.trim()) return true;
@@ -32,57 +40,75 @@ export function OpinionOf({ medicine, regimen }: { medicine: FormularyMedicine; 
     }
   };
   return (
-    <div class="opinion">
-      <h3 id={`${id}-h`}>Is this right?</h3>
-      <div role="radiogroup" aria-labelledby={`${id}-h`} class="field__options">
-        {[true, false].map((yes) => (
-          <label key={String(yes)} class="option">
-            <input
-              type="radio"
-              name={`${id}-agrees`}
-              checked={agrees === yes}
-              onChange={() => {
-                setAgrees(yes);
-                setNote('');
-              }}
-            />
-            {yes ? 'Yes, I agree with it' : 'No, I’d change something'}
-          </label>
-        ))}
+    <section class="opinion" aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`}>Is this page right?</h2>
+      <div role="radiogroup" aria-labelledby={`${id}-h`}>
+        <Segmented
+          name={`${id}-agrees`}
+          of={ANSWERS}
+          value={answer}
+          onChange={(a) => {
+            setAnswer(a);
+            setNote('');
+          }}
+        />
       </div>
-      {agrees !== null && (
+      {answer !== '' && (
         <>
-          {!agrees && (
+          {!agrees && medicine.regimens.length > 1 && (
             <p>
-              <label for={`${id}-change`}>What should change, and to what?</label>
-              <textarea
-                ref={wanted}
-                id={`${id}-change`}
-                rows={3}
-                maxLength={LONGEST.change}
-                value={change}
-                onInput={(e) => setChange(e.currentTarget.value)}
-              />
+              <label class="label" for={`${id}-part`}>
+                Which part?
+              </label>
+              <select id={`${id}-part`} class="input" value={part} onChange={(e) => setPart(e.currentTarget.value)}>
+                <option value="">The whole page</option>
+                {medicine.regimens.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.indication}
+                  </option>
+                ))}
+              </select>
             </p>
           )}
-          <p>
-            <label for={`${id}-evidence`}>What did you check it against?</label>
-            <span id={`${id}-hint`} class="regimen__hint">
-              Say what and where, such as “SmPC, section 4.2”. Please don’t paste from the BNF: its words are licensed.
-            </span>
-            <textarea
-              id={`${id}-evidence`}
-              aria-describedby={`${id}-hint`}
-              rows={2}
-              maxLength={LONGEST.evidence}
-              value={evidence}
-              onInput={(e) => setEvidence(e.currentTarget.value)}
-            />
-          </p>
+          <div class="opinion__fields">
+            {!agrees && (
+              <p>
+                <label class="label" for={`${id}-change`}>
+                  What should change, and to what?
+                </label>
+                <textarea
+                  class="input"
+                  ref={wanted}
+                  id={`${id}-change`}
+                  rows={3}
+                  maxLength={LONGEST.change}
+                  value={change}
+                  onInput={(e) => setChange(e.currentTarget.value)}
+                />
+              </p>
+            )}
+            <p>
+              <label class="label" for={`${id}-evidence`}>
+                What did you check it against?
+              </label>
+              <textarea
+                class="input"
+                id={`${id}-evidence`}
+                aria-describedby={`${id}-hint`}
+                rows={3}
+                maxLength={LONGEST.evidence}
+                value={evidence}
+                onInput={(e) => setEvidence(e.currentTarget.value)}
+              />
+              <span id={`${id}-hint`} class="regimen__hint">
+                Say what and where, such as “SmPC, section 4.2”. Please don’t paste from the BNF: its words are licensed.
+              </span>
+            </p>
+          </div>
           <p class="opinion__send">
             <a
               class="button"
-              href={opinionHref(medicine, regimen, opinion)}
+              href={opinionHref(medicine, opinion)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => {
@@ -98,9 +124,7 @@ export function OpinionOf({ medicine, regimen }: { medicine: FormularyMedicine; 
               <Copy size={16} aria-hidden="true" />
               Copy it to email
             </button>
-          </p>
-          <p class="opinion__note" role="status">
-            {note}
+            <span role="status">{note}</span>
           </p>
           {byHand && <pre class="opinion__text">{text}</pre>}
           <p class="regimen__hint">
@@ -110,6 +134,6 @@ export function OpinionOf({ medicine, regimen }: { medicine: FormularyMedicine; 
           </p>
         </>
       )}
-    </div>
+    </section>
   );
 }

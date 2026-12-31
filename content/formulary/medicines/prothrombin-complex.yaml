@@ -13,7 +13,9 @@ products:
   - Octaplex powder and solvent for solution for infusion
 regimens:
   - id: warfarin-major-bleed
-    indication: Major bleeding in an adult on warfarin, after phytomenadione, started under specialist supervision
+    indication: Major bleeding on warfarin
+    who: Adults, after phytomenadione, started under a specialist
+    conditions: [warfarin-reversal]
     checked_against:
       - title: Beriplex P/N 1000 IU, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/3031/smpc

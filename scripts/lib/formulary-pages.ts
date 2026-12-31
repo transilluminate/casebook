@@ -6,7 +6,7 @@ import { regimenVersion } from './medicines.ts';
 import { namesBnf } from './schemas.ts';
 
 /** `cases`: those this site has, so that no draft's title is given away. */
-export function formularyPages(content: Pick<Content, 'medicines'>, cases: LoadedCase[]) {
+export function formularyPages(content: Pick<Content, 'medicines' | 'icd11'>, cases: LoadedCase[]) {
   const all = [...content.medicines].sort(([, a], [, b]) => a.medicine.name.localeCompare(b.medicine.name, 'en-GB'));
   const index: FormularyIndex = {
     schema: 1,
@@ -28,21 +28,16 @@ export function formularyPages(content: Pick<Content, 'medicines'>, cases: Loade
         ...r,
         // The BNF last: it is what a dose is checked against, never where one comes from.
         checked_against: r.checked_against.toSorted((a, b) => Number(namesBnf(a.title)) - Number(namesBnf(b.title))),
+        icd11: (r.icd11 ?? []).map((code) => ({ code, ...content.icd11[code]! })),
         version: regimenVersion(m, r),
         ready_made: readyMade
           .filter((o) => o.for === r.id)
           .map(({ text, product, order }) => ({ text, product, open: order === null })),
         cases: cases
           .filter((c) => [...c.prescriptions.values()].some((p) => p.prescription.order?.regimens[id]?.id === r.id))
-          .map((c) => ({ id: c.id, title: c.meta!.title, patient: factorsOf(c) })),
+          .map((c) => ({ id: c.id, title: c.meta!.title })),
       })),
     });
   }
   return { index, files };
-}
-
-/** What a rule can ask about a case's patient, and nothing else about them. */
-function factorsOf(c: LoadedCase) {
-  const { age, weight_kg, creatinine, crcl, hepatic, sex } = c.meta!.patient ?? {};
-  return { age, weight_kg, creatinine, crcl, hepatic, sex };
 }

@@ -8,7 +8,9 @@ products:
   - Aspirin 300mg dispersible tablets
 regimens:
   - id: secondary-prevention
-    indication: Secondary prevention of cardiovascular disease in an adult
+    indication: Secondary prevention
+    who: Adults with cardiovascular disease
+    conditions: [cardiovascular-disease]
     checked_against:
       - title: Aspirin 75mg Gastro-Resistant Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/2614/smpc
@@ -23,7 +25,10 @@ regimens:
         regular: true
         routes: [oral]
   - id: pain
-    indication: Mild to moderate pain, or fever, in an adult
+    indication: Pain or fever
+    who: Adults, if it’s mild to moderate
+    conditions: [pain, fever]
+    icd11: [MG3Z, MG26]
     checked_against:
       - title: Aspirin 300, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/8627/smpc
@@ -40,7 +45,10 @@ regimens:
         times_a_day: { max: 6 }
         routes: [oral]
   - id: suspected-tia
-    indication: Suspected transient ischaemic attack in an adult, until the diagnosis is made
+    indication: Suspected TIA
+    who: Adults, until the diagnosis is made
+    conditions: [tia]
+    icd11: [8B10]
     checked_against:
       - title: Aspirin 300, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/8627/smpc
@@ -59,7 +67,10 @@ regimens:
         regular: true
         routes: [oral]
   - id: stroke-in-af
-    indication: Ischaemic stroke in an adult with atrial fibrillation, until an anticoagulant is started
+    indication: Ischaemic stroke with AF
+    who: Adults, until they start an anticoagulant
+    conditions: [stroke, atrial-fibrillation]
+    icd11: [8B11, BC81.3]
     checked_against:
       - title: Aspirin 300, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/8627/smpc
@@ -78,7 +89,10 @@ regimens:
         regular: true
         routes: [oral]
   - id: acs
-    indication: Unstable angina, NSTEMI or STEMI in an adult, the first dose
+    indication: 'Acute coronary syndrome: first dose'
+    who: Adults with unstable angina, NSTEMI or STEMI
+    conditions: [acute-coronary-syndrome]
+    icd11: [BA40.0, BA41]
     checked_against:
       - title: SIGN 148, Acute coronary syndrome, quick reference guide
         url: https://www.sign.ac.uk/assets/qrg148.pdf

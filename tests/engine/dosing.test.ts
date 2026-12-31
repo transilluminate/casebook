@@ -408,7 +408,7 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
   // Invented numbers: the shape of a dose reduced for 2 of 3 factors, written as rows.
   const af: Regimen = {
     id: 'af',
-    indication: 'Stroke prevention in atrial fibrillation',
+    indication: 'Stroke prevention in AF',
     rules: [
       { when: { age: { at_least: 80 }, creatinine: { at_least: 133 } }, dose: { max: 1, unit: 'mg' }, routes: ['oral'] },
       { dose: { max: 2, unit: 'mg' }, routes: ['oral'] },
@@ -426,7 +426,7 @@ describe('medicines dosed in units, and a rule on serum creatinine', () => {
   // Invented numbers: a halving at "60 kg or less", and one "over 120", in the source's own words.
   const byWeight: Regimen = {
     id: 'by-weight',
-    indication: 'Stroke prevention in atrial fibrillation',
+    indication: 'Stroke prevention in AF',
     rules: [
       { when: { weight_kg: { at_most: 60 } }, dose: { max: 1, unit: 'mg' }, routes: ['oral'] },
       { when: { weight_kg: { over: 120 } }, dose: { max: 3, unit: 'mg' }, routes: ['oral'] },
@@ -507,10 +507,10 @@ describe('once only: a single dose, as the BNF’s "for 1 dose" and a drug chart
     ]);
   });
   it('judges anything ordered for a medicine with no dose for the indication as for another', () => {
-    const none: Regimen = { id: 'af', indication: 'Stroke prevention in atrial fibrillation', rules: [] };
+    const none: Regimen = { id: 'af', indication: 'Stroke prevention in AF', rules: [] };
     expect(judge(none, parseOrder('75 mg oral once a day') as Order, {})).toEqual({
       verdict: 'other-indication',
-      why: 'not a medicine for stroke prevention in atrial fibrillation',
+      why: 'not a medicine for stroke prevention in AF',
     });
   });
 });

@@ -1,0 +1,25 @@
+# The ICD-11 codes our indications use, each with its title and address exactly as the World Health Organization gives
+# them. Its licence (CC BY-ND 3.0 IGO) allows this as long as nothing is reworded and all three stay together, so never
+# edit a title: put our own words in a medicine’s indication: and who:. Where no code fits, leave icd11: out there and
+# let its conditions: (content/conditions.yaml, our own names) say what it is for. Don’t map these to any other coding
+# system (SNOMED CT, MeSH): that needs WHO’s written agreement.
+# To add one, find it at https://icd.who.int/browse/latestrelease/mms/en, or in the release’s "simple tabulation" file.
+release: 2026-01
+codes:
+  4A84: { title: 'Anaphylaxis', uri: http://id.who.int/icd/release/11/mms/1868068711 }
+  5C76: { title: 'Hyperkalaemia', uri: http://id.who.int/icd/release/11/mms/707162903 }
+  8B10: { title: 'Transient ischaemic attack', uri: http://id.who.int/icd/release/11/mms/826335789 }
+  8B11: { title: 'Cerebral ischaemic stroke', uri: http://id.who.int/icd/release/11/mms/636274910 }
+  BA40.0: { title: 'Unstable angina', uri: http://id.who.int/icd/release/11/mms/253490233 }
+  BA41: { title: 'Acute myocardial infarction', uri: http://id.who.int/icd/release/11/mms/1334938734 }
+  BB00: { title: 'Pulmonary thromboembolism', uri: http://id.who.int/icd/release/11/mms/1014964218 }
+  BC81.3: { title: 'Atrial fibrillation', uri: http://id.who.int/icd/release/11/mms/171698302 }
+  BD71: { title: 'Deep vein thrombosis', uri: http://id.who.int/icd/release/11/mms/925320484 }
+  CA22.0: { title: 'Chronic obstructive pulmonary disease with acute exacerbation, unspecified', uri: http://id.who.int/icd/release/11/mms/1665365733 }
+  CA23.30: { title: 'Unspecified asthma with exacerbation', uri: http://id.who.int/icd/release/11/mms/753457166 }
+  FA0Z: { title: 'Osteoarthritis, unspecified', uri: http://id.who.int/icd/release/11/mms/558562409/unspecified }
+  FA20: { title: 'Rheumatoid arthritis', uri: http://id.who.int/icd/release/11/mms/576319925 }
+  MG26: { title: 'Fever of other or unknown origin', uri: http://id.who.int/icd/release/11/mms/915343154 }
+  MG31: { title: 'Acute pain', uri: http://id.who.int/icd/release/11/mms/1404135736 }
+  MG3Z: { title: 'Pain, unspecified', uri: http://id.who.int/icd/release/11/mms/661232217/unspecified }
+  QB9B: { title: 'Palliative care', uri: http://id.who.int/icd/release/11/mms/1492124251 }
