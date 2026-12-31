@@ -85,10 +85,11 @@ She’s worse than the call. She’s bolt upright with her hands on her knees, a
     ~ clock += 3
     -> first_line
 
+// Given for them, so with no pad: on the list with their doses (SIGN 158, Annex 5, PDF p98).
 === first_line ===
-Oxygen on, nebuliser hissing. # bedside: ECG ecg-sinus-tachycardia; HR 140; SpO₂ 93; BP 140/86; RR 36
+Oxygen on, nebuliser hissing. # bedside: ECG ecg-sinus-tachycardia; HR 140; SpO₂ 93; BP 140/86; RR 36 # start: Salbutamol 5mg/2.5ml nebuliser liquid unit dose ampoules, 5 mg nebulised, back to back # start: Ipratropium bromide 500micrograms/2ml nebuliser liquid unit dose vials, 500 micrograms nebulised once only
 Beth looks for a vein and finds them all: the ones in Nadia’s neck and arms stand out like rope. The pressure in her chest is so high that the blood can’t get back in. First-time cannula. # quip
-She can’t swallow tablets, so the hydrocortisone goes into the vein. # history: Nebulisers and hydrocortisone given, still can’t speak
+She can’t swallow tablets, so the hydrocortisone goes into the vein. # history: Nebulisers and hydrocortisone given, still can’t speak # start: Hydrocortisone sodium succinate 100mg powder for solution for injection vials, 100 mg IV once only
 # speaker: patient
 “Why… itchy?” # quip
 Some steroid injections do that, just where you’d least want it. It passes. # quip
