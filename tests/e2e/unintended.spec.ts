@@ -106,6 +106,33 @@ test('a setting changed in one player reaches the others at once', async ({ page
   await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('showing or hiding the notes moves nothing in another player, and is how the next page starts', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  for (const p of [page, other]) {
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await open(p);
+  }
+  const notes = (p: Page) => p.getByRole('complementary', { name: 'Case notes' });
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await expect(notes(page)).toHaveCount(0);
+  // A setting that does reach it, so what came before has had its chance to.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(notes(other)).toBeVisible();
+  // Nor when the other changes a setting of its own.
+  await other.getByRole('button', { name: 'Settings' }).click();
+  await other.getByRole('radio', { name: 'Light', exact: true }).check();
+  await other.keyboard.press('Escape');
+  await expect(notes(other)).toBeVisible();
+  await other.reload();
+  await expect(other.getByRole('button', { name: /Press the big button/ })).toBeVisible();
+  await expect(notes(other)).toHaveCount(0);
+});
+
 test('what earlier versions remembered is still remembered', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   // Exactly as Casebook wrote them before it took its storage from casebook-core.

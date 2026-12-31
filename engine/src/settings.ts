@@ -7,7 +7,7 @@ export const settings = createSettings(storage, {
   straight: false,
   /** Single-key shortcuts (1–9, R, M). WCAG 2.1.4: they can be switched off. */
   shortcuts: true,
-  /** Case notes beside the story on wide screens. Toggled from the player, not the settings panel. */
+  /** Case notes beside the story on wide screens: how a player starts. It then keeps its own (Player.tsx). */
   notes: true,
 });
 

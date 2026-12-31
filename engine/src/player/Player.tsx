@@ -380,6 +380,12 @@ function CasePlayer({
   reviews: ReviewDate[];
 }) {
   const settings = reader.use();
+  /** Notes beside the story, in this player only: another on the page may differ. The last choice is where the next page starts. */
+  const [beside, setBeside] = useState(() => reader.get().notes);
+  const showNotes = (notes: boolean) => {
+    setBeside(notes);
+    reader.update({ notes });
+  };
   const wide = useWide();
   /** The pathway the learner can move around in: none when the link keeps to this case. */
   const pathway = scope === 'pathway' ? inPathway : null;
@@ -430,7 +436,7 @@ function CasePlayer({
   const moveFocus = useRef<number | null>(null);
   const notesButton = useRef<HTMLButtonElement>(null);
   /** The case notes are beside the story: on a wide screen, unless the learner has closed them. */
-  const docked = wide && settings.notes && briefed;
+  const docked = wide && beside && briefed;
 
   const after = (changed: boolean) => {
     if (!changed) return;
@@ -514,7 +520,7 @@ function CasePlayer({
   }, [docked, panel, readings.map((r) => r.key).join('\n')]);
 
   const toggleNotes = () => {
-    if (wide) reader.update({ notes: !settings.notes });
+    if (wide) showNotes(!beside);
     else setPanel('notes');
   };
 
@@ -825,7 +831,7 @@ function CasePlayer({
                 aria-label="Close case notes"
                 title="Close case notes"
                 onClick={() => {
-                  reader.update({ notes: false });
+                  showNotes(false);
                   notesButton.current?.focus();
                 }}
               >
