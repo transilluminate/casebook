@@ -14,7 +14,7 @@ products:
 regimens:
   - id: warfarin-major-bleed
     indication: Major bleeding on warfarin
-    who: Adults, with phytomenadione, started under a specialist
+    who: Adults, in addition to phytomenadione (vitamin K), started under a specialist
     conditions: [warfarin-reversal]
     checked_against:
       - title: Beriplex P/N 1000 IU, SmPC (emc)
