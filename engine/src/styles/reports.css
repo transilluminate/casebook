@@ -37,7 +37,7 @@
 }
 .report__table caption {
   text-align: left;
-  font-weight: 700;
+  font-weight: var(--strong);
   padding: var(--space-2) 0 var(--space-1);
 }
 .report__table th,
@@ -62,7 +62,7 @@
 }
 .report__section th {
   padding-top: var(--space-3) !important;
-  font-weight: 700 !important;
+  font-weight: var(--strong) !important;
 }
 .report__table tbody:first-of-type .report__section th {
   padding-top: var(--space-1) !important;
@@ -70,7 +70,7 @@
 .report__abnormal .report__value,
 .report__flag,
 .report__resistant {
-  font-weight: 700;
+  font-weight: var(--strong);
   color: var(--caution);
 }
 .report__unit,

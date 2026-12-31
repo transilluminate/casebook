@@ -31,7 +31,7 @@
 }
 .bedside__clock {
   font-size: var(--step-1);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .bedside__due {
   flex: 1;
@@ -89,7 +89,7 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--step--1);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .bedside__value dd {
   margin: 0;
@@ -168,7 +168,7 @@
 .bedside__kpa span {
   display: block;
   font-size: var(--step--1);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .bedside__kpa strong {
   font-size: var(--step-2);
@@ -253,7 +253,7 @@
 .prealert__letter {
   display: inline-block;
   width: 1.5em;
-  font-weight: 700;
+  font-weight: var(--strong);
   color: var(--ink);
 }
 @media (max-width: 40rem) {

@@ -194,6 +194,9 @@ importers:
       '@fontsource/source-serif-4':
         specifier: 5.3.2
         version: 5.3.2
+      casebook-core:
+        specifier: github:transilluminate/casebook-core#v0.2.3
+        version: https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c(lucide-preact@1.90.0(preact@11.3.0))(preact@11.3.0)
       inkjs:
         specifier: 2.4.0
         version: 2.4.0
@@ -986,6 +989,14 @@ packages:
   axe-core@4.14.1:
     resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
+
+  casebook-core@https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c:
+    resolution: {gitHosted: true, integrity: sha512-fSMIgUyHlw2U/EZGV3O7raj+bpNm+7q7IyT6ljnXfbXqqEyPWj6vlOcjwdkgDtyGPMuE61avx0iuNhfeXCUsyA==, tarball: https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c}
+    version: 0.2.3
+    engines: {node: '>=26'}
+    peerDependencies:
+      lucide-preact: ^1.90.0
+      preact: ^11.3.0
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -1882,6 +1893,14 @@ snapshots:
   assertion-error@2.0.1: {}
 
   axe-core@4.14.1: {}
+
+  casebook-core@https://codeload.github.com/transilluminate/casebook-core/tar.gz/a404bff6f0221b58feaa0f6495e57c866143c91c(lucide-preact@1.90.0(preact@11.3.0))(preact@11.3.0):
+    dependencies:
+      '@fontsource/atkinson-hyperlegible-mono': 5.3.1
+      '@fontsource/atkinson-hyperlegible-next': 5.3.1
+      '@fontsource/source-serif-4': 5.3.2
+      lucide-preact: 1.90.0(preact@11.3.0)
+      preact: 11.3.0
 
   chai@6.3.0: {}
 

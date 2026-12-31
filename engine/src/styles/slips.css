@@ -134,7 +134,7 @@ button.predict__option:hover {
 }
 .predict__option--answer {
   border: 2px solid var(--accent-line);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .predict__option--answer svg {
   color: var(--accent);

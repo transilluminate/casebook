@@ -1,4 +1,4 @@
-/* Every style, one file for each part of the player. Colours come only from design/tokens.css. Later files win over
+/* Every style, one file for each part of the player. Colours come only from casebook-core/tokens.css. Later files win over
    earlier ones where both apply, so the order matters: add a new file at the end. */
 @import './base.css';
 @import './pages.css';

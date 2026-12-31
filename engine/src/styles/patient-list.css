@@ -25,7 +25,7 @@
   background: var(--paper-sunk);
 }
 .plist__table tbody th {
-  font-weight: 700;
+  font-weight: var(--strong);
   white-space: nowrap;
 }
 @media (max-width: 40rem) {
@@ -52,7 +52,7 @@
   }
   .plist__table td::before {
     content: attr(data-label) ': ';
-    font-weight: 700;
+    font-weight: var(--strong);
   }
   .plist__table td:empty {
     display: none;

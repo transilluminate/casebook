@@ -118,7 +118,7 @@
   gap: var(--space-1);
 }
 .case-list__body a {
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .case-list__body a[aria-current] {
   color: var(--ink);

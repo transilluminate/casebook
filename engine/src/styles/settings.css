@@ -60,7 +60,7 @@
 .field legend {
   padding: 0;
   margin-bottom: var(--space-1);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .field__options {
   display: flex;
@@ -81,7 +81,7 @@
   accent-color: var(--accent);
 }
 .field .option {
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .field__options .option {
   font-weight: 400;

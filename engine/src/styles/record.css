@@ -24,7 +24,7 @@
   display: block;
 }
 .record__result--flagged {
-  font-weight: 700;
+  font-weight: var(--strong);
   color: var(--caution);
 }
 .report__table .record__did {

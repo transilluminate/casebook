@@ -1,6 +1,6 @@
 import { render } from 'preact';
-import '../../design/fonts.css';
-import '../../design/tokens.css';
+import 'casebook-core/fonts.css';
+import 'casebook-core/tokens.css';
 import './styles/index.css';
 import { App } from './App.tsx';
 import { applySettings } from './settings.ts';

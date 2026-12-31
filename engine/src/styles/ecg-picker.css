@@ -47,7 +47,7 @@
   flex: 0 1 26rem;
 }
 .picker__label {
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .picker__only .field__options {
   min-height: var(--control-height);
@@ -97,7 +97,7 @@
 }
 .picker__id {
   font-family: var(--font-data);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .picker__item .picker__meta {
   overflow: hidden;
@@ -181,7 +181,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 /* The trace's room is kept while it loads, so flicking through never moves the page. */
 .picker__trace {
