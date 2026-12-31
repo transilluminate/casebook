@@ -9,6 +9,11 @@
   display: none !important;
 }
 
+:root {
+  /* The bar's height: its tools, its padding and its line. The page loading starts under it. */
+  --bar: calc(2.25rem + 2 * var(--space-1) + 1px);
+}
+
 html,
 body,
 #app {
