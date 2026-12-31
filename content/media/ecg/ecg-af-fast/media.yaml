@@ -6,7 +6,7 @@
 # Measured by the machine: rate 108, PR ?, QRS 74, QT 346, QTc 463.
 
 item: ecg-af-fast
-version: d9411726fd50
+version: d5817ceb520b
 title: An ECG, rate about 105
 alt: An ECG with a rate of about 105 a minute.
 file: ecg.json
@@ -28,7 +28,7 @@ layers:
           - {from: 0, to: 10, gaps: true}
           - {lead: V1, from: 5, to: 7.5, times: [5.398, 5.971, 6.468, 7.156]}
       - id: group
-        label: No discernable P waves
+        label: No discernible P waves
         describe: Not "popping" P waves. Some leads (V1) have wiggles that can be mistaken... but are they 'convincing'?
         lead: aVL
         boxes:
