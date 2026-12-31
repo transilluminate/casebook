@@ -263,6 +263,30 @@ export function loadMedicines(
 
 const regimenOf = (m: LearnerMedicineYaml, id: string): Regimen | undefined => m.regimens.find((r) => r.id === id);
 
+/**
+ * A short code for all that a clinician agrees to in one indication: its rules, its ready-made prescriptions, and what
+ * they are written for. It is made from the values, so changing a comment or a source leaves it be.
+ */
+export function regimenVersion(
+  m: LearnerMedicineYaml,
+  { id, indication, rules, usual }: LearnerMedicineYaml['regimens'][number],
+): string {
+  const { products, controlled } = m;
+  const ready = m.ready_made.filter((o) => o.for === id);
+  const inOrder = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(inOrder)
+      : v && typeof v === 'object'
+        ? Object.fromEntries(
+            Object.entries(v)
+              .sort(([a], [b]) => (a < b ? -1 : 1))
+              .map(([k, x]) => [k, inOrder(x)]),
+          )
+        : v;
+  const all = JSON.stringify(inOrder({ indication, rules, usual, products, controlled, ready }));
+  return createHash('sha256').update(all).digest('hex').slice(0, 8);
+}
+
 /** The search list for order pads: every learner-formulary product, so typing "co" finds co-codamol, not coal tar. */
 export function learnerSearch(medicines: Map<string, LearnerMedicine>): { path: string; names: string[] } {
   const names = [...new Set([...medicines.values()].flatMap((m) => m.medicine.products))].sort();

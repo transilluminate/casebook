@@ -5,6 +5,7 @@
 import type { FormularyIndex, FormularyMedicine } from '../../engine/src/manifest.ts';
 import { medicinePath } from '../../engine/src/manifest.ts';
 import type { Content, LoadedCase } from './loaded-content.ts';
+import { regimenVersion } from './medicines.ts';
 
 /** `cases`: those this site has, so that no draft's title is given away. */
 export function formularyPages(content: Pick<Content, 'medicines'>, cases: LoadedCase[], drafts: boolean) {
@@ -33,6 +34,7 @@ export function formularyPages(content: Pick<Content, 'medicines'>, cases: Loade
       controlled: m.controlled ? { schedule: m.controlled.schedule, products: m.controlled.products ?? {} } : null,
       regimens: m.regimens.map((r) => ({
         ...r,
+        version: regimenVersion(m, r),
         ready_made: readyMade
           .filter((o) => o.for === r.id)
           .map(({ text, product, order }) => ({ text, product, open: order === null })),

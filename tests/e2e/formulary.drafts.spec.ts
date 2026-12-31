@@ -82,6 +82,34 @@ test('salbutamol: opens each indication on the product its ready-mades are for, 
   await expect(infusion.locator('.orders__own')).toContainText('Too much');
 });
 
+test('a reader can agree, or say what should change, on GitHub or by copying it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('formulary/apixaban/');
+  const opinion = page.locator('.opinion');
+  const send = opinion.getByRole('link', { name: /Send it on GitHub/ });
+  const filled = async () => new URL((await send.getAttribute('href'))!).searchParams;
+  await expect(send).toHaveCount(0);
+
+  await opinion.getByLabel('Yes, I agree with it').check();
+  expect((await filled()).get('title')).toBe('Apixaban (af): agreed');
+
+  await opinion.getByLabel('No, I’d change something').check();
+  await opinion.getByRole('button', { name: 'Copy it to email' }).click();
+  await expect(opinion.getByRole('status')).toHaveText('First, say what should change.');
+  const change = opinion.getByLabel('What should change, and to what?');
+  await expect(change).toBeFocused();
+  await change.fill('Say 25 & under, not 30');
+  await opinion.getByLabel('What did you check it against?').fill('BNF, Apixaban, renal impairment');
+  expect((await filled()).get('view')).toBe('Say 25 & under, not 30');
+  await expect(send).toHaveAttribute('target', '_blank');
+  await opinion.getByRole('button', { name: 'Copy it to email' }).click();
+  await expect(opinion.getByRole('status')).toContainText('Copied');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Say 25 & under, not 30');
+  expect(copied).toContain('Everyone else: 5 mg by mouth, twice a day.');
+  await expectNoAxeViolations(page);
+});
+
 test('a medicine there isn’t says so', async ({ page }) => {
   await page.goto('formulary/moonshine/');
   await expect(page.getByRole('heading', { level: 1, name: 'Medicine not found' })).toBeVisible();

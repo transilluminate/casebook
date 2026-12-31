@@ -836,6 +836,8 @@ export interface FormularyMedicine {
   regimens: FormularyRegimen[];
 }
 export interface FormularyRegimen extends Regimen {
+  /** Changes when anything a clinician would be agreeing to does: scripts/lib/medicines.ts, regimenVersion. */
+  version: string;
   checked_against: { title: string; url?: string | undefined; where: string; checked: string | null }[];
   /** `open`: an infusion whose rate is left for the learner to write, so there is nothing yet to judge. */
   ready_made: { text: string; product?: string | undefined; open: boolean }[];

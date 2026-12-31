@@ -1,0 +1,45 @@
+name: What you think of a dose
+description: You agree with a dose in the formulary, or would change it. The formulary's own pages fill this in for you.
+title: 'Dose: '
+labels: [clinical]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This is easiest to start from [the medicine's own page](https://transilluminate.org/casebook/formulary/), which fills it in.
+
+        **This page is public, and so is everything you write on it**, under your GitHub name. Please don't include anything about a real patient, or anything internal to your trust or university.
+  - type: input
+    id: dose
+    attributes:
+      label: Which dose
+      description: The medicine, and what it's for.
+      placeholder: 'Apixaban: preventing stroke in atrial fibrillation'
+    validations:
+      required: true
+  - type: textarea
+    id: view
+    attributes:
+      label: What you think
+      description: That you agree with it, or what should change, and to what.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What you checked it against
+      description: |
+        The guideline, label or paper, and where in it: a section number, a page, a link or a DOI. Your own practice counts too. Please name the BNF, or anything else that's licensed, without pasting its words.
+      placeholder: BNF, Apixaban, renal impairment
+  - type: textarea
+    id: page
+    attributes:
+      label: What the page said
+      description: Filled in from the page, so we know which version you read. Leave it as it is.
+  - type: checkboxes
+    id: confirms
+    attributes:
+      label: Before you send it
+      options:
+        - label: There's nothing here about a real patient, nothing internal to a trust or university, and nothing pasted from the BNF.
+          required: true
