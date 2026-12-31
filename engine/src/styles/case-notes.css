@@ -126,7 +126,7 @@
 }
 .readings__value {
   font-family: var(--font-data);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .readings__was {
   display: block;

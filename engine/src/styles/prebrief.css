@@ -20,7 +20,7 @@
   border-top: 1px solid var(--rule);
 }
 .prebrief__answers dt {
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .prebrief__answers dd {
   margin: var(--space-1) 0 0;

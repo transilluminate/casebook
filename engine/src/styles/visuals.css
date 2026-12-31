@@ -156,7 +156,7 @@
 .pathway__boost {
   fill: var(--danger);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .pathway__edge-label {
   fill: var(--ink-muted);
@@ -179,7 +179,7 @@
 }
 .pathway__block text {
   fill: var(--danger);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 
 .tank {
@@ -193,7 +193,7 @@
 }
 .tank__band-label--on {
   fill: var(--ink);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .tank__wall,
 .tank__pipe {
@@ -328,13 +328,13 @@
 }
 .loop__moved {
   fill: var(--accent);
-  font-weight: 700;
+  font-weight: var(--strong);
   text-anchor: middle;
   animation: vis-in calc(var(--duration) * 4) ease-out both;
 }
 .visual__verdict {
   margin-top: var(--space-2) !important;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .loop__key {
   margin-top: var(--space-2) !important;
@@ -357,7 +357,7 @@
 }
 .curve__band-label {
   fill: var(--accent);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .curve__band {
   fill: var(--accent-line);
@@ -403,11 +403,11 @@
 .curve__value {
   fill: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .visual__band {
   padding: 0 var(--space-3);
-  font-weight: 700;
+  font-weight: var(--strong);
   border: 1px solid currentColor;
   border-radius: 999px;
 }
@@ -486,7 +486,7 @@ input[type='range']:focus-visible {
   margin-left: var(--space-2);
   color: var(--ink);
   font-family: var(--font-data);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 /* Balance: a beam on a post, two pans hanging from it; the beam turns and the pans follow, together. */
 .balance {
@@ -529,7 +529,7 @@ input[type='range']:focus-visible {
 .balance__label {
   fill: var(--ink);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .balance__label--two {
   font-size: 10.5px;
@@ -537,7 +537,7 @@ input[type='range']:focus-visible {
 .balance__name {
   fill: var(--ink-muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .balance__side {
   align-items: center;
@@ -550,5 +550,5 @@ input[type='range']:focus-visible {
 .balance__side-name {
   min-width: 6rem;
   color: var(--ink-muted);
-  font-weight: 700;
+  font-weight: var(--strong);
 }

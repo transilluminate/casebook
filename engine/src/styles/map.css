@@ -24,7 +24,7 @@
 .map__node .map__ending {
   fill: var(--accent);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .map__node--fog rect {
   fill: none;

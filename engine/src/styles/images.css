@@ -164,7 +164,7 @@
 .image__number {
   fill: var(--overlay);
   font-family: var(--font-ui);
-  font-weight: 700;
+  font-weight: var(--strong);
   text-anchor: middle;
   dominant-baseline: central;
   paint-order: stroke;
@@ -194,7 +194,7 @@
   background: var(--paper-sunk);
 }
 .image__key dt {
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .image__key dd {
   margin: 0;
@@ -212,7 +212,7 @@
 }
 .spot__ask {
   margin: 0 0 var(--space-2);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .spot__target {
   cursor: crosshair;

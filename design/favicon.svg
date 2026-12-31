@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The Casebook mark (engine/src/Logo.tsx), in the light and dark themes' colours (design/tokens.css). -->
+  <!-- The Casebook mark (engine/src/Logo.tsx), in the light and dark themes' colours (casebook-core/tokens.css). -->
   <style>
-    .book { fill: #fcfaf5; stroke: #1d1b18; }
+    .book { fill: #ffffff; stroke: #1d1b18; }
     .fork { stroke: #006f66; }
     .end { fill: #006f66; }
     @media (prefers-color-scheme: dark) {
-      .book { fill: #201e1b; stroke: #ebe5d9; }
+      .book { fill: #1f1e1d; stroke: #ebe5d9; }
       .fork { stroke: #84c7bd; }
       .end { fill: #84c7bd; }
     }

@@ -21,7 +21,7 @@
   top: var(--space-2);
   left: var(--space-3);
   font-family: var(--font-data);
-  font-weight: 700;
+  font-weight: var(--strong);
   color: var(--monitor-trace);
 }
 .monitor__rate {
@@ -37,7 +37,7 @@
 .monitor__hr {
   font-family: var(--font-data);
   font-size: var(--step--1);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .monitor__number {
   min-width: 3ch;
@@ -65,7 +65,7 @@
   padding: 0 var(--space-1);
   font-family: var(--font-data);
   font-size: var(--step--1);
-  font-weight: 700;
+  font-weight: var(--strong);
   color: var(--monitor-screen);
   background: var(--monitor-alarm);
   border-radius: 2px;
