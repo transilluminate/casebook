@@ -11,7 +11,7 @@
     <!-- Only this site's own files, whatever the content or a package asks for: the browser refuses the rest. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-4jtvdagmZbZ3aFKyWzc3I/cUPPE+jbUYGCndWvJrOL8='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
     />
     <title>Casebook</title>
     <link rel="icon" type="image/svg+xml" href="../design/favicon.svg" />
@@ -40,7 +40,104 @@
   </head>
   <body>
     <div id="app"></div>
-    <noscript>Casebook needs JavaScript to run the cases.</noscript>
+    <!-- Shown until the page is ready (engine/src/loading.ts takes it away): here, not in the script, so a slow computer
+         has something to look at while the script itself arrives. The mark's book, its fork grown into a tree, with one
+         route taken through it, and others after it if the wait is long. -->
+    <div id="loading" class="loading" role="status">
+      <svg class="tree" viewBox="0 0 400 312" width="400" height="312" fill="none" aria-hidden="true" focusable="false">
+        <path
+          class="tree__book"
+          transform="translate(120 172) scale(5)"
+          d="M16 9.5 C12.5 7.3 8 7 3.5 8 V25 C8 24 12.5 24.3 16 26.5 C19.5 24.3 24 24 28.5 25 V8 C24 7 19.5 7.3 16 9.5 Z"
+        />
+        <!-- C and B in the story's own type (Source Serif 4), bent to the pages. -->
+        <path
+          class="tree__letter"
+          d="M172.1 275.4C168.9 275 165.9 274.3 163.1 273.3C160.3 272.3 157.8 270.9 155.6 269.2C153.4 267.4 151.7 265.2 150.4 262.6C149.2 260 148.5 256.8 148.5 253.2C148.5 249.5 149.2 246.2 150.5 243.3C151.8 240.3 153.6 237.8 155.9 235.7C158.1 233.6 160.7 232.1 163.5 231.1C166.3 230.3 169.2 230 172.3 230.3C174.8 230.7 177.1 231.4 179.2 232.4C181.3 233.4 183.1 234.6 184.7 236C184.8 239.3 184.9 242.6 185 245.9C183.6 245.4 182.2 245.1 180.7 244.7C180.1 241.3 179.4 238 178.7 234.7C180.1 235.1 181.5 235.7 182.9 236.2C182.9 237.5 182.9 238.8 182.9 240.1C181.5 238.5 180 237.2 178.4 236.2C176.8 235.3 175.1 234.7 173.2 234.4C170.6 234.1 168.2 234.6 165.9 235.8C163.7 237 161.9 239.1 160.5 241.8C159.2 244.6 158.5 248 158.5 252.2C158.5 256.3 159.1 259.7 160.4 262.5C161.7 265.2 163.4 267.3 165.6 268.8C167.8 270.3 170.3 271.2 173 271.5C175 271.8 176.9 271.9 178.7 271.6C180.4 271.3 182 270.8 183.4 270.1C183.4 271.3 183.4 272.6 183.4 273.9C182.1 273.7 180.7 273.5 179.3 273.3C180 270.2 180.6 267.2 181.3 264.1C182.7 264.5 184.1 264.9 185.5 265.3C185.4 268.6 185.3 271.9 185.2 275.1C183.7 275.5 181.9 275.8 179.7 275.8C177.5 275.9 175 275.8 172.1 275.4Z"
+        />
+        <path
+          class="tree__letter"
+          d="M213.2 278.7C213.2 277.4 213.2 276.1 213.2 274.8C215.8 273.7 218.5 272.8 221.1 272C221.4 272 221.7 271.9 222 271.8C222 273.3 222 274.8 222 276.3C219.1 277 216.1 277.8 213.2 278.7ZM218.7 277.1C218.8 274.7 218.8 272.4 218.8 270.1C218.8 267.8 218.8 265.5 218.8 263.2C218.8 260.8 218.8 258.5 218.8 256.2C218.8 255.1 218.8 254 218.8 252.8C218.8 250.5 218.8 248.1 218.8 245.8C218.8 243.5 218.8 241.2 218.8 238.9C218.8 236.6 218.8 234.3 218.7 232C221.6 231.4 224.6 230.8 227.5 230.4C227.5 232.6 227.5 234.9 227.5 237.3C227.5 239.6 227.5 241.9 227.5 244.2C227.5 246.5 227.5 248.9 227.5 251.2C227.5 252.2 227.5 253.2 227.5 254.3C227.5 256.7 227.5 259 227.5 261.4C227.5 263.8 227.5 266.1 227.5 268.4C227.5 270.7 227.5 273.1 227.5 275.4C224.6 275.9 221.6 276.4 218.7 277.1ZM224.2 275.9C224.2 274.6 224.2 273.3 224.2 271.9C226.5 271.6 228.8 271.3 231.2 271C235 270.8 238 270 239.9 268.5C241.9 267 242.9 264.9 242.9 262.1C242.9 259.2 241.9 257 240 255.5C238.1 254 235.2 253.3 231.2 253.6C228.6 253.8 226.1 254.2 223.5 254.6C223.5 253.3 223.5 252 223.5 250.7C226 250.3 228.4 250 230.8 249.8C233 249.6 234.9 249.2 236.3 248.5C237.8 247.9 238.9 247 239.6 245.8C240.3 244.6 240.7 243.1 240.7 241.4C240.7 239.5 240.3 238.1 239.6 237C238.9 235.9 237.9 235 236.5 234.5C235.1 234 233.5 233.8 231.4 234C229 234.2 226.6 234.5 224.2 234.9C224.2 233.5 224.2 232.2 224.2 230.9C227.1 230.4 230.1 230.1 233.1 229.8C236.6 229.7 239.6 230.1 242.2 231C244.8 232 246.8 233.4 248.2 235.1C249.6 236.9 250.3 238.8 250.3 241.1C250.3 243.1 249.7 244.9 248.5 246.2C247.3 247.6 245.6 248.7 243.4 249.4C241.2 250.2 238.6 250.7 235.5 250.9C235.5 251 235.5 251.2 235.5 251.3C239.1 251.4 242.2 251.9 244.8 252.9C247.5 253.9 249.5 255.3 250.9 257C252.3 258.7 253.1 260.7 253.1 263.1C253.1 264.8 252.6 266.4 251.7 267.8C250.9 269.3 249.5 270.5 247.8 271.5C246 272.5 243.8 273.3 241.2 273.8C238.6 274.4 235.6 274.8 232.1 275C229.4 275.2 226.8 275.5 224.2 275.9ZM213.2 237.6C213.2 236.3 213.2 235 213.2 233.6C216.1 232.7 219.1 231.9 222 231.3C222 232.8 222 234.3 222 235.8C221.7 235.8 221.4 235.9 221.1 235.9C218.5 236.4 215.8 236.9 213.2 237.6Z"
+        />
+        <path class="tree__branch" pathLength="1" d="M200 300V205" />
+        <path class="tree__branch" pathLength="1" d="M200 205C200 172 120 183 120 150" />
+        <path class="tree__branch" pathLength="1" d="M200 205C200 172 280 183 280 150" />
+        <path class="tree__branch" pathLength="1" d="M120 150C120 116 72 128 72 94" />
+        <path class="tree__branch" pathLength="1" d="M120 150C120 114 162 126 162 90" />
+        <path class="tree__branch" pathLength="1" d="M280 150C280 114 238 126 238 90" />
+        <path class="tree__branch" pathLength="1" d="M280 150C280 116 328 128 328 94" />
+        <path class="tree__branch" pathLength="1" d="M72 94C72 65 38 75 38 46" />
+        <path class="tree__branch" pathLength="1" d="M72 94C72 60 94 72 94 38" />
+        <path class="tree__branch" pathLength="1" d="M162 90C162 54 142 66 142 30" />
+        <path class="tree__branch" pathLength="1" d="M162 90C162 48 184 62 184 20" />
+        <path class="tree__branch" pathLength="1" d="M238 90C238 55 222 67 222 32" />
+        <path class="tree__branch" pathLength="1" d="M238 90C238 49 262 63 262 22" />
+        <path class="tree__branch" pathLength="1" d="M328 94C328 62 308 72 308 40" />
+        <path class="tree__branch" pathLength="1" d="M328 94C328 66 362 76 362 48" />
+        <circle class="tree__end" cx="38" cy="46" r="6" />
+        <circle class="tree__end" cx="94" cy="38" r="6" />
+        <circle class="tree__end" cx="142" cy="30" r="6" />
+        <circle class="tree__end" cx="184" cy="20" r="6" />
+        <circle class="tree__end" cx="222" cy="32" r="6" />
+        <circle class="tree__end" cx="262" cy="22" r="6" />
+        <circle class="tree__end" cx="308" cy="40" r="6" />
+        <circle class="tree__end" cx="362" cy="48" r="6" />
+        <g class="tree__turn">
+          <path
+            class="tree__route"
+            pathLength="1"
+            d="M200 300V205C200 172 120 183 120 150C120 114 162 126 162 90C162 48 184 62 184 20"
+          />
+          <circle class="tree__arrived" cx="184" cy="20" r="8" />
+        </g>
+        <g class="tree__turn tree__turn--next">
+          <path
+            class="tree__route"
+            pathLength="1"
+            d="M200 300V205C200 172 120 183 120 150C120 114 162 126 162 90C162 48 184 62 184 20"
+          />
+          <circle class="tree__arrived" cx="184" cy="20" r="8" />
+        </g>
+      </svg>
+      <p>Loading…</p>
+    </div>
+    <!-- Here, not in a file of its own, so it needn't wait for one. The policy above names it by its hash: change a letter
+         and tests/design gives you the new one. -->
+    <script>
+      // A coin tossed at each fork, so no two waits are alike. The branches are in order: those from number n are 2n + 1 and
+      // 2n + 2. Two routes take turns, and each picks its next while it can't be seen.
+      (() => {
+        const all = (name) => [...document.querySelectorAll(`#loading .tree__${name}`)];
+        const [branches, ends] = [all('branch'), all('end')];
+        let last;
+        for (const turn of all('turn')) {
+          const [route, arrived] = turn.children;
+          const choose = () => {
+            let way = branches[0].getAttribute('d');
+            let n = 0;
+            while (2 * n + 1 < branches.length) {
+              n = 2 * n + (Math.random() < 0.5 ? 1 : 2);
+              if (n === last) n += n % 2 ? 1 : -1; // the end just shown: the one beside it instead
+              way += branches[n].getAttribute('d').replace(/^M[^C]*/, '');
+            }
+            last = n;
+            route.setAttribute('d', way);
+            const end = ends[n - (branches.length - ends.length)];
+            for (const at of ['cx', 'cy']) arrived.setAttribute(at, end.getAttribute(at));
+          };
+          choose();
+          route.addEventListener('animationiteration', choose);
+        }
+      })();
+    </script>
+    <noscript>
+      <style>
+        #loading {
+          display: none;
+        }
+      </style>
+      Casebook needs JavaScript to run the cases.
+    </noscript>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
