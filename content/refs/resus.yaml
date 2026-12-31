@@ -60,6 +60,16 @@ rcuk-slow-heart-2025:
   title: "Resuscitation Council UK: Adult bradyarrhythmia algorithm (2025)"
   url: https://www.resus.org.uk/sites/default/files/2025-10/Adult%20bradyarrhythmia%202025.pdf
   last_checked: 2026-12-27
+# Capture on the ECG, then a central pulse, and turning the current up: Procedure. Pain relief and sedation: Preparation.
+mod-pacing-2026:
+  title: "Defence Medical Command: Transcutaneous pacing, Clinical Guidelines for Operations (2026)"
+  url: https://cgo.mod.uk/clinical-guidelines-for-operations/resuscitation-procedures/transcutaneous-pacing/
+  last_checked: 2026-12-31
+# Opioids: PDF p6.
+think-kidneys-2015:
+  title: "Think Kidneys: Medicines optimisation in patients with acute kidney injury (2015)"
+  url: https://rcp.ac.uk/media/gkigl12m/guidelines-for-medicines-optimisation-in-patients-with-aki-in-secondary-care.pdf
+  last_checked: 2026-12-31
 # Bradycardia: no atropine in high-degree AV block with a wide QRS. Reversible causes: the ALS algorithm, linked from it.
 rcuk-als-2025:
   title: "Resuscitation Council UK: Adult advanced life support guidelines (2025)"

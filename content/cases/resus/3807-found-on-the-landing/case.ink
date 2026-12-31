@@ -8,6 +8,10 @@
 // 3 minutes in, holds him: the clock can't hurt him after that. He gets worse 5 minutes before he stops.
 // Endings: enough calcium in time, then 10% glucose with him, good; the same without the glucose, a low sugar, partial;
 // his heart stops and they treat the potassium, harm (he comes back); they don't, harm (he dies).
+// The pacer never captures: spikes with no beat after them, at any current, so his pulse and blood pressure stay low.
+// Fentanyl 25 micrograms (our choice: half of the 50 micrograms IV that NHS England 2020, PDF p83, and PHECC, in EUSEM
+// 2025, PDF p18, give for severe pain, because he is so shocked). Named but not on his chart, as the atropine is, so the
+// debrief's comparison doesn't mark it as a mistake.
 // Before the answer, nothing but his results and what they go and find may name kidneys, dialysis or potassium.
 // Routes: pnpm play 3807 --routes.
 
@@ -30,6 +34,8 @@ VAR neighbour_at = 0
 VAR ecg_at = 0
 VAR atropine = false
 VAR paced = false
+VAR turned_up = false      // the pacer, as far as it goes
+VAR eased = false          // had something for the pain of it
 VAR ready = 431            // when there was a way in, so when they could first have looked for the cause
 VAR infusion = false
 VAR fluid = false
@@ -228,6 +234,10 @@ What are you giving him?
     ~ clock += 1
     -> rest_of_it
 * [250 ml of fluid (2 minutes)] -> fluids
+* {paced and not eased} [Something for the pain (2 minutes)]
+    -> fentanyl ->
+    His face loosens a little.
+    -> next
 + [Go back] -> choices
 
 === give_atropine ===
@@ -250,12 +260,41 @@ It goes in slowly, through the bone. His blood pressure stays where it was.
 
 === pace ===
 ~ paced = true
-Tariq sets it to 70. Leon’s whole chest jerks with every spike, and he cries out. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 90; BP 70/38; RR 30; PACING 70
+{
+- worse: Tariq sets it to 70, and starts turning up the current. Leon’s whole chest jerks with every spike, and he cries out. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 90; BP 60/32; RR 30; PACING 70
+- else: Tariq sets it to 70, and starts turning up the current. Leon’s whole chest jerks with every spike, and he cries out. # bedside: ECG rhythm-slow-broad; HR 40; SpO₂ 92; BP 76/40; RR 30; PACING 70
+}
 “It’s working! It says 70,” says Beth.
-Your fingers are on the pulse in his neck. It’s 40. You turn the current up, and then all the way up. 40.
-* [Turn it off, and give him something for the pain]
-    Tariq does both.
+Your fingers are on the pulse in his neck. It’s 40.
+-> pacing
+
+=== pacing ===
+* [“Turn it up.” (1 minute)]
+    ~ clock += 1
+    ~ turned_up = true
+    Tariq turns it up, and then all the way up. Leon’s arms are jerking now as well. {eased:He groans|He cries out again}. Under your fingers, it’s still 40.
+    -> still_pacing
+* {not eased} [“Give him something for the pain.” (2 minutes)]
+    -> fentanyl ->
+    He stops crying out, but his chest still jerks with every spike. His pulse is still 40.
+    -> still_pacing
+* [“That’s not his pulse. Turn it off.”]
+    The jerking stops. {eased:He|He stops crying out, and} lies still. Nothing else has changed.
     -> next
+
+// Both of those take time, and his heart may not have it.
+=== still_pacing ===
+{ clock >= stops:
+    Tariq turns the pacer off.
+    -> runs_together
+}
+-> pacing
+
+=== fentanyl ===
+~ clock += 2
+~ eased = true
+Tariq unlocks the cupboard, and Beth checks it with him: 25 micrograms of fentanyl, given slowly.
+->->
 
 === ring ===
 Who?
@@ -679,6 +718,11 @@ A slow heart with wide complexes is a high potassium until you’ve shown it isn
 The chart for a slow heart puts the cause before any drug, and its example is electrolytes. # ref: rcuk-slow-heart-2025
 \- **Atropine:** the chart gives it to anyone this ill. The guideline beside it says not to, in high-grade heart block with wide complexes. With a high potassium, it may do nothing. # ref: rcuk-als-2025 # ref: slade-2008
 \- **Pacing:** the Kidney Association says two things. It may not work, and can set off other rhythms. And it may be useful while treatment starts. {paced:So trying it wasn’t wrong, but it must never hold up the calcium.|So it’s no reason to hold up the calcium.} # ref: ukka-potassium-2026
+{paced:
+    \- **Did it capture?** Check two things. On the screen, every spike needs a wide beat straight after it. Then feel for a pulse at the same rate. Leon’s spikes had no beats after them, and the 70 was only the pacer counting itself. # ref: mod-pacing-2026
+    \- **If it doesn’t:** turning it up is the usual next step.{turned_up: You did, and it cost a minute and more pain.} But a high potassium makes the heart harder to pace, so it may not answer at any current. If it had worked, he’d have needed it left on. # ref: mod-pacing-2026 # ref: ukka-potassium-2026
+    \- **The pain:** pacing hurts, so anyone awake needs pain relief, whether or not it works. {eased:You gave him some.|He didn’t get any.} Fentanyl suits him better than morphine, which builds up when kidneys fail. Keep each dose small, and watch his breathing. # ref: mod-pacing-2026 # ref: think-kidneys-2015
+}
 {infusion:
     \- **An adrenaline infusion:** it’s on the chart too, for when atropine fails. But it was more likely to harm him than help. It narrows the arteries that feed the heart, makes the heart push harder, and can set off dangerous rhythms. His heart was already struggling. He needed calcium to steady it until dialysis could treat the cause, and this took six of the minutes he had.
 }
