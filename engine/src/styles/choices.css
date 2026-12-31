@@ -85,6 +85,3 @@
     white-space: nowrap;
   }
 }
-.loading {
-  color: var(--ink-muted);
-}

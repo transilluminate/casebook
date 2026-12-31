@@ -2,6 +2,7 @@
  * Design rules that code can check. Colours live only in casebook-core's tokens.css,
  * and every text pairing meets WCAG AA (4.5:1 text, 3:1 interface parts) in both themes.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -135,12 +136,13 @@ it('never hides the keyboard focus, except where a :focus-visible outline takes 
   ]);
 });
 
-it('draws the tab icon as the mark, in the themes’ colours', async () => {
+it('draws the tab icon and the loading page’s book as the mark, in the themes’ colours', async () => {
   const { LOGO } = await import('../../engine/src/Logo.tsx');
   const icon = readFileSync(join(repo, 'design/favicon.svg'), 'utf8');
   expect(icon).toContain(`d="${LOGO.book}"`);
   expect(icon).toContain(`d="${LOGO.fork}"`);
   for (const [cx, cy] of LOGO.ends) expect(icon).toContain(`cx="${cx}" cy="${cy}"`);
+  expect(readFileSync(join(repo, 'engine/index.html'), 'utf8')).toContain(`d="${LOGO.book}"`);
   const [lightRules, darkRules] = icon.split('@media (prefers-color-scheme: dark)') as [string, string];
   for (const [rules, t] of [
     [lightRules, light],
@@ -150,4 +152,11 @@ it('draws the tab icon as the mark, in the themes’ colours', async () => {
     expect(rules).toContain(`.fork { stroke: ${t.accent}; }`);
     expect(rules).toContain(`.end { fill: ${t.accent}; }`);
   }
+});
+
+it('lets the loading page’s own script run, and no other in the page', () => {
+  const html = readFileSync(join(repo, 'engine/index.html'), 'utf8');
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => code!);
+  const hashes = inline.map((code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+  expect(/script-src ([^;]*);/.exec(html)?.[1]).toBe(["'self'", ...hashes].join(' '));
 });

@@ -7,6 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { Footer } from '../Footer.tsx';
 import { casePagePath, casePath, type CaseFile, type ManifestCase, type PathwayManifest, type Takeaway } from '../manifest.ts';
+import { useLoading } from '../loading.ts';
 import { Logo } from '../Logo.tsx';
 import { FoldedTakeaways, Takeaways } from './Takeaways.tsx';
 import { BASE, framed, getJson } from '../route.ts';
@@ -259,14 +260,20 @@ export function Player({ path }: { path: string }) {
                 )}
               </>
             ) : (
-              <p class="loading">Loading…</p>
+              <Waiting />
             )}
           </article>
-          <Footer />
+          {problem && <Footer />}
         </div>
       </div>
     </div>
   );
+}
+
+/** While the case is fetched: nothing of its own, as the page's own loading tree is still up. */
+function Waiting() {
+  useLoading();
+  return null;
 }
 
 /**
