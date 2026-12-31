@@ -1,4 +1,4 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Marks checked by AR, 2026-12-31.
 # From Casebook Media. Change its words and marks there, then update it: only spot: is kept from here.
 # PTB-XL ECG 9619: man, 76.
 # PTB-XL says: NORM (normal ECG, 50% likely); 1AVB (first degree AV block, 100% likely); SR (sinus rhythm).
@@ -6,7 +6,7 @@
 # Measured by the machine: rate 74, PR 354, QRS 82, QT 382, QTc 424.
 
 item: ecg-first-degree-block
-version: 463050ad6c31
+version: 2d58e9e943a3
 title: A 12-lead ECG, rate about 70
 alt: A 12-lead ECG with a rate of about 70 a minute.
 file: ecg.json
@@ -44,8 +44,10 @@ layers:
           - {at: 7.276, label: P}
           - {at: 8.064, label: P}
           - {at: 8.856, label: P}
-      - id: long-pr
+      - id: group
         label: A long PR interval
         describe: From the start of the P wave to the start of the QRS is about eight small squares, over 300 ms. Up to five (200 ms) is normal.
-        lead: II
-        box: {from: 1.49, to: 1.82, mv: [-0.15, 0.25]}
+        lead: V4
+        boxes:
+          - {from: 7.972, to: 8.461, mv: [-0.46, 0.58]}
+          - {lead: II, from: 1.423, to: 1.977, mv: [-0.49, 1.23]}
