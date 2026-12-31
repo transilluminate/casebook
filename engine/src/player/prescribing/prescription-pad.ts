@@ -1,6 +1,17 @@
 /** What a prescription pad does with the learner's picks. No DOM, so it is unit-tested (tests/engine/prescription-pad.test.ts). */
 import type { Prescription, RxField } from '../../manifest.ts';
-import { comesTo, findings, inIVWords, inMg, judge, orderText, parseOrder, type Judgement, type Verdict } from './dosing.ts';
+import {
+  comesTo,
+  findings,
+  inIVWords,
+  inMg,
+  judge,
+  orderText,
+  parseOrder,
+  rateUnder,
+  type Judgement,
+  type Verdict,
+} from './dosing.ts';
 import { listedAs, formNoun, inForm } from './equivalent-forms.ts';
 
 export type Written = Partial<Record<RxField, string>>;
@@ -188,6 +199,13 @@ function readyMadeAs(p: Prescription, w: Written) {
 export function comesToWritten(p: Prescription, w: Written): string | undefined {
   const order = p.order && w.dose ? parseOrder(w.dose) : '';
   return typeof order === 'string' ? undefined : comesTo(order, p.order!.patient.weight_kg);
+}
+
+/** What a written infusion gives each minute (or hour), in its own dose rule's unit, for the story; undefined if it isn't one. */
+export function rateWritten(p: Prescription, w: Written): number | undefined {
+  const regimen = p.order?.regimens[orderMedicine(p, w) ?? ''];
+  const order = regimen && w.dose ? parseOrder(w.dose) : '';
+  return typeof order === 'string' ? undefined : rateUnder(regimen!, order, p.order!.patient, listedAs(p, w.drug) ?? w.drug);
 }
 
 /** Everything wrong with what was written on an order pad, for the debrief; empty when it is right. */

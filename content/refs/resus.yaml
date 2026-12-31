@@ -6,6 +6,11 @@ sign-158:
   url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
   last_checked: 2026-12-25
 # Acute asthma and recommendation 39: PDF p25. NIV not for acute asthma with hypercapnic failure. Most asthma deaths: presenting in extremis, or not ventilated at once when indicated (evidence statement, same page; read 2026-12-28).
+swansea-asthma-2024:
+  title: "Swansea Bay University Health Board: Management of acute asthma (2024)"
+  url: https://sbuhb.nhs.wales/files/freedom-of-information-disclosure-log-2025/january/25-a-056-cid22-management-of-acute-asthma-revised-july-2024-redacted-pdf/
+  last_checked: 2026-12-31
+# Salbutamol infusion: starts at 5 micrograms a minute, usual range 3 to 20, by response: PDF p5. The Ventolin infusion SmPC gives the same range (4.2).
 bts-ics-2016:
   title: "BTS/ICS: Ventilatory management of acute hypercapnic respiratory failure in adults (Thorax 2016)"
   url: https://doi.org/10.1136/thoraxjnl-2015-208209

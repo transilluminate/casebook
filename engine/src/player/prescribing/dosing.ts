@@ -699,6 +699,20 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   return out;
 }
 
+/**
+ * How much of a running infusion reaches the patient, in the words of its dose rule: 10, where the rule is in
+ * micrograms a minute and the bag gives that. Undefined if the rule isn't a rate, or the order isn't an infusion.
+ */
+export function rateUnder(regimen: Regimen, order: Order, p: PatientFactors, product?: string): number | undefined {
+  const rule = ruleFor(regimen, p, product);
+  if (!rule || rule.avoid || !rule.dose.per || !order.infusion) return undefined;
+  const given = measure(order.dose, p, strengthOf(product));
+  const one = measure({ ...rule.dose, amount: 1 }, p, strengthOf(product));
+  if (given.count !== one.count) return undefined;
+  const minutes = minutesOf(order.infusion) / (rule.dose.per === 'hour' ? 60 : 1);
+  return Number((given.value / minutes / one.value).toPrecision(3));
+}
+
 /** What is wrong with an order for a medicine given as a running infusion: judged on what reaches the patient, not the bag. */
 function rateFindings(
   rule: DoseRule,
