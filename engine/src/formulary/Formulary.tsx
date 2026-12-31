@@ -5,6 +5,9 @@ import { medicinePagePath } from '../manifest.ts';
 import { Page } from '../pages/Page.tsx';
 import { BASE, getJson } from '../route.ts';
 
+/** Beside the wordmark on every formulary page: the way back to all the medicines. */
+export const FORMULARY = { name: 'Formulary', path: 'formulary/' };
+
 const STATUS = { draft: 'Draft', review: 'In review', published: 'Reviewed' };
 
 export function Formulary() {
@@ -16,7 +19,7 @@ export function Formulary() {
   const medicines = index?.medicines ?? [];
   const waiting = medicines.filter((m) => m.status !== 'published').length;
   return (
-    <Page title="Medicines and doses" status={waiting ? 'review' : 'published'}>
+    <Page title="Medicines and doses" wide section={FORMULARY} status={waiting ? 'review' : 'published'}>
       <p class="lede">
         When a learner writes a prescription, Casebook judges it by the doses here. Choose a medicine to read its doses, and try
         them on a patient.

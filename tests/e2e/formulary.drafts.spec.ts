@@ -9,6 +9,8 @@ test('lists every medicine, and opens one', async ({ page }) => {
   await expectNoAxeViolations(page);
   await page.getByRole('link', { name: 'Apixaban' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Apixaban' })).toBeVisible();
+  await page.getByRole('link', { name: 'Formulary', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Medicines and doses' })).toBeVisible();
 });
 
 test('apixaban: the patient decides the line, the answer and each verdict', async ({ page }) => {
@@ -83,4 +85,5 @@ test('salbutamol: opens each indication on the product its ready-mades are for, 
 test('a medicine there isn’t says so', async ({ page }) => {
   await page.goto('formulary/moonshine/');
   await expect(page.getByRole('heading', { level: 1, name: 'Medicine not found' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Formulary', exact: true })).toBeVisible();
 });

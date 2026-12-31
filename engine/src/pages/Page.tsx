@@ -9,6 +9,7 @@ import { Footer } from '../Footer.tsx';
  * The frame every plain page shares: the wordmark, the title and the footer.
  * `tool`: a working page (the ECG picker), wide, its title beside the wordmark, so the work starts near the top.
  * `wide`: a plain page with room for two columns. `status`: says across the top that nobody has signed it off.
+ * `section`: the part of the site it's in, named beside the wordmark as the way back to that part's first page.
  */
 export function Page({
   title,
@@ -16,12 +17,14 @@ export function Page({
   tool = false,
   wide = false,
   status = 'published',
+  section,
 }: {
   title: string;
   children: ComponentChildren;
   tool?: boolean;
   wide?: boolean;
   status?: CaseStatus;
+  section?: { name: string; path: string };
 }) {
   useEffect(() => {
     document.title = title === 'Casebook' ? title : `${title} · Casebook`;
@@ -55,6 +58,11 @@ export function Page({
                 <Logo />
                 Casebook
               </a>
+              {section && (
+                <a class="wordmark__section" href={BASE + section.path}>
+                  {section.name}
+                </a>
+              )}
             </p>
           )
         )}

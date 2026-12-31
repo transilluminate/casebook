@@ -29,6 +29,20 @@ a.player__brand {
   color: var(--ink);
   text-decoration: none;
 }
+/* Casebook | Formulary: the part of the site, and the way back to its first page. */
+.wordmark:has(.wordmark__section) {
+  display: flex;
+  align-items: center;
+}
+.wordmark .wordmark__section {
+  margin-left: 0.6em;
+  padding-left: 0.6em;
+  color: var(--accent);
+  border-left: 1px solid var(--rule-strong);
+}
+.wordmark__section:hover {
+  text-decoration: underline;
+}
 /* The mark: the book in the theme's ink, the story's fork in its accent. */
 .logo {
   flex: none;
