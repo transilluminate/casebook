@@ -65,29 +65,30 @@ test('dabigatran: says which dose counts when two fit, as the judge has it', asy
   await expect(page.locator('.regimen__line--on')).toContainText('Avoid it');
 });
 
-test('metformin: goes by eGFR, and by creatinine clearance from 75', async ({ page }) => {
-  await page.goto('formulary/metformin/');
+test('trimethoprim: goes by eGFR, and by creatinine clearance from 75', async ({ page }) => {
+  await page.goto('formulary/trimethoprim/');
   const set = async (to: Record<string, string>) => {
     for (const [name, value] of Object.entries(to)) await page.getByRole('slider', { name }).fill(value);
   };
   const here = page.locator('.regimen__line--on');
-  await set({ Age: '74', Weight: '52', Creatinine: '100' });
+  await set({ Age: '74', Weight: '52', Creatinine: '145' });
   await expect(page.locator('.try')).toContainText('These doses go by eGFR.');
   await expect(here.first()).not.toContainText('eGFR');
   await set({ Age: '75' });
   await expect(page.locator('.try')).toContainText('creatinine clearance instead of eGFR');
-  await expect(here.first()).toContainText('eGFR under 45');
+  await expect(here.first()).toContainText('eGFR 15 to 30');
   await expectNoAxeViolations(page);
 });
 
-test('nitrofurantoin: goes by eGFR at any age', async ({ page }) => {
-  await page.goto('formulary/nitrofurantoin/');
-  // An eGFR of 65 and a clearance of 36: under the line only by the one it doesn't go by.
-  for (const [name, value] of Object.entries({ Age: '89', Weight: '52', Creatinine: '90' }))
-    await page.getByRole('slider', { name }).fill(value);
-  await expect(page.locator('.try')).toContainText('These doses go by eGFR, even from age 75');
-  await expect(page.locator('.regimen__line--on').first()).toContainText('Usual dose');
-});
+for (const medicine of ['nitrofurantoin', 'metformin'])
+  test(`${medicine}: goes by eGFR at any age`, async ({ page }) => {
+    await page.goto(`formulary/${medicine}/`);
+    // An eGFR of 65 and a clearance of 36: under the line only by the one it doesn't go by.
+    for (const [name, value] of Object.entries({ Age: '89', Weight: '52', Creatinine: '90' }))
+      await page.getByRole('slider', { name }).fill(value);
+    await expect(page.locator('.try')).toContainText('These doses go by eGFR, even from age 75');
+    await expect(page.locator('.regimen__line--on').first()).not.toContainText('eGFR');
+  });
 
 test('calcium chloride: a ready-made that is wrong on purpose says so', async ({ page }) => {
   await page.goto('formulary/calcium-chloride/');
