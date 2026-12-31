@@ -14,16 +14,17 @@ regimens:
     checked_against:
       - title: UK Kidney Association, Management of hyperkalaemia in adults (July 2026)
         url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf
-        where: '16.2a, 16.2b; Table 12, PDF page 78'
-        checked: 2026-12-27
+        where: '16.2a, 16.2b; Table 12, PDF page 78; the rate, PDF page 82'
+        checked: 2026-12-31
       - title: Resuscitation Council UK, Special circumstances guidelines (2025)
         url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
         where: Hyperkalaemia
         checked: 2026-12-27
     rules:
-      # 6.8 mmol of calcium: 30 ml of 10% (3 g), undiluted, over 10 minutes in both.
+      # 6.8 mmol of calcium: 30 ml of 10% (3 g), undiluted, over 10 minutes in both. Up to 15 is allowed: 2 ml a minute, the
+      # rate for a low calcium, which clinicians have used here too (UKKA, PDF page 82, which prefers 10).
       - dose: { min: 3, max: 3, unit: g }
-        over_minutes: { min: 10, max: 20 }
+        over_minutes: { min: 10, max: 15 }
         once: true
         routes: [IV]
 ready_made:

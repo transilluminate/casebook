@@ -715,6 +715,7 @@ It looked like complete heart block, and in a way it was. The cause was a potass
 === where_it_was ===
 \**Where you could have found it**
 A slow heart with wide complexes is a high potassium until you’ve shown it isn’t. # pearl: slow-and-broad
+A high potassium can copy almost any rhythm, but when it turns dangerous, it’s usually slow. In one study, 28 patients with a very high potassium got worse: 22 had a slow heart that needed treatment, and 2 had VT. # ref: durfey-2017
 \- **His left arm**, by {hm(ready + 1)}. {looked:You looked at {hm(looked)}.} A buzzing vein under a scar is a fistula, made for dialysis.
 \- **The gas**, by {kit_gas:{hm(ready + 2)}|{hm(ready + 3)}}. {gas_at:You had it at {hm(gas_at)}.|You didn’t have one before {arrested:his heart stopped|the calcium}.}
 \- **His neighbour**, by {hm(ready + 1)}. {neighbour_at:You asked at {hm(neighbour_at)}.} Three mornings a week in a minibus is often dialysis.
