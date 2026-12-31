@@ -92,6 +92,21 @@ describe('judge', () => {
     expect(j.why).toBe('500 mg a dose is more than the 440 mg (10 mg/kg) allowed for this patient (44 kg, under 50 kg)');
     expect(v('400 mg oral four times a day', { weight_kg: 44 })).toMatchObject({ verdict: 'right' });
   });
+  it('holds a day’s most by weight to its ceiling', () => {
+    const light = (text: string, weight_kg: number) => {
+      const daily_max = { amount: 60, unit: 'mg' as const, per_kg: true, never_over: 2000 };
+      const rules: DoseRule[] = [{ dose: { max: 15, unit: 'mg', per_kg: true }, daily_max, routes: ['oral'] }];
+      return judge({ id: 'pain', indication: 'Pain', rules }, order(text), { weight_kg });
+    };
+    expect(light('500 mg oral four times a day', 44).verdict).toBe('right');
+    expect(light('600 mg oral four times a day', 44)).toMatchObject({
+      verdict: 'over',
+      why: '2.4 g in 24 hours is more than the 2 g allowed',
+    });
+    // Lighter still, the weight is the limit: 30 kg is 1.8 g.
+    expect(light('450 mg oral four times a day', 30).verdict).toBe('right');
+    expect(light('450 mg oral every 4 hours', 30).why).toBe('2.7 g in 24 hours is more than the 1.8 g (60 mg/kg) allowed');
+  });
   it('says too much first, then the wrong indication, route, too little and duration', () => {
     expect(v('1 g oral four times a day for 5 days').why).toBe('4 g in 24 hours is more than the 3 g allowed');
     expect(v('1 g oral once a day for 5 days', { weight_kg: 70 }, 'fever').verdict).toBe('other-indication');

@@ -48,5 +48,5 @@ Not the order her weight calls for.
 
 === debrief ===
 # stage: Debrief
-The usual adult dose assumes an adult of usual weight. At 50 kg or under, reduce it: often to 500 mg a dose, or by weight (15 mg/kg, as the BNF gives for IV paracetamol under 51 kg). And check she can swallow what you prescribe.
+The usual adult dose assumes an adult of usual weight. At 50 kg or under, reduce it: often to 500 mg a dose, or by weight (15 mg/kg, as the BNF gives for IV paracetamol under 51 kg). Whichever you use, no more than 60 mg/kg in a day, and never over 2 g: for her, 500 mg four times a day reaches it. And check she can swallow what you prescribe.
 -> END

@@ -42,6 +42,9 @@ describe('a dose in words', () => {
       'No more than 60 mg/kg in 24 hours.',
       'Either regularly or when required.',
     ]);
+    expect(said({ daily_max: { amount: 60, unit: 'mg', per_kg: true, never_over: 2000 } }).also[0]).toBe(
+      'No more than 60 mg/kg in 24 hours, and never over 2 g.',
+    );
     expect(said({ once: true }).also).toEqual([]);
   });
 

@@ -133,8 +133,8 @@ export interface DoseRule {
   over_minutes?: { min?: number | undefined; max?: number | undefined } | undefined;
   /** It has to go in with glucose, this many grams of it, as insulin for a high potassium does. */
   glucose_g?: { min: number; max: number } | undefined;
-  /** The most in 24 hours. */
-  daily_max?: Quantity | undefined;
+  /** The most in 24 hours. One per kg can have a ceiling, in the same unit, whatever the weight: 60 mg/kg, never over 2000. */
+  daily_max?: (Quantity & { never_over?: number | undefined }) | undefined;
   times_a_day?: { min?: number | undefined; max: number } | undefined;
   days?: { min?: number | undefined; max?: number | undefined } | undefined;
   /** Given once only (the BNF's "for 1 dose"), as a reversal agent or a loading dose is: a regular order is too long. */
@@ -627,9 +627,13 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
   }
   if (rule.daily_max) {
     const daily = { value: dose * times, count: doseM.count };
-    const most = at(rule.daily_max.amount, rule.daily_max.unit, rule.daily_max.per_kg);
+    const { never_over = Infinity } = rule.daily_max;
+    const byWeight = at(rule.daily_max.amount, rule.daily_max.unit, rule.daily_max.per_kg);
+    const ceiling = at(never_over, rule.daily_max.unit);
+    const capped = moreThan(byWeight.value, ceiling.value);
+    const most = capped ? ceiling : byWeight;
     if (most.count === daily.count && moreThan(daily.value, most.value)) {
-      const kg = rule.daily_max.per_kg ? ` (${rule.daily_max.amount} ${unitText(2, rule.daily_max.unit)}/kg)` : '';
+      const kg = rule.daily_max.per_kg && !capped ? ` (${rule.daily_max.amount} ${unitText(2, rule.daily_max.unit)}/kg)` : '';
       out.push({ verdict: 'over', why: `${show(daily)} in 24 hours is more than the ${show(most)}${kg} allowed${forThem}` });
     }
   }

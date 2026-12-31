@@ -41,6 +41,20 @@ it.each([
   );
 });
 
+it.each(['daily_max: { amount: 4, unit: g, never_over: 5 }', 'daily_max: { amount: 60, unit: mg, per_kg: true, never_over: 2 }'])(
+  'learner formulary: a ceiling is on an amount per kg, in the same unit (%s)',
+  (daily) => {
+    const s = sandbox({ formulary: true });
+    s.edit(MEDICINE, 'daily_max: { amount: 60, unit: mg, per_kg: true, never_over: 2000 }', daily);
+    expect(
+      s
+        .check()
+        .errors.map((e) => e.message)
+        .join(),
+    ).toContain('never_over: is a ceiling on a daily_max: per kg');
+  },
+);
+
 it('learner formulary: a daily_max that could never apply, and a dose per kg for a patient with no weight', () => {
   const s = sandbox({ formulary: true });
   s.edit(
