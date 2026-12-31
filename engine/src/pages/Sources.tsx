@@ -69,6 +69,16 @@ export function Sources() {
         </External>
         .
       </p>
+      <h2>Condition codes</h2>
+      <p>
+        The formulary gives the nearest ICD-11 codes to its indications, with WHO’s own titles: International Classification of
+        Diseases, Eleventh Revision (ICD-11), World Health Organization (WHO) 2019{' '}
+        <External href="https://icd.who.int/browse11">https://icd.who.int/browse11</External>. Licensed under the{' '}
+        <External href="https://creativecommons.org/licenses/by-nd/3.0/igo/">
+          Creative Commons Attribution-NoDerivatives 3.0 IGO licence (CC BY-ND 3.0 IGO)
+        </External>
+        . The indications themselves are in our own words, not WHO’s.
+      </p>
       <h2>ECGs</h2>
       <p>
         ECGs are drawn from real recordings in <External href="https://physionet.org/content/ptb-xl/1.0.3/">PTB-XL</External>{' '}

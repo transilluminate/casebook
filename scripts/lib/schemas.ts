@@ -1301,6 +1301,28 @@ const doseCheckSchema = z.strictObject({
   checked: isoDate.nullable(),
 });
 
+/** The longest an indication: and its who: may be: a label and a phrase, so neither can be a sentence from a label or the BNF. */
+export const INDICATION_MAX = 40;
+export const WHO_MAX = 95;
+
+/**
+ * content/formulary/icd11.yaml: the ICD-11 codes in use, with WHO's own title and address for each. WHO's licence (CC
+ * BY-ND 3.0 IGO) wants all three kept together, and no title changed.
+ */
+export const icd11Schema = z.strictObject({
+  release: z.string().regex(/^\d{4}-\d{2}$/, 'the ICD-11 release the titles are from, e.g. 2026-01'),
+  codes: z.record(
+    z.string().regex(/^[0-9A-Z]{4}(\.[0-9A-Z]{1,3})?$/, 'an ICD-11 code, e.g. BC81.3'),
+    z.strictObject({
+      title: z.string().min(1),
+      uri: z
+        .string()
+        .regex(/^http:\/\/id\.who\.int\/icd\/release\/11\/mms\/\d+(\/(other|unspecified))?$/, "WHO's address for it"),
+    }),
+  ),
+});
+export type Icd11Yaml = z.infer<typeof icd11Schema>;
+
 /**
  * A learner-formulary medicine: content/formulary/medicines/<name>.yaml. Selected indications, not a monograph: the
  * ones our cases use, and their neighbours. Written in our own words, every number sourced. It has no
@@ -1331,8 +1353,20 @@ export const learnerMedicineSchema = z.strictObject({
     .array(
       z.strictObject({
         id,
-        /** Who and what it is for, e.g. "Acute asthma attack in an adult". */
-        indication: z.string().min(1),
+        /**
+         * What it is for, as a short label a colleague would say, in our own words: "Preventing stroke in AF". Never the
+         * sentence a source has: anything that narrows it goes in who:.
+         */
+        indication: z
+          .string()
+          .min(1)
+          .max(INDICATION_MAX, `indication: is a short label, ${INDICATION_MAX} characters at most: put the rest in who:`),
+        /** Whom it is for, in our own words, with every limit on that: "Adults with non-valvular AF and a risk factor for stroke". */
+        who: z.string().min(1).max(WHO_MAX, `who: is a phrase, ${WHO_MAX} characters at most`),
+        /** What it is about, by id from content/conditions.yaml, as a case has. */
+        conditions: z.array(id).min(1),
+        /** The nearest ICD-11 codes, from content/formulary/icd11.yaml. Left out where none fits. */
+        icd11: z.array(z.string()).min(1).optional(),
         /**
          * Two or more pages from different publishers (an SmPC, NICE, a trust guideline…) it was checked against.
          * pnpm check counts publishers by web address (www. and cks.nice.org.uk are both NICE); the BNF, by its name.

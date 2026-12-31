@@ -4,13 +4,14 @@ import type { Visual } from '../../../engine/src/manifest.ts';
 import { loadFormulary } from '../formulary.ts';
 import type { LoadedAside } from '../loaded-content.ts';
 import { loadEcgs, loadMedia, loadRhythms } from '../media.ts';
-import { loadMedicines } from '../medicines.ts';
+import { ICD11, loadMedicines } from '../medicines.ts';
 import { EXAMPLES, type Problems } from '../problems.ts';
 import {
   asideFrontmatter,
   pearlSchema,
   rangesSchema,
   conditionsSchema,
+  icd11Schema,
   findingsSchema,
   castSchema,
   refsSchema,
@@ -82,7 +83,8 @@ export function loadLibrary(root: string, today: string, problems: Problems): Li
   const cast = existsSync(join(root, EXAMPLES.cast)) ? (parseYaml(root, EXAMPLES.cast, castSchema, problems) ?? {}) : {};
   const formulary = loadFormulary(root, problems);
   const inFormulary = new Set(formulary?.names);
-  const medicines = loadMedicines(root, problems, formulary ? inFormulary : null, formulary ?? undefined);
+  const icd11 = existsSync(join(root, ICD11)) ? (parseYaml(root, ICD11, icd11Schema, problems)?.codes ?? {}) : {};
+  const medicines = loadMedicines(root, problems, formulary ? inFormulary : null, formulary ?? undefined, { conditions, icd11 });
   const citedByPublished = new Set<string>();
   const asides = new Map<string, LoadedAside>();
   for (const name of listFiles(join(root, 'content/asides'), '.md')) {
@@ -180,6 +182,7 @@ export function loadLibrary(root: string, today: string, problems: Problems): Li
     formulary,
     inFormulary,
     medicines,
+    icd11,
     asides,
     pearls,
     visuals,

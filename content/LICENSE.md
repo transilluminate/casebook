@@ -11,5 +11,8 @@ Content marked `draft` or `review` has not been checked by a clinician and is no
 `content/formulary/dmd.tsv` is not ours: it is from the NHS Dictionary of Medicines and Devices (NHS Business
 Services Authority) and is under the Open Government Licence v3.0 (see `content/formulary/README.md`).
 
+The codes, titles and addresses in `content/formulary/icd11.yaml` aren't ours either: they are from the World Health
+Organization's ICD-11, under CC BY-ND 3.0 IGO (https://creativecommons.org/licenses/by-nd/3.0/igo/), so they can't be changed.
+
 The code is MIT licensed (see `/LICENSE`). Fonts are under the SIL Open Font Licence (Atkinson Hyperlegible
 Next and Mono: Braille Institute; Source Serif 4: Adobe). Icons: Lucide (ISC).

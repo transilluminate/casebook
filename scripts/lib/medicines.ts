@@ -24,7 +24,14 @@ import {
 } from '../../engine/src/player/prescribing/dosing.ts';
 import type { Prescription } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
-import { learnerMedicineSchema, namesBnf, type ChartPadYaml, type LearnerMedicineYaml, type OrderPadYaml } from './schemas.ts';
+import {
+  learnerMedicineSchema,
+  namesBnf,
+  type ChartPadYaml,
+  type Icd11Yaml,
+  type LearnerMedicineYaml,
+  type OrderPadYaml,
+} from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 import type { RxProblem } from './prescriptions.ts';
 
@@ -89,7 +96,7 @@ function checkedAgainst(r: LearnerMedicineYaml['regimens'][number], file: string
     });
   }
   for (const s of r.checked_against) {
-    const run = sharedRun(r.indication, s.where);
+    const run = sharedRun(`${r.indication} ${r.who}`, s.where);
     if (run) {
       problems.warn({
         code: 'indication-copied',
@@ -101,18 +108,23 @@ function checkedAgainst(r: LearnerMedicineYaml['regimens'][number], file: string
   }
 }
 
+/** The ICD-11 codes its indications use. */
+export const ICD11 = 'content/formulary/icd11.yaml';
+
 /** Where the learner formulary's medicines live, one file each. */
 export const MEDICINES = 'content/formulary/medicines/';
 
 /**
  * Loads and checks every learner-formulary medicine, by file name. `dmd` is every dm+d product name, if loaded; `vtm`,
- * the medicine (VTM) each product is a form of, and their names, if dmd.tsv has them.
+ * the medicine (VTM) each product is a form of, and their names, if dmd.tsv has them; `known`, what an indication can be
+ * filed under.
  */
 export function loadMedicines(
   root: string,
   problems: Problems,
   dmd: Set<string> | null,
   vtm?: { vtmOf: Map<string, string>; vtms: Map<string, string> },
+  known?: { conditions: Record<string, string>; icd11: Icd11Yaml['codes'] },
 ): Map<string, LearnerMedicine> {
   const out = new Map<string, LearnerMedicine>();
   const dir = MEDICINES;
@@ -126,6 +138,12 @@ export function loadMedicines(
     for (const r of m.regimens) {
       if (regimens.has(r.id)) error(`regimen "${r.id}" appears twice`, 'give each regimen its own id');
       regimens.add(r.id);
+      if (known) {
+        for (const c of r.conditions.filter((c) => !Object.hasOwn(known.conditions, c)))
+          error(`${r.id}: condition "${c}" is not in ${EXAMPLES.conditions}`, 'use one that is, or add it there');
+        for (const c of (r.icd11 ?? []).filter((c) => !Object.hasOwn(known.icd11, c)))
+          error(`${r.id}: ICD-11 code "${c}" is not in ${ICD11}`, "add it there, with WHO's title and address for it, unchanged");
+      }
       // Rules may be for some products only (an oral solution every 4 hours, modified-release twice a day): each product
       // needs its own rules to end with one for everyone, and none for everyone before then.
       const perProduct = r.rules.some((rule) => rule.products);
@@ -269,7 +287,7 @@ const regimenOf = (m: LearnerMedicineYaml, id: string): Regimen | undefined => m
  */
 export function regimenVersion(
   m: LearnerMedicineYaml,
-  { id, indication, rules, usual }: LearnerMedicineYaml['regimens'][number],
+  { id, indication, who, rules, usual }: LearnerMedicineYaml['regimens'][number],
 ): string {
   const { products, controlled } = m;
   const ready = m.ready_made.filter((o) => o.for === id);
@@ -283,7 +301,7 @@ export function regimenVersion(
               .map(([k, x]) => [k, inOrder(x)]),
           )
         : v;
-  const all = JSON.stringify(inOrder({ indication, rules, usual, products, controlled, ready }));
+  const all = JSON.stringify(inOrder({ indication, who, rules, usual, products, controlled, ready }));
   return createHash('sha256').update(all).digest('hex').slice(0, 8);
 }
 

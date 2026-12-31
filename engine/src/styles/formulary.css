@@ -1,61 +1,111 @@
-/* The formulary pages (formulary/): each medicine's doses in sentences, and a patient to try them on. */
+/* The formulary pages (formulary/): a row for each thing a medicine is for, and a patient to try its doses on. */
 .page__main--wide,
 .page__main--wide ~ .site-footer {
   max-width: 68rem;
 }
-.page__main--wide > p {
-  max-width: var(--measure);
-}
-.formulary__small {
-  margin: var(--space-4) 0 var(--space-1);
-  font-size: var(--step-0);
-}
-.formulary__plain {
-  margin: 0;
+/* All the medicines: a card each, the whole of it the link. */
+.medicines-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
 }
-.regimen {
-  margin-top: var(--space-6);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--rule-strong);
+.medicines-list li {
+  position: relative;
+  padding: var(--space-4);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--duration);
 }
-.regimen h2 {
-  margin-top: var(--space-4);
+.medicines-list li:hover {
+  border-color: var(--accent-line);
 }
-.regimen h3,
-.regimen h4 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-0);
-  line-height: 1.3;
-}
-.regimen h4 {
-  margin-top: var(--space-4);
-}
-.regimen p {
+.medicines-list h2 {
   margin: 0;
+  font-size: var(--step-1);
 }
-.regimen .regimen__product {
-  max-width: 32rem;
-  margin-bottom: var(--space-4);
+.medicines-list a {
+  text-decoration: none;
 }
-.regimen__columns {
+.medicines-list a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.medicines-list p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.page__main--wide .medicine__products {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-muted);
+}
+/* One medicine: a row for each indication, and the patient being tried beside them all, or under them on a phone. */
+.medicine {
   display: grid;
-  gap: var(--space-5) var(--space-6);
-}
-@media (min-width: 52rem) {
-  .regimen__columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-.regimen__about {
+  gap: var(--space-5);
+  align-items: start;
   margin-top: var(--space-5);
 }
-.regimen__about li {
+@media (min-width: 60rem) {
+  .medicine--try {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+  .try {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+.medicine__rows,
+.try,
+.opinion {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.try,
+.opinion {
+  padding: var(--space-4);
+}
+.regimen {
   display: grid;
-  justify-items: start;
-  padding: var(--space-2) 0;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4);
+}
+.regimen + .regimen {
   border-top: 1px solid var(--rule);
+}
+@media (min-width: 40rem) {
+  .regimen {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+.regimen h2,
+.try h2,
+.opinion h2 {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+.regimen h3,
+.try h3,
+.try h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--step-0);
+  line-height: 1.35;
+}
+.regimen p,
+.try p,
+.opinion p {
+  margin: 0;
 }
 .regimen__hint {
   display: block;
@@ -65,24 +115,31 @@
 .regimen__lines {
   display: grid;
   gap: var(--space-2);
-  margin: var(--space-2) 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+.regimen__lines + h3 {
+  margin-top: var(--space-3);
+}
+/* Room for the tint, without moving the words out of line with the heading beside them. */
 .regimen__line {
-  padding: var(--space-3) var(--space-4);
-  background: var(--paper-raised);
-  border: 1px solid var(--rule);
-  border-left: 4px solid var(--rule-strong);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius);
+  transition: background-color var(--duration);
 }
 .regimen__line--on {
-  border-color: var(--accent-line);
+  background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent-line);
 }
+/* Muted words are too faint on the tint. */
+.regimen__line--on .regimen__hint {
+  color: var(--ink);
+}
 .regimen__line ul {
-  margin: 0 0 var(--space-1);
-  padding-left: var(--space-5);
+  margin: 0;
+  padding-left: var(--space-4);
 }
 .regimen__dose {
   font-weight: 700;
@@ -92,13 +149,39 @@
 .regimen__line--avoid .regimen__dose {
   color: var(--danger);
 }
-.regimen .regimen__who {
-  min-height: 1.6em;
-  margin-top: var(--space-1);
+.regimen__about {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  margin: 0;
   font-size: var(--step--1);
+  /* Links one above another, each with room to tap (24 px). */
+  line-height: 1.75;
+}
+.regimen__about > div {
+  display: grid;
+  gap: 0 var(--space-3);
+}
+@media (min-width: 40rem) {
+  .regimen__about > div {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+  .regimen__about dd {
+    grid-column: 2;
+  }
+  .regimen__about dt {
+    grid-row: 1 / span 9;
+  }
+}
+.regimen__about dt {
+  color: var(--ink-muted);
+}
+.regimen__about dd {
+  margin: 0;
 }
 .patient {
   display: grid;
+  margin-top: var(--space-3);
   grid-template-columns: max-content minmax(0, 1fr) 6.5rem;
   align-items: center;
   gap: var(--space-2) var(--space-3);
@@ -111,31 +194,37 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.patient__sex {
-  margin-top: var(--space-2);
+.try .patient__sex {
+  margin: var(--space-2) 0;
 }
-.regimen .patient__answer {
+.try .patient__answer {
   display: grid;
   margin-top: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: var(--paper-raised);
-  border: 1px solid var(--rule);
+  background: var(--paper-sunk);
   border-radius: var(--radius);
 }
 .patient__answer strong {
   font-size: var(--step-1);
   line-height: 1.35;
 }
+.patient__answer > span {
+  display: grid;
+}
+.patient__for h4 {
+  margin-top: var(--space-4);
+}
+.patient__for + .patient__for {
+  margin-top: var(--space-4);
+}
 .orders {
-  margin-bottom: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .orders li {
   padding: var(--space-2) 0;
   border-top: 1px solid var(--rule);
-}
-.orders__own {
-  min-height: 2.5rem;
-  margin-top: var(--space-1);
 }
 .verdict {
   color: var(--accent);
@@ -144,46 +233,32 @@
   color: var(--danger);
 }
 
-/* Is this right? */
+/* Is this page right? */
 .opinion {
-  max-width: var(--measure);
-  margin-top: var(--space-5);
-  padding: var(--space-4);
-  background: var(--paper-raised);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  margin: var(--space-5) 0;
 }
-.opinion > p {
+.opinion > p,
+.opinion > [role='radiogroup'] {
   margin-top: var(--space-3);
 }
-.opinion label:not(.option) {
-  font-weight: 700;
-}
-.opinion textarea {
-  display: block;
-  width: 100%;
-  margin-top: var(--space-1);
-  padding: var(--space-2);
-  font: inherit;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius);
+/* What should change and what it was checked against, side by side where there's room. */
+.opinion__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-3);
 }
 .opinion__send {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2) var(--space-3);
-}
-/* Its line is kept from the start, so nothing moves when the note appears. */
-.regimen .opinion__note {
-  min-height: 1.6em;
-  margin-top: var(--space-2);
 }
 .opinion__text {
   padding: var(--space-3);
   font-size: var(--step--1);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  border: 1px solid var(--rule);
+  background: var(--paper-sunk);
+  border-radius: var(--radius);
 }

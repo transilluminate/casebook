@@ -7,7 +7,10 @@ products:
   - Adrenaline (base) 1mg/1ml (1 in 1,000) solution for injection ampoules
 regimens:
   - id: anaphylaxis-infusion
-    indication: Anaphylaxis that two intramuscular doses haven't settled, with expert help
+    indication: Anaphylaxis that hasn’t settled
+    who: People still unwell after two intramuscular doses, with expert help
+    conditions: [anaphylaxis]
+    icd11: [4A84]
     checked_against:
       - title: Resuscitation Council UK, Refractory anaphylaxis algorithm (2021)
         url: https://resus.org.uk/media/334/download

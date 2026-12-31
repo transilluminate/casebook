@@ -139,6 +139,30 @@ export function lineText({ who, dose: d, also: more }: Line, only: boolean): str
   return [only ? sentence(says) : `${who.length ? sentence(whoText(who)) : 'Everyone else'}: ${says}`, ...more].join(' ');
 }
 
+/** A regimen's lines for each set of products that share them: most have one, morphine's two are dosed differently. */
+export function linesByProduct(rules: Rule[], products: string[]): { products: string[]; lines: Line[] }[] {
+  const by = new Map<string, { products: string[]; lines: Line[] }>();
+  for (const p of products) {
+    const lines = linesOf(rules, p);
+    const key = JSON.stringify(lines);
+    const same = by.get(key);
+    if (same) same.products.push(p);
+    else by.set(key, { products: [p], lines });
+  }
+  return [...by.values()];
+}
+
+/**
+ * The lines in the order a prescriber thinks of them: the usual dose, then who has a different one, then who avoids it.
+ * The judge reads them down from the avoids (scripts/lib/medicines.ts holds avoids to coming first), so of two that
+ * both fit, the avoid counts, then the different dose listed first.
+ */
+export function toRead(lines: Line[]): Line[] {
+  const usual = lines.at(-1)!;
+  const rest = lines.slice(0, -1);
+  return [usual, ...rest.filter((l) => l.dose !== null), ...rest.filter((l) => l.dose === null)];
+}
+
 /** A regimen's rules as lines, for one product (rules can be for some products only). */
 export function linesOf(rules: Rule[], product: string): Line[] {
   const groups: { same: string; at: number[] }[] = [];

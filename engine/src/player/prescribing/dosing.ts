@@ -585,6 +585,9 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
   return parts.join(', ');
 }
 
+/** A label inside a sentence: "preventing stroke in AF", and "COPD exacerbation" left as it is. */
+const inSentence = (label: string) => label.replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase());
+
 /**
  * Everything wrong with an order for this patient, harm first (too much, before anything else); empty when it is right.
  * `regimen` is the indication the case is about; `meant` is the regimen the order was written for (a ready-made
@@ -594,7 +597,7 @@ function whenText(when: Condition | undefined, p: PatientFactors): string {
 export function findings(regimen: Regimen, order: Order, p: PatientFactors, meant?: string, product?: string): Judgement[] {
   // A medicine on the pad on purpose, with no dose for what the case is about (aspirin, for stroke prevention in AF).
   if (!regimen.rules.length)
-    return [{ verdict: 'other-indication', why: `not a medicine for ${regimen.indication.toLowerCase()}` }];
+    return [{ verdict: 'other-indication', why: `not a medicine for ${inSentence(regimen.indication)}` }];
   const rule = ruleFor(regimen, p, product);
   if (!rule) return [{ verdict: 'other-indication', why: `no dose rule for this patient under ${regimen.indication}` }];
   const strength = strengthOf(product);
@@ -656,7 +659,7 @@ export function findings(regimen: Regimen, order: Order, p: PatientFactors, mean
       });
   }
   if (meant && meant !== regimen.id) {
-    out.push({ verdict: 'other-indication', why: `an order for another indication, not ${regimen.indication.toLowerCase()}` });
+    out.push({ verdict: 'other-indication', why: `an order for another indication, not ${inSentence(regimen.indication)}` });
   }
   if (!rule.routes.includes(asIV(order.route))) {
     out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
@@ -740,7 +743,7 @@ function rateFindings(
     out.push({ verdict: 'too-fast', why: 'an injection, straight in: this is an infusion, run at a rate' });
   }
   if (x.meant && x.meant !== x.regimen.id)
-    out.push({ verdict: 'other-indication', why: `an order for another indication, not ${x.regimen.indication.toLowerCase()}` });
+    out.push({ verdict: 'other-indication', why: `an order for another indication, not ${inSentence(x.regimen.indication)}` });
   if (!rule.routes.includes(asIV(order.route)))
     out.push({ verdict: 'wrong-route', why: `${order.route} is not a route for this: use ${rule.routes.join(' or ')}` });
   else if (!order.infusion && asIV(order.route) !== 'IV')

@@ -7,7 +7,10 @@ products:                  # named as in dm+d
   - Prednisolone 5mg soluble tablets sugar free
 regimens:
   - id: asthma-attack
-    indication: Acute asthma attack in an adult
+    indication: Acute asthma attack
+    who: Adults
+    conditions: [asthma]
+    icd11: [CA23.30]
     checked_against:
       - title: SIGN 158, British guideline on the management of asthma (2024)
         url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
@@ -23,7 +26,10 @@ regimens:
         days: { min: 5 }
         routes: [oral]
   - id: copd-exacerbation
-    indication: Exacerbation of COPD in an adult
+    indication: COPD exacerbation
+    who: Adults
+    conditions: [copd]
+    icd11: [CA22.0]
     checked_against:
       - title: Right Decisions (NHS Scotland), Treatment of COPD exacerbations
         url: https://www.rightdecisions.scot.nhs.uk/respiratory-quality-prescribing-strategy-a-guide-for-improvement/chronic-obstructive-pulmonary-disease-copd/treatment-of-exacerbations/

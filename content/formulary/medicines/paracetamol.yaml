@@ -7,7 +7,10 @@ products:
   - Paracetamol 120mg/5ml oral suspension paediatric sugar free
 regimens:
   - id: pain
-    indication: Mild to moderate pain, or fever, in an adult
+    indication: Pain or fever
+    who: Adults, if it’s mild to moderate
+    conditions: [pain, fever]
+    icd11: [MG3Z, MG26]
     checked_against:
       - title: Paracetamol 500 mg effervescent tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/10240/smpc

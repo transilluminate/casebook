@@ -8,7 +8,10 @@ products:
   - Warfarin 5mg tablets
 regimens:
   - id: af
-    indication: Preventing embolism in an adult with atrial fibrillation
+    indication: Preventing stroke in AF
+    who: Adults
+    conditions: [atrial-fibrillation]
+    icd11: [BC81.3]
     checked_against: &warfarin-checked
       - title: Warfarin 5 mg tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/14333/smpc
@@ -25,7 +28,10 @@ regimens:
         regular: true
         routes: [oral]
   - id: vte
-    indication: Preventing or treating deep-vein thrombosis or pulmonary embolism in an adult
+    indication: DVT or PE
+    who: Adults, to treat one or prevent another
+    conditions: [deep-vein-thrombosis, pulmonary-embolism]
+    icd11: [BD71, BB00]
     checked_against: *warfarin-checked
     rules:
       - dose: { max: 10, unit: mg }

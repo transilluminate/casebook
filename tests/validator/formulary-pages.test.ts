@@ -36,21 +36,26 @@ describe('the formulary pages', () => {
     ]);
   });
 
+  it('give WHO’s title and address with each ICD-11 code, as its licence asks', () => {
+    const { files } = build(sandbox({ formulary: true }).root);
+    expect(medicine(files, 'apixaban').regimens[0]!.icd11).toEqual([
+      { code: 'BC81.3', title: 'Atrial fibrillation', uri: 'http://id.who.int/icd/release/11/mms/171698302' },
+    ]);
+    expect(medicine(files, 'phytomenadione').regimens[0]!.icd11).toEqual([]);
+  });
+
   it('say when a ready-made leaves the rate to the learner', () => {
     const { files } = build(sandbox({ formulary: true }).root, true);
     const infusion = medicine(files, 'salbutamol').regimens.find((r) => r.id === 'asthma-infusion')!;
     expect(infusion.ready_made.map((o) => o.open)).toEqual([true, true]);
   });
 
-  it('name the cases that judge by it, with only what a rule can ask of the patient, and never a draft', () => {
+  it('name the cases that judge by it, and never a draft', () => {
     const s = sandbox({ formulary: true });
     const { id } = theCase('analgesia-order');
     const uses = (drafts: boolean) => medicine(build(s.root, drafts).files, 'paracetamol').regimens.flatMap((r) => r.cases);
-    const used = uses(true).find((c) => c.id === id)!;
-    expect(used.title).toBe(checkContent(s.root).content.cases.find((c) => c.id === id)!.meta!.title);
-    expect(['age', 'weight_kg', 'creatinine', 'crcl', 'hepatic', 'sex']).toEqual(
-      expect.arrayContaining(Object.keys(used.patient)),
-    );
+    const { title } = checkContent(s.root).content.cases.find((c) => c.id === id)!.meta!;
+    expect(uses(true)).toContainEqual({ id, title });
     expect(uses(false).map((c) => c.id)).not.toContain(id);
   });
 
@@ -72,6 +77,8 @@ describe('the formulary pages', () => {
     expect(after('where: section 4.2, dose reduction', 'where: section 4.2, dosing')).toBe(was);
     expect(after('{ at_least: 15, under: 30 }', '{ under: 30, at_least: 15 }')).toBe(was);
     expect(after('under: 30', 'under: 25')).not.toBe(was);
+    expect(after('and a risk factor for stroke', 'and two risk factors for stroke')).not.toBe(was);
+    expect(after('icd11: [BC81.3]', 'icd11: [8B11]')).toBe(was);
     expect(after('order: 2.5 mg oral twice a day', 'order: 2.5 mg oral once a day')).not.toBe(was);
   });
 });

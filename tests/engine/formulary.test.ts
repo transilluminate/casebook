@@ -1,10 +1,34 @@
 /** The formulary pages' sentences and patients: what faculty read must be what the judge does. */
 import { describe, expect, it } from 'vitest';
-import { changed, clearance, ruleAt, someoneFor, turnsOn, USUAL } from '../../engine/src/formulary/someone.ts';
-import { forWeight, linesOf } from '../../engine/src/formulary/words.ts';
+import { changed, clearance, ruleAt, turnsOn, USUAL, type Someone } from '../../engine/src/formulary/someone.ts';
+import { forWeight, linesByProduct, linesOf, toRead } from '../../engine/src/formulary/words.ts';
 import { ruleFor, type DoseRule, type Rule } from '../../engine/src/player/prescribing/dosing.ts';
 import { checkContent } from '../../scripts/lib/content.ts';
 import { repo } from '../validator/helpers.ts';
+
+const every = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+
+/** The nearest to unremarkable of those one of these rules counts for, or undefined if there is nobody. */
+function someoneFor(rules: Rule[], at: number[], product: string): Someone | undefined {
+  let best: { s: Someone; far: number } | undefined;
+  for (const hepatic of rules.some((r) => r.when?.hepatic)
+    ? (['none', 'mild', 'moderate', 'severe'] as const)
+    : (['none'] as const))
+    for (const age of every(20, 100, 5))
+      for (const weight_kg of every(35, 150, 5))
+        for (const creatinine of every(40, 600, 20)) {
+          const s = changed(USUAL, { age, weight_kg, creatinine, hepatic });
+          const far =
+            Math.abs(age - USUAL.age) / 30 +
+            Math.abs(weight_kg - USUAL.weight_kg) / 25 +
+            Math.abs(creatinine - USUAL.creatinine) / 300 +
+            (hepatic === 'none' ? 0 : 1);
+          if (best && far >= best.far) continue;
+          if (at.includes(ruleAt(rules, s, product))) best = { s, far };
+        }
+  return best?.s;
+}
 
 const P = 'Descaler tablets';
 const rule = (more: Partial<DoseRule>): DoseRule => ({ dose: { min: 5, max: 5, unit: 'mg' }, routes: ['oral'], ...more });
@@ -99,6 +123,27 @@ describe('who a dose is for', () => {
   it('keeps to one product’s rules', () => {
     const rules = [low(undefined), rule({})].map((r, i) => ({ ...r, products: [`p${i}`] }));
     expect(linesOf(rules, 'p1')).toMatchObject([{ rules: [1], dose: '5 mg by mouth' }]);
+  });
+});
+
+describe('the order they are read in', () => {
+  it('is the usual dose, then the different ones, then who avoids it', () => {
+    const rules: Rule[] = [
+      { avoid: true, when: { crcl: { under: 15 } } },
+      rule({ when: { age: { at_least: 80 } }, dose: { max: 2, unit: 'mg' } }),
+      rule({ when: { weight_kg: { under: 50 } }, dose: { max: 3, unit: 'mg' } }),
+      rule({}),
+    ];
+    expect(toRead(linesOf(rules, P)).map((l) => l.rules)).toEqual([[3], [1], [2], [0]]);
+  });
+
+  it('is given once for products dosed alike, and apart for those that aren’t', () => {
+    const other = rule({ dose: { max: 9, unit: 'mg' }, products: ['c'] });
+    expect(linesByProduct([rule({})], ['a', 'b'])).toMatchObject([{ products: ['a', 'b'] }]);
+    expect(linesByProduct([other, rule({ products: ['a', 'b'] })], ['a', 'c', 'b']).map((g) => g.products)).toEqual([
+      ['a', 'b'],
+      ['c'],
+    ]);
   });
 });
 

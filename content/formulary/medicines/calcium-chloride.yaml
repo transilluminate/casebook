@@ -7,7 +7,10 @@ products:
   - Calcium chloride 14.7% solution for injection 10ml ampoules
 regimens:
   - id: hyperkalaemia
-    indication: Severe hyperkalaemia with ECG changes in an adult
+    indication: Severe hyperkalaemia
+    who: Adults with ECG changes
+    conditions: [high-potassium]
+    icd11: [5C76]
     checked_against:
       - title: UK Kidney Association, Management of hyperkalaemia in adults (July 2026)
         url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf

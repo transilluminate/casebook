@@ -8,7 +8,10 @@ products:
   - Co-codamol 15mg/500mg tablets
 regimens:
   - id: pain
-    indication: Moderate pain in an adult (moderate to severe for 30/500)
+    indication: Moderate pain
+    who: Adults. The 30/500 strength is for severe pain too
+    conditions: [pain]
+    icd11: [MG3Z]
     checked_against:
       - title: Co-codamol 30/500 Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/4457/smpc
@@ -32,7 +35,10 @@ regimens:
         times_a_day: { max: 6 }
         routes: [oral]
   - id: acute-pain
-    indication: Acute pain, such as a muscle strain, in an adult
+    indication: Short-lived pain
+    who: Older adults, such as with a muscle strain
+    conditions: [pain]
+    icd11: [MG31]
     checked_against:
       - title: Co-codamol 30/500 Tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/4457/smpc
