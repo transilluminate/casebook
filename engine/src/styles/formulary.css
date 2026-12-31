@@ -3,9 +3,6 @@
 .page__main--wide ~ .site-footer {
   max-width: 68rem;
 }
-.page__main--wide > p {
-  max-width: var(--measure);
-}
 /* All the medicines: a card each, the whole of it the link. */
 .medicines-list {
   display: grid;
