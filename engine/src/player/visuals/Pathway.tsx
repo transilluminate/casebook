@@ -1,20 +1,24 @@
 /** Boxes and arrows: a drug blocks an arrow, and everything downstream fades. */
-import { useId, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PathwayStep } from '../../manifest.ts';
 import { Rich } from '../Markup.tsx';
-import {
-  BOX_W,
-  LINE,
-  PAD,
-  STEM,
-  MEASURE_WRAP,
-  wrap,
-  sideOf,
-  layoutPathway,
-  measureSpan,
-  strengths,
-  type Pathway,
-} from './pathway.ts';
+import { LINE, NARROW, PAD, STEM, WIDE, wrap, sideOf, layoutPathway, measureSpan, strengths, type Pathway } from './pathway.ts';
+
+/** Whether a diagram this wide would shrink too far to read in the room there is. Measured before it is first painted. */
+function useTooWide(width: number) {
+  const svg = useRef<SVGSVGElement>(null);
+  const [tooWide, setTooWide] = useState(false);
+  useLayoutEffect(() => {
+    const room = svg.current?.parentElement;
+    if (!room) return;
+    const measure = () => setTooWide(room.clientWidth > 0 && room.clientWidth < width * 0.8);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(room);
+    return () => watch.disconnect();
+  }, [width]);
+  return { svg, tooWide };
+}
 
 export function PathwayView({ pathway, step }: { pathway: Pathway; step: PathwayStep }) {
   const drugs = [...new Set(step.blocks.map((b) => b.drug))];
@@ -24,8 +28,11 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
   const arrow = useId();
   const bar = useId();
   const barOn = useId();
-  const { boxes, width, height } = layoutPathway(pathway);
   const side = sideOf(pathway);
+  const wide = layoutPathway(pathway);
+  const { svg, tooWide } = useTooWide(wide.width);
+  const size = tooWide && side.size ? NARROW : WIDE;
+  const { boxes, width, height } = size === WIDE ? wide : layoutPathway(pathway, size);
   const visible = new Set(step.visible);
   const active = step.blocks.filter((b) => !off.has(b.drug));
   // A boosted brake holds its target back: everything that leads on from it fades, as if blocked.
@@ -52,7 +59,7 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
 
   return (
     <>
-      <svg class="pathway" viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: `${width}px` }} aria-hidden="true">
+      <svg ref={svg} class="pathway" viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: `${width}px` }} aria-hidden="true">
         <defs>
           <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" class="pathway__head" />
@@ -104,12 +111,17 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
           const head = `url(#${e.inhibits ? (isBoosted ? barOn : bar) : arrow})`;
           if (side.has(e.from)) {
             // From the side: straight across, from the helper's left edge to its neighbour's right.
-            const [sx, tx, y] = [a.x - BOX_W / 2, b.x + BOX_W / 2 + 2, a.y + a.h / 2];
+            const [sx, tx, y] = [a.x - size.box / 2, b.x + size.box / 2 + 2, a.y + a.h / 2];
             return (
               <g key={`${e.from}-${e.to}`} class={cls}>
                 <path d={`M${sx} ${y} H${tx}`} marker-end={head} />
                 {e.label && (
-                  <text x={(sx + tx) / 2} y={y - 8} text-anchor="middle" class="pathway__edge-label">
+                  <text
+                    x={size.sideWords === 'over' ? (sx + tx) / 2 : a.x}
+                    y={size.sideWords === 'over' ? y - 8 : a.y + a.h + 16}
+                    text-anchor="middle"
+                    class="pathway__edge-label"
+                  >
                     {e.label}
                   </text>
                 )}
@@ -146,7 +158,7 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
               .join(' ');
             return (
               <g key={n.id} class={cls}>
-                <rect x={b.x - BOX_W / 2} y={b.y} width={BOX_W} height={b.h} rx="6" />
+                <rect x={b.x - size.box / 2} y={b.y} width={size.box} height={b.h} rx="6" />
                 {b.label.map((l, i) => (
                   <text key={i} x={b.x} y={b.y + PAD + LINE * (i + 0.75) + (b.h - PAD * 2 - b.label.length * LINE) / 2}>
                     {l}
@@ -156,9 +168,9 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
             );
           })}
         {step.measures.map((m) => {
-          const span = measureSpan(boxes, m.nodes, visible);
+          const span = measureSpan(boxes, m.nodes, visible, size);
           if (!span) return null;
-          const lines = wrap(m.label, MEASURE_WRAP);
+          const lines = wrap(m.label, size.measureWrap);
           const mid = (span.top + span.bottom) / 2 - ((lines.length - 1) * LINE) / 2 + 5;
           return (
             <g key={m.label} class="pathway__measure vis-in">
@@ -178,7 +190,9 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
           if (blk.boost) {
             // A boost: "+ drug" on the brake it turns up, below a side arrow or beside a downward one.
             const [x, y] = side.has(blk.from)
-              ? [(a.x - BOX_W / 2 + b.x + BOX_W / 2) / 2, a.y + a.h / 2 + 22]
+              ? size.sideWords === 'over'
+                ? [(a.x + b.x) / 2, a.y + a.h / 2 + 22]
+                : [a.x, a.y + a.h + 34]
               : [(a.x + b.x) / 2 + 20, (a.y + a.h + b.y) / 2 + 5];
             return (
               <text
@@ -194,7 +208,7 @@ export function PathwayView({ pathway, step }: { pathway: Pathway; step: Pathway
           }
           if (side.has(blk.from)) {
             // Across a side arrow: the bar stands upright, the name below it.
-            const [x, y] = [(a.x - BOX_W / 2 + b.x + BOX_W / 2) / 2, a.y + a.h / 2];
+            const [x, y] = [(a.x + b.x) / 2, a.y + a.h / 2];
             return (
               <g key={`${blk.drug}-${blk.from}`} class="pathway__block vis-in">
                 <line x1={x} y1={y - 14} x2={x} y2={y + 14} />
