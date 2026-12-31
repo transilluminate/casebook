@@ -18,7 +18,7 @@ sections:
     sodium: 139
     potassium: { value: 4.2, was: 4.0 }
     urea: 5.8
-    creatinine: { value: 78, was: 74 }
+    creatinine: { value: 72, was: 70 }
     egfr: 74
   Full blood count:
     hb: 128

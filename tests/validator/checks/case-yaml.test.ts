@@ -128,6 +128,21 @@ it('needs the patient’s eGFR to be on the case’s bloods, and the calculator�
   expect(said()).toMatchObject([{ code: 'egfr-disagrees' }]);
 });
 
+it('holds an eGFR to the creatinine beside it, for the patient’s age and sex', () => {
+  const s = sandbox();
+  const bloods = 'content/_examples/case/reports/bloods.yaml';
+  const said = () => s.check().errors.filter((e) => e.code === 'egfr-creatinine');
+  expect(said()).toEqual([]);
+  s.edit(bloods, 'egfr: 74', 'egfr: 76'); // near enough: laboratories round
+  expect(said()).toEqual([]);
+  s.edit(bloods, 'egfr: 76', 'egfr: 60');
+  expect(said()).toMatchObject([{ file: bloods, line: s.line(bloods, 'egfr: 60'), fix: expect.stringContaining('egfr: 74') }]);
+  s.edit(bloods, 'egfr: 60', 'egfr: { value: 74, was: 40 }'); // and the last one, to the creatinine it came with
+  expect(said()[0]?.message).toContain('a creatinine of 70');
+  s.edit('content/_examples/case/case.yaml', 'age: 68', 'age: 12'); // the equation is for adults
+  expect(said()).toEqual([]);
+});
+
 it('warns on a competency code no framework has, since the summary can’t name it', () => {
   const s = sandbox();
   s.edit(

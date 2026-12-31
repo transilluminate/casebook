@@ -9,7 +9,7 @@ was_taken: Last month
 sections:
   Urea and electrolytes:
     urea: { value: 14.2, was: 6.1 }
-    creatinine: { value: 118, was: 96 }
+    creatinine: { value: 118, was: 84 }
   Full blood count:
     hb: { value: 89, was: 131 }
     platelets: 255

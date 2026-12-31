@@ -1,3 +1,4 @@
+import { filtration } from '../../../engine/src/formulary/someone.ts';
 import { medicineKey } from '../../../engine/src/tags.ts';
 import { allCodes, parseCompetency } from '../competencies.ts';
 import { nearest } from '../formulary.ts';
@@ -149,6 +150,32 @@ export function checkCaseYaml(k: CaseCheck) {
       message: `the patient's eGFR (${egfr}) is not on any of the case's bloods, which show ${[...new Set(numbers)].join(' and ')}`,
       fix: 'make egfr: under patient: the result the learner prescribes by',
     });
+  }
+
+  // An eGFR is worked out from the creatinine beside it, so the two must fit an adult's age and sex, give or take rounding.
+  const { age, sex } = meta?.patient ?? {};
+  if (age !== undefined && age >= 18 && sex) {
+    for (const { report, file } of c.reports.values()) {
+      const rows = report.kind === 'results' ? report.sections.flatMap((s) => s.rows) : [];
+      const of = (test: string | undefined) => rows.find((r) => r.name === test);
+      for (const when of ['value', 'was'] as const) {
+        const creatinine = Number(of(ranges.creatinine?.name)?.[when]);
+        const given = Number(of(ranges.egfr?.name)?.[when]);
+        if (!creatinine || !given) continue; // not measured, or a result such as ">90"
+        const worked = filtration({ age, sex, creatinine });
+        if (Math.abs(worked - given) <= 2) continue;
+        problems.error({
+          code: 'egfr-creatinine',
+          file,
+          line:
+            read(file)
+              .split('\n')
+              .findIndex((l) => /^\s+egfr:/.test(l)) + 1 || undefined,
+          message: `an eGFR of ${given} doesn't fit a creatinine of ${creatinine} at ${age}, ${sex}: it comes to about ${worked}`,
+          fix: `make egfr: ${worked}, or change the creatinine`,
+        });
+      }
+    }
   }
 
   // One patient, one weight, one creatinine and one eGFR: the dose rules and the calculator read the same chart.
