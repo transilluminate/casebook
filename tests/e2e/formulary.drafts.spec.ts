@@ -5,9 +5,16 @@ import { expectNoAxeViolations, test } from './helpers.ts';
 test('lists every medicine, and opens one', async ({ page }) => {
   await page.goto('formulary/');
   await expect(page.getByRole('heading', { level: 1, name: 'Medicines and doses' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Paracetamol' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Paracetamol', exact: true })).toBeVisible();
   await expectNoAxeViolations(page);
-  await page.getByRole('link', { name: 'Apixaban' }).click();
+  const search = page.getByRole('searchbox', { name: 'Search by medicine, condition or case' });
+  await search.fill('zzz');
+  await expect(page.getByRole('status')).toHaveText('Nothing matches. Only the medicines our cases need are here.');
+  await search.fill('af');
+  await expect(page.getByRole('link', { name: 'Paracetamol', exact: true })).toBeHidden();
+  await expect(page.getByRole('row', { name: /Apixaban/ })).toContainText('Preventing stroke in AF');
+  await expectNoAxeViolations(page);
+  await page.getByRole('link', { name: 'Apixaban', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Apixaban' })).toBeVisible();
   await page.getByRole('link', { name: 'Formulary', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Medicines and doses' })).toBeVisible();

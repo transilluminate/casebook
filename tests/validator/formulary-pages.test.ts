@@ -56,6 +56,8 @@ describe('the formulary pages', () => {
     const uses = (drafts: boolean) => medicine(build(s.root, drafts).files, 'paracetamol').regimens.flatMap((r) => r.cases);
     const { title } = checkContent(s.root).content.cases.find((c) => c.id === id)!.meta!;
     expect(uses(true)).toContainEqual({ id, title });
+    const listed = index(build(s.root, true).files).find((m) => m.id === 'paracetamol')!;
+    expect(listed.indications.flatMap((i) => i.cases)).toEqual(uses(true));
     expect(uses(false).map((c) => c.id)).not.toContain(id);
   });
 
