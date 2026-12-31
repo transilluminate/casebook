@@ -1,5 +1,7 @@
 /** Drawing an ECG (engine/src/player/ecg/Ecg.tsx): millimetres, as it prints. */
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import type { EcgSignal } from '../../engine/src/manifest.ts';
 import {
   ARROW_CLEAR,
   HEAD,
@@ -38,6 +40,29 @@ it('finds the beats in a stretch: the big swings, no two within 200 ms', () => {
   // A downward QRS counts too.
   expect(beatsIn([0, 0, -900, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -900], 10, 0, 3)).toEqual([0.2, 2.3]);
   expect(beatsIn(new Array(100).fill(0), 100, 0, 1)).toEqual([]);
+});
+
+it('takes no T wave for a beat, however tall: soon after one, and pointing the other way or less steep', () => {
+  /** An invented trace at 250 Hz for ten seconds, in µV: [when, how tall, how wide] for each wave. */
+  const waves = (list: [number, number, number][]) =>
+    Array.from({ length: 2500 }, (_, i) => list.reduce((y, [at, uv, w]) => y + uv * Math.exp(-(((i / 250 - at) / w) ** 2)), 0));
+  const beats = [0.5, 2, 3.5, 5, 6.5, 8, 9.5];
+  for (const [t, wide] of [
+    [1000, 0.04], // as sharp, but up after a beat that goes down
+    [-1000, 0.08], // the same way, but slower
+  ] as const) {
+    const tall = waves(beats.flatMap((b) => [[b, -900, 0.03] as const, [b + 0.3, t, wide] as const]).map((w) => [...w]));
+    expect(beatsIn(tall, 250, 0, 10).map((b) => +b.toFixed(1))).toEqual(beats);
+    expect(beatsIn(tall, 250, 0, 2.5)).toHaveLength(2);
+  }
+  // One early beat among many isn't a T wave, though it looks like one.
+  const early = waves([1, 2, 3, 3.35, 4, 5, 6].map((b) => [b, b === 3.35 ? -900 : 900, 0.03]));
+  expect(beatsIn(early, 250, 0, 10)).toHaveLength(7);
+  // A real one, traced from a paper: a high potassium, about 40 a minute.
+  const { rate, leads } = JSON.parse(
+    readFileSync(new URL('../../content/media/rhythm/rhythm-slow-broad/ecg.json', import.meta.url), 'utf8'),
+  ) as EcgSignal;
+  expect(beatsIn(leads.II!, rate, 0, leads.II!.length / rate)).toHaveLength(6);
 });
 
 it('puts an arrow’s tip on the trace’s highest point within 40 ms, so a time near enough will do', () => {

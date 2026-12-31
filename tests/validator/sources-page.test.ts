@@ -5,10 +5,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { NICE_GUIDANCE } from '../../engine/src/pages/nice.ts';
-import { FIGURE_LICENCES, LICENCE_URL, SOURCES } from '../../scripts/lib/media.ts';
+import { LICENCE_URL, SOURCES } from '../../scripts/lib/media.ts';
 import { publisher } from '../../scripts/lib/medicines.ts';
 import { PTBXL } from '../../scripts/lib/ptbxl.ts';
 import { RHYTHM_SITES } from '../../scripts/lib/rhythms.ts';
+import { FIGURE_LICENCES } from '../../scripts/lib/schemas.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');

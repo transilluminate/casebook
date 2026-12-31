@@ -27,10 +27,9 @@ import type { CaseEcg, CaseFile, EcgSignal } from '../../manifest.ts';
 import { motionReduced, useSettings } from '../../settings.ts';
 import type { Bedside } from '../../tags.ts';
 import { BEATS, GLIDE, alarmFor, averagedRate, clockText, glide, onePulse, type BedsideNow, type Vital } from '../bedside.ts';
-import { beatsIn } from './Ecg.tsx';
+import { beatsIn, median } from './Ecg.tsx';
 import { NotLoaded } from '../fetched.tsx';
 import { loadSignal, useSignal } from './EcgSlip.tsx';
-import { median } from './Monitor.tsx';
 import { breath, capnogram, compression, CO2_TOP, type Breath } from './capnogram.ts';
 import { beatsBetween, loopOf } from './monitor.ts';
 import { joined, sweeper, type Trace } from './sweep.ts';
@@ -52,19 +51,23 @@ export function BedsideCredit({ ecg }: { ecg: CaseEcg }) {
     ),
   );
   const licence = c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence;
-  if (!ecg.rhythm)
+  if (!ecg.rhythm && !c.tells)
     return (
       <p class="image__credit">
         The monitor’s ECG: {from}. {licence}, played at the heart rate shown.
       </p>
     );
-  const { made } = ecg.rhythm;
+  // Without a rhythm of its own, an ECG from a paper: traced, and played at the rate the patient has.
+  const made = ecg.rhythm?.made ?? 'traced';
   if (made === 'drawn') return <p class="image__credit">The monitor’s ECG: drawn for Casebook, not a recording. {licence}.</p>;
   return (
     <div class="image__credit">
       The monitor’s ECG: a real recording
       {made === 'traced' ? (
-        <>, traced from an ECG in a published case report. {licence}, played at its own speed.</>
+        <>
+          , traced from an ECG in a published case report. {licence}, played at{' '}
+          {ecg.rhythm ? 'its own speed' : 'the heart rate shown'}.
+        </>
       ) : (
         <>
           {' '}

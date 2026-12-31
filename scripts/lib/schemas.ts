@@ -1550,7 +1550,9 @@ export const shapesOn = (m: { point?: unknown; ellipse?: unknown; line?: unknown
  */
 const sent = { item: id.optional(), version: z.string().optional() };
 
-/** A figure from an open paper: an ECG printed in a case report, copied (an image) or traced by hand (a rhythm). */
+/** A figure from an open paper may carry these; the paper says which. */
+export const FIGURE_LICENCES = ['CC BY 2.0', 'CC BY 4.0'] as const;
+/** A figure from an open paper: an ECG printed in a case report, copied (an image) or traced (an ECG, or a rhythm). */
 const figureSource = z.strictObject({
   site: z.literal('figure'),
   by: z.string().min(1),
@@ -1633,7 +1635,8 @@ export type MediaYaml = z.infer<typeof mediaSchema>;
 
 /**
  * An ECG's media.yaml, in content/media/ecg/<id>/: its samples are ecg.json beside it, written by pnpm media ecg from
- * an open dataset. Its marks are each on one lead, for a stretch of the ten seconds: what to look at, and where.
+ * an open dataset, or by Casebook Media, which can also trace one printed in an open paper. Its marks are each on one
+ * lead, for a stretch of the ten seconds: what to look at, and where.
  */
 const stretch = z.strictObject({ from: z.number().min(0), to: z.number().positive() });
 const ecgLead = z.enum(ECG_LEADS, `a lead as written on an ECG: ${ECG_LEADS.join(', ')}`);
@@ -1651,70 +1654,83 @@ const ecgBeats = stretch
   })
   .refine((b) => b.from < b.to, 'from: comes before to:');
 
-export const ecgMediaSchema = z.strictObject({
-  ...sent,
-  title: z.string().min(1),
-  /** What it shows, for anyone who can't see it: "12-lead ECG: atrial fibrillation, rate about 80". */
-  alt: z.string().min(1),
-  file: z.literal('ecg.json', 'the samples are ecg.json, beside media.yaml (pnpm media ecg writes it)'),
-  sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  source: z.strictObject({
-    /** PTB-XL, on PhysioNet, by its record number (the ECG picker shows it). */
-    site: z.literal('ptb-xl'),
-    record: z.int().positive(),
-    saved: isoDate,
-  }),
-  licence: z.literal('CC BY 4.0', 'PTB-XL is CC BY 4.0'),
-  layers: z
-    .array(
+export const ecgMediaSchema = z
+  .strictObject({
+    ...sent,
+    title: z.string().min(1),
+    /** What it shows, for anyone who can't see it: "12-lead ECG: atrial fibrillation, rate about 80". */
+    alt: z.string().min(1),
+    file: z.literal('ecg.json', 'the samples are ecg.json, beside media.yaml (pnpm media ecg writes it)'),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    source: z.discriminatedUnion('site', [
       z.strictObject({
-        id,
-        label: z.string().min(1),
-        marks: z.array(
-          z
-            .strictObject({
-              id,
-              label: z.string().min(1),
-              /** What it shows, in a sentence: read out, and shown when the layer is on. */
-              describe: z.string().min(1).optional(),
-              /** The lead it is on, as written on an ECG: II, aVF, V1. */
-              lead: ecgLead,
-              // Times are seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s;
-              // aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten.
-              box: ecgBox
-                .refine(...forwards)
-                .refine(...lowToHigh)
-                .optional(),
-              /** Several, for one thing seen in several places: all with its number. Each on the mark's lead, or its own. */
-              boxes: z
-                .array(
-                  ecgBox
-                    .extend({ lead: ecgLead.optional() })
-                    .refine(...forwards)
-                    .refine(...lowToHigh),
-                )
-                .min(1)
-                .optional(),
-              /** Arrows pointing down at the trace at these times, on the mark's lead or another; the tip finds the trace. */
-              arrows: z
-                .array(
-                  z.strictObject({ at: z.number().min(0), lead: ecgLead.optional(), label: z.string().min(1).max(4).optional() }),
-                )
-                .min(1)
-                .optional(),
-              /**
-               * An arrow over every beat from and to these times, found from the trace (or at times:, once a person has
-               * corrected them); gaps: true adds the time between each. A list of them, for more than one lead.
-               */
-              beats: z.preprocess((b) => (Array.isArray(b) ? b : [b]), z.array(ecgBeats).min(1)).optional(),
-            })
-            .refine((m) => !(m.box && m.boxes), 'give the mark box: or boxes:, not both')
-            .refine((m) => m.box || m.boxes || m.arrows || m.beats, 'give the mark a box:, boxes:, arrows: or beats:'),
-        ),
+        /** PTB-XL, on PhysioNet, by its record number (the ECG picker shows it). */
+        site: z.literal('ptb-xl'),
+        record: z.int().positive(),
+        saved: isoDate,
       }),
-    )
-    .default([]),
-});
+      /**
+       * Traced from a 12-lead printed in an open paper: ten seconds, each lead only in the quarter the print shows it in
+       * (lead II, the rhythm strip, in all of them), and 0 elsewhere, which is not a recording of anything.
+       */
+      figureSource,
+    ]),
+    licence: z.enum(FIGURE_LICENCES),
+    layers: z
+      .array(
+        z.strictObject({
+          id,
+          label: z.string().min(1),
+          marks: z.array(
+            z
+              .strictObject({
+                id,
+                label: z.string().min(1),
+                /** What it shows, in a sentence: read out, and shown when the layer is on. */
+                describe: z.string().min(1).optional(),
+                /** The lead it is on, as written on an ECG: II, aVF, V1. */
+                lead: ecgLead,
+                // Times are seconds from the start: on the 12-lead, a lead shows only its quarter (I, II, III 0–2.5 s;
+                // aVR, aVL, aVF 2.5–5 s; V1–V3 5–7.5 s; V4–V6 7.5–10 s), and the rhythm strip (II) all ten.
+                box: ecgBox
+                  .refine(...forwards)
+                  .refine(...lowToHigh)
+                  .optional(),
+                /** Several, for one thing seen in several places: all with its number. Each on the mark's lead, or its own. */
+                boxes: z
+                  .array(
+                    ecgBox
+                      .extend({ lead: ecgLead.optional() })
+                      .refine(...forwards)
+                      .refine(...lowToHigh),
+                  )
+                  .min(1)
+                  .optional(),
+                /** Arrows pointing down at the trace at these times, on the mark's lead or another; the tip finds the trace. */
+                arrows: z
+                  .array(
+                    z.strictObject({
+                      at: z.number().min(0),
+                      lead: ecgLead.optional(),
+                      label: z.string().min(1).max(4).optional(),
+                    }),
+                  )
+                  .min(1)
+                  .optional(),
+                /**
+                 * An arrow over every beat from and to these times, found from the trace (or at times:, once a person has
+                 * corrected them); gaps: true adds the time between each. A list of them, for more than one lead.
+                 */
+                beats: z.preprocess((b) => (Array.isArray(b) ? b : [b]), z.array(ecgBeats).min(1)).optional(),
+              })
+              .refine((m) => !(m.box && m.boxes), 'give the mark box: or boxes:, not both')
+              .refine((m) => m.box || m.boxes || m.arrows || m.beats, 'give the mark a box:, boxes:, arrows: or beats:'),
+          ),
+        }),
+      )
+      .default([]),
+  })
+  .refine((m) => m.source.site === 'figure' || m.licence === 'CC BY 4.0', { path: ['licence'], message: 'PTB-XL is CC BY 4.0' });
 export type EcgMediaYaml = z.infer<typeof ecgMediaSchema>;
 
 /**

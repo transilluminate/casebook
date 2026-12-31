@@ -74,7 +74,8 @@ export function Sources() {
         ECGs are drawn from real recordings in <External href="https://physionet.org/content/ptb-xl/1.0.3/">PTB-XL</External>{' '}
         (Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T), with measurements from PTB-XL+ (Strodthoff N, Mehari T,
         Nagel C, et al.), both on PhysioNet under{' '}
-        <External href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</External>. Each ECG names its record.
+        <External href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</External>. Each ECG names its record. One traced
+        from an ECG printed in an open paper says so, and names the paper.
       </p>
       <p>
         Arrest rhythms on the bedside monitor are real recordings too, from the{' '}
