@@ -6,7 +6,7 @@
 # Measured by the machine: rate 108, PR ?, QRS 74, QT 346, QTc 463.
 
 item: ecg-af-fast
-version: b0857ffcd192
+version: 2e68a6590097
 title: An ECG, rate about 105
 alt: An ECG with a rate of about 105 a minute.
 file: ecg.json
@@ -22,7 +22,7 @@ layers:
     marks:
       - id: irregular
         label: Irregularly irregular
-        describe: An arrow over each beat, and the time between each pair in milliseconds underneath. The gaps change from beat to beat and follow no pattern, here anywhere from about 390 to 700 ms.
+        describe: An arrow at each beat, and the time between each pair in milliseconds underneath. The gaps change from beat to beat and follow no pattern, here anywhere from about 390 to 700 ms.
         lead: II
         beats:
           - {from: 0, to: 10, gaps: true}
