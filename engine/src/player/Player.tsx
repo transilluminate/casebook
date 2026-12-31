@@ -270,7 +270,7 @@ export function Player({ path }: { path: string }) {
   );
 }
 
-/** While the case is fetched: nothing of its own, as the page's own loading tree is still up. */
+/** While the case is fetched: nothing of its own, as the page's outline is still up (loading.ts). */
 function Waiting() {
   useLoading();
   return null;

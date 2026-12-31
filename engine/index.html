@@ -11,7 +11,7 @@
     <!-- Only this site's own files, whatever the content or a package asks for: the browser refuses the rest. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-qQlPEWDPViA8PaJMa6+ept6qZ3ULehFTYdRDuBaflB0='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-OqSXGdjUUWk+y8qbrn6MYNOZYzdCYBkyEgp1G9GRyEo=' 'sha256-29A4NlsQY4QPwCrthCDZ3jJ8iDuyCZpeICMF052hlNo='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
     />
     <title>Casebook</title>
     <link rel="icon" type="image/svg+xml" href="../design/favicon.svg" />
@@ -40,9 +40,30 @@
   </head>
   <body>
     <div id="app"></div>
+    <script>
+      // What the reader has set, before anything shows: the page's own script does the same (settings.ts), but later.
+      (() => {
+        const root = document.documentElement;
+        let set = null;
+        try {
+          set = JSON.parse(localStorage.getItem('casebook:settings'));
+        } catch {}
+        const { textSize, spacing, motion, theme, notes } = set ?? {};
+        const scale = { large: '1.15', larger: '1.3' }[textSize];
+        if (scale) root.style.setProperty('--text-scale', scale);
+        if (spacing === 'wide') root.dataset.spacing = spacing;
+        if (motion === 'reduce') root.dataset.motion = motion;
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        // For the outline alone (styles/loading.css).
+        if (notes === false) root.dataset.notes = 'off';
+        if (self !== top) root.dataset.framed = '';
+      })();
+    </script>
     <!-- Shown until the page is ready (engine/src/loading.ts takes it away): here, not in the script, so a slow computer
-         has something to look at while the script itself arrives. The mark's book, its fork grown into a tree, with one
-         route taken through it, and others after it if the wait is long. -->
+         has something to look at while the script itself arrives. The home page has this tree: the mark's book, its fork
+         grown, with one route taken through it, and others after it if the wait is long. On every other page, the build
+         puts that page's own outline here instead, greyed (scripts/lib/shell.ts). -->
+    <!-- tree -->
     <div id="loading" class="loading" role="status">
       <svg class="tree" viewBox="0 0 400 312" width="400" height="312" fill="none" aria-hidden="true" focusable="false">
         <path
@@ -104,7 +125,7 @@
     <!-- Here, not in a file of its own, so it needn't wait for one. The policy above names it by its hash: change a letter
          and tests/design gives you the new one. -->
     <script>
-      // Only a visit's first page always shows the tree (styles/loading.css). If the browser won't say, this isn't it.
+      // Only the first time home in a visit always shows the tree (styles/loading.css). If the browser won't say, this isn't it.
       let again = true;
       try {
         again = sessionStorage.getItem('casebook:arrived') !== null;
@@ -138,6 +159,7 @@
         }
       })();
     </script>
+    <!-- /tree -->
     <noscript>
       <style>
         #loading {

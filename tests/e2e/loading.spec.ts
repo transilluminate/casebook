@@ -1,31 +1,80 @@
 import { expect, type Page } from '@playwright/test';
-import { COFFEE } from '../cases.ts';
-import { test } from './helpers.ts';
+import { COFFEE, theCase } from '../cases.ts';
+import { PATHWAY, settled, test } from './helpers.ts';
 
 // Hospital computers can be slow, so what a learner sees while a case is fetched is a page like any other.
 
-const barHeight = (page: Page) => page.locator('.player__bar').evaluate((el) => el.getBoundingClientRect().height);
+/** In review, and can end badly: it has every part of the frame there is. */
+const WARFARIN = theCase('a-fall-on-warfarin');
 
-for (const size of ['standard', 'larger']) {
-  test(`the tree grows until the case arrives, and the bar keeps its height (${size} text)`, async ({ page }) => {
-    let arrive = () => {};
-    const held = new Promise<void>((done) => (arrive = done));
-    await page.route(`**/cases/${COFFEE.id}.json`, async (route) => {
-      await held;
-      await route.continue();
-    });
-    await page.addInitScript((textSize) => localStorage.setItem('casebook:settings', JSON.stringify({ textSize })), size);
-    await page.goto(`${COFFEE.id}/`);
-    const tree = page.getByRole('status').filter({ hasText: 'Loading…' });
-    await expect(tree.locator('svg')).toBeVisible();
-    await expect(page.locator('.player__bar')).toBeVisible();
-    const before = await barHeight(page);
-    arrive();
-    await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
-    await expect(tree).toHaveCount(0);
-    expect(await barHeight(page)).toBe(before);
+/** Where the parts of the frame are: in what stands in while the page loads, or in the page itself. */
+const places = (page: Page) =>
+  page.evaluate(() => {
+    const at = document.getElementById('loading') ?? document;
+    const parts = ['.player__bar', '.draft-banner', '.wordmark', 'h1', '.story__note', '.now', '.notes'];
+    return Object.fromEntries(
+      parts.flatMap((part) => {
+        const el = at.querySelector(part);
+        if (!el || getComputedStyle(el).display === 'none') return [];
+        const { x, y, width } = el.getBoundingClientRect();
+        return [[part, [x, y, width].map((n) => Math.round(n)).join(' ')]];
+      }),
+    );
   });
-}
+
+for (const [name, path, viewport, settings] of [
+  ['a case', `${WARFARIN.id}/`, { width: 1280, height: 800 }, {}],
+  ['a case, on a phone', `${WARFARIN.id}/`, { width: 390, height: 844 }, {}],
+  [
+    'a case, in larger text, its notes shut',
+    `${WARFARIN.id}/`,
+    { width: 1280, height: 800 },
+    { textSize: 'larger', notes: false },
+  ],
+  ['a pathway', PATHWAY, { width: 1280, height: 800 }, {}],
+  ['a plain page', 'sources/', { width: 1280, height: 800 }, {}],
+] as const)
+  test(`${name}: its outline is where the page will be, so nothing moves`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.addInitScript((s) => {
+      if (location.protocol.startsWith('http')) localStorage.setItem('casebook:settings', JSON.stringify(s));
+    }, settings);
+    const arrive = await holdScript(page);
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.locator('.loading--page h1')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const before = await places(page);
+    expect(Object.keys(before).length).toBeGreaterThan(1);
+    arrive();
+    await expect(page.locator('#loading')).toHaveCount(0);
+    await settled(page);
+    expect(await places(page)).toEqual(before);
+  });
+
+test('a case has its own title while it loads, and in the tab', async ({ page }) => {
+  await holdScript(page);
+  await page.goto(`${WARFARIN.id}/`, { waitUntil: 'commit' });
+  await expect(page.locator('.loading--page h1')).toHaveText('A fall on warfarin');
+  await expect(page).toHaveTitle('A fall on warfarin · Casebook');
+  await expect(page.getByRole('status')).toHaveText('Loading…');
+});
+
+test('what the reader has set is there before the page’s script, and as the script sets it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const set = { textSize: 'large', spacing: 'wide', theme: 'dark', motion: 'reduce' };
+    if (location.protocol.startsWith('http')) localStorage.setItem('casebook:settings', JSON.stringify(set));
+  });
+  const arrive = await holdScript(page);
+  await page.goto(`${WARFARIN.id}/`, { waitUntil: 'commit' });
+  await expect(page.locator('#loading')).toBeAttached();
+  const set = () =>
+    page.evaluate(() => [document.documentElement.getAttribute('style'), { ...document.documentElement.dataset }]);
+  const before = await set();
+  expect(before).toEqual(['--text-scale: 1.15;', { spacing: 'wide', theme: 'dark', motion: 'reduce' }]);
+  arrive();
+  await expect(page.locator('#loading')).toHaveCount(0);
+  expect(await set()).toEqual(before);
+});
 
 /** Starts the tree's animations from the beginning, stopped there: a slow machine may be past the end of some by now. */
 async function startAgain(page: Page) {
@@ -52,7 +101,7 @@ async function holdScript(page: Page) {
 /** Opens a page whose script never arrives, and gives how the tree looks at each time (ms) after that. */
 async function treeAt(page: Page, times: number[]) {
   await page.route(/\/assets\/.*\.js$/, () => {});
-  await page.goto(`${COFFEE.id}/`, { waitUntil: 'commit' });
+  await page.goto('./', { waitUntil: 'commit' });
   await startAgain(page);
   return page.locator('#loading').evaluate((tree, at) => {
     const animations = tree.getAnimations({ subtree: true });
@@ -80,7 +129,7 @@ const arriving = (page: Page) =>
     if (location.protocol.startsWith('http')) sessionStorage.removeItem('casebook:arrived');
   });
 
-test('the first page of a visit shows a route grow to its end, however quickly it is ready', async ({ page }) => {
+test('the first time home in a visit shows a route grow to its end, however quickly it is ready', async ({ page }) => {
   await arriving(page);
   const [start, half, end] = await treeAt(page, [0, 330, 1100]);
   expect(start).toMatchObject({ tree: 'visible', first: 1, next: 0, grown: 0 });
@@ -102,7 +151,7 @@ test('the first page of a visit shows a route grow to its end, however quickly i
   expect(await page.evaluate(() => (window as unknown as { treeStayed: number }).treeStayed)).toBeGreaterThan(1100);
 });
 
-test('later pages show a tree only if they are slow, with a route already taken', async ({ page }) => {
+test('home again shows a tree only if it is slow, with a route already taken', async ({ page }) => {
   const [start, before, shown] = await treeAt(page, [0, 200, 400]);
   expect(start!.tree).toBe('hidden');
   expect(before!.tree).toBe('hidden');
@@ -113,7 +162,7 @@ for (const [how, waited, fades] of [
   ['ready before the tree has shown: it never does', 100, false],
   ['ready just after it has: it stays long enough to be seen', 230, true],
 ] as const)
-  test(`a later page, ${how}`, async ({ page }) => {
+  test(`home again, ${how}`, async ({ page }) => {
     const arrive = await holdScript(page);
     await page.goto('./', { waitUntil: 'commit' });
     await startAgain(page);
@@ -154,29 +203,37 @@ test('with less motion asked for, the tree goes as soon as the page is ready', a
   expect(stays.every((ms) => ms === 0)).toBe(true);
 });
 
-test('while the tree stays, nothing of the page shows through it but the bar', async ({ page }) => {
-  await arriving(page);
-  const arrive = await holdScript(page);
-  await page.goto(`${COFFEE.id}/`, { waitUntil: 'commit' });
-  await startAgain(page); // and stopped, so the page is ready under it
-  arrive();
-  await expect(page.locator('.now button').first()).toBeAttached();
-  const { width, height } = page.viewportSize()!;
-  const bar = await barHeight(page);
-  const on = await page.evaluate(
-    ({ width, height, bar }) => {
-      const over = (y: number) => document.elementFromPoint(width / 2, y)!;
-      return {
-        bar: !!over(bar / 2).closest('.player__bar'),
-        rest: [bar + 4, height / 2, height - 20].map((y) => !!over(y).closest('#loading')),
-      };
-    },
-    { width, height, bar },
-  );
-  expect(on).toEqual({ bar: true, rest: [true, true, true] });
+test('an outline that has shown its grey fades, and one that has not goes at once', async ({ page }) => {
+  for (const [waited, fades] of [
+    [100, false],
+    [230, true],
+  ] as const) {
+    const arrive = await holdScript(page);
+    await page.goto(`${WARFARIN.id}/`, { waitUntil: 'commit' });
+    await expect(page.locator('.loading--page')).toBeVisible();
+    const faded = page.locator('#loading').evaluate((el: HTMLElement, ms) => {
+      el.style.display = 'none';
+      el.getBoundingClientRect();
+      el.style.display = '';
+      const stay = el.getAnimations()[0]!;
+      stay.pause();
+      stay.currentTime = ms;
+      if (ms > Number(stay.effect!.getTiming().delay)) stay.finish();
+      return new Promise<boolean>((done) => {
+        let seen = false;
+        new MutationObserver(() => {
+          seen ||= el.classList.contains('loading--done');
+          if (!el.isConnected) done(seen);
+        }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      });
+    }, waited);
+    arrive();
+    expect(await faded).toBe(fades);
+    await page.unrouteAll();
+  }
 });
 
-test('the tree goes when the case can’t be loaded, and from a page with nothing to wait for', async ({ page }) => {
+test('it goes when the case can’t be loaded, and from a page with nothing to wait for', async ({ page }) => {
   await page.route(`**/cases/${COFFEE.id}.json`, (route) => route.abort());
   await page.goto(`${COFFEE.id}/`);
   await expect(page.getByText('This case could not be loaded.')).toBeVisible();
@@ -189,8 +246,9 @@ test('the tree goes when the case can’t be loaded, and from a page with nothin
 for (const toss of ['a fair coin', 'the same side every time']) {
   test(`takes a different route through the tree each time round (${toss})`, async ({ page }) => {
     if (toss !== 'a fair coin') await page.addInitScript(() => (Math.random = () => 0.99));
-    await page.route(`**/cases/${COFFEE.id}.json`, () => {}); // never arrives
-    await page.goto(`${COFFEE.id}/`);
+    await page.route(/\/assets\/.*\.js$/, () => {}); // never arrives
+    await page.goto('./', { waitUntil: 'commit' });
+    await expect(page.locator('.tree__turn')).toHaveCount(2);
     // The two take turns, so each is asked for its next in turn.
     const ways = await page.locator('.tree__turn').evaluateAll((turns) =>
       Array.from({ length: 40 }, (_, i) => {

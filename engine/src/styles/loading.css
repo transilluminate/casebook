@@ -1,8 +1,11 @@
-/* The page loading (engine/index.html): the mark's book, its fork grown into a tree, one route through it already taken. If
-   the wait goes on, that fades as the next grows, and so on. When the page is ready it comes through as the tree fades.
-   The first page of a visit always shows a route grow to its end (--stay). After that (.loading--again), a page that's
-   ready within --delay shows no tree, and one that isn't shows it for long enough not to be a flash. With less motion
-   asked for: one route, still, gone as soon as the page is ready. */
+/* What stands in until the page is ready (engine/index.html; loading.ts takes it away): the home page's tree, or any
+   other page's own outline, greyed.
+
+   The tree: the mark's book, its fork grown, one route through it already taken. If the wait goes on, that fades as the
+   next grows, and so on. When the page is ready it comes through as the tree fades. The first time home in a visit
+   always shows a route grow to its end (--stay). After that (.loading--again), a page that's ready within --delay shows
+   no tree, and one that isn't shows it for long enough not to be a flash. With less motion asked for: one route, still,
+   gone as soon as the page is ready. */
 .loading {
   --cycle: calc(var(--duration) * 16);
   --delay: 0ms;
@@ -10,8 +13,7 @@
   --head-start: 0ms; /* how far the first route has grown when the tree appears */
   position: fixed;
   inset: 0;
-  z-index: 6; /* over everything the page has of its own, except its bar */
-  padding-top: var(--bar);
+  z-index: 6; /* over everything the page has of its own */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -31,18 +33,14 @@
 .loading--again > * {
   animation: loading-in var(--duration) var(--delay) ease-out backwards;
 }
-body:has(> .loading) .player__bar {
-  position: relative;
-  z-index: 7;
-}
 .loading--done {
   pointer-events: none;
   animation: loading-out calc(var(--duration) * 3) ease-in forwards;
 }
-.loading p {
+.loading > p {
   margin: 0;
 }
-.loading--done p {
+.loading--done > p {
   visibility: hidden;
 }
 .tree {
@@ -140,5 +138,99 @@ body:has(> .loading) .player__bar {
   36%,
   100% {
     transform: none;
+  }
+}
+
+/* The outline (scripts/lib/shell.ts): the page's own frame and title at once, in their places. What isn't known yet is
+   grey, and shows only if the wait is more than a moment, with a line moving along the top. */
+.loading--page {
+  --delay: calc(var(--duration) * 1.5);
+  --stay: 0ms;
+  display: block;
+  color: inherit;
+}
+.loading--page.loading--done {
+  animation-duration: calc(var(--duration) * 1.5);
+}
+.loading--page :is(h1, .story__note, .draft-banner, .player__brand, .wordmark) {
+  opacity: 0.6;
+}
+.loading--page .now {
+  animation: none;
+}
+/* The page's own scroll bar takes room on some computers. */
+.loading--page .player__scroll {
+  overflow-y: scroll;
+}
+.loading__framed,
+[data-framed] .loading__brand {
+  display: none;
+}
+[data-framed] .loading__framed {
+  display: inline;
+}
+[data-framed] .loading--page .story__title {
+  display: none;
+}
+[data-notes='off'] .loading--page .notes {
+  display: none;
+}
+@media (max-width: 61.999rem) {
+  .loading--page .notes {
+    display: none;
+  }
+}
+.greys {
+  animation: loading-in calc(var(--duration) * 2) var(--delay) ease-out backwards;
+}
+.loading--page :is(.story, .notes, .page__main) .greys {
+  display: grid;
+}
+.loading--page .notes .greys {
+  padding: var(--space-6) var(--space-4);
+}
+.grey {
+  display: block;
+  height: 0.7em;
+  margin: calc((var(--leading) * 1em - 0.7em) / 2) 0; /* as far apart as lines of text */
+  background: var(--rule);
+  border-radius: var(--radius-small);
+}
+.grey--title {
+  display: inline-block;
+  width: 60%;
+  margin: 0;
+}
+.grey--choice {
+  height: 3rem;
+  margin: var(--space-2) 0 0;
+  border-radius: var(--radius);
+  opacity: 0.5;
+}
+.grey--tool {
+  width: 4rem;
+  margin: 0 var(--space-2);
+}
+.loading__busy {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 3px;
+  overflow: hidden;
+  animation: loading-in calc(var(--duration) * 2) var(--delay) ease-out backwards;
+}
+.loading__busy::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--accent-line);
+  animation: loading-busy calc(var(--duration) * 10) ease-in-out infinite;
+}
+@keyframes loading-busy {
+  from {
+    transform: translateX(-70%) scaleX(0.3);
+  }
+  to {
+    transform: translateX(70%) scaleX(0.3);
   }
 }
