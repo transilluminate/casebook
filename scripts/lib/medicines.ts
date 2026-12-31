@@ -194,7 +194,7 @@ export function loadMedicines(
       }
       checkedAgainst(r, file, problems);
       for (const s of r.checked_against.filter((s) => !s.checked)) {
-        problems.warn({
+        problems.error({
           code: 'dose-source-unchecked',
           file,
           message: `${r.id}: its numbers have not been checked against ${s.title} (${s.where})`,

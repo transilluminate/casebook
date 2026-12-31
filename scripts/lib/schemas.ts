@@ -1285,7 +1285,7 @@ const doseCheckSchema = z.strictObject({
       WHERE_MAX,
       `where: says where to look (e.g. 'Indications and dose', 'section 4.2'), not what it says: ${WHERE_MAX} characters at most`,
     ),
-  /** When someone last checked these numbers against it; null until then. */
+  /** When these numbers were last checked against it; null until then, which pnpm check doesn't pass. */
   checked: isoDate.nullable(),
 });
 

@@ -29,7 +29,8 @@ export function Formulary() {
       {index && (
         <>
           <p>
-            Each dose was checked against at least two sources, listed with it. If one looks wrong, say so under “Is this right?”
+            AI checked each dose against at least two sources, listed with it. No clinician has signed them off, so if one looks
+            wrong, please say so under “Is this right?”
           </p>
           <ul class="pathway-list">
             {medicines.map((m) => (

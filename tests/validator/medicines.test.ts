@@ -194,12 +194,12 @@ it('a medicine taken regularly offers no ready-made order "when required", and i
 it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
   const M = 'content/formulary/medicines/paracetamol.yaml';
   const s = sandbox({ formulary: true });
-  // Numbers not yet checked against their source: a warning until someone has.
+  // Numbers not yet checked against their source: an error, as that check is the only one a dose has before its case's.
   s.edit(M, 'checked: 2026-12-20', 'checked: null');
   expect(
     s
       .check()
-      .warnings.filter((w) => w.code === 'dose-source-unchecked')
+      .errors.filter((w) => w.code === 'dose-source-unchecked')
       .map((w) => w.file),
   ).toContain(M);
   s.edit(
@@ -217,6 +217,7 @@ it('checks the learner formulary: rules in order, orders readable, products in d
   expect(errors.map((p) => p.message)).toEqual([
     'pain: its last dose rule has a when:, so some patients would have no rule',
     "pain: rule 2's dose min is more than its max",
+    expect.stringContaining('pain: its numbers have not been checked against BNF, Paracetamol'),
     'product "Paracetamol 500 mg tablets" is not named as in dm+d',
     'order "500 mg by mouth four times a day" can\'t be read',
     'order "1 g oral once a day" is for "fever", which is not a regimen here',
