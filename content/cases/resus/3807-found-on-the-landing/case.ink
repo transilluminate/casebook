@@ -708,6 +708,7 @@ It looked like complete heart block, and in a way it was. The cause was a potass
     Beth’s worry was a fair one: burst blood cells can push up the potassium on a gas too. The guideline still says to start on the gas, while the lab’s number is on its way. # ref: ukka-potassium-2026
 }
 {done == "watch": Watching felt safe, but it used up ten of the calcium’s minutes.}
+{done == "cardiology": You offered him to cardiology for a pacemaker. But his heart was slow because of his potassium, and it sped up within minutes of the calcium. Bring the potassium down, and he shouldn’t need one.}
 {caught: {caught == 1:Somebody stopped an order before it reached him. That’s a near miss.|Somebody stopped {caught} orders before they reached him. Those are near misses, and that’s a lot to ask of the people around you.} Say the drug, the dose and the speed out loud before you sign.}
 -> where_it_was
 
