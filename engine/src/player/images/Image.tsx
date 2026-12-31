@@ -10,13 +10,18 @@
  * `# spot:` asks what they would act on now. They tap to place numbered pins (or move a crosshair with the arrow keys
  * and press Enter), drag a pin to move it, then Done: what they found and missed is drawn and named, and the scene's
  * choices follow.
+ *
+ * Marks made in Casebook Media come drawn (image.drawn), and are shown just as they were there. An image may move:
+ * Clip.tsx.
  */
-import { Check, ChevronDown, Crosshair, Image as ImageIcon, Maximize2 } from 'lucide-preact';
+import { Check, ChevronDown, Crosshair, Film, Image as ImageIcon, Maximize2 } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { At, CaseImage, Shape } from '../../manifest.ts';
+import type { At, CaseImage, Drawing, Shape } from '../../manifest.ts';
 import { BASE } from '../../route.ts';
 import { Dialog } from '../Dialog.tsx';
+import { NotLoaded, useFetched } from '../fetched.tsx';
+import { ClipControls, Sheet, useClip } from './Clip.tsx';
 import { Loupe, LoupeChip } from './Loupe.tsx';
 import { found, marksOf, middleOf, spotSummary } from './spot.ts';
 import { holdScrollPosition } from '../hold-scroll-position.ts';
@@ -33,6 +38,18 @@ function MarkShape({ shape, w, h, class: cls }: { shape: Shape; w: number; h: nu
       return <polyline class={cls} points={shape.points.map(pt).join(' ')} />;
     case 'polygon':
       return <polygon class={cls} points={shape.points.map(pt).join(' ')} />;
+    case 'drawn':
+      return (
+        <>
+          {shape.rings.map((r, i) => {
+            const one: Shape =
+              r.points.length === 1
+                ? { kind: 'point', at: r.points[0]! }
+                : { kind: r.closed ? 'polygon' : 'line', points: r.points };
+            return <MarkShape key={i} shape={one} w={w} h={h} class={cls} />;
+          })}
+        </>
+      );
   }
 }
 
@@ -50,7 +67,7 @@ function Credit({ image }: { image: CaseImage }) {
   return (
     <figcaption class="image__credit">
       {c.tells ? 'From a published case report' : from}. {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
-      {image.layers.some((l) => l.marks.length) && ', with marks added'}.
+      {(image.drawn ? image.layers.length > 0 : image.layers.some((l) => l.marks.length)) && ', with marks added'}.
       {c.tells && (
         <details>
           <summary>Which report, and who wrote it (its title may give the answer away)</summary>
@@ -65,7 +82,17 @@ function Credit({ image }: { image: CaseImage }) {
  * The picture, in a frame of exactly its proportions (never letterboxed, so a fraction of the frame is a fraction of
  * the image), no taller than most of the screen.
  */
-function Picture({ image, big = false, children }: { image: CaseImage; big?: boolean; children?: ComponentChildren }) {
+function Picture({
+  image,
+  frame = 0,
+  big = false,
+  children,
+}: {
+  image: CaseImage;
+  frame?: number;
+  big?: boolean;
+  children?: ComponentChildren;
+}) {
   const ratio = (image.width / image.height).toFixed(4);
   return (
     <div
@@ -76,9 +103,52 @@ function Picture({ image, big = false, children }: { image: CaseImage; big?: boo
         width: big ? '100%' : `min(100%, calc(80vh * ${ratio}))`,
       }}
     >
-      <img class="image__img" src={BASE + image.src} alt={image.alt} width={image.width} height={image.height} />
+      {image.clip ? (
+        <Sheet image={image} frame={frame} />
+      ) : (
+        <img class="image__img" src={BASE + image.src} alt={image.alt} width={image.width} height={image.height} />
+      )}
       {children}
     </div>
+  );
+}
+
+/** The marks turned on, as they were drawn in Casebook Media: numbers, colours and all. */
+function DrawnMarks({
+  drawing,
+  layers,
+  on,
+  hot,
+  frame,
+  point,
+}: {
+  drawing: Drawing;
+  layers: CaseImage['layers'];
+  on: ReadonlySet<string>;
+  hot: string | null;
+  frame: number;
+  point: (id: string) => { onMouseEnter: () => void; onMouseLeave: () => void };
+}) {
+  const now = (svg: string | string[] | undefined) => ({ __html: (Array.isArray(svg) ? svg[frame] : svg) ?? '' });
+  return (
+    <svg class="image__marks" viewBox={drawing.view.join(' ')} aria-hidden="true">
+      {layers.map((l) => (
+        <g key={l.id}>
+          {on.has(l.id) && drawing.loose?.[l.id] && <g dangerouslySetInnerHTML={now(drawing.loose[l.id])} />}
+          {l.marks
+            .filter((m) => on.has(l.id) || hot === m.id)
+            .map((m) => (
+              <g
+                key={m.id}
+                data-mark={m.id}
+                class={hot && hot !== m.id ? 'image__drawn image__drawn--dim' : 'image__drawn'}
+                {...point(m.id)}
+                dangerouslySetInnerHTML={now(drawing.marks[m.id]?.svg)}
+              />
+            ))}
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -134,10 +204,11 @@ export function ImageSlip({
   const [open, setOpen] = useState(true);
   const [big, setBig] = useState(false);
   const sheet = useId();
+  const Icon = image.clip ? Film : ImageIcon;
   return (
     <div class={open ? 'slip slip--open' : 'slip'}>
       <button type="button" class="tab slip__toggle" aria-expanded={open} aria-controls={sheet} onClick={() => setOpen(!open)}>
-        <ImageIcon size={16} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
         <span class="slip__title">{image.title}</span>
         <ChevronDown class="tab__chevron" size={16} aria-hidden="true" />
       </button>
@@ -205,6 +276,8 @@ export function ImageFigure({
   const [hot, setHot] = useState<string | null>(null);
   const layers = numbered(image);
   const { width: w, height: h } = image;
+  const { got, failed, retry } = useFetched<Drawing>(image.drawn);
+  const clip = useClip(image.clip);
   const toggle = (id: string) =>
     setOn((s) => {
       const next = new Set(s);
@@ -231,7 +304,7 @@ export function ImageFigure({
         )}
       </div>
       <div class={worded({ image, held }) ? 'image__body image__body--worded' : 'image__body'}>
-        <div class="image__picture">
+        <div class="image__picture" ref={clip.box}>
           <div class="image__stage" ref={stage}>
             {/* Enlarged, it can be wider than a phone: then the arrow keys scroll it. */}
             <div
@@ -252,41 +325,59 @@ export function ImageFigure({
                 }
                 onPointerLeave={() => setPeek(null)}
               >
-                <Picture image={image} big={!enlarge}>
-                  <svg class="image__marks" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-                    {layers.flatMap((l) =>
-                      l.marks
-                        .filter((m) => on.has(l.id) || hot === m.id)
-                        .map((m) => {
-                          const [x, y] = middleOf(m.shape);
-                          const lit = hot === m.id;
-                          return (
-                            <g key={m.id} {...point(m.id)}>
-                              {/* A wider, invisible copy: something to point at, not just a 3px line. */}
-                              <MarkShape shape={m.shape} w={w} h={h} class="image__hit" />
-                              <MarkShape
-                                shape={m.shape}
-                                w={w}
-                                h={h}
-                                class={lit ? 'image__mark image__mark--lit' : 'image__mark'}
-                              />
-                              <text class="image__number" x={x * w} y={y * h} style={{ fontSize: `${Math.max(w, h) * 0.035}px` }}>
-                                {m.n}
-                              </text>
-                            </g>
-                          );
-                        }),
-                    )}
-                  </svg>
+                <Picture image={image} frame={clip.frame} big={!enlarge}>
+                  {got && <DrawnMarks drawing={got} layers={layers} on={on} hot={hot} frame={clip.frame} point={point} />}
+                  {!image.drawn && (
+                    <svg class="image__marks" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+                      {layers.flatMap((l) =>
+                        l.marks
+                          .filter((m) => on.has(l.id) || hot === m.id)
+                          .map((m) => {
+                            const [x, y] = middleOf(m.shape);
+                            const lit = hot === m.id;
+                            return (
+                              <g key={m.id} data-mark={m.id} {...point(m.id)}>
+                                {/* A wider, invisible copy: something to point at, not just a 3px line. */}
+                                <MarkShape shape={m.shape} w={w} h={h} class="image__hit" />
+                                <MarkShape
+                                  shape={m.shape}
+                                  w={w}
+                                  h={h}
+                                  class={lit ? 'image__mark image__mark--lit' : 'image__mark'}
+                                />
+                                <text
+                                  class="image__number"
+                                  x={x * w}
+                                  y={y * h}
+                                  style={{ fontSize: `${Math.max(w, h) * 0.035}px` }}
+                                >
+                                  {m.n}
+                                </text>
+                              </g>
+                            );
+                          }),
+                      )}
+                    </svg>
+                  )}
                 </Picture>
               </div>
             </div>
             {loupe && peek && (
               <Loupe at={peek} drawing={drawing} stage={stage}>
-                <img class="image__img" src={BASE + image.src} alt="" />
+                {image.clip ? (
+                  <Sheet image={image} frame={clip.frame} alt="" />
+                ) : (
+                  <img class="image__img" src={BASE + image.src} alt="" />
+                )}
               </Loupe>
             )}
           </div>
+          {image.clip && <ClipControls frames={image.clip.frames} at={clip} />}
+          {failed && (
+            <p class="rx__problem" role="alert">
+              <NotLoaded what="The marks" retry={retry} />
+            </p>
+          )}
           <Credit image={image} />
         </div>
         {/* What each mark is, in words, while its layer is on (not before: the words would give it away). Pointing at
@@ -305,7 +396,7 @@ export function ImageFigure({
                   <dt>
                     <span class="image__key-n">{m.n}</span> {m.label}
                   </dt>
-                  <dd>{m.describe}</dd>
+                  {m.describe && <dd>{m.describe}</dd>}
                 </div>
               )),
             )}
@@ -544,7 +635,7 @@ export function SpotImage({
                     </span>{' '}
                     {m.label}
                   </dt>
-                  <dd>{m.describe}</dd>
+                  {m.describe && <dd>{m.describe}</dd>}
                 </div>
               ) : null;
             })}

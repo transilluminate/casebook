@@ -1,9 +1,11 @@
 /** Images and ECGs in content/media/: their files, licences and marks, and the tags that show them. */
 import { checkContent } from '../../scripts/lib/content.ts';
-import { cpSync } from 'node:fs';
+import type { Drawn } from '../../scripts/lib/drawn.ts';
+import { cpSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { sandbox } from './helpers.ts';
+import { imageSize } from '../../scripts/lib/media.ts';
+import { repo, sandbox } from './helpers.ts';
 import { theCase } from '../cases.ts';
 
 it('warns when an image’s or ECG’s title or alt names one of its marks: both are there before the marks', () => {
@@ -27,6 +29,8 @@ it('warns when an image’s or ECG’s title or alt names one of its marks: both
 it('checks an image: its file, checksum, licence for its source, credit and marks', () => {
   const M = 'content/media/head/ct-subdural/media.yaml';
   const s = sandbox();
+  // As it was first written by hand: its marks may be sent from Casebook Media since.
+  s.write(M, readFileSync(join(repo, 'tests/fixtures/media/ct-subdural.yaml'), 'utf8'));
   const found = () => checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === M);
   expect(found()).toEqual([]);
   s.edit(M, /sha256: \w+/, `sha256: ${'f'.repeat(64)}`);
@@ -64,6 +68,7 @@ it('credits an image from a paper to the paper, and says its title may tell', ()
 it('keeps marks on the image: fractions from 0 to 1, one shape each', () => {
   const M = 'content/media/head/ct-subdural/media.yaml';
   const s = sandbox();
+  s.write(M, readFileSync(join(repo, 'tests/fixtures/media/ct-subdural.yaml'), 'utf8'));
   s.edit(M, '[0.634, 0.369]', '[63.4, 36.9]');
   s.edit(M, 'polygon:', 'point: [0.3, 0.3]\n        polygon:');
   const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === M);
@@ -71,6 +76,71 @@ it('keeps marks on the image: fractions from 0 to 1, one shape each', () => {
     'schema: layers.0.marks.0: give each mark one shape: point, ellipse, line or polygon',
     'schema: layers.0.marks.2.polygon.0.0: a point is [x, y]: fractions of the width and height, each 0 to 1 (0.5 is the middle)',
     'schema: layers.0.marks.2.polygon.0.1: a point is [x, y]: fractions of the width and height, each 0 to 1 (0.5 is the middle)',
+  ]);
+});
+
+it('checks a clip drawn in Casebook Media: every mark there, on every frame, as plain shapes', () => {
+  const D = 'content/media/demo/coffee-drip/';
+  const s = sandbox();
+  const found = () =>
+    checkContent(s.root, { today: '2027-01-01' })
+      .problems.list.filter((p) => p.file === `${D}media.yaml`)
+      .map((p) => p.message);
+  expect(found()).toEqual([]);
+  const was = s.read(`${D}drawn.json`);
+  const change = (f: (d: Drawn) => void) => {
+    const d = JSON.parse(was) as Drawn;
+    f(d);
+    s.write(`${D}drawn.json`, JSON.stringify(d));
+  };
+  change((d) => void ((d.marks['drip']!.svg as string[])[0] = '<path d="M0 0" onclick="alert(1)"/>'));
+  expect(found()).toEqual(['drawn.json: marks.drip.svg.0: onclick= is not allowed']);
+  change((d) => {
+    (d.marks['drip']!.svg as string[]).pop();
+    d.marks['other'] = d.marks['coffee']!;
+    delete d.marks['coffee'];
+    d.view = [0, 0, 480, 480];
+  });
+  expect(found()).toEqual([
+    'drawn.json: "coffee" is listed but not drawn',
+    'drawn.json: "other" is drawn but not listed',
+    'drawn.json: "drip" is not drawn once for each of the 16 frames',
+    'drawn.json: was drawn on a picture of other proportions than clip.webp',
+  ]);
+  s.write(`${D}drawn.json`, was);
+  s.edit(`${D}media.yaml`, 'label: A steady drip\n', 'label: A steady drip\n        point: [0.5, 0.5]\n');
+  s.edit(`${D}media.yaml`, /$/, 'spot:\n  find: [drip]\n');
+  expect(found()).toEqual([
+    'mark "drip" has a shape, but it is drawn in drawn.json',
+    'spot: is for a still image, and this is a clip',
+  ]);
+});
+
+it('wants to know where a drawn mark is, if a learner is asked to find it', () => {
+  const D = 'content/media/head/ct-subdural/';
+  const s = sandbox();
+  const { width, height } = imageSize(readFileSync(join(repo, D, 'image.png')))!;
+  const ring = {
+    points: [
+      [0.3, 0.3],
+      [0.4, 0.3],
+      [0.4, 0.4],
+    ],
+    closed: true,
+  };
+  const mark = { svg: '<path d="M0 0L1 1"/>' };
+  s.write(
+    `${D}drawn.json`,
+    JSON.stringify({ view: [0, 0, width, height], marks: { bleed: { ...mark, rings: [ring] }, shift: mark } }),
+  );
+  const [head] = readFileSync(join(repo, 'tests/fixtures/media/ct-subdural.yaml'), 'utf8').split('layers:');
+  s.write(
+    `${D}media.yaml`,
+    `${head}drawn: drawn.json\nlayers:\n  - id: findings\n    label: Findings\n    marks:\n${['bleed', 'shift'].map((m) => `      - { id: ${m}, label: ${m}, describe: Y. }\n`).join('')}spot:\n  find: [bleed, shift]\n`,
+  );
+  const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.file === `${D}media.yaml`);
+  expect(found.filter((p) => p.code === 'media').map((p) => p.message)).toEqual([
+    'spot: finds "shift", but drawn.json doesn\'t say where it is, so nobody could',
   ]);
 });
 
@@ -143,6 +213,33 @@ it('takes several boxes for one ECG mark, each on the mark’s lead or its own',
     'layers.0.marks.1.boxes.1: from: comes before to:',
     'layers.0.marks.1: give the mark box: or boxes:, not both',
   ]);
+});
+
+it('takes an ECG mark’s arrows and beats on other leads, and beats a person has corrected', () => {
+  const M = 'content/media/ecg/ecg-af/media.yaml';
+  const s = sandbox();
+  const read = () => checkContent(s.root, { today: '2027-01-01' });
+  const messages = () =>
+    read()
+      .problems.list.filter((p) => p.file === M)
+      .map((p) => p.message);
+  const mark = (is: string) =>
+    s.edit(
+      M,
+      /layers:[\s\S]*$/,
+      `layers:\n  - { id: a, label: A, marks: [{ id: x, label: X, describe: Y., lead: II, ${is} }] }\n`,
+    );
+  mark('arrows: [{ at: 1 }, { at: 6, lead: V1 }], beats: [{ from: 0, to: 4, times: [0.5, 1.2] }, { from: 5, to: 7, lead: V2 }]');
+  expect(messages()).toEqual([]);
+  expect(read().content.ecgs.get('ecg-af')!.ecg.layers[0]!.marks[0]).toMatchObject({
+    arrows: [
+      { lead: 'II', at: 1 },
+      { lead: 'V1', at: 6 },
+    ],
+    beats: [{ lead: 'II', times: [0.5, 1.2] }, { lead: 'V2' }],
+  });
+  mark('beats: { from: 0, to: 4, times: [0.5, 11] }');
+  expect(messages()).toEqual(['mark "x" goes to 11 s, after the ECG ends (10 s)']);
 });
 
 it('says when a case shows an ECG that isn’t there, or an ECG is named like an image', () => {

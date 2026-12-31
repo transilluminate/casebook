@@ -123,6 +123,36 @@
   stroke: var(--overlay-missed);
   stroke-dasharray: 8 5;
 }
+/* Marks as Casebook Media drew them: pointing at one, on the picture or by its sentence, dims the rest. */
+.image__drawn {
+  pointer-events: visiblePainted;
+}
+.image__drawn--dim {
+  opacity: 0.35;
+}
+/* A clip: one frame of its sheet at a time, and what moves it on. */
+.clip__sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.clip__img {
+  position: absolute;
+  max-width: none;
+}
+.clip__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.clip__slider {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
 /* Something to point at: the mark's shape, wider and unseen. */
 .image__hit {
   fill: none;

@@ -5,19 +5,21 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { NICE_GUIDANCE } from '../../engine/src/pages/nice.ts';
-import { SOURCES } from '../../scripts/lib/media.ts';
+import { FIGURE_LICENCES, LICENCE_URL, SOURCES } from '../../scripts/lib/media.ts';
 import { publisher } from '../../scripts/lib/medicines.ts';
 import { PTBXL } from '../../scripts/lib/ptbxl.ts';
 import { RHYTHM_SITES } from '../../scripts/lib/rhythms.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../../engine/src/pages/Sources.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');
 
 describe('the Sources and licences page', () => {
   it('names every image source pnpm check allows, and each licence it may carry', () => {
     const named: Record<keyof typeof SOURCES, string> = {
       radiopaedia: 'Radiopaedia',
       'wikimedia-commons': 'Wikimedia Commons',
+      'nc-commons': 'NC Commons',
+      'pocus-atlas': 'The POCUS Atlas',
       own: 'Drawn for Casebook',
     };
     // A new source in scripts/lib/media.ts goes on the page, and here.
@@ -26,6 +28,11 @@ describe('the Sources and licences page', () => {
       expect(page).toContain(named[site as keyof typeof SOURCES]);
       for (const licence of source.licences) expect(page).toContain(licence);
     }
+  });
+
+  it('has each licence’s own page to link beneath what carries it (ours is the repository’s)', () => {
+    const licences = [...Object.values(SOURCES).flatMap((s) => s.licences), ...FIGURE_LICENCES];
+    expect(licences.filter((l) => l !== 'MIT' && !LICENCE_URL[l])).toEqual([]);
   });
 
   it('links the PTB-XL version the ECGs come from', () => {

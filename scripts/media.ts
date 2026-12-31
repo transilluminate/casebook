@@ -22,6 +22,9 @@
  *   pnpm media hash <id>
  *       Prints the image's (or ECG's) sha256, for media.yaml after it has changed (check its marks first).
  *
+ * Casebook Media (a separate tool, for marking up images, ultrasound clips and ECGs) writes these folders itself: Put in
+ * Casebook, there. Its marks come drawn, in drawn.json, and are changed there and not here.
+ *
  * Images are saved by hand, never fetched: some sources (Radiopaedia) turn scripts away, and a person choosing the
  * image is the point. Only allowlisted sources and licences pass pnpm check (scripts/lib/media.ts).
  */

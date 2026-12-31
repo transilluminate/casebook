@@ -9,8 +9,18 @@ import { join } from 'node:path';
 import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgMark, type EcgSignal, type Shape } from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
 import { PTBXL } from './ptbxl.ts';
+import { drawnProblems, drawnSchema, type Drawn } from './drawn.ts';
 import { RHYTHM_SITES } from './rhythms.ts';
-import { ecgMediaSchema, mediaSchema, rhythmMediaSchema, type EcgMediaYaml, type MediaYaml, type RhythmYaml } from './schemas.ts';
+import {
+  ONE_SHAPE,
+  ecgMediaSchema,
+  mediaSchema,
+  rhythmMediaSchema,
+  shapesOn,
+  type EcgMediaYaml,
+  type MediaYaml,
+  type RhythmYaml,
+} from './schemas.ts';
 import { parseYaml } from './yaml.ts';
 
 export const MEDIA = 'content/media';
@@ -20,10 +30,19 @@ export const ECGS = `${MEDIA}/ecg`;
 export const RHYTHMS = `${MEDIA}/rhythm`;
 /** Bigger than this and the repository, and a learner's phone, pay for it. */
 export const MOST_BYTES = 800 * 1024;
+/** A clip is many pictures, so it may weigh more; its marks, a drawing for each frame, are sent compressed. */
+export const MOST_CLIP_BYTES = 1600 * 1024;
 
-const LICENCE_URL: Record<string, string> = {
+/** The Creative Commons licences that allow marking up, where a source leaves the choice to whoever uploads. */
+const BY_OR_FREER = ['CC0 1.0', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0'];
+
+export const LICENCE_URL: Record<string, string> = {
   'CC BY-NC-SA 3.0': 'https://creativecommons.org/licenses/by-nc-sa/3.0/',
+  'CC BY-NC-SA 4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+  'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
   'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
+  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
+  'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
   'ODC-By 1.0': 'https://opendatacommons.org/licenses/by/1-0/',
@@ -57,8 +76,23 @@ export const SOURCES: Record<
   },
   'wikimedia-commons': {
     host: 'commons.wikimedia.org',
-    licences: ['CC0 1.0', 'CC BY 4.0', 'CC BY-SA 4.0'],
+    licences: BY_OR_FREER,
     credit: (s) => [{ text: `${s.author}, via ` }, { text: 'Wikimedia Commons', url: s.url }],
+  },
+  'nc-commons': {
+    host: 'nccommons.org',
+    licences: ['CC BY-NC-SA 3.0', 'CC BY-NC-SA 4.0', 'CC BY-NC 4.0', ...BY_OR_FREER],
+    credit: (s) => [{ text: `${s.author}, via ` }, { text: 'NC Commons', url: s.url }],
+  },
+  // Ultrasound clips. Contributors confirm theirs identify nobody, and Casebook Media asks a person to look too.
+  'pocus-atlas': {
+    host: 'thepocusatlas.com',
+    licences: ['CC BY-NC 4.0'],
+    credit: (s) => [
+      { text: 'Image', url: s.url },
+      { text: ` by ${s.author}, ` },
+      { text: 'The POCUS Atlas', url: 'https://www.thepocusatlas.com/' },
+    ],
   },
   // Drawn for Casebook, so the repository's own licence.
   own: { host: null, licences: ['MIT'], credit: (s) => [{ text: `Drawn by ${s.author} for Casebook` }] },
@@ -72,9 +106,17 @@ const figureCredit = (s: Figure): CaseImage['credit']['parts'] => [
   { text: `. ${s.journal}. ${s.figure}` },
 ];
 
-/** Width and height from a PNG's or JPEG's own header; null if it is neither. */
+/** Width and height from a PNG's, JPEG's or WebP's own header; null if it is none of them. */
 export function imageSize(buf: Buffer): { width: number; height: number } | null {
   if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  if (buf.length > 30 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') {
+    const kind = buf.toString('latin1', 12, 16);
+    if (kind === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    if (kind === 'VP8X') return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+    if (kind !== 'VP8L') return null;
+    const bits = buf.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+  }
   if (buf[0] === 0xff && buf[1] === 0xd8) {
     let i = 2;
     while (i + 9 < buf.length) {
@@ -95,6 +137,9 @@ export function imageSize(buf: Buffer): { width: number; height: number } | null
 export const mediaPath = (id: string, m: LoadedMedia) =>
   `media/${id}-${m.sha256.slice(0, 10)}${m.path.slice(m.path.lastIndexOf('.'))}`;
 
+/** The same for its marks as drawn, if they are. */
+export const drawnPath = (id: string, m: LoadedMedia) => m.drawn && `media/${id}-${m.drawn.sha256.slice(0, 10)}.json`;
+
 export const sha256 = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
 
 export interface LoadedMedia {
@@ -103,26 +148,38 @@ export interface LoadedMedia {
   /** The image file, repository-relative. */
   path: string;
   sha256: string;
-  /** Everything the player needs but where the file is served from, which the build decides. */
-  image: Omit<CaseImage, 'src'>;
+  /** Its marks as Casebook Media drew them, repository-relative. */
+  drawn?: { path: string; sha256: string } | undefined;
+  /** Everything the player needs but where the files are served from, which the build decides. */
+  image: Omit<CaseImage, 'src' | 'drawn'>;
 }
 
-const shapeOf = (m: MediaYaml['layers'][number]['marks'][number]): Shape =>
-  m.point
-    ? { kind: 'point', at: m.point }
-    : m.ellipse
-      ? { kind: 'ellipse', at: m.ellipse.at, r: m.ellipse.r }
-      : m.line
-        ? { kind: 'line', points: m.line }
-        : { kind: 'polygon', points: m.polygon! };
+const shapeOf = (m: MediaYaml['layers'][number]['marks'][number], drawn: Drawn | null): Shape =>
+  drawn
+    ? { kind: 'drawn', rings: drawn.marks[m.id]?.rings ?? [] }
+    : m.point
+      ? { kind: 'point', at: m.point }
+      : m.ellipse
+        ? { kind: 'ellipse', at: m.ellipse.at, r: m.ellipse.r }
+        : m.line
+          ? { kind: 'line', points: m.line }
+          : { kind: 'polygon', points: m.polygon! };
 
 /** How many marks a spot allows unless media.yaml says: the same everywhere, so it gives nothing away. */
 export const SPOT_MARKS = 5;
 
 type EcgMarkYaml = EcgMediaYaml['layers'][number]['marks'][number];
-/** A mark's boxes, whether written as one (box:) or several (boxes:), each with the lead it is on. */
-const boxesOf = ({ box, boxes, lead }: Pick<EcgMarkYaml, 'box' | 'boxes' | 'lead'>): NonNullable<EcgMark['boxes']> =>
-  (boxes ?? (box ? [box] : [])).map((b) => ({ lead, ...b }));
+/** A mark as the player has it: its boxes, however they were written, its arrows and its beats, each with the lead it is on. */
+function placed({ box, boxes, arrows, beats, describe = '', ...mark }: EcgMarkYaml) {
+  const on = <T extends object>(list: T[]) => list.map((x) => ({ lead: mark.lead, ...x }));
+  return {
+    ...mark,
+    describe,
+    ...((box || boxes) && { boxes: on(boxes ?? [box!]) }),
+    ...(arrows && { arrows: on(arrows) }),
+    ...(beats && { beats: on(beats) }),
+  } as EcgMark;
+}
 
 /**
  * A warning if the title or alt names one of the marks ("No P waves"): both are there before the marks are, so a case
@@ -176,12 +233,15 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
       const buf = readFileSync(join(root, path));
       const size = imageSize(buf);
       if (!size) {
-        error(`${m.file} is not a PNG or JPEG that can be read`, 'save it again as .png or .jpg');
+        error(`${m.file} is not a PNG, JPEG or WebP that can be read`, 'save it again as .png or .jpg');
         continue;
       }
-      if (buf.length > MOST_BYTES) {
+      const drawn = m.drawn ? loadDrawn(root, `${MEDIA}/${subject}/${id}/${m.drawn}`, size, m, error) : null;
+      if (m.drawn && !drawn) continue;
+      const most = drawn?.marks.clip ? MOST_CLIP_BYTES : MOST_BYTES;
+      if (buf.length > most) {
         error(
-          `${m.file} is ${Math.round(buf.length / 1024)} KB, more than ${MOST_BYTES / 1024} KB`,
+          `${m.file} is ${Math.round(buf.length / 1024)} KB, more than ${most / 1024} KB`,
           'save a smaller copy (a single slice, about 1000 pixels across, is plenty)',
         );
       }
@@ -212,10 +272,24 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
         for (const mark of layer.marks) {
           if (ids.has(mark.id)) error(`two marks are called "${mark.id}"`, 'give each mark its own id');
           ids.add(mark.id);
+          if (!m.drawn && !shapesOn(mark)) error(`mark "${mark.id}" has no shape`, ONE_SHAPE);
+          if (m.drawn && shapesOn(mark))
+            error(
+              `mark "${mark.id}" has a shape, but it is drawn in ${m.drawn}`,
+              'take the shape out: change it in Casebook Media',
+            );
+          if (!m.item && !mark.describe) error(`mark "${mark.id}" has no describe:`, SAY);
         }
       }
+      if (m.spot && drawn?.marks.clip)
+        error('spot: is for a still image, and this is a clip', 'take spot: out, or use one frame of it as an image');
       for (const want of m.spot?.find ?? []) {
         if (!ids.has(want)) error(`spot: finds "${want}", which is not a mark here`, `use one of: ${[...ids].join(', ')}`);
+        else if (drawn && !drawn.marks.clip && !drawn.marks.marks[want]?.rings?.length)
+          error(
+            `spot: finds "${want}", but ${m.drawn} doesn't say where it is, so nobody could`,
+            'draw it as an outline, a line or a point in Casebook Media, and put it in again',
+          );
       }
       if (m.spot && m.spot.find.length > (m.spot.most ?? SPOT_MARKS)) {
         error(
@@ -227,11 +301,13 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
         file,
         path,
         sha256: m.sha256,
+        drawn: drawn?.file,
         image: {
           title: m.title,
           alt: m.alt,
-          width: size.width,
-          height: size.height,
+          clip: drawn?.marks.clip,
+          width: drawn ? drawn.marks.view[2] : size.width,
+          height: drawn ? drawn.marks.view[3] : size.height,
           credit: {
             parts: m.source.site === 'figure' ? figureCredit(m.source) : SOURCES[m.source.site].credit(m.source),
             licence: m.licence,
@@ -241,7 +317,12 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
           layers: m.layers.map((l) => ({
             id: l.id,
             label: l.label,
-            marks: l.marks.map((mk) => ({ id: mk.id, label: mk.label, describe: mk.describe, shape: shapeOf(mk) })),
+            marks: l.marks.map((mk) => ({
+              id: mk.id,
+              label: mk.label,
+              describe: mk.describe ?? '',
+              shape: shapeOf(mk, drawn?.marks ?? null),
+            })),
           })),
           spot: m.spot ? { ask: m.spot.ask, find: m.spot.find, most: m.spot.most ?? SPOT_MARKS } : null,
         },
@@ -249,6 +330,44 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
     }
   }
   return out;
+}
+
+const SAY = 'say what it shows, in a sentence: it is read out, and shown beside the picture';
+
+/** An image's drawn.json, checked: well formed, only shapes, each mark there, and of a picture in these proportions. */
+function loadDrawn(
+  root: string,
+  path: string,
+  size: { width: number; height: number },
+  m: MediaYaml,
+  error: (message: string, fix: string) => void,
+): { file: { path: string; sha256: string }; marks: Drawn } | null {
+  const again = 'put it in again from Casebook Media, which writes this file';
+  if (!existsSync(join(root, path))) {
+    error(`${m.drawn} is not beside media.yaml`, again);
+    return null;
+  }
+  const buf = readFileSync(join(root, path));
+  let json: unknown;
+  try {
+    json = JSON.parse(buf.toString('utf8'));
+  } catch {
+    error(`${m.drawn} is not JSON that can be read`, again);
+    return null;
+  }
+  const read = drawnSchema.safeParse(json);
+  if (!read.success) {
+    for (const i of read.error.issues.slice(0, 5)) error(`${m.drawn}: ${i.path.join('.')}: ${i.message}`, again);
+    return null;
+  }
+  const marks = read.data;
+  const wrong = drawnProblems(marks, m.layers);
+  const [, , w, h] = marks.view;
+  const { frames, cols } = marks.clip ?? { frames: 1, cols: 1 };
+  const shape = size.width / cols / (size.height / Math.ceil(frames / cols));
+  if (Math.abs(shape / (w / h) - 1) > 0.03) wrong.push(`was drawn on a picture of other proportions than ${m.file}`);
+  wrong.forEach((w) => error(`${m.drawn}: ${w}`, again));
+  return wrong.length ? null : { file: { path, sha256: sha256(buf) }, marks };
 }
 
 /** Where the build serves an ECG's samples: named for their content, as an image is. */
@@ -324,7 +443,13 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
       for (const mark of layer.marks) {
         if (ids.has(mark.id)) error(`two marks are called "${mark.id}"`, 'give each mark its own id');
         ids.add(mark.id);
-        const last = Math.max(...boxesOf(mark).map((b) => b.to), mark.beats?.to ?? 0, ...(mark.arrows ?? []).map((a) => a.at));
+        if (!m.item && !mark.describe) error(`mark "${mark.id}" has no describe:`, SAY);
+        const { boxes = [], arrows = [], beats = [] } = placed(mark);
+        const last = Math.max(
+          ...boxes.map((b) => b.to),
+          ...arrows.map((a) => a.at),
+          ...beats.flatMap((b) => [b.to, ...(b.times ?? [])]),
+        );
         if (last > seconds)
           error(`mark "${mark.id}" goes to ${last} s, after the ECG ends (${seconds} s)`, `keep it within ${seconds}`);
       }
@@ -341,10 +466,7 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
         credit: { parts: ptbxlCredit(m.source.record), licence: m.licence, licenceUrl: LICENCE_URL[m.licence]! },
         layers: m.layers.map((l) => ({
           ...l,
-          marks: l.marks.map(({ box, boxes, ...mark }) => ({
-            ...mark,
-            ...((box || boxes) && { boxes: boxesOf({ ...mark, box, boxes }) }),
-          })),
+          marks: l.marks.map(placed),
         })),
       },
     });

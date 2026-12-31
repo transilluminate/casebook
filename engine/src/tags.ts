@@ -151,7 +151,7 @@ export const TAGS = {
     arg: { kind: 'id', resolves: 'image' },
     placement: 'line-end',
     description:
-      'Shows an image from content/media/ (an X-ray, a CT slice, a photo), with its credit and licence under it, as a slip the learner unrolls. Its layers (anatomy, findings, lines…) are drawn over it, each turned on and off by the learner, with a sentence on each mark below. Once shown, it joins the case notes under Reports, to open again. Nothing is scored.',
+      'Shows an image or a clip from content/media/ (an X-ray, a CT slice, a photo, an ultrasound clip), with its credit and licence under it, as a slip the learner unrolls. A clip goes round while it is on screen; the learner can pause it or go through its frames, and with reduced motion it starts paused. Its layers (anatomy, findings, lines…) are drawn over it, each turned on and off by the learner, with a sentence on each mark below. Once shown, it joins the case notes under Reports, to open again. Nothing is scored.',
     example: 'The registrar pulls up the scan beside the report. # image: ct-subdural',
   },
   ecg: {
