@@ -7,7 +7,8 @@
 // Too little calcium holds him while it goes in, and 2 minutes more. A full dose,
 // 3 minutes in, holds him: the clock can't hurt him after that. He gets worse 5 minutes before he stops.
 // Endings: enough calcium in time, then 10% glucose with him, good; the same without the glucose, a low sugar, partial;
-// his heart stops and they treat the potassium, harm (he comes back); they don't, harm (he dies).
+// his heart stops and they treat the potassium, harm (he comes back); they try two other causes first, and the calcium
+// goes in too late, harm (he dies).
 // The pacer never captures: spikes with no beat after them, at any current, so his pulse and blood pressure stay low.
 // Fentanyl 25 micrograms (our choice: half of the 50 micrograms IV that NHS England 2020, PDF p83, and PHECC, in EUSEM
 // 2025, PDF p18, give for severe pain, because he is so shocked). Named but not on his chart, as the atropine is, so the
@@ -655,9 +656,16 @@ He’s out of intensive care, with six cracked ribs. His hands shake too much to
 === dies ===
 ~ clock += 26
 # stage: Outcome
-For twenty minutes and more, nobody stops. You go through the list again. The team goes through it after you. Your consultant arrives, and takes over, and goes through it once more. # bedside: ECG off
+For ten minutes, nobody stops. You go through the list again, and the team goes through it after you.
+Then your consultant arrives, still in a coat. They look at his left arm, and at the screen. “Has he had calcium?”
+{
+- short_dose: “One ampoule,” says Tariq. “Before he stopped.”
+- too_late and wrote_calcium: “It’s written up,” says Tariq. “It never went in.”
+- else: “No,” says Tariq.
+}
+Calcium chloride goes in, and a flush. Then bicarbonate, then insulin with its glucose. The team goes on for another quarter of an hour, but his heart doesn’t start again. # start: Calcium chloride 10% solution for injection 10ml pre-filled syringes, 10 ml, then a flush # bedside: ECG off
 Leon Baptiste dies at {hm(clock)}. He was 52.
-A few minutes later the lab rings. Beth had sent them blood during the arrest, and his potassium was 9.4. They’ve checked it twice.
+A few minutes later the lab rings. Beth had sent them blood early in the arrest, and his potassium was 9.4. They’ve checked it twice.
 Beth finds a phone number in his wallet, on a card for a wedding car. His daughter comes in, and you and your consultant sit down with her.
 # timeskip: The next day
 Your consultant finds a quiet room and two cups of tea. “We’ll go through it together,” they say. “When you’re ready.”
@@ -690,7 +698,7 @@ It looked like complete heart block, and in a way it was. The cause was a potass
 - else: Nobody knew about the potassium when his heart stopped. A gas, or his left arm, would have told you.
 }
 {comes_back: Then, in the middle of the arrest, you steadied his heart with calcium, and moved some of the potassium into his cells. That’s what brought him back, for long enough to get the potassium out.}
-{dies: And in the arrest, {too_late and not short_dose:the calcium still didn’t go in|nobody treated the potassium}. While his potassium was that high, nothing else on the list was likely to help him.}
+{dies: In the arrest, two other causes came first. The calcium went in more than ten minutes later, and that was too late. While his potassium was that high, nothing else on the list was likely to help him.}
 {short_dose:
     The medicines regulator has reviewed deaths where too little gluconate was given. # ref: mhra-calcium-2023
 }
