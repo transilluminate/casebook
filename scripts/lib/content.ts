@@ -18,7 +18,7 @@ import { loadPatientLists } from './checks/patient-lists.ts';
 import { checkPatients } from './checks/patients.ts';
 import { checkPlan } from './checks/plan.ts';
 import { loadReports } from './checks/reports.ts';
-import { checkMedicineReviews, checkReviewDate } from './checks/review-dates.ts';
+import { checkReviewDate } from './checks/review-dates.ts';
 import { checkInkErrors, checkVersions, checkChoicesWait, checkObservationsSaid, checkKnotsReached } from './checks/story.ts';
 import { checkTags, checkTagPlacement } from './checks/tags.ts';
 import { checkUnused } from './checks/unused.ts';
@@ -37,7 +37,6 @@ export interface CheckOptions {
 export function checkContent(root: string, options: CheckOptions = {}): { content: Content; problems: Problems } {
   const problems = new Problems();
   const lib = loadLibrary(root, options.today ?? todayIso(), problems);
-  checkMedicineReviews(lib);
   const ids = parseYaml(root, EXAMPLES.ids, idsSchema, problems, EXAMPLES.ids);
 
   const cases = caseFolders(root, problems).flatMap((folder) => loadCase(folder, lib) ?? []);

@@ -817,19 +817,16 @@ export interface ReviewCase {
   est_minutes: number;
 }
 
-/** The medicines Casebook judges orders by, for faculty to read (/formulary/): those in review or published. */
+/** The medicines Casebook judges orders by, for faculty to read (/formulary/). */
 export interface FormularyIndex {
   schema: 1;
-  medicines: { id: string; name: string; status: CaseStatus; indications: string[] }[];
+  medicines: { id: string; name: string; indications: string[] }[];
 }
 /** One of them, from content/formulary/medicines/. */
 export interface FormularyMedicine {
   schema: 1;
   id: string;
   name: string;
-  status: CaseStatus;
-  reviewer: string | null;
-  reviewed_on: string | null;
   products: string[];
   /** Its Misuse of Drugs Regulations schedule, if a controlled drug, and that of any product that differs. */
   controlled: { schedule: number; products: Record<string, number> } | null;

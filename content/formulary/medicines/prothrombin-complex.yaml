@@ -1,4 +1,3 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # The BNF heads it "dried prothrombin complex"; dm+d lists it only by brand, so this entry is our own (local:), and
 # its products are the brands, named as the BNF lists them (the clinical lead's choice, 2026-12-21: as a ward or
@@ -6,9 +5,6 @@
 # the brand its local guideline prescribes (as a trust's major-bleed protocol does).
 id: local:prothrombin-complex
 name: Prothrombin complex
-status: review
-reviewer: null
-reviewed_on: null
 # One product per brand, with no vial size: the prescriber writes the dose in units, and the nurses choose the vials
 # to make it up (the clinical lead, 2026-12-21). The BNF lists Beriplex P/N 250, 500 and 1000, and Octaplex 500 and
 # 1000 unit vials.

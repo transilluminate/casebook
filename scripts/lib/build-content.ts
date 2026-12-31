@@ -256,7 +256,6 @@ export function buildContent(content: Content, { drafts }: BuildOptions): BuiltC
   const judged = formularyPages(
     content,
     [...byId.values()].filter((c) => deployed.has(c.id)),
-    drafts,
   );
   files.set('formulary.json', json(judged.index));
   for (const [path, medicine] of judged.files) files.set(path, json(medicine));

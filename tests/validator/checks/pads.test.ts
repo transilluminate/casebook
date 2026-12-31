@@ -288,18 +288,6 @@ it('order pads: a medicine on the pad on purpose with no dose for its indication
   ]);
 });
 
-it('keeps draft doses out of cases further along than they are', () => {
-  const s = sandbox({ formulary: true });
-  s.edit(`${theCase('analgesia-order').dir}/case.yaml`, 'status: draft', 'status: review');
-  const found = checkContent(s.root, { today: '2027-01-01' }).problems.list.filter((p) => p.code === 'medicine-status');
-  expect(found.map((p) => p.message)).toEqual([
-    'this review case uses Paracetamol, whose doses are still draft',
-    'this review case uses Ibuprofen, whose doses are still draft',
-    'this review case uses Naproxen, whose doses are still draft',
-  ]);
-  expect(found[0]?.fix).toBe('have content/formulary/medicines/paracetamol.yaml reviewed, and set its status: to review');
-});
-
 it('ties a prescription pad’s outcomes to choices tagged # rx, both ways', () => {
   const s = sandbox();
   s.edit(`${DEMO}/case.ink`, '* [Issue it # rx: foam] -> foam', '* [Issue it # rx: foamy] -> foam');

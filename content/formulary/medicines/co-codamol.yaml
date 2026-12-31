@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # A combination: written in tablets, since a dose in mg would not say how much of each.
 id: dmd:44102411000001107
 name: Co-codamol
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Co-codamol 30mg/500mg tablets
   - Co-codamol 8mg/500mg tablets

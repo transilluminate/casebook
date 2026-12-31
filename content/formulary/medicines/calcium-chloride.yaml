@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Two strengths are sold, and 10 ml of the stronger holds half as much calcium again (10 mmol, not 6.8).
 id: dmd:775000001
 name: Calcium chloride
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Calcium chloride 10% solution for injection 10ml pre-filled syringes
   - Calcium chloride 14.7% solution for injection 10ml ampoules

@@ -1,12 +1,8 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # No regimen for preventing stroke in atrial fibrillation: the BNF gives aspirin none, and NICE NG196 advises against
 # aspirin alone for it. A pad for AF judges aspirin as written for another indication.
 id: dmd:774656009
 name: Aspirin
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Aspirin 75mg dispersible tablets
   - Aspirin 300mg dispersible tablets

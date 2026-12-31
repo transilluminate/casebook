@@ -5,7 +5,6 @@ import { COFFEE, DECAF } from '../../cases.ts';
 
 const INK = `${COFFEE.dir}/case.ink`;
 const YAML = `${COFFEE.dir}/case.yaml`;
-const MEDICINE = 'content/formulary/medicines/paracetamol.yaml';
 const HEADER = '# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.\n';
 
 describe('a published case', () => {
@@ -55,25 +54,6 @@ describe('a published case', () => {
     const s = sandbox();
     s.edit(YAML, /^reviewed_on: .*$/m, 'reviewed_on: 2062-12-01');
     expect(s.check().errors).toMatchObject([{ code: 'reviewed-in-future', file: YAML }]);
-  });
-});
-
-describe('a learner-formulary medicine', () => {
-  it('opens with the unreviewed warning until it is published', () => {
-    const s = sandbox({ formulary: true });
-    s.edit(MEDICINE, HEADER, '');
-    expect(s.check().errors).toMatchObject([{ code: 'draft-header', file: MEDICINE, line: 1 }]);
-  });
-
-  it('is published with who reviewed it and when, not in the future, and without the warning', () => {
-    const s = sandbox({ formulary: true });
-    s.edit(MEDICINE, 'status: draft', 'status: published');
-    expect(s.check().errors).toMatchObject([{ code: 'schema', message: expect.stringContaining('reviewer') }]);
-    s.edit(MEDICINE, 'reviewer: null\nreviewed_on: null', 'reviewer: someone\nreviewed_on: 2062-01-01');
-    expect(codes(s.check()).sort()).toEqual(['draft-header', 'reviewed-in-future']);
-    s.edit(MEDICINE, 'reviewed_on: 2062-01-01', 'reviewed_on: 2026-12-24');
-    s.edit(MEDICINE, HEADER, '');
-    expect(codes(s.check())).toEqual([]);
   });
 });
 

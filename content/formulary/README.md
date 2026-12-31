@@ -128,15 +128,15 @@ row's outcome is the one taken. `outcomes:` lists the story's `# rx:` choices, w
 an expert would sign.
 
 Faculty read all this at `/casebook/formulary/`, without YAML: each regimen's rules as sentences, made from the numbers
-(`engine/src/formulary/words.ts`), and a patient and prescriptions to try on them, judged as a learner's are. It shows the
-medicines in review or published, bannered until they are signed off, and only `/casebook/in-review/` links to it.
-`pnpm dev --drafts` shows drafts too. What is in a comment isn't shown there.
+(`engine/src/formulary/words.ts`), and a patient and prescriptions to try on them, judged as a learner's are. Every medicine is
+there, so that faculty can read them through before a case needs them, but only the cases on the site are named. Only
+`/casebook/in-review/` links to it, and search engines are asked to pass it over. What is in a comment isn't shown there.
 Under each indication they can say they agree with it, or what they would change: that opens a GitHub issue, filled in
 (`.github/ISSUE_TEMPLATE/dose.yml`), or copies as text to email. Either says what the page said, and its version: a code
 that changes when the dose, its ready-mades or its products do (`regimenVersion`, `scripts/lib/medicines.ts`). An issue
 changes nothing by itself: someone makes the change here, as a pull request.
 
-Doses are clinical text: the generally accepted indication and dose, in our own words, and reviewed like a case. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF, CKS and most journals can't be read by script (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead, who has institutional access, to say what the page gives and where (table, page), to check against, but keep any paste out of the repo.
+Doses are clinical text: the generally accepted indication and dose, in our own words. A medicine has no status and needs no sign-off: the clinical lead ticks each pull request that changes one, as any content, and each case that uses it has its own review. The way to write one: decide the indication and dose as a prescriber would state them, then open the manufacturer's SmPC (section 4.2, on emc, or the EMA's product information) and a second publisher, and check every number and band line against both. Where they differ, say so in a comment and ask the clinical lead. The BNF, CKS and most journals can't be read by script (`pnpm source` says BLOCKED): read them in a browser, or ask the clinical lead, who has institutional access, to say what the page gives and where (table, page), to check against, but keep any paste out of the repo.
 Each regimen lists what it was `checked_against:`, two or more sources from different publishers (an SmPC, NICE, a
 trust guideline, the clinical lead's practice), never derived from one. `pnpm check` counts publishers by web address:
 www.nice.org.uk and cks.nice.org.uk are both NICE, but the BNF (the BMJ's and the Royal Pharmaceutical Society's,
@@ -144,5 +144,4 @@ hosted by NICE) is its own. Each entry has a `title:`, a `url:` (left out only f
 nothing published), a `where:` that only says where to look (`Indications and dose`, `section 4.2`, `rec 1.3.12`, at
 most 60 characters, never what the page says), and `checked:`, the date someone last checked the numbers there. An
 indication sharing six words in a row with a `where:` is flagged as copied. `pnpm ema --recheck` lists checks against
-an EMA SmPC that has changed since its `checked:` date, with the EMA's document of what changed. Never copied from the BNF or an SmPC. Until a review, every file
-here is `status: draft`.
+an EMA SmPC that has changed since its `checked:` date, with the EMA's document of what changed. Never copied from the BNF or an SmPC.

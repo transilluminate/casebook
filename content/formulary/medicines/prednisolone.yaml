@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Order pads (a case's prescriptions/*.yaml with order:) draw on it. Rules live in scripts/lib/schemas.ts.
 id: dmd:777309005          # its dm+d VTM code, as in the prescribing scope builder
 name: Prednisolone
-status: draft
-reviewer: null
-reviewed_on: null
 products:                  # named as in dm+d
   - Prednisolone 5mg tablets
   - Prednisolone 5mg soluble tablets sugar free

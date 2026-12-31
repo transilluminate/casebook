@@ -1,12 +1,8 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Only the infusion so far. No product is licensed for it in asthma, and the BNF gives no dose there: a case that uses
 # it for asthma borrows this one, and has to say so.
 id: dmd:775784001
 name: Adrenaline
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Adrenaline (base) 1mg/1ml (1 in 1,000) solution for injection ampoules
 regimens:

@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Nebulisers only for a high potassium so far: those for asthma come with the case that needs them.
 id: dmd:777483005
 name: Salbutamol
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Salbutamol 5mg/5ml solution for infusion ampoules
   - Salbutamol 5mg/2.5ml nebuliser liquid unit dose ampoules

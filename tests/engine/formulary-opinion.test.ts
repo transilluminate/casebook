@@ -8,7 +8,7 @@ import { checkContent } from '../../scripts/lib/content.ts';
 import { formularyPages } from '../../scripts/lib/formulary-pages.ts';
 import { repo } from '../validator/helpers.ts';
 
-const { files } = formularyPages(checkContent(repo).content, [], true);
+const { files } = formularyPages(checkContent(repo).content, []);
 const medicines = [...files.values()];
 const apixaban = medicines.find((m) => m.id === 'apixaban')!;
 const af = apixaban.regimens[0]!;

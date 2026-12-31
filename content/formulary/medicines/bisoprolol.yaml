@@ -1,13 +1,9 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # Rate control in AF is off-label: the BNF gives no dose for it. The ESC gives 1.25 to 20 mg once a day to maintain;
 # the starting range below is the clinical lead's teaching (2026-12-21): start low in an older, slight adult, as the
 # BNF does for heart failure (1.25 mg), and review within a week (CKS). Local guidelines vary.
 id: dmd:774880006
 name: Bisoprolol
-status: review
-reviewer: null
-reviewed_on: null
 products:
   - Bisoprolol 1.25mg tablets
   - Bisoprolol 2.5mg tablets

@@ -1,11 +1,7 @@
-# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
 # A learner-formulary medicine: selected indications, not a monograph. Our own words, every number sourced.
 # The usual mistake is one 10 ml ampoule: a third of the dose.
 id: dmd:775002009
 name: Calcium gluconate
-status: draft
-reviewer: null
-reviewed_on: null
 products:
   - Calcium gluconate 10% solution for injection 10ml ampoules
 regimens:
