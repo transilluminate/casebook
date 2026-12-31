@@ -339,7 +339,7 @@ Tariq has both boxes open: calcium chloride, and calcium gluconate. “Which one
 
 === too_much ===
 -> caught_it ->
-“That’s a lot more than one dose,” says Tariq, turning the box round. “{one_dose()}?” You change it.
+“That’s more than one dose,” says Tariq, turning the box round. “{one_dose()}?” You change it.
 -> goes_in
 
 === too_fast ===
