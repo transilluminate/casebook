@@ -20,7 +20,7 @@ import type { CaseEcg, EcgMark, EcgSignal } from '../../manifest.ts';
 import type { Tier } from '../../tags.ts';
 import { Dialog } from '../Dialog.tsx';
 import { NotLoaded, fetched, useFetched } from '../fetched.tsx';
-import { Layers } from '../images/Image.tsx';
+import { Credit, Layers } from '../images/Image.tsx';
 import { Loupe, LoupeChip } from '../images/Loupe.tsx';
 import { Ecg, ROW, TOP, bandClass, ecgHeight, ecgWidth, edgesOf, leadsOf, type EcgDrawn, type EcgLayout } from './Ecg.tsx';
 import { measure, measureText, type Pt } from './calipers.ts';
@@ -31,6 +31,9 @@ export function useSignal(src: string | null) {
   const { got, ...rest } = useFetched<EcgSignal>(src);
   return { signal: got, ...rest };
 }
+
+/** What an ECG from a paper is, while the paper's name waits behind a click. */
+export const TRACED = 'Traced from an ECG in a published case report';
 
 /** The rhythm strip is lead II, as on most printouts. */
 const RHYTHM = 'II';
@@ -263,7 +266,6 @@ function EcgFigure({
   const label = twelve
     ? `${ecg.alt} The 12-lead, with lead II along the bottom.`
     : `${ecg.alt} Lead II, for ${ecg.seconds} seconds.`;
-  const c = ecg.credit;
   const help = useId();
   const last = latest(tools);
   const measured = last ? measure(last.a, last.b) : null;
@@ -416,19 +418,7 @@ function EcgFigure({
             </Loupe>
           )}
         </div>
-        <figcaption class="image__credit">
-          {c.parts.map((p, i) =>
-            p.url ? (
-              <a key={i} href={p.url}>
-                {p.text}
-              </a>
-            ) : (
-              p.text
-            ),
-          )}
-          . {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
-          {layers.some((l) => l.marks.length) && ', with marks added'}.
-        </figcaption>
+        <Credit credit={ecg.credit} report={TRACED} then={layers.some((l) => l.marks.length) && ', with marks added'} />
         {/* What each mark is, in words, while its layer is on (not before: the words would give it away). */}
         {layers.some((l) => on.has(l.id) && l.marks.length) && (
           <dl class="image__key">

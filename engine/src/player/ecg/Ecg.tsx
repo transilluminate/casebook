@@ -46,15 +46,50 @@ export function edgesOf(marks: Pick<EcgMark, 'id' | 'boxes'>[]): Map<string, num
 export const bandClass = (edge: number) => `ecg__band${edge ? ` ecg__band--${edge}` : ''}`;
 
 /**
- * The beats in a stretch of one lead, in seconds: where the trace swings furthest from its middle, more than half as
- * far as its biggest swing, at least 200 ms apart (no heart beats faster). Plain, but enough for a clean 10 s trace.
+ * The beats in a stretch of one lead, in seconds: its big swings, without T waves as tall as the beats they follow, as
+ * with a high potassium. Each of those comes soon after a beat, with a longer gap after it, and points the other way or
+ * is less steep. Only if most beats have one: a single early beat isn't a T wave. (Casebook Media finds beats this way
+ * too, so a mark is on the same ones there and here.)
  */
 export function beatsIn(samples: number[], rate: number, from: number, to: number): number[] {
+  const swings = swingsIn(samples, rate, from, to);
+  const middle = median(samples.slice(Math.max(0, Math.round(from * rate)), Math.round(to * rate)));
+  const up = (t: number) => samples[Math.round(t * rate)]! > middle;
+  const followsABeat = (t: number, i: number) => {
+    if (i === 0) return false;
+    const beat = swings[i - 1]!;
+    const before = t - beat;
+    const after = (swings[i + 1] ?? Infinity) - t;
+    if (before >= LATEST_T || after <= 1.6 * before) return false;
+    return up(t) !== up(beat) || steepness(samples, rate, t) < 0.75 * steepness(samples, rate, beat);
+  };
+  const beats = swings.filter((t, i) => !followsABeat(t, i));
+  return swings.length - beats.length >= 0.6 * beats.length ? beats : swings;
+}
+
+/** A T wave peaks within this many seconds of its beat. */
+const LATEST_T = 0.38;
+
+/** How far the trace moves in 12 ms, at its fastest within 70 ms of a time, in µV. */
+function steepness(samples: number[], rate: number, at: number): number {
+  const step = Math.max(1, Math.round(0.012 * rate));
+  let most = 0;
+  for (let i = Math.max(0, Math.round((at - 0.07) * rate)); i <= (at + 0.07) * rate && i + step < samples.length; i++)
+    most = Math.max(most, Math.abs(samples[i + step]! - samples[i]!));
+  return most;
+}
+
+export const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] ?? 0;
+
+/**
+ * Where the trace swings furthest from its middle, more than half as far as its biggest swing, at least 200 ms apart
+ * (no heart beats faster). Plain, but enough for a clean 10 s trace.
+ */
+function swingsIn(samples: number[], rate: number, from: number, to: number): number[] {
   const a = Math.max(0, Math.round(from * rate));
   const b = Math.min(samples.length, Math.round(to * rate));
   if (b <= a) return [];
-  const sorted = samples.slice(a, b).sort((x, y) => x - y);
-  const middle = sorted[Math.floor(sorted.length / 2)]!;
+  const middle = median(samples.slice(a, b));
   const swing = (i: number) => Math.abs(samples[i]! - middle);
   let most = 0;
   for (let i = a; i < b; i++) most = Math.max(most, swing(i));

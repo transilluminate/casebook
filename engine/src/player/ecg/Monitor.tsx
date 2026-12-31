@@ -11,9 +11,10 @@
 import { Heart, Pause, Play } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CaseEcg } from '../../manifest.ts';
-import { beatsIn } from './Ecg.tsx';
+import { beatsIn, median } from './Ecg.tsx';
 import { NotLoaded } from '../fetched.tsx';
-import { useSignal } from './EcgSlip.tsx';
+import { TRACED, useSignal } from './EcgSlip.tsx';
+import { Credit } from '../images/Image.tsx';
 import { motionReduced, useSettings } from '../../settings.ts';
 import { beatsBetween, loopOf, monitorRate, type Loop } from './monitor.ts';
 import { sweeper } from './sweep.ts';
@@ -31,8 +32,6 @@ export const ALARM = { low: 55, high: 110 };
 
 export const alarmOf = (rate: number | null) =>
   rate === null ? null : rate < ALARM.low ? 'LOW' : rate > ALARM.high ? 'HIGH' : null;
-
-export const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] ?? 0;
 
 export function Monitor({ ecg }: { ecg: CaseEcg }) {
   const { signal, failed, retry } = useSignal(ecg.src);
@@ -115,7 +114,6 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
   }, [signal, playing, seen]);
 
   const alarm = alarmOf(rate);
-  const c = ecg.credit;
   return (
     <figure class="monitor-slip">
       <div ref={box} class={['monitor', alarm && 'monitor--alarm', !playing && 'monitor--paused'].filter(Boolean).join(' ')}>
@@ -158,18 +156,7 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
           {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
         </button>
       </div>
-      <figcaption class="image__credit">
-        {c.parts.map((p, i) =>
-          p.url ? (
-            <a key={i} href={p.url}>
-              {p.text}
-            </a>
-          ) : (
-            p.text
-          ),
-        )}
-        . {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}, played as a monitor.
-      </figcaption>
+      <Credit credit={ecg.credit} report={TRACED} then=", played as a monitor" />
     </figure>
   );
 }

@@ -856,10 +856,13 @@ function renderList(file: CaseFile, id: string): string[] {
   ];
 }
 
-const creditText = ({ credit }: CaseImage) =>
+const creditText = ({ credit }: Pick<CaseImage, 'credit'>, report = 'From a published case report') =>
   credit.tells
-    ? 'From a published case report (its title may give the answer away, so it waits behind a click)'
+    ? `${report} (its title may give the answer away, so it waits behind a click)`
     : credit.parts.map((p) => p.text).join('');
+
+/** What an ECG from a paper is, while its name waits. */
+const TRACED = 'Traced from an ECG in a published case report';
 
 /** A mark's middle, as x,y: for authors, to try a spot: move. */
 const middle = (shape: Shape) => middleOf(shape).join(',');
@@ -899,7 +902,7 @@ const ecgWhere = (m: EcgMark) =>
 function renderMonitor(file: CaseFile, id: string): string[] {
   const ecg = file.ecgs?.[id];
   if (!ecg) return [];
-  return [`[Monitor, lead II, live] ${ecg.alt}`, `    ${ecg.credit.parts.map((p) => p.text).join('')}.`];
+  return [`[Monitor, lead II, live] ${ecg.alt}`, `    ${creditText(ecg, TRACED)}.`];
 }
 
 /** The ambulance's call as text: the headline and arrival time, then ATMIST. */
@@ -924,7 +927,7 @@ function renderEcg(file: CaseFile, id: string): string[] {
   if (!ecg) return [];
   return [
     `[ECG: ${ecg.title}] ${ecg.alt}`,
-    `    ${ecg.credit.parts.map((p) => p.text).join('')}. ${ecg.credit.licence}.`,
+    `    ${creditText(ecg, TRACED)}. ${ecg.credit.licence}.`,
     ...ecg.layers.flatMap((l) => [
       `    ${l.label}:`,
       ...l.marks.map((m) => `      ${m.label} (${ecgWhere(m)})${m.describe && `: ${m.describe}`}`),

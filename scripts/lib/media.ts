@@ -6,12 +6,21 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { ECG_LEADS, type CaseEcg, type CaseImage, type EcgMark, type EcgSignal, type Shape } from '../../engine/src/manifest.ts';
+import {
+  ECG_LEADS,
+  type CaseEcg,
+  type CaseImage,
+  type EcgLead,
+  type EcgMark,
+  type EcgSignal,
+  type Shape,
+} from '../../engine/src/manifest.ts';
 import { EXAMPLES, type Problems } from './problems.ts';
 import { PTBXL } from './ptbxl.ts';
 import { drawnProblems, drawnSchema, type Drawn } from './drawn.ts';
 import { RHYTHM_SITES } from './rhythms.ts';
 import {
+  FIGURE_LICENCES,
   ONE_SHAPE,
   ecgMediaSchema,
   mediaSchema,
@@ -98,8 +107,6 @@ export const SOURCES: Record<
   own: { host: null, licences: ['MIT'], credit: (s) => [{ text: `Drawn by ${s.author} for Casebook` }] },
 };
 
-/** A figure copied from an open paper may carry these; the paper says which. */
-export const FIGURE_LICENCES = ['CC BY 2.0', 'CC BY 4.0'];
 const figureCredit = (s: Figure): CaseImage['credit']['parts'] => [
   { text: `${s.by}. ` },
   { text: s.paper, url: `https://doi.org/${s.doi}` },
@@ -251,7 +258,7 @@ export function loadMedia(root: string, problems: Problems): Map<string, LoadedM
           'check every mark still sits on what it names, then set sha256: to the new one (pnpm media hash prints it)',
         );
       }
-      const licences = m.source.site === 'figure' ? FIGURE_LICENCES : SOURCES[m.source.site].licences;
+      const licences: readonly string[] = m.source.site === 'figure' ? FIGURE_LICENCES : SOURCES[m.source.site].licences;
       if (!licences.includes(m.licence)) {
         error(
           `${m.source.site} images may carry ${licences.join(' or ')}, not "${m.licence}"`,
@@ -377,7 +384,7 @@ export interface LoadedEcg {
   file: string;
   path: string;
   sha256: string;
-  /** Its PTB-XL record; null for a rhythm, which comes from elsewhere. */
+  /** Its PTB-XL record; null for one from elsewhere (a rhythm, or an ECG traced from a paper). */
   record: number | null;
   ecg: Omit<CaseEcg, 'src'>;
 }
@@ -388,6 +395,12 @@ const ptbxlCredit = (record: number): CaseImage['credit']['parts'] => [
   { text: 'PTB-XL', url: PTBXL.page },
   { text: ' (Wagner P, Strodthoff N, Bousseljot R, Samek W, Schaeffter T), PhysioNet' },
 ];
+
+/** The part of the ten seconds a printed 12-lead shows a lead in: its quarter, or all of it for lead II, the rhythm strip. */
+const printed = (lead: EcgLead, seconds: number): [number, number] => {
+  const quarter = Math.floor(ECG_LEADS.indexOf(lead) / 3);
+  return lead === 'II' ? [0, seconds] : [(quarter * seconds) / 4, ((quarter + 1) * seconds) / 4];
+};
 
 /** Every ECG in content/media/ecg/, by its folder's name (unique across all media), checked. */
 export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<string, unknown>): Map<string, LoadedEcg> {
@@ -410,8 +423,13 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
     const m = parseYaml(root, file, ecgMediaSchema, problems);
     if (!m) continue;
     const path = `${ECGS}/${id}/${m.file}`;
+    const { source } = m;
+    const again =
+      source.site === 'figure'
+        ? `put it in again from Casebook Media, where it was traced from https://doi.org/${source.doi}`
+        : `bring it in again: pnpm media ecg ptb-xl:${source.record} --id ${id}`;
     if (!existsSync(join(root, path))) {
-      error(`${m.file} is not beside media.yaml`, `bring it in again: pnpm media ecg ptb-xl:${m.source.record} --id ${id}`);
+      error(`${m.file} is not beside media.yaml`, again);
       continue;
     }
     const buf = readFileSync(join(root, path));
@@ -425,15 +443,12 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
     try {
       signal = JSON.parse(buf.toString('utf8')) as EcgSignal;
     } catch {
-      error(`${m.file} is not JSON that can be read`, `bring it in again: pnpm media ecg ptb-xl:${m.source.record} --id ${id}`);
+      error(`${m.file} is not JSON that can be read`, again);
       continue;
     }
     const missing = ECG_LEADS.filter((l) => !signal.leads?.[l]?.length);
     if (missing.length || !(signal.rate > 0)) {
-      error(
-        `${m.file} lacks ${missing.length ? missing.join(', ') : 'its rate'}`,
-        `bring it in again: pnpm media ecg ptb-xl:${m.source.record} --id ${id}`,
-      );
+      error(`${m.file} lacks ${missing.length ? missing.join(', ') : 'its rate'}`, again);
       continue;
     }
     const seconds = Math.min(...ECG_LEADS.map((l) => signal.leads[l]!.length)) / signal.rate;
@@ -452,18 +467,37 @@ export function loadEcgs(root: string, problems: Problems, images: ReadonlyMap<s
         );
         if (last > seconds)
           error(`mark "${mark.id}" goes to ${last} s, after the ECG ends (${seconds} s)`, `keep it within ${seconds}`);
+        if (source.site !== 'figure') continue;
+        // Traced from a print: a mark where its lead isn't printed would sit on nothing.
+        for (const p of [...boxes, ...beats, ...arrows.map((a) => ({ lead: a.lead, from: a.at, to: a.at }))]) {
+          const [from, to] = printed(p.lead, seconds);
+          if (p.to < from || p.from > to)
+            error(
+              `mark "${mark.id}" is on ${p.lead} at ${p.from} s, but the print shows ${p.lead} only from ${from} to ${to} s`,
+              `move it to between ${from} and ${to} s, or to a lead printed there`,
+            );
+        }
       }
     }
     out.set(id, {
       file,
       path,
       sha256: m.sha256,
-      record: m.source.record,
+      record: source.site === 'figure' ? null : source.record,
       ecg: {
         title: m.title,
         alt: m.alt,
         seconds,
-        credit: { parts: ptbxlCredit(m.source.record), licence: m.licence, licenceUrl: LICENCE_URL[m.licence]! },
+        credit: {
+          // CC BY asks for changes to be said.
+          parts:
+            source.site === 'figure'
+              ? [...figureCredit(source), { text: ', traced from the print' }]
+              : ptbxlCredit(source.record),
+          licence: m.licence,
+          licenceUrl: LICENCE_URL[m.licence]!,
+          ...(source.site === 'figure' && { tells: true }),
+        },
         layers: m.layers.map((l) => ({
           ...l,
           marks: l.marks.map(placed),

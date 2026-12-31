@@ -53,8 +53,21 @@ function MarkShape({ shape, w, h, class: cls }: { shape: Shape; w: number; h: nu
   }
 }
 
-function Credit({ image }: { image: CaseImage }) {
-  const c = image.credit;
+/** It has marks to turn on. */
+const marked = (image: CaseImage) => (image.drawn ? image.layers.length > 0 : image.layers.some((l) => l.marks.length));
+
+/** Who made a picture or an ECG, and its licence. A paper whose title may give the answer away waits behind a click. */
+export function Credit({
+  credit: c,
+  report = 'From a published case report',
+  then,
+}: {
+  credit: CaseImage['credit'];
+  /** Said in place of such a paper's name. */
+  report?: string;
+  /** What was done with it, after its licence: ", with marks added". */
+  then?: string | false;
+}) {
   const from = c.parts.map((p, i) =>
     p.url ? (
       <a key={i} href={p.url}>
@@ -66,8 +79,8 @@ function Credit({ image }: { image: CaseImage }) {
   );
   return (
     <figcaption class="image__credit">
-      {c.tells ? 'From a published case report' : from}. {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
-      {(image.drawn ? image.layers.length > 0 : image.layers.some((l) => l.marks.length)) && ', with marks added'}.
+      {c.tells ? report : from}. {c.licenceUrl ? <a href={c.licenceUrl}>{c.licence}</a> : c.licence}
+      {then}.
       {c.tells && (
         <details>
           <summary>Which report, and who wrote it (its title may give the answer away)</summary>
@@ -378,7 +391,7 @@ export function ImageFigure({
               <NotLoaded what="The marks" retry={retry} />
             </p>
           )}
-          <Credit image={image} />
+          <Credit credit={image.credit} then={marked(image) && ', with marks added'} />
         </div>
         {/* What each mark is, in words, while its layer is on (not before: the words would give it away). Pointing at
             one shows where it is. */}
@@ -597,7 +610,7 @@ export function SpotImage({
               );
             })}
           </Picture>
-          <Credit image={image} />
+          <Credit credit={image.credit} then={marked(image) && ', with marks added'} />
         </figure>
         {/* Each mark, removable: a slip of the finger is not a decision. */}
         {live && (

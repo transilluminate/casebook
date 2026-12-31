@@ -65,6 +65,48 @@ it('credits an image from a paper to the paper, and says its title may tell', ()
   expect(mine().map((p) => p.code)).toContain('schema');
 });
 
+it('takes a 12-lead traced from a paper: credited to it, saying it was traced, and marked only where the print shows it', () => {
+  const M = 'content/media/ecg/ecg-af/media.yaml';
+  const s = sandbox();
+  const found = () => checkContent(s.root, { today: '2027-01-01' });
+  const mine = () => found().problems.list.filter((p) => p.file === M);
+  expect(found().content.ecgs.get('ecg-af')).toMatchObject({ record: 2758 });
+  // PTB-XL has one licence.
+  s.edit(M, 'licence: CC BY 4.0', 'licence: CC BY 2.0');
+  expect(mine().map((p) => p.message)).toEqual(['licence: PTB-XL is CC BY 4.0']);
+  // The same samples, as if traced from an invented paper, which may have either.
+  s.edit(
+    M,
+    / {2}site: ptb-xl\n {2}record: \d+\n/,
+    '  site: figure\n  by: Author A\n  paper: An invented case\n  journal: A journal 2020\n  doi: 10.1234/abc\n  figure: Figure 1\n',
+  );
+  s.edit(M, /layers:[\s\S]*$/, 'layers: []\n');
+  expect(mine()).toEqual([]);
+  const traced = found().content.ecgs.get('ecg-af')!;
+  expect(traced.record).toBeNull();
+  expect(traced.ecg.credit).toMatchObject({ tells: true, licence: 'CC BY 2.0' });
+  expect(traced.ecg.credit.parts.map((p) => p.text).join('')).toBe(
+    'Author A. An invented case. A journal 2020. Figure 1, traced from the print',
+  );
+  // V1 is printed from 5 to 7.5 s, and lead II, the strip, all the way.
+  const mark = (id: string, lead: string, shape: string) =>
+    `      - { id: ${id}, label: ${id}, describe: Something, lead: ${lead}, ${shape} }\n`;
+  s.edit(
+    M,
+    'layers: []\n',
+    `layers:\n  - id: findings\n    label: Findings\n    marks:\n${
+      mark('strip', 'II', 'box: { from: 8, to: 9 }') +
+      mark('shown', 'V1', 'beats: { from: 5, to: 7.5 }') +
+      mark('before', 'V1', 'box: { from: 1, to: 2 }') +
+      mark('after', 'II', 'arrows: [{ at: 3 }, { at: 3, lead: I }]')
+    }`,
+  );
+  expect(mine().map((p) => p.message)).toEqual([
+    'mark "before" is on V1 at 1 s, but the print shows V1 only from 5 to 7.5 s',
+    'mark "after" is on I at 3 s, but the print shows I only from 0 to 2.5 s',
+  ]);
+});
+
 it('keeps marks on the image: fractions from 0 to 1, one shape each', () => {
   const M = 'content/media/head/ct-subdural/media.yaml';
   const s = sandbox();
