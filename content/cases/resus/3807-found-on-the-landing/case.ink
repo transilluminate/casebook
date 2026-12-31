@@ -749,7 +749,7 @@ The chart for a slow heart puts the cause before any drug, and its example is el
 - else: \**What he needed**
 }
 \- **Protect his heart:** calcium. It lasts 30 to 60 minutes, and moves no potassium at all. # why: which-calcium # pearl: three-ampoules-of-gluconate
-\- **Shift the potassium:** {shift:insulin with glucose, and salbutamol beside it.|10 units of insulin with 25 g of glucose, and 10 to 20 mg of salbutamol beside it.} # ref: ukka-potassium-2026
+\- **Shift the potassium:** {shift:insulin with glucose, and salbutamol beside it.|10 units of insulin with 25 g of glucose, and 10 to 20 mg of salbutamol beside it.} They take time, so check it again at 1, 2, 4, 6 and 24 hours. # ref: ukka-potassium-2026
 {insulin_low:
     \- **Why not 5 units?** Fewer low sugars, perhaps, but it may move less potassium. The guideline wants better trials before it changes. # ref: ukka-potassium-2026
 }
