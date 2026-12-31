@@ -594,7 +594,7 @@ His potassium is coming down. By lunchtime he’s showing everybody the wedding.
 ~ stops = clock
 {
 - too_late and rest_of_it: It isn’t all in him yet.
-- too_late and wrote_calcium and salt == "chloride": The calcium’s written up. It isn’t in him yet. # stop: Calcium chloride 10% solution for injection 10ml pre-filled syringes
+- too_late and wrote_calcium and salt == "chloride": The calcium’s written up. It isn’t in him yet. # stop: Calcium chloride 10% solution for injection 10ml pre-filled syringes # stop: Calcium chloride 14.7% solution for injection 10ml ampoules
 - too_late and wrote_calcium: The calcium’s written up. It isn’t in him yet. # stop: Calcium gluconate 10% solution for injection 10ml ampoules
 - too_late: Tariq is still opening the calcium. None of it’s in him yet.
 - else: You’re all looking at the screen when it changes.

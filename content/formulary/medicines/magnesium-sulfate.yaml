@@ -18,8 +18,13 @@ regimens:
         url: https://sbuhb.nhs.wales/files/freedom-of-information-disclosure-log-2025/january/25-a-056-cid22-management-of-acute-asthma-revised-july-2024-redacted-pdf/
         where: PDF page 4
         checked: 2026-12-25
+      - title: The 3Mg trial, magnesium sulphate in adults with acute severe asthma (HTA 2014)
+        url: https://doi.org/10.3310/hta18220
+        where: Summary, PDF page 17; trial treatments, PDF page 26
+        checked: 2026-12-31
     rules:
-      # 1.2 to 2 g once, run in over 20 minutes. Neither source gives a repeat dose; SIGN says why not.
+      # 1.2 to 2 g once, run in over 20 minutes. Neither guideline gives a repeat dose; SIGN says why not. SIGN names no
+      # bag: 2 g in 100 ml is Swansea Bay's and the trial's. Some units use 50 ml, so the volume isn't judged.
       - dose: { min: 1.2, max: 2, unit: g }
         over_minutes: { min: 20, max: 20 }
         once: true

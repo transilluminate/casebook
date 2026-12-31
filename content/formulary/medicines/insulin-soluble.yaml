@@ -14,16 +14,17 @@ regimens:
     checked_against:
       - title: UK Kidney Association, Management of hyperkalaemia in adults (July 2026)
         url: https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf
-        where: '16.3.1; PDF pages 168 and 176'
-        checked: 2026-12-27
+        where: '16.3.1; PDF pages 88, 97, 98, 168 and 176'
+        checked: 2026-12-31
       - title: Resuscitation Council UK, Special circumstances guidelines (2025)
         url: https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines
         where: Hyperkalaemia
         checked: 2026-12-27
     rules:
-      # 10 units with 25 g of glucose (50 ml of 50%, 125 ml of 20% or 250 ml of 10%). 20 g is let through too: a 100 ml
-      # bottle of 20%, as some hospitals use. The guideline gives 15 to 30 minutes (page 176), and 5 to 15 for the 50 ml
-      # of 50% (page 168).
+      # 10 units with 25 g of glucose (50 ml of 50%, 125 ml of 20% or 250 ml of 10%, page 98). 20 g is let through too: a
+      # 100 ml bottle of 20%, as some hospitals use. So is up to 50 g: neither source recommends it, but trials have used
+      # it (page 88), and with the glucose drip the guideline adds when the blood glucose is low, 50 g is the total (page
+      # 97). The guideline gives 15 to 30 minutes (page 176), and 5 to 15 for the 50 ml of 50% (page 168).
       - dose: { min: 10, max: 10, unit: unit }
         glucose_g: { min: 20, max: 50 }
         over_minutes: { min: 5, max: 30 }
