@@ -3,13 +3,16 @@ import { expect, test as base, type Page } from '@playwright/test';
 
 export const PATHWAY = 'v1/demo/hello/';
 
+/** Until whatever is arriving has arrived: a dialog rises into place, so where things are in it means little before. */
+export const settled = (page: Page) =>
+  page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+
 export async function expectNoAxeViolations(page: Page) {
   // Contrast is measured on what is painted, so let fade-ins finish first. Some start a moment late (the "More below"
   // pill fades in once the page has laid out), so wait a beat and check again.
-  const settled = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-  await settled();
+  await settled(page);
   await page.waitForTimeout(150);
-  await settled();
+  await settled(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

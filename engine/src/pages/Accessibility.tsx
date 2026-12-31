@@ -17,8 +17,8 @@ export function Accessibility() {
       <p>These single-key shortcuts can be switched off in Settings.</p>
       <h2>Reader settings</h2>
       <p>
-        Settings, in every case, change the text size, line spacing, colours (light or dark) and motion, and can hide flavour text
-        and jokes. They are remembered on your device where your browser allows it. Nothing is sent anywhere.
+        Settings, in every case, change the text size, spacing, theme (light or dark) and movement, and can hide flavour text and
+        jokes. They are remembered on your device where your browser allows it. Nothing is sent anywhere.
       </p>
       <h2>Known issues</h2>
       <ul>

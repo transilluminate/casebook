@@ -24,7 +24,8 @@ import { Heart, Pause, Play } from 'lucide-preact';
 import type { ComponentChild } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CaseEcg, CaseFile, EcgSignal } from '../../manifest.ts';
-import { motionReduced, useSettings } from '../../settings.ts';
+import { motionReduced } from 'casebook-core';
+import { settings } from '../../settings.ts';
 import type { Bedside } from '../../tags.ts';
 import { BEATS, GLIDE, alarmFor, averagedRate, clockText, glide, onePulse, type BedsideNow, type Vital } from '../bedside.ts';
 import { beatsIn, median } from './Ecg.tsx';
@@ -124,7 +125,7 @@ export function BedsideMonitor({ now, file, strip }: { now: BedsideNow; file: Ca
   const { bpAt } = on;
   const key = JSON.stringify(on.state);
   const [playing, setPlaying] = useState(() => !motionReduced());
-  const { motion } = useSettings();
+  const { motion } = settings.use();
   useEffect(() => {
     if (motion === 'reduce') setPlaying(false);
   }, [motion]);

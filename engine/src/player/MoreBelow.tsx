@@ -5,7 +5,7 @@
  */
 import { ChevronDown } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { motionReduced } from '../settings.ts';
+import { motionReduced } from 'casebook-core';
 
 /** Below this, what is left is a margin, not more page. */
 const SLACK = 32;

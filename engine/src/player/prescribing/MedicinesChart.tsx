@@ -17,7 +17,7 @@ import { OrderFields } from './OrderFields.tsx';
 import { listedAs } from './equivalent-forms.ts';
 import { offPisteHint, optionsFor, readyMadeFor, sameDose } from './prescription-pad.ts';
 import { MedicineSearch, PatientLine, Signature } from './PrescriptionPad.tsx';
-import { motionReduced } from '../../settings.ts';
+import { motionReduced } from 'casebook-core';
 
 type Icon = FunctionComponent<{ size?: number; class?: string; 'aria-hidden'?: 'true' }>;
 const ICON: Record<Decision | '', Icon> = {

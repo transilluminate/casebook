@@ -1,7 +1,7 @@
 /** A pathway of several cases: their order, primers, takeaways, stretch, exam practice and the summary to print. */
 import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { PATHWAY, expectNoAxeViolations, open, tapeNote, test } from './helpers.ts';
+import { PATHWAY, expectNoAxeViolations, open, settled, tapeNote, test } from './helpers.ts';
 import { COFFEE } from '../cases.ts';
 
 test('in a pathway of several: which case of how many, a list of them ticked off, and the next one at the end', async ({
@@ -100,6 +100,7 @@ test('a pathway’s takeaways: in its list of cases, and after the ending of its
   await expect(list.locator('.takeaways__text').first()).toBeHidden();
   await expect(list.getByRole('link', { name: /Print a summary/ })).toBeVisible();
   const tab = list.getByRole('button', { name: 'The 2 to remember' });
+  await settled(page);
   const before = await tab.boundingBox();
   await tab.click();
   await expect(tab).toHaveAttribute('aria-expanded', 'true');

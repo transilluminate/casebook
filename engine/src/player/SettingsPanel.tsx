@@ -4,47 +4,15 @@ import type { Tier } from '../tags.ts';
 import { CalendarPlus, ChevronDown, Copy, RotateCcw } from 'lucide-preact';
 import { isoDate, later, longDate, saveCalendar } from '../calendar.ts';
 import { useId, useRef, useState } from 'preact/hooks';
-import { updateSettings, useSettings, type Settings } from '../settings.ts';
-
-type Choice<K extends keyof Settings> = [value: Settings[K], label: string];
-
-function Radios<K extends 'textSize' | 'spacing' | 'theme' | 'motion'>({
-  name,
-  legend,
-  options,
-}: {
-  name: K;
-  legend: string;
-  options: Choice<K>[];
-}) {
-  const settings = useSettings();
-  return (
-    <fieldset class="field">
-      <legend>{legend}</legend>
-      <div class="field__options">
-        {options.map(([value, label]) => (
-          <label key={String(value)} class="option">
-            <input
-              type="radio"
-              name={name}
-              value={String(value)}
-              checked={settings[name] === value}
-              onChange={() => updateSettings({ [name]: value } as Partial<Settings>)}
-            />
-            {label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+import { SettingsFields } from 'casebook-core';
+import { settings } from '../settings.ts';
 
 function Toggle({ name, label, hint }: { name: 'straight' | 'shortcuts'; label: string; hint?: string }) {
-  const settings = useSettings();
+  const now = settings.use();
   return (
     <div class="field">
       <label class="option">
-        <input type="checkbox" checked={settings[name]} onChange={(e) => updateSettings({ [name]: e.currentTarget.checked })} />
+        <input type="checkbox" checked={now[name]} onChange={(e) => settings.update({ [name]: e.currentTarget.checked })} />
         {label}
       </label>
       {hint && <p class="field__hint">{hint}</p>}
@@ -316,75 +284,43 @@ export function SettingsPanel({
   reviews?: { caseId: string; pathway: string | null; dates: ReviewDate[] };
 }) {
   return (
-    <form class="settings" onSubmit={(e) => e.preventDefault()}>
-      <Radios
-        name="textSize"
-        legend="Text size"
-        options={[
-          ['standard', 'Standard'],
-          ['large', 'Large'],
-          ['larger', 'Larger'],
-        ]}
-      />
-      <Radios
-        name="spacing"
-        legend="Line spacing"
-        options={[
-          ['standard', 'Standard'],
-          ['wide', 'Wide'],
-        ]}
-      />
-      <Radios
-        name="theme"
-        legend="Colours"
-        options={[
-          ['device', 'Match my device'],
-          ['light', 'Light'],
-          ['dark', 'Dark'],
-        ]}
-      />
-      <Radios
-        name="motion"
-        legend="Motion"
-        options={[
-          ['device', 'Match my device'],
-          ['reduce', 'Reduce'],
-        ]}
-      />
-      <Toggle name="straight" label="Hide jokes and flavour text" />
-      <Toggle name="shortcuts" label="Single-key shortcuts" hint="1–9 choose, R undoes, M opens the map." />
-      {onRestart && (
-        <div class="field">
-          <p class="settings__restart">
-            <button type="button" class="button button--quiet" onClick={onRestart}>
-              <RotateCcw size={16} aria-hidden="true" />
-              Start again
-            </button>
-          </p>
-          <p class="field__hint">Takes you back to the first scene, with nothing chosen.</p>
-        </div>
-      )}
-      {link && (
-        <p class="settings__link">
-          Set by the link: level {link.tier}
-          {link.version && <>, version {link.version}</>}
-          {link.medicines && <>, medicines {link.medicines}</>}, rewind {link.rewind}.
-        </p>
-      )}
-      {(embed || (reviews?.dates.length ?? 0) > 0) && (
-        <section class="settings__tools" aria-labelledby="settings-tools">
-          <h3 id="settings-tools" class="settings__tools-heading">
-            For tutors and authors
-          </h3>
-          {embed?.own && (
-            <p class="field__hint">
-              This is case {embed.caseId}. Its own address, for this case alone: <a href={embed.own}>{embed.own}</a>
+    <form onSubmit={(e) => e.preventDefault()}>
+      <SettingsFields settings={settings}>
+        <Toggle name="straight" label="Hide jokes and flavour text" />
+        <Toggle name="shortcuts" label="Single-key shortcuts" hint="1–9 choose, R undoes, M opens the map." />
+        {onRestart && (
+          <div class="field">
+            <p class="settings__restart">
+              <button type="button" class="button button--quiet" onClick={onRestart}>
+                <RotateCcw size={16} aria-hidden="true" />
+                Start again
+              </button>
             </p>
-          )}
-          {embed && <Embed setup={embed} />}
-          {reviews && reviews.dates.length > 0 && <ReviewReminder {...reviews} />}
-        </section>
-      )}
+            <p class="field__hint">Takes you back to the first scene, with nothing chosen.</p>
+          </div>
+        )}
+        {link && (
+          <p class="settings__link">
+            Set by the link: level {link.tier}
+            {link.version && <>, version {link.version}</>}
+            {link.medicines && <>, medicines {link.medicines}</>}, rewind {link.rewind}.
+          </p>
+        )}
+        {(embed || (reviews?.dates.length ?? 0) > 0) && (
+          <section class="settings__tools" aria-labelledby="settings-tools">
+            <h3 id="settings-tools" class="settings__tools-heading">
+              For tutors and authors
+            </h3>
+            {embed?.own && (
+              <p class="field__hint">
+                This is case {embed.caseId}. Its own address, for this case alone: <a href={embed.own}>{embed.own}</a>
+              </p>
+            )}
+            {embed && <Embed setup={embed} />}
+            {reviews && reviews.dates.length > 0 && <ReviewReminder {...reviews} />}
+          </section>
+        )}
+      </SettingsFields>
     </form>
   );
 }

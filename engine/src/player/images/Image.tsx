@@ -19,7 +19,7 @@ import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { At, CaseImage, Drawing, Shape } from '../../manifest.ts';
 import { BASE } from '../../route.ts';
-import { Dialog } from '../Dialog.tsx';
+import { Dialog } from 'casebook-core';
 import { NotLoaded, useFetched } from '../fetched.tsx';
 import { ClipControls, Sheet, useClip } from './Clip.tsx';
 import { Loupe, LoupeChip } from './Loupe.tsx';

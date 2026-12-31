@@ -10,14 +10,14 @@ import { casePagePath, casePath, type CaseFile, type ManifestCase, type PathwayM
 import { Logo } from '../Logo.tsx';
 import { FoldedTakeaways, Takeaways } from './Takeaways.tsx';
 import { BASE, framed, getJson } from '../route.ts';
-import { updateSettings, useSettings } from '../settings.ts';
-import { load, loadList, save } from '../storage.ts';
+import { settings as reader } from '../settings.ts';
+import { storage } from '../storage.ts';
 import { TIERS, type Outcome, type Tier } from '../tags.ts';
 import { BranchMap, mapWidth } from './BranchMap.tsx';
 import { PreBrief } from './PreBrief.tsx';
 import { endsBadlyLine } from './prebrief.ts';
 import { MoreBelow } from './MoreBelow.tsx';
-import { Dialog } from './Dialog.tsx';
+import { Dialog } from 'casebook-core';
 import {
   Game,
   MEDICINE_MODES,
@@ -68,7 +68,9 @@ function caseHref(id: string) {
 const DONE = 'done';
 
 const loadDone = () =>
-  Object.fromEntries(Object.entries(load<Record<string, Outcome[]>>(DONE, {})).filter(([, endings]) => Array.isArray(endings)));
+  Object.fromEntries(
+    Object.entries(storage.load<Record<string, Outcome[]>>(DONE, {})).filter(([, endings]) => Array.isArray(endings)),
+  );
 
 /** Cases had names before they had numbers: what was finished under an old id counts under the new one. */
 function renameDone(aliases: Record<string, string>) {
@@ -80,7 +82,7 @@ function renameDone(aliases: Record<string, string>) {
     done[now] = [...new Set([...(done[now] ?? []), ...done[id]!])];
     delete done[id];
   }
-  save(DONE, done);
+  storage.save(DONE, done);
 }
 
 /** Withheld until its clinical review is done again, a case keeps its place in the pathway but can't be played. */
@@ -377,7 +379,7 @@ function CasePlayer({
   /** The pathway's cases that have a clinical review date, for the review reminder. */
   reviews: ReviewDate[];
 }) {
-  const settings = useSettings();
+  const settings = reader.use();
   const wide = useWide();
   /** The pathway the learner can move around in: none when the link keeps to this case. */
   const pathway = scope === 'pathway' ? inPathway : null;
@@ -469,9 +471,9 @@ function CasePlayer({
 
   // Remember collected pearls on this device, for the pearl deck.
   useEffect(() => {
-    const deck = loadList('pearls');
+    const deck = storage.loadList('pearls');
     const fresh = notes.pearls.filter((id) => !deck.includes(id));
-    if (fresh.length) save('pearls', [...deck, ...fresh]);
+    if (fresh.length) storage.save('pearls', [...deck, ...fresh]);
   }, [notes.pearls.join()]);
 
   // Remember the endings reached, for the list of the pathway's cases.
@@ -480,13 +482,13 @@ function CasePlayer({
     const done = loadDone();
     const had = done[file.id] ?? [];
     const reached = [...new Set([...had, ...g.endings])];
-    if (reached.length > had.length) save(DONE, { ...done, [file.id]: reached });
+    if (reached.length > had.length) storage.save(DONE, { ...done, [file.id]: reached });
   }, [g.endings.size]);
   // A primer or practice has no endings: reaching its end is what counts as done.
   useEffect(() => {
     if (!page || !g.ended) return;
     const done = loadDone();
-    if (!(file.id in done)) save(DONE, { ...done, [file.id]: [] });
+    if (!(file.id in done)) storage.save(DONE, { ...done, [file.id]: [] });
   }, [g.ended]);
   const previous = pathway?.cases.slice(0, pathway.at).findLast(isOpen);
   // The main cases lead on to each other; the last of them ends with the takeaways and quiet offers of the stretch
@@ -512,7 +514,7 @@ function CasePlayer({
   }, [docked, panel, readings.map((r) => r.key).join('\n')]);
 
   const toggleNotes = () => {
-    if (wide) updateSettings({ notes: !settings.notes });
+    if (wide) reader.update({ notes: !settings.notes });
     else setPanel('notes');
   };
 
@@ -823,7 +825,7 @@ function CasePlayer({
                 aria-label="Close case notes"
                 title="Close case notes"
                 onClick={() => {
-                  updateSettings({ notes: false });
+                  reader.update({ notes: false });
                   notesButton.current?.focus();
                 }}
               >
