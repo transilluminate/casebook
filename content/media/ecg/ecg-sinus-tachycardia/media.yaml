@@ -24,6 +24,6 @@ layers:
     marks:
       - id: regular
         label: Fast and regular
-        describe: An arrow over each beat, and the time between each pair in milliseconds underneath. The gaps are all much the same.
+        describe: An arrow at each beat, and the time between each pair in milliseconds underneath. The gaps are all much the same.
         lead: II
         beats: { from: 0, to: 10, gaps: true }
