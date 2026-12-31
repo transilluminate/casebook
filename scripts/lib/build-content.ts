@@ -347,6 +347,7 @@ export function caseFile(content: Content, c: LoadedCase): CaseFile {
     versions: Object.entries(meta.versions ?? {}).map(([id, label]) => ({ id, label })),
     ...(meta.random && { random: true as const }),
     ...(meta.twelve_lead && { twelveLead: true as const }),
+    ...(meta.marks_at_end && { marksAtEnd: true as const }),
     ...(!NON_CLINICAL.has(c.topic) &&
       collectTags(c.ink.json).some((t) => /^outcome\s*:\s*harm$/.test(t.text.trim())) && { endsBadly: true as const }),
     ...(meta.prebrief && { prebrief: { ...meta.prebrief, minutes: meta.est_minutes } }),

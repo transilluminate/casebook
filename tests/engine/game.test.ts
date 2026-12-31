@@ -1,7 +1,7 @@
 /** The game model: what the player does with a story, without a browser. */
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../../engine/src/manifest.ts';
-import { Game, revealedAt, type GameOptions } from '../../engine/src/player/game.ts';
+import { Game, revealedAt, shownAtEnd, type GameOptions } from '../../engine/src/player/game.ts';
 import { deriveNotes, trend } from '../../engine/src/player/case-notes.ts';
 import { compileInk, storyMap } from '../../scripts/lib/ink.ts';
 
@@ -223,5 +223,29 @@ His ECG again. # ecg: af
     // Spotted, and its ECG shown, already: their findings are out. Nothing was held, so nothing shown again.
     expect([...g.held]).toEqual([]);
     expect(revealedAt(g.passages, 2)).toEqual([]);
+  });
+  it('holds them to the end of the story, if the case says so', () => {
+    const g = new Game(
+      { ...file(HELD.replace('His ECG again. # ecg: af', 'And then?')), marksAtEnd: true },
+      { tier: 'core', rewind: 'end' },
+    );
+    for (let i = 0; i < 2; i++) {
+      expect(g.held.has('ecg:af')).toBe(true);
+      g.choose(0);
+      expect(revealedAt(g.passages, i + 1)).toEqual([]);
+    }
+    g.choose(1);
+    expect(g.ended).toBe(true);
+    expect([...g.held]).toEqual([]);
+    expect(revealedAt(g.passages, 3)).toContain('ecg:af');
+    expect(shownAtEnd(g.passages, 3)).toEqual([]);
+    // Shown again by the end itself: there, with its marks on, and not a second time after it.
+    const shows = new Game(
+      { ...file(`His ECG. # ecg: af\n* [Go on]\n* [Wait]\n- The clue. # ecg: af\n-> END\n`), marksAtEnd: true },
+      { tier: 'core', rewind: 'end' },
+    );
+    shows.choose(0);
+    expect(shownAtEnd(shows.passages, 1)).toEqual(['ecg:af']);
+    expect(revealedAt(shows.passages, 1)).toEqual([]);
   });
 });

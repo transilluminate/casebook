@@ -5,6 +5,8 @@
 # cites them all.
 title: Found on the landing
 tier: advanced
+twelve_lead: true
+marks_at_end: true
 status: draft
 reviewer: null
 reviewed_on: null

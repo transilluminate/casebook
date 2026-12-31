@@ -51,10 +51,23 @@ it('checks an image: its file, checksum, licence for its source, credit and mark
 });
 
 it('credits an image from a paper to the paper, and says its title may tell', () => {
-  const M = 'content/media/heart/ecg12-slow-broad/media.yaml';
+  const M = 'content/media/chest/cxr-pneumonia/media.yaml';
   const s = sandbox();
+  s.edit(
+    M,
+    /^source:[^]*?^licence: .*$/m,
+    `source:
+  site: figure
+  by: Diribe N, Le J
+  paper: A title that gives the diagnosis
+  journal: A Journal 2019
+  doi: 10.5811/cpcem.2019.5.43118
+  figure: Figure 1
+  saved: 2026-12-27
+licence: CC BY 4.0`,
+  );
   const found = () => checkContent(s.root, { today: '2027-01-01' });
-  const { credit } = found().content.media.get('ecg12-slow-broad')!.image;
+  const { credit } = found().content.media.get('cxr-pneumonia')!.image;
   expect(credit).toMatchObject({ tells: true, licence: 'CC BY 4.0', licenceUrl: expect.stringContaining('creativecommons.org') });
   expect(credit.parts.map((p) => p.url).filter(Boolean)).toEqual(['https://doi.org/10.5811/cpcem.2019.5.43118']);
   // A licence that forbids changes, or no DOI, and it can't be used.

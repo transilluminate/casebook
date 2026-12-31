@@ -8,7 +8,7 @@ import { Fragment, type ComponentChildren, type Ref } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { clockText, playedBy } from './bedside.ts';
 import { deriveNotes } from './case-notes.ts';
-import { revealedAt, type Game, type Line, type Passage } from './game.ts';
+import { revealedAt, shownAtEnd, type Game, type Line, type Passage } from './game.ts';
 import type { Moment } from './record.ts';
 import { findingsWritten, type Written } from './prescribing/prescription-pad.ts';
 import type { Charted } from './prescribing/medicines-chart.ts';
@@ -96,7 +96,7 @@ export function Transcript({
     held: game.held,
     spotted: passages[i]?.spotted,
     spottedImages: new Set(passages.slice(0, i + 1).flatMap((p) => (p.spotted ? [p.spotted.image] : []))),
-    revealed: new Set(revealedAt(passages, i)),
+    revealed: new Set([...revealedAt(passages, i), ...shownAtEnd(passages, i)]),
   });
   /** An ECG or image with something marked on it: only those are worth showing again. */
   const marked = (m: string) => {
