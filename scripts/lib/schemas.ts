@@ -1257,6 +1257,8 @@ const doseRuleSchema = z
       })
       .optional(),
     times_a_day: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().max(24) }).optional(),
+    /** true for a medicine taken once a week (methotrexate): any order for every day is then too much. No times_a_day:. */
+    weekly: z.literal(true).optional(),
     days: z.strictObject({ min: z.int().positive().optional(), max: z.int().positive().optional() }).optional(),
     /** true for a dose given once only (the BNF's "for 1 dose"): a reversal agent, a loading dose. Ordered as "once only". */
     once: z.literal(true).optional(),
@@ -1273,6 +1275,10 @@ const doseRuleSchema = z
     path: ['dose', 'per'],
     message:
       'an infusion at a rate runs until it is stopped: no once:, regular:, times_a_day:, days:, daily_max: or over_minutes:',
+  })
+  .refine((r) => !r.weekly || !(r.once || r.dose.per || r.times_a_day || r.daily_max), {
+    path: ['weekly'],
+    message: 'a dose taken once a week has no once:, per:, times_a_day: or daily_max: (its dose: is the most)',
   })
   .refine((r) => !r.over_minutes || r.once, {
     path: ['over_minutes'],

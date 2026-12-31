@@ -62,11 +62,12 @@ function dose(rule: DoseRule): string {
   if (rule.once) parts.push('once only');
   if (rule.times_a_day) {
     const { min, max } = rule.times_a_day;
-    // At most once a day is once a day: nothing on a pad is less often.
+    // At most once a day is once a day: the only thing less often, once a week, is its own rule.
     if (max === 1 || min === max) parts.push(`${times(max)} a day`);
     else if (min === 1 && max === 2) parts.push('once or twice a day');
     else parts.push(`${min === undefined ? `up to ${times(max)}` : `${min} to ${max} times`} a day`);
   }
+  if (rule.weekly) parts.push('once a week');
   if (rule.days) parts.push(`for ${days(rule.days)}`);
   return parts.join(', ');
 }
@@ -81,6 +82,7 @@ function also(rule: DoseRule): string[] {
         : `, and never over ${amount({ min: most.never_over, max: most.never_over, unit: most.unit })}`;
     out.push(`No more than ${most.amount} ${unitText(most.amount, most.unit)}${most.per_kg ? '/kg' : ''} in 24 hours${ceiling}.`);
   }
+  if (rule.weekly) out.push('On the same day each week, with the day written on the prescription.');
   if (rule.regular) out.push('To be taken regularly, not when required.');
   else if (!rule.once && !rule.dose.per) out.push('Either regularly or when required.');
   return out;

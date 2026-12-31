@@ -9,6 +9,7 @@ import {
   type PatientFactors,
   type Regimen,
   type Order,
+  type Rule,
   ruleFor,
   unitText,
   inWords,
@@ -31,7 +32,12 @@ export const LONGEST_DAYS = 365;
  */
 export function queries(regimen: Regimen, order: Order, p: PatientFactors, product?: string): string[] {
   const rule = ruleFor(regimen, p, product);
-  const days = order.days;
+  // A weekly dose is written with its day, so nobody takes it daily (MHRA, on methotrexate, September 2020).
+  const day = order.weekly && !order.weekly.on && !rule?.avoid ? ['This is once a week, but doesn’t say which day.'] : [];
+  return [...day, ...oddDays(regimen, rule, order.days)];
+}
+
+function oddDays(regimen: Regimen, rule: Rule | undefined, days: number | undefined): string[] {
   if (days === undefined) return [];
   const hard = rule?.avoid ? undefined : rule?.days;
   if ((hard?.max !== undefined && days > hard.max) || (hard?.min !== undefined && days < hard.min)) return [];
@@ -103,7 +109,7 @@ export function dispensing(order: Order, product: string, schedule: Schedule | u
   const total = s.amount ?? said;
   const perDose = unitsPerDose(order, product);
   if (!blocks.length && schedule !== undefined && schedule <= 4 && total && perDose) {
-    const days = Math.floor(total / (perDose * order.times_a_day));
+    const days = Math.floor((total / (perDose * order.times_a_day)) * (order.weekly ? 7 : 1));
     if (days > MOST_CD_DAYS) {
       asks.push(
         `${total} ${unitText(total, s.unit)} is ${days} days’ supply of a Schedule ${schedule} controlled drug, more than the ${MOST_CD_DAYS} days recommended.`,

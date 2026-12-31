@@ -203,6 +203,31 @@ it('a medicine taken regularly offers no ready-made order "when required", and i
   ).toContain('a dose given once only is not regular: keep one of them');
 });
 
+it('a medicine taken once a week has no times a day, and its ready-made orders are weekly too', () => {
+  const M = 'content/formulary/medicines/paracetamol.yaml';
+  const messages = (edit: (s: ReturnType<typeof sandbox>) => void) => {
+    const s = sandbox({ formulary: true });
+    edit(s);
+    return s
+      .check()
+      .errors.filter((p) => p.file === M)
+      .map((p) => p.message)
+      .join();
+  };
+  expect(messages((s) => s.edit(M, /^( {8})(times_a_day: .*)$/gm, '$1$2\n$1weekly: true'))).toContain(
+    'a dose taken once a week has no once:, per:, times_a_day: or daily_max:',
+  );
+  expect(
+    messages((s) => {
+      s.edit(M, /^ {8}daily_max: .*\n/gm, '');
+      s.edit(M, /^( {8})times_a_day: .*$/gm, '$1weekly: true');
+    }),
+  ).toContain('is not once a week, but pain says it is taken weekly, so the order is never right');
+  expect(messages((s) => s.edit(M, '1 g oral four times a day when required', '1 g oral once a week on Monday'))).toContain(
+    'order "1 g oral once a week on Monday" is once a week, but no dose rule in pain is, so the order is never right',
+  );
+});
+
 it('checks the learner formulary: rules in order, orders readable, products in dm+d, numbers sourced', () => {
   const M = 'content/formulary/medicines/paracetamol.yaml';
   const s = sandbox({ formulary: true });

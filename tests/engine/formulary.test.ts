@@ -44,6 +44,7 @@ describe('a dose in words', () => {
     [{ dose: { max: 1, unit: 'tablet' }, times_a_day: { min: 1, max: 2 } }, 'up to 1 tablet by mouth, once or twice a day'],
     [{ times_a_day: { max: 2 }, days: { min: 5 } }, '5 mg by mouth, up to twice a day, for at least 5 days'],
     [{ days: { max: 1 } }, '5 mg by mouth, for up to 1 day'],
+    [{ weekly: true, regular: true }, '5 mg by mouth, once a week'],
     [
       { dose: { min: 5, max: 10, unit: 'microgram', per_kg: true, per: 'hour' }, routes: ['IV'] },
       '5 to 10 micrograms/kg an hour IV, as an infusion, until it is stopped',
@@ -71,6 +72,10 @@ describe('a dose in words', () => {
       'No more than 60 mg/kg in 24 hours, and never over 2 g.',
     );
     expect(said({ once: true }).also).toEqual([]);
+    expect(said({ weekly: true, regular: true }).also).toEqual([
+      'On the same day each week, with the day written on the prescription.',
+      'To be taken regularly, not when required.',
+    ]);
   });
 
   it('works out an amount per kg', () => {
