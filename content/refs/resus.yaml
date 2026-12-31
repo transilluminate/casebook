@@ -1,5 +1,6 @@
 # References for resus cases. last_checked: when the passage was read at the source.
 # Acute asthma: Table 15 (PDF p42), 9.2.3 X-ray and gases (p43), 9.3.1 to 9.3.5 (p44-46), 9.3.8 to 9.3.13 (p47-49).
+# Salbutamol, ipratropium and hydrocortisone doses in hospital: the chart on p98 (read 2026-12-31).
 sign-158:
   title: "SIGN 158: British guideline on the management of asthma (2024 update)"
   url: https://sign.ac.uk/media/2269/sign-158-2024-update-final.pdf
