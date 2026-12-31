@@ -29,8 +29,8 @@ export function Formulary() {
       {index && (
         <>
           <p>
-            AI checked each dose against at least two sources, listed with it. A clinician will double-check them against the BNF.
-            If one looks wrong, please say so under “Is this right?”
+            AI checked each dose against at least two sources, listed with it. A clinician is double-checking them against the
+            BNF. If one looks wrong, please say so under “Is this right?”
           </p>
           <ul class="pathway-list">
             {medicines.map((m) => (

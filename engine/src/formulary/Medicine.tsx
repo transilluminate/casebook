@@ -23,8 +23,8 @@ export function Medicine({ id }: { id: string }) {
   return (
     <Page title={m.name} wide section={FORMULARY}>
       <p>
-        For teaching, not a guide to prescribing. AI checked the doses against the sources listed, and a clinician will
-        double-check them against the BNF.
+        For teaching, not a guide to prescribing. AI checked the doses against the sources listed, and a clinician is
+        double-checking them against the BNF.
         {m.controlled && ` A controlled drug, ${scheduleOf(m.controlled)}.`}
       </p>
       <h2 class="formulary__small">Learners choose from</h2>
