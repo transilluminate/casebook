@@ -8,7 +8,7 @@ import { Pause, Play } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CaseImage } from '../../manifest.ts';
 import { BASE } from '../../route.ts';
-import { motionReduced } from '../../settings.ts';
+import { motionReduced } from 'casebook-core';
 
 /** Where a clip is up to, and what moves it on. A still image is always at its one frame. */
 export function useClip(clip: CaseImage['clip']) {

@@ -75,8 +75,9 @@
   position: relative;
   padding: var(--space-5);
   background: var(--paper-raised);
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   animation: now-in calc(var(--duration) * 1.5) ease-out;
 }
 .now > :first-child {

@@ -8,7 +8,7 @@ import type { Tier } from '../tags.ts';
 import { EcgDialog } from './ecg/EcgSlip.tsx';
 import { ImageDialog } from './images/Image.tsx';
 import { useState } from 'preact/hooks';
-import { Dialog } from './Dialog.tsx';
+import { Dialog } from 'casebook-core';
 import { RefChip } from './tag-handlers.tsx';
 import { RecordTable } from './Record.tsx';
 import type { Moment } from './record.ts';

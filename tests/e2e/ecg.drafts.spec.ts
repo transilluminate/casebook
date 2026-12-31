@@ -3,7 +3,7 @@
  * turned on by the learner, and its credit. On the drafts server, since only a draft uses one.
  */
 import { expect, type Page } from '@playwright/test';
-import { expectNoAxeViolations, test } from './helpers.ts';
+import { arrived, expectNoAxeViolations, test } from './helpers.ts';
 import { theCase } from '../cases.ts';
 
 /** The case's question answered: the ECG, its marks held until then, shown again in the next scene, every mark on. */
@@ -97,6 +97,7 @@ test('the ECG enlarges, as a report opens, with the same marks on', async ({ pag
   const [chip, button] = await Promise.all([slip.getByRole('button', { name: 'Findings' }).boundingBox(), enlarge.boundingBox()]);
   expect(Math.round(button!.height)).toBe(Math.round(chip!.height));
   await enlarge.click();
+  await arrived(page);
   const dialog = page.getByRole('dialog', { name: 'An ECG, rate about 80' });
   const big = dialog.getByRole('img', { name: /An ECG with a rate of about 80/ });
   await expect(big).toBeVisible();
@@ -126,6 +127,7 @@ test('the loupe in the case too, its setting shared with the enlarged view', asy
   await expect(slip.locator('.loupe svg.ecg')).toBeVisible();
   await expectNoAxeViolations(page);
   await slip.getByRole('button', { name: 'Enlarge' }).click();
+  await arrived(page);
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Loupe' })).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -137,6 +139,7 @@ test.describe('measuring a 12-lead ', () => {
     // In the case, no tools: only Enlarge.
     await expect(slip.getByRole('button', { name: 'Measure' })).toHaveCount(0);
     await slip.getByRole('button', { name: 'Enlarge' }).click();
+    await arrived(page);
     const dialog = page.getByRole('dialog');
     const frame = dialog.locator('.ecg-slip__frame');
     // How far below the tools' bar the ECG sits: measuring moves nothing, the readout being in the bar.
@@ -235,6 +238,7 @@ test.describe('measuring a 12-lead ', () => {
     // Open again, Measure off again (a drag pans): turned on, measured, then closed by its button, the measurements put
     // away.
     await page.locator('.ecg-slip').first().getByRole('button', { name: 'Enlarge' }).click();
+    await arrived(page);
     await expect(dialog.getByRole('button', { name: 'Measure' })).toHaveAttribute('aria-pressed', 'false');
     await dialog.getByRole('button', { name: 'Measure' }).click();
     await dialog.locator('.ecg-slip__frame').evaluate((el) => el.scrollIntoView({ block: 'start' }));

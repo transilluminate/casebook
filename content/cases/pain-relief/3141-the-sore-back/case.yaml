@@ -1,0 +1,45 @@
+# UNREVIEWED DRAFT: not checked by a clinician. Not for clinical use.
+# Core, a true start: a healthy adult with a strained back. Which painkiller, if any, how much and how long; and the paracetamol hidden in a cold remedy. Written by Claude for the clinical lead.
+title: The sore back
+tier: core
+status: draft
+reviewer: null
+reviewed_on: null
+review_interval_months: 12
+conditions: [back-pain]
+competencies: [RPS-1, RPS-2, RPS-5]
+refs: [nice-ng59, nhs-ibuprofen, nhs-paracetamol, nhs-back-pain, nhse-otc-2024]
+est_minutes: 6
+speakers:
+  patient: Mr Costa
+  pharmacist: Community pharmacist
+patient:
+  name: Rafael Costa
+  age: 38
+  sex: M
+  nhs: 999 000 0220
+  allergies: []
+medicines: []
+picks:
+  safety-net:
+    title: Safety-netting
+    ask: Before he goes, what do you make sure he knows?
+    options:
+      - text: To keep moving and carry on with his normal day as far as he can
+        expert: useful
+        why: Staying active helps a strained back settle.
+      - text: To book an X-ray if it's still sore next week
+        expert: unneeded
+        why: NICE advises against routine imaging for back pain like his.
+      - text: Numbness around his genitals or bottom, weak or numb legs, or trouble peeing or pooing means A&E straight away
+        expert: essential
+        why: Rare, but these can mean the nerves at the base of the spine are being squashed. That can't wait.
+      - text: To stay in bed until the pain has gone
+        expert: harmful
+        why: Long spells in bed make a strained back stiffer and slower to settle.
+      - text: To buy a back support belt from the pharmacy
+        expert: unneeded
+        why: NICE advises against belts and corsets for low back pain.
+      - text: To come back if it's no better in a few weeks, or sooner if it gets worse
+        expert: essential
+        why: Most strains settle in that time. One that doesn't needs a second look.

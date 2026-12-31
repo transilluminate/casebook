@@ -19,7 +19,7 @@ Static, embeddable branching clinical cases (Ink + Preact). Kickoff record: docs
 - `pathways/<course>/<topic>.yaml`: a list of cases and the outcomes each serves → served at `/casebook/v1/<course>/<topic>/`
 - `engine/src/tags.ts`: THE tag registry. `scripts/lib/schemas.ts`: YAML rules. `scripts/lib/checks/`: check rules, by subject
 - `scripts/lib/build-content.ts`: the gate (cases in review or published and in date deploy; drafts never)
-- `design/tokens.css`: the only place colours live
+- `casebook-core` (its own repo, pinned in `package.json`): the tokens and fonts Casebook shares with its sister projects; its `tokens.css` is the only place colours live. `design/`: the tab icon
 
 ## Rules
 

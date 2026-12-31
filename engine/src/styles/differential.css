@@ -42,7 +42,7 @@
 }
 .gather__how {
   margin-bottom: var(--space-2) !important;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .gather__rows {
   overflow: hidden;
@@ -107,7 +107,7 @@
 .gather__room,
 .gather__said {
   grid-area: 1 / 1;
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .gather__room {
   visibility: hidden;
@@ -185,7 +185,7 @@
   margin: 0;
 }
 .stand__ask {
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .stand__top {
   display: grid;
@@ -247,6 +247,9 @@
 .most__chip--on {
   border-color: var(--accent-line);
   box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.most__chip--on:has(input:enabled) {
+  background: var(--accent-soft);
 }
 .most__chip--off {
   cursor: default;
@@ -554,5 +557,5 @@
 }
 .lanes__figure {
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: var(--strong);
 }

@@ -77,7 +77,16 @@ test('a kept call says so; the note names everything wrong with the order', asyn
   await page.getByLabel('Dose', { exact: true }).fill('1.5');
   await page.getByLabel('How often').selectOption('6');
   await page.getByLabel('How long').fill('400');
+  // How many times the pharmacist has rung is remembered for each page, and added to.
+  await page.evaluate(() =>
+    localStorage.setItem('casebook:pharmacist-calls', JSON.stringify({ [location.pathname]: 5, '/elsewhere/': 2 })),
+  );
   await sign(page);
+  const calls = await page.evaluate(() => {
+    const { [location.pathname]: here, ...others } = JSON.parse(localStorage.getItem('casebook:pharmacist-calls')!);
+    return { here, others };
+  });
+  expect(calls).toEqual({ here: 6, others: { '/elsewhere/': 2 } });
   await page.getByRole('button', { name: 'Yes, keep it' }).click();
   await expect(page.getByText('kept after the pharmacist’s call')).toBeVisible();
   await expect(page.locator('.order-note li')).toHaveText([

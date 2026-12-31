@@ -16,7 +16,7 @@
 .pick__ask {
   padding: 0;
   margin-bottom: var(--space-2);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .pick__count {
   margin-bottom: var(--space-2) !important;
@@ -46,6 +46,10 @@
 .pick__option:has(input:checked) {
   border-color: var(--accent-line);
   box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+/* Tinted only while choosing: once answered, green would look like a right answer. */
+.pick__option:has(input:checked:enabled) {
+  background: var(--accent-soft);
 }
 .pick__points {
   margin-left: auto;
@@ -97,7 +101,7 @@
 }
 .pick__mark--danger {
   color: var(--danger);
-  font-weight: 700;
+  font-weight: var(--strong);
 }
 .pick__mark--quiet {
   color: var(--ink-muted);
@@ -113,5 +117,5 @@
   gap: var(--space-2) var(--space-3);
 }
 .pick__summary {
-  font-weight: 700;
+  font-weight: var(--strong);
 }

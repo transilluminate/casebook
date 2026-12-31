@@ -13,21 +13,26 @@ regimens:
         where: Indications and dose, by mouth and IV, adult
         checked: 2026-12-20
       - title: Clinical lead's practice
-        where: adults of 50 kg or under, by mouth
+        where: a single dose by weight, at 50 kg or under
         checked: 2026-12-20
       - title: Paracetamol 500 mg effervescent tablets, SmPC (emc)
         url: https://www.medicines.org.uk/emc/product/10240/smpc
         where: section 4.2, adults
-        checked: 2026-12-21
+        checked: 2026-12-31
+      - title: Paracetamol 500 mg/5 ml oral suspension, SmPC (emc)
+        url: https://www.medicines.org.uk/emc/product/2853/smpc
+        where: section 4.2, adults, and weight less than 50 kg
+        checked: 2026-12-31
     rules:
       # A rule for liver impairment would go first, e.g. when: { hepatic: [severe] }, once a source gives its numbers.
-      # By mouth, the BNF doses every adult alike. At 50 kg or under, practice reduces it: often to 500 mg, or by weight
-      # as the BNF's IV dose, as a liquid, in special cases. The weight-based dose is the upper limit here.
-      # An effervescent SmPC says under 50 kg: 500 mg a dose, 60 mg/kg a day and no more than 2 g.
+      # By mouth, the BNF gives no figure for a low weight: it leaves it to clinical judgement. Both SmPCs say, under
+      # 50 kg, no more than 60 mg/kg a day and never over 2 g (from about 33 kg up, the 2 g is the one that applies).
+      # The suspension's says no more than four doses in 24 hours, at least 4 hours apart. A single dose by weight, 15
+      # mg/kg, is the clinical lead's practice (the BNF's IV dose, as a liquid); the effervescent SmPC says 500 mg.
       - when: { weight_kg: { at_most: 50 } }
         dose: { max: 15, unit: mg, per_kg: true }
-        daily_max: { amount: 60, unit: mg, per_kg: true }
-        times_a_day: { max: 6 }
+        daily_max: { amount: 60, unit: mg, per_kg: true, never_over: 2000 }
+        times_a_day: { max: 4 }
         routes: [oral]
       # Every 4 to 6 hours: up to 6 times a day, held to the daily maximum.
       - dose: { min: 500, max: 1000, unit: mg }

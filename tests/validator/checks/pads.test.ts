@@ -29,12 +29,16 @@ it('order pads: orders from the learner formulary, judged for the case’s patie
   expect(file.prescriptions.pain!.fields.map((f) => f.label ?? f.key)).toEqual(['drug', 'Dose and directions']);
   const tooMuch = play(file, ['1', 'rx:Paracetamol 500mg tablets/1 g oral four times a day when required']);
   expect(tooMuch).toContain('More than her weight allows');
-  // Or written by hand, in parts, and judged when signed: 700 mg is over her 660 mg; 600 mg is within it.
+  // Or written by hand, in parts, and judged when signed: 700 mg is over her 660 mg a dose; 500 mg is within it.
   expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/700 mg oral four times a day'])).toContain('More than her weight allows');
   const liquid = 'Paracetamol 120mg/5ml oral suspension paediatric sugar free';
-  expect(play(file, ['1', `rx:${liquid}/600 mg oral four times a day when required`])).toContain('A dose for her weight');
-  // Or in ml, worked out from the strength: 25 ml of 120mg/5ml is 600 mg.
-  expect(play(file, ['1', `rx:${liquid}/25 ml oral four times a day when required`])).toContain('A dose for her weight');
+  expect(play(file, ['1', `rx:${liquid}/500 mg oral four times a day when required`])).toContain('A dose for her weight');
+  // Or in ml, worked out from the strength: 20 ml of 120mg/5ml is 480 mg.
+  expect(play(file, ['1', `rx:${liquid}/20 ml oral four times a day when required`])).toContain('A dose for her weight');
+  // 600 mg is within her 660 mg a dose, but four of them are over the 2 g a day for a low weight.
+  expect(play(file, ['1', `rx:${liquid}/600 mg oral four times a day when required`])).toContain(
+    '2.4 g in 24 hours is more than the 2 g allowed',
+  );
   // The right dose, as tablets she can't swallow: the outcome turns on the product.
   expect(play(file, ['1', 'rx:Paracetamol 500mg tablets/500 mg oral four times a day when required'])).toContain(
     "She can't get them down",

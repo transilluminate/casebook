@@ -82,6 +82,9 @@ too. A medicine that has to go in with glucose says how much: `glucose_g: { min:
 with less, or none, the order is wrong-fluid. The annotated case is
 `tests/fixtures/cases/0004-infusion-order/`.
 
+A day's most by weight can have a ceiling, in the same unit: `daily_max: { amount: 60, unit: mg, per_kg: true,
+never_over: 2000 }` is 60 mg/kg a day and never over 2 g (`paracetamol.yaml`).
+
 A medicine that has to be taken every time (an anticoagulant, a steroid course) has `regular: true` on its rules: an
 order for it "when required" is then too little. Leave it off where either is good practice, as for most pain relief.
 

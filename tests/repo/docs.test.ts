@@ -1,6 +1,6 @@
 /** What the docs say about the repo is true: the commands they name exist, and so do the files they link to. */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -38,7 +38,11 @@ describe('comments and docs', () => {
       execFileSync('git', ['ls-files', '-co', '--exclude-standard', ...patterns], { cwd: repo, encoding: 'utf8' })
         .split('\n')
         .filter((f) => f && existsSync(join(repo, f)));
-    const names = new Set(listed().map((f) => f.split('/').at(-1)!));
+    // And casebook-core's stylesheets, which are ours in all but where they're kept.
+    const names = new Set([
+      ...listed().map((f) => f.split('/').at(-1)!),
+      ...readdirSync(join(repo, 'node_modules/casebook-core/styles')),
+    ]);
     const readable = [...listed('engine', 'scripts', 'design', 'tests/**/*.ts', '*.config.ts'), ...docs];
     const gone = readable
       .filter((f) => /\.(tsx?|css|md)$/.test(f))

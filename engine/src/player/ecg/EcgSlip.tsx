@@ -18,7 +18,7 @@ import { Activity, ChevronDown, Maximize2, Ruler } from 'lucide-preact';
 import { useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { CaseEcg, EcgMark, EcgSignal } from '../../manifest.ts';
 import type { Tier } from '../../tags.ts';
-import { Dialog } from '../Dialog.tsx';
+import { Dialog } from 'casebook-core';
 import { NotLoaded, fetched, useFetched } from '../fetched.tsx';
 import { Credit, Layers } from '../images/Image.tsx';
 import { Loupe, LoupeChip } from '../images/Loupe.tsx';

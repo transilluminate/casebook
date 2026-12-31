@@ -15,7 +15,8 @@ import { beatsIn, median } from './Ecg.tsx';
 import { NotLoaded } from '../fetched.tsx';
 import { TRACED, useSignal } from './EcgSlip.tsx';
 import { Credit } from '../images/Image.tsx';
-import { motionReduced, useSettings } from '../../settings.ts';
+import { motionReduced } from 'casebook-core';
+import { settings } from '../../settings.ts';
 import { beatsBetween, loopOf, monitorRate, type Loop } from './monitor.ts';
 import { sweeper } from './sweep.ts';
 
@@ -37,7 +38,7 @@ export function Monitor({ ecg }: { ecg: CaseEcg }) {
   const { signal, failed, retry } = useSignal(ecg.src);
   const [playing, setPlaying] = useState(() => !motionReduced());
   // Asking for less movement while one is running stops it.
-  const { motion } = useSettings();
+  const { motion } = settings.use();
   useEffect(() => {
     if (motion === 'reduce') setPlaying(false);
   }, [motion]);

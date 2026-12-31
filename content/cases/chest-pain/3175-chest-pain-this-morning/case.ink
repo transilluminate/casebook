@@ -681,7 +681,7 @@ It was pneumonia. Her temperature is down, she’s off the oxygen, and she’s g
 === home ===
 # stage: Decision
 {version == "ten" and looked:
-    “So she looks well, and it’s all normal,” says the consultant. “But her pain came back while she was sitting still. What can’t a normal troponin rule out?” # speaker: consultant
+    “So she looks well, and it’s all normal. But her pain came back while she was sitting still. What can’t a normal troponin rule out?” # speaker: consultant
     -> not_yet
 }
 {version:

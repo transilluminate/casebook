@@ -4,7 +4,7 @@
  * tests (tests/fixtures/cases/) uses one.
  */
 import { expect, type Page } from '@playwright/test';
-import { expectNoAxeViolations, test } from './helpers.ts';
+import { arrived, expectNoAxeViolations, test } from './helpers.ts';
 import { theCase } from '../cases.ts';
 
 /** Bed 4 first, her chart, then to the scan. */
@@ -137,6 +137,7 @@ test('once seen, the scan is in the case notes, to open again with its marks', a
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.now').getByRole('button', { name: 'Enlarge' }).click();
+  await arrived(page);
   expect(await spare()).toBeGreaterThan(200);
   await scroll.focus();
   await page.keyboard.press('ArrowRight');

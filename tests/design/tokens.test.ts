@@ -1,13 +1,14 @@
 /**
- * Design rules that code can check. Colours live only in design/tokens.css,
+ * Design rules that code can check. Colours live only in casebook-core's tokens.css,
  * and every text pairing meets WCAG AA (4.5:1 text, 3:1 interface parts) in both themes.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const repo = join(import.meta.dirname, '../..');
-const css = readFileSync(join(repo, 'design/tokens.css'), 'utf8');
+const css = readFileSync(join(repo, 'node_modules/casebook-core/styles/tokens.css'), 'utf8');
 
 function theme(block: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
@@ -48,6 +49,10 @@ const TEXT: [string, string][] = [
   ['danger', 'paper-raised'],
   ['danger', 'paper-sunk'],
   ['draft', 'draft-bg'],
+  ['ink', 'accent-soft'],
+  ['ink-muted', 'accent-soft'],
+  ['accent', 'accent-soft'],
+  ['accent-soft-ink', 'accent-soft'],
 ];
 const UI: [string, string][] = [
   ['rule-strong', 'paper-raised'],
@@ -57,6 +62,7 @@ const UI: [string, string][] = [
   ['accent-line', 'paper'],
   ['accent-line', 'paper-raised'],
   ['accent-line', 'paper-sunk'],
+  ['accent-line', 'accent-soft'],
 ];
 
 describe.each([
@@ -80,7 +86,7 @@ const styles = code.filter(([f]) => f.endsWith('.css'));
 const found = (files: [string, string][], pattern: RegExp) =>
   files.flatMap(([f, text]) => [...text.matchAll(pattern)].map((m) => `${f}: ${m[0].trim()}`));
 
-it('keeps colours in design/tokens.css: everything else says var(--name)', () => {
+it('keeps colours in casebook-core: everything else says var(--name)', () => {
   expect(found(code, /#[0-9a-f]{3,8}\b(?![-\w])|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(.*/gi)).toEqual([]);
   // A named colour, in a declaration that takes one. The word alone is fine in a class or a font.
   const named =
@@ -96,10 +102,26 @@ it('uses only custom properties that exist: a misspelt one is silently ignored',
   expect(found(code, /var\(--[\w-]+/g).filter((use) => !known.has(use.split('var(')[1]!))).toEqual([]);
 });
 
-it('takes every length of motion from --duration, which is nothing when the reader asks for less motion', () => {
+it('takes every length of motion from --duration or --duration-slide, which are nothing when the reader asks for less motion', () => {
   // The alarm blinks at a rate for as long as it sounds. monitor.css stops it by hand.
   const fixed = found(styles, /(?:animation|transition)[\w-]*:[^;{}]*?\b[\d.]+m?s\b[^;]*/g);
   expect(fixed.filter((f) => !f.includes('monitor-alarm 1s'))).toEqual([]);
+});
+
+it('asks early for the very fonts the page then uses, not another copy or weight', () => {
+  const asked = [
+    ...readFileSync(join(repo, 'engine/index.html'), 'utf8').matchAll(/@fontsource\/([\w-]+)\/files\/([\w-]+)\.woff2/g),
+  ];
+  expect(asked.length).toBeGreaterThan(0);
+  const core = createRequire(realpathSync(join(repo, 'node_modules/casebook-core/package.json')));
+  const uses = readFileSync(join(repo, 'node_modules/casebook-core/styles/fonts.css'), 'utf8');
+  for (const [, family, file] of asked) {
+    const weight = /-(\d+)-normal$/.exec(file!)![1];
+    expect(uses).toContain(`@fontsource/${family}/${weight}.css`);
+    expect(realpathSync(join(repo, `node_modules/@fontsource/${family}/files/${file}.woff2`))).toBe(
+      realpathSync(core.resolve(`@fontsource/${family}/files/${file}.woff2`)),
+    );
+  }
 });
 
 it('never hides the keyboard focus, except where a :focus-visible outline takes over', () => {
