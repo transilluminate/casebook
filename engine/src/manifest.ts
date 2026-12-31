@@ -278,7 +278,7 @@ export interface CaseEcg {
  * - boxes: stretches, each as tall as the row or, given mv, from and to so many millivolts (to hug the baseline, say),
  *   on the mark's lead or another: one thing seen in several places, so all with its number;
  * - arrows: pointing down at the trace at given times, each optionally labelled ("R", "P"), on either too;
- * - beats: an arrow over every beat in a stretch, found from the trace (or at times, once a person has corrected them),
+ * - beats: an arrow at every beat in a stretch, found from the trace (or at times, once a person has corrected them),
  *   and with gaps, the time between each in ms; one stretch for each lead.
  */
 export interface EcgMark {

@@ -1718,7 +1718,7 @@ export const ecgMediaSchema = z
                   .min(1)
                   .optional(),
                 /**
-                 * An arrow over every beat from and to these times, found from the trace (or at times:, once a person has
+                 * An arrow at every beat from and to these times, found from the trace (or at times:, once a person has
                  * corrected them); gaps: true adds the time between each. A list of them, for more than one lead.
                  */
                 beats: z.preprocess((b) => (Array.isArray(b) ? b : [b]), z.array(ecgBeats).min(1)).optional(),
