@@ -27,6 +27,24 @@ for (const size of ['standard', 'larger']) {
   });
 }
 
+test('a route is already taken at first sight, so a quick load shows one too', async ({ page }) => {
+  await page.route(/\/assets\/.*\.js$/, () => {}); // the script never arrives, only the page
+  await page.goto(`${COFFEE.id}/`, { waitUntil: 'commit' });
+  await expect(page.locator('#loading')).toBeVisible();
+  const now = await page.locator('.tree__turn').evaluateAll((turns) =>
+    turns.map((el) => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = 0;
+      }
+      const grown = getComputedStyle(el.children[0]!).strokeDashoffset;
+      return { seen: getComputedStyle(el).opacity, grown };
+    }),
+  );
+  expect(now[0]).toEqual({ seen: '1', grown: '0px' });
+  expect(now[1]!.seen).toBe('0');
+});
+
 test('the tree goes when the case can’t be loaded, and from a page with nothing to wait for', async ({ page }) => {
   await page.route(`**/cases/${COFFEE.id}.json`, (route) => route.abort());
   await page.goto(`${COFFEE.id}/`);
@@ -42,13 +60,12 @@ for (const toss of ['a fair coin', 'the same side every time']) {
     if (toss !== 'a fair coin') await page.addInitScript(() => (Math.random = () => 0.99));
     await page.route(`**/cases/${COFFEE.id}.json`, () => {}); // never arrives
     await page.goto(`${COFFEE.id}/`);
-    const route = page.locator('.tree__route');
-    const ways = await route.evaluate((el) =>
-      Array.from({ length: 40 }, () => {
-        el.dispatchEvent(new Event('animationiteration'));
-        const end = document.querySelector('.tree__arrived')!;
-        const at = `${end.getAttribute('cx')} ${end.getAttribute('cy')}`;
-        return { way: el.getAttribute('d')!, at };
+    // The two take turns, so each is asked for its next in turn.
+    const ways = await page.locator('.tree__turn').evaluateAll((turns) =>
+      Array.from({ length: 40 }, (_, i) => {
+        const [route, end] = turns[i % 2]!.children;
+        route!.dispatchEvent(new Event('animationiteration'));
+        return { way: route!.getAttribute('d')!, at: `${end!.getAttribute('cx')} ${end!.getAttribute('cy')}` };
       }),
     );
     ways.forEach(({ way, at }, i) => {

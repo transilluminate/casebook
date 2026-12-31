@@ -1,6 +1,6 @@
-/* The page loading (engine/index.html): a tree grows out of the book, then one route after another is
-   taken through it, for as long as it takes. It waits a moment first, so a quick load shows nothing. With less motion asked for, the
-   durations are nothing: the whole tree, still. */
+/* The page loading (engine/index.html): the mark's book, its fork grown into a tree, one route through it already taken. If
+   the wait goes on, that fades as the next grows, and so on. When the page is ready the tree fades off it, so even a quick
+   load shows one, and nobody waits for it. With less motion asked for: one route, still, then gone. */
 .loading {
   position: fixed;
   inset: 0;
@@ -12,7 +12,9 @@
   gap: var(--space-4);
   pointer-events: none;
   color: var(--ink-muted);
-  animation: loading-in calc(var(--duration) * 2) calc(var(--duration) * 2) both;
+}
+.loading--done {
+  animation: loading-out calc(var(--duration) * 3) ease-in forwards;
 }
 .loading p {
   margin: 0;
@@ -35,85 +37,70 @@
 .tree__branch {
   stroke: var(--rule-strong);
   stroke-width: 3;
-  stroke-dasharray: 1 2;
-  animation: tree-grow calc(var(--duration) * 4) calc(var(--duration) * 3) ease-out backwards;
-}
-.tree__branch--1 {
-  animation-delay: calc(var(--duration) * 6);
-}
-.tree__branch--2 {
-  animation-delay: calc(var(--duration) * 9);
-}
-.tree__branch--3 {
-  animation-delay: calc(var(--duration) * 12);
 }
 .tree__end {
   fill: var(--paper);
   stroke: var(--rule-strong);
   stroke-width: 3;
-  animation: loading-in calc(var(--duration) * 2) calc(var(--duration) * 15) backwards;
 }
-/* One route at a time, a new one each time round (the script beside the tree). */
-.tree__route,
-.tree__arrived {
+/* Two routes take turns, half a cycle apart: each grows, stays a moment, then fades while the other grows. The first starts
+   already grown. */
+.tree__turn {
+  --cycle: calc(var(--duration) * 16);
+  --from: calc(var(--cycle) * -0.36);
+  animation: tree-turn var(--cycle) var(--from) linear infinite;
+}
+.tree__turn--next {
+  --from: calc(var(--cycle) * 0.14);
   opacity: 0;
-  animation: tree-route calc(var(--duration) * 13) calc(var(--duration) * 18) linear infinite;
 }
 .tree__route {
   stroke: var(--accent);
   stroke-width: 6;
   stroke-dasharray: 1 2;
+  animation: tree-route var(--cycle) var(--from) linear infinite;
 }
 .tree__arrived {
   fill: var(--accent);
   transform-box: fill-box;
   transform-origin: center;
-  animation-name: tree-arrive;
+  animation: tree-arrive var(--cycle) var(--from) linear infinite;
 }
-@keyframes loading-in {
-  from {
+@keyframes loading-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes tree-turn {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  75%,
+  100% {
     opacity: 0;
   }
 }
 /* A little more than its whole length: at exactly 1, the round end shows as a dot before it has grown. */
-@keyframes tree-grow {
-  from {
-    stroke-dashoffset: 1.05;
-  }
-}
-/* It runs up from the book to the end of the route, stays a moment, then fades. */
 @keyframes tree-route {
   0% {
-    opacity: 1;
     stroke-dashoffset: 1.05;
   }
-  56%,
-  80% {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
+  30%,
   100% {
-    opacity: 0;
     stroke-dashoffset: 0;
   }
 }
 @keyframes tree-arrive {
   0%,
-  53% {
-    opacity: 0;
-    transform: scale(0.3);
+  27% {
+    transform: scale(0);
   }
-  63% {
-    opacity: 1;
+  32% {
     transform: scale(1.5);
   }
-  70%,
-  80% {
-    opacity: 1;
-    transform: none;
-  }
+  36%,
   100% {
-    opacity: 0;
     transform: none;
   }
 }
